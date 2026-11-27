@@ -1,0 +1,184 @@
+{
+  "schema": "atlas.computation/2",
+  "id": "ir.probe.anisotropy",
+  "meta": {
+    "doc_role": "spec",
+    "purpose": "‖均值向量‖ / 平均行范数：probes/inner.py:162-165 与 space_geom.py:99-101 原来在 Python 里算 ⇒ 用 slice_stack_mean / slice_norm / slice_row_norm / estimator_mean / ratio 组合，Rust 求值。",
+    "replaces": "atlas_runtime/probes/inner.py:162-165 / space_geom.py:99-101 / measure.py 的 rms/l2 族",
+    "source_design": "docs/DESIGN_IR_AND_PYTHON_STANDARD_20261101.md §3.2 PY-1 / PY-6 / §5 阶段 1 与阶段 3",
+    "l1_inputs": [
+      "readout.activations"
+    ],
+    "caliber_inputs": [],
+    "caliber_extra": {
+      "position_set": "readout.activations 的行集合（被评测位置）",
+      "source_dtype": "float32"
+    },
+    "needs_formula": {},
+    "note": "算术只有一份：crates/atlas-formula/formulas/*.atlas。本文档只**点名公式**并把 L1 读数接上，不内嵌算式；数值护栏（clamp 下限 / 缩放因子）作为输入进来（PY-6），不进 Python 字面量。"
+  },
+  "objects": [
+    {
+      "id": "M",
+      "kind": "model",
+      "identity": {
+        "architecture": "unspecified"
+      },
+      "visibility": "white"
+    }
+  ],
+  "inputs": [
+    {
+      "id": "readout.activations",
+      "role": "readout",
+      "unit": "scalar",
+      "value": [
+        [
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          1.0
+        ]
+      ],
+      "meta": {
+        "axis": "position,feature",
+        "why": "逐层读出的一份激活矩阵（inner.layer_out / space.embed_sample）"
+      }
+    }
+  ],
+  "nodes": [
+    {
+      "id": "mean.vector",
+      "op": "atlas.slice_stack_mean",
+      "level": "l2",
+      "args": [
+        {
+          "port": "x",
+          "input": "readout.activations"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "v",
+          "identity": {
+            "unit": "scalar",
+            "estimator": "ir.anisotropy.norm_aggregate",
+            "model": "M"
+          }
+        }
+      ]
+    },
+    {
+      "id": "mean.vector.norm",
+      "op": "atlas.slice_norm",
+      "level": "l2",
+      "args": [
+        {
+          "port": "x",
+          "node": "mean.vector",
+          "output": "v"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "v",
+          "identity": {
+            "unit": "scalar",
+            "estimator": "ir.anisotropy.norm_aggregate",
+            "model": "M"
+          }
+        }
+      ]
+    },
+    {
+      "id": "row.norms",
+      "op": "atlas.slice_row_norm",
+      "level": "l2",
+      "args": [
+        {
+          "port": "x",
+          "input": "readout.activations"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "v",
+          "identity": {
+            "unit": "scalar",
+            "estimator": "ir.anisotropy.norm_aggregate",
+            "model": "M"
+          }
+        }
+      ]
+    },
+    {
+      "id": "row.norms.mean",
+      "op": "atlas.estimator_mean",
+      "level": "l2",
+      "args": [
+        {
+          "port": "x",
+          "node": "row.norms",
+          "output": "v"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "v",
+          "identity": {
+            "unit": "scalar",
+            "estimator": "ir.anisotropy.norm_aggregate",
+            "model": "M"
+          }
+        }
+      ]
+    },
+    {
+      "id": "anisotropy",
+      "op": "atlas.ratio",
+      "level": "l2",
+      "args": [
+        {
+          "port": "x",
+          "node": "mean.vector.norm",
+          "output": "v"
+        },
+        {
+          "port": "y",
+          "node": "row.norms.mean",
+          "output": "v"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "v",
+          "identity": {
+            "unit": "ratio",
+            "estimator": "atlas.ratio",
+            "model": "M"
+          }
+        }
+      ]
+    }
+  ],
+  "outputs": [
+    {
+      "id": "o.anisotropy",
+      "node": "anisotropy",
+      "port": "v",
+      "quantity": "anisotropy",
+      "scope": "n/a",
+      "unit": "ratio",
+      "estimator": "atlas.ratio",
+      "meta": {
+        "note": "两个操作数共享同一条口径名 ir.anisotropy.norm_aggregate：它们是**同一份读数的两种范数聚合**，不是两个不同估计器（computation 的可比性闸要求 ratio 两端同身份）"
+      }
+    }
+  ]
+}

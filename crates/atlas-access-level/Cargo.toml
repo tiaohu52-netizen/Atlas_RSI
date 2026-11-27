@@ -1,0 +1,19 @@
+[package]
+name = "atlas-access-level"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "访问层级类型演算：开放层级 → 可答性（哪些 schema 可产）+ capability 面名；零模型、零 payload"
+
+[features]
+default = ["schema"]
+schema = ["dep:schemars"]
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+schemars = { workspace = true, optional = true }
+
+[dev-dependencies]
+serde_json = { workspace = true }

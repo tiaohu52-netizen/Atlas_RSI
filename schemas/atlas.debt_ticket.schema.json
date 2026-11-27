@@ -1,0 +1,96 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "ResolutionPath": {
+      "description": "一条解决路径：缺什么、谁来补、补上能走到哪。每一项都必须非空可执行。",
+      "properties": {
+        "kind": {
+          "description": "消除路径种类（[`RESOLVE_KINDS`] 之一）。",
+          "type": "string"
+        },
+        "missing_inputs": {
+          "description": "需要取 / 建的输入 schema（缺失的边）。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "producer": {
+          "description": "已知能产出缺失值的生产者 operation id（若存在）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reachable_after": {
+          "description": "消除后变得可算的量（schema 或描述）。",
+          "type": "string"
+        },
+        "remedy_action": {
+          "description": "补救动作种类（对应 `atlas.action_registry/1` 的动作，如 `extend_producer` / `measure_spec`）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "missing_inputs",
+        "reachable_after",
+        "remedy_action"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "一张债务工单：一个三态出现点 + 它的解决路径。",
+  "properties": {
+    "evidence": {
+      "description": "消除证据摘要（resolved / boundary_proven 必具）。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "id": {
+      "description": "稳定身份（`<kind>:<schema>`）。",
+      "type": "string"
+    },
+    "kind": {
+      "description": "债务种类（[`DEBT_KINDS`] 之一）。",
+      "type": "string"
+    },
+    "locus": {
+      "description": "出现点：组件 / operation / schema。",
+      "type": "string"
+    },
+    "missing": {
+      "description": "缺什么（非空人话描述）。",
+      "type": "string"
+    },
+    "resolution": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ResolutionPath"
+        }
+      ],
+      "description": "解决路径（必须有，否则工单非法）。"
+    },
+    "schema": {
+      "description": "契约 id。",
+      "type": "string"
+    },
+    "status": {
+      "description": "状态（[`STATUSES`] 之一）。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "kind",
+    "locus",
+    "missing",
+    "resolution",
+    "schema",
+    "status"
+  ],
+  "title": "DebtTicket",
+  "type": "object"
+}

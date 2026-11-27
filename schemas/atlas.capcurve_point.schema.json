@@ -1,0 +1,49 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "一个压缩档位的观测。",
+  "properties": {
+    "bits_per_weight": {
+      "description": "每权重比特数。",
+      "format": "double",
+      "type": "number"
+    },
+    "delta_nll_per_token": {
+      "description": "相对基线的 NLL 增量；负值表示压缩后 NLL 下降。",
+      "format": "double",
+      "type": "number"
+    },
+    "n_chunks": {
+      "description": "参与聚合的 chunk 数；用作 PAVA/OLS 的权重。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "schema": {
+      "description": "契约标识。",
+      "type": "string"
+    },
+    "sd_delta": {
+      "description": "逐 chunk 差的标准差（若已测量）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "source": {
+      "description": "出处（日志路径、账本 key 等）。",
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "bits_per_weight",
+    "delta_nll_per_token",
+    "n_chunks",
+    "schema"
+  ],
+  "title": "CurvePoint",
+  "type": "object"
+}

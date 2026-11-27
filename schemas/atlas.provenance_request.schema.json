@@ -1,0 +1,361 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "ArtifactDocument": {
+      "description": "一份可核对的产物文档（bundle / computation / comparison / adapter manifest）。",
+      "properties": {
+        "content": {
+          "description": "文档内容。"
+        },
+        "id": {
+          "description": "文档 id。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "content",
+        "id"
+      ],
+      "type": "object"
+    },
+    "DigestAlgorithm": {
+      "description": "一种摘要算法的**声明**（数据）。\n\n完整长度由调用方给出，源码里不保留 `sha256 → 64` 这类表；因此新增一种摘要 算法不需要改 Rust，也永远不会把短摘要误当完整身份。",
+      "properties": {
+        "hex_length": {
+          "description": "完整十六进制长度。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "name": {
+          "description": "算法名（`sha256` / 任意）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "hex_length",
+        "name"
+      ],
+      "type": "object"
+    },
+    "DigestDecl": {
+      "description": "一条摘要声明。",
+      "properties": {
+        "algorithm": {
+          "description": "算法名；缺省时按前缀推断，推不出即未知。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "complete": {
+          "description": "调用方声明「这是整份内容的摘要」；仍需与算法长度核对才升级为完整强度。",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "declared_strength": {
+          "description": "调用方自报的强度；与本组件的分级冲突时点名并降级，不自上而下放宽。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "value": {
+          "description": "摘要文本（可带 `algo:` 前缀）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "value"
+      ],
+      "type": "object"
+    },
+    "DimensionDecl": {
+      "description": "适用维度（缺任何一侧就整体 `undetermined`）。",
+      "properties": {
+        "left": {
+          "description": "左侧取值；`None` = 缺。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "name": {
+          "description": "维度名（`corpus` / `condition` / 任意）。",
+          "type": "string"
+        },
+        "right": {
+          "description": "右侧取值；`None` = 缺。",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "type": "object"
+    },
+    "IdentityRef": {
+      "description": "身份的一侧引用。",
+      "properties": {
+        "applicability": {
+          "description": "适用域（哪个 corpus、哪个条件、哪个任务）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "digest": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/DigestDecl"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "直接给出的摘要声明。"
+        },
+        "document": {
+          "description": "从文档里按路径取值（`objects[1].provenance.digest`）；与 `digest` 二选一。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "kind": {
+          "description": "对象种类（weights / tokenizer / dataset / script / 任意）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "name": {
+          "description": "名字引用（**只用于定位**；同名不证明同一）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "parts": {
+          "default": [],
+          "description": "分片清单（逐文件比较用）。",
+          "items": {
+            "$ref": "#/definitions/PartDecl"
+          },
+          "type": "array"
+        },
+        "parts_from": {
+          "description": "把文档里某个对象映射成 `parts` 的路径（tokenizer 文件表这类结构）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "parts_path": {
+          "default": null,
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "path": {
+          "description": "文档内的取值路径；点分段 + 可选 `[索引]`。",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "PartDecl": {
+      "description": "一个分片身份（例如 tokenizer 的逐文件摘要）。",
+      "properties": {
+        "digest": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/DigestDecl"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "该分片的摘要。"
+        },
+        "name": {
+          "description": "分片名（文件名片段、张量名……数据）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "type": "object"
+    },
+    "SubjectPair": {
+      "description": "一个待解析的 subject 对。",
+      "properties": {
+        "left": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/IdentityRef"
+            }
+          ],
+          "description": "左侧引用。"
+        },
+        "right": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/IdentityRef"
+            }
+          ],
+          "description": "右侧引用。"
+        },
+        "subject": {
+          "description": "subject 名（`model.weights` 之类；数据）。",
+          "type": "string"
+        },
+        "witnesses": {
+          "default": [],
+          "description": "关于该 subject 的既有见证。",
+          "items": {
+            "$ref": "#/definitions/Witness"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "left",
+        "right",
+        "subject"
+      ],
+      "type": "object"
+    },
+    "Witness": {
+      "description": "一条可复算见证。",
+      "properties": {
+        "basis": {
+          "description": "依据：`computed`（本组件算出）/ `declared`（调用方声明）/ `observed`（实测）。",
+          "type": "string"
+        },
+        "digest": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/DigestDecl"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "见证给出的摘要（若有）。"
+        },
+        "evidence": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "自由补充（命令、版本、设备……）。",
+          "type": "object"
+        },
+        "locator": {
+          "description": "定位符（文件、URI、产物 id）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "schema": {
+          "description": "契约标识。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "strength": {
+          "description": "见证自身的强度分级。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "subject": {
+          "description": "该见证指向的 subject。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "basis",
+        "subject"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "`provenance.resolve` 的请求。",
+  "properties": {
+    "digest_algorithms": {
+      "default": [],
+      "description": "摘要算法表（数据）。",
+      "items": {
+        "$ref": "#/definitions/DigestAlgorithm"
+      },
+      "type": "array"
+    },
+    "dimensions": {
+      "default": [],
+      "description": "适用维度。",
+      "items": {
+        "$ref": "#/definitions/DimensionDecl"
+      },
+      "type": "array"
+    },
+    "documents": {
+      "default": [],
+      "description": "参与解析的文档。",
+      "items": {
+        "$ref": "#/definitions/ArtifactDocument"
+      },
+      "type": "array"
+    },
+    "id": {
+      "description": "解析 id。",
+      "type": "string"
+    },
+    "meta": {
+      "additionalProperties": true,
+      "default": {},
+      "description": "自由补充。",
+      "type": "object"
+    },
+    "schema": {
+      "description": "契约标识。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "subjects": {
+      "default": [],
+      "description": "待解析的 subject 对。",
+      "items": {
+        "$ref": "#/definitions/SubjectPair"
+      },
+      "type": "array"
+    },
+    "witnesses": {
+      "default": [],
+      "description": "全局见证（按 subject 归入）。",
+      "items": {
+        "$ref": "#/definitions/Witness"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "id"
+  ],
+  "title": "ResolveRequest",
+  "type": "object"
+}

@@ -1,0 +1,51 @@
+{
+  "id": "partition-study",
+  "goal": "Find a shared output-logit shift for two contexts and measure its distributional cost",
+  "budget": 8,
+  "derive": {
+    "inputs": {
+      "atlas.partition_odds/1": {
+        "schema": "atlas.partition_odds/1",
+        "value": {
+          "schema": "atlas.partition_odds/1",
+          "labels": [
+            "event",
+            "rest"
+          ],
+          "width": 2,
+          "row_shape": [
+            2
+          ],
+          "log_odds": [
+            [
+              -1
+            ],
+            [
+              2
+            ]
+          ],
+          "partition_sha256": "5cfebc3d921d1ff2cbdb7797c716a50cd68f0ae971c1265501602aae2ffe0c1f"
+        }
+      },
+      "atlas.partition_goal/1": {
+        "schema": "atlas.partition_goal/1",
+        "value": {
+          "schema": "atlas.partition_goal/1",
+          "probabilities": {
+            "event": 0.25,
+            "rest": 0.75
+          }
+        }
+      }
+    },
+    "targets": [
+      "atlas.partition_mean_tv/1",
+      "atlas.partition_max_tv/1",
+      "atlas.partition_mean_kl/1"
+    ],
+    "limits": {
+      "source_calls": 0,
+      "retained_bytes": 0
+    }
+  }
+}

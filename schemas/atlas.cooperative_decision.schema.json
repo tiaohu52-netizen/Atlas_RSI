@@ -1,0 +1,377 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "CandidateScore": {
+      "description": "Empirical score and evidence for each retention condition on one candidate.",
+      "properties": {
+        "case_regressions": {
+          "additionalProperties": {
+            "format": "double",
+            "type": "number"
+          },
+          "description": "Signed trial loss minus baseline loss for each observation.",
+          "type": "object"
+        },
+        "eligible": {
+          "description": "True when the arm passed every gain and retention check.",
+          "type": "boolean"
+        },
+        "gain": {
+          "description": "Weighted mean baseline loss minus trial loss on goal cases.",
+          "format": "double",
+          "type": "number"
+        },
+        "global_regression": {
+          "description": "Weighted mean trial loss minus baseline loss across the entire declared split.",
+          "format": "double",
+          "type": "number"
+        },
+        "group_regressions": {
+          "additionalProperties": {
+            "format": "double",
+            "type": "number"
+          },
+          "description": "Weighted loss increase within each named group.",
+          "type": "object"
+        },
+        "id": {
+          "description": "Candidate identity from the input.",
+          "type": "string"
+        },
+        "reasons": {
+          "description": "Every gate failed by this program.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "regions": {
+          "description": "Measured combination of regions.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "scale": {
+          "description": "Trial step size.",
+          "format": "double",
+          "type": "number"
+        },
+        "worst_group": {
+          "description": "Group witnessing the largest increase.",
+          "type": "string"
+        },
+        "worst_group_regression": {
+          "description": "Largest signed group mean loss increase.",
+          "format": "double",
+          "type": "number"
+        },
+        "worst_retained_case": {
+          "description": "Retention observation witnessing the largest loss increase.",
+          "type": "string"
+        },
+        "worst_retention": {
+          "description": "Largest signed loss increase on a retention case.",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "case_regressions",
+        "eligible",
+        "gain",
+        "global_regression",
+        "group_regressions",
+        "id",
+        "reasons",
+        "regions",
+        "scale",
+        "worst_group",
+        "worst_group_regression",
+        "worst_retained_case",
+        "worst_retention"
+      ],
+      "type": "object"
+    },
+    "CompositionReading": {
+      "description": "交互项读数：逐位置非加性 + 可加性判定。",
+      "properties": {
+        "arm_descriptors": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "臂描述符（回显）。",
+          "type": "object"
+        },
+        "interaction": {
+          "description": "逐位置交互项 `y_AB − y_A − y_B + y_0`。",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "mean_abs_interaction": {
+          "description": "交互项绝对值均值（标量汇总）。",
+          "format": "double",
+          "type": "number"
+        },
+        "n_positions": {
+          "description": "臂读数长度。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "pair": {
+          "description": "臂 id 对（如 `a×b`）。",
+          "type": "string"
+        },
+        "schema": {
+          "description": "契约标识。",
+          "type": "string"
+        },
+        "subject": {
+          "description": "对象标识（回显）。",
+          "type": "string"
+        },
+        "tolerance": {
+          "description": "可加性容差（调用方声明，不写死）。",
+          "format": "double",
+          "type": "number"
+        },
+        "verdict": {
+          "description": "可加性判定：`mean_abs_interaction ≤ tolerance` ⇒ additive。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "arm_descriptors",
+        "interaction",
+        "mean_abs_interaction",
+        "n_positions",
+        "pair",
+        "schema",
+        "subject",
+        "tolerance",
+        "verdict"
+      ],
+      "type": "object"
+    },
+    "EditPolicy": {
+      "additionalProperties": false,
+      "description": "Declared selection and preservation bands.",
+      "properties": {
+        "max_case_regression": {
+          "description": "Largest permitted regression on a retention case.",
+          "format": "double",
+          "type": "number"
+        },
+        "max_global_regression": {
+          "description": "Largest permitted global regression.",
+          "format": "double",
+          "type": "number"
+        },
+        "max_group_regression": {
+          "description": "Largest permitted regression in any measured group.",
+          "format": "double",
+          "type": "number"
+        },
+        "min_gain": {
+          "description": "Minimum target improvement.",
+          "format": "double",
+          "type": "number"
+        },
+        "numeric_tolerance": {
+          "description": "Caller-declared numerical tolerance.",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "max_case_regression",
+        "max_global_regression",
+        "max_group_regression",
+        "min_gain",
+        "numeric_tolerance"
+      ],
+      "type": "object"
+    },
+    "Interaction": {
+      "description": "Observed four-arm contrast in loss units, in the report's case order.",
+      "properties": {
+        "first": {
+          "description": "First singleton control trial.",
+          "type": "string"
+        },
+        "joint": {
+          "description": "Combined trial identity.",
+          "type": "string"
+        },
+        "reading": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/CompositionReading"
+            }
+          ],
+          "description": "Signed loss contrasts and their size relative to the declared tolerance."
+        },
+        "regions": {
+          "description": "Region identities in joint trial order.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "scale": {
+          "description": "Shared step size of the singleton and joint trials.",
+          "format": "double",
+          "type": "number"
+        },
+        "second": {
+          "description": "Second singleton control trial.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "first",
+        "joint",
+        "reading",
+        "regions",
+        "scale",
+        "second"
+      ],
+      "type": "object"
+    },
+    "InteractionGap": {
+      "description": "An unidentifiable interaction and the missing comparison.",
+      "properties": {
+        "joint": {
+          "description": "Observed joint trial.",
+          "type": "string"
+        },
+        "reason": {
+          "description": "Why its pair interaction cannot be isolated.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "joint",
+        "reason"
+      ],
+      "type": "object"
+    },
+    "Phase": {
+      "description": "A selection split or an independent audit of a frozen program.",
+      "oneOf": [
+        {
+          "description": "Rank all supplied development candidates.",
+          "enum": [
+            "validation"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Evaluate one previously selected candidate.",
+          "enum": [
+            "audit"
+          ],
+          "type": "string"
+        }
+      ]
+    }
+  },
+  "description": "Per-program constraints, measured interactions and the winning or vetoed comparison.",
+  "properties": {
+    "candidates": {
+      "description": "All measured arms, in request order.",
+      "items": {
+        "$ref": "#/definitions/CandidateScore"
+      },
+      "type": "array"
+    },
+    "case_ids": {
+      "description": "Coordinates of the per-observation contrasts.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "interaction_gaps": {
+      "description": "Comparisons for which the supplied measurements do not identify a pair effect.",
+      "items": {
+        "$ref": "#/definitions/InteractionGap"
+      },
+      "type": "array"
+    },
+    "interactions": {
+      "description": "Paired contrasts on arms with both singleton controls at equal scale.",
+      "items": {
+        "$ref": "#/definitions/Interaction"
+      },
+      "type": "array"
+    },
+    "phase": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Phase"
+        }
+      ],
+      "description": "Evaluated split."
+    },
+    "policy": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/EditPolicy"
+        }
+      ],
+      "description": "Applied controls, including the numerical tolerance."
+    },
+    "reference": {
+      "description": "Meaning of the common comparison measurements.",
+      "type": "string"
+    },
+    "request_digest": {
+      "description": "Binds case order, role, weights, every baseline and trial measurement, and policy.",
+      "type": "string"
+    },
+    "schema": {
+      "description": "Result schema ID.",
+      "type": "string"
+    },
+    "selected": {
+      "description": "Selection proposes an arm. The resident worker owns verification and adoption.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "status": {
+      "description": "Selected, no candidates, or no eligible candidate.",
+      "type": "string"
+    },
+    "uncertainty": {
+      "description": "Numerical and population scope of the decision.",
+      "type": "string"
+    },
+    "unit": {
+      "description": "Loss unit declared by the measurement producer.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "candidates",
+    "case_ids",
+    "interaction_gaps",
+    "interactions",
+    "phase",
+    "policy",
+    "reference",
+    "request_digest",
+    "schema",
+    "status",
+    "uncertainty",
+    "unit"
+  ],
+  "title": "Decision",
+  "type": "object"
+}

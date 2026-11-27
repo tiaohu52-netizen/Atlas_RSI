@@ -1,0 +1,49 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "请求（输入端口 `atlas.csrec_request/1`）。",
+  "properties": {
+    "compute_rip": {
+      "default": false,
+      "description": "是否要求**计算** RIP 常数（组合问题，会 `undetermined`）。",
+      "type": "boolean"
+    },
+    "delta_2k": {
+      "description": "已声明的 RIP 常数 `δ_2k`（缺省不报 RIP 读数）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "k": {
+      "description": "稀疏度 `k`（用于唯一性判定）。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "matrix": {
+      "description": "感知矩阵（`m` 行 × `n` 列）。",
+      "items": {
+        "items": {
+          "format": "double",
+          "type": "number"
+        },
+        "type": "array"
+      },
+      "type": "array"
+    },
+    "request_dt": {
+      "default": false,
+      "description": "是否要求 Donoho–Tanner 相变位置（未登记，会 `undetermined`）。",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "matrix"
+  ],
+  "title": "CsRecRequest",
+  "type": "object"
+}

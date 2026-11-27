@@ -1,0 +1,62 @@
+// 解析谱参照公式（K9 接入：Marchenko–Pastur / BBP）。
+//
+// 这里是**纯公式数据**：MP 参照的闭式量（支撑、0 处原子、矩、BBP 尖峰极限）
+// 写成公式，由通用求值器执行，Rust 侧没有逐算子分支。
+// 数值求积（MP CDF、KS 距离）不是闭式，落在 `atlas-spectral` crate 的纯函数里。
+//
+// 单位：`gamma` 是维度比（无量纲 `ratio`），`sigma2` 是条目方差（`u*u`），
+// 特征值本身带单位 `u*u`。MP 密度带 `1/(u*u)`，由 `scalar/(u*u)` 表达。
+//
+// 与观测谱公式的划界：`spectrum` / `sorted_spectrum` / `spectral_gap` 输入**已观测矩阵**，
+// 输出实测谱的派生量；本文件输入**维度声明**，输出解析参照。两者是
+// 「观测谱 vs 参照谱」的两端，estimator 不同（`analytic_null_model` vs 实测），不得混。
+
+/// MP 支撑下端 `a = sigma^2 (1 - sqrt(gamma))^2`。
+formula spectral_mp_support_a<u>(gamma: ratio, sigma2: u*u) -> u*u =
+  sigma2 * (1 - sqrt(gamma)) * (1 - sqrt(gamma))
+
+/// MP 支撑上端 `b = sigma^2 (1 + sqrt(gamma))^2`。
+formula spectral_mp_support_b<u>(gamma: ratio, sigma2: u*u) -> u*u =
+  sigma2 * (1 + sqrt(gamma)) * (1 + sqrt(gamma))
+
+/// `0` 处原子质量 `max(0, 1 - 1/gamma)`；`gamma <= 1` 时为 0（无原子）。
+formula spectral_rank_atom(gamma: ratio) -> ratio =
+  where(gamma > 1, 1 - 1 / gamma, 0)
+
+/// MP 一阶矩 `int x rho(x) dx = sigma^2`（闭式）。
+formula spectral_mp_moment1<u>(gamma: ratio, sigma2: u*u) -> u*u = sigma2
+
+/// MP 二阶矩 `int x^2 rho(x) dx = sigma^4 (1 + gamma)`（闭式）。
+formula spectral_mp_moment2<u>(gamma: ratio, sigma2: u*u) -> u*u*u*u =
+  sigma2 * sigma2 * (1 + gamma)
+
+/// BBP 尖峰极限：`alpha <= 1 + sqrt(gamma)` 时回到 bulk 边缘 `(1+sqrt(gamma))^2`，
+/// 否则出孤点 `alpha + gamma*alpha/(alpha-1)`。`alpha` 是总体尖峰相对 `sigma^2` 的比值
+/// （无量纲），所以整条公式无量纲。
+formula spectral_bbp_limit(alpha: ratio, gamma: ratio) -> ratio =
+  where(
+    alpha <= 1 + sqrt(gamma),
+    (1 + sqrt(gamma)) * (1 + sqrt(gamma)),
+    alpha + gamma * alpha / (alpha - 1)
+  )
+
+/// MP 密度 `rho(x) = sqrt((b-x)(x-a)) / (2 pi gamma sigma^2 x)`；支撑外为 0。
+/// 两个实现细节都是**显式口径**，不是兜底：
+/// - 根号内的乘积先 `clamp` 到 `[0, b^2]`——`where` 不懒求值，支撑外会有负数进根号；
+/// - 边界 `0 * sigma2 * sigma2` 与 `b * b` 与操作数同单位（`u^4`），不靠无量纲字面量。
+/// 奇异点如实保留：`x = 0` 且 `gamma = 1` 时密度为 `x^{-1/2}` 奇异（求值给 NaN，
+/// `atlas-spectral` 的 Rust 核在该点显式返回 `+inf`）。
+formula spectral_mp_density<u>(x: u*u, gamma: ratio, sigma2: u*u) -> scalar/(u*u) =
+  where(
+    x < spectral_mp_support_a(gamma, sigma2),
+    0,
+    where(
+      x > spectral_mp_support_b(gamma, sigma2),
+      0,
+      sqrt(clamp(
+        (spectral_mp_support_b(gamma, sigma2) - x) * (x - spectral_mp_support_a(gamma, sigma2)),
+        0 * sigma2 * sigma2,
+        spectral_mp_support_b(gamma, sigma2) * spectral_mp_support_b(gamma, sigma2)
+      )) / (2 * 3.141592653589793 * gamma * sigma2 * x)
+    )
+  )

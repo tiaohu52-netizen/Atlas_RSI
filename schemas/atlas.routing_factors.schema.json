@@ -1,0 +1,37 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "Request-only model premises. There is no final forward, four-arm residual or answer here.",
+  "properties": {
+    "base_expert_weight": {
+      "description": "Second-gate expert coefficient at the unedited intermediate state.",
+      "format": "double",
+      "type": "number"
+    },
+    "edited_expert_weight": {
+      "description": "Second-gate expert coefficient at the edited intermediate state.",
+      "format": "double",
+      "type": "number"
+    },
+    "edited_state": {
+      "description": "Algebraic intermediate state under the declared first-slot edit, not a final output.",
+      "format": "double",
+      "type": "number"
+    },
+    "schema": {
+      "type": "string"
+    },
+    "subject": {
+      "description": "Physical condition digest; revision labels are not independent samples.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "base_expert_weight",
+    "edited_expert_weight",
+    "edited_state",
+    "schema",
+    "subject"
+  ],
+  "title": "RoutingFactors",
+  "type": "object"
+}

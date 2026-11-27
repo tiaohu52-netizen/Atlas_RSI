@@ -1,0 +1,255 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "EdgeDecl": {
+      "description": "一条声明的边。`a -> b`；`directed=true` 时方向是数据事实。",
+      "properties": {
+        "a": {
+          "description": "起点节点 id。",
+          "type": "string"
+        },
+        "b": {
+          "description": "终点节点 id。",
+          "type": "string"
+        },
+        "directed": {
+          "default": false,
+          "description": "是否是有向边。",
+          "type": "boolean"
+        },
+        "weight": {
+          "description": "权重（必须有限且非负）。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "a",
+        "b",
+        "weight"
+      ],
+      "type": "object"
+    },
+    "FamilyDecl": {
+      "description": "闭式图族声明（只用于精确核对；内核不认识任何具体图名以外的东西）。",
+      "properties": {
+        "kind": {
+          "description": "`\"path\"` / `\"cycle\"` / `\"complete\"` / `\"star\"`。",
+          "type": "string"
+        },
+        "n": {
+          "description": "节点数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "weight": {
+          "description": "统一边权。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "kind",
+        "n",
+        "weight"
+      ],
+      "type": "object"
+    },
+    "GraphDecl": {
+      "description": "声明图。",
+      "properties": {
+        "edges": {
+          "default": [],
+          "description": "边。",
+          "items": {
+            "$ref": "#/definitions/EdgeDecl"
+          },
+          "type": "array"
+        },
+        "node_ids": {
+          "description": "节点 id（只用于寻址；换标签不改谱）。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "weight_unit": {
+          "description": "权重单位（组合约定的特征值单位；缺省记 missing）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "node_ids"
+      ],
+      "type": "object"
+    },
+    "NullModelDecl": {
+      "description": "空模型参照（调用方声明的参考值；内核不自造系综）。",
+      "properties": {
+        "basis": {
+          "description": "参照依据。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "k": {
+          "description": "显著性倍数 k（声明 `|delta| > k*sd` 为显著）。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "lambda2": {
+          "description": "参照的 λ₂。",
+          "format": "double",
+          "type": "number"
+        },
+        "sd": {
+          "description": "参照散布（标准差）。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "lambda2"
+      ],
+      "type": "object"
+    },
+    "NumericsDecl": {
+      "description": "数值口径（全部由调用方声明，没有默认门限）。",
+      "properties": {
+        "max_iterations": {
+          "description": "幂迭代上限。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "shift_margin": {
+          "description": "平移余量：`alpha = lambda_max * (1 + shift_margin)`。",
+          "format": "double",
+          "type": "number"
+        },
+        "tol": {
+          "description": "收敛容差。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "max_iterations",
+        "shift_margin",
+        "tol"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "请求（输入端口 `atlas.spectrum_request/1`）。",
+  "properties": {
+    "bracket": {
+      "description": "Cheeger 界种类：`\"chung_normalized\"` / `\"mohar_combinatorial\"`。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "family": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/FamilyDecl"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "闭式图族（可选；声明后走精确核对）。"
+    },
+    "graph": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/GraphDecl"
+        }
+      ],
+      "description": "声明图。"
+    },
+    "id": {
+      "description": "预算 id。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "laplacian": {
+      "description": "拉普拉斯约定：`\"combinatorial\"` / `\"normalized_sym\"`。",
+      "type": "string"
+    },
+    "max_search_n": {
+      "description": "Cheeger 子集枚举预算（节点数上限）。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "null_model": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/NullModelDecl"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "空模型参照（可选；没有就不出显著性结论）。"
+    },
+    "numerics": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/NumericsDecl"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "数值口径（无闭式族时必需）。"
+    },
+    "schema": {
+      "description": "契约标识。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "seed": {
+      "description": "幂迭代随机起点的种子（缺省用度向量作起点）。",
+      "format": "uint64",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "symmetrization": {
+      "description": "symmetrization：`declared_undirected` / `sum` / `max` / `mean` / `refuse`。",
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "graph",
+    "laplacian"
+  ],
+  "title": "SpectrumRequest",
+  "type": "object"
+}

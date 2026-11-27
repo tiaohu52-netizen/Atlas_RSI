@@ -1,0 +1,138 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "ItemContrast": {
+      "description": "Per-item paired contrast.",
+      "properties": {
+        "arm_correct": {
+          "description": "Whether the arm argmax was the correct answer.",
+          "type": "boolean"
+        },
+        "arm_margin": {
+          "description": "Correct-minus-best-distractor log-probability gap in the arm.",
+          "format": "double",
+          "type": "number"
+        },
+        "baseline_correct": {
+          "description": "Whether the baseline argmax was the correct answer.",
+          "type": "boolean"
+        },
+        "baseline_margin": {
+          "description": "Correct-minus-best-distractor log-probability gap in the baseline.",
+          "format": "double",
+          "type": "number"
+        },
+        "delta_margin": {
+          "description": "Arm minus baseline margin.",
+          "format": "double",
+          "type": "number"
+        },
+        "delta_nll": {
+          "description": "Arm minus baseline answer NLL, when both sides measured it.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "id": {
+          "description": "Item identity.",
+          "type": "string"
+        },
+        "subject": {
+          "description": "Subject identity.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "arm_correct",
+        "arm_margin",
+        "baseline_correct",
+        "baseline_margin",
+        "delta_margin",
+        "id",
+        "subject"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "Aggregate paired contrast. One number never replaces the others.",
+  "properties": {
+    "arm": {
+      "description": "Intervention arm id.",
+      "type": "string"
+    },
+    "baseline": {
+      "description": "Baseline arm id.",
+      "type": "string"
+    },
+    "by_subject": {
+      "additionalProperties": {
+        "format": "double",
+        "type": "number"
+      },
+      "description": "Per-subject accuracy difference.",
+      "type": "object"
+    },
+    "delta_macro_accuracy": {
+      "description": "Arm minus baseline macro accuracy.",
+      "format": "double",
+      "type": "number"
+    },
+    "delta_micro_accuracy": {
+      "description": "Arm minus baseline micro accuracy.",
+      "format": "double",
+      "type": "number"
+    },
+    "items": {
+      "description": "Per-item contrasts, so flips stay visible.",
+      "items": {
+        "$ref": "#/definitions/ItemContrast"
+      },
+      "type": "array"
+    },
+    "macro_accuracy_arm": {
+      "description": "Subject-macro accuracy of the arm.",
+      "format": "double",
+      "type": "number"
+    },
+    "macro_accuracy_baseline": {
+      "description": "Subject-macro accuracy of the baseline.",
+      "format": "double",
+      "type": "number"
+    },
+    "mean_delta_margin": {
+      "description": "Mean per-item margin difference.",
+      "format": "double",
+      "type": "number"
+    },
+    "mean_delta_nll": {
+      "description": "Mean per-item NLL difference; `None` unless every item measured NLL.",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "n": {
+      "description": "Paired item count.",
+      "format": "uint64",
+      "minimum": 0.0,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "arm",
+    "baseline",
+    "by_subject",
+    "delta_macro_accuracy",
+    "delta_micro_accuracy",
+    "items",
+    "macro_accuracy_arm",
+    "macro_accuracy_baseline",
+    "mean_delta_margin",
+    "n"
+  ],
+  "title": "BenchmarkContrast",
+  "type": "object"
+}

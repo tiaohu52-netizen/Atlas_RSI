@@ -1,0 +1,77 @@
+{
+  "rule_family": "crystal",
+  "rules": [
+    "crystal.lineage"
+  ],
+  "covered_rules": [
+    "crystal.lineage"
+  ],
+  "killrate_families": [
+    "crystal"
+  ],
+  "default_baseline": "crates/atlas-check/src/rules/capability_closure/tests.rs::crystal_value()（self_consistent_crystal_passes）",
+  "mutations": [
+    {
+      "check": "crystal.missing_typed_output",
+      "family": "crystal",
+      "pointer": "/candidates/0/composition/typed_output",
+      "replacement": null,
+      "mutation": "单根结晶抹掉 typed_output",
+      "rationale": "只有一个输出的候选必须声明 typed_output，否则注册后不会成为该 schema 的生产者；Option 字段置 null 等价于负例的删键",
+      "source_test": "crates/atlas-check/src/rules/capability_closure/tests.rs::a_single_root_crystal_must_declare_its_typed_output"
+    },
+    {
+      "check": "crystal.typed_output_wrong_step",
+      "family": "crystal",
+      "pointer": "/candidates/0/composition/typed_output/step",
+      "replacement": "other",
+      "mutation": "typed_output 指向非唯一输出的步骤",
+      "rationale": "typed_output.step 必须是该组合的唯一输出",
+      "source_test": "crates/atlas-check/src/rules/capability_closure/tests.rs::a_typed_output_must_name_the_single_root"
+    },
+    {
+      "check": "crystal.count_lie",
+      "family": "crystal",
+      "pointer": "/candidates/0/count",
+      "replacement": 3,
+      "mutation": "把出现次数改成 3（lineage 只有 2 条）",
+      "rationale": "count 必须等于 lineage 条数",
+      "source_test": "crates/atlas-check/src/rules/capability_closure/tests.rs::crystal_count_must_match_lineage"
+    },
+    {
+      "check": "crystal.digest_lie",
+      "family": "crystal",
+      "pointer": "/candidates/0/digest",
+      "replacement": "sha256:0000",
+      "mutation": "把手算路径摘要换成假摘要",
+      "rationale": "digest 必须可由 path 复算",
+      "source_test": "crates/atlas-check/src/rules/capability_closure/tests.rs::crystal_digest_must_be_recomputable"
+    },
+    {
+      "check": "crystal.conditions_lie",
+      "family": "crystal",
+      "pointer": "/candidates/0/conditions",
+      "replacement": {
+        "seed": {
+          "1": 3
+        }
+      },
+      "mutation": "把条件直方图改成 seed=1 出现 3 次",
+      "rationale": "条件直方图必须由 lineage 复算（实际 2 次）",
+      "source_test": "crates/atlas-check/src/rules/capability_closure/tests.rs::crystal_conditions_must_match_lineage"
+    },
+    {
+      "check": "crystal.hidden_condition_drift",
+      "family": "crystal",
+      "pointer": "/candidates/0/lineage/1/conditions",
+      "replacement": {
+        "seed": "2"
+      },
+      "mutation": "把第二条血统的条件改成 seed=2（漂移藏进 lineage）",
+      "rationale": "conditioned 必须与实际漂移条件一致",
+      "source_test": "crates/atlas-check/src/rules/capability_closure/tests.rs::crystal_cannot_hide_a_drifting_condition"
+    }
+  ],
+  "uncovered_rules": [],
+  "notes": []
+}

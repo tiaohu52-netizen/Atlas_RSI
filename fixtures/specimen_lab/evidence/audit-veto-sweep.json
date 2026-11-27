@@ -1,0 +1,493 @@
+{
+  "environment": {
+    "os": "Windows",
+    "device": "cpu",
+    "python": "3.11.15",
+    "torch": "2.8.0+cpu",
+    "numpy": "2.4.6"
+  },
+  "interface": "python -m examples.audit_veto_sweep OUTPUT.json",
+  "scope": "Graded continuous surfaces on callable targets with known interior truth. Veto = audit.within_tolerance is False. Linear/quadratic are in-class controls; product_interior and smooth are mismatches. The claims are about the audit's specificity as an instrument verdict: whether held-out points distinguish in-class from out-of-class mechanisms.",
+  "rows": [
+    {
+      "family": "linear",
+      "seed": 41,
+      "truth": {
+        "w": [
+          -0.7138758600253716,
+          -1.615684882137149
+        ],
+        "b": -1.3358531027434593
+      },
+      "exhaustive": false,
+      "observed_inputs": 4,
+      "rounds": 6,
+      "limitation": null,
+      "audit_within_tolerance": true,
+      "audit_max_abs_error": 4.440892098500626e-16,
+      "audit_points": 4
+    },
+    {
+      "family": "linear",
+      "seed": 7,
+      "truth": {
+        "w": [
+          -1.0570034110010258,
+          -2.0949049564529885
+        ],
+        "b": 0.603737892159415
+      },
+      "exhaustive": false,
+      "observed_inputs": 4,
+      "rounds": 6,
+      "limitation": null,
+      "audit_within_tolerance": true,
+      "audit_max_abs_error": 0.0,
+      "audit_points": 4
+    },
+    {
+      "family": "linear",
+      "seed": 13,
+      "truth": {
+        "w": [
+          -1.4459490497071585,
+          1.1115479577872218
+        ],
+        "b": 0.7363276720644429
+      },
+      "exhaustive": false,
+      "observed_inputs": 4,
+      "rounds": 6,
+      "limitation": null,
+      "audit_within_tolerance": true,
+      "audit_max_abs_error": 0.0,
+      "audit_points": 4
+    },
+    {
+      "family": "linear",
+      "seed": 23,
+      "truth": {
+        "w": [
+          2.549191509755671,
+          2.691634667959063
+        ],
+        "b": 1.5697333761943173
+      },
+      "exhaustive": false,
+      "observed_inputs": 4,
+      "rounds": 6,
+      "limitation": null,
+      "audit_within_tolerance": true,
+      "audit_max_abs_error": 8.881784197001252e-16,
+      "audit_points": 4
+    },
+    {
+      "family": "linear",
+      "seed": 57,
+      "truth": {
+        "w": [
+          -2.7446057185045385,
+          0.538118702409923
+        ],
+        "b": -1.922756754611254
+      },
+      "exhaustive": false,
+      "observed_inputs": 4,
+      "rounds": 6,
+      "limitation": null,
+      "audit_within_tolerance": true,
+      "audit_max_abs_error": 8.881784197001252e-16,
+      "audit_points": 4
+    },
+    {
+      "family": "linear",
+      "seed": 91,
+      "truth": {
+        "w": [
+          -2.498876873078486,
+          -1.965754152796822
+        ],
+        "b": 0.7352462017097254
+      },
+      "exhaustive": false,
+      "observed_inputs": 4,
+      "rounds": 6,
+      "limitation": null,
+      "audit_within_tolerance": true,
+      "audit_max_abs_error": 0.0,
+      "audit_points": 4
+    },
+    {
+      "family": "linear",
+      "seed": 5,
+      "truth": {
+        "w": [
+          0.7374101693382116,
+          1.450721935564376
+        ],
+        "b": 1.1807742622627866
+      },
+      "exhaustive": false,
+      "observed_inputs": 4,
+      "rounds": 6,
+      "limitation": null,
+      "audit_within_tolerance": true,
+      "audit_max_abs_error": 2.220446049250313e-16,
+      "audit_points": 4
+    },
+    {
+      "family": "linear",
+      "seed": 64,
+      "truth": {
+        "w": [
+          -0.14305042662392609,
+          0.7813143259133106
+        ],
+        "b": -0.38415612172610825
+      },
+      "exhaustive": false,
+      "observed_inputs": 4,
+      "rounds": 6,
+      "limitation": null,
+      "audit_within_tolerance": true,
+      "audit_max_abs_error": 2.7755575615628914e-17,
+      "audit_points": 4
+    },
+    {
+      "family": "quadratic",
+      "seed": 41,
+      "truth": {
+        "c": -0.9518344800338285
+      },
+      "exhaustive": false,
+      "observed_inputs": 4,
+      "rounds": 6,
+      "limitation": null,
+      "audit_within_tolerance": true,
+      "audit_max_abs_error": 1.1102230246251565e-16,
+      "audit_points": 4
+    },
+    {
+      "family": "quadratic",
+      "seed": 7,
+      "truth": {
+        "c": -1.409337881334701
+      },
+      "exhaustive": false,
+      "observed_inputs": 4,
+      "rounds": 6,
+      "limitation": null,
+      "audit_within_tolerance": true,
+      "audit_max_abs_error": 1.1102230246251565e-16,
+      "audit_points": 4
+    },
+    {
+      "family": "quadratic",
+      "seed": 13,
+      "truth": {
+        "c": -1.9279320662762114
+      },
+      "exhaustive": false,
+      "observed_inputs": 4,
+      "rounds": 6,
+      "limitation": null,
+      "audit_within_tolerance": true,
+      "audit_max_abs_error": 1.1102230246251565e-16,
+      "audit_points": 4
+    },
+    {
+      "family": "quadratic",
+      "seed": 23,
+      "truth": {
+        "c": 3.398922013007562
+      },
+      "exhaustive": false,
+      "observed_inputs": 4,
+      "rounds": 6,
+      "limitation": null,
+      "audit_within_tolerance": true,
+      "audit_max_abs_error": 4.440892098500626e-16,
+      "audit_points": 4
+    },
+    {
+      "family": "quadratic",
+      "seed": 57,
+      "truth": {
+        "c": -3.659474291339385
+      },
+      "exhaustive": false,
+      "observed_inputs": 4,
+      "rounds": 6,
+      "limitation": null,
+      "audit_within_tolerance": true,
+      "audit_max_abs_error": 4.440892098500626e-16,
+      "audit_points": 4
+    },
+    {
+      "family": "quadratic",
+      "seed": 91,
+      "truth": {
+        "c": -3.3318358307713147
+      },
+      "exhaustive": false,
+      "observed_inputs": 4,
+      "rounds": 6,
+      "limitation": null,
+      "audit_within_tolerance": true,
+      "audit_max_abs_error": 0.0,
+      "audit_points": 4
+    },
+    {
+      "family": "quadratic",
+      "seed": 5,
+      "truth": {
+        "c": 0.9832135591176154
+      },
+      "exhaustive": false,
+      "observed_inputs": 4,
+      "rounds": 6,
+      "limitation": null,
+      "audit_within_tolerance": true,
+      "audit_max_abs_error": 1.1102230246251565e-16,
+      "audit_points": 4
+    },
+    {
+      "family": "quadratic",
+      "seed": 64,
+      "truth": {
+        "c": -0.19073390216523478
+      },
+      "exhaustive": false,
+      "observed_inputs": 4,
+      "rounds": 6,
+      "limitation": null,
+      "audit_within_tolerance": true,
+      "audit_max_abs_error": 1.3877787807814457e-17,
+      "audit_points": 4
+    },
+    {
+      "family": "product_interior",
+      "seed": 41,
+      "truth": {
+        "c": 4.6671448299704
+      },
+      "exhaustive": false,
+      "observed_inputs": 4,
+      "rounds": 6,
+      "limitation": null,
+      "audit_within_tolerance": true,
+      "audit_max_abs_error": 1.5543122344752192e-15,
+      "audit_points": 4
+    },
+    {
+      "family": "product_interior",
+      "seed": 7,
+      "truth": {
+        "c": 4.2668293538321365
+      },
+      "exhaustive": false,
+      "observed_inputs": 4,
+      "rounds": 6,
+      "limitation": null,
+      "audit_within_tolerance": true,
+      "audit_max_abs_error": 3.552713678800501e-15,
+      "audit_points": 4
+    },
+    {
+      "family": "product_interior",
+      "seed": 13,
+      "truth": {
+        "c": 3.8130594420083153
+      },
+      "exhaustive": false,
+      "observed_inputs": 4,
+      "rounds": 6,
+      "limitation": null,
+      "audit_within_tolerance": true,
+      "audit_max_abs_error": 1.7763568394002505e-15,
+      "audit_points": 4
+    },
+    {
+      "family": "product_interior",
+      "seed": 23,
+      "truth": {
+        "c": 8.474056761381616
+      },
+      "exhaustive": false,
+      "observed_inputs": 4,
+      "rounds": 6,
+      "limitation": null,
+      "audit_within_tolerance": true,
+      "audit_max_abs_error": 7.105427357601002e-15,
+      "audit_points": 4
+    },
+    {
+      "family": "product_interior",
+      "seed": 57,
+      "truth": {
+        "c": 2.2979599950780383
+      },
+      "exhaustive": false,
+      "observed_inputs": 4,
+      "rounds": 6,
+      "limitation": null,
+      "audit_within_tolerance": true,
+      "audit_max_abs_error": 2.220446049250313e-15,
+      "audit_points": 4
+    },
+    {
+      "family": "product_interior",
+      "seed": 91,
+      "truth": {
+        "c": 2.5846436480750996
+      },
+      "exhaustive": false,
+      "observed_inputs": 4,
+      "rounds": 6,
+      "limitation": null,
+      "audit_within_tolerance": true,
+      "audit_max_abs_error": 1.9984014443252818e-15,
+      "audit_points": 4
+    },
+    {
+      "family": "product_interior",
+      "seed": 5,
+      "truth": {
+        "c": 6.3603118642279135
+      },
+      "exhaustive": false,
+      "observed_inputs": 4,
+      "rounds": 6,
+      "limitation": null,
+      "audit_within_tolerance": true,
+      "audit_max_abs_error": 4.440892098500626e-15,
+      "audit_points": 4
+    },
+    {
+      "family": "product_interior",
+      "seed": 64,
+      "truth": {
+        "c": 5.33310783560542
+      },
+      "exhaustive": false,
+      "observed_inputs": 4,
+      "rounds": 6,
+      "limitation": null,
+      "audit_within_tolerance": true,
+      "audit_max_abs_error": 3.9968028886505635e-15,
+      "audit_points": 4
+    },
+    {
+      "family": "smooth",
+      "seed": 41,
+      "truth": {
+        "freq": 6.524082759983086
+      },
+      "exhaustive": false,
+      "observed_inputs": 2,
+      "rounds": 4,
+      "limitation": null,
+      "audit_within_tolerance": false,
+      "audit_max_abs_error": 7.2715290973413e-05,
+      "audit_points": 2
+    },
+    {
+      "family": "smooth",
+      "seed": 7,
+      "truth": {
+        "freq": 6.29533105933265
+      },
+      "exhaustive": false,
+      "observed_inputs": 2,
+      "rounds": 4,
+      "limitation": null,
+      "audit_within_tolerance": false,
+      "audit_max_abs_error": 0.00010096017454530593,
+      "audit_points": 2
+    },
+    {
+      "family": "smooth",
+      "seed": 13,
+      "truth": {
+        "freq": 6.036033966861894
+      },
+      "exhaustive": false,
+      "observed_inputs": 2,
+      "rounds": 4,
+      "limitation": null,
+      "audit_within_tolerance": false,
+      "audit_max_abs_error": 7.425843533404031e-05,
+      "audit_points": 2
+    },
+    {
+      "family": "smooth",
+      "seed": 23,
+      "truth": {
+        "freq": 8.699461006503782
+      },
+      "exhaustive": false,
+      "observed_inputs": 2,
+      "rounds": 4,
+      "limitation": null,
+      "audit_within_tolerance": false,
+      "audit_max_abs_error": 0.12227909136285453,
+      "audit_points": 2
+    },
+    {
+      "family": "smooth",
+      "seed": 57,
+      "truth": {
+        "freq": 5.170262854330307
+      },
+      "exhaustive": false,
+      "observed_inputs": 2,
+      "rounds": 4,
+      "limitation": null,
+      "audit_within_tolerance": false,
+      "audit_max_abs_error": 3.5490043252400794e-05,
+      "audit_points": 2
+    },
+    {
+      "family": "smooth",
+      "seed": 91,
+      "truth": {
+        "freq": 5.334082084614343
+      },
+      "exhaustive": false,
+      "observed_inputs": 2,
+      "rounds": 4,
+      "limitation": null,
+      "audit_within_tolerance": false,
+      "audit_max_abs_error": 9.973032569043916e-05,
+      "audit_points": 2
+    },
+    {
+      "family": "smooth",
+      "seed": 5,
+      "truth": {
+        "freq": 7.491606779558808
+      },
+      "exhaustive": false,
+      "observed_inputs": 2,
+      "rounds": 4,
+      "limitation": null,
+      "audit_within_tolerance": false,
+      "audit_max_abs_error": 0.0010605619361426788,
+      "audit_points": 2
+    },
+    {
+      "family": "smooth",
+      "seed": 64,
+      "truth": {
+        "freq": 6.904633048917383
+      },
+      "exhaustive": false,
+      "observed_inputs": 2,
+      "rounds": 4,
+      "limitation": null,
+      "audit_within_tolerance": false,
+      "audit_max_abs_error": 3.068663660421578e-05,
+      "audit_points": 2
+    }
+  ]
+}

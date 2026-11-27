@@ -1,0 +1,5 @@
+/// 随机游走谱隙 `γ = 1 − λ₂`。
+formula rwalk_spectral_gap(lambda2: scalar) -> scalar = 1.0 - lambda2
+
+/// 弛豫时间 `1/γ`。
+formula rwalk_relaxation_time(lambda2: scalar) -> scalar = 1.0 / (1.0 - lambda2)

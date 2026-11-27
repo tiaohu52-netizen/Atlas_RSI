@@ -1,0 +1,19 @@
+[package]
+name = "atlas-order"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "多轴偏序的前沿、反链、Dilworth 宽度与 Mirsky 分层；零模型、零 payload"
+
+[features]
+default = ["schema"]
+schema = ["dep:schemars"]
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+schemars = { workspace = true, optional = true }
+
+[dev-dependencies]
+serde_json = { workspace = true }

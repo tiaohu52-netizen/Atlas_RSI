@@ -1,0 +1,95 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "Result of a transport comparison.",
+  "properties": {
+    "difference": {
+      "description": "Absolute difference, when both sides have an `ok` response.",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "domain": {
+      "description": "Domain declared by the transport.",
+      "type": "string"
+    },
+    "from_unit": {
+      "description": "Source unit id, echoed for audit.",
+      "type": "string"
+    },
+    "outcome": {
+      "description": "Underlying comparison outcome.",
+      "type": "string"
+    },
+    "provenance": {
+      "additionalProperties": true,
+      "default": {},
+      "description": "Open provenance.",
+      "type": "object"
+    },
+    "reason": {
+      "description": "Why not a stronger status.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "relative_difference": {
+      "description": "Relative difference.",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "Schema id.",
+      "type": "string"
+    },
+    "status": {
+      "description": "`comparable` / `incomparable` / `undetermined`.",
+      "type": "string"
+    },
+    "to_unit": {
+      "description": "Target unit id, echoed for audit.",
+      "type": "string"
+    },
+    "transport_id": {
+      "description": "Transport id.",
+      "type": "string"
+    },
+    "transport_status": {
+      "description": "Declared transport status (`proposed` / `validated` / `invalidated`).",
+      "type": "string"
+    },
+    "unexplained": {
+      "default": [],
+      "description": "Comparison gaps.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "validation_refs": {
+      "default": [],
+      "description": "Evidence references declared by the transport.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "domain",
+    "from_unit",
+    "outcome",
+    "schema",
+    "status",
+    "to_unit",
+    "transport_id",
+    "transport_status"
+  ],
+  "title": "UnitTransportResult",
+  "type": "object"
+}

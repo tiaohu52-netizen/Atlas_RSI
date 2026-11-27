@@ -1,0 +1,27 @@
+// 随机化数值线性代数概率界公式（K12 接入）。
+//
+// 这里是**纯公式数据**：Halko–Martinsson–Tropp 的 oversampling 因子、Johnson–Lindenstrauss
+// 失败概率与幂迭代谱间隙改进因子写成公式，由通用求值器执行，Rust 侧没有逐项分支。
+//
+// 单位：所有参数与返回都是无量纲标量（`scalar` / `ratio`）。
+//
+// 与 atlas-randnla 的分工：公式行是**闭式登记**；Eckart–Young 尾部求和（需要切片）、
+// HMT 界与确定性界的合成、`p`/`k`/`σ` 的域外判定都落在 `atlas-randnla` 的纯函数里。
+// 两者在 `atlas-randnla` 的 `randnla::tests` 里逐条对照。
+//
+// 不在公式语言里的部分（如实登记，不冒充已登记）：
+// - Frobenius / 谱范数尾部 `sqrt(Σ_{j>k} σ_j²)`：需要从第 k 项到末尾的求和，语言无切片；
+// - HMT 定理 10.7 的完整形式（尾部与因子的乘积）：在 Rust 里合成；
+// - `p < 2` / 谱长 ≤ k / σ_k ≤ 0 / JL 参数越界的域外分支：由 crate 产出 `undetermined`。
+
+/// HMT 定理 10.7 的 oversampling 因子 `sqrt(1 + k/(p−1))`（要求 `p > 1`）。
+formula randnla_hmt_factor(k: scalar, p: scalar) -> ratio = sqrt(1.0 + k / (p - 1.0))
+
+/// Johnson–Lindenstrauss 失败概率 `2·exp(−c·ε²·m)`。
+formula randnla_jl_failure(eps: scalar, m: scalar, c: scalar) -> ratio =
+  2.0 * exp(-c * eps * eps * m)
+
+/// 幂迭代谱间隙改进因子 `(σ_{k+1}/σ_k)^{2q}`（HMT §10.5 的启发式，非定理界）。
+formula randnla_power_iteration_factor(
+  sigma_k1: scalar, sigma_k: scalar, q: scalar
+) -> ratio = exp(2.0 * q * log(sigma_k1 / sigma_k))

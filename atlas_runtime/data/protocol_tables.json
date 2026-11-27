@@ -1,0 +1,304 @@
+{
+  "source": "Atlas protocol vocabularies; migrated from Python module-level literals (W5, 2026-11-04)",
+  "note": "名单是数据不是代码；新增/替换词表只改本文件。data_tables.ref() 在首次使用时读盘。",
+  "tables": {
+    "hf_generic._tiny": {
+      "kind": "dict",
+      "value": {
+        "llama": {
+          "config": "LlamaConfig",
+          "kv_heads": true
+        },
+        "qwen2": {
+          "config": "Qwen2Config",
+          "kv_heads": true
+        },
+        "gpt2": {
+          "config": "GPT2Config",
+          "kv_heads": false
+        },
+        "mistral": {
+          "config": "MistralConfig",
+          "kv_heads": true
+        },
+        "phi3": {
+          "config": "Phi3Config",
+          "kv_heads": true
+        },
+        "gemma2": {
+          "config": "Gemma2Config",
+          "kv_heads": true
+        }
+      }
+    },
+    "registry._name_sources": {
+      "kind": "list",
+      "value": [
+        "artifact-declared",
+        "declaration-declared",
+        "adapter-declared"
+      ]
+    },
+    "probe_prescribe.linear_target_roles": {
+      "kind": "tuple",
+      "value": [
+        "attention-like",
+        "mlp-like",
+        "moe-expert"
+      ]
+    },
+    "probe_prescribe.role_param_roles": {
+      "kind": "tuple",
+      "value": [
+        "attention-like",
+        "mlp-like",
+        "moe-expert",
+        "ssm-like",
+        "embed-like",
+        "lm_head"
+      ]
+    },
+    "run_adapt.arms": {
+      "kind": "tuple",
+      "value": [
+        "base",
+        "ngram",
+        "q4",
+        "joint"
+      ]
+    },
+    "run_compose.arms": {
+      "kind": "tuple",
+      "value": [
+        "base",
+        "ngram",
+        "lora",
+        "joint"
+      ]
+    },
+    "run_space.classes": {
+      "kind": "tuple",
+      "value": [
+        "cjk",
+        "latin",
+        "digit",
+        "punct",
+        "other",
+        "special"
+      ]
+    },
+    "corpus.freq_labels": {
+      "kind": "tuple",
+      "value": [
+        "1",
+        "2-3",
+        "4-10",
+        "11-100",
+        "101-1k",
+        ">1k"
+      ]
+    },
+    "core._unknown_caliber": {
+      "kind": "tuple",
+      "value": [
+        "n/a",
+        "?",
+        ""
+      ]
+    },
+    "declaration.role_order": {
+      "kind": "list",
+      "value": [
+        "lm_head",
+        "embed-like",
+        "norm-like",
+        "attention-like",
+        "ssm-like",
+        "mlp-like",
+        "moe-block",
+        "moe-router",
+        "moe-expert"
+      ]
+    },
+    "declaration.expert_count_keys": {
+      "kind": "tuple",
+      "value": [
+        "num_experts",
+        "num_local_experts",
+        "n_routed_experts",
+        "moe_num_experts",
+        "num_experts_per_layer",
+        "n_expert"
+      ]
+    },
+    "flow_archify._component_type": {
+      "kind": "dict",
+      "value": {
+        "load_batches": "database",
+        "ngram_stats": "database",
+        "measure_metric": "backend",
+        "intervene": "security",
+        "compare": "backend",
+        "decide": "external"
+      }
+    },
+    "flow_archify._stage": {
+      "kind": "dict",
+      "value": {
+        "load_batches": "data",
+        "ngram_stats": "data",
+        "measure_metric": "compute",
+        "intervene": "compute",
+        "compare": "compute",
+        "decide": "decision"
+      }
+    },
+    "flow_archify._stage_label": {
+      "kind": "dict",
+      "value": {
+        "data": "Data / corpus",
+        "compute": "Measure · intervene · compare",
+        "decision": "Decision gate"
+      }
+    },
+    "component_index._allowed_levels": {
+      "kind": "set",
+      "value": [
+        "declared",
+        "derived",
+        "observed"
+      ]
+    },
+    "component_index.__all__": {
+      "kind": "list",
+      "value": [
+        "SCHEMA",
+        "read_index",
+        "write_index",
+        "validate_index",
+        "validate_root_index"
+      ]
+    },
+    "intervention.primitives": {
+      "kind": "tuple",
+      "value": [
+        "ablate",
+        "scale",
+        "project_out",
+        "mean_ablate",
+        "shuffle"
+      ]
+    },
+    "parameter_edit.operations": {
+      "kind": "tuple",
+      "value": [
+        "zero",
+        "scale",
+        "set"
+      ]
+    },
+    "aggregate.__all__": {
+      "kind": "list",
+      "value": [
+        "SCHEMA",
+        "STATUS_ORDER",
+        "PORT_KINDS",
+        "LEVELS",
+        "KNOWN_OPS",
+        "MARKER_OPS",
+        "ObservationRecord",
+        "Aggregator",
+        "aggregate_events"
+      ]
+    },
+    "aggregate.status_order": {
+      "kind": "dict",
+      "value": {
+        "ok": 0,
+        "dropped": 1,
+        "missing": 2,
+        "undetermined": 3,
+        "needs_backend": 4,
+        "error": 5
+      }
+    },
+    "aggregate.port_kinds": {
+      "kind": "tuple",
+      "value": [
+        "primary",
+        "side",
+        "event",
+        "artifact"
+      ]
+    },
+    "aggregate.levels": {
+      "kind": "tuple",
+      "value": [
+        "l1",
+        "l2",
+        "l3",
+        "unknown"
+      ]
+    },
+    "aggregate.measure_keys": {
+      "kind": "tuple",
+      "value": [
+        "value",
+        "loss",
+        "norm",
+        "norm_sq",
+        "grad_norm",
+        "mean",
+        "rms"
+      ]
+    },
+    "resolver.__all__": {
+      "kind": "list",
+      "value": [
+        "TreeIndex",
+        "NodeResolver",
+        "parse_selector",
+        "matches_selector"
+      ]
+    },
+    "space_geom.classes": {
+      "kind": "tuple",
+      "value": [
+        "cjk",
+        "latin",
+        "digit",
+        "punct",
+        "other",
+        "special"
+      ]
+    },
+    "render.caliber_fields": {
+      "kind": "tuple",
+      "value": [
+        "estimator",
+        "rowset",
+        "n",
+        "aggregation",
+        "scope"
+      ]
+    },
+    "render.caliber_labels": {
+      "kind": "tuple",
+      "value": [
+        "估计器",
+        "行集",
+        "n",
+        "聚合",
+        "scope"
+      ]
+    },
+    "slots_table.channels": {
+      "kind": "tuple",
+      "value": [
+        "decode_bias",
+        "target_aux",
+        "both"
+      ]
+    }
+  }
+}

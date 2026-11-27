@@ -1,0 +1,43 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "读数（产物 `atlas.rwalk/1`）。",
+  "properties": {
+    "provenance": {
+      "description": "输入来源与级别。"
+    },
+    "reason": {
+      "description": "非 ready 时必填。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "relaxation_time": {
+      "description": "弛豫时间。",
+      "format": "double",
+      "type": "number"
+    },
+    "schema": {
+      "description": "产物 schema 标识。",
+      "type": "string"
+    },
+    "spectral_gap": {
+      "description": "谱隙。",
+      "format": "double",
+      "type": "number"
+    },
+    "status": {
+      "description": "`ready` / `missing` / `undetermined` / `needs_backend`。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "provenance",
+    "relaxation_time",
+    "schema",
+    "spectral_gap",
+    "status"
+  ],
+  "title": "Rwalk",
+  "type": "object"
+}

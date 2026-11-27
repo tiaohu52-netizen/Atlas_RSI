@@ -1,0 +1,89 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "特征系统条件读数（产物 `atlas.eigen_condition/1`）。",
+  "properties": {
+    "bauers_fike_bound": {
+      "description": "Bauer–Fike 界。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "condition_numbers": {
+      "description": "逐特征值 Wilkinson 条件数。",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "departure_from_normality": {
+      "description": "离开正规性的距离 `D_F`。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "norm": {
+      "description": "实际使用的范数。",
+      "type": "string"
+    },
+    "power_growth": {
+      "description": "幂有界性读数。",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "provenance": {
+      "description": "输入来源与级别。"
+    },
+    "pseudospectrum_member": {
+      "description": "伪谱成员判定。",
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "reason": {
+      "description": "非 ready 时必填。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "resolvent_norm": {
+      "description": "预解范数（所声明的范数）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "产物 schema 标识。",
+      "type": "string"
+    },
+    "status": {
+      "description": "`ready` / `missing` / `undetermined` / `needs_backend`。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "norm",
+    "provenance",
+    "schema",
+    "status"
+  ],
+  "title": "EigenCondition",
+  "type": "object"
+}

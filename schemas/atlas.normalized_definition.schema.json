@@ -1,0 +1,79 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "NormalizedDefinition": {
+      "description": "一条定义的规范形与内容摘要。",
+      "properties": {
+        "canonical": {
+          "description": "规范形文本（人可复核；同一段文本必然同一个摘要）。",
+          "type": "string"
+        },
+        "dependencies": {
+          "description": "被这条定义引用到的其它定义摘要（一层即够：被引者的摘要已经传递了它自己的依赖）。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "digest": {
+          "description": "内容摘要：`sha256:<hex>`，由 `canonical` 算出。",
+          "type": "string"
+        },
+        "kind": {
+          "description": "定义形态：`formula`（有公式体）/ `declare`（声明-only 签名）。",
+          "type": "string"
+        },
+        "name": {
+          "description": "展示名（名字**不进摘要**：§2.3「名字只作展示」）。",
+          "type": "string"
+        },
+        "ops": {
+          "description": "这条定义声明的算子名（来自 `@op`，展示与路由用）。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "canonical",
+        "digest",
+        "kind",
+        "name"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "`normalize` 的产物：一组定义及其内容摘要。",
+  "properties": {
+    "definitions": {
+      "description": "按名字典序排列的定义摘要。",
+      "items": {
+        "$ref": "#/definitions/NormalizedDefinition"
+      },
+      "type": "array"
+    },
+    "format": {
+      "description": "规范形文本的格式版本（见 [`NORMALIZE_FORMAT`]）。",
+      "type": "string"
+    },
+    "schema": {
+      "description": "契约标识。",
+      "type": "string"
+    },
+    "shadowed": {
+      "description": "本次输入覆盖了哪条分发定义（同名覆盖必须可见，不静默替换）。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "definitions",
+    "format",
+    "schema"
+  ],
+  "title": "NormalizedDefinitions",
+  "type": "object"
+}

@@ -1,0 +1,21 @@
+{
+  "op": "specimen_oracle",
+  "source": {
+    "format": "atlas-multilinear-specimen-v1",
+    "axes": ["x", "y"],
+    "terms": [
+      {"axes": [], "coefficient": [2]},
+      {"axes": ["x"], "coefficient": [1]},
+      {"axes": ["y"], "coefficient": [3]},
+      {"axes": ["x", "y"], "coefficient": [5]}
+    ],
+    "readout": {"leaves": []},
+    "reference": {"active": []}
+  },
+  "operators": {
+    "delta": [{"sub": [{"probe": {"mask": [], "output": 0}}, {"probe": {"mask": ["x"], "output": 0}}]}]
+  },
+  "steps": ["delta"],
+  "targets": [{"mask": [], "outputs": [0]}],
+  "plan": [[]]
+}

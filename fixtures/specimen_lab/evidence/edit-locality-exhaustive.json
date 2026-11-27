@@ -1,0 +1,99 @@
+{
+  "target_laws": {
+    "outcomes": 3,
+    "reference_grid_denominator": 4,
+    "cost_values": [
+      -1,
+      0,
+      1
+    ],
+    "extrema_checked": 2025
+  },
+  "continuations": {
+    "alphabet": 2,
+    "horizon": 2,
+    "conditional_probabilities": [
+      "0",
+      "1/2",
+      "1"
+    ],
+    "pairs": 729,
+    "intervals_checked": 1377,
+    "equal_first_distribution_witness": {
+      "p": [
+        1,
+        0,
+        0
+      ],
+      "q": [
+        1,
+        2,
+        2
+      ],
+      "two_step_tv": "1",
+      "trace": [
+        {
+          "suffix": [],
+          "lower": {
+            "value": 0.0,
+            "fraction": "0"
+          },
+          "upper": {
+            "value": 1.0,
+            "fraction": "1"
+          },
+          "unresolved_lattice_overlap": {
+            "value": 1.0,
+            "fraction": "1"
+          },
+          "rounding_allowance": {
+            "value": 0.0,
+            "fraction": "0"
+          }
+        },
+        {
+          "suffix": [
+            0
+          ],
+          "lower": {
+            "value": 0.5,
+            "fraction": "1/2"
+          },
+          "upper": {
+            "value": 1.0,
+            "fraction": "1"
+          },
+          "unresolved_lattice_overlap": {
+            "value": 0.5,
+            "fraction": "1/2"
+          },
+          "rounding_allowance": {
+            "value": 0.0,
+            "fraction": "0"
+          }
+        },
+        {
+          "suffix": [
+            1
+          ],
+          "lower": {
+            "value": 1.0,
+            "fraction": "1"
+          },
+          "upper": {
+            "value": 1.0,
+            "fraction": "1"
+          },
+          "unresolved_lattice_overlap": {
+            "value": 0.0,
+            "fraction": "0"
+          },
+          "rounding_allowance": {
+            "value": 0.0,
+            "fraction": "0"
+          }
+        }
+      ]
+    }
+  }
+}

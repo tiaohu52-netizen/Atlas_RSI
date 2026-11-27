@@ -1,0 +1,43 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "读数（产物 `atlas.cacheio/1`）。",
+  "properties": {
+    "matmul_io": {
+      "description": "矩阵乘法 I/O 界（leading 阶）。",
+      "format": "double",
+      "type": "number"
+    },
+    "provenance": {
+      "description": "输入来源与级别。"
+    },
+    "reason": {
+      "description": "非 ready 时必填。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "scan_io": {
+      "description": "扫描 I/O 次数。",
+      "format": "double",
+      "type": "number"
+    },
+    "schema": {
+      "description": "产物 schema 标识。",
+      "type": "string"
+    },
+    "status": {
+      "description": "`ready` / `missing` / `undetermined` / `needs_backend`。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "matmul_io",
+    "provenance",
+    "scan_io",
+    "schema",
+    "status"
+  ],
+  "title": "CacheIo",
+  "type": "object"
+}

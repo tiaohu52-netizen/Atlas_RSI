@@ -1,0 +1,235 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "ModelBinding": {
+      "description": "A model identity bound into a view or session.",
+      "properties": {
+        "adapter": {
+          "description": "Adapter name, when relevant.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "fingerprint": {
+          "description": "Content fingerprint, when the producer has one.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "model": {
+          "description": "Model spec or id.",
+          "type": "string"
+        },
+        "revision": {
+          "description": "Optional immutable revision.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "model"
+      ],
+      "type": "object"
+    },
+    "SessionBinding": {
+      "description": "A named model/view binding inside a session.",
+      "properties": {
+        "condition": {
+          "description": "Optional condition/context label.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "meta": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "Open metadata.",
+          "type": "object"
+        },
+        "model": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/ModelBinding"
+            }
+          ],
+          "description": "Bound model."
+        },
+        "name": {
+          "description": "Binding name used by entries.",
+          "type": "string"
+        },
+        "view": {
+          "description": "Optional view id.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "model",
+        "name"
+      ],
+      "type": "object"
+    },
+    "SessionEntry": {
+      "description": "One explicit question/result entry.",
+      "properties": {
+        "evidence": {
+          "default": [],
+          "description": "Evidence references consumed or produced.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "inputs": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {},
+          "description": "Named input references (`binding:<name>`, `artifact:sha256:...`, ...).",
+          "type": "object"
+        },
+        "meta": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "Open metadata.",
+          "type": "object"
+        },
+        "operation": {
+          "description": "Operation used to answer it.",
+          "type": "string"
+        },
+        "question": {
+          "description": "The question, as a stable textual label (not a hidden chat turn).",
+          "type": "string"
+        },
+        "result_ref": {
+          "description": "Result artifact reference, required for `ok`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "seq": {
+          "description": "Monotonic sequence number starting at 0.",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "status": {
+          "description": "One of [`ENTRY_STATUSES`].",
+          "type": "string"
+        },
+        "unresolved": {
+          "default": [],
+          "description": "Explicit unresolved variables.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "operation",
+        "question",
+        "seq",
+        "status"
+      ],
+      "type": "object"
+    },
+    "SessionRevision": {
+      "description": "A revision link between session states.",
+      "properties": {
+        "at": {
+          "description": "When it happened (ISO-8601 or opaque stable timestamp).",
+          "type": "string"
+        },
+        "from": {
+          "description": "Previous session artifact reference.",
+          "type": "string"
+        },
+        "reason": {
+          "description": "Why the revision happened.",
+          "type": "string"
+        },
+        "to": {
+          "description": "New session artifact reference.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "at",
+        "from",
+        "reason",
+        "to"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "A session manifest.",
+  "properties": {
+    "bindings": {
+      "default": [],
+      "description": "Named model/view bindings.",
+      "items": {
+        "$ref": "#/definitions/SessionBinding"
+      },
+      "type": "array"
+    },
+    "created_at": {
+      "description": "Creation timestamp.",
+      "type": "string"
+    },
+    "entries": {
+      "default": [],
+      "description": "Entries in sequence order.",
+      "items": {
+        "$ref": "#/definitions/SessionEntry"
+      },
+      "type": "array"
+    },
+    "id": {
+      "description": "Stable session id.",
+      "type": "string"
+    },
+    "meta": {
+      "additionalProperties": true,
+      "default": {},
+      "description": "Open metadata.",
+      "type": "object"
+    },
+    "revisions": {
+      "default": [],
+      "description": "Revision links.",
+      "items": {
+        "$ref": "#/definitions/SessionRevision"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "description": "Schema id.",
+      "type": "string"
+    },
+    "title": {
+      "description": "Optional human title.",
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "created_at",
+    "id",
+    "schema"
+  ],
+  "title": "Session",
+  "type": "object"
+}

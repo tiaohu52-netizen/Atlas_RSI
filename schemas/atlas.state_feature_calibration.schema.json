@@ -1,0 +1,20 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": true,
+  "description": "Calibrated state feature anchor mapping (`atlas.state_feature_calibration/1`).",
+  "properties": {
+    "mapping": {
+      "default": null,
+      "description": "Calibrated feature mapping payload."
+    },
+    "schema": {
+      "description": "Contract schema ID (`atlas.state_feature_calibration/1`).",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema"
+  ],
+  "title": "StateFeatureCalibration",
+  "type": "object"
+}

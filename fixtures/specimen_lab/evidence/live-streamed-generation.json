@@ -1,0 +1,882 @@
+{
+  "scope": "One pretrained checkpoint, one fixed prefix. Separate processes compare full-position and final-position readouts; interventions are paired at the same prefix on the same resident instance inside each process.",
+  "config": {
+    "model_repository": "roneneldan/TinyStories-1M",
+    "snapshot": "77f1b168e219585646439073245fe87e56b3023e",
+    "device": "cpu",
+    "transformers": "5.12.1",
+    "vocab_chunk_size": 509,
+    "journal_chunk_bytes": 60,
+    "python_command": "python -B -m examples.study_live_distribution CHECKPOINT fixtures/specimen_lab/evidence/live-streamed-generation.json NEW_DIRECTORY --chunk 509"
+  },
+  "input_ids": [
+    84,
+    836,
+    470,
+    423,
+    284,
+    307,
+    12008,
+    286,
+    262,
+    7812,
+    3290,
+    11,
+    314,
+    1183,
+    1805,
+    345,
+    1911,
+    383,
+    9411,
+    2936,
+    523,
+    3338,
+    351,
+    262,
+    1310,
+    2576,
+    13,
+    1375,
+    373,
+    845,
+    1611,
+    290,
+    262,
+    9411,
+    2582,
+    1625,
+    284,
+    3774,
+    607,
+    13,
+    679,
+    23831,
+    1028,
+    607,
+    290,
+    673,
+    4030,
+    683,
+    3338,
+    13,
+    383,
+    9411,
+    550,
+    1043,
+    465,
+    1266,
+    1545,
+    13,
+    198,
+    84,
+    836,
+    470,
+    423,
+    284,
+    307,
+    12008,
+    286,
+    262,
+    7812,
+    3290,
+    11,
+    314,
+    1183,
+    1805,
+    345,
+    1911,
+    383,
+    9411,
+    2936,
+    523,
+    3338,
+    351,
+    262,
+    1310,
+    2576,
+    13,
+    1375,
+    373,
+    845,
+    1611,
+    290,
+    262,
+    9411,
+    2582,
+    1625,
+    284,
+    3774,
+    607,
+    13,
+    679,
+    23831,
+    1028,
+    607,
+    290,
+    673,
+    4030,
+    683,
+    3338,
+    13,
+    383,
+    9411,
+    550,
+    1043,
+    465,
+    1266,
+    1545,
+    13,
+    198,
+    84,
+    836,
+    470,
+    423,
+    284,
+    307,
+    12008,
+    286,
+    262,
+    7812,
+    3290,
+    11,
+    314,
+    1183,
+    1805,
+    345,
+    1911,
+    383,
+    9411,
+    2936,
+    523,
+    3338,
+    351,
+    262,
+    1310,
+    2576,
+    13,
+    1375,
+    373,
+    845,
+    1611,
+    290,
+    262,
+    9411,
+    2582,
+    1625,
+    284,
+    3774,
+    607,
+    13,
+    679,
+    23831,
+    1028,
+    607,
+    290,
+    673,
+    4030,
+    683,
+    3338,
+    13,
+    383,
+    9411,
+    550,
+    1043,
+    465,
+    1266,
+    1545,
+    13,
+    198,
+    84,
+    836,
+    470,
+    423,
+    284,
+    307,
+    12008,
+    286,
+    262,
+    7812,
+    3290,
+    11,
+    314,
+    1183,
+    1805,
+    345,
+    1911,
+    383,
+    9411,
+    2936,
+    523,
+    3338,
+    351,
+    262,
+    1310,
+    2576,
+    13,
+    1375,
+    373,
+    845,
+    1611,
+    290,
+    262,
+    9411,
+    2582,
+    1625,
+    284,
+    3774,
+    607,
+    13,
+    679,
+    23831,
+    1028,
+    607,
+    290,
+    673,
+    4030,
+    683,
+    3338,
+    13,
+    383,
+    9411,
+    550,
+    1043,
+    465,
+    1266,
+    1545,
+    13,
+    198,
+    84,
+    836,
+    470,
+    423,
+    284,
+    307,
+    12008,
+    286,
+    262,
+    7812,
+    3290,
+    11,
+    314,
+    1183,
+    1805,
+    345,
+    1911,
+    383,
+    9411,
+    2936
+  ],
+  "arms": {
+    "all_positions": {
+      "readings": {
+        "first_token": {
+          "position": 1,
+          "revision": 0,
+          "token": 845,
+          "token_advanced": true,
+          "forward": "prefill",
+          "prediction_reused": false,
+          "distribution": {
+            "entropy_nats": 3.214969267590436,
+            "selected_token": 845,
+            "selected_nll_nats": 1.6788806100729006,
+            "max_logit": 14.063462257385254,
+            "log_partition_minus_max": 1.6788806100729006,
+            "vocabulary_size": 50257,
+            "chunks": 99,
+            "largest_tile_elements": 509
+          },
+          "readout_storage": {
+            "returned_logits_shape": [
+              1,
+              256,
+              50257
+            ],
+            "returned_logits_bytes": 51463168,
+            "next_row_bytes": 201028,
+            "last_position_requested": false,
+            "retained_prediction_bytes": 0
+          }
+        },
+        "incremental": {
+          "position": 1,
+          "revision": 0,
+          "token": 6507,
+          "token_advanced": false,
+          "forward": "decode",
+          "prediction_reused": false,
+          "distribution": {
+            "entropy_nats": 3.271308553696148,
+            "selected_token": 6507,
+            "selected_nll_nats": 1.7045745948163775,
+            "max_logit": 15.655582427978516,
+            "log_partition_minus_max": 1.7045745948163775,
+            "vocabulary_size": 50257,
+            "chunks": 99,
+            "largest_tile_elements": 509
+          },
+          "readout_storage": {
+            "returned_logits_shape": [
+              1,
+              1,
+              50257
+            ],
+            "returned_logits_bytes": 201028,
+            "next_row_bytes": 201028,
+            "last_position_requested": false,
+            "retained_prediction_bytes": 201028
+          },
+          "reference_storage_bytes": 201028
+        },
+        "replay_control": {
+          "position": 1,
+          "revision": 0,
+          "token": 6507,
+          "token_advanced": false,
+          "forward": "prefill",
+          "prediction_reused": false,
+          "distribution": {
+            "entropy_nats": 3.2713065751958803,
+            "selected_token": 6507,
+            "selected_nll_nats": 1.7045690905343691,
+            "max_logit": 15.65559196472168,
+            "log_partition_minus_max": 1.7045690905343691,
+            "vocabulary_size": 50257,
+            "chunks": 99,
+            "largest_tile_elements": 509,
+            "kl_reference_to_current_nats": 7.267260609376835e-12,
+            "reference_revision": 0
+          },
+          "readout_storage": {
+            "returned_logits_shape": [
+              1,
+              257,
+              50257
+            ],
+            "returned_logits_bytes": 51664196,
+            "next_row_bytes": 201028,
+            "last_position_requested": false,
+            "retained_prediction_bytes": 201028
+          },
+          "reference_storage_bytes": 201028,
+          "reference_nll_nats": 1.7045690905343691
+        },
+        "baseline": {
+          "position": 1,
+          "revision": 0,
+          "token": 6507,
+          "token_advanced": false,
+          "forward": "prefill",
+          "prediction_reused": true,
+          "distribution": {
+            "entropy_nats": 3.2713065751958803,
+            "selected_token": 6507,
+            "selected_nll_nats": 1.7045690905343691,
+            "max_logit": 15.65559196472168,
+            "log_partition_minus_max": 1.7045690905343691,
+            "vocabulary_size": 50257,
+            "chunks": 99,
+            "largest_tile_elements": 509
+          },
+          "readout_storage": {
+            "returned_logits_shape": [
+              1,
+              257,
+              50257
+            ],
+            "returned_logits_bytes": 51664196,
+            "next_row_bytes": 201028,
+            "last_position_requested": false,
+            "retained_prediction_bytes": 201028
+          },
+          "reference_storage_bytes": 201028,
+          "full_logits_sha256": "83d25f4e325dd94833a715e19550fee02facb23c0a19091ade7d1837a9fd847c",
+          "reference_nll_nats": 1.7045690905343691
+        },
+        "edit": {
+          "position": 1,
+          "revision": 1,
+          "edits": [
+            {
+              "parameter": "transformer.wte.weight",
+              "op": "scale",
+              "value": 0.5,
+              "flat_range": [
+                416448,
+                416512
+              ],
+              "numel": 64,
+              "before_digest": "sha256:d60b857c3d7d7b3191b87a5aa2358d73b2b26276941550cec4af27b73ce12ad8",
+              "after_digest": "sha256:93da7e3d3e9ce7d714926e122aff4238ce845a7a5a0b00adf38fdf8a3c0cb35b",
+              "changed": true,
+              "rollback_storage": {
+                "kind": "disk",
+                "journal_bytes": 256,
+                "largest_transfer_bytes": 60
+              },
+              "base_norm": null,
+              "delta_norm": null,
+              "relative_delta_norm": null,
+              "metric_skipped": "block exceeds metric_inline_limit"
+            }
+          ]
+        },
+        "after_edit": {
+          "position": 1,
+          "revision": 1,
+          "token": 6507,
+          "token_advanced": false,
+          "forward": "prefill",
+          "prediction_reused": false,
+          "distribution": {
+            "entropy_nats": 3.419448420249941,
+            "selected_token": 6507,
+            "selected_nll_nats": 9.331743166561425,
+            "max_logit": 15.54942798614502,
+            "log_partition_minus_max": 1.6101111627772458,
+            "vocabulary_size": 50257,
+            "chunks": 99,
+            "largest_tile_elements": 509,
+            "kl_reference_to_current_nats": 1.2228685112290827,
+            "reference_revision": 0
+          },
+          "readout_storage": {
+            "returned_logits_shape": [
+              1,
+              257,
+              50257
+            ],
+            "returned_logits_bytes": 51664196,
+            "next_row_bytes": 201028,
+            "last_position_requested": false,
+            "retained_prediction_bytes": 201028
+          },
+          "reference_storage_bytes": 201028,
+          "full_logits_sha256": "2d5b6c4685a077a420a8601d8abb1303c0b4749d6dcd5ba900155c1183076fc4",
+          "reference_nll_nats": 9.331743166561425
+        },
+        "correct": {
+          "position": 1,
+          "revision": 2,
+          "edits": [
+            {
+              "parameter": "transformer.wte.weight",
+              "op": "scale",
+              "value": 2.0,
+              "flat_range": [
+                416448,
+                416512
+              ],
+              "numel": 64,
+              "before_digest": "sha256:93da7e3d3e9ce7d714926e122aff4238ce845a7a5a0b00adf38fdf8a3c0cb35b",
+              "after_digest": "sha256:d60b857c3d7d7b3191b87a5aa2358d73b2b26276941550cec4af27b73ce12ad8",
+              "changed": true,
+              "rollback_storage": {
+                "kind": "disk",
+                "journal_bytes": 256,
+                "largest_transfer_bytes": 60
+              },
+              "base_norm": null,
+              "delta_norm": null,
+              "relative_delta_norm": null,
+              "metric_skipped": "block exceeds metric_inline_limit"
+            }
+          ]
+        },
+        "after_correction": {
+          "position": 1,
+          "revision": 2,
+          "token": 6507,
+          "token_advanced": false,
+          "forward": "prefill",
+          "prediction_reused": false,
+          "distribution": {
+            "entropy_nats": 3.2713065751958803,
+            "selected_token": 6507,
+            "selected_nll_nats": 1.7045690905343691,
+            "max_logit": 15.65559196472168,
+            "log_partition_minus_max": 1.7045690905343691,
+            "vocabulary_size": 50257,
+            "chunks": 99,
+            "largest_tile_elements": 509,
+            "kl_reference_to_current_nats": 0.0,
+            "reference_revision": 0
+          },
+          "readout_storage": {
+            "returned_logits_shape": [
+              1,
+              257,
+              50257
+            ],
+            "returned_logits_bytes": 51664196,
+            "next_row_bytes": 201028,
+            "last_position_requested": false,
+            "retained_prediction_bytes": 201028
+          },
+          "reference_storage_bytes": 201028,
+          "full_logits_sha256": "83d25f4e325dd94833a715e19550fee02facb23c0a19091ade7d1837a9fd847c",
+          "reference_nll_nats": 1.7045690905343691
+        },
+        "second_token": {
+          "position": 2,
+          "revision": 2,
+          "token": 6507,
+          "token_advanced": true,
+          "forward": "prefill",
+          "prediction_reused": true,
+          "distribution": {
+            "entropy_nats": 3.2713065751958803,
+            "selected_token": 6507,
+            "selected_nll_nats": 1.7045690905343691,
+            "max_logit": 15.65559196472168,
+            "log_partition_minus_max": 1.7045690905343691,
+            "vocabulary_size": 50257,
+            "chunks": 99,
+            "largest_tile_elements": 509
+          },
+          "readout_storage": {
+            "returned_logits_shape": [
+              1,
+              257,
+              50257
+            ],
+            "returned_logits_bytes": 51664196,
+            "next_row_bytes": 201028,
+            "last_position_requested": false,
+            "retained_prediction_bytes": 0
+          }
+        }
+      },
+      "calls": {
+        "first_token": 1,
+        "incremental": 1,
+        "replay_control": 1,
+        "baseline": 0,
+        "edit": 0,
+        "after_edit": 1,
+        "correct": 0,
+        "after_correction": 1,
+        "second_token": 0
+      },
+      "resources": {
+        "peak_working_set_at_open_bytes": 380030976,
+        "process_peak_working_set_bytes": 465551360
+      },
+      "revision": 2,
+      "edited_parameter": "transformer.wte.weight",
+      "flat_range": [
+        416448,
+        416512
+      ],
+      "actual_model_class": "GPTNeoForCausalLM",
+      "torch_version": "2.8.0+cpu",
+      "input_ids_sha256": "f793de389c94413ab8e77cb3ba84adc317f4a1031f9fb1d0bd838b947edfb2bb"
+    },
+    "last_position": {
+      "readings": {
+        "first_token": {
+          "position": 1,
+          "revision": 0,
+          "token": 845,
+          "token_advanced": true,
+          "forward": "prefill",
+          "prediction_reused": false,
+          "distribution": {
+            "entropy_nats": 3.21496885933312,
+            "selected_token": 845,
+            "selected_nll_nats": 1.6788802843050414,
+            "max_logit": 14.06346321105957,
+            "log_partition_minus_max": 1.6788802843050414,
+            "vocabulary_size": 50257,
+            "chunks": 99,
+            "largest_tile_elements": 509
+          },
+          "readout_storage": {
+            "returned_logits_shape": [
+              1,
+              1,
+              50257
+            ],
+            "returned_logits_bytes": 201028,
+            "next_row_bytes": 201028,
+            "last_position_requested": true,
+            "retained_prediction_bytes": 0
+          }
+        },
+        "incremental": {
+          "position": 1,
+          "revision": 0,
+          "token": 6507,
+          "token_advanced": false,
+          "forward": "decode",
+          "prediction_reused": false,
+          "distribution": {
+            "entropy_nats": 3.271308553696148,
+            "selected_token": 6507,
+            "selected_nll_nats": 1.7045745948163775,
+            "max_logit": 15.655582427978516,
+            "log_partition_minus_max": 1.7045745948163775,
+            "vocabulary_size": 50257,
+            "chunks": 99,
+            "largest_tile_elements": 509
+          },
+          "readout_storage": {
+            "returned_logits_shape": [
+              1,
+              1,
+              50257
+            ],
+            "returned_logits_bytes": 201028,
+            "next_row_bytes": 201028,
+            "last_position_requested": true,
+            "retained_prediction_bytes": 201028
+          },
+          "reference_storage_bytes": 201028
+        },
+        "replay_control": {
+          "position": 1,
+          "revision": 0,
+          "token": 6507,
+          "token_advanced": false,
+          "forward": "prefill",
+          "prediction_reused": false,
+          "distribution": {
+            "entropy_nats": 3.271307234850382,
+            "selected_token": 6507,
+            "selected_nll_nats": 1.7045691294235017,
+            "max_logit": 15.655591011047363,
+            "log_partition_minus_max": 1.7045691294235017,
+            "vocabulary_size": 50257,
+            "chunks": 99,
+            "largest_tile_elements": 509,
+            "kl_reference_to_current_nats": 6.391964702760072e-12,
+            "reference_revision": 0
+          },
+          "readout_storage": {
+            "returned_logits_shape": [
+              1,
+              1,
+              50257
+            ],
+            "returned_logits_bytes": 201028,
+            "next_row_bytes": 201028,
+            "last_position_requested": true,
+            "retained_prediction_bytes": 201028
+          },
+          "reference_storage_bytes": 201028,
+          "reference_nll_nats": 1.7045691294235017
+        },
+        "baseline": {
+          "position": 1,
+          "revision": 0,
+          "token": 6507,
+          "token_advanced": false,
+          "forward": "prefill",
+          "prediction_reused": true,
+          "distribution": {
+            "entropy_nats": 3.271307234850382,
+            "selected_token": 6507,
+            "selected_nll_nats": 1.7045691294235017,
+            "max_logit": 15.655591011047363,
+            "log_partition_minus_max": 1.7045691294235017,
+            "vocabulary_size": 50257,
+            "chunks": 99,
+            "largest_tile_elements": 509
+          },
+          "readout_storage": {
+            "returned_logits_shape": [
+              1,
+              1,
+              50257
+            ],
+            "returned_logits_bytes": 201028,
+            "next_row_bytes": 201028,
+            "last_position_requested": true,
+            "retained_prediction_bytes": 201028
+          },
+          "reference_storage_bytes": 201028,
+          "full_logits_sha256": "abd880853290fff8fc0e3aa263ca910d56af65bf1c39310bbe3819a0ad6af8d0",
+          "reference_nll_nats": 1.7045691294235017
+        },
+        "edit": {
+          "position": 1,
+          "revision": 1,
+          "edits": [
+            {
+              "parameter": "transformer.wte.weight",
+              "op": "scale",
+              "value": 0.5,
+              "flat_range": [
+                416448,
+                416512
+              ],
+              "numel": 64,
+              "before_digest": "sha256:d60b857c3d7d7b3191b87a5aa2358d73b2b26276941550cec4af27b73ce12ad8",
+              "after_digest": "sha256:93da7e3d3e9ce7d714926e122aff4238ce845a7a5a0b00adf38fdf8a3c0cb35b",
+              "changed": true,
+              "rollback_storage": {
+                "kind": "disk",
+                "journal_bytes": 256,
+                "largest_transfer_bytes": 60
+              },
+              "base_norm": null,
+              "delta_norm": null,
+              "relative_delta_norm": null,
+              "metric_skipped": "block exceeds metric_inline_limit"
+            }
+          ]
+        },
+        "after_edit": {
+          "position": 1,
+          "revision": 1,
+          "token": 6507,
+          "token_advanced": false,
+          "forward": "prefill",
+          "prediction_reused": false,
+          "distribution": {
+            "entropy_nats": 3.4194492101283416,
+            "selected_token": 6507,
+            "selected_nll_nats": 9.331742737295343,
+            "max_logit": 15.549426078796387,
+            "log_partition_minus_max": 1.6101121640226381,
+            "vocabulary_size": 50257,
+            "chunks": 99,
+            "largest_tile_elements": 509,
+            "kl_reference_to_current_nats": 1.2228683778395364,
+            "reference_revision": 0
+          },
+          "readout_storage": {
+            "returned_logits_shape": [
+              1,
+              1,
+              50257
+            ],
+            "returned_logits_bytes": 201028,
+            "next_row_bytes": 201028,
+            "last_position_requested": true,
+            "retained_prediction_bytes": 201028
+          },
+          "reference_storage_bytes": 201028,
+          "full_logits_sha256": "4ab4c2c4400d12efe347264b204404cc1cde88f0e821f96d8b9a8ecbba0a00a3",
+          "reference_nll_nats": 9.331742737295343
+        },
+        "correct": {
+          "position": 1,
+          "revision": 2,
+          "edits": [
+            {
+              "parameter": "transformer.wte.weight",
+              "op": "scale",
+              "value": 2.0,
+              "flat_range": [
+                416448,
+                416512
+              ],
+              "numel": 64,
+              "before_digest": "sha256:93da7e3d3e9ce7d714926e122aff4238ce845a7a5a0b00adf38fdf8a3c0cb35b",
+              "after_digest": "sha256:d60b857c3d7d7b3191b87a5aa2358d73b2b26276941550cec4af27b73ce12ad8",
+              "changed": true,
+              "rollback_storage": {
+                "kind": "disk",
+                "journal_bytes": 256,
+                "largest_transfer_bytes": 60
+              },
+              "base_norm": null,
+              "delta_norm": null,
+              "relative_delta_norm": null,
+              "metric_skipped": "block exceeds metric_inline_limit"
+            }
+          ]
+        },
+        "after_correction": {
+          "position": 1,
+          "revision": 2,
+          "token": 6507,
+          "token_advanced": false,
+          "forward": "prefill",
+          "prediction_reused": false,
+          "distribution": {
+            "entropy_nats": 3.271307234850382,
+            "selected_token": 6507,
+            "selected_nll_nats": 1.7045691294235017,
+            "max_logit": 15.655591011047363,
+            "log_partition_minus_max": 1.7045691294235017,
+            "vocabulary_size": 50257,
+            "chunks": 99,
+            "largest_tile_elements": 509,
+            "kl_reference_to_current_nats": 0.0,
+            "reference_revision": 0
+          },
+          "readout_storage": {
+            "returned_logits_shape": [
+              1,
+              1,
+              50257
+            ],
+            "returned_logits_bytes": 201028,
+            "next_row_bytes": 201028,
+            "last_position_requested": true,
+            "retained_prediction_bytes": 201028
+          },
+          "reference_storage_bytes": 201028,
+          "full_logits_sha256": "abd880853290fff8fc0e3aa263ca910d56af65bf1c39310bbe3819a0ad6af8d0",
+          "reference_nll_nats": 1.7045691294235017
+        },
+        "second_token": {
+          "position": 2,
+          "revision": 2,
+          "token": 6507,
+          "token_advanced": true,
+          "forward": "prefill",
+          "prediction_reused": true,
+          "distribution": {
+            "entropy_nats": 3.271307234850382,
+            "selected_token": 6507,
+            "selected_nll_nats": 1.7045691294235017,
+            "max_logit": 15.655591011047363,
+            "log_partition_minus_max": 1.7045691294235017,
+            "vocabulary_size": 50257,
+            "chunks": 99,
+            "largest_tile_elements": 509
+          },
+          "readout_storage": {
+            "returned_logits_shape": [
+              1,
+              1,
+              50257
+            ],
+            "returned_logits_bytes": 201028,
+            "next_row_bytes": 201028,
+            "last_position_requested": true,
+            "retained_prediction_bytes": 0
+          }
+        }
+      },
+      "calls": {
+        "first_token": 1,
+        "incremental": 1,
+        "replay_control": 1,
+        "baseline": 0,
+        "edit": 0,
+        "after_edit": 1,
+        "correct": 0,
+        "after_correction": 1,
+        "second_token": 0
+      },
+      "resources": {
+        "peak_working_set_at_open_bytes": 379555840,
+        "process_peak_working_set_bytes": 410132480
+      },
+      "revision": 2,
+      "edited_parameter": "transformer.wte.weight",
+      "flat_range": [
+        416448,
+        416512
+      ],
+      "actual_model_class": "GPTNeoForCausalLM",
+      "torch_version": "2.8.0+cpu",
+      "input_ids_sha256": "f793de389c94413ab8e77cb3ba84adc317f4a1031f9fb1d0bd838b947edfb2bb"
+    }
+  }
+}

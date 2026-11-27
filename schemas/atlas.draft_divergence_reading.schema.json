@@ -1,0 +1,29 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "草稿-目标分歧读数（L1）。",
+  "properties": {
+    "divergences": {
+      "description": "逐位置草稿与目标的分布差异（如 TV 距离 / JS 散度 / KL；单位由调用方声明）。",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "description": "契约标识。",
+      "type": "string"
+    },
+    "unit": {
+      "description": "差异单位（调用方声明，如 `tv` / `js_nats`）。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "divergences",
+    "schema",
+    "unit"
+  ],
+  "title": "DraftDivergenceReading",
+  "type": "object"
+}

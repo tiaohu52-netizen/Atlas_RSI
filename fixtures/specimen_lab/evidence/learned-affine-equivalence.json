@@ -1,0 +1,155 @@
+{
+  "reloaded_mathematical_model": {
+    "model_artifact": "c357e052698f9170ec0c86930519f4793314600d97578a66a2479049a57b40ef",
+    "target": "model",
+    "mathematical_model_calls": 8,
+    "independent_checkpoint_forwards": 0,
+    "recursive_status": "ready",
+    "depth": 2,
+    "virtual_calls": 7
+  },
+  "unmapped_intervention": {
+    "unaltered_initial_generators": 65,
+    "distinguishing_word": [
+      "frozen"
+    ],
+    "start": "origin"
+  },
+  "agent_research_model": {
+    "model_artifact": "c357e052698f9170ec0c86930519f4793314600d97578a66a2479049a57b40ef",
+    "calls": 6,
+    "status": true
+  },
+  "source_model_sha256": "sha256:4ed6435bb5028029051ad11c7b9c55a0fe5be334ae62bdb8f7c006e06dbc80dc",
+  "module": "TinyStories-1M, transformer.h.1.mlp.c_fc",
+  "mathematical_artifact_sha256": {
+    "alternative": "cd280996281a6f5d5740e2aa384530cb61dd4d9f2c67e6db5e790e2b05d687d1",
+    "left": "ebe025898918c78e22519a7e1c564de5115a310ba229db59a5e64d7bbc8597bb",
+    "right": "c357e052698f9170ec0c86930519f4793314600d97578a66a2479049a57b40ef"
+  },
+  "frozen_edit": [
+    {
+      "after_digest": "sha256:5a057af40ac58ac77be9d9566e67a039ab4f3dd6abd3ad0065fae70d3e4f9bb6",
+      "before_digest": "sha256:78d34daca88f0a47b87552c1179e01c56b54edd89142c0053253c10e2500b888",
+      "changed": true,
+      "dtype": "torch.float32",
+      "flat_range": [
+        106,
+        122
+      ],
+      "parameter": "transformer.h.1.mlp.c_fc.bias"
+    }
+  ],
+  "load_counts": {
+    "attempts": 1,
+    "hits": 0,
+    "loads": 1
+  },
+  "model_forwards": 10,
+  "fitted_inputs": 5,
+  "input_width": 64,
+  "observed_coordinates": [
+    "106",
+    "107",
+    "108",
+    "109",
+    "110",
+    "111",
+    "112",
+    "113",
+    "114",
+    "115",
+    "116",
+    "117",
+    "118",
+    "119",
+    "120",
+    "121"
+  ],
+  "maximum_absolute_backend_error": {
+    "frozen": 7.568760728316609e-08,
+    "original": 7.670578363802583e-08
+  },
+  "actual_backend_dtype": [
+    "torch.float32"
+  ],
+  "physical_intervention_max_backend_change": 0.04000002145767212,
+  "represented_initial_family": "origin and all coordinate unit inputs; closed under all affine combinations",
+  "equivalence": {
+    "status": "equivalent",
+    "state_dimensions": [
+      130,
+      48
+    ],
+    "reachable_rank": 130,
+    "applied_action_pairs": 260,
+    "actions": [
+      "frozen",
+      "original"
+    ]
+  },
+  "fitted_alternative": {
+    "observed_affine_rank": 5,
+    "known_exact_residual": 0,
+    "perturbed_output": "106",
+    "distinguishing_input": {
+      "equal": false,
+      "left": {
+        "106": "8484253/1073741824",
+        "107": "-44215475/1073741824",
+        "108": "-270401/67108864",
+        "109": "15030551/536870912",
+        "110": "284739/1073741824",
+        "111": "-224441723/4294967296",
+        "112": "23351/536870912",
+        "113": "3061739/536870912",
+        "114": "-232617/33554432",
+        "115": "-60791/33554432",
+        "116": "-10920635/2147483648",
+        "117": "17734723/1073741824",
+        "118": "-3467573/134217728",
+        "119": "153248383/4294967296",
+        "120": "348384347/17179869184",
+        "121": "23232121/268435456"
+      },
+      "right": {
+        "106": "-1262997501332403556183265721317238974612835805779/764931904817115305762379117563200812124525821952",
+        "107": "-44215475/1073741824",
+        "108": "-270401/67108864",
+        "109": "15030551/536870912",
+        "110": "284739/1073741824",
+        "111": "-224441723/4294967296",
+        "112": "23351/536870912",
+        "113": "3061739/536870912",
+        "114": "-232617/33554432",
+        "115": "-60791/33554432",
+        "116": "-10920635/2147483648",
+        "117": "17734723/1073741824",
+        "118": "-3467573/134217728",
+        "119": "153248383/4294967296",
+        "120": "348384347/17179869184",
+        "121": "23232121/268435456"
+      },
+      "start": "unit-0",
+      "word": []
+    }
+  },
+  "delayed_counterexample": {
+    "matching_probes": 7,
+    "witness": {
+      "equal": false,
+      "left": {
+        "signal": 0
+      },
+      "right": {
+        "signal": 1
+      },
+      "start": "rest",
+      "word": [
+        "pulse",
+        "pulse",
+        "pulse"
+      ]
+    }
+  }
+}

@@ -1,0 +1,24 @@
+// 随机微分方程数值方法公式（K36 接入）。
+//
+// 这里是**纯公式数据**：Euler–Maruyama / Milstein 的收敛阶与均方稳定因子写成公式，
+// 由通用求值器执行，Rust 侧没有逐项分支。
+//
+// 单位：所有参数与返回都是无量纲标量（`scalar`）。
+//
+// 不在公式语言里的部分（如实登记，不冒充已登记）：
+// - **Talay–Tubaro 误差展开的系数**：依赖系数光滑性 ⇒ 未登记，请求即 `undetermined`；
+// - 均方稳定判据对**非线性** SDE 的推广 ⇒ 只登记线性试验 SDE 形式；
+// - 域外分支（Δt ≤ 0）：由 crate 产出 `undetermined`。
+
+/// Euler–Maruyama 强收敛阶 `1/2`。
+formula sde_em_strong_order() -> scalar = 0.5
+
+/// Euler–Maruyama 弱收敛阶 `1`。
+formula sde_em_weak_order() -> scalar = 1.0
+
+/// Milstein 强收敛阶 `1`。
+formula sde_milstein_strong_order() -> scalar = 1.0
+
+/// Euler–Maruyama 均方稳定因子 `|1+λΔt|² + μ²Δt`（线性试验 SDE）。
+formula sde_em_ms_factor(lambda: scalar, mu: scalar, dt: scalar) -> scalar =
+  (1.0 + lambda * dt) * (1.0 + lambda * dt) + mu * mu * dt

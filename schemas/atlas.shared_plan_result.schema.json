@@ -1,0 +1,453 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "DerivationRecord": {
+      "description": "Auditable record of one executed subsumption hit.",
+      "properties": {
+        "conditioned": {
+          "default": [],
+          "description": "Condition keys explicitly conditioned by the plan.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "gates": {
+          "additionalProperties": {
+            "type": "boolean"
+          },
+          "default": {},
+          "description": "Recomputable gate verdict (`model`/`unit`/`scope`/`condition`/`estimator`).",
+          "type": "object"
+        },
+        "l2_nodes": {
+          "default": [],
+          "description": "Derivation nodes admitted as L2 by the runner (catalog-checked).",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "normalization": {
+          "default": [],
+          "description": "Derivation node ids that normalize the estimator.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "plan": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/SharedPlan"
+            }
+          ],
+          "description": "The derivation plan that was executed."
+        },
+        "request_semantic": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/SemanticIdentity"
+            }
+          ],
+          "description": "Declared semantic identity of the request cell."
+        },
+        "source_global": {
+          "description": "Global name that received the source value.",
+          "type": "string"
+        },
+        "source_key": {
+          "description": "Exact cache key of the source artifact.",
+          "type": "string"
+        },
+        "source_schema": {
+          "description": "Schema of the source artifact.",
+          "type": "string"
+        },
+        "source_semantic": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/SemanticIdentity"
+            }
+          ],
+          "description": "Declared semantic identity of the source artifact."
+        }
+      },
+      "required": [
+        "plan",
+        "request_semantic",
+        "source_global",
+        "source_key",
+        "source_schema",
+        "source_semantic"
+      ],
+      "type": "object"
+    },
+    "SemanticIdentity": {
+      "description": "Semantic identity of a measured or derived value.\n\nEvery field is a declaration, not an inference. An empty string or empty map means \"not declared\", and an undeclared identity never takes part in a subsumption hit: Atlas reuses a cached value only across explicitly stated identities.",
+      "properties": {
+        "condition": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {},
+          "description": "Measurement conditions: split / skeleton / alpha / seed / corpus version.",
+          "type": "object"
+        },
+        "estimator": {
+          "default": "",
+          "description": "Estimator name (mean/median/quantile/...); empty = undeclared.",
+          "type": "string"
+        },
+        "model_identity": {
+          "default": "",
+          "description": "Full model identity digest (provenance SAME/DIFFERENT/UNKNOWN口径); empty = undeclared.",
+          "type": "string"
+        },
+        "scope": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {},
+          "description": "Declared validity scope. A request scope must be explicitly contained here.",
+          "type": "object"
+        },
+        "unit": {
+          "default": "",
+          "description": "Physical unit; empty = undeclared. Units are never converted implicitly.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "SharedDerivation": {
+      "description": "One explicit derivation from a cached artifact (A) to one request cell (R).\n\nThe outer shared plan lists derivations; each one names the exact cache key it consumes and carries a legal `atlas.shared_plan/1` derivation plan whose nodes must all be L2 (pure arithmetic over catalog operations). A hit is executed through that plan, never assumed for free.",
+      "properties": {
+        "conditioned": {
+          "default": [],
+          "description": "Condition keys this derivation explicitly conditions on.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "normalization": {
+          "default": [],
+          "description": "Derivation node ids that normalize the estimator.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "plan": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/SharedPlan"
+            }
+          ],
+          "description": "Explicit derivation plan A -> R; every node must be L2."
+        },
+        "source_global": {
+          "description": "Global name in `plan` that receives A's value.",
+          "type": "string"
+        },
+        "source_key": {
+          "description": "Exact cache key of the source artifact A.",
+          "type": "string"
+        },
+        "source_schema": {
+          "description": "Schema of A, checked against the cache entry before any derivation.",
+          "type": "string"
+        },
+        "source_semantic": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/SemanticIdentity"
+            }
+          ],
+          "description": "Declared semantic identity of A."
+        },
+        "target": {
+          "description": "Outer plan node this derivation can satisfy.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "plan",
+        "source_global",
+        "source_key",
+        "source_schema",
+        "source_semantic",
+        "target"
+      ],
+      "type": "object"
+    },
+    "SharedNode": {
+      "description": "One node in a shared plan. Inputs map operation roles to `global:<name>` or `cell:<id>`.",
+      "properties": {
+        "effect": {
+          "default": "read",
+          "description": "`read` is the only auto-executable effect.",
+          "type": "string"
+        },
+        "id": {
+          "description": "Stable local node id.",
+          "type": "string"
+        },
+        "inputs": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {},
+          "description": "Operation role -> global/cell source.",
+          "type": "object"
+        },
+        "kind": {
+          "default": "catalog",
+          "description": "执行种类，白名单仅 `catalog` 与 `worker`；缺省为 `catalog`，旧计划因此保持原行为。",
+          "type": "string"
+        },
+        "operation": {
+          "description": "Catalog operation invoked by this node.",
+          "type": "string"
+        },
+        "output_schema": {
+          "description": "Expected output schema, checked against the operation result.",
+          "type": "string"
+        },
+        "semantic": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/SemanticIdentity"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Declared semantic identity; absent means no semantic reuse for this cell."
+        },
+        "semantic_key": {
+          "default": "",
+          "description": "Caller-supplied identity; empty disables caching for this node.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "operation",
+        "output_schema"
+      ],
+      "type": "object"
+    },
+    "SharedPlan": {
+      "description": "A demand graph with typed globals and roots.",
+      "properties": {
+        "derivations": {
+          "description": "Explicit derivations from cached artifacts to request cells.",
+          "items": {
+            "$ref": "#/definitions/SharedDerivation"
+          },
+          "type": "array"
+        },
+        "globals": {
+          "additionalProperties": {
+            "$ref": "#/definitions/TypedValue"
+          },
+          "default": {},
+          "description": "Typed values injected by the caller.",
+          "type": "object"
+        },
+        "id": {
+          "description": "Stable plan id.",
+          "type": "string"
+        },
+        "nodes": {
+          "description": "Operation nodes in the graph.",
+          "items": {
+            "$ref": "#/definitions/SharedNode"
+          },
+          "type": "array"
+        },
+        "roots": {
+          "description": "Requested terminal nodes.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "schema": {
+          "description": "Must be `atlas.shared_plan/1`.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "nodes",
+        "roots",
+        "schema"
+      ],
+      "type": "object"
+    },
+    "SharedStepResult": {
+      "description": "One node result. Values are present only for ready/cached cells.",
+      "properties": {
+        "derivation": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/DerivationRecord"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Present only when `hit_kind = derived`; carries the executed derivation."
+        },
+        "hit_kind": {
+          "description": "`exact`, `local`, `computed` or `derived`; absent for non-ready steps.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "key": {
+          "description": "Semantic cache key, when the node was cacheable.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "operation": {
+          "default": "",
+          "description": "Catalog operation id for this step.",
+          "type": "string"
+        },
+        "output": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/TypedValue"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Typed output, absent for non-ready results."
+        },
+        "provenance": {
+          "description": "Operation-declared provenance for a fresh result."
+        },
+        "reason": {
+          "description": "Human-readable blocking/failure reason.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "status": {
+          "description": "`ready`, `cached`, `blocked`, `nondeterministic_rejected`, or an explicit non-ready reason.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "type": "object"
+    },
+    "TypedValue": {
+      "description": "A named JSON evidence value with a stable schema identity.",
+      "properties": {
+        "schema": {
+          "description": "Stable schema id, including version.",
+          "type": "string"
+        },
+        "value": {
+          "description": "Actual evidence value. Missing is a separate ValueState."
+        }
+      },
+      "required": [
+        "schema",
+        "value"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "Result of one demand invocation.",
+  "properties": {
+    "cache_hits": {
+      "description": "Ready cell hits reused from the cache.",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "code_version": {
+      "description": "Build code version that produced this result, when available.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "complete": {
+      "description": "True only when all requested roots are ready/cached.",
+      "type": "boolean"
+    },
+    "evaluations": {
+      "description": "Nodes actually evaluated in this invocation.",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "id": {
+      "description": "Plan id.",
+      "type": "string"
+    },
+    "input_sources": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "description": "Per-input provenance (`explicit`, `session:<schema>`, `binding:<source>`).",
+      "type": "object"
+    },
+    "root_schemas": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "description": "Root id -> expected output schema, so a failed root still names its target.",
+      "type": "object"
+    },
+    "roots": {
+      "description": "Requested roots.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "description": "Result schema id.",
+      "type": "string"
+    },
+    "source_session": {
+      "description": "Measurement session id that supplied observed inputs, when one was used.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "steps": {
+      "additionalProperties": {
+        "$ref": "#/definitions/SharedStepResult"
+      },
+      "description": "Per-node status and values.",
+      "type": "object"
+    }
+  },
+  "required": [
+    "cache_hits",
+    "complete",
+    "evaluations",
+    "id",
+    "roots",
+    "schema",
+    "steps"
+  ],
+  "title": "SharedPlanResult",
+  "type": "object"
+}

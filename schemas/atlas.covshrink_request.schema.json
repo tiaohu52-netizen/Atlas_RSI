@@ -1,0 +1,47 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "请求（输入端口 `atlas.covshrink_request/1`）。",
+  "properties": {
+    "diff_sq_sum": {
+      "description": "收缩分母 `Σ (f_ij − s_ij)²`。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "n": {
+      "description": "样本量 `n`（MP 律上沿用）。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "p": {
+      "description": "维数 `p`（MP 律上沿用）。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "request_nonlinear": {
+      "default": false,
+      "description": "是否请求非线性收缩（会 `undetermined`）。",
+      "type": "boolean"
+    },
+    "variance_sum": {
+      "description": "收缩分子 `Σ Var(s_ij)`。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    }
+  },
+  "title": "CovShrinkRequest",
+  "type": "object"
+}

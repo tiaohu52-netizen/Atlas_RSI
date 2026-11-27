@@ -1,0 +1,237 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "ModelMutationDirective": {
+      "description": "One declared transformation of a single edit inside a stored program.",
+      "properties": {
+        "alpha_scale": {
+          "description": "Multiplier applied to the edit's alpha; default 1 (unchanged).",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "edit_id": {
+          "description": "Edit id inside the stored program; must exist.",
+          "type": "string"
+        },
+        "term_additions": {
+          "default": [],
+          "description": "Additional rank-one terms appended to the edit's direction.",
+          "items": {
+            "$ref": "#/definitions/RankOneTerm"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "edit_id"
+      ],
+      "type": "object"
+    },
+    "ModelRef": {
+      "properties": {
+        "digest": {
+          "description": "Digest of the model manifest in the task's content-addressed store.",
+          "type": "string"
+        },
+        "schema": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "digest",
+        "schema"
+      ],
+      "type": "object"
+    },
+    "RankOneTerm": {
+      "description": "一条低秩外积项：`c · u vᵀ`。",
+      "properties": {
+        "coefficient": {
+          "description": "系数 c（可为负；任务向量减法用负系数）。",
+          "format": "double",
+          "type": "number"
+        },
+        "u": {
+          "description": "左向量 u，长度 = 目标张量行数。",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "v": {
+          "description": "右向量 v，长度 = 目标张量列数。",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "coefficient",
+        "u",
+        "v"
+      ],
+      "type": "object"
+    },
+    "SearchArm": {
+      "description": "One candidate arm declared by the caller.",
+      "properties": {
+        "derivation": {
+          "$ref": "#/definitions/SearchDerivation"
+        },
+        "id": {
+          "description": "Arm id; becomes the derived program id.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "derivation",
+        "id"
+      ],
+      "type": "object"
+    },
+    "SearchDerivation": {
+      "description": "One declared derivation of a candidate from the seed's applied edit.",
+      "oneOf": [
+        {
+          "description": "Multiply every alpha in the seed's program by the declared factor.",
+          "properties": {
+            "factor": {
+              "format": "double",
+              "type": "number"
+            },
+            "kind": {
+              "enum": [
+                "scale"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "factor",
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Apply caller-declared mutation directives to the seed's program.",
+          "properties": {
+            "kind": {
+              "enum": [
+                "mutate"
+              ],
+              "type": "string"
+            },
+            "mutations": {
+              "default": [],
+              "items": {
+                "$ref": "#/definitions/ModelMutationDirective"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "TrajectoryCase": {
+      "properties": {
+        "accepted": {
+          "description": "Accepted continuations constitute a prefix-free set. Repetitions count once.",
+          "items": {
+            "items": {
+              "format": "uint",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "type": "array"
+        },
+        "id": {
+          "type": "string"
+        },
+        "prefix": {
+          "items": {
+            "format": "uint",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "accepted",
+        "id",
+        "prefix"
+      ],
+      "type": "object"
+    },
+    "TrajectoryRequest": {
+      "properties": {
+        "cases": {
+          "items": {
+            "$ref": "#/definitions/TrajectoryCase"
+          },
+          "type": "array"
+        },
+        "schema": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "cases",
+        "schema"
+      ],
+      "type": "object"
+    }
+  },
+  "properties": {
+    "arms": {
+      "items": {
+        "$ref": "#/definitions/SearchArm"
+      },
+      "type": "array"
+    },
+    "fitness": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/TrajectoryRequest"
+        }
+      ],
+      "description": "Fitness cases measured for every derived candidate and the seed."
+    },
+    "id": {
+      "description": "Search id; recorded in the report.",
+      "type": "string"
+    },
+    "schema": {
+      "type": "string"
+    },
+    "seed": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ModelRef"
+        }
+      ],
+      "description": "Child version carrying the applied edit every arm varies."
+    }
+  },
+  "required": [
+    "arms",
+    "fitness",
+    "id",
+    "schema",
+    "seed"
+  ],
+  "title": "ModelSearchRequest",
+  "type": "object"
+}

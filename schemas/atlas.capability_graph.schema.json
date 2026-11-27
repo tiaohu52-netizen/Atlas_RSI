@@ -1,0 +1,92 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "CapabilityEdge": {
+      "description": "One directed relation in the capability graph.",
+      "properties": {
+        "from": {
+          "description": "Source node id.",
+          "type": "string"
+        },
+        "relation": {
+          "description": "`owns` / `consumes` / `produces` / `validates`.",
+          "type": "string"
+        },
+        "to": {
+          "description": "Target node id.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "from",
+        "relation",
+        "to"
+      ],
+      "type": "object"
+    },
+    "CapabilityNode": {
+      "description": "One node in the capability graph.",
+      "properties": {
+        "family": {
+          "description": "Owning family, when known.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "id": {
+          "description": "Stable node id (`schema:…`, `operation:…`, `component:…`, `rule:…`).",
+          "type": "string"
+        },
+        "kind": {
+          "description": "Node kind.",
+          "type": "string"
+        },
+        "label": {
+          "description": "Human-readable label.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "label"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "A deterministic snapshot of what the current catalog, registry and rules can produce and consume.",
+  "properties": {
+    "edges": {
+      "description": "Edges in stable `(from, to, relation)` order.",
+      "items": {
+        "$ref": "#/definitions/CapabilityEdge"
+      },
+      "type": "array"
+    },
+    "generated_from": {
+      "additionalProperties": true,
+      "default": {},
+      "description": "Counts and provenance of the sources used to build the graph.",
+      "type": "object"
+    },
+    "nodes": {
+      "description": "Nodes in stable id order.",
+      "items": {
+        "$ref": "#/definitions/CapabilityNode"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "description": "Schema id.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "edges",
+    "nodes",
+    "schema"
+  ],
+  "title": "CapabilityGraph",
+  "type": "object"
+}

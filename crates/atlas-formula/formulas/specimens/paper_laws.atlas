@@ -1,0 +1,39 @@
+// Closed-form scalar laws for foundational ML & LLM papers (compiled by atlas-formula).
+// Consumed natively via `atlas compute run` / `compute.evaluate` and cross-checked
+// from `paper_gauntlet` Worker actions to uphold PY-1 single-source arithmetic.
+
+/// Chinchilla / Kaplan power-law term: `coeff * x^(-exponent)`.
+formula paper_scaling_power_term(coeff: scalar, x: scalar, exponent: scalar) -> scalar =
+  coeff * exp(0.0 - exponent * log(x))
+
+/// Ridge / Double Descent underparameterized isotropic risk: `sigma^2 * gamma / (1 - gamma)`.
+formula paper_double_descent_underparam_risk(gamma: scalar, noise_sigma: scalar) -> scalar =
+  noise_sigma * noise_sigma * gamma / (1.0 - gamma)
+
+/// Ridge / Double Descent overparameterized isotropic risk: `signal^2 * (1 - 1/gamma) + sigma^2 / (gamma - 1)`.
+formula paper_double_descent_overparam_risk(gamma: scalar, noise_sigma: scalar, signal_norm: scalar) -> scalar =
+  signal_norm * signal_norm * (1.0 - 1.0 / gamma) + noise_sigma * noise_sigma / (gamma - 1.0)
+
+/// Cohen et al. (2021) Edge of Stability critical Hessian curvature threshold `2 / eta`.
+formula paper_eos_critical_curvature(eta: scalar) -> scalar =
+  2.0 / eta
+
+/// Abadi et al. (2016) Gaussian mechanism Rényi DP divergence `alpha / (2 * sigma^2)` (normalized sensitivity C=1).
+formula paper_rdp_gaussian_divergence(order_alpha: scalar, sigma: scalar) -> scalar =
+  order_alpha / (2.0 * sigma * sigma)
+
+/// Dettmers et al. (2022) / Hoerl-Kennard Ridge parameter variance weight `s^2 * sigma^2 / (s^2 + lam)^2`.
+formula paper_ridge_mode_variance(singular_value: scalar, ridge_lambda: scalar, noise_sigma: scalar) -> scalar =
+  (singular_value * singular_value * noise_sigma * noise_sigma) / ((singular_value * singular_value + ridge_lambda) * (singular_value * singular_value + ridge_lambda))
+
+/// Cunningham et al. (2023) / Welch (1974) SAE overcomplete dictionary coherence lower bound `sqrt((M - m) / (m * (M - 1)))`.
+formula paper_sae_welch_coherence_bound(n_features: scalar, dim: scalar) -> scalar =
+  sqrt((n_features - dim) / (dim * (n_features - 1.0)))
+
+/// Gupta et al. (2018) / Jordan et al. (2024) GD optimal quadratic contraction factor `(kappa - 1) / (kappa + 1)`.
+formula paper_gd_contraction_factor(cond: scalar) -> scalar =
+  (cond - 1.0) / (cond + 1.0)
+
+/// Rafailov et al. (2023) DPO Bradley-Terry preference probability `1 / (1 + exp(-margin))`.
+formula paper_dpo_bradley_terry_prob(margin: scalar) -> scalar =
+  1.0 / (1.0 + exp(0.0 - margin))

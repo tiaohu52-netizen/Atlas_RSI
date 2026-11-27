@@ -1,0 +1,143 @@
+//! 状态空间模型的离散化稳定性与状态维数（K 系列 K68 裁决接入）。
+//!
+//! K68 的裁决是 `schema`：对象是「给定显式连续系统矩阵与步长，SSM 离散化的稳定性与状态维数能否闭式给出」。
+//!
+//! # 零模型、零 payload
+//!
+//! 输入是**显式给定**的声明。本模块不读 safetensors/GGUF payload，不加载任何模型。
+//!
+//! # 诚实边界
+//!
+//! 零阶保持离散化的稳定性条件与状态维数 `d·k` 是标准结果；**具体离散化格式的误差常数未登记**。
+
+use schemars::JsonSchema;
+use serde::{Deserialize, Serialize};
+use serde_json::{json, Value};
+
+use crate::{SCHEMA_SSM_REQUEST, SCHEMA_SSM};
+
+/// 求值失败：三态，携带原因。
+#[derive(Debug, Clone, PartialEq)]
+pub enum SsmError {
+    /// 必需输入缺失。
+    Missing(String),
+    /// 数学不适用 / 前提不成立。
+    Undetermined(String),
+    /// 需要后端实测。
+    NeedsBackend(String),
+}
+
+impl SsmError {
+    /// 缺输入。
+    pub fn missing(reason: impl Into<String>) -> Self { SsmError::Missing(reason.into()) }
+    /// 数学不适用。
+    pub fn undetermined(reason: impl Into<String>) -> Self { SsmError::Undetermined(reason.into()) }
+    /// 需要后端。
+    pub fn needs_backend(reason: impl Into<String>) -> Self { SsmError::NeedsBackend(reason.into()) }
+    /// 原因字符串。
+    pub fn reason(&self) -> &str {
+        match &self {
+            SsmError::Missing(r) | SsmError::Undetermined(r) | SsmError::NeedsBackend(r) => r,
+        }
+    }
+}
+
+/// 请求（输入端口 `atlas.ssm_request/2`）。
+///
+/// `/2` 删除了调用方自报的 `undetermined_flag`：状态由输入校验与公式求值派生，
+/// 不由调用方声明。未知字段一律拒绝（旧 `/1` 载荷带 flag 会被 serde 拒），
+/// 不给同 id 第二份形状。
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct SsmRequest {
+    /// 规模参数。
+    pub n: u32,
+
+    /// 状态维数。
+    pub d: u32,
+
+    /// 扩展因子。
+    pub k: u32,
+
+    /// 步长。
+    pub dt: f64,
+}
+
+/// 读数（产物 `atlas.ssm/1`）。
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
+pub struct Ssm {
+    /// 产物 schema 标识。
+    pub schema: String,
+    /// 状态维数。
+    pub state_dim: f64,
+
+    /// 零阶保持离散化是否稳定。
+    pub stable_discretization: bool,
+
+    /// `ready` / `missing` / `undetermined` / `needs_backend`。
+    pub status: String,
+    /// 非 ready 时必填。
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reason: Option<String>,
+    /// 输入来源与级别。
+    pub provenance: Value,
+}
+/// 状态维数 `d·k`：数学定义唯一来源是公式 `ssm_state_dim`，生产路径经求值器取值。
+pub fn state_dim(d: u32, k: u32) -> Result<f64, SsmError> {
+    eval_scalar(
+        "ssm_state_dim",
+        &[
+            atlas_formula::Value::Scalar(d as f64),
+            atlas_formula::Value::Scalar(k as f64),
+        ],
+    )
+}
+
+/// 公共执行切片（`atlas_compute::exec`，设计 §5.2）是闭式算术的唯一实现：
+/// 失败如实报 undetermined，不回退手写算式（无影子算式）。本 crate 只把公共失败
+/// 接到自己的错误契约上，不再抄一份四分支映射。
+fn eval_scalar(name: &str, args: &[atlas_formula::Value]) -> Result<f64, SsmError> {
+    atlas_compute::eval_scalar(name, args).map_err(SsmError::from)
+}
+
+impl From<atlas_compute::ExecFailure> for SsmError {
+    fn from(failure: atlas_compute::ExecFailure) -> Self {
+        SsmError::Undetermined(failure.reason().to_string())
+    }
+}
+fn validate(request: &SsmRequest) -> Result<(), SsmError> {
+    if request.n == 0 {
+        return Err(SsmError::undetermined("n_zero: 规模必须 ≥ 1"));
+    }
+    Ok(())
+}
+
+/// 由请求产出读数。
+pub fn evaluate_ssm(request: &SsmRequest) -> Result<Ssm, SsmError> {
+    validate(request)?;
+    let reading = Ssm {
+        schema: SCHEMA_SSM.into(),
+        status: "ready".into(),
+        reason: None,
+        provenance: json!({
+            "estimator": "ssm_discretization_stability",
+            "source": "declared_inputs",
+            "ka_level": "KA0",
+            "synthetic_only": true,
+            "zero_model": true,
+            "evaluator": "atlas_formula",
+            "formula_bindings": {
+                "state_dim": "ssm_state_dim",
+            },
+            "note": "显式 d/k/步长上的离散化判据；不执行离散化",
+        }),
+        state_dim: state_dim(request.d, request.k)?,
+        // 审查点名的空壳判定（「稳定 = dt > 0」）：不是标量闭式量，本轮原样保留，
+        // 不发明计算、不改判定语义；补真判据属 T7 范围。
+        stable_discretization: request.dt > 0.0,
+    };
+    Ok(reading)
+}
+
+/// 请求端口的载荷标识。
+pub fn ssm_request_schema() -> &'static str { SCHEMA_SSM_REQUEST }

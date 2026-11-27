@@ -1,0 +1,79 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "Additive composition result, with explicit residual accounting.",
+  "properties": {
+    "components": {
+      "default": [],
+      "description": "Component A, B values.",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": "array"
+    },
+    "composition_id": {
+      "description": "Composition id.",
+      "type": "string"
+    },
+    "interaction": {
+      "description": "Interaction term, when supplied.",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "provenance": {
+      "additionalProperties": true,
+      "default": {},
+      "description": "Open provenance.",
+      "type": "object"
+    },
+    "reason": {
+      "description": "Why the result is not composable.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "Schema id.",
+      "type": "string"
+    },
+    "status": {
+      "description": "`composable` / `interface_mismatch` / `frame_mismatch` / `bypass_unresolved` / `undetermined` / `error`.",
+      "type": "string"
+    },
+    "unexplained_residual": {
+      "default": [],
+      "description": "Observations not explained by the additive model. An empty list means \"none found in the supplied scope\", never \"the units are additive\".",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "value": {
+      "description": "Combined response, only for `composable`.",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "warnings": {
+      "default": [],
+      "description": "Explicit caveats about the composition assumption.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "composition_id",
+    "schema",
+    "status"
+  ],
+  "title": "UnitCompositionResult",
+  "type": "object"
+}

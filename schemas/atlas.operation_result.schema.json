@@ -1,0 +1,139 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "AssemblyIssue": {
+      "description": "A non-destructive error/missing-evidence record.",
+      "properties": {
+        "code": {
+          "description": "Machine-readable reason.",
+          "type": "string"
+        },
+        "message": {
+          "description": "Human-readable diagnosis.",
+          "type": "string"
+        },
+        "path": {
+          "description": "Input/operation location.",
+          "type": "string"
+        },
+        "unlock": {
+          "description": "What can unlock the result.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "path",
+        "unlock"
+      ],
+      "type": "object"
+    },
+    "ResultStatus": {
+      "description": "Result status. Missing/unavailable data is never serialized as a null success.",
+      "oneOf": [
+        {
+          "description": "Operation returned a value.",
+          "enum": [
+            "ready"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "A required input was not supplied.",
+          "enum": [
+            "needs_input"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Operation exists but is disabled/unavailable.",
+          "enum": [
+            "needs_component"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "The component cannot compare/derive from the supplied evidence.",
+          "enum": [
+            "undetermined"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Operation or input contract was invalid.",
+          "enum": [
+            "error"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "TypedValue": {
+      "description": "A named JSON evidence value with a stable schema identity.",
+      "properties": {
+        "schema": {
+          "description": "Stable schema id, including version.",
+          "type": "string"
+        },
+        "value": {
+          "description": "Actual evidence value. Missing is a separate ValueState."
+        }
+      },
+      "required": [
+        "schema",
+        "value"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "Uniform operation output. The CLI consumes this regardless of component.",
+  "properties": {
+    "issues": {
+      "default": [],
+      "description": "Structured reason and unlock conditions for non-ready results.",
+      "items": {
+        "$ref": "#/definitions/AssemblyIssue"
+      },
+      "type": "array"
+    },
+    "operation": {
+      "description": "Operation actually invoked.",
+      "type": "string"
+    },
+    "output": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/TypedValue"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Present only for ready results."
+    },
+    "provenance": {
+      "description": "Input identities and implementation provenance."
+    },
+    "schema": {
+      "description": "Schema id.",
+      "type": "string"
+    },
+    "status": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ResultStatus"
+        }
+      ],
+      "description": "Result status."
+    }
+  },
+  "required": [
+    "operation",
+    "provenance",
+    "schema",
+    "status"
+  ],
+  "title": "OperationResult",
+  "type": "object"
+}

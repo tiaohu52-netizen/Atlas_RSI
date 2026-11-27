@@ -1,0 +1,42 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "请求（输入端口 `atlas.verified_request/1`）。",
+  "properties": {
+    "a_norm": {
+      "description": "矩阵范数 `‖A‖`。",
+      "format": "double",
+      "type": "number"
+    },
+    "b_norm": {
+      "description": "右端范数 `‖b‖`。",
+      "format": "double",
+      "type": "number"
+    },
+    "interval_radius": {
+      "description": "区间半径（缺省不报区间包含判定）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "residual_norm": {
+      "description": "残差范数 `‖r‖ = ‖b − Ax‖`。",
+      "format": "double",
+      "type": "number"
+    },
+    "x_norm": {
+      "description": "解范数 `‖x‖`。",
+      "format": "double",
+      "type": "number"
+    }
+  },
+  "required": [
+    "a_norm",
+    "b_norm",
+    "residual_norm",
+    "x_norm"
+  ],
+  "title": "VerifiedRequest",
+  "type": "object"
+}

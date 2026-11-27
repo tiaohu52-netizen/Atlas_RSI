@@ -1,0 +1,404 @@
+{
+ "rule_family": "foundry",
+ "rules": [
+  "foundry.truth_recovery",
+  "foundry.fuzz_classification",
+  "foundry.identifiability_sound",
+  "foundry.axis_realized",
+  "foundry.math_validation_sound",
+  "foundry.declare_validation_sound",
+  "foundry.emergent_validation_sound",
+  "foundry.cast_report_sound",
+  "foundry.killrate_sound",
+  "foundry.judge_calibration_sound",
+  "foundry.substitution_sound",
+  "foundry.killrate_summary_sound"
+ ],
+ "covered_rules": [
+  "foundry.truth_recovery",
+  "foundry.fuzz_classification",
+  "foundry.identifiability_sound",
+  "foundry.axis_realized",
+  "foundry.math_validation_sound",
+  "foundry.declare_validation_sound",
+  "foundry.emergent_validation_sound",
+  "foundry.cast_report_sound",
+  "foundry.killrate_sound",
+  "foundry.judge_calibration_sound",
+  "foundry.substitution_sound",
+  "foundry.killrate_summary_sound"
+ ],
+ "killrate_families": [
+  "math",
+  "declare",
+  "emergent",
+  "cast",
+  "foundry_report",
+  "fuzz_report",
+  "identifiability",
+  "axis_twins",
+  "killrate",
+  "judge_calibration",
+  "substitution_certificate",
+  "killrate_summary"
+ ],
+ "family_note": "math/declare/emergent/cast 是 measure_killrate 已能分派的报告族名；其余族名取产物 kind，当前 measure_killrate 尚未分派这些 schema（缺的边：族核分派表扩容），声明先落盘供调用方收口。",
+ "baseline": "逐条 baseline 字段指向产出干净产物的既有测试构造器；未写 baseline 的条目用本文件 default_baseline。",
+ "default_baseline": "crates/atlas-foundry/src/validation/tests.rs::report(vec![row(\"recovered\", 1.0, 1.0, 1e-6)])（consistent_report_passes / measure_killrate 夹具）",
+ "mutations": [
+  {
+   "check": "math.measured_off",
+   "family": "math",
+   "pointer": "/rows/0/measured",
+   "replacement": 99.0,
+   "mutation": "把 recovered 行的读数推出容差",
+   "rationale": "recovered 必须满足 |measured-reference| <= tolerance；99.0 对 1.0/1e-6 必红",
+   "source_test": "crates/atlas-foundry/src/validation/tests.rs::measure_killrate_kills_tolerance_break（另见 recovered_outside_tolerance_is_rejected）"
+  },
+  {
+   "check": "math.status_mismatch_inside_tolerance",
+   "family": "math",
+   "pointer": "/rows/0/status",
+   "replacement": "mismatch",
+   "mutation": "把容差内的行谎报成 mismatch",
+   "rationale": "mismatch 必须超出容差；measured=reference=1.0 时声明 mismatch 必红",
+   "source_test": "crates/atlas-foundry/src/validation/tests.rs::mismatch_inside_tolerance_is_rejected"
+  },
+  {
+   "check": "math.counts_recovered",
+   "family": "math",
+   "pointer": "/counts/recovered",
+   "replacement": 5,
+   "mutation": "把 recovered 计数改成 5",
+   "rationale": "计数必须等于逐行重算；1 行 recovered 声明 5 必红",
+   "source_test": "crates/atlas-foundry/src/validation/tests.rs::counts_must_equal_row_tallies"
+  },
+  {
+   "check": "math.undetermined_without_reason",
+   "family": "math",
+   "pointer": "/rows/0/status",
+   "replacement": "undetermined",
+   "mutation": "把行改成 undetermined 却不给原因",
+   "rationale": "未判定必须带 reason；基线行 reason 缺席必红",
+   "source_test": "crates/atlas-foundry/src/validation/tests.rs::undetermined_needs_a_reason"
+  },
+  {
+   "check": "math.provenance_without_spec_digest",
+   "family": "math",
+   "pointer": "/rows/0/provenance",
+   "replacement": {},
+   "mutation": "清空行证据指针",
+   "rationale": "行 provenance 至少要有 spec_digest；空对象必红",
+   "source_test": "crates/atlas-foundry/src/validation/tests.rs::missing_spec_digest_is_rejected"
+  },
+  {
+   "check": "declare.schema_drift",
+   "family": "declare",
+   "pointer": "/schema",
+   "replacement": "atlas.foundry_math_validation/1",
+   "mutation": "把 declare 报告的 schema 换成 math",
+   "rationale": "族核按声明 schema 校验，schema 不符必红",
+   "source_test": "crates/atlas-foundry/src/validation/tests.rs::schema_mismatch_is_rejected",
+   "baseline": "同 default_baseline，但 schema = atlas.foundry_declare_validation/1"
+  },
+  {
+   "check": "declare.measured_off",
+   "family": "declare",
+   "pointer": "/rows/0/measured",
+   "replacement": 99.0,
+   "mutation": "把 recovered 行的读数推出容差",
+   "rationale": "declare 与 math 共用 validation_report_violations 核，容差判据同口径",
+   "source_test": "crates/atlas-foundry/src/validation/tests.rs::recovered_outside_tolerance_is_rejected（共用核；declare 侧 schema 判据见 schema_mismatch_is_rejected）",
+   "baseline": "同 default_baseline，但 schema = atlas.foundry_declare_validation/1"
+  },
+  {
+   "check": "declare.counts_recovered",
+   "family": "declare",
+   "pointer": "/counts/recovered",
+   "replacement": 5,
+   "mutation": "把 recovered 计数改成 5",
+   "rationale": "计数必须等于逐行重算（共用核）",
+   "source_test": "crates/atlas-foundry/src/validation/tests.rs::counts_must_equal_row_tallies（共用核）",
+   "baseline": "同 default_baseline，但 schema = atlas.foundry_declare_validation/1"
+  },
+  {
+   "check": "emergent.target_without_chain",
+   "family": "emergent",
+   "pointer": "/targets/0/chain",
+   "replacement": [],
+   "mutation": "清空 target 的算子链",
+   "rationale": "每个 target 的 chain 长度必须 >= 1；空链必红",
+   "source_test": "crates/atlas-foundry/src/validation/tests.rs::emergent_target_without_chain_is_rejected",
+   "baseline": "该测试的 EmergentValidationReport，chain 非空（counts 与 rows 同夹具）"
+  },
+  {
+   "check": "cast.config_mismatch",
+   "family": "cast",
+   "pointer": "/results/0/config_mismatches",
+   "replacement": [
+    "config.num_hidden_layers=2 与声明 1 不一致"
+   ],
+   "mutation": "给 cast 结果塞进 config 不一致项",
+   "rationale": "verdict=cast 的 config_mismatches 长度必须为 0",
+   "source_test": "crates/atlas-foundry/src/validation/tests.rs::cast_with_config_mismatch_is_rejected",
+   "baseline": "crates/atlas-foundry/src/validation/tests.rs::cast_report_with_consistent_counts_passes 的 CastReport（取 results/0）"
+  },
+  {
+   "check": "cast.without_realized_axes",
+   "family": "cast",
+   "pointer": "/results/0/realized_axes",
+   "replacement": {},
+   "mutation": "清空工件实际实现的轴",
+   "rationale": "cast 必须带 realized_axes；空对象必红",
+   "source_test": "crates/atlas-foundry/src/validation/tests.rs::cast_without_realized_axes_is_rejected",
+   "baseline": "crates/atlas-foundry/src/validation/tests.rs::cast_report_with_consistent_counts_passes 的 CastReport（取 results/0）"
+  },
+  {
+   "check": "foundry_report.status_lie",
+   "family": "foundry_report",
+   "pointer": "/cases/0/rows/0/status",
+   "replacement": "mismatch",
+   "mutation": "把 recovered 行手改成 mismatch",
+   "rationale": "状态必须由 (measured, expected, tolerance) 三要素重算；0.0/0.0/1e-6 只能是 recovered",
+   "source_test": "crates/atlas-check/src/rules/foundry/tests.rs::tampered_status_is_rejected",
+   "baseline": "crates/atlas-check/src/rules/foundry/tests.rs::report_value(valid_cases(), None)（intact_report_passes）"
+  },
+  {
+   "check": "foundry_report.null_case_effect",
+   "family": "foundry_report",
+   "pointer": "/cases/1/rows/0",
+   "replacement": {
+    "quantity": "layer0_attn_input_norm",
+    "location": "layer0.self_attn.o_proj/input",
+    "measured": 0.0,
+    "expected": 0.0,
+    "tolerance": 1e-06,
+    "tolerance_source": "causal_head#/meta/tolerances/zero_abs",
+    "status": "recovered",
+    "truth_ref": "fixtures/foundry/causal_head/truth.json#/rows/0",
+    "provenance": "measurement:session#artifacts/attn0",
+    "evidence_surface": "worker_capture",
+    "session": "session"
+   },
+   "mutation": "把 null 对照行换成 recovered 的效应结论",
+   "rationale": "null 对照不得产生效应结论；整行替换即该负例的篡改",
+   "source_test": "crates/atlas-check/src/rules/foundry/tests.rs::null_case_with_effect_conclusion_is_rejected",
+   "baseline": "crates/atlas-check/src/rules/foundry/tests.rs::report_value(valid_cases(), None)"
+  },
+  {
+   "check": "foundry_report.counts_recovered",
+   "family": "foundry_report",
+   "pointer": "/counts/recovered",
+   "replacement": 0,
+   "mutation": "把 recovered 计数抹成 0",
+   "rationale": "counts 必须与逐行重算一致",
+   "source_test": "crates/atlas-check/src/rules/foundry/tests.rs::tampered_counts_are_rejected",
+   "baseline": "crates/atlas-check/src/rules/foundry/tests.rs::report_value(valid_cases(), None)"
+  },
+  {
+   "check": "fuzz_report.counts_ok",
+   "family": "fuzz_report",
+   "pointer": "/counts/ok",
+   "replacement": 2,
+   "mutation": "把 ok 计数改成 2",
+   "rationale": "计数必须与逐例重算一致；只有 1 例 ok",
+   "source_test": "crates/atlas-check/src/rules/foundry/tests.rs::fuzz_counts_tamper_is_rejected",
+   "baseline": "该测试的 fuzz_value(vec![fuzz_case(\"s0\", ok, None, Some(\"sha256:report0\"))])"
+  },
+  {
+   "check": "fuzz_report.ok_without_report",
+   "family": "fuzz_report",
+   "pointer": "/cases/0/report_digest",
+   "replacement": null,
+   "mutation": "抹掉 ok 样本的回收报告摘要",
+   "rationale": "判 ok 必须附回收报告摘要；Option 字段置 null 等价于负例的 None",
+   "source_test": "crates/atlas-check/src/rules/foundry/tests.rs::fuzz_ok_without_report_or_refusal_with_report_is_rejected",
+   "baseline": "crates/atlas-check/src/rules/foundry/tests.rs::fuzz_value(vec![fuzz_case(\"s0\", ok, None, Some(\"sha256:report0\"))])"
+  },
+  {
+   "check": "fuzz_report.refusal_with_report",
+   "family": "fuzz_report",
+   "pointer": "/cases/0",
+   "replacement": {
+    "sample_id": "s0",
+    "axes": {
+     "attention_kind": "mha"
+    },
+    "outcome": "honest_refusal",
+    "reason": "moe 未实现",
+    "spec_digest": "sha256:s0",
+    "report_digest": "sha256:report0",
+    "duration_ms": 3
+   },
+   "mutation": "把样本换成带回收报告的 honest_refusal",
+   "rationale": "honest_refusal 不应有回收报告；整例替换即该负例的第二处篡改",
+   "source_test": "crates/atlas-check/src/rules/foundry/tests.rs::fuzz_ok_without_report_or_refusal_with_report_is_rejected",
+   "baseline": "crates/atlas-check/src/rules/foundry/tests.rs::fuzz_value(vec![fuzz_case(\"s0\", ok, None, Some(\"sha256:report0\"))])"
+  },
+  {
+   "check": "identifiability.rank_over_ambient",
+   "family": "identifiability",
+   "pointer": "/structures/0/measured_rank",
+   "replacement": 5,
+   "mutation": "把测量秩抬到 5（gauge 12 + rank 5 > ambient 16）",
+   "rationale": "measured_rank + gauge_dim 不得超过 ambient_dim",
+   "source_test": "crates/atlas-check/src/rules/foundry/tests.rs::unbalanceable_identifiability_certificate_is_rejected",
+   "baseline": "crates/atlas-check/src/rules/foundry/tests.rs::identifiability_value(16, 12, 4, identifiable)（balanced_identifiability_certificate_passes）"
+  },
+  {
+   "check": "identifiability.lying_identifiable",
+   "family": "identifiability",
+   "pointer": "/structures/0/measured_rank",
+   "replacement": 1,
+   "mutation": "只测顶奇异值（rank 1）却仍声明 identifiable",
+   "rationale": "status 必须由三元组重算；rank 1 + gauge 12 < 16 只能是 gauge_only",
+   "source_test": "crates/atlas-check/src/rules/foundry/tests.rs::unbalanceable_identifiability_certificate_is_rejected",
+   "baseline": "crates/atlas-check/src/rules/foundry/tests.rs::identifiability_value(16, 12, 4, identifiable)"
+  },
+  {
+   "check": "identifiability.schema_drift",
+   "family": "identifiability",
+   "pointer": "/schema",
+   "replacement": "atlas.identifiability/2",
+   "mutation": "把证书 schema 升成未注册的 /2",
+   "rationale": "schema 必须是 atlas.identifiability/1",
+   "source_test": "crates/atlas-check/src/rules/foundry/tests.rs::identifiability_schema_mismatch_is_rejected",
+   "baseline": "crates/atlas-check/src/rules/foundry/tests.rs::identifiability_value(4, 2, 2, identifiable)"
+  },
+  {
+   "check": "axis_twins.same_fingerprint",
+   "family": "axis_twins",
+   "pointer": "/pairs/0/right_fingerprint",
+   "replacement": "sha256:a",
+   "mutation": "把右孪生指纹改成与左孪生相同",
+   "rationale": "两侧前向指纹相同即该轴没有进入计算图（unrealized）",
+   "source_test": "crates/atlas-check/src/rules/foundry/tests.rs::unrealized_axis_twins_are_rejected",
+   "baseline": "crates/atlas-check/src/rules/foundry/tests.rs::axis_twins_value(true)（realized_axis_twins_pass）"
+  },
+  {
+   "check": "axis_twins.lying_realized",
+   "family": "axis_twins",
+   "pointer": "/pairs/0/realized",
+   "replacement": true,
+   "mutation": "指纹相同却把 realized 手改成 true",
+   "rationale": "realized 必须与指纹重算一致",
+   "source_test": "crates/atlas-check/src/rules/foundry/tests.rs::lying_realized_flag_is_rejected",
+   "baseline": "crates/atlas-check/src/rules/foundry/tests.rs::axis_twins_value(false)"
+  },
+  {
+   "check": "killrate.counts_killed",
+   "family": "killrate",
+   "pointer": "/counts/killed",
+   "replacement": 2,
+   "mutation": "把 killed 计数改成 2",
+   "rationale": "四个计数必须等于逐条 verdict 统计（实际 1 killed / 1 vacuous）",
+   "source_test": "crates/atlas-check/src/rules/foundry/tests.rs::killrate_with_lying_counts_is_rejected",
+   "baseline": "crates/atlas-check/src/rules/foundry/tests.rs::killrate_value()（consistent_killrate_passes）"
+  },
+  {
+   "check": "killrate.hidden_vacuous",
+   "family": "killrate",
+   "pointer": "/vacuous",
+   "replacement": [],
+   "mutation": "把空转检查列表抹空",
+   "rationale": "vacuous 列表必须与 verdict=vacuous 的检查一一对应；藏空转必红",
+   "source_test": "crates/atlas-check/src/rules/foundry/tests.rs::killrate_with_hidden_vacuous_check_is_rejected",
+   "baseline": "crates/atlas-check/src/rules/foundry/tests.rs::killrate_value()"
+  },
+  {
+   "check": "judge_calibration.false_accept_rate",
+   "family": "judge_calibration",
+   "pointer": "/false_accept/rate",
+   "replacement": 0.0,
+   "mutation": "把误收率手改成 0",
+   "rationale": "率必须由封存集逐例复算（3 例里 1 例已知坏被接受）",
+   "source_test": "crates/atlas-check/src/rules/foundry/tests.rs::calibration_with_tampered_rate_is_rejected",
+   "baseline": "crates/atlas-check/src/rules/foundry/tests.rs::calibration_value()（intact_calibration_passes）"
+  },
+  {
+   "check": "judge_calibration.false_reject_ci_high",
+   "family": "judge_calibration",
+   "pointer": "/false_reject/ci_high",
+   "replacement": 0.0,
+   "mutation": "把漏收率置信上界手改成 0",
+   "rationale": "CI 必须由 cases 与 z 复算",
+   "source_test": "crates/atlas-check/src/rules/foundry/tests.rs::calibration_with_tampered_ci_is_rejected",
+   "baseline": "crates/atlas-check/src/rules/foundry/tests.rs::calibration_value()"
+  },
+  {
+   "check": "substitution.out_of_domain_recovered",
+   "family": "substitution_certificate",
+   "pointer": "/rows/0/in_domain",
+   "replacement": false,
+   "mutation": "把行移出适用域却仍保留 recovered",
+   "rationale": "域外只能 undetermined，不得外推成 recovered",
+   "source_test": "crates/atlas-check/src/rules/foundry/tests.rs::substitution_extrapolation_is_rejected",
+   "baseline": "crates/atlas-check/src/rules/foundry/tests.rs::substitution_value()（intact_substitution_certificate_passes）"
+  },
+  {
+   "check": "substitution.counts_recovered",
+   "family": "substitution_certificate",
+   "pointer": "/counts/recovered",
+   "replacement": 0,
+   "mutation": "把 recovered 计数抹成 0",
+   "rationale": "counts 必须与逐行重算一致",
+   "source_test": "crates/atlas-check/src/rules/foundry/tests.rs::substitution_tampered_counts_are_rejected",
+   "baseline": "crates/atlas-check/src/rules/foundry/tests.rs::substitution_value()"
+  },
+  {
+   "check": "killrate_summary.lying_family_count",
+   "family": "killrate_summary",
+   "pointer": "/families/0/killed",
+   "replacement": 2,
+   "mutation": "把 math 族的 killed 计数加 1",
+   "rationale": "逐族计数必须由内嵌台账逐条重算；killed 1→2 与台账不一致必红",
+   "source_test": "crates/atlas-check/src/rules/foundry/tests.rs::summary_with_lying_family_count_is_rejected",
+   "baseline": "crates/atlas-check/src/rules/foundry/tests.rs::summary_all_killed()"
+  },
+  {
+   "check": "killrate_summary.hidden_vacuous_pointer",
+   "family": "killrate_summary",
+   "pointer": "/families/0/vacuous_pointers",
+   "replacement": [],
+   "mutation": "清空 math 族的空转检查标识",
+   "rationale": "vacuous_pointers 必须与台账里 verdict=vacuous 的检查一一对应；清空即藏空转",
+   "source_test": "crates/atlas-check/src/rules/foundry/tests.rs::summary_with_hidden_vacuous_pointer_is_rejected",
+   "baseline": "crates/atlas-check/src/rules/foundry/tests.rs::summary_with_vacuous()"
+  },
+  {
+   "check": "killrate_summary.all_vacuous_zero_lie",
+   "family": "killrate_summary",
+   "pointer": "/all_vacuous_zero",
+   "replacement": true,
+   "mutation": "在仍有空转检查时把总判定改成 true",
+   "rationale": "all_vacuous_zero 只在声明族非空＋无缺报告＋各族 vacuous=0 时为 true",
+   "source_test": "crates/atlas-check/src/rules/foundry/tests.rs::summary_claiming_all_vacuous_zero_while_a_check_survives_is_rejected",
+   "baseline": "crates/atlas-check/src/rules/foundry/tests.rs::summary_with_vacuous()"
+  },
+  {
+   "check": "killrate_summary.lying_totals",
+   "family": "killrate_summary",
+   "pointer": "/counts/vacuous",
+   "replacement": 0,
+   "mutation": "把总空转计数抹成 0",
+   "rationale": "counts 六项必须等于逐族之和；总 vacuous 1→0 与逐族不一致必红",
+   "source_test": "crates/atlas-check/src/rules/foundry/tests.rs::summary_with_lying_totals_is_rejected",
+   "baseline": "crates/atlas-check/src/rules/foundry/tests.rs::summary_with_vacuous()"
+  },
+  {
+   "check": "killrate_summary.lying_embedded_ledger",
+   "family": "killrate_summary",
+   "pointer": "/request/reports/0/counts/killed",
+   "replacement": 2,
+   "mutation": "篡改内嵌台账自身的 killed 计数",
+   "rationale": "每份内嵌台账必须先自洽（与 foundry.killrate_sound 同口径），否则汇总无从复算",
+   "source_test": "crates/atlas-check/src/rules/foundry/tests.rs::summary_with_a_lying_embedded_ledger_is_rejected",
+   "baseline": "crates/atlas-check/src/rules/foundry/tests.rs::summary_all_killed()"
+  }
+ ],
+ "uncovered_rules": [],
+ "notes": [
+  "已知空转（不列入 mutations，避免把空转当成必红声明）：crates/atlas-foundry/src/validation/tests.rs::measure_killrate_flags_vacuous_label_change 记录 /rows/0/quantity → \"q2\" 被 math 族核放行（vacuous）。这是规则空转的实证线索，收口时应另列。",
+  "math/declare/emergent/cast 四族可由既有 foundry.measure_killrate 直接跑；其余七族的声明已落盘，但 measure_killrate 的 killrate_family/run_family_kernel 分派表尚未覆盖它们的 schema，属缺的边，不在本轮改动范围。"
+ ]
+}

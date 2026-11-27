@@ -1,0 +1,53 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "Equation": {
+      "description": "一个对象的渲染方程（人读文本 + 它来自哪个对象）。",
+      "properties": {
+        "object_id": {
+          "description": "对象地址（与标注里的 `object_id` 一致）。",
+          "type": "string"
+        },
+        "role": {
+          "description": "标注给的角色名（原样回指，不由本模块推断）。",
+          "type": "string"
+        },
+        "text": {
+          "description": "从 IR 渲染出的方程文本。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "object_id",
+        "role",
+        "text"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "渲染文档（`atlas.equation/1`）。",
+  "properties": {
+    "equations": {
+      "description": "每个对象一条（按 `object_id` 升序）。",
+      "items": {
+        "$ref": "#/definitions/Equation"
+      },
+      "type": "array"
+    },
+    "model_digest": {
+      "description": "模型摘要（来自输入图，不重算）。",
+      "type": "string"
+    },
+    "schema": {
+      "description": "固定为 [`crate::SCHEMA_EQUATION`]。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "equations",
+    "model_digest",
+    "schema"
+  ],
+  "title": "EquationDocument",
+  "type": "object"
+}

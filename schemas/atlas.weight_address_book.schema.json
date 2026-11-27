@@ -1,0 +1,272 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "AddressBookRequest": {
+      "description": "寻址请求。",
+      "properties": {
+        "identifiability": {
+          "default": [],
+          "description": "可识别性证书摘要（可选；缺 = 全部 missing）。",
+          "items": {
+            "$ref": "#/definitions/IdentifiabilitySummary"
+          },
+          "type": "array"
+        },
+        "index": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/WeightIndex"
+            }
+          ],
+          "description": "容器索引事实。"
+        },
+        "schema": {
+          "description": "固定为 [`SCHEMA_WEIGHT_ADDRESS_REQUEST`]。",
+          "type": "string"
+        },
+        "truth_pointers": {
+          "default": [],
+          "description": "种植真值指针（可选；缺 = 全部张量无真值背书）。",
+          "items": {
+            "$ref": "#/definitions/TruthPointer"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "index",
+        "schema"
+      ],
+      "type": "object"
+    },
+    "AddressEntry": {
+      "description": "一个张量的寻址登记。",
+      "properties": {
+        "cols": {
+          "description": "列数（2-D 时 = shape[1]；否则 null）。",
+          "format": "int64",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "editability": {
+          "description": "编辑资格：`matrix` / `not_matrix`。",
+          "type": "string"
+        },
+        "identifiability_certs": {
+          "description": "证书摘要（可多条）。",
+          "items": {
+            "$ref": "#/definitions/IdentifiabilitySummary"
+          },
+          "type": "array"
+        },
+        "identifiability_state": {
+          "description": "可识别性：`certified` / `missing`。",
+          "type": "string"
+        },
+        "in_repeated_group": {
+          "description": "是否属于重复路径槽（来自 discover 的 repeated_groups）。",
+          "type": "boolean"
+        },
+        "rows": {
+          "description": "行数（2-D 时 = shape[0]；否则 null）。",
+          "format": "int64",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "shape": {
+          "description": "索引形状（原样）。",
+          "items": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "tensor": {
+          "description": "张量名（定位符）。",
+          "type": "string"
+        },
+        "truth_backing": {
+          "description": "真值背书：`planted_truth` / `undetermined`。",
+          "type": "string"
+        },
+        "truth_refs": {
+          "description": "指向该张量的真值指针（可多条）。",
+          "items": {
+            "$ref": "#/definitions/TruthPointer"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "editability",
+        "identifiability_certs",
+        "identifiability_state",
+        "in_repeated_group",
+        "shape",
+        "tensor",
+        "truth_backing",
+        "truth_refs"
+      ],
+      "type": "object"
+    },
+    "IdentifiabilitySummary": {
+      "description": "可识别性证书摘要（调用方从 foundry 证书摘录；本模块不重算）。",
+      "properties": {
+        "certificate_ref": {
+          "description": "证书文件指针。",
+          "type": "string"
+        },
+        "location": {
+          "description": "证书覆盖的位置（张量名 / 模块定位）。",
+          "type": "string"
+        },
+        "status": {
+          "description": "证书状态（identifiable / gauge_only / …，原样透传）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "certificate_ref",
+        "location",
+        "status"
+      ],
+      "type": "object"
+    },
+    "TruthPointer": {
+      "description": "一条种植真值指针（与 `atlas.planted_truth/1` 的行同形子集）。",
+      "properties": {
+        "location": {
+          "description": "位置（张量名或模块定位）。",
+          "type": "string"
+        },
+        "quantity": {
+          "description": "量名。",
+          "type": "string"
+        },
+        "truth_ref": {
+          "description": "真值文件指针（`<path>#/rows/<i>`）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "location",
+        "quantity",
+        "truth_ref"
+      ],
+      "type": "object"
+    },
+    "WeightIndex": {
+      "description": "输入：容器索引（`atlas.weight_index/1`）。",
+      "properties": {
+        "kind": {
+          "default": "",
+          "description": "容器类型：`gguf` / `safetensors`（只影响词表形状回退时取哪个维度）。",
+          "type": "string"
+        },
+        "metadata": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "扁平元数据（GGUF KV / safetensors 的 `__metadata__`）。",
+          "type": "object"
+        },
+        "origin": {
+          "default": "",
+          "description": "工件来源（路径 / 目录）。",
+          "type": "string"
+        },
+        "schema": {
+          "description": "固定为 [`crate::schema::SCHEMA_WEIGHT_INDEX`]。",
+          "type": "string"
+        },
+        "tensors": {
+          "additionalProperties": {
+            "items": {
+              "format": "int64",
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "default": {},
+          "description": "张量名 → 形状（ggml ne 维度或 HF [out, in] 维度，原样）。",
+          "type": "object"
+        }
+      },
+      "required": [
+        "schema"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "寻址清单产物。",
+  "properties": {
+    "addressable_shape_only": {
+      "description": "仅形状可编辑（无真值背书）的张量数。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "addressable_with_truth": {
+      "description": "可编辑（matrix 且有真值背书）的张量数。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "entries": {
+      "description": "逐张量登记（按张量名排序）。",
+      "items": {
+        "$ref": "#/definitions/AddressEntry"
+      },
+      "type": "array"
+    },
+    "kind": {
+      "description": "容器类型。",
+      "type": "string"
+    },
+    "limitations": {
+      "description": "显式限制。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "not_matrix": {
+      "description": "非矩阵张量数。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "origin": {
+      "description": "工件来源（原样回传）。",
+      "type": "string"
+    },
+    "schema": {
+      "description": "固定为 [`SCHEMA_WEIGHT_ADDRESS_BOOK`]。",
+      "type": "string"
+    },
+    "source_request": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/AddressBookRequest"
+        }
+      ],
+      "description": "源请求（完整回嵌，使产物可被 `atlas check` 独立重放）。"
+    }
+  },
+  "required": [
+    "addressable_shape_only",
+    "addressable_with_truth",
+    "entries",
+    "kind",
+    "limitations",
+    "not_matrix",
+    "origin",
+    "schema",
+    "source_request"
+  ],
+  "title": "WeightAddressBook",
+  "type": "object"
+}

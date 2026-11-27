@@ -1,0 +1,124 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "BoundFamily": {
+      "description": "界族（数据字段，不是算子分支）。",
+      "oneOf": [
+        {
+          "description": "VC 一致收敛界。",
+          "enum": [
+            "vc"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Massart 有限类 Rademacher 上界。",
+          "enum": [
+            "massart_rademacher"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "范数 Rademacher 上界（线性类）。",
+          "enum": [
+            "norm_rademacher"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "PAC-Bayes 界。",
+          "enum": [
+            "pac_bayes"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "一致稳定性界。",
+          "enum": [
+            "stability"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Fano 极小极大下界。",
+          "enum": [
+            "fano"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Le Cam 两点下界。",
+          "enum": [
+            "le_cam"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "No-free-lunch 平均误差（精确恒等式）。",
+          "enum": [
+            "nfl"
+          ],
+          "type": "string"
+        }
+      ]
+    }
+  },
+  "description": "界读数产物（`atlas.generalization_bound/1`）。",
+  "properties": {
+    "bound_value": {
+      "description": "界值（`null` = 未产出）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "conditions": {
+      "default": [],
+      "description": "成立条件（逐条）。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "family": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/BoundFamily"
+        }
+      ],
+      "description": "界族。"
+    },
+    "provenance": {
+      "description": "公式 id + 输入来源。"
+    },
+    "reason": {
+      "description": "非 ready 时的原因。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "固定为 [`crate::SCHEMA_GENERALIZATION_BOUND`]。",
+      "type": "string"
+    },
+    "status": {
+      "description": "`ready` / `missing` / `undetermined` / `needs_backend`。",
+      "type": "string"
+    },
+    "vacuous": {
+      "description": "是否空泛（界值 > `l_max` 或下界为负）。",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "family",
+    "provenance",
+    "schema",
+    "status",
+    "vacuous"
+  ],
+  "title": "GeneralizationBound",
+  "type": "object"
+}

@@ -1,0 +1,66 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "线性注意力状态产物（`atlas.linear_attention_state/1`）。",
+  "properties": {
+    "attention_matrix_rank_bound": {
+      "description": "注意力矩阵秩界。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "duality_bound_sqrt": {
+      "description": "对偶界平方根。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "provenance": {
+      "description": "公式 id + 输入来源。"
+    },
+    "rank_bound": {
+      "description": "秩界。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "reason": {
+      "description": "非 ready 时的原因。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "固定为 [`crate::SCHEMA_LINEAR_ATTENTION_STATE`]。",
+      "type": "string"
+    },
+    "state_dimension": {
+      "description": "状态维数。",
+      "format": "uint64",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "status": {
+      "description": "`ready` / `undetermined` / `missing`。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "provenance",
+    "schema",
+    "status"
+  ],
+  "title": "LinearAttentionState",
+  "type": "object"
+}

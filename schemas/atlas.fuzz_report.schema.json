@@ -1,0 +1,213 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "FuzzCase": {
+      "description": "一个采样的结局。",
+      "properties": {
+        "axes": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "该采样在开放轴上的声明值（轴名 → 值）。",
+          "type": "object"
+        },
+        "duration_ms": {
+          "description": "该采样耗时（毫秒）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "outcome": {
+          "description": "结局（[`OUTCOMES`] 之一）。",
+          "type": "string"
+        },
+        "reason": {
+          "description": "结局原因；除 `ok` 外必须给出。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "report_digest": {
+          "description": "管线产出的回收报告摘要；仅 `ok` 必须给出。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sample_id": {
+          "description": "采样 id（在报告内唯一）。",
+          "type": "string"
+        },
+        "spec_digest": {
+          "description": "规格内容摘要。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "axes",
+        "duration_ms",
+        "outcome",
+        "sample_id",
+        "spec_digest"
+      ],
+      "type": "object"
+    },
+    "FuzzCounts": {
+      "description": "按结局统计的计数（必须与逐例重算一致）。",
+      "properties": {
+        "architecture_guess": {
+          "description": "架构猜测数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "crash": {
+          "description": "崩溃数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "failures": {
+          "description": "三类失败的合计。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "honest_refusal": {
+          "description": "诚实拒绝的采样数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "ok": {
+          "description": "管线自洽的采样数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "samples": {
+          "description": "采样总数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "silent_wrong": {
+          "description": "静默错数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "architecture_guess",
+        "crash",
+        "failures",
+        "honest_refusal",
+        "ok",
+        "samples",
+        "silent_wrong"
+      ],
+      "type": "object"
+    },
+    "FuzzMeasurement": {
+      "description": "跑批实测：只登记实测值与由它算出的速率，不设目标值。",
+      "properties": {
+        "cases_per_hour": {
+          "description": "由 `samples / elapsed_ms` 换算的每小时用例数。",
+          "format": "double",
+          "type": "number"
+        },
+        "elapsed_ms": {
+          "description": "整个跑批的墙钟耗时（毫秒）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "samples": {
+          "description": "参与计时的采样数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "cases_per_hour",
+        "elapsed_ms",
+        "samples"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "`atlas.fuzz_report/1` 根对象。",
+  "properties": {
+    "cases": {
+      "description": "逐采样结局。",
+      "items": {
+        "$ref": "#/definitions/FuzzCase"
+      },
+      "type": "array"
+    },
+    "counts": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/FuzzCounts"
+        }
+      ],
+      "description": "结局计数。"
+    },
+    "coverage": {
+      "additionalProperties": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "description": "开放轴的实测覆盖（轴名 → 出现过的值，升序去重）。",
+      "type": "object"
+    },
+    "generator": {
+      "description": "生产者脚本名。",
+      "type": "string"
+    },
+    "generator_version": {
+      "description": "生产者版本。",
+      "type": "string"
+    },
+    "measured": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/FuzzMeasurement"
+        }
+      ],
+      "description": "跑批实测。"
+    },
+    "note": {
+      "description": "人话说明（本批采样的边界与已知未实现轴）。",
+      "type": "string"
+    },
+    "schema": {
+      "description": "格式版本。",
+      "type": "string"
+    },
+    "seed": {
+      "description": "采样种子；同一 seed + 样本数必须复现同一组规格。",
+      "format": "uint64",
+      "minimum": 0.0,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "cases",
+    "counts",
+    "coverage",
+    "generator",
+    "generator_version",
+    "measured",
+    "note",
+    "schema",
+    "seed"
+  ],
+  "title": "FuzzReport",
+  "type": "object"
+}

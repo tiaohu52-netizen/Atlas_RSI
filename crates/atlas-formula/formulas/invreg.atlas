@@ -1,0 +1,23 @@
+// 反问题正则化与误差界公式（K37 接入）。
+//
+// 这里是**纯公式数据**：Tikhonov 源条件偏差与偏差—方差分解写成公式，由通用求值器执行，
+// Rust 侧没有逐项分支。
+//
+// 单位：所有参数与返回都是无量纲标量（`scalar`）。
+//
+// 不在公式语言里的部分（如实登记，不冒充已登记）：
+// - **截断 SVD 的最优截断点、L-curve 与差异原则判据**：依赖奇异值谱与噪声实现 ⇒ 未登记，
+//   请求即 `undetermined`；
+// - 奇异值谱与滤波因子的**计算** ⇒ 只接受显式声明；
+// - 域外分支（λ ≤ 0 / α < 0 / 负方差）：由 crate 产出 `undetermined`。
+
+/// 源条件偏差 `λ^α`。
+formula inv_tikhonov_bias(lambda: scalar, source_exponent: scalar) -> scalar =
+  exp(source_exponent * log(lambda))
+
+/// 偏差平方 `bias²`（总误差的偏差项输入）。
+formula inv_tikhonov_bias_sq(bias: scalar) -> scalar = bias * bias
+
+/// Tikhonov 总误差 `偏差² + 方差`。
+formula inv_tikhonov_error(bias_sq: scalar, variance: scalar) -> scalar =
+  bias_sq + variance

@@ -1,0 +1,36 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": true,
+  "description": "Unified symbolic specimen laboratory report (`atlas.specimen_operator_report/1`).",
+  "properties": {
+    "action": {
+      "default": "",
+      "description": "Executed action or mode.",
+      "type": "string"
+    },
+    "family": {
+      "default": "",
+      "description": "Laboratory operator family (`operator`, `polynomial_operator`, `oracle`, `bridge`, `language`, `epistemic`).",
+      "type": "string"
+    },
+    "precision": {
+      "default": "",
+      "description": "Epistemic precision tier (`P0`..`P4`).",
+      "type": "string"
+    },
+    "schema": {
+      "description": "Contract schema ID (`atlas.specimen_operator_report/1`).",
+      "type": "string"
+    },
+    "status": {
+      "default": "",
+      "description": "Verdict / execution status (`transportable`, `ready`, `not_admissible`, `different`, `budget_exceeded`).",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema"
+  ],
+  "title": "SpecimenOperatorReport",
+  "type": "object"
+}

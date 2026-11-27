@@ -1,0 +1,703 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "definitions": {
+    "CaseRole": {
+      "description": "Behavioral role of a declared trajectory.",
+      "oneOf": [
+        {
+          "description": "Improve the target behavior.",
+          "enum": [
+            "goal"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Constrain regressions against the same model before the edit.",
+          "enum": [
+            "retain"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "CaseSplit": {
+      "description": "How observations enter fitting and selection.",
+      "oneOf": [
+        {
+          "description": "Build a direction or a protection subspace.",
+          "enum": [
+            "fit"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Measure and select candidate programs.",
+          "enum": [
+            "validation"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Evaluate the fixed selection on independent observations.",
+          "enum": [
+            "audit"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "CooperativeStudy": {
+      "additionalProperties": false,
+      "description": "Bound to a session revision and token boundary by the live request.",
+      "properties": {
+        "budget": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/EditBudget"
+            }
+          ],
+          "description": "Maximum resources this study may consume."
+        },
+        "cases": {
+          "description": "Fixed fit, validation and optional independent audit observations.",
+          "items": {
+            "$ref": "#/definitions/EditCase"
+          },
+          "type": "array"
+        },
+        "id": {
+          "description": "Study identity chosen by the researcher.",
+          "type": "string"
+        },
+        "lineage": {
+          "description": "Identity of a multi-round lineage sharing a retained original reference.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "origin_revision": {
+          "description": "Original resident revision for that lineage.",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "policy": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/EditPolicy"
+            }
+          ],
+          "description": "Acceptance criteria in the units of the declared loss."
+        },
+        "references": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/StudyReferences"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Identities of the source artifacts when a reference calculation produced the study."
+        },
+        "regions": {
+          "description": "Writable rectangles. All other parameter coordinates are protected.",
+          "items": {
+            "$ref": "#/definitions/EditRegion"
+          },
+          "type": "array"
+        },
+        "schema": {
+          "description": "Must be `atlas.cooperative_edit_study/1`.",
+          "type": "string"
+        },
+        "search": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/EditSearch"
+            }
+          ],
+          "description": "Candidate program and factorization controls."
+        },
+        "source": {
+          "description": "Origin of the data and experimental conditions.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "budget",
+        "cases",
+        "id",
+        "policy",
+        "regions",
+        "schema",
+        "search",
+        "source"
+      ],
+      "type": "object"
+    },
+    "EditBudget": {
+      "additionalProperties": false,
+      "description": "Model application and editable-coordinate budgets.",
+      "properties": {
+        "max_backwards": {
+          "description": "Maximum backward calls.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "max_candidates": {
+          "description": "Maximum candidate count.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "max_elements": {
+          "description": "Maximum number of writable weight elements.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "max_forwards": {
+          "description": "Maximum forward calls.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "max_backwards",
+        "max_candidates",
+        "max_elements",
+        "max_forwards"
+      ],
+      "type": "object"
+    },
+    "EditCase": {
+      "additionalProperties": false,
+      "description": "A trajectory observation anchored at an explicit position in a tokenized sequence.",
+      "properties": {
+        "accepted": {
+          "description": "Alternative accepted token continuations from this position.",
+          "items": {
+            "items": {
+              "format": "uint64",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "type": "array"
+        },
+        "group": {
+          "description": "Local population whose regression is bounded.",
+          "type": "string"
+        },
+        "id": {
+          "description": "Stable observation identity.",
+          "type": "string"
+        },
+        "input_ids": {
+          "description": "Source text in model token coordinates.",
+          "items": {
+            "format": "uint64",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "position": {
+          "description": "Inclusive zero-based index of the final token in the conditioning prefix.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "reference_weights": {
+          "description": "Optional reference distribution aligned to accepted continuations.",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "role": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/CaseRole"
+            }
+          ],
+          "description": "Goal or protection observation."
+        },
+        "split": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/CaseSplit"
+            }
+          ],
+          "description": "Partition declared before fitting."
+        },
+        "weight": {
+          "description": "Weight in the declared population.",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "accepted",
+        "group",
+        "id",
+        "input_ids",
+        "position",
+        "role",
+        "split",
+        "weight"
+      ],
+      "type": "object"
+    },
+    "EditPolicy": {
+      "additionalProperties": false,
+      "description": "Declared selection and preservation bands.",
+      "properties": {
+        "max_case_regression": {
+          "description": "Largest permitted regression on a retention case.",
+          "format": "double",
+          "type": "number"
+        },
+        "max_global_regression": {
+          "description": "Largest permitted global regression.",
+          "format": "double",
+          "type": "number"
+        },
+        "max_group_regression": {
+          "description": "Largest permitted regression in any measured group.",
+          "format": "double",
+          "type": "number"
+        },
+        "min_gain": {
+          "description": "Minimum target improvement.",
+          "format": "double",
+          "type": "number"
+        },
+        "numeric_tolerance": {
+          "description": "Caller-declared numerical tolerance.",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "max_case_regression",
+        "max_global_regression",
+        "max_group_regression",
+        "min_gain",
+        "numeric_tolerance"
+      ],
+      "type": "object"
+    },
+    "EditRegion": {
+      "additionalProperties": false,
+      "description": "A half-open rectangular slice of an explicitly named weight matrix.",
+      "properties": {
+        "cols": {
+          "description": "Half-open input-feature interval.",
+          "items": {
+            "format": "uint",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": "array"
+        },
+        "id": {
+          "description": "Candidate program may refer to this region by ID.",
+          "type": "string"
+        },
+        "parameter": {
+          "description": "Exact named parameter in the resident model.",
+          "type": "string"
+        },
+        "rows": {
+          "description": "Half-open output-row interval.",
+          "items": {
+            "format": "uint",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": "array"
+        }
+      },
+      "required": [
+        "cols",
+        "id",
+        "parameter",
+        "rows"
+      ],
+      "type": "object"
+    },
+    "EditSearch": {
+      "additionalProperties": false,
+      "description": "Candidate controls supplied by the caller.",
+      "properties": {
+        "direction_operation": {
+          "description": "Optional compatible read-only Atlas operation that proposes the protected direction.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "max_order": {
+          "description": "Maximum number of distinct regions in a joint candidate.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "rank": {
+          "description": "Maximum update rank per region.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "relative_cutoff": {
+          "description": "Relative singular-value cutoff for the protected row span.",
+          "format": "double",
+          "type": "number"
+        },
+        "scales": {
+          "description": "Candidate scale factors applied to the measured directions.",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "max_order",
+        "rank",
+        "relative_cutoff",
+        "scales"
+      ],
+      "type": "object"
+    },
+    "InputValue": {
+      "description": "Inline or content-addressed input. Missing is not an implicit null.",
+      "oneOf": [
+        {
+          "description": "Full typed JSON value.",
+          "properties": {
+            "kind": {
+              "enum": [
+                "inline"
+              ],
+              "type": "string"
+            },
+            "value": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/TypedValue"
+                }
+              ],
+              "description": "Typed value."
+            }
+          },
+          "required": [
+            "kind",
+            "value"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Existing store object. Expected schema must be declared by the caller.",
+          "properties": {
+            "kind": {
+              "enum": [
+                "artifact"
+              ],
+              "type": "string"
+            },
+            "object": {
+              "description": "Content-addressed object id, with optional sha256 prefix.",
+              "type": "string"
+            },
+            "schema": {
+              "description": "Declared schema identity.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "object",
+            "schema"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Resolve a named global input or a previous step's typed output.",
+          "properties": {
+            "kind": {
+              "enum": [
+                "named"
+              ],
+              "type": "string"
+            },
+            "name": {
+              "description": "Global/step binding name.",
+              "type": "string"
+            },
+            "schema": {
+              "description": "Expected schema identity.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "name",
+            "schema"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Step output grouped under its operation output schema; status stays separate.",
+          "properties": {
+            "kind": {
+              "enum": [
+                "step"
+              ],
+              "type": "string"
+            },
+            "pointer": {
+              "description": "JSON Pointer inside that step's value; empty means the whole value.",
+              "type": "string"
+            },
+            "schema": {
+              "description": "Schema of the extracted value.",
+              "type": "string"
+            },
+            "step": {
+              "description": "Ready step id.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "pointer",
+            "schema",
+            "step"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Extract a JSON Pointer from another typed value/artifact.",
+          "properties": {
+            "kind": {
+              "enum": [
+                "extract"
+              ],
+              "type": "string"
+            },
+            "pointer": {
+              "description": "RFC 6901 JSON Pointer.",
+              "type": "string"
+            },
+            "schema": {
+              "description": "Extracted value's schema identity.",
+              "type": "string"
+            },
+            "source": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/InputValue"
+                }
+              ],
+              "description": "Source value binding."
+            }
+          },
+          "required": [
+            "kind",
+            "pointer",
+            "schema",
+            "source"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "An explicit unavailable value, with an unlock reason.",
+          "properties": {
+            "kind": {
+              "enum": [
+                "missing"
+              ],
+              "type": "string"
+            },
+            "reason": {
+              "description": "Why it is unavailable and how to unlock it.",
+              "type": "string"
+            },
+            "schema": {
+              "description": "Schema that would be required.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "reason",
+            "schema"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "StudyInput": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/CooperativeStudy"
+        },
+        {
+          "$ref": "#/definitions/InputValue"
+        }
+      ]
+    },
+    "StudyReferences": {
+      "additionalProperties": false,
+      "description": "Content and coordinate identities of the reference model and corpus.",
+      "properties": {
+        "base_model_digest": {
+          "description": "Digest of the base weights.",
+          "type": "string"
+        },
+        "corpus_fingerprint": {
+          "description": "Corpus fingerprint from the source references.",
+          "type": "string"
+        },
+        "corpus_id": {
+          "description": "Identity of the source corpus.",
+          "type": "string"
+        },
+        "ideal_digest": {
+          "description": "Digest of the ideal model reference.",
+          "type": "string"
+        },
+        "ideal_traj_digest": {
+          "description": "Digest of the ideal trajectory reference.",
+          "type": "string"
+        },
+        "model": {
+          "description": "Exact model spec against which the study was materialized.",
+          "type": "string"
+        },
+        "stream_sha256": {
+          "description": "Digest of the actual token stream.",
+          "type": "string"
+        },
+        "tokenizer_id": {
+          "description": "Tokenizer identity defining token coordinates.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "base_model_digest",
+        "corpus_fingerprint",
+        "corpus_id",
+        "ideal_digest",
+        "ideal_traj_digest",
+        "model",
+        "stream_sha256",
+        "tokenizer_id"
+      ],
+      "type": "object"
+    },
+    "TypedValue": {
+      "description": "A named JSON evidence value with a stable schema identity.",
+      "properties": {
+        "schema": {
+          "description": "Stable schema id, including version.",
+          "type": "string"
+        },
+        "value": {
+          "description": "Actual evidence value. Missing is a separate ValueState."
+        }
+      },
+      "required": [
+        "schema",
+        "value"
+      ],
+      "type": "object"
+    }
+  },
+  "properties": {
+    "expected_position": {
+      "format": "uint64",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "expected_revision": {
+      "format": "uint64",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "goal": {
+      "type": "string"
+    },
+    "id": {
+      "type": "string"
+    },
+    "max_backwards": {
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "max_forwards": {
+      "description": "Total model passes authorized over all rounds, including rejected proposals.",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "rounds": {
+      "description": "A fresh sealed audit panel for each allowed adoption. Rounds execute in this order.",
+      "items": {
+        "$ref": "#/definitions/StudyInput"
+      },
+      "type": "array"
+    },
+    "save_patches": {
+      "default": false,
+      "description": "Persist replayable selected bytes in each accepted step. Requires a full fingerprint on open.",
+      "type": "boolean"
+    },
+    "schema": {
+      "type": "string"
+    },
+    "session": {
+      "type": "string"
+    },
+    "store": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "expected_position",
+    "expected_revision",
+    "goal",
+    "id",
+    "max_backwards",
+    "max_forwards",
+    "rounds",
+    "schema",
+    "session"
+  ],
+  "title": "CycleRequest",
+  "type": "object"
+}

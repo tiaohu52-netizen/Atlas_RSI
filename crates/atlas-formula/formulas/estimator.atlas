@@ -1,0 +1,21 @@
+// 估计量（estimator）的工程公式库。
+//
+// 这里是 `unit.evaluate` 的 estimator 名字→公式的**唯一登记处**：
+// `observation_fn.estimator = "<名字>"` 解析为公式 `estimator_<名字>`，
+// 其签名必须是 `(x: u[]) -> u`——数组归约回元素单位，与内核 `sum` 同一条类型规则。
+// 新增一个估计量 = 在这里加一行公式；Rust 侧没有任何估计量数组或逐估计量分支，
+// 解析不到公式的名字由调用点显式延后（undetermined），绝不静默给默认聚合。
+//
+// mean / median 是内核归约；sum / max / min 复用既有内核。
+// mean 不写成 `sum(x)/size(x)`：那会把返回类型标成 `u/count`，
+// 用 same_quantity 掩盖单位错误，不如把「数组归约为元素单位」直接陈述为类型规则。
+
+formula estimator_mean<u>(x: u[]) -> u = mean(x)
+
+formula estimator_sum<u>(x: u[]) -> u = sum(x)
+
+formula estimator_median<u>(x: u[]) -> u = median(x)
+
+formula estimator_max<u>(x: u[]) -> u = max(x)
+
+formula estimator_min<u>(x: u[]) -> u = min(x)

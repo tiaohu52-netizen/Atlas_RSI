@@ -1,0 +1,249 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "BackendStatus": {
+      "type": "string"
+    },
+    "ComponentProtocol": {
+      "description": "Shared component protocol metadata carried by backend artifacts.",
+      "properties": {
+        "attempt": {
+          "description": "Unique execution attempt identity.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "channel": {
+          "description": "Logical routing channel.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "evidence_receipt": {
+          "description": "Evidence receipt, retained as open JSON for cross-language adapters."
+        },
+        "input_schema": {
+          "description": "Input port schema identity.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "operation": {
+          "description": "Operation implemented or requested on the channel.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "output_schema": {
+          "description": "Output port schema identity.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "request_digest": {
+          "description": "Canonical request payload digest.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "resource_metadata": {
+          "additionalProperties": true,
+          "description": "Observed resource facts.",
+          "type": "object"
+        },
+        "result_digest": {
+          "description": "Canonical result payload digest.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "OpenName": {
+      "type": "string"
+    },
+    "RequestIdentity": {
+      "description": "结果回显的请求身份；必须与请求逐字段一致。",
+      "properties": {
+        "backend": {
+          "description": "目标后端 id。",
+          "type": "string"
+        },
+        "corpus": {
+          "description": "语料 id；模型级量为 null。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "model": {
+          "description": "模型 id。",
+          "type": "string"
+        },
+        "pathway": {
+          "default": "",
+          "description": "通路。",
+          "type": "string"
+        },
+        "quantity": {
+          "description": "量名。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "backend",
+        "model",
+        "quantity"
+      ],
+      "type": "object"
+    },
+    "ResultProvenance": {
+      "description": "结果溯源：Atlas 在调用后补齐实际观测值。",
+      "properties": {
+        "backend": {
+          "description": "实际执行的后端 id。",
+          "type": "string"
+        },
+        "backend_kind": {
+          "description": "后端种类。",
+          "type": "string"
+        },
+        "command": {
+          "default": [],
+          "description": "实际执行的 argv。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "elapsed_ms": {
+          "description": "实际耗时（毫秒）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "exit_code": {
+          "description": "子进程退出码；未执行 / 被信号终止为 null。",
+          "format": "int32",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "meta": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "自由补充。",
+          "type": "object"
+        },
+        "stderr_tail": {
+          "description": "stderr 尾部（截断后）；空表示没有输出。",
+          "type": "string"
+        },
+        "transport": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/OpenName"
+            }
+          ],
+          "default": "exec",
+          "description": "传输种类。"
+        }
+      },
+      "type": "object"
+    },
+    "Unit": {
+      "type": "string"
+    }
+  },
+  "description": "`atlas.backend_result/1`：一条真实测量结果。",
+  "properties": {
+    "identity": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/RequestIdentity"
+        }
+      ],
+      "description": "回显的请求身份。"
+    },
+    "meta": {
+      "additionalProperties": true,
+      "default": {},
+      "description": "自由补充（n、seed、采样口径、匹配 null……）。",
+      "type": "object"
+    },
+    "protocol": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ComponentProtocol"
+        }
+      ],
+      "default": {},
+      "description": "Shared component protocol profile."
+    },
+    "provenance": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ResultProvenance"
+        }
+      ],
+      "default": {
+        "command": [],
+        "meta": {},
+        "transport": "exec"
+      },
+      "description": "执行溯源。"
+    },
+    "reason": {
+      "description": "非 `ok` 的原因；`ok` 必须为空。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "schema 标识（必须是 `atlas.backend_result/1`）。",
+      "type": "string"
+    },
+    "status": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/BackendStatus"
+        }
+      ],
+      "description": "状态。"
+    },
+    "unit": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/Unit"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "值的单位。`ok` 必须给出（开放词表，未知单位也接受）。"
+    },
+    "value": {
+      "description": "真实值；任意 JSON（标量 / 数组 / 对象）。只有 `ok` 允许出现。"
+    }
+  },
+  "required": [
+    "identity",
+    "schema",
+    "status"
+  ],
+  "title": "BackendResult",
+  "type": "object"
+}

@@ -1,0 +1,109 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "ModelBinding": {
+      "description": "A model identity bound into a view or session.",
+      "properties": {
+        "adapter": {
+          "description": "Adapter name, when relevant.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "fingerprint": {
+          "description": "Content fingerprint, when the producer has one.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "model": {
+          "description": "Model spec or id.",
+          "type": "string"
+        },
+        "revision": {
+          "description": "Optional immutable revision.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "model"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "One model view: a declared way to answer questions about a model.",
+  "properties": {
+    "availability": {
+      "description": "Availability (`ready`, `needs_backend`, `unavailable`, ...).",
+      "type": "string"
+    },
+    "domain": {
+      "description": "Explicit domain limits.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "evidence_schemas": {
+      "default": [],
+      "description": "Evidence schemas emitted by the view.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "id": {
+      "description": "Stable view id.",
+      "type": "string"
+    },
+    "input_schemas": {
+      "default": [],
+      "description": "Input schemas accepted by the producer.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "kind": {
+      "description": "View kind (`behavior`, `structure`, `process`, `gradient`, `trajectory`, `proxy`, ...).",
+      "type": "string"
+    },
+    "meta": {
+      "additionalProperties": true,
+      "default": {},
+      "description": "Open metadata.",
+      "type": "object"
+    },
+    "model": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ModelBinding"
+        }
+      ],
+      "description": "Bound model."
+    },
+    "producer": {
+      "description": "Operation that produces this view.",
+      "type": "string"
+    },
+    "schema": {
+      "description": "Schema id.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "availability",
+    "id",
+    "kind",
+    "model",
+    "producer",
+    "schema"
+  ],
+  "title": "ModelView",
+  "type": "object"
+}

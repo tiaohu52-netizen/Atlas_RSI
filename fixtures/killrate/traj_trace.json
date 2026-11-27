@@ -1,0 +1,42 @@
+{
+  "rule_family": "traj_trace",
+  "rules": [
+    "traj_trace.step_order_and_evidence_level"
+  ],
+  "covered_rules": [
+    "traj_trace.step_order_and_evidence_level"
+  ],
+  "killrate_families": [
+    "traj_trace"
+  ],
+  "default_baseline": "crates/atlas-check/src/rules/producer/tests.rs::valid_producer_documents_pass 里的合法轨迹 {steps:[{step:0},{step:100}], synthetic:true, meta:{evidence_level:\"synthetic-only\"}}",
+  "mutations": [
+    {
+      "check": "traj_trace.step_order_reversed",
+      "family": "traj_trace",
+      "pointer": "/steps",
+      "replacement": [
+        {
+          "step": 100
+        },
+        {
+          "step": 0
+        }
+      ],
+      "mutation": "把步序倒过来",
+      "rationale": "step 号必须严格递增；整表替换即该负例的篡改",
+      "source_test": "crates/atlas-check/src/rules/producer/tests.rs::contradictions_are_reported_not_folded"
+    },
+    {
+      "check": "traj_trace.synthetic_claiming_real",
+      "family": "traj_trace",
+      "pointer": "/meta/evidence_level",
+      "replacement": "real_evidence",
+      "mutation": "合成轨迹自称真实证据",
+      "rationale": "synthetic=true 不得声明 real_evidence",
+      "source_test": "crates/atlas-check/src/rules/producer/tests.rs::contradictions_are_reported_not_folded"
+    }
+  ],
+  "uncovered_rules": [],
+  "notes": []
+}

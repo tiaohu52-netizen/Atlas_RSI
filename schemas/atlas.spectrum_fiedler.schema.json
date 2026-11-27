@@ -1,0 +1,160 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "NullReference": {
+      "description": "空模型参照读数。",
+      "properties": {
+        "basis": {
+          "description": "依据。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "delta": {
+          "description": "差值 `lambda2 - reference`。",
+          "format": "double",
+          "type": "number"
+        },
+        "lambda2_reference": {
+          "description": "参照 λ₂。",
+          "format": "double",
+          "type": "number"
+        },
+        "significant": {
+          "description": "显著（`|delta| > k*sd`）；缺 k/sd 时为 `None`。",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "delta",
+        "lambda2_reference"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "Fiedler 读数（`atlas.spectrum_fiedler/1`）。",
+  "properties": {
+    "components": {
+      "description": "连通分量数。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "convention": {
+      "description": "约定回显。",
+      "type": "string"
+    },
+    "estimator": {
+      "description": "估计器：`closed_form` / `power_deflated`。",
+      "type": "string"
+    },
+    "family": {
+      "description": "闭式族回显。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "fiedler": {
+      "description": "Fiedler 向量（λ₂ 简单时给出）。",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "fiedler_sign_note": {
+      "default": "",
+      "description": "符号规约说明。",
+      "type": "string"
+    },
+    "gaps": {
+      "default": [],
+      "description": "具名缺口。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "iterations": {
+      "description": "迭代次数。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "lambda2": {
+      "description": "代数连通度 λ₂。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "null_reference": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/NullReference"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "空模型参照。"
+    },
+    "provenance": {
+      "description": "输入来源与级别。"
+    },
+    "reason": {
+      "description": "非 ready 时必填。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "residual": {
+      "description": "残差 `‖Lx − λ₂x‖`。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "产物 schema 标识。",
+      "type": "string"
+    },
+    "status": {
+      "description": "`ready` / `undetermined` / `needs_backend`。",
+      "type": "string"
+    },
+    "zero_multiplicity": {
+      "description": "零特征值重数。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "components",
+    "convention",
+    "estimator",
+    "provenance",
+    "schema",
+    "status"
+  ],
+  "title": "FiedlerReading",
+  "type": "object"
+}

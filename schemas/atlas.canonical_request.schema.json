@@ -1,0 +1,389 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "AxisDecl": {
+      "description": "模型级声明的一条轴。",
+      "properties": {
+        "length": {
+          "description": "静态长度；符号轴长度未知时为 `None`。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "name": {
+          "description": "轴名；前端给不出名字时为 `None`（生产者的 `_axes` 就只报维长）。**不编名字。**",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "uses": {
+          "description": "该维长在图中出现的次数（前端能给出这个事实，保留它）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "AxisLen": {
+      "anyOf": [
+        {
+          "description": "按位置的维长（轴未命名）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        {
+          "description": "命名轴，长度可选。",
+          "properties": {
+            "axis": {
+              "default": null,
+              "description": "轴名。",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "length": {
+              "default": null,
+              "description": "该轴的长度；`None` = 长度未导出。",
+              "format": "uint64",
+              "minimum": 0.0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          },
+          "type": "object"
+        }
+      ],
+      "description": "节点形状的一条轴。\n\n三种真实情况不互相折叠： * `Length`：前端只按维序给出维长（轴未命名——命名是口径的事，生产者不给就不编）； * `Named` 带 `length`：命名轴且长度已知； * `Named` 只有 `axis`：长度等于模型声明的某条符号轴，或**前端导不出长度**（`length: null`）。 省略和导不出在 `MissingStructure` 里由图自己的 `missing` 与匹配时补的条目区分。"
+    },
+    "DeclaredTensor": {
+      "description": "前端登记的张量事实（参数/缓冲清单）。",
+      "properties": {
+        "dtype": {
+          "description": "数据类型。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "name": {
+          "description": "名字（同样是溯源信息，不参与结构判定）。",
+          "type": "string"
+        },
+        "requires_grad": {
+          "description": "是否可训练（前端读得到才写，读不到不猜）。",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "shape": {
+          "default": [],
+          "description": "形状。",
+          "items": {
+            "format": "uint64",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "type": "object"
+    },
+    "GraphNode": {
+      "description": "IR 模型描述的一个计算节点：只说这条数据流做什么，不说它来自哪个模块名。",
+      "properties": {
+        "attrs": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "开放属性表。**匹配只按模式声明的通用键取真值**（`op`、`axis`、`dim`…）； `target` / `graph_name` / `container` 这类溯源字段保留但不参与角色判定。",
+          "type": "object"
+        },
+        "id": {
+          "description": "图内唯一 id（由生产者编号，如 `n0`）。",
+          "type": "string"
+        },
+        "inputs": {
+          "default": [],
+          "description": "输入边的源节点 id（顺序即参数位置）。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "kind": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/NodeKind"
+            }
+          ],
+          "description": "数据流原语。"
+        },
+        "origin": {
+          "description": "生产者留下的原始来源名（fx 节点名/模块路径）。**只做溯源，不做判据**： 匹配算法在任何地方都不读它，改名不影响识别（有测试钉住）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "shape": {
+          "default": [],
+          "description": "命名轴形状。空表 = 前端没导出任何形状事实（匹配时是 `missing`，不是失败）。",
+          "items": {
+            "$ref": "#/definitions/AxisLen"
+          },
+          "type": "array"
+        },
+        "unit": {
+          "description": "单位（开放词表：字符串，不做本 crate 内的封闭枚举）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "kind"
+      ],
+      "type": "object"
+    },
+    "MissingStructure": {
+      "description": "一条结构信息缺失。\n\n**为什么前端缺失和匹配时缺失共用一个类型**：两者回答的是同一个问题—— 「要说清这个对象，还差什么」。设计 §2.5 第三条要求「识别不了时记 `missing` （并给出缺什么结构信息）」，而 §PY-6 禁止把它折叠成数值；共用一个类型让 生产者的 `missing` 能原样透传到标注文档里，不在中途被翻译掉。",
+      "properties": {
+        "expected": {
+          "description": "判据本来要求什么。",
+          "type": "string"
+        },
+        "found": {
+          "description": "实际看到了什么（或为什么导不出）。",
+          "type": "string"
+        },
+        "needs": {
+          "description": "延迟态三要素之一：缺的是**哪一种能力**。不参与判定，只说清缺口 （ATLAS.md §1.4：`needs_backend` 必须点名缺什么）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "retained": {
+          "description": "延迟态三要素之三：**已经算出**并仍然保留的事实，不因延迟而丢弃。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "unlocks": {
+          "description": "延迟态三要素之二：补上 `needs` 之后，这条链**能走到哪一步**。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "what": {
+          "description": "缺的是哪个对象/哪一步的输入。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "expected",
+        "found",
+        "what"
+      ],
+      "type": "object"
+    },
+    "ModelGraph": {
+      "additionalProperties": true,
+      "description": "IR 模型描述：模型的前向就是这一张图（设计 §1.1）。",
+      "properties": {
+        "axes": {
+          "default": [],
+          "description": "模型级声明的轴。",
+          "items": {
+            "$ref": "#/definitions/AxisDecl"
+          },
+          "type": "array"
+        },
+        "buffers": {
+          "default": [],
+          "description": "缓冲清单。",
+          "items": {
+            "$ref": "#/definitions/DeclaredTensor"
+          },
+          "type": "array"
+        },
+        "missing": {
+          "default": [],
+          "description": "前端导不出结构信息的地方，逐条写清缺什么（§2.5「识别不了记 missing」）。",
+          "items": {
+            "$ref": "#/definitions/MissingStructure"
+          },
+          "type": "array"
+        },
+        "model_digest": {
+          "description": "模型内容摘要（由调用方/生产者给；本 crate 不猜、不重算语义身份）。",
+          "type": "string"
+        },
+        "nodes": {
+          "description": "全部计算节点。",
+          "items": {
+            "$ref": "#/definitions/GraphNode"
+          },
+          "type": "array"
+        },
+        "parameters": {
+          "default": [],
+          "description": "参数清单（原样保留，长度/形状是寻址用的事实）。",
+          "items": {
+            "$ref": "#/definitions/DeclaredTensor"
+          },
+          "type": "array"
+        },
+        "repeats": {
+          "default": [],
+          "description": "前端**声明**的重复组（可选）。声明会被逐点核实，核实不过进 `missing`，不默认采信。",
+          "items": {
+            "$ref": "#/definitions/RepeatGroup"
+          },
+          "type": "array"
+        },
+        "schema": {
+          "description": "固定为 `crate::SCHEMA_MODEL_GRAPH`。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "model_digest",
+        "nodes",
+        "schema"
+      ],
+      "type": "object"
+    },
+    "NodeKind": {
+      "description": "通用数据流原语；词表开放，未知名字原样保留（不折叠成 other，也不拒绝）。常见取值：contract / element_wise / normalize / softmax / gather / scatter / reduce / lookup / constant / parameter / activation / other",
+      "type": "string"
+    },
+    "RepeatBlock": {
+      "description": "重复组里的一个块（一个「层」对象）。",
+      "properties": {
+        "entry": {
+          "description": "块接收外部数据流的节点。同构保证各块的 `entry` 处在同一相对位置。",
+          "type": "string"
+        },
+        "nodes": {
+          "description": "块内节点 id（升序）。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "object_id": {
+          "description": "块根：这条块向外输出值的节点，也就是该层对象的地址。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "entry",
+        "nodes",
+        "object_id"
+      ],
+      "type": "object"
+    },
+    "RepeatGroup": {
+      "description": "一组两两同构、入口位置一致的块。",
+      "properties": {
+        "blocks": {
+          "description": "同构成员（按块根 id 升序）。",
+          "items": {
+            "$ref": "#/definitions/RepeatBlock"
+          },
+          "type": "array"
+        },
+        "declared": {
+          "default": false,
+          "description": "`true` = 前端声明、经本 crate 逐点核实；`false` = 纯结构推出。",
+          "type": "boolean"
+        },
+        "id": {
+          "description": "确定名：以组内首个块根节点为锚。**不是内容摘要**——规范化身份属于 §2.3 的 normalize 组件。",
+          "type": "string"
+        },
+        "signature": {
+          "description": "该组的结构签名文本：判据本身可直接复核，不是一段哈希。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "blocks",
+        "id",
+        "signature"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "两图比较请求；过滤规则由调用方按 JSON Pointer 显式给出。",
+  "properties": {
+    "budget": {
+      "default": 100000,
+      "description": "拓扑候选访问预算；0 表示不允许访问候选。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "filtered_fields": {
+      "default": [],
+      "description": "JSON Pointer 路径列表，仅精确命中的字段会被移除；空表表示不额外过滤。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "left": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/ModelGraph"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "左图；允许缺失以返回 unresolved，而不是伪装成不同。"
+    },
+    "right": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/ModelGraph"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "右图；允许缺失以返回 unresolved，而不是伪装成不同。"
+    },
+    "schema": {
+      "description": "固定为 [`crate::SCHEMA_CANONICAL_REQUEST`]。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema"
+  ],
+  "title": "GraphPairRequest",
+  "type": "object"
+}

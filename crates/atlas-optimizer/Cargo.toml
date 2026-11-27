@@ -1,0 +1,26 @@
+[package]
+name = "atlas-optimizer"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "优化器的离散动力系统分析：曲率谱声明 → 稳定域 / 收敛率 / Adam 预条件扭曲；零模型、零 payload"
+
+# 依赖纪律与其余 K 系列 crate 一致：serde / serde_json / schemars。
+# 数学定义落在公式语言（crates/atlas-formula/formulas/optimizer.atlas）与本 crate 的纯函数里；
+# 不读任何矩阵 payload，不加载任何模型，不执行训练。
+[features]
+default = ["schema"]
+schema = ["dep:schemars"]
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+schemars = { workspace = true, optional = true }
+atlas-formula = { path = "../atlas-formula" }
+# P0-B 公式单一实现：执行与失败映射共用 atlas-compute 公共执行切片。
+atlas-compute = { path = "../atlas-compute" }
+
+[dev-dependencies]
+serde_json = { workspace = true }
+atlas-formula = { path = "../atlas-formula" }

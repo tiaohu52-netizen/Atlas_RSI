@@ -1,0 +1,69 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "稳定性证书（读数产物 `atlas.nla_stability_certificate/1`）。",
+  "properties": {
+    "conditions": {
+      "description": "定理成立条件的真值表。"
+    },
+    "eta_bound": {
+      "description": "后向界 `η`（表行单项式实例化）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "flops_estimate": {
+      "description": "flops 估计（不依赖 κ/ρ，缺失路径下仍产出）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "forward_bound": {
+      "description": "前向界 `κη/(1−κη)`。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "method_id": {
+      "description": "实例化的表行键。",
+      "type": "string"
+    },
+    "problem_class": {
+      "description": "问题类。",
+      "type": "string"
+    },
+    "provenance": {
+      "description": "表行 id + 文献 DOI + 输入来源。"
+    },
+    "reason": {
+      "description": "非 ready 时必填（缺哪个输入 / 哪个定理条件不成立）。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "产物 schema 标识。",
+      "type": "string"
+    },
+    "status": {
+      "description": "`ready` / `missing` / `undetermined` / `needs_backend`。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "conditions",
+    "method_id",
+    "problem_class",
+    "provenance",
+    "schema",
+    "status"
+  ],
+  "title": "StabilityCertificate",
+  "type": "object"
+}

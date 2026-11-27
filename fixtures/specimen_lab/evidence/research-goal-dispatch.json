@@ -1,0 +1,700 @@
+{
+  "schema": "atlas.research_goal_dispatch_evidence/1",
+  "worker_review_count": 41,
+  "user_question": "注意力缓存误差上界",
+  "public_command": [
+    "atlas",
+    "agent",
+    "research",
+    "--goal",
+    "注意力缓存误差上界"
+  ],
+  "registered_goals": [
+    "attention KV cache error bound",
+    "attention cache error bound",
+    "归档量化读出的最稳健配方",
+    "注意力 KV 缓存误差上界",
+    "注意力缓存误差上界",
+    "注意力缓存误差的上界"
+  ],
+  "executable_sha256": "7e09bf25f6b3769c885c17813bd6ad2c40bcb1e8b4eedde27145e160db9d6456",
+  "common_input": {
+    "docs": 12,
+    "tokens_per_doc": 16,
+    "corpora": {
+      "story": {
+        "file": "story.jsonl",
+        "sha256": "bce753d2a3214cd4ad0aa530e3da6ffe09bbaeeeabd6ef53652ab891658dc45e"
+      },
+      "manual": {
+        "file": "manual.jsonl",
+        "sha256": "f6f75b1995fba69d71b8c7abdfafd55dad8589726776f554d272024c346af2d9"
+      },
+      "code": {
+        "file": "code.jsonl",
+        "sha256": "3134f7d6bc8dc30920d1cb164853ea070e938801514eaef1003bc63226081759"
+      }
+    },
+    "actual_tokenizer_files": {
+      "class": "GPT2Tokenizer",
+      "vocab_sha256": "3ba3c3109ff33976c4bd966589c11ee14fcaa1f4c9e5e154c2ed7f99d80709e7",
+      "merges_sha256": "fe36cab26d4f4421ed725e10a2e9ddb7f799449c603a96e7f29b5a3c82a95862"
+    },
+    "identical_tensor_values": true,
+    "models": {
+      "400000": {
+        "source": "https://huggingface.co/stanford-crfm/alias-gpt2-small-x21/tree/e91dd5416831cc236383ee13700711bdcbcde49d",
+        "revision": "e91dd5416831cc236383ee13700711bdcbcde49d",
+        "weight_sha256": "6a7c93454815fa669c57b94e621927da28f7e4cf7cf275ba560f38fbf9b8ef68",
+        "weight_bytes": 261499792,
+        "stored_tensor_dtypes": {
+          "torch.float16": 161,
+          "torch.uint8": 12
+        },
+        "ignored_legacy_scalar_mask_buffers": [
+          "transformer.h.0.attn.masked_bias",
+          "transformer.h.1.attn.masked_bias",
+          "transformer.h.10.attn.masked_bias",
+          "transformer.h.11.attn.masked_bias",
+          "transformer.h.2.attn.masked_bias",
+          "transformer.h.3.attn.masked_bias",
+          "transformer.h.4.attn.masked_bias",
+          "transformer.h.5.attn.masked_bias",
+          "transformer.h.6.attn.masked_bias",
+          "transformer.h.7.attn.masked_bias",
+          "transformer.h.8.attn.masked_bias",
+          "transformer.h.9.attn.masked_bias"
+        ]
+      },
+      "300000": {
+        "source": "https://huggingface.co/stanford-crfm/alias-gpt2-small-x21/tree/0921c02e86d2ccf0e974060f67904594fc5beb76",
+        "revision": "0921c02e86d2ccf0e974060f67904594fc5beb76",
+        "weight_sha256": "6077fe697573cd42c76e1ee245922cb54d67b4b89a2bd945f1a7d3682cd0c2fc",
+        "weight_bytes": 261499792,
+        "stored_tensor_dtypes": {
+          "torch.float16": 161,
+          "torch.uint8": 12
+        },
+        "ignored_legacy_scalar_mask_buffers": [
+          "transformer.h.0.attn.masked_bias",
+          "transformer.h.1.attn.masked_bias",
+          "transformer.h.10.attn.masked_bias",
+          "transformer.h.11.attn.masked_bias",
+          "transformer.h.2.attn.masked_bias",
+          "transformer.h.3.attn.masked_bias",
+          "transformer.h.4.attn.masked_bias",
+          "transformer.h.5.attn.masked_bias",
+          "transformer.h.6.attn.masked_bias",
+          "transformer.h.7.attn.masked_bias",
+          "transformer.h.8.attn.masked_bias",
+          "transformer.h.9.attn.masked_bias"
+        ]
+      }
+    }
+  },
+  "cold": {
+    "300000": {
+      "steps": {
+        "derive-1": {
+          "operation": "attention_observe",
+          "n_forward": 1,
+          "emitted_tokens": 0
+        },
+        "derive-2": {
+          "operation": "attention_cache_bound",
+          "n_forward": 0,
+          "emitted_tokens": 0
+        },
+        "derive-3": {
+          "operation": "attention_cache_bound_summary",
+          "n_forward": 0,
+          "emitted_tokens": 0
+        },
+        "results": {
+          "operation": "derive_results",
+          "n_forward": 0,
+          "emitted_tokens": 0
+        }
+      },
+      "model": {
+        "checkpoint": "sha256:3134cc18bb6b3e7f3106baf93b23d195f83f2bf62e9bd1d79c8720f7f79cb00b",
+        "revision": "sha256:4276bc3453eae886006918efd46cce3e3cb456e1a7afaee1e1a3c9beee81d42a",
+        "frame": "sha256:ddb658a74801e9b08479da4b75065cf44a3a0a57c45fe500b6ac5ba374e7df3d",
+        "device": "cpu"
+      },
+      "checkpoint_revision": "0921c02e86d2ccf0e974060f67904594fc5beb76",
+      "precision": "float16",
+      "checked_kernel_ordinals": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "checked_rows": 27648,
+      "visible_pairs": 235008,
+      "maximum_absolute_differences": {
+        "tv": 1.8317665584360746e-15,
+        "context_l2": 7.219919107015471e-15,
+        "tv_upper": 7.528699885739343e-16,
+        "context_l2_upper": 6.827871601444713e-15,
+        "score_oscillation_upper": 2.9976021664879227e-15,
+        "value_box_diameter_upper": 4.973799150320701e-14,
+        "max_value_error_upper": 1.942890293094024e-16
+      },
+      "maxima": {
+        "tv": 0.016864208056909465,
+        "context_l2": 0.10056630582977949,
+        "tv_upper": 0.03707312218138683,
+        "context_l2_upper": 0.8060076246663477,
+        "score_oscillation_upper": 0.1483604833483696,
+        "value_box_diameter_upper": 34.8496032079581,
+        "max_value_error_upper": 0.15728035296925771
+      },
+      "context_error_maxima_by_material": {
+        "story": 0.07294297493371853,
+        "manual": 0.10056630582977949,
+        "code": 0.08568660243739333
+      },
+      "retained_bytes": 10616832,
+      "independent_reference": {
+        "device": "cpu",
+        "precision": "torch.float16",
+        "class": "GPT2LMHeadModel",
+        "torch": "2.8.0+cpu",
+        "transformers": "5.12.1",
+        "numpy": "2.4.6",
+        "sdpa_calls": 12,
+        "root_forwards": 1,
+        "generated_tokens": 0,
+        "logit_shape": [
+          12,
+          16,
+          50257
+        ],
+        "load_seconds": 0.2266012000036426,
+        "forward_seconds": 38.57894700000179
+      },
+      "wall_seconds": 259.89000000001397,
+      "old_and_final_raw_tensor_records_identical": true,
+      "max_old_to_final_row_difference": 9.8879238130678e-16,
+      "event_ids_changed_with_observer_metadata": true,
+      "method_path": [
+        "method:worker:attention_observe",
+        "method:worker:attention_cache_bound",
+        "method:worker:attention_cache_bound_summary"
+      ],
+      "local_evidence_sha256": "717699c38ed6e8a78b482159ad04b8d521b23a09eba41a64a41e1758b8d3c324"
+    },
+    "400000": {
+      "steps": {
+        "derive-1": {
+          "operation": "attention_observe",
+          "n_forward": 1,
+          "emitted_tokens": 0
+        },
+        "derive-2": {
+          "operation": "attention_cache_bound",
+          "n_forward": 0,
+          "emitted_tokens": 0
+        },
+        "derive-3": {
+          "operation": "attention_cache_bound_summary",
+          "n_forward": 0,
+          "emitted_tokens": 0
+        },
+        "results": {
+          "operation": "derive_results",
+          "n_forward": 0,
+          "emitted_tokens": 0
+        }
+      },
+      "model": {
+        "checkpoint": "sha256:5705be47abfd5c1ff52cb2b8c54700a76808a8e0e67e291b0475a79f41e08ff5",
+        "revision": "sha256:e0796991e3d5d7c30c7d49e1991eff2d9f1995e32aff0a2e161e5a347d057481",
+        "frame": "sha256:ddb658a74801e9b08479da4b75065cf44a3a0a57c45fe500b6ac5ba374e7df3d",
+        "device": "cpu"
+      },
+      "checkpoint_revision": "e91dd5416831cc236383ee13700711bdcbcde49d",
+      "precision": "float16",
+      "checked_kernel_ordinals": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "checked_rows": 27648,
+      "visible_pairs": 235008,
+      "maximum_absolute_differences": {
+        "tv": 1.998352528172578e-15,
+        "context_l2": 8.309325449928906e-15,
+        "tv_upper": 5.637851296924623e-16,
+        "context_l2_upper": 6.38378239159465e-15,
+        "score_oscillation_upper": 2.248201624865942e-15,
+        "value_box_diameter_upper": 3.552713678800501e-14,
+        "max_value_error_upper": 1.6653345369377348e-16
+      },
+      "maxima": {
+        "tv": 0.015237984164435704,
+        "context_l2": 0.06448193875980643,
+        "tv_upper": 0.031883139225473284,
+        "context_l2_upper": 0.6693133077144662,
+        "score_oscillation_upper": 0.1275757970288396,
+        "value_box_diameter_upper": 27.801816629866654,
+        "max_value_error_upper": 0.132487375944576
+      },
+      "context_error_maxima_by_material": {
+        "story": 0.058062030404294605,
+        "manual": 0.06448193875980643,
+        "code": 0.06179019265209058
+      },
+      "retained_bytes": 10616832,
+      "independent_reference": {
+        "device": "cpu",
+        "precision": "torch.float16",
+        "class": "GPT2LMHeadModel",
+        "torch": "2.8.0+cpu",
+        "transformers": "5.12.1",
+        "numpy": "2.4.6",
+        "sdpa_calls": 12,
+        "root_forwards": 1,
+        "generated_tokens": 0,
+        "logit_shape": [
+          12,
+          16,
+          50257
+        ],
+        "load_seconds": 0.22012029998586513,
+        "forward_seconds": 38.73924589998205
+      },
+      "wall_seconds": 260.5309999999881,
+      "old_and_final_raw_tensor_records_identical": true,
+      "max_old_to_final_row_difference": 8.187894806610529e-16,
+      "event_ids_changed_with_observer_metadata": true,
+      "method_path": [
+        "method:worker:attention_observe",
+        "method:worker:attention_cache_bound",
+        "method:worker:attention_cache_bound_summary"
+      ],
+      "local_evidence_sha256": "27416c68242244218d01d503f60d439e2980d5c671631889627dce9eedd47b48"
+    }
+  },
+  "inputs_and_reference": "examples/alias_attention_reference.py",
+  "independent_row_check": "examples/validate_attention_goal.py",
+  "frozen_frame": {
+    "input_ids": [
+      [
+        464,
+        21668,
+        11,
+        262,
+        854,
+        2040,
+        11,
+        290,
+        262,
+        5522,
+        265,
+        198,
+        198,
+        10970,
+        360,
+        3535
+      ],
+      [
+        464,
+        8532,
+        287,
+        262,
+        337,
+        2564,
+        198,
+        198,
+        32,
+        360,
+        7730,
+        3830,
+        287,
+        257,
+        582,
+        1362
+      ],
+      [
+        464,
+        2195,
+        290,
+        262,
+        18455,
+        198,
+        198,
+        1565,
+        24994,
+        7284,
+        2917,
+        257,
+        18455,
+        284,
+        13952,
+        683
+      ],
+      [
+        464,
+        46555,
+        286,
+        5382,
+        198,
+        198,
+        32,
+        327,
+        1137,
+        30339,
+        17254,
+        925,
+        257,
+        13510,
+        2939,
+        286
+      ],
+      [
+        3163,
+        29848,
+        32626,
+        198,
+        8412,
+        2466,
+        1174,
+        198,
+        198,
+        2215,
+        257,
+        6764,
+        286,
+        281,
+        34768,
+        10088
+      ],
+      [
+        33574,
+        803,
+        966,
+        4187,
+        874,
+        198,
+        8412,
+        2466,
+        8162,
+        198,
+        198,
+        33574,
+        803,
+        966,
+        4187,
+        874
+      ],
+      [
+        464,
+        35886,
+        9515,
+        198,
+        46068,
+        8162,
+        198,
+        198,
+        1212,
+        2134,
+        318,
+        4504,
+        416,
+        5499,
+        326,
+        836
+      ],
+      [
+        5841,
+        5028,
+        198,
+        2466,
+        8162,
+        198,
+        198,
+        464,
+        691,
+        2041,
+        4905,
+        319,
+        257,
+        8265,
+        318,
+        11688
+      ],
+      [
+        37811,
+        44199,
+        4102,
+        286,
+        262,
+        10299,
+        1765,
+        1008,
+        12536,
+        16113,
+        13,
+        37227,
+        628,
+        198,
+        6738,
+        10558
+      ],
+      [
+        37811,
+        198,
+        1212,
+        8265,
+        6673,
+        4732,
+        4706,
+        329,
+        8584,
+        3696,
+        7560,
+        416,
+        262,
+        5254,
+        13,
+        198
+      ],
+      [
+        11748,
+        10558,
+        88,
+        13,
+        29487,
+        889,
+        13,
+        1891,
+        2412,
+        13,
+        8692,
+        62,
+        1891,
+        437,
+        355,
+        2779
+      ],
+      [
+        2,
+        770,
+        8265,
+        318,
+        39224,
+        290,
+        481,
+        307,
+        4615,
+        13,
+        198,
+        198,
+        11748,
+        25064,
+        198,
+        11748
+      ]
+    ],
+    "documents": [
+      {
+        "id": "c953bfc8a2e3e5f626cc41025e532c80f982d34c16187e776fef0d64aef09062",
+        "source": "https://raw.githubusercontent.com/GITenberg/Aesop-s-Fables--13-Translated-by-George-Fyler-Townsend_21/f5217ed19e50e730395c5f14c5a01f7c194ad1ef/21-0.txt#The%20Dolphins%2C%20the%20Whales%2C%20and%20the%20Sprat",
+        "material": "story",
+        "text_sha256": "7ad730048d5ab59e71ecc126542be6d362f7afbead9d7906628acc31397cda4b"
+      },
+      {
+        "id": "e6b148ccf584c4218b945ced56f060399de1ef25f26fdaa7ee872ef7545202c2",
+        "source": "https://raw.githubusercontent.com/GITenberg/Aesop-s-Fables--13-Translated-by-George-Fyler-Townsend_21/f5217ed19e50e730395c5f14c5a01f7c194ad1ef/21-0.txt#The%20Dog%20in%20the%20Manger",
+        "material": "story",
+        "text_sha256": "05db7a7037d5c5cbe0384aedb209ae85f84b38284eb574256ffef810f16f7a1b"
+      },
+      {
+        "id": "8436f84accb46c251db06a765694153b04bcb5476dee535f720419e115c5247d",
+        "source": "https://raw.githubusercontent.com/GITenberg/Aesop-s-Fables--13-Translated-by-George-Fyler-Townsend_21/f5217ed19e50e730395c5f14c5a01f7c194ad1ef/21-0.txt#The%20Ass%20and%20the%20Horse",
+        "material": "story",
+        "text_sha256": "f5f6d105ba0e81a293e37b8e305f72e939af58e5e41e28f4881f319e59027fdd"
+      },
+      {
+        "id": "64c19812a5746b9942cfa1a5094689e7c4c349192823620a2a5945a92f56c31c",
+        "source": "https://raw.githubusercontent.com/GITenberg/Aesop-s-Fables--13-Translated-by-George-Fyler-Townsend_21/f5217ed19e50e730395c5f14c5a01f7c194ad1ef/21-0.txt#The%20Seller%20of%20Images",
+        "material": "story",
+        "text_sha256": "700fe0b887110761b6197a2b11d2e1d3c24d4a01290e7d556a7942242e5ee183"
+      },
+      {
+        "id": "4734a9bef46127474807462fef1652e790494c8e8f750812050039a6028cdb4e",
+        "source": "https://github.com/python/cpython/blob/v3.11.15/Lib/pydoc_data/topics.py#conversions",
+        "material": "manual",
+        "text_sha256": "1b5221da17472d1d2262da31b0da2e14a74bb0eac5b88d3744b779907b2b3360"
+      },
+      {
+        "id": "d28e2953c1c3a7c8539f9b3ea19e1c9f4d276a1ed537fbbbd5b4064f5b6d4e3a",
+        "source": "https://github.com/python/cpython/blob/v3.11.15/Lib/pydoc_data/topics.py#floating",
+        "material": "manual",
+        "text_sha256": "662909b49735aee14b74acbf6ca88192f2bd01f07d356bd7e172c67e041cbf74"
+      },
+      {
+        "id": "9a230b9f7ebc744c89543ff01669ca048b7ddfabb85d6f5b43c77f67f740862b",
+        "source": "https://github.com/python/cpython/blob/v3.11.15/Lib/pydoc_data/topics.py#bltin-null-object",
+        "material": "manual",
+        "text_sha256": "675d8cefe8f2086d0cb1ed82115125c8320330c1b0cd83d13ed4933274dc6815"
+      },
+      {
+        "id": "72d7427aec3720d58745338a4669f7fda7d1a26b98b1ad9a4ab8eae1d3f6b166",
+        "source": "https://github.com/python/cpython/blob/v3.11.15/Lib/pydoc_data/topics.py#typesmodules",
+        "material": "manual",
+        "text_sha256": "dc8c884a62add2991148476fedbdae699bff30ec623e3238e6c41af0ebf15e0c"
+      },
+      {
+        "id": "0d4d6d2f06159635dbbe169d3d350a0e96373e9cc25796642411f27d7e2b0e2d",
+        "source": "https://github.com/sympy/sympy/blob/sympy-1.14.0/sympy/polys/benchmarks/bench_groebnertools.py",
+        "material": "code",
+        "text_sha256": "62a1830b37b046ccc2c9efc69e77835cc44d077f0e452a55bbf267d042c8c92a"
+      },
+      {
+        "id": "e2681e668acccd6cca33b18ba532986e0bf69c4aea96abc871042c7306dbfc70",
+        "source": "https://github.com/sympy/sympy/blob/sympy-1.14.0/sympy/testing/tmpfiles.py",
+        "material": "code",
+        "text_sha256": "6c5f24b4a0bd943852eb981a841f6139ec2c677efc52484b82add01e2a966175"
+      },
+      {
+        "id": "9ef576a2a4a9d89dbf4509e8a58f681fe83c197d2620ebf742001027da28e69f",
+        "source": "https://github.com/sympy/sympy/blob/sympy-1.14.0/sympy/plotting/backends/textbackend/text.py",
+        "material": "code",
+        "text_sha256": "d6e900ae3c304165040fd481fb5766901e982f911c276ad4a2c51ffcd701a57b"
+      },
+      {
+        "id": "0c217540faaccb0b82c10f23903be53e0cc1e2321e172345adaf8093232665f0",
+        "source": "https://github.com/sympy/sympy/blob/sympy-1.14.0/sympy/utilities/pkgdata.py",
+        "material": "code",
+        "text_sha256": "0620689f239b0ac4ba1272d4208ff5903b5c84337b4eeaf44f818cce8528d3a3"
+      }
+    ],
+    "design": "first four archived documents per material, first 16 BPE tokens, no padding"
+  },
+  "archive_replay": {
+    "steps": {
+      "derive-1": {
+        "operation": "archive_read",
+        "n_forward": 0,
+        "emitted_tokens": 0
+      },
+      "derive-2": {
+        "operation": "attention_cache_bound",
+        "n_forward": 0,
+        "emitted_tokens": 0
+      },
+      "derive-3": {
+        "operation": "attention_cache_bound_summary",
+        "n_forward": 0,
+        "emitted_tokens": 0
+      },
+      "results": {
+        "operation": "derive_results",
+        "n_forward": 0,
+        "emitted_tokens": 0
+      }
+    },
+    "identical_current_observation_bound_and_summary": true,
+    "wall_seconds": 182.75
+  },
+  "cross_revision": {
+    "identical_frame_and_score_shape": true,
+    "mixed_event_rejected": true,
+    "bound_original_objects": {
+      "400000": {
+        "kind": "artifact",
+        "object": "f10bc98de6d86c7cbf1f14e30437d90d1026bf22c0d9c5f928851aa18642e263",
+        "schema": "atlas.attention_observation/1"
+      },
+      "300000": {
+        "kind": "artifact",
+        "object": "c7b85cf67b10932f7b1e0b46b3478106abcb0ae132267123987b6604720c338e",
+        "schema": "atlas.attention_observation/1"
+      }
+    },
+    "no_current": {
+      "status": "needs_input",
+      "identity_mismatches": 1,
+      "archive_read_steps": 0,
+      "forward_steps_executed": 0
+    },
+    "current_available": {
+      "identity_mismatches": 1,
+      "matches_wrong_archive": false,
+      "source_calls_planned": 1,
+      "source_calls_executed": 0
+    }
+  },
+  "second_goal": {
+    "question": "归档量化读出的最稳健配方",
+    "cases": [
+      "dense17-ordinary",
+      "dense17-outliers",
+      "dense43-ordinary",
+      "dense43-outliers",
+      "moe83-ordinary",
+      "moe83-outliers"
+    ],
+    "candidates": 12,
+    "simplex_vertex_comparisons": 864,
+    "nominal_recipe": "w4a4g32-smooth-ptq",
+    "robust_recipe": "w4a4g32-smooth-ptq",
+    "worst_regret_nats": 0.002799686981532757,
+    "exact_worst_regret": "1399843490766378479/500000000000000000000",
+    "archive_manifest_sha256": "32c3507c245273c61a74e0129724e635747b693d012a710873a8e93a40617c7c",
+    "archive_panel": "fit",
+    "case_costs_and_selections_preserved": true,
+    "steps": {
+      "derive-1": {
+        "operation": "archive_read",
+        "n_forward": 0,
+        "emitted_tokens": 0
+      },
+      "derive-2": {
+        "operation": "mixture_selection",
+        "n_forward": 0,
+        "emitted_tokens": 0
+      },
+      "results": {
+        "operation": "derive_results",
+        "n_forward": 0,
+        "emitted_tokens": 0
+      }
+    }
+  },
+  "default_workspace_without_context": {
+    "task": "research-1795346135649909400-45852",
+    "evidence_cases": 4,
+    "context_source": null,
+    "source_calls": 0,
+    "different_model_revisions": [
+      "sha256:4276bc3453eae886006918efd46cce3e3cb456e1a7afaee1e1a3c9beee81d42a",
+      "sha256:e0796991e3d5d7c30c7d49e1991eff2d9f1995e32aff0a2e161e5a347d057481"
+    ]
+  },
+  "resident_experiment": {
+    "evidence_file": "native-live-attention-goal.json",
+    "sha256": "29c2496e456ac932ebe03caa8dd6e6fd1cb5190698a398da1696afc53ebff8cc"
+  },
+  "scope": "CPU local per-query attention bounds; 8-bit symmetric coding is a controlled offline alternative to the measured native K/V."
+}

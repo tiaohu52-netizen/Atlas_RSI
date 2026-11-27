@@ -1,0 +1,154 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "DpiQuantities": {
+      "description": "DPI 的四个基本量。",
+      "properties": {
+        "loss_as_conditional_mi": {
+          "description": "`I(Y;X|R)`。",
+          "format": "double",
+          "type": "number"
+        },
+        "markov_gap": {
+          "description": "`I(Y;R|X)`。",
+          "format": "double",
+          "type": "number"
+        },
+        "mi_readout": {
+          "description": "`I(Y;R)`。",
+          "format": "double",
+          "type": "number"
+        },
+        "mi_source": {
+          "description": "`I(Y;X)`。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "loss_as_conditional_mi",
+        "markov_gap",
+        "mi_readout",
+        "mi_source"
+      ],
+      "type": "object"
+    },
+    "MarkovWitness": {
+      "description": "马尔可夫见证单元。",
+      "properties": {
+        "cell": {
+          "description": "单元 `(y, x, r)`。",
+          "items": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "maxItems": 3,
+          "minItems": 3,
+          "type": "array"
+        },
+        "joint_conditional": {
+          "description": "该单元的 `p(y,r|x)`。",
+          "format": "double",
+          "type": "number"
+        },
+        "product": {
+          "description": "该单元的 `p(y|x)p(r|x)`（链成立时应等于上一项）。",
+          "format": "double",
+          "type": "number"
+        },
+        "residual": {
+          "description": "最大残差 `|p(x,r|y) − p(x|y)p(r|y)|`。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "cell",
+        "joint_conditional",
+        "product",
+        "residual"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "DPI 读数（`atlas.sufficiency_dpi/1`）。",
+  "properties": {
+    "gaps": {
+      "default": [],
+      "description": "具名缺口。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "identity_residual": {
+      "description": "恒等式校验和。",
+      "format": "double",
+      "type": "number"
+    },
+    "loss": {
+      "description": "信息损失 `I(Y;X) − I(Y;R)`。",
+      "format": "double",
+      "type": "number"
+    },
+    "provenance": {
+      "description": "输入来源与级别。"
+    },
+    "quantities": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/DpiQuantities"
+        }
+      ],
+      "description": "四个基本量。"
+    },
+    "reason": {
+      "description": "非 ready 时必填。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "产物 schema 标识。",
+      "type": "string"
+    },
+    "status": {
+      "description": "`ready` / `undetermined` / `needs_backend`。",
+      "type": "string"
+    },
+    "verdict": {
+      "description": "判定：`holds` / `chain_contradicted` / `undetermined`。",
+      "type": "string"
+    },
+    "witness": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/MarkovWitness"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "马尔可夫见证（链被否证时给出）。"
+    }
+  },
+  "required": [
+    "identity_residual",
+    "loss",
+    "provenance",
+    "quantities",
+    "schema",
+    "status",
+    "verdict"
+  ],
+  "title": "DpiReading",
+  "type": "object"
+}

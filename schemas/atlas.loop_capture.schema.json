@@ -1,0 +1,220 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "Example": {
+      "properties": {
+        "arms": {
+          "additionalProperties": {
+            "$ref": "#/definitions/Generation"
+          },
+          "type": "object"
+        },
+        "group": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "order": {
+          "items": {
+            "format": "uint",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "prompt_digest": {
+          "type": "string"
+        },
+        "prompt_length": {
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "source": {
+          "type": "string"
+        },
+        "split": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "arms",
+        "group",
+        "id",
+        "order",
+        "prompt_digest",
+        "prompt_length",
+        "source",
+        "split"
+      ],
+      "type": "object"
+    },
+    "Generation": {
+      "properties": {
+        "correct": {
+          "type": "boolean"
+        },
+        "decode_seconds": {
+          "format": "double",
+          "type": "number"
+        },
+        "ended": {
+          "type": "boolean"
+        },
+        "handoff": {
+          "$ref": "#/definitions/Handoff"
+        },
+        "matrix": {
+          "items": {
+            "items": {
+              "format": "double",
+              "type": "number"
+            },
+            "maxItems": 4,
+            "minItems": 4,
+            "type": "array"
+          },
+          "maxItems": 4,
+          "minItems": 4,
+          "type": "array"
+        },
+        "prefill_seconds": {
+          "format": "double",
+          "type": "number"
+        },
+        "seconds": {
+          "format": "double",
+          "type": "number"
+        },
+        "text": {
+          "type": "string"
+        },
+        "tokens": {
+          "items": {
+            "format": "uint64",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "correct",
+        "decode_seconds",
+        "ended",
+        "handoff",
+        "matrix",
+        "prefill_seconds",
+        "seconds",
+        "text",
+        "tokens"
+      ],
+      "type": "object"
+    },
+    "Handoff": {
+      "properties": {
+        "entry_exit_cosine": {
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "exit_to_next_entry_cosine": {
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "visits": {
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "entry_exit_cosine",
+        "exit_to_next_entry_cosine",
+        "visits"
+      ],
+      "type": "object"
+    },
+    "Identity": {
+      "properties": {
+        "adapter_fingerprint": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "implementation": {
+          "type": "string"
+        },
+        "model": {
+          "type": "string"
+        },
+        "plans": {
+          "additionalProperties": {
+            "items": {
+              "format": "uint",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "implementation",
+        "model",
+        "plans"
+      ],
+      "type": "object"
+    }
+  },
+  "properties": {
+    "cases_digest": {
+      "type": "string"
+    },
+    "compiler": true,
+    "counts": {
+      "items": {
+        "format": "uint",
+        "minimum": 0.0,
+        "type": "integer"
+      },
+      "type": "array"
+    },
+    "identity": {
+      "$ref": "#/definitions/Identity"
+    },
+    "n_forward": {
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "rows": {
+      "items": {
+        "$ref": "#/definitions/Example"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "cases_digest",
+    "compiler",
+    "counts",
+    "identity",
+    "n_forward",
+    "rows",
+    "schema"
+  ],
+  "title": "Capture",
+  "type": "object"
+}

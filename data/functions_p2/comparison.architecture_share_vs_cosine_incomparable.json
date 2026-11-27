@@ -1,0 +1,90 @@
+{
+  "schema": "atlas.comparison/1",
+  "id": "comparison.13b080e5eb0fb16c",
+  "attempted_operation": "atlas.compare.equal_within_tolerance",
+  "left": {
+    "artifact": "work/functions_p2/architecture_narrow.result.json",
+    "output": "o.coordinate.share",
+    "identity": {
+      "quantity": "coordinate_share",
+      "pathway": "",
+      "scope": "n/a",
+      "unit": "ratio",
+      "estimator": "atlas.ratio",
+      "model": "M",
+      "corpus": "D"
+    },
+    "value": 0.6
+  },
+  "right": {
+    "artifact": "work/functions_p2/architecture_narrow.result.json",
+    "output": "o.reading.cosine",
+    "identity": {
+      "quantity": "reading_direction_cosine",
+      "pathway": "",
+      "scope": "n/a",
+      "unit": "cosine",
+      "estimator": "atlas.slice_cos",
+      "corpus": "D"
+    },
+    "value": 0.6
+  },
+  "relation": {
+    "relation": "equal_within_tolerance",
+    "domain": "份额与夹角（单位不同）",
+    "tolerance": 0.05,
+    "meta": {}
+  },
+  "execution_status": "ok",
+  "payload_kind": "point",
+  "relation_outcome": "incomparable",
+  "transport_candidate": "not_required",
+  "transport_validation": "not_applicable",
+  "reason": "两侧身份不一致（unit / estimator）；这次比较不可比，Atlas 不静默相减",
+  "unexplained": [
+    "unit 两侧不同，需先显式条件化或归一化",
+    "estimator 两侧不同，需先显式条件化或归一化"
+  ],
+  "provenance": {
+    "produced_by": "atlas compute compare",
+    "argv": [
+      "work/functions_p2/architecture_narrow.result.json",
+      "--left-output",
+      "o.coordinate.share",
+      "work/functions_p2/architecture_narrow.result.json",
+      "--right-output",
+      "o.reading.cosine",
+      "--relation",
+      "equal_within_tolerance",
+      "--tolerance",
+      "0.05",
+      "--domain",
+      "份额与夹角（单位不同）"
+    ],
+    "generated_at_unix": 1793206180,
+    "meta": {
+      "derivation": {
+        "method": "atlas.compute.compare",
+        "left": {
+          "artifact": "work/functions_p2/architecture_narrow.result.json",
+          "output": "o.coordinate.share",
+          "value": 0.6
+        },
+        "right": {
+          "artifact": "work/functions_p2/architecture_narrow.result.json",
+          "output": "o.reading.cosine",
+          "value": 0.6
+        },
+        "relation": "equal_within_tolerance",
+        "tolerance": 0.05,
+        "domain": "份额与夹角（单位不同）"
+      },
+      "claim_boundary": {
+        "level": "l3",
+        "statement": "比较只覆盖两侧已登记读数在声明的关系与领域内的结论；不重新测量，也不把差值外推到其他 scope/estimator",
+        "domain": "份额与夹角（单位不同）"
+      }
+    }
+  },
+  "meta": {}
+}

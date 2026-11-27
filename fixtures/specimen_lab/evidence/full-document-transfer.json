@@ -1,0 +1,194 @@
+{
+  "study": "second frozen direction on complete independent stories",
+  "protocol_sha256": "01f0c026c20c52086d21b2436d32db2306060bfacd41fca7a4604d6479909273",
+  "document_file_sha256": "77145703a14d524be78ebcb12353e79fbdd1c6ecff267c8826ef8fac66cfb660",
+  "report_sha256": "60d261b0d902819f277711d9627ad1f5bebf4475935675a45978aed381b25c09",
+  "per_position_sha256": "58ba2d5297b1bd58bda66068022f50bf67affed3395fe757ee97c5b83064d88b",
+  "candidate_lock": {
+    "candidate_edits_sha256": "sha256:bd85b5c905a90fbb477b18d9d5bebadbf8abfe671eff3dff24c4e7b69cce2218",
+    "candidate_file_sha256": "69203c37ce19c8933cf9e6f6b0dcbfdabd68cd1646f799144531c37826ee4178",
+    "protocol_sha256": "01f0c026c20c52086d21b2436d32db2306060bfacd41fca7a4604d6479909273"
+  },
+  "source": {
+    "bytes": 1048576,
+    "sha256": "ab505401586a138829ef05262d05a7974687f8fae9b80a3bac573ac828dec4d2",
+    "start_byte": 14680064,
+    "url": "https://huggingface.co/datasets/roneneldan/TinyStories/resolve/f54c09fd23315a6f9c86f9dc80f725de7d8f9c64/TinyStoriesV2-GPT4-valid.txt"
+  },
+  "seed": 9921683,
+  "exclusions": {
+    "source_canonical_documents": 16623,
+    "source_heads": 16623
+  },
+  "tokenizer_sha256": "f6ed3d307010c244c22aeffbde05f419cf277c23e64cf98b673cac5449cfeff5",
+  "max_document_tokens": 645,
+  "segments": {
+    "later": [
+      65,
+      null
+    ],
+    "opening": [
+      1,
+      65
+    ]
+  },
+  "interval": {
+    "draws": 8192,
+    "level": 0.95,
+    "seed": 2941867,
+    "unit": "paired document, with replacement, two-sided percentile; fixed eligible set per segment"
+  },
+  "results": {
+    "all": {
+      "documents": 128,
+      "tokens": 26129,
+      "parent_document_mean": 2.138648161563278,
+      "candidate_document_mean": 2.156038942990466,
+      "document_mean_delta": 0.017390781427187876,
+      "document_interval": [
+        0.015377890676665586,
+        0.019329046463461577
+      ],
+      "token_mean_delta": 0.01456635853212576,
+      "parent_token_mean": 2.1699906768289408,
+      "candidate_token_mean": 2.184557035361067,
+      "improved_documents": 11
+    },
+    "later": {
+      "documents": 128,
+      "tokens": 17937,
+      "parent_document_mean": 2.245941440696855,
+      "candidate_document_mean": 2.264802402023892,
+      "document_mean_delta": 0.018860961327036758,
+      "document_interval": [
+        0.016411614234370844,
+        0.021283843461335692
+      ],
+      "token_mean_delta": 0.013889419605189851,
+      "parent_token_mean": 2.268188163088139,
+      "candidate_token_mean": 2.2820775826933284,
+      "improved_documents": 14
+    },
+    "opening": {
+      "documents": 128,
+      "tokens": 8192,
+      "parent_document_mean": 1.9549798966737622,
+      "candidate_document_mean": 1.971028463889048,
+      "document_mean_delta": 0.016048567215286087,
+      "document_interval": [
+        0.013438150733897166,
+        0.018606832062914257
+      ],
+      "token_mean_delta": 0.016048567215286087,
+      "parent_token_mean": 1.9549798966737622,
+      "candidate_token_mean": 1.971028463889048,
+      "improved_documents": 18
+    }
+  },
+  "resources": {
+    "tiles": 24400,
+    "peak_projected_native_tile_bytes": 524288,
+    "peak_fp64_tile_elements": 131072,
+    "backbone_forwards": 976,
+    "backbone_input_positions": 155146,
+    "peak_backbone_prefix_positions": 644,
+    "dense_control_forwards": 6,
+    "discovery_forwards": 1,
+    "peak_dense_control_logit_bytes": 1809252,
+    "model_load_counts": {
+      "attempts": 1,
+      "loads": 1,
+      "hits": 0
+    }
+  },
+  "cache_mode": "prefix_replay",
+  "controls": {
+    "candidate": [
+      {
+        "targets": 3,
+        "sequence_block": 2,
+        "max_abs_nll_error": 5.2051282217746575e-06
+      },
+      {
+        "targets": 3,
+        "sequence_block": 64,
+        "max_abs_nll_error": 5.2051282217746575e-06
+      },
+      {
+        "targets": 5,
+        "sequence_block": 2,
+        "max_abs_nll_error": 3.751578240951403e-06
+      },
+      {
+        "targets": 5,
+        "sequence_block": 64,
+        "max_abs_nll_error": 3.552713678800501e-15
+      },
+      {
+        "targets": 8,
+        "sequence_block": 2,
+        "max_abs_nll_error": 2.2067098282008146e-06
+      },
+      {
+        "targets": 8,
+        "sequence_block": 64,
+        "max_abs_nll_error": 1.7763568394002505e-15
+      }
+    ],
+    "parent": [
+      {
+        "targets": 3,
+        "sequence_block": 2,
+        "max_abs_nll_error": 5.19621977268514e-06
+      },
+      {
+        "targets": 3,
+        "sequence_block": 64,
+        "max_abs_nll_error": 5.19621977268514e-06
+      },
+      {
+        "targets": 5,
+        "sequence_block": 2,
+        "max_abs_nll_error": 3.82839594781359e-06
+      },
+      {
+        "targets": 5,
+        "sequence_block": 64,
+        "max_abs_nll_error": 3.552713678800501e-15
+      },
+      {
+        "targets": 8,
+        "sequence_block": 2,
+        "max_abs_nll_error": 2.269754189043738e-06
+      },
+      {
+        "targets": 8,
+        "sequence_block": 64,
+        "max_abs_nll_error": 3.552713678800501e-15
+      }
+    ]
+  },
+  "linear_readout": {
+    "backbone": "transformer",
+    "hidden": [
+      "last_hidden_state"
+    ],
+    "head": "lm_head",
+    "input_style": "positional",
+    "body_options": {
+      "past_key_values": null,
+      "attention_mask": null,
+      "token_type_ids": null,
+      "position_ids": null,
+      "inputs_embeds": null,
+      "use_cache": false,
+      "output_attentions": null,
+      "output_hidden_states": null,
+      "return_dict": true
+    }
+  },
+  "parent_sha256": "sha256:4ed6435bb5028029051ad11c7b9c55a0fe5be334ae62bdb8f7c006e06dbc80dc",
+  "state_restored": true,
+  "all_token_reconstruction": "independent means, weighted means and paired intervals matched within 1e-12; both physical executions matched",
+  "known_scope": "teacher-forced next-token probabilities on fixed complete natural documents; paired loss relative to the unmodified parent"
+}

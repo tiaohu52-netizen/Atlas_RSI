@@ -1,0 +1,504 @@
+{
+ "environment": {
+  "os": "Windows",
+  "device": "cpu",
+  "python": "3.11.15",
+  "torch": "2.8.0+cpu",
+  "numpy": "2.4.6",
+  "transformers": "5.12.1"
+ },
+ "interface": "atlas_runtime.model_exploration.explore(worker, request); hf:<local snapshot>; trials=24, strategy=disagree, seed=41; raw reports work/e2-*-study.json",
+ "scope": "Real pretrained checkpoints studied with the same protocol: Atlas discovers a four-position token-switch surface on input_ids and a 16-dim leaf readout per model. The recovered specimen structure is a property of readout coordinates x attention direction: models whose sampled leaves cover only position-0 outputs show a single input_ids[0] main effect; models whose leaves span later sequence positions show the full interaction surface. Real-model evidence; single-seed trajectories. Qwen2.5-1.5B row included via fresh ModelScope download; snapshot deleted after study; Qwen3.5-0.8B (hybrid Gated-DeltaNet + Gated-Attention, 24 layers) recovered the full 15-term interaction surface.",
+ "runs": {
+  "TinyStories-1M": {
+   "ok": true,
+   "target": "model",
+   "forwards": 18,
+   "observed": 16,
+   "possible": 16,
+   "exhaustive": true,
+   "limitation": null,
+   "axes": [
+    "input_ids[0]",
+    "input_ids[1]",
+    "input_ids[2]",
+    "input_ids[3]"
+   ],
+   "terms": [
+    [],
+    [
+     "input_ids[0]"
+    ]
+   ],
+   "audit": null,
+   "audit_err": null,
+   "elapsed": 40.6
+  },
+  "pythia-14m": {
+   "ok": true,
+   "target": "model",
+   "forwards": 18,
+   "observed": 16,
+   "possible": 16,
+   "exhaustive": true,
+   "limitation": null,
+   "axes": [
+    "input_ids[0]",
+    "input_ids[1]",
+    "input_ids[2]",
+    "input_ids[3]"
+   ],
+   "terms": [
+    [],
+    [
+     "input_ids[0]"
+    ]
+   ],
+   "audit": null,
+   "audit_err": null,
+   "elapsed": 1.2
+  },
+  "bert_uncased_L-2_H-128_A-2": {
+   "ok": true,
+   "target": "model",
+   "forwards": 18,
+   "observed": 16,
+   "possible": 16,
+   "exhaustive": true,
+   "limitation": null,
+   "axes": [
+    "input_ids[0]",
+    "input_ids[1]",
+    "input_ids[2]",
+    "input_ids[3]"
+   ],
+   "terms": [
+    [],
+    [
+     "input_ids[0]"
+    ],
+    [
+     "input_ids[1]"
+    ],
+    [
+     "input_ids[2]"
+    ],
+    [
+     "input_ids[3]"
+    ],
+    [
+     "input_ids[0]",
+     "input_ids[1]"
+    ],
+    [
+     "input_ids[0]",
+     "input_ids[2]"
+    ],
+    [
+     "input_ids[1]",
+     "input_ids[2]"
+    ],
+    [
+     "input_ids[0]",
+     "input_ids[3]"
+    ],
+    [
+     "input_ids[1]",
+     "input_ids[3]"
+    ],
+    [
+     "input_ids[2]",
+     "input_ids[3]"
+    ],
+    [
+     "input_ids[0]",
+     "input_ids[1]",
+     "input_ids[2]"
+    ],
+    [
+     "input_ids[0]",
+     "input_ids[1]",
+     "input_ids[3]"
+    ],
+    [
+     "input_ids[0]",
+     "input_ids[2]",
+     "input_ids[3]"
+    ],
+    [
+     "input_ids[1]",
+     "input_ids[2]",
+     "input_ids[3]"
+    ],
+    [
+     "input_ids[0]",
+     "input_ids[1]",
+     "input_ids[2]",
+     "input_ids[3]"
+    ]
+   ],
+   "audit": null,
+   "audit_err": null,
+   "elapsed": 0.7
+  },
+  "electra-small-generator": {
+   "ok": true,
+   "target": "model",
+   "forwards": 18,
+   "observed": 16,
+   "possible": 16,
+   "exhaustive": true,
+   "limitation": null,
+   "axes": [
+    "input_ids[0]",
+    "input_ids[1]",
+    "input_ids[2]",
+    "input_ids[3]"
+   ],
+   "terms": [
+    [],
+    [
+     "input_ids[0]"
+    ],
+    [
+     "input_ids[1]"
+    ],
+    [
+     "input_ids[2]"
+    ],
+    [
+     "input_ids[3]"
+    ],
+    [
+     "input_ids[0]",
+     "input_ids[1]"
+    ],
+    [
+     "input_ids[0]",
+     "input_ids[2]"
+    ],
+    [
+     "input_ids[1]",
+     "input_ids[2]"
+    ],
+    [
+     "input_ids[0]",
+     "input_ids[3]"
+    ],
+    [
+     "input_ids[1]",
+     "input_ids[3]"
+    ],
+    [
+     "input_ids[2]",
+     "input_ids[3]"
+    ],
+    [
+     "input_ids[0]",
+     "input_ids[1]",
+     "input_ids[2]"
+    ],
+    [
+     "input_ids[0]",
+     "input_ids[1]",
+     "input_ids[3]"
+    ],
+    [
+     "input_ids[0]",
+     "input_ids[2]",
+     "input_ids[3]"
+    ],
+    [
+     "input_ids[1]",
+     "input_ids[2]",
+     "input_ids[3]"
+    ],
+    [
+     "input_ids[0]",
+     "input_ids[1]",
+     "input_ids[2]",
+     "input_ids[3]"
+    ]
+   ],
+   "audit": null,
+   "audit_err": null,
+   "elapsed": 2.8
+  },
+  "alias-gpt2-small-x21": {
+   "ok": true,
+   "target": "model",
+   "forwards": 18,
+   "observed": 16,
+   "possible": 16,
+   "exhaustive": true,
+   "limitation": null,
+   "axes": [
+    "input_ids[0]",
+    "input_ids[1]",
+    "input_ids[2]",
+    "input_ids[3]"
+   ],
+   "terms": [
+    [],
+    [
+     "input_ids[0]"
+    ],
+    [
+     "input_ids[1]"
+    ],
+    [
+     "input_ids[2]"
+    ],
+    [
+     "input_ids[3]"
+    ],
+    [
+     "input_ids[0]",
+     "input_ids[1]"
+    ],
+    [
+     "input_ids[0]",
+     "input_ids[2]"
+    ],
+    [
+     "input_ids[1]",
+     "input_ids[2]"
+    ],
+    [
+     "input_ids[0]",
+     "input_ids[3]"
+    ],
+    [
+     "input_ids[1]",
+     "input_ids[3]"
+    ],
+    [
+     "input_ids[2]",
+     "input_ids[3]"
+    ],
+    [
+     "input_ids[0]",
+     "input_ids[1]",
+     "input_ids[2]"
+    ],
+    [
+     "input_ids[0]",
+     "input_ids[1]",
+     "input_ids[3]"
+    ],
+    [
+     "input_ids[0]",
+     "input_ids[2]",
+     "input_ids[3]"
+    ],
+    [
+     "input_ids[1]",
+     "input_ids[2]",
+     "input_ids[3]"
+    ],
+    [
+     "input_ids[0]",
+     "input_ids[1]",
+     "input_ids[2]",
+     "input_ids[3]"
+    ]
+   ],
+   "audit": null,
+   "audit_err": null,
+   "elapsed": 37.1
+  },
+  "SmolLM2-135M": {
+   "ok": true,
+   "target": "model",
+   "forwards": 18,
+   "observed": 16,
+   "possible": 16,
+   "exhaustive": true,
+   "limitation": null,
+   "axes": [
+    "input_ids[0]",
+    "input_ids[1]",
+    "input_ids[2]",
+    "input_ids[3]"
+   ],
+   "terms": [
+    [],
+    [
+     "input_ids[0]"
+    ]
+   ],
+   "audit": null,
+   "audit_err": null,
+   "elapsed": 7.1
+  },
+  "Qwen2.5-0.5B": {
+   "ok": true,
+   "target": "model",
+   "forwards": 18,
+   "observed": 16,
+   "possible": 16,
+   "exhaustive": true,
+   "limitation": null,
+   "axes": [
+    "input_ids[0]",
+    "input_ids[1]",
+    "input_ids[2]",
+    "input_ids[3]"
+   ],
+   "terms": [
+    [],
+    [
+     "input_ids[0]"
+    ]
+   ],
+   "audit": null,
+   "audit_err": null,
+   "elapsed": 53.7
+  },
+  "SmolLM2-360M": {
+   "ok": true,
+   "target": "model",
+   "forwards": 18,
+   "observed": 16,
+   "possible": 16,
+   "exhaustive": true,
+   "limitation": null,
+   "axes": [
+    "input_ids[0]",
+    "input_ids[1]",
+    "input_ids[2]",
+    "input_ids[3]"
+   ],
+   "terms": [
+    [],
+    [
+     "input_ids[0]"
+    ]
+   ],
+   "audit": null,
+   "audit_err": null,
+   "elapsed": null
+  },
+  "Qwen2.5-1.5B": {
+   "ok": true,
+   "target": "model",
+   "forwards": 18,
+   "observed": 16,
+   "possible": 16,
+   "exhaustive": true,
+   "limitation": null,
+   "axes": [
+    "input_ids[0]",
+    "input_ids[1]",
+    "input_ids[2]",
+    "input_ids[3]"
+   ],
+   "terms": [
+    [],
+    [
+     "input_ids[0]"
+    ]
+   ],
+   "audit": null,
+   "audit_err": null,
+   "elapsed": null
+  },
+  "Qwen2.5-1.5B-weights-only": {
+   "ok": true,
+   "target": "stored_matrix_block",
+   "forwards": 0,
+   "observed": 16,
+   "possible": 16,
+   "exhaustive": true,
+   "limitation": "config.json absent at first run: adapter degraded to weight-slice observation; specimen vetoed at audit",
+   "note": "accidental run kept as degradation-path evidence",
+   "audit": false,
+   "audit_err": null,
+   "elapsed": 18.8
+  },
+  "Qwen3.5-0.8B": {
+   "ok": true,
+   "target": "model",
+   "forwards": 18,
+   "observed": 16,
+   "possible": 16,
+   "exhaustive": true,
+   "limitation": "DeltaNet linear-attention ran on torch fallback (flash-linear-attention/causal-conv1d not installed)",
+   "axes": [
+    "input_ids[0]",
+    "input_ids[1]",
+    "input_ids[2]",
+    "input_ids[3]"
+   ],
+   "terms": [
+    [],
+    [
+     "input_ids[0]"
+    ],
+    [
+     "input_ids[1]"
+    ],
+    [
+     "input_ids[2]"
+    ],
+    [
+     "input_ids[3]"
+    ],
+    [
+     "input_ids[0]",
+     "input_ids[1]"
+    ],
+    [
+     "input_ids[0]",
+     "input_ids[2]"
+    ],
+    [
+     "input_ids[1]",
+     "input_ids[2]"
+    ],
+    [
+     "input_ids[0]",
+     "input_ids[3]"
+    ],
+    [
+     "input_ids[1]",
+     "input_ids[3]"
+    ],
+    [
+     "input_ids[2]",
+     "input_ids[3]"
+    ],
+    [
+     "input_ids[0]",
+     "input_ids[1]",
+     "input_ids[2]"
+    ],
+    [
+     "input_ids[0]",
+     "input_ids[1]",
+     "input_ids[3]"
+    ],
+    [
+     "input_ids[0]",
+     "input_ids[2]",
+     "input_ids[3]"
+    ],
+    [
+     "input_ids[1]",
+     "input_ids[2]",
+     "input_ids[3]"
+    ],
+    [
+     "input_ids[0]",
+     "input_ids[1]",
+     "input_ids[2]",
+     "input_ids[3]"
+    ]
+   ],
+   "audit": null,
+   "audit_err": null,
+   "elapsed": 64.5,
+   "note": "Hybrid Gated-DeltaNet/Gated-Attention architecture (Qwen3.5, 2026); all 15 non-empty interaction terms recovered, joining the multi-position-readout structural class."
+  }
+ }
+}

@@ -1,0 +1,135 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "CurveFamily": {
+      "description": "拟合族：由调用方声明，不在代码里替模型挑曲线。",
+      "oneOf": [
+        {
+          "description": "`δ(b) = a + c·b`。",
+          "enum": [
+            "linear"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "`δ(b) = a + c·ln(b)`。",
+          "enum": [
+            "log_linear"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "加权保序回归（PAVA，对 bpw 非增）。",
+          "enum": [
+            "isotonic"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "CurvePoint": {
+      "description": "一个压缩档位的观测。",
+      "properties": {
+        "bits_per_weight": {
+          "description": "每权重比特数。",
+          "format": "double",
+          "type": "number"
+        },
+        "delta_nll_per_token": {
+          "description": "相对基线的 NLL 增量；负值表示压缩后 NLL 下降。",
+          "format": "double",
+          "type": "number"
+        },
+        "n_chunks": {
+          "description": "参与聚合的 chunk 数；用作 PAVA/OLS 的权重。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "schema": {
+          "description": "契约标识。",
+          "type": "string"
+        },
+        "sd_delta": {
+          "description": "逐 chunk 差的标准差（若已测量）。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "source": {
+          "description": "出处（日志路径、账本 key 等）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "bits_per_weight",
+        "delta_nll_per_token",
+        "n_chunks",
+        "schema"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "拟合输入。",
+  "properties": {
+    "axis": {
+      "description": "量轴名，例如 `mean_dnll_per_token`。",
+      "type": "string"
+    },
+    "baseline": {
+      "description": "基线档名（例如 `bf16`）。",
+      "type": "string"
+    },
+    "family": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/CurveFamily"
+        }
+      ],
+      "default": "isotonic",
+      "description": "拟合族。"
+    },
+    "model": {
+      "description": "模型或实验对象。",
+      "type": "string"
+    },
+    "points": {
+      "description": "档位点，按 bpw 升序或乱序均可，拟合前会排序去重。",
+      "items": {
+        "$ref": "#/definitions/CurvePoint"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "description": "契约标识。",
+      "type": "string"
+    },
+    "target_bpw": {
+      "description": "目标 bpw；`None` 表示只拟合不预测。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "unit": {
+      "description": "单位，例如 `nat/token`。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "axis",
+    "baseline",
+    "model",
+    "points",
+    "schema",
+    "unit"
+  ],
+  "title": "CurvePoints",
+  "type": "object"
+}

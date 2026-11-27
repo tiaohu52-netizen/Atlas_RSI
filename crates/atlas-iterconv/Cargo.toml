@@ -1,0 +1,21 @@
+[package]
+name = "atlas-iterconv"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "迭代线性系统求解器的收敛谱理论：定常迭代谱半径、SOR 最优松弛、CG/Chebyshev 率；零模型、零 payload"
+
+[features]
+default = ["schema"]
+schema = ["dep:schemars"]
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+schemars = { workspace = true, optional = true }
+atlas-formula = { path = "../atlas-formula" }
+atlas-compute = { path = "../atlas-compute" }
+
+[dev-dependencies]
+serde_json = { workspace = true }

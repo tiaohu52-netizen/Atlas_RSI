@@ -1,0 +1,284 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "AddedTokenConflicts": {
+      "description": "Added-token 与普通 vocabulary 发生的 ID/content 冲突。",
+      "properties": {
+        "content_conflicts": {
+          "description": "Added token 内容已作为普通 vocabulary token 出现。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "duplicate_added_contents": {
+          "description": "Added token 自身重复内容。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "duplicate_added_ids": {
+          "description": "Added token 自身重复 ID。",
+          "items": {
+            "format": "uint32",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "id_conflicts": {
+          "description": "Added token ID 与不同普通 token 内容共用 ID。",
+          "items": {
+            "format": "uint32",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "content_conflicts",
+        "duplicate_added_contents",
+        "duplicate_added_ids",
+        "id_conflicts"
+      ],
+      "type": "object"
+    },
+    "ArtifactStatus": {
+      "description": "统计项状态；缺少输入不会被解释为零。",
+      "oneOf": [
+        {
+          "description": "所需输入已提供并已统计。",
+          "enum": [
+            "available"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "输入未提供，相关统计字段保持为空。",
+          "enum": [
+            "missing_input"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "ByteAlphabetCensus": {
+      "description": "已提供 byte mapping 的覆盖情况。",
+      "properties": {
+        "complete": {
+          "description": "是否恰好覆盖全部 256 个 byte 且没有重复。",
+          "type": "boolean"
+        },
+        "duplicate_bytes": {
+          "description": "重复映射的 byte。",
+          "items": {
+            "format": "uint8",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "mapping_count": {
+          "description": "提供的映射项数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "missing_bytes": {
+          "description": "0..=255 中未提供的 byte。",
+          "items": {
+            "format": "uint8",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "complete",
+        "duplicate_bytes",
+        "mapping_count",
+        "missing_bytes"
+      ],
+      "type": "object"
+    },
+    "MergeCensus": {
+      "description": "Merge 闭包和 added-token 冲突统计。",
+      "properties": {
+        "missing_component_count": {
+          "description": "左右组成项至少一项不在词表中的规则数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "missing_result_count": {
+          "description": "左右组成项均在词表中，但结果项不在词表中的规则数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "non_closed_rule_indices": {
+          "description": "有任一部分不在词表中的 merge 规则索引。",
+          "items": {
+            "format": "uint",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "rule_count": {
+          "description": "merge 总数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "missing_component_count",
+        "missing_result_count",
+        "non_closed_rule_indices",
+        "rule_count"
+      ],
+      "type": "object"
+    },
+    "VocabCensus": {
+      "description": "Vocabulary ID holes 和重复情况。",
+      "properties": {
+        "duplicate_ids": {
+          "description": "出现多次的 ID。",
+          "items": {
+            "format": "uint32",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "duplicate_tokens": {
+          "description": "不同 token 表示对应多个 ID 的内容。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "entry_count": {
+          "description": "输入项数量。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "id_holes": {
+          "description": "未出现的 ID，范围为 0 到最大 ID（含）。",
+          "items": {
+            "format": "uint32",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "unique_id_count": {
+          "description": "不同 ID 数量。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "duplicate_ids",
+        "duplicate_tokens",
+        "entry_count",
+        "id_holes",
+        "unique_id_count"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "Artifact census 报告。",
+  "properties": {
+    "added_tokens": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/AddedTokenConflicts"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Added token 冲突；vocab 或 added token 输入缺失时为空。"
+    },
+    "added_tokens_status": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ArtifactStatus"
+        }
+      ],
+      "description": "Added token 冲突状态。"
+    },
+    "byte_alphabet": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/ByteAlphabetCensus"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "仅在 mapping 明确提供时生成。"
+    },
+    "byte_alphabet_status": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ArtifactStatus"
+        }
+      ],
+      "description": "Byte alphabet 状态。"
+    },
+    "merge_status": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ArtifactStatus"
+        }
+      ],
+      "description": "Merge 闭包状态。"
+    },
+    "merges": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/MergeCensus"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Merge census；词表或 merge 输入缺失时为空。"
+    },
+    "vocab": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/VocabCensus"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Vocabulary census；输入缺失时为空。"
+    },
+    "vocab_status": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ArtifactStatus"
+        }
+      ],
+      "description": "Vocabulary census 状态。"
+    }
+  },
+  "required": [
+    "added_tokens_status",
+    "byte_alphabet_status",
+    "merge_status",
+    "vocab_status"
+  ],
+  "title": "ArtifactCensusReport",
+  "type": "object"
+}

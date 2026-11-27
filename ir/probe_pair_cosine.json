@@ -1,0 +1,190 @@
+{
+  "schema": "atlas.computation/2",
+  "id": "ir.probe.pair_cosine",
+  "meta": {
+    "doc_role": "spec",
+    "purpose": "残差携带率 cos(层进, 层出)、相邻层漂移 cos(第 L 层出, 第 L+1 层出)、表示与自己 token 词向量的余弦 ⇒ 一条公式 slice_cos(x, y) 逐位置求，再 estimator_mean 聚合。",
+    "replaces": "atlas_runtime/probes/inner.py:234-252（carry / drift）与 :188-196（token specificity）",
+    "source_design": "docs/DESIGN_IR_AND_PYTHON_STANDARD_20261101.md §3.2 PY-1 / PY-6 / §5 阶段 1 与阶段 3",
+    "l1_inputs": [
+      "readout.layer_in_row",
+      "readout.layer_out_row",
+      "readout.next_layer_row",
+      "readout.token_row"
+    ],
+    "caliber_inputs": [],
+    "caliber_extra": {
+      "aggregation": "mean_over_positions（逐位置实例化）"
+    },
+    "needs_formula": {
+      "token_specificity": "(cos_own − cos_base)/(1 − cos_base) 需要比值与差值的复合公式；未分发"
+    },
+    "note": "算术只有一份：crates/atlas-formula/formulas/*.atlas。本文档只**点名公式**并把 L1 读数接上，不内嵌算式；数值护栏（clamp 下限 / 缩放因子）作为输入进来（PY-6），不进 Python 字面量。"
+  },
+  "objects": [
+    {
+      "id": "M",
+      "kind": "model",
+      "identity": {
+        "architecture": "unspecified"
+      },
+      "visibility": "white"
+    }
+  ],
+  "inputs": [
+    {
+      "id": "readout.layer_in_row",
+      "role": "readout",
+      "unit": "scalar",
+      "value": [
+        1.0,
+        1.0
+      ],
+      "meta": {
+        "axis": "feat"
+      }
+    },
+    {
+      "id": "readout.layer_out_row",
+      "role": "readout",
+      "unit": "scalar",
+      "value": [
+        2.0,
+        2.0
+      ],
+      "meta": {
+        "axis": "feat"
+      }
+    },
+    {
+      "id": "readout.next_layer_row",
+      "role": "readout",
+      "unit": "scalar",
+      "value": [
+        1.0,
+        3.0
+      ],
+      "meta": {
+        "axis": "feat"
+      }
+    },
+    {
+      "id": "readout.token_row",
+      "role": "readout",
+      "unit": "scalar",
+      "value": [
+        1.0,
+        0.0
+      ],
+      "meta": {
+        "axis": "feat"
+      }
+    }
+  ],
+  "nodes": [
+    {
+      "id": "cos.carry",
+      "op": "atlas.slice_cos",
+      "level": "l2",
+      "args": [
+        {
+          "port": "x",
+          "input": "readout.layer_in_row"
+        },
+        {
+          "port": "y",
+          "input": "readout.layer_out_row"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "v",
+          "identity": {
+            "unit": "cosine",
+            "estimator": "atlas.slice_cos",
+            "model": "M"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cos.drift",
+      "op": "atlas.slice_cos",
+      "level": "l2",
+      "args": [
+        {
+          "port": "x",
+          "input": "readout.layer_out_row"
+        },
+        {
+          "port": "y",
+          "input": "readout.next_layer_row"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "v",
+          "identity": {
+            "unit": "cosine",
+            "estimator": "atlas.slice_cos",
+            "model": "M"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cos.token",
+      "op": "atlas.slice_cos",
+      "level": "l2",
+      "args": [
+        {
+          "port": "x",
+          "input": "readout.layer_out_row"
+        },
+        {
+          "port": "y",
+          "input": "readout.token_row"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "v",
+          "identity": {
+            "unit": "cosine",
+            "estimator": "atlas.slice_cos",
+            "model": "M"
+          }
+        }
+      ]
+    }
+  ],
+  "outputs": [
+    {
+      "id": "o.carry_cosine",
+      "node": "cos.carry",
+      "port": "v",
+      "quantity": "residual_carry_cosine",
+      "scope": "n/a",
+      "unit": "cosine",
+      "estimator": "atlas.slice_cos"
+    },
+    {
+      "id": "o.drift_cosine",
+      "node": "cos.drift",
+      "port": "v",
+      "quantity": "layer_drift_cosine",
+      "scope": "n/a",
+      "unit": "cosine",
+      "estimator": "atlas.slice_cos"
+    },
+    {
+      "id": "o.token_cosine",
+      "node": "cos.token",
+      "port": "v",
+      "quantity": "token_cosine",
+      "scope": "n/a",
+      "unit": "cosine",
+      "estimator": "atlas.slice_cos"
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+[package]
+name = "atlas-behavior-contract"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "黑盒/有状态模型的行为契约：I/O 关系 + 访问面 + 行为断言 + 有限探针见证；零模型、零 payload"
+
+[features]
+default = ["schema"]
+schema = ["dep:schemars"]
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+schemars = { workspace = true, optional = true }
+
+[dev-dependencies]
+serde_json = { workspace = true }

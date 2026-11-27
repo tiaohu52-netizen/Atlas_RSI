@@ -1,0 +1,73 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "读数（产物 `atlas.ad_error/1`）。",
+  "properties": {
+    "condition_sum": {
+      "description": "条件数之和 `Σκᵢ`。",
+      "format": "double",
+      "type": "number"
+    },
+    "forward_error_bound": {
+      "description": "前向累积一阶误差界 `u·Σκᵢ`。",
+      "format": "double",
+      "type": "number"
+    },
+    "n_ops": {
+      "description": "算子数。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "optimal_mode": {
+      "description": "最优模式（误差界更小者：`forward` / `reverse`）。",
+      "type": "string"
+    },
+    "provenance": {
+      "description": "输入来源与级别。"
+    },
+    "reason": {
+      "description": "非 ready 时必填。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "reverse_error_bound": {
+      "description": "反向累积一阶误差界 `u·Σκᵢ·f_rev`。",
+      "format": "double",
+      "type": "number"
+    },
+    "reverse_factor": {
+      "description": "反向累积因子。",
+      "format": "double",
+      "type": "number"
+    },
+    "schema": {
+      "description": "产物 schema 标识。",
+      "type": "string"
+    },
+    "status": {
+      "description": "`ready` / `missing` / `undetermined` / `needs_backend`。",
+      "type": "string"
+    },
+    "u": {
+      "description": "单位舍入。",
+      "format": "double",
+      "type": "number"
+    }
+  },
+  "required": [
+    "condition_sum",
+    "forward_error_bound",
+    "n_ops",
+    "optimal_mode",
+    "provenance",
+    "reverse_error_bound",
+    "reverse_factor",
+    "schema",
+    "status",
+    "u"
+  ],
+  "title": "Aderr",
+  "type": "object"
+}

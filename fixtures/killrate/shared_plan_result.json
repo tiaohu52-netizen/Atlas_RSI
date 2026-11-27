@@ -1,0 +1,44 @@
+{
+  "rule_family": "shared_plan_result",
+  "rules": [
+    "shared_plan_result.complete"
+  ],
+  "covered_rules": [
+    "shared_plan_result.complete"
+  ],
+  "killrate_families": [
+    "shared_plan_result"
+  ],
+  "default_baseline": "crates/atlas-check/src/rules/shared_plan/tests.rs::valid_plan_and_result_pass 里的合法 result（complete:true、evaluations:1、steps.n1 status ready、output.schema 与 root_schemas 一致）",
+  "mutations": [
+    {
+      "check": "shared_plan_result.blocked_step_claiming_complete",
+      "family": "shared_plan_result",
+      "pointer": "/steps/n1/status",
+      "replacement": "blocked",
+      "mutation": "步骤 blocked 却仍声明 complete=true",
+      "rationale": "complete 必须由每一步真实状态支撑",
+      "source_test": "crates/atlas-check/src/rules/shared_plan/tests.rs::result_law_rejects_false_complete_and_schema_drift"
+    },
+    {
+      "check": "shared_plan_result.schema_drift",
+      "family": "shared_plan_result",
+      "pointer": "/steps/n1/output/schema",
+      "replacement": "atlas.value.number/1",
+      "mutation": "步骤输出 schema 与 root_schemas 声明不一致",
+      "rationale": "输出 schema 必须与计划声明一致",
+      "source_test": "crates/atlas-check/src/rules/shared_plan/tests.rs::result_law_rejects_false_complete_and_schema_drift"
+    },
+    {
+      "check": "shared_plan_result.evaluations_lie",
+      "family": "shared_plan_result",
+      "pointer": "/evaluations",
+      "replacement": 0,
+      "mutation": "把求值次数抹成 0",
+      "rationale": "evaluations 必须与步骤复算一致（负例产物 evaluations=0 而有一步）",
+      "source_test": "crates/atlas-check/src/rules/shared_plan/tests.rs::result_law_rejects_false_complete_and_schema_drift"
+    }
+  ],
+  "uncovered_rules": [],
+  "notes": []
+}

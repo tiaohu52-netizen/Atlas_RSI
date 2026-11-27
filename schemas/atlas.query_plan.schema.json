@@ -1,0 +1,388 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "AllowedUse": {
+      "description": "账本允许的用途。",
+      "oneOf": [
+        {
+          "description": "进入决策。",
+          "enum": [
+            "decision"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "只能进入探索预算/触发查询。",
+          "enum": [
+            "exploration"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "只能报告。",
+          "enum": [
+            "report_only"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "Band": {
+      "description": "区间 band；半宽按 sd 解释（组合时方差相加）。",
+      "properties": {
+        "hi": {
+          "description": "上界。",
+          "format": "double",
+          "type": "number"
+        },
+        "lo": {
+          "description": "下界。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "hi",
+        "lo"
+      ],
+      "type": "object"
+    },
+    "DecisionPlan": {
+      "description": "单个决策的查询计划。",
+      "properties": {
+        "allowed_use": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/AllowedUse"
+            }
+          ],
+          "description": "最终允许用途。"
+        },
+        "escalate_to": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/ReliabilityType"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "仍不可靠时升级到的类型。"
+        },
+        "final_interval": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Band"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "最终区间。"
+        },
+        "initial_interval": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Band"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "初始区间；没有 band 时为 null。"
+        },
+        "note": {
+          "default": null,
+          "description": "备注。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "question": {
+          "description": "问题。",
+          "type": "string"
+        },
+        "report": {
+          "description": "对应 report id。",
+          "type": "string"
+        },
+        "spent": {
+          "description": "已花成本。",
+          "format": "double",
+          "type": "number"
+        },
+        "status": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/PlanStatus"
+            }
+          ],
+          "description": "状态。"
+        },
+        "steps": {
+          "description": "执行过的查询。",
+          "items": {
+            "$ref": "#/definitions/QueryStep"
+          },
+          "type": "array"
+        },
+        "swing": {
+          "description": "效用差。",
+          "format": "double",
+          "type": "number"
+        },
+        "threshold": {
+          "description": "决策阈值。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "allowed_use",
+        "question",
+        "report",
+        "spent",
+        "status",
+        "steps",
+        "swing",
+        "threshold"
+      ],
+      "type": "object"
+    },
+    "PlanStatus": {
+      "description": "规划状态。",
+      "oneOf": [
+        {
+          "description": "决策区域已确定。",
+          "enum": [
+            "resolved"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "仍跨阈值。",
+          "enum": [
+            "unresolved"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "预算耗尽。",
+          "enum": [
+            "budget_exhausted"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "QueryKind": {
+      "description": "查询类型。",
+      "oneOf": [
+        {
+          "description": "再测一次。",
+          "enum": [
+            "measurement"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "加 seed。",
+          "enum": [
+            "seed"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "加扰动。",
+          "enum": [
+            "perturbation"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "QueryStep": {
+      "description": "一步查询。",
+      "properties": {
+        "after": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Band"
+            }
+          ],
+          "description": "查询后区间。"
+        },
+        "before": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Band"
+            }
+          ],
+          "description": "查询前区间。"
+        },
+        "cost": {
+          "description": "成本。",
+          "format": "double",
+          "type": "number"
+        },
+        "kind": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/QueryKind"
+            }
+          ],
+          "description": "查询类型。"
+        },
+        "query": {
+          "description": "查询 id。",
+          "type": "string"
+        },
+        "ratio": {
+          "description": "`VoI / cost`。",
+          "format": "double",
+          "type": "number"
+        },
+        "seeds": {
+          "default": null,
+          "description": "追加 seed 数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "voi": {
+          "description": "估计的决策价值。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "after",
+        "before",
+        "cost",
+        "kind",
+        "query",
+        "ratio",
+        "voi"
+      ],
+      "type": "object"
+    },
+    "ReliabilityType": {
+      "description": "可靠性类型；顺序即强弱顺序。",
+      "oneOf": [
+        {
+          "description": "精确/可复算。",
+          "enum": [
+            "E"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "有界（半径内有效）。",
+          "enum": [
+            "B"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "统计估计（有 band）。",
+          "enum": [
+            "S"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "不确定。",
+          "enum": [
+            "U"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "预测性/无 provenance。",
+          "enum": [
+            "P"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "SkippedDecision": {
+      "description": "未进入规划的条目。",
+      "properties": {
+        "reason": {
+          "description": "原因。",
+          "type": "string"
+        },
+        "report": {
+          "description": "report id。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "reason",
+        "report"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "查询计划产物。",
+  "properties": {
+    "budget": {
+      "description": "预算。",
+      "format": "double",
+      "type": "number"
+    },
+    "corpus": {
+      "description": "语料标识。",
+      "type": "string"
+    },
+    "model": {
+      "description": "模型标识。",
+      "type": "string"
+    },
+    "plans": {
+      "default": [],
+      "description": "逐决策计划。",
+      "items": {
+        "$ref": "#/definitions/DecisionPlan"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "default": "atlas.query_plan/1",
+      "description": "schema 标识。",
+      "type": "string"
+    },
+    "skipped": {
+      "default": [],
+      "description": "未规划的决策。",
+      "items": {
+        "$ref": "#/definitions/SkippedDecision"
+      },
+      "type": "array"
+    },
+    "spent": {
+      "description": "已花。",
+      "format": "double",
+      "type": "number"
+    },
+    "unit": {
+      "description": "成本单位。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "budget",
+    "corpus",
+    "model",
+    "spent",
+    "unit"
+  ],
+  "title": "QueryPlanArtifact",
+  "type": "object"
+}

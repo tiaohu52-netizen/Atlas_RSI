@@ -1,0 +1,125 @@
+{
+  "environment": {
+    "os": "Windows",
+    "device": "cpu",
+    "python": "3.11.15",
+    "torch": "2.8.0+cpu",
+    "numpy": "2.4.6",
+    "transformers": "5.12.1"
+  },
+  "interface": "atlas_runtime.model_exploration.explore(worker, request) with hf:<local snapshot>; trials=24, strategy=disagree, seed=41",
+  "scope": "Real pretrained decoder Qwen2.5-0.5B (local snapshot, Qwen2ForCausalLM, bf16). Atlas discovered a 4-position token-switch surface on input_ids with vocab alternatives; readout = 16-dim leaf vector (logits[0] + pkv layer rows). 18 forwards exhausted all 16 corners; fitted specimen has intercept + one main effect (input_ids[0]); remaining positions measured within tolerance as no-effect. No held-out reserve (trials >= domain+2). Real-model evidence for scale bound only.",
+  "result": {
+    "model_forward_calls": 18,
+    "observation_target": "model",
+    "axes": [
+      "input_ids[0]",
+      "input_ids[1]",
+      "input_ids[2]",
+      "input_ids[3]"
+    ],
+    "observed_inputs": 16,
+    "possible_inputs": 16,
+    "exhaustive": true,
+    "reference_reproduced": true,
+    "reference_after_change": true,
+    "terms": [
+      [],
+      [
+        "input_ids[0]"
+      ]
+    ],
+    "reasons": [
+      "reference",
+      "repeat_reference",
+      "joint_change",
+      "return_to_reference",
+      "disagreement",
+      "disagreement",
+      "disagreement",
+      "disagreement",
+      "disagreement",
+      "disagreement",
+      "coverage",
+      "coverage",
+      "coverage",
+      "coverage",
+      "coverage",
+      "coverage",
+      "coverage",
+      "coverage"
+    ],
+    "forecast_errors": [
+      [
+        "repeat_reference",
+        0.0
+      ],
+      [
+        "joint_change",
+        2.9375
+      ],
+      [
+        "return_to_reference",
+        0.0
+      ],
+      [
+        "disagreement",
+        2.9375
+      ],
+      [
+        "disagreement",
+        2.9375
+      ],
+      [
+        "disagreement",
+        2.9375
+      ],
+      [
+        "disagreement",
+        0.0
+      ],
+      [
+        "disagreement",
+        0.0
+      ],
+      [
+        "disagreement",
+        0.0
+      ],
+      [
+        "coverage",
+        0.0
+      ],
+      [
+        "coverage",
+        0.0
+      ],
+      [
+        "coverage",
+        0.0
+      ],
+      [
+        "coverage",
+        0.0
+      ],
+      [
+        "coverage",
+        0.0
+      ],
+      [
+        "coverage",
+        0.0
+      ],
+      [
+        "coverage",
+        0.0
+      ],
+      [
+        "coverage",
+        0.0
+      ]
+    ],
+    "elapsed_s": 53.7
+  },
+  "raw_report": "work/e2-qwen05b-study.json"
+}

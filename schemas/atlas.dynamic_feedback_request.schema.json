@@ -1,0 +1,87 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "definitions": {
+    "ChildReading": {
+      "additionalProperties": false,
+      "description": "One probe's actual child logits in the proposal's declared frame.",
+      "properties": {
+        "id": {
+          "description": "The same probe identity used in the proposal.",
+          "type": "string"
+        },
+        "logits": {
+          "description": "Raw observed logits, in the same action order as the proposal.",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "logits"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "Measurements returned by an external executor after evaluating a proposed step.",
+  "properties": {
+    "additional_anchor_budget": {
+      "description": "Maximum number of additional limiting probes to protect in the follow-up proposal.",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "applied_step": {
+      "description": "The line coordinate actually evaluated.",
+      "format": "double",
+      "type": "number"
+    },
+    "child_checkpoint": {
+      "description": "The measured child checkpoint.",
+      "type": "string"
+    },
+    "frame": {
+      "description": "The frozen encoder and readout coordinates used for this observation.",
+      "type": "string"
+    },
+    "parent_checkpoint": {
+      "description": "The source checkpoint of the evaluated update.",
+      "type": "string"
+    },
+    "proposal_digest": {
+      "description": "The proposal actually evaluated by the executor.",
+      "type": "string"
+    },
+    "provenance": {
+      "description": "Evidence reference for the child measurements.",
+      "type": "string"
+    },
+    "readings": {
+      "description": "Observed target and old probe logits. Missing probes can be supplied in a later call.",
+      "items": {
+        "$ref": "#/definitions/ChildReading"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "description": "Must equal [`SCHEMA_DYNAMIC_FEEDBACK_REQUEST`].",
+      "type": "string"
+    }
+  },
+  "required": [
+    "additional_anchor_budget",
+    "applied_step",
+    "child_checkpoint",
+    "frame",
+    "parent_checkpoint",
+    "proposal_digest",
+    "provenance",
+    "readings",
+    "schema"
+  ],
+  "title": "DynamicFeedbackRequest",
+  "type": "object"
+}

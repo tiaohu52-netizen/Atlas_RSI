@@ -1,0 +1,92 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "GainPoint": {
+      "description": "有效增益曲线上的一个点。",
+      "properties": {
+        "gain": {
+          "description": "有效增益 `g_eff`。",
+          "format": "double",
+          "type": "number"
+        },
+        "lambda": {
+          "description": "曲率 `λ`。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "gain",
+        "lambda"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "Adam 预条件扭曲产物（`atlas.adam_precondition/1`）。",
+  "properties": {
+    "gain_curve": {
+      "default": [],
+      "description": "有效增益曲线。",
+      "items": {
+        "$ref": "#/definitions/GainPoint"
+      },
+      "type": "array"
+    },
+    "half_saturation_lambda": {
+      "description": "半饱和曲率 `ε/|e|`。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "kappa_eff": {
+      "description": "有效条件数。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "noise_ball_radius": {
+      "description": "噪声球半径。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "origin_stable": {
+      "description": "原点是否局部稳定。",
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "provenance": {
+      "description": "公式 id + 输入来源。"
+    },
+    "reason": {
+      "description": "非 ready 时的原因。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "固定为 [`crate::SCHEMA_ADAM_PRECONDITION`]。",
+      "type": "string"
+    },
+    "status": {
+      "description": "`ready` / `undetermined` / `missing`。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "provenance",
+    "schema",
+    "status"
+  ],
+  "title": "AdamPrecondition",
+  "type": "object"
+}

@@ -1,0 +1,111 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "LayeredStep": {
+      "description": "层级堆叠的一步。",
+      "properties": {
+        "alpha": {
+          "default": 1.0,
+          "description": "残差步长缩放 `α`（1.0 = 全量通过）。",
+          "format": "double",
+          "type": "number"
+        },
+        "attention_policy": {
+          "description": "注意力策略（`refresh` / `first_kv` / `first_output` / `first_input`；仅注意力层声明）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "expert": {
+          "description": "expert id（调用方命名）。",
+          "type": "string"
+        },
+        "module": {
+          "description": "module 路径（exact named_modules 路径）。",
+          "type": "string"
+        },
+        "round": {
+          "default": 0,
+          "description": "轮次（0 = 第一次经过该物理层；N = 第 N 次）。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "expert",
+        "module"
+      ],
+      "type": "object"
+    },
+    "PipelineStage": {
+      "description": "管线串联的一阶段。",
+      "properties": {
+        "expert": {
+          "description": "expert id。",
+          "type": "string"
+        },
+        "module": {
+          "description": "module 路径。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "expert",
+        "module"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "组合拓扑：模块怎么组合（层级堆叠 / 管线串联）。",
+  "oneOf": [
+    {
+      "description": "沿深度堆叠（每个模块读前一模块的输出，输出写回残差流）。",
+      "properties": {
+        "sequence": {
+          "description": "虚拟步序列：每步引用一个 expert + module 路径。",
+          "items": {
+            "$ref": "#/definitions/LayeredStep"
+          },
+          "type": "array"
+        },
+        "topology_kind": {
+          "enum": [
+            "layered"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "sequence",
+        "topology_kind"
+      ],
+      "type": "object"
+    },
+    {
+      "description": "管线串联（A 的最终输出作为 B 的输入；不走共享残差流）。",
+      "properties": {
+        "stages": {
+          "description": "管线阶段：每阶段引用一个 expert + module 路径。",
+          "items": {
+            "$ref": "#/definitions/PipelineStage"
+          },
+          "type": "array"
+        },
+        "topology_kind": {
+          "enum": [
+            "pipeline"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "stages",
+        "topology_kind"
+      ],
+      "type": "object"
+    }
+  ],
+  "title": "CompositionTopology"
+}

@@ -1,0 +1,5 @@
+/// 量化梯度偏差（leading 阶 `Δ²`）。
+formula qtrain_bias(step: scalar) -> scalar = step * step
+
+/// 误差传播 `σ²·Δ²`。
+formula qtrain_propagation(variance: scalar, step: scalar) -> scalar = variance * step * step

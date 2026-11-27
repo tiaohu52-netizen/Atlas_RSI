@@ -1,0 +1,123 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "RopeVariantSpectrum": {
+      "description": "一种 attention 类型的 RoPE 谱。",
+      "properties": {
+        "effective_rope_dim": {
+          "description": "有效 RoPE 维度（`partial_rotary_factor × rope_dim`，向下取偶）。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "layer_count": {
+          "description": "该类型层数（若声明）。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "layer_type": {
+          "description": "attention 类型名。",
+          "type": "string"
+        },
+        "partial_rotary_factor": {
+          "description": "部分旋转因子（缺省 1.0）。",
+          "format": "double",
+          "type": "number"
+        },
+        "rho_lambda": {
+          "description": "波长比 `ρ_λ = θ^{2/d_r}`。",
+          "format": "double",
+          "type": "number"
+        },
+        "theta_max": {
+          "description": "最大频率对应角频率 `θ_max`。",
+          "format": "double",
+          "type": "number"
+        },
+        "wavelengths": {
+          "description": "各频率对的波长（降序）。",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "effective_rope_dim",
+        "layer_type",
+        "partial_rotary_factor",
+        "rho_lambda",
+        "theta_max",
+        "wavelengths"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "混合 RoPE 谱产物（`atlas.hybrid_rope_spectrum/1`，G1）。\n\n每种 layer_type 一份独立谱（波长 / ratio / θ_max），加类型级汇总 （逐层加权的最短/最长波长）。**不把两种 RoPE 压成一个读数**—— 混合架构的两种类型有不同频率分辨率，压平即丢信息。",
+  "properties": {
+    "n_variants": {
+      "description": "类型数。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "provenance": {
+      "description": "出处。"
+    },
+    "reason": {
+      "description": "非 ready 的原因。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "固定为 [`crate::SCHEMA_HYBRID_ROPE_SPECTRUM`]。",
+      "type": "string"
+    },
+    "status": {
+      "description": "状态（任一类型参数非法 ⇒ `undetermined` 且 reason 具名）。",
+      "type": "string"
+    },
+    "variants": {
+      "description": "逐类型谱（按 layer_type 名排序，复算稳定）。",
+      "items": {
+        "$ref": "#/definitions/RopeVariantSpectrum"
+      },
+      "type": "array"
+    },
+    "weighted_wavelength_range": {
+      "description": "逐层加权的波长范围（按 layer_count 加权；缺 layer_count = 等权）。",
+      "items": [
+        {
+          "format": "double",
+          "type": "number"
+        },
+        {
+          "format": "double",
+          "type": "number"
+        }
+      ],
+      "maxItems": 2,
+      "minItems": 2,
+      "type": [
+        "array",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "n_variants",
+    "provenance",
+    "schema",
+    "status",
+    "variants"
+  ],
+  "title": "HybridRopeSpectrum",
+  "type": "object"
+}

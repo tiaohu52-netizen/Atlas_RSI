@@ -1,0 +1,42 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "读数（产物 `atlas.repro/1`）。",
+  "properties": {
+    "dependency_closure": {
+      "description": "依赖闭包大小上界。",
+      "format": "double",
+      "type": "number"
+    },
+    "provenance": {
+      "description": "输入来源与级别。"
+    },
+    "reason": {
+      "description": "非 ready 时必填。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "reproducible": {
+      "description": "是否可复现。",
+      "type": "boolean"
+    },
+    "schema": {
+      "description": "产物 schema 标识。",
+      "type": "string"
+    },
+    "status": {
+      "description": "`ready` / `missing` / `undetermined` / `needs_backend`。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "dependency_closure",
+    "provenance",
+    "reproducible",
+    "schema",
+    "status"
+  ],
+  "title": "Repro",
+  "type": "object"
+}

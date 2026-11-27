@@ -1,0 +1,110 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "PruningScope": {
+      "description": "Candidate ranking scope for a vector or row-major matrix.",
+      "oneOf": [
+        {
+          "description": "Rank all entries together.",
+          "enum": [
+            "global"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Rank each matrix row independently (vectors form one group).",
+          "enum": [
+            "row"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Rank each matrix column independently (vectors form one group).",
+          "enum": [
+            "column"
+          ],
+          "type": "string"
+        }
+      ]
+    }
+  },
+  "description": "Caller-owned values for an explicit weight pruning analysis.",
+  "properties": {
+    "activations": {
+      "default": null,
+      "description": "Optional input activation vector, one value per matrix column.",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "cols": {
+      "description": "Number of columns (1 for a vector).",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "gradients": {
+      "default": null,
+      "description": "Optional elementwise gradient, same shape and order as `weights`.",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "kind": {
+      "description": "Explicit operation kind.",
+      "type": "string"
+    },
+    "rows": {
+      "description": "Number of rows (1 for a vector).",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "schema": {
+      "description": "Input contract identifier.",
+      "type": "string"
+    },
+    "scope": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/PruningScope"
+        }
+      ],
+      "description": "Candidate ranking partition."
+    },
+    "target_sparsity": {
+      "description": "Requested fraction of entries to report as candidates, in [0, 1].",
+      "format": "double",
+      "type": "number"
+    },
+    "weights": {
+      "description": "Vector or row-major matrix values.",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "cols",
+    "kind",
+    "rows",
+    "schema",
+    "scope",
+    "target_sparsity",
+    "weights"
+  ],
+  "title": "PruningRequest",
+  "type": "object"
+}

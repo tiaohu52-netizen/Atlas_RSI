@@ -1,0 +1,209 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "PreservationConstraint": {
+      "description": "保留约束：受保护输入行（每行长度 = 目标张量列数）。",
+      "properties": {
+        "id": {
+          "description": "约束 id。",
+          "type": "string"
+        },
+        "provenance": {
+          "description": "行的来源说明（测量 session / 夹具指针；不解释语义）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "row_count": {
+          "description": "行数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "row_width": {
+          "description": "行宽（= 目标张量列数）。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "rows": {
+          "description": "受保护行，row-major 扁平存储。",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "target": {
+          "description": "这些行属于哪个张量坐标（必须与某条编辑的 target 一致才有意义）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "row_count",
+        "row_width",
+        "rows",
+        "target"
+      ],
+      "type": "object"
+    },
+    "RankOneTerm": {
+      "description": "一条低秩外积项：`c · u vᵀ`。",
+      "properties": {
+        "coefficient": {
+          "description": "系数 c（可为负；任务向量减法用负系数）。",
+          "format": "double",
+          "type": "number"
+        },
+        "u": {
+          "description": "左向量 u，长度 = 目标张量行数。",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "v": {
+          "description": "右向量 v，长度 = 目标张量列数。",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "coefficient",
+        "u",
+        "v"
+      ],
+      "type": "object"
+    },
+    "WeightEdit": {
+      "description": "一条编辑：方向（外积和）× 显式缩放 α，作用在一个张量坐标。",
+      "properties": {
+        "actor": {
+          "description": "提出者（可选，记录由哪个 Agent/人提出）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "alpha": {
+          "description": "缩放 α。0 是合法的空编辑（证书仍要成立）。",
+          "format": "double",
+          "type": "number"
+        },
+        "id": {
+          "description": "编辑 id（程序内唯一，供步骤引用与逆程序定位）。",
+          "type": "string"
+        },
+        "reason": {
+          "description": "理由（可选，记录为什么做这条编辑）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "target": {
+          "description": "目标张量名（HF 命名定位符；语义由寻址证书背书，不靠名字猜）。",
+          "type": "string"
+        },
+        "terms": {
+          "description": "方向项。空列表 ⇒ ΔW = 0（合法，证书为 0）。",
+          "items": {
+            "$ref": "#/definitions/RankOneTerm"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "alpha",
+        "id",
+        "target",
+        "terms"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "编辑程序请求：父矩阵 + 编辑序列 + 保留约束 + 数值口径。",
+  "properties": {
+    "cols": {
+      "description": "列数。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "drift_tolerance": {
+      "description": "漂移证书容差（绝对值；由调用方声明，不写默认）。",
+      "format": "double",
+      "type": "number"
+    },
+    "edits": {
+      "description": "编辑序列（按声明顺序应用）。",
+      "items": {
+        "$ref": "#/definitions/WeightEdit"
+      },
+      "type": "array"
+    },
+    "id": {
+      "description": "程序 id。",
+      "type": "string"
+    },
+    "numeric_tolerance": {
+      "description": "浮点比较容差（摘要核对之外的数值一致性；由调用方声明）。",
+      "format": "double",
+      "type": "number"
+    },
+    "parent_digest": {
+      "description": "父矩阵内容摘要（`sha256:<hex>`，由调用方对工件实际字节计算）。 本模块重算 row-major f64 字节的摘要并核对；不一致 ⇒ 拒绝求值。",
+      "type": "string"
+    },
+    "parent_matrix": {
+      "description": "父矩阵，row-major。",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": "array"
+    },
+    "preservation": {
+      "default": [],
+      "description": "保留约束（可选；缺省 = 无保留要求，证书只给 Frobenius 界）。",
+      "items": {
+        "$ref": "#/definitions/PreservationConstraint"
+      },
+      "type": "array"
+    },
+    "rows": {
+      "description": "行数。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "schema": {
+      "description": "固定为 [`SCHEMA_WEIGHT_EDIT_REQUEST`]。",
+      "type": "string"
+    },
+    "target": {
+      "description": "目标张量名（单张量程序；多张量程序由调用方拆成多个请求）。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "cols",
+    "drift_tolerance",
+    "edits",
+    "id",
+    "numeric_tolerance",
+    "parent_digest",
+    "parent_matrix",
+    "rows",
+    "schema",
+    "target"
+  ],
+  "title": "WeightEditRequest",
+  "type": "object"
+}

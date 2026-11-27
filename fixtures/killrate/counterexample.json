@@ -1,0 +1,26 @@
+{
+  "rule_family": "counterexample",
+  "rules": [
+    "counterexample.sound"
+  ],
+  "covered_rules": [
+    "counterexample.sound"
+  ],
+  "killrate_families": [
+    "counterexample"
+  ],
+  "default_baseline": "crates/atlas-check/src/rules/proposition/tests.rs::counterexample()（intact_counterexample_passes）",
+  "mutations": [
+    {
+      "check": "counterexample.verdict_lie",
+      "family": "counterexample",
+      "pointer": "/verdict",
+      "replacement": "refuted",
+      "mutation": "把手算判定改成 refuted",
+      "rationale": "verdict 必须由测量值/期望/不确定度与证伪阈值复算",
+      "source_test": "crates/atlas-check/src/rules/proposition/tests.rs::tampered_verdict_is_rejected"
+    }
+  ],
+  "uncovered_rules": [],
+  "notes": []
+}

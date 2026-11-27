@@ -1,0 +1,5155 @@
+{
+ "snapshot": "2026-11-15",
+ "source": "atlas component catalog (audit-data-20261115)",
+ "n_operations": 313,
+ "operations": [
+  {
+   "id": "access_level.answerable",
+   "component": "access_level",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.access_level_contract/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.access_level_report/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "alignment_state.ablate",
+   "component": "alignment_state",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.alignment_state_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.alignment_state/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "alignment_state.conditional_gap",
+   "component": "alignment_state",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.alignment_state_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.alignment_state/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "alignment_state.direction",
+   "component": "alignment_state",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.alignment_state_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.alignment_state/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "alignment_state.steer",
+   "component": "alignment_state",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.alignment_state_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.alignment_state/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "analysis.abstract_interpretation",
+   "component": "analysis",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.analysis_request/2",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.analysis/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "attention.alibi_decay",
+   "component": "attention",
+   "inputs": [
+    {
+     "role": "declaration",
+     "schema": "atlas.length_extrapolation/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.alibi_decay/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "attention.circuit_complexity",
+   "component": "attention",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.circuit_request/2",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.circuit/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "attention.gqa",
+   "component": "attention",
+   "inputs": [
+    {
+     "role": "declaration",
+     "schema": "atlas.arch_declaration/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.gqa_quotient/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "attention.hybrid_rope",
+   "component": "attention",
+   "inputs": [
+    {
+     "role": "declaration",
+     "schema": "atlas.arch_declaration/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.hybrid_rope_spectrum/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "attention.length_shift",
+   "component": "attention",
+   "inputs": [
+    {
+     "role": "declaration",
+     "schema": "atlas.length_extrapolation/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.attention_length_shift/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "attention.linear_state",
+   "component": "attention",
+   "inputs": [
+    {
+     "role": "declaration",
+     "schema": "atlas.arch_declaration/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.linear_attention_state/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "attention.lipschitz_constant",
+   "component": "attention",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.lipschitz_request/2",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.lipschitz/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "attention.online_softmax_error",
+   "component": "attention",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.onlinesoftmax_request/2",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.onlinesoftmax/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "attention.output_gate",
+   "component": "attention",
+   "inputs": [
+    {
+     "role": "declaration",
+     "schema": "atlas.arch_declaration/1",
+     "required": true
+    },
+    {
+     "role": "gate_declared",
+     "schema": "atlas.value.bool/1",
+     "required": true
+    },
+    {
+     "role": "gate_granularity",
+     "schema": "atlas.value.string/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.attention_output_gate/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "attention.positional_algebra",
+   "component": "attention",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.posenc_request/2",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.posenc/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "attention.quantized_training",
+   "component": "attention",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.qtrain_request/2",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.qtrain/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "attention.random_feature_attention",
+   "component": "attention",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.rff_request/2",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.rff/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "attention.resolution",
+   "component": "attention",
+   "inputs": [
+    {
+     "role": "declaration",
+     "schema": "atlas.arch_declaration/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.position_resolution/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "attention.rope",
+   "component": "attention",
+   "inputs": [
+    {
+     "role": "declaration",
+     "schema": "atlas.arch_declaration/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.rope_spectrum/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "attention.rope_extrapolation",
+   "component": "attention",
+   "inputs": [
+    {
+     "role": "declaration",
+     "schema": "atlas.length_extrapolation/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.rope_extrapolation/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "attention.saturation",
+   "component": "attention",
+   "inputs": [
+    {
+     "role": "declaration",
+     "schema": "atlas.arch_declaration/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.attention_saturation/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "attention.sparse_attention_expressivity",
+   "component": "attention",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.sparseatt_request/2",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.sparseatt/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "attention.state_space_model",
+   "component": "attention",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.ssm_request/2",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.ssm/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "attribution.influence",
+   "component": "attribution",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.attribution_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.attribution/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "attribution.integrated_gradients",
+   "component": "attribution",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.attribution_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.attribution/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "attribution.localize",
+   "component": "attribution",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.attribution_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.attribution/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "attribution.self_influence",
+   "component": "attribution",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.attribution_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.attribution/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "backend.resolve",
+   "component": "backend",
+   "inputs": [
+    {
+     "role": "manifests",
+     "schema": "atlas.backend_manifest_set/1",
+     "required": true
+    },
+    {
+     "role": "request",
+     "schema": "atlas.backend_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.backend_selection/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "backend.validate_result",
+   "component": "backend",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.backend_request/1",
+     "required": true
+    },
+    {
+     "role": "result",
+     "schema": "atlas.backend_result/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.backend_result_validation/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "behavior.project",
+   "component": "behavior",
+   "inputs": [
+    {
+     "role": "contract",
+     "schema": "atlas.behavior_contract/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.behavior_projection/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "behavior.witness",
+   "component": "behavior",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.behavior_witness_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.behavior_witness_report/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "budget.plan",
+   "component": "budget",
+   "inputs": [
+    {
+     "role": "problem",
+     "schema": "atlas.budget_problem/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.budget_solution/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "capability-ledger.delta",
+   "component": "capability-ledger",
+   "inputs": [
+    {
+     "role": "from",
+     "schema": "atlas.capability_ledger_entry/1",
+     "required": true
+    },
+    {
+     "role": "to",
+     "schema": "atlas.capability_ledger_entry/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.capability_ledger_delta/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "capability.basis",
+   "component": "capability",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.measurement_basis_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.measurement_basis/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "capability.basis_cost",
+   "component": "capability",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.basis_cost_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.basis_cost_face/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "capability.basis_cost_select",
+   "component": "capability",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.basis_cost_select_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.basis_cost_selection/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "capability.closure",
+   "component": "capability",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.capability_closure_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.capability_closure/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "capability.collect_receipts",
+   "component": "capability",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.receipt_collection_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.receipt_collection/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "capability.crystallize",
+   "component": "capability",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.plan_crystal_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.plan_crystal/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "capability.explain",
+   "component": "capability",
+   "inputs": [
+    {
+     "role": "contract",
+     "schema": "atlas.capability_contract/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.capability_explanation/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "capability.hypothesize",
+   "component": "capability",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.hypothesize_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.semantic_hypothesis/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "capability.negotiate",
+   "component": "capability",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.capability_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.capability_contract/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "capability.resolve_backend",
+   "component": "capability",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.capability_backend_request/1",
+     "required": true
+    },
+    {
+     "role": "map",
+     "schema": "atlas.executability_map/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.backend_resolution/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "capability.route",
+   "component": "capability",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.capability_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.capability_route/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "capcurve.extract",
+   "component": "capcurve",
+   "inputs": [
+    {
+     "role": "extract",
+     "schema": "atlas.capcurve_eval_extract/1",
+     "required": true
+    },
+    {
+     "role": "meta",
+     "schema": "atlas.capcurve_extract_meta/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.capcurve_points/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "capcurve.fit",
+   "component": "capcurve",
+   "inputs": [
+    {
+     "role": "points",
+     "schema": "atlas.capcurve_points/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.capcurve_fit/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "causal_effect.abstraction_check",
+   "component": "causal_effect",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.causal_effect_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.causal_effect/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "causal_effect.circuit_faithfulness",
+   "component": "causal_effect",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.causal_effect_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.causal_effect/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "causal_effect.decompose",
+   "component": "causal_effect",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.causal_effect_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.causal_effect/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "causal_effect.patch_effect",
+   "component": "causal_effect",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.causal_effect_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.causal_effect/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "causal_effect.path_effect",
+   "component": "causal_effect",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.causal_effect_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.causal_effect/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "check.artifact",
+   "component": "check",
+   "inputs": [
+    {
+     "role": "artifact",
+     "schema": "atlas.value.json/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.check_report/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "check.measure_killrate",
+   "component": "check",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.rule_killrate_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.foundry_killrate/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "composition.interaction",
+   "component": "composition",
+   "inputs": [
+    {
+     "role": "arms",
+     "schema": "atlas.composition_request/1",
+     "required": true
+    },
+    {
+     "role": "pair",
+     "schema": "atlas.value.string/1",
+     "required": true
+    },
+    {
+     "role": "tolerance",
+     "schema": "atlas.value.number/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.composition_reading/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "composition.topology",
+   "component": "composition",
+   "inputs": [
+    {
+     "role": "topology",
+     "schema": "atlas.composition_topology/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.composition_topology/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "compute.amortized_analysis",
+   "component": "compute",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.amortized_request/2",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.amortized/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "compute.approximate_counting",
+   "component": "compute",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.appcount_request/2",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.appcount/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "compute.approximation_ratio",
+   "component": "compute",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.approxratio_request/2",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.approxratio/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "compute.compare",
+   "component": "compute",
+   "inputs": [
+    {
+     "role": "comparison",
+     "schema": "atlas.comparison/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.comparison/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "compute.dispatch",
+   "component": "compute",
+   "inputs": [
+    {
+     "role": "computation",
+     "schema": "atlas.computation/2",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.computation_dispatch/2",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "compute.evaluate",
+   "component": "compute",
+   "inputs": [
+    {
+     "role": "computation",
+     "schema": "atlas.computation/2",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.computation_result/2",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "compute.instantiate_bound",
+   "component": "compute",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.nla_certificate_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.nla_stability_certificate/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "compute.iterative_convergence",
+   "component": "compute",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.iterconv_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.iterconv/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "compute.iterative_refinement",
+   "component": "compute",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.mixprec_bound_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.mixprec_bound/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "compute.krylov_convergence",
+   "component": "compute",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.krylov_convergence_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.krylov_convergence/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "compute.lp_complexity",
+   "component": "compute",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.lpcomplex_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.lpcomplex/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "compute.network_flow_duality",
+   "component": "compute",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.netflow_request/2",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.netflow/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "compute.ode_stability",
+   "component": "compute",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.odestab_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.odestab/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "compute.oracle_complexity",
+   "component": "compute",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.oracle_request/2",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.oracle/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "compute.pde_stability",
+   "component": "compute",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.pdestab_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.pdestab/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "compute.solve",
+   "component": "compute",
+   "inputs": [
+    {
+     "role": "query",
+     "schema": "atlas.query/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.query_result/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "compute.streaming_bound",
+   "component": "compute",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.streaming_request/2",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.streaming/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "context_task.function_vector",
+   "component": "context_task",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.context_task_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.context_task/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "context_task.function_vector_effect",
+   "component": "context_task",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.context_task_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.context_task/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "context_task.icl_shift",
+   "component": "context_task",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.context_task_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.context_task/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "context_task.induction_score",
+   "component": "context_task",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.context_task_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.context_task/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "cost.ad",
+   "component": "cost",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.adcost_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.adcost/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "cost.ad_error",
+   "component": "cost",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.ad_error_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.ad_error/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "cost.allocator_fragmentation",
+   "component": "cost",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.allocator_request/2",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.allocator/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "cost.cache_io",
+   "component": "cost",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.cacheio_request/2",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.cacheio/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "cost.checkpoint",
+   "component": "cost",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.cost_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.checkpoint_plan/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "cost.fft",
+   "component": "cost",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.fft_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.fft/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "cost.fft_exact_count",
+   "component": "cost",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.fft_exact_count_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.fft_exact_count/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "cost.fill",
+   "component": "cost",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.sparsefill_bound_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.sparsefill_bound/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "cost.fmm",
+   "component": "cost",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.fmm_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.fmm/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "cost.fusion",
+   "component": "cost",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.cost_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.fusion_certificate/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "cost.io",
+   "component": "cost",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.cost_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.io_bound/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "cost.mm_complexity",
+   "component": "cost",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.mmcomplex_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.mmcomplex/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "cost.multigrid",
+   "component": "cost",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.mg_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.mg/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "cost.op",
+   "component": "cost",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.cost_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.op_cost/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "cost.parallel_complexity",
+   "component": "cost",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.parallel_request/2",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.parallel/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "envelope.assess",
+   "component": "envelope",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.answerable_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.evidence_assessment/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "envelope.revalidate",
+   "component": "envelope",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.revalidation_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.update_assessment/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "envelope.sensitivity",
+   "component": "envelope",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.sensitivity_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.method_sensitivity/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "envelope.witness",
+   "component": "envelope",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.witness_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.executable_witness/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "equivalence.coverage",
+   "component": "equivalence",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.metamorphic_coverage_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.metamorphic_coverage/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "equivalence.divergence",
+   "component": "equivalence",
+   "inputs": [
+    {
+     "role": "declaration",
+     "schema": "atlas.implementation_equivalence/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.divergence_measurement/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "error_budget.concentration",
+   "component": "error_budget",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.error_budget_randomized_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.error_budget_randomized/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "error_budget.hash",
+   "component": "error_budget",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.error_budget_randomized_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.error_budget_randomized/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "error_budget.yao",
+   "component": "error_budget",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.error_budget_randomized_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.error_budget_randomized/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "experiment.define",
+   "component": "experiment",
+   "inputs": [
+    {
+     "role": "definition",
+     "schema": "atlas.experiment_definition/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.experiment_plan/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "experiment.plan",
+   "component": "experiment",
+   "inputs": [
+    {
+     "role": "definition",
+     "schema": "atlas.experiment_definition/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.experiment_plan/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "experiment.review",
+   "component": "experiment",
+   "inputs": [
+    {
+     "role": "plan",
+     "schema": "atlas.experiment_plan/1",
+     "required": true
+    },
+    {
+     "role": "execution",
+     "schema": "atlas.experiment_execution/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.experiment_review/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "explore.delta",
+   "component": "explore",
+   "inputs": [
+    {
+     "role": "a",
+     "schema": "atlas.explore_readout/1",
+     "required": true
+    },
+    {
+     "role": "b",
+     "schema": "atlas.explore_readout/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.explore_delta/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "explore.delta_delta",
+   "component": "explore",
+   "inputs": [
+    {
+     "role": "first",
+     "schema": "atlas.explore_delta/1",
+     "required": true
+    },
+    {
+     "role": "second",
+     "schema": "atlas.explore_delta/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.explore_delta/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "explore.relative",
+   "component": "explore",
+   "inputs": [
+    {
+     "role": "base",
+     "schema": "atlas.explore_readout/1",
+     "required": true
+    },
+    {
+     "role": "other",
+     "schema": "atlas.explore_readout/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.explore_relative/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "explore.sign",
+   "component": "explore",
+   "inputs": [
+    {
+     "role": "delta",
+     "schema": "atlas.explore_delta/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.explore_sign_consistency/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "explore.sign_set",
+   "component": "explore",
+   "inputs": [
+    {
+     "role": "deltas",
+     "schema": "atlas.explore_delta_set/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.explore_sign_consistency/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "flow.validate",
+   "component": "flow",
+   "inputs": [
+    {
+     "role": "plan",
+     "schema": "atlas.plan/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.plan.receipt/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "foundry.calibrate_judge",
+   "component": "foundry",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.judge_calibration_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.judge_calibration/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "foundry.measure_killrate",
+   "component": "foundry",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.foundry_killrate_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.foundry_killrate/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "foundry.substitute",
+   "component": "foundry",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.substitution_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.substitution_certificate/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "foundry.summarize_killrate",
+   "component": "foundry",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.foundry_killrate_summary_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.foundry_killrate_summary/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "input_attribution.integrated_gradients",
+   "component": "input_attribution",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.input_attribution_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.input_attribution/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "input_attribution.occlusion",
+   "component": "input_attribution",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.input_attribution_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.input_attribution/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "input_attribution.saliency",
+   "component": "input_attribution",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.input_attribution_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.input_attribution/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "input_attribution.shapley",
+   "component": "input_attribution",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.input_attribution_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.input_attribution/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "inquiry.answer",
+   "component": "inquiry",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.inquiry_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.inquiry_answer/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "inquiry.define",
+   "component": "inquiry",
+   "inputs": [
+    {
+     "role": "inquiry",
+     "schema": "atlas.inquiry/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.inquiry/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "inquiry.plan",
+   "component": "inquiry",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.inquiry_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.inquiry_plan/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "inquiry.refine",
+   "component": "inquiry",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.inquiry_request/1",
+     "required": true
+    },
+    {
+     "role": "answer",
+     "schema": "atlas.inquiry_answer/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.inquiry/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "layerwise_prediction.convergence",
+   "component": "layerwise_prediction",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.layerwise_prediction_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.layerwise_prediction/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "layerwise_prediction.logit_lens",
+   "component": "layerwise_prediction",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.layerwise_prediction_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.layerwise_prediction/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "layerwise_prediction.tuned_lens",
+   "component": "layerwise_prediction",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.layerwise_prediction_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.layerwise_prediction/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "learning.bound",
+   "component": "learning",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.generalization_bound_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.generalization_bound/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "learning.causal_identifiability",
+   "component": "learning",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.causal_request/2",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.causal/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "learning.communication_query_lower_bounds",
+   "component": "learning",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.query_request/2",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.query_complexity/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "learning.complexity_profile",
+   "component": "learning",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.value.string/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.complexity_profile/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "learning.distillation_error",
+   "component": "learning",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.distill_request/2",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.distill/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "learning.dp_composition",
+   "component": "learning",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.dp_request/2",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.dp/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "learning.fast_rate",
+   "component": "learning",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.fast_rate_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.fast_rate_bound/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "learning.game_complexity",
+   "component": "learning",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.game_request/2",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.game/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "learning.gap",
+   "component": "learning",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.bound_gap_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.bound_gap/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "learning.gnn_expressivity",
+   "component": "learning",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.gnn_request/2",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.gnn/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "learning.grade",
+   "component": "learning",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.computability_grade_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.computability_grade/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "learning.label_noise",
+   "component": "learning",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.labelnoise_request/2",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.labelnoise/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "learning.local_rademacher",
+   "component": "learning",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.local_rademacher_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.local_rademacher/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "learning.mutual_information",
+   "component": "learning",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.mi_request/2",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.mi/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "learning.ntk_gradient_flow",
+   "component": "learning",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.ntk_request/2",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.ntk/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "learning.online_regret",
+   "component": "learning",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.online_request/2",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.online/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "learning.posterior_contraction",
+   "component": "learning",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.bayes_request/2",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.bayes/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "learning.regret_bound",
+   "component": "learning",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.regret_request/2",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.regret/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "learning.rl_sample_complexity",
+   "component": "learning",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.rlsample_request/2",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.rlsample/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "ledger.audit",
+   "component": "ledger",
+   "inputs": [
+    {
+     "role": "report",
+     "schema": "atlas.self_report/1",
+     "required": true
+    },
+    {
+     "role": "role",
+     "schema": "atlas.role/1",
+     "required": true
+    },
+    {
+     "role": "query",
+     "schema": "atlas.query_plan/1",
+     "required": true
+    },
+    {
+     "role": "program",
+     "schema": "atlas.program_ledger/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.ledger_audit/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "ledger.build_program",
+   "component": "ledger",
+   "inputs": [
+    {
+     "role": "ledger",
+     "schema": "atlas.program_ledger/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.program_ledger/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "ledger.build_report",
+   "component": "ledger",
+   "inputs": [
+    {
+     "role": "role",
+     "schema": "atlas.role/1",
+     "required": false
+    },
+    {
+     "role": "extra",
+     "schema": "atlas.self_report/1",
+     "required": false
+    },
+    {
+     "role": "cross_model",
+     "schema": "atlas.value.bool/1",
+     "required": false
+    }
+   ],
+   "constraints": [
+    {
+     "kind": "at_least_one",
+     "ports": [
+      "role",
+      "extra"
+     ]
+    }
+   ],
+   "output_schema": "atlas.self_report/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "ledger.build_role",
+   "component": "ledger",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.role_build_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.role/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "ledger.plan_queries",
+   "component": "ledger",
+   "inputs": [
+    {
+     "role": "report",
+     "schema": "atlas.self_report/1",
+     "required": true
+    },
+    {
+     "role": "candidates",
+     "schema": "atlas.query_candidates/1",
+     "required": true
+    },
+    {
+     "role": "budget",
+     "schema": "atlas.value.number/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.query_plan/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "lowrank.bound",
+   "component": "lowrank",
+   "inputs": [
+    {
+     "role": "spectrum",
+     "schema": "atlas.weight_spectrum/1",
+     "required": true
+    },
+    {
+     "role": "params",
+     "schema": "atlas.lowrank_bound_params/1",
+     "required": true
+    },
+    {
+     "role": "request",
+     "schema": "atlas.lowrank_bound_request/1",
+     "required": false
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.lowrank_bound/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "lowrank.compressed_sensing_bound",
+   "component": "lowrank",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.csbound_request/2",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.csbound/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "lowrank.randnla",
+   "component": "lowrank",
+   "inputs": [
+    {
+     "role": "spectrum",
+     "schema": "atlas.weight_spectrum/1",
+     "required": true
+    },
+    {
+     "role": "params",
+     "schema": "atlas.randnla_bound_params/1",
+     "required": true
+    },
+    {
+     "role": "request",
+     "schema": "atlas.randnla_bound_request/1",
+     "required": false
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.randnla_bound/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "lowrank.sketch_complexity",
+   "component": "lowrank",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.sketch_complexity_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.sketch_complexity/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "lowrank.sparse_recovery",
+   "component": "lowrank",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.csrec_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.csrec/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "lowrank.tensor_identifiability",
+   "component": "lowrank",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.tensorid_request/2",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.tensorid/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "lowrank.tensor_rank",
+   "component": "lowrank",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.tensorrank_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.tensorrank/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "merge.analyze",
+   "component": "merge",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.merge_analysis_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.merge_analysis_result/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "normalize.definition",
+   "component": "normalize",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.normalize_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.normalized_definition/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "normdyn.activation_sparsity",
+   "component": "normdyn",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.actsparsity_request/2",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.actsparsity/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "normdyn.depth_separation",
+   "component": "normdyn",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.depthsep_request/2",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.depthsep/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "normdyn.dynamic_isometry",
+   "component": "normdyn",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.jacspec_request/2",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.jacspec/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "normdyn.initialization_spectrum",
+   "component": "normdyn",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.init_request/2",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.init/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "normdyn.recurrence",
+   "component": "normdyn",
+   "inputs": [
+    {
+     "role": "declaration",
+     "schema": "atlas.norm_dynamics/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.residual_recurrence/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "numeric.bound",
+   "component": "numeric",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.numeric_bound_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.numeric_bound/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "numeric.differential_testing_power",
+   "component": "numeric",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.difftest_request/2",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.difftest/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "numeric.lattice_reduction",
+   "component": "numeric",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.lll_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.lll/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "numeric.reproducibility",
+   "component": "numeric",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.repro_request/2",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.repro/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "numeric.sde_convergence",
+   "component": "numeric",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.sde_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.sde/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "numeric.verified_bound",
+   "component": "numeric",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.verified_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.verified/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "optimizer.precondition",
+   "component": "optimizer",
+   "inputs": [
+    {
+     "role": "spectrum",
+     "schema": "atlas.curvature_spectrum/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.adam_precondition/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "optimizer.rate",
+   "component": "optimizer",
+   "inputs": [
+    {
+     "role": "spectrum",
+     "schema": "atlas.curvature_spectrum/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.convergence_rate/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "optimizer.stability",
+   "component": "optimizer",
+   "inputs": [
+    {
+     "role": "spectrum",
+     "schema": "atlas.curvature_spectrum/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.update_stability/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "optimizer.stationary_point_bound",
+   "component": "optimizer",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.stationary_request/2",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.stationary/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "order.antichain",
+   "component": "order",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.order_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.order_report/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "order.dominance",
+   "component": "order",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.order_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.order_report/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "order.frontier",
+   "component": "order",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.order_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.order_report/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "order.structure",
+   "component": "order",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.order_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.order_report/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "param_budget.decompose",
+   "component": "param_budget",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.weight_budget_request/1",
+     "required": true
+    },
+    {
+     "role": "structure",
+     "schema": "atlas.weight_structure/1",
+     "required": false
+    },
+    {
+     "role": "discovery",
+     "schema": "atlas.weight_discovery/1",
+     "required": false
+    },
+    {
+     "role": "moe_load",
+     "schema": "atlas.moe_load/1",
+     "required": false
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.weight_budget/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "predictive_uncertainty.calibration",
+   "component": "predictive_uncertainty",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.predictive_uncertainty_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.predictive_uncertainty/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "predictive_uncertainty.conformal",
+   "component": "predictive_uncertainty",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.predictive_uncertainty_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.predictive_uncertainty/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "predictive_uncertainty.decompose",
+   "component": "predictive_uncertainty",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.predictive_uncertainty_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.predictive_uncertainty/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "predictive_uncertainty.semantic_entropy",
+   "component": "predictive_uncertainty",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.predictive_uncertainty_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.predictive_uncertainty/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "prescribe.audit",
+   "component": "prescribe",
+   "inputs": [
+    {
+     "role": "ideal_traj",
+     "schema": "atlas.ideal_traj/1",
+     "required": true
+    },
+    {
+     "role": "trace",
+     "schema": "atlas.traj_trace/1",
+     "required": true
+    },
+    {
+     "role": "probe",
+     "schema": "atlas.probe/1",
+     "required": true
+    },
+    {
+     "role": "stream",
+     "schema": "atlas.token_stream/1",
+     "required": true
+    },
+    {
+     "role": "probe_digest",
+     "schema": "atlas.value.string/1",
+     "required": true
+    },
+    {
+     "role": "bootstrap_resamples",
+     "schema": "atlas.value.count/1",
+     "required": true
+    },
+    {
+     "role": "nll_tolerance",
+     "schema": "atlas.value.number/1",
+     "required": true
+    },
+    {
+     "role": "base_gap_tolerance",
+     "schema": "atlas.value.number/1",
+     "required": true
+    },
+    {
+     "role": "created_at",
+     "schema": "atlas.value.string/1",
+     "required": true
+    },
+    {
+     "role": "ideal",
+     "schema": "atlas.ideal/1",
+     "required": false
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.audit/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "prescribe.calibrate",
+   "component": "prescribe",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.calibration_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.calibration/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "prescribe.coupling",
+   "component": "prescribe",
+   "inputs": [
+    {
+     "role": "problem",
+     "schema": "atlas.coupling_problem/1",
+     "required": true
+    },
+    {
+     "role": "run",
+     "schema": "atlas.value.string/1",
+     "required": true
+    },
+    {
+     "role": "created_at",
+     "schema": "atlas.value.string/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.coupling_solution/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "prescribe.coupling_route",
+   "component": "prescribe",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.coupling_route_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.coupling_route/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "prescribe.fitness",
+   "component": "prescribe",
+   "inputs": [
+    {
+     "role": "measurement",
+     "schema": "atlas.fitness_test/1",
+     "required": true
+    },
+    {
+     "role": "mode",
+     "schema": "atlas.value.string/1",
+     "required": true
+    },
+    {
+     "role": "thresholds",
+     "schema": "atlas.fitness_thresholds/1",
+     "required": true
+    },
+    {
+     "role": "registry",
+     "schema": "atlas.operator_registry/1",
+     "required": true
+    },
+    {
+     "role": "run",
+     "schema": "atlas.value.string/1",
+     "required": true
+    },
+    {
+     "role": "created_at",
+     "schema": "atlas.value.string/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.fitness/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "prescribe.fusion",
+   "component": "prescribe",
+   "inputs": [
+    {
+     "role": "small",
+     "schema": "atlas.field.probe/1",
+     "required": true
+    },
+    {
+     "role": "big",
+     "schema": "atlas.field.probe/1",
+     "required": true
+    },
+    {
+     "role": "cka",
+     "schema": "atlas.fusion.capture/1",
+     "required": true
+    },
+    {
+     "role": "thresholds",
+     "schema": "atlas.fusion_thresholds/1",
+     "required": true
+    },
+    {
+     "role": "created_at",
+     "schema": "atlas.value.string/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.fusion.plan/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "prescribe.ideal",
+   "component": "prescribe",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.ideal_request/1",
+     "required": true
+    },
+    {
+     "role": "stream",
+     "schema": "atlas.token_stream/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.ideal/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "prescribe.ideal_traj",
+   "component": "prescribe",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.ideal_traj_request/1",
+     "required": true
+    },
+    {
+     "role": "stream",
+     "schema": "atlas.token_stream/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.ideal_traj/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "prescribe.ngram_eval",
+   "component": "prescribe",
+   "inputs": [
+    {
+     "role": "train",
+     "schema": "atlas.token_streams/1",
+     "required": true
+    },
+    {
+     "role": "holdout",
+     "schema": "atlas.token_streams/1",
+     "required": true
+    },
+    {
+     "role": "order",
+     "schema": "atlas.value.count/1",
+     "required": true
+    },
+    {
+     "role": "vocab_size",
+     "schema": "atlas.value.count/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.ngram_evaluation/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "prescribe.null_band",
+   "component": "prescribe",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.null_band_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.null_band/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "prescribe.profile",
+   "component": "prescribe",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.profile_request/1",
+     "required": true
+    },
+    {
+     "role": "stream",
+     "schema": "atlas.token_stream/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.corpus_profile/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "prescribe.projection",
+   "component": "prescribe",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.projection_solve_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.projection_solution/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "prescribe.screen",
+   "component": "prescribe",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.screen_request/1",
+     "required": true
+    },
+    {
+     "role": "probe",
+     "schema": "atlas.probe/1",
+     "required": true
+    },
+    {
+     "role": "profile",
+     "schema": "atlas.corpus_profile/1",
+     "required": true
+    },
+    {
+     "role": "calibration",
+     "schema": "atlas.calibration/1",
+     "required": false
+    },
+    {
+     "role": "projection",
+     "schema": "atlas.projection_solution/1",
+     "required": false
+    },
+    {
+     "role": "ideal",
+     "schema": "atlas.ideal/1",
+     "required": false
+    },
+    {
+     "role": "ideal_traj",
+     "schema": "atlas.ideal_traj/1",
+     "required": false
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.training_plan/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "prescribe.variance",
+   "component": "prescribe",
+   "inputs": [
+    {
+     "role": "set",
+     "schema": "atlas.variance_set/1",
+     "required": true
+    },
+    {
+     "role": "audits",
+     "schema": "atlas.audit_map/1",
+     "required": true
+    },
+    {
+     "role": "created_at",
+     "schema": "atlas.value.string/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.variance_decomposition/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "prescribe.verdict",
+   "component": "prescribe",
+   "inputs": [
+    {
+     "role": "field",
+     "schema": "atlas.field.probe/1",
+     "required": true
+    },
+    {
+     "role": "registry",
+     "schema": "atlas.operator_registry/1",
+     "required": true
+    },
+    {
+     "role": "operator",
+     "schema": "atlas.value.string/1",
+     "required": true
+    },
+    {
+     "role": "struct_floor",
+     "schema": "atlas.value.number/1",
+     "required": true
+    },
+    {
+     "role": "role_floor",
+     "schema": "atlas.value.number/1",
+     "required": true
+    },
+    {
+     "role": "capacity_floor",
+     "schema": "atlas.value.number/1",
+     "required": true
+    },
+    {
+     "role": "capacity_null_gap",
+     "schema": "atlas.value.number/1",
+     "required": true
+    },
+    {
+     "role": "path_conflict_floor",
+     "schema": "atlas.value.number/1",
+     "required": true
+    },
+    {
+     "role": "support_floor",
+     "schema": "atlas.value.number/1",
+     "required": true
+    },
+    {
+     "role": "run",
+     "schema": "atlas.value.string/1",
+     "required": true
+    },
+    {
+     "role": "created_at",
+     "schema": "atlas.value.string/1",
+     "required": true
+    },
+    {
+     "role": "profile",
+     "schema": "atlas.corpus_profile/1",
+     "required": false
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.verdict/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "process.benchmark",
+   "component": "process",
+   "inputs": [
+    {
+     "role": "baseline",
+     "schema": "atlas.process_benchmark_arm/1",
+     "required": true
+    },
+    {
+     "role": "arm",
+     "schema": "atlas.process_benchmark_arm/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.process_benchmark_comparison/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "process.compare_fork",
+   "component": "process",
+   "inputs": [
+    {
+     "role": "baseline",
+     "schema": "atlas.process_batch/1",
+     "required": true
+    },
+    {
+     "role": "counterfactual",
+     "schema": "atlas.process_batch/1",
+     "required": true
+    },
+    {
+     "role": "fork_event",
+     "schema": "atlas.value.string/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.process_fork_comparison/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "process.compare_persistent",
+   "component": "process",
+   "inputs": [
+    {
+     "role": "before",
+     "schema": "atlas.process_batch/1",
+     "required": true
+    },
+    {
+     "role": "after",
+     "schema": "atlas.process_batch/1",
+     "required": true
+    },
+    {
+     "role": "fresh_event_ids",
+     "schema": "atlas.value.string_array/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.process_persistent_comparison/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "process.function_candidates",
+   "component": "process",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.function_candidates_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.function_candidates_result/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "process.obligation_dependency_graph",
+   "component": "process",
+   "inputs": [
+    {
+     "role": "ledger",
+     "schema": "atlas.obligation_ledger/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.obligation_report/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "process.obligation_gaps",
+   "component": "process",
+   "inputs": [
+    {
+     "role": "ledger",
+     "schema": "atlas.obligation_ledger/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.obligation_report/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "process.obligation_status",
+   "component": "process",
+   "inputs": [
+    {
+     "role": "ledger",
+     "schema": "atlas.obligation_ledger/1",
+     "required": true
+    },
+    {
+     "role": "subject_id",
+     "schema": "atlas.value.string/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.obligation_report/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "process.select_regions",
+   "component": "process",
+   "inputs": [
+    {
+     "role": "measures",
+     "schema": "atlas.process_region_measures/1",
+     "required": true
+    },
+    {
+     "role": "fraction",
+     "schema": "atlas.value.number/1",
+     "required": true
+    },
+    {
+     "role": "descending",
+     "schema": "atlas.value.bool/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.process_region_selection/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "process.unit_composition",
+   "component": "process",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.unit_composition_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.unit_composition/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "process.unit_evaluate",
+   "component": "process",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.unit_evaluate_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.unit_result/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "process.unit_trajectory",
+   "component": "process",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.unit_trajectory_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.unit_trajectory/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "process.unit_transport",
+   "component": "process",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.unit_transport_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.unit_transport/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "process.validate",
+   "component": "process",
+   "inputs": [
+    {
+     "role": "batch",
+     "schema": "atlas.process_batch/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.process_validation/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "proposition.accept_reference",
+   "component": "proposition",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.accept_reference_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.reference_acceptance/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "proposition.attack",
+   "component": "proposition",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.proposition_attack_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.counterexample/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "proposition.crystallize",
+   "component": "proposition",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.proposition_crystallize_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.law/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "proposition.define",
+   "component": "proposition",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.proposition_define_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.proposition/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "proposition.order_laws",
+   "component": "proposition",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.order_laws_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.law_quality_order/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "proposition.propose_revision",
+   "component": "proposition",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.propose_revision_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.law_revision/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "proposition.ratify",
+   "component": "proposition",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.proposition_ratify_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.law_ratification/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "proposition.reference",
+   "component": "proposition",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.proposition_reference_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.law_reference/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "proposition.reference_evidence",
+   "component": "proposition",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.reference_evidence_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.reference_evidence/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "proposition.restrict_domain",
+   "component": "proposition",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.proposition_restrict_domain_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.domain_restriction/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "proposition.transfer",
+   "component": "proposition",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.proposition_transfer_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.transfer/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "provenance.compare",
+   "component": "provenance",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.identity_compare_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.identity_comparison/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "provenance.resolve",
+   "component": "provenance",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.provenance_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.provenance_resolution/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "provenance.witness",
+   "component": "provenance",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.provenance_witness_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.provenance_witness/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "prune.candidates",
+   "component": "prune",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.weight_pruning_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.weight_pruning/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "quantization.error_envelope",
+   "component": "quantization",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.weight_quantization_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.weight_quantization/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "recursion.collect_gate_evidence",
+   "component": "recursion",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.gate_evidence_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.gate_evidence_collection/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "recursion.gate_proposal",
+   "component": "recursion",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.gate_proposal_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.improvement_verdict/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "recursion.improve_kernel",
+   "component": "recursion",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.kernel_improve_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.kernel_improvement_plan/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "recursion.invalidate_instrument",
+   "component": "recursion",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.instrument_invalidation_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.instrument_invalidation/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "recursion.next",
+   "component": "recursion",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.recursion_request/2",
+     "required": true
+    },
+    {
+     "role": "prior",
+     "schema": "atlas.recursion_report/2",
+     "required": false
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.recursion_report/2",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "representation.compare",
+   "component": "representation",
+   "inputs": [
+    {
+     "role": "input",
+     "schema": "atlas.activation_comparison_input/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.activation_comparison/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "representation.convergence",
+   "component": "representation",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.representation_geometry_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.representation_geometry/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "representation.intrinsic_dimension",
+   "component": "representation",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.representation_geometry_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.representation_geometry/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "representation.stitch",
+   "component": "representation",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.representation_geometry_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.representation_geometry/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "revision.agm",
+   "component": "revision",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.revision_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.revision_agm/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "revision.leximax",
+   "component": "revision",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.revision_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.revision_consistent/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "revision.maxconsistent",
+   "component": "revision",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.revision_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.revision_consistent/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "role.compute",
+   "component": "role",
+   "inputs": [
+    {
+     "role": "input",
+     "schema": "atlas.role.impacts.input/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.role.impacts/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "routestat.moe_load",
+   "component": "routestat",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.moe_load_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.moe_load/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "routestat.report",
+   "component": "routestat",
+   "inputs": [
+    {
+     "role": "moe_load",
+     "schema": "atlas.moe_load/1",
+     "required": true
+    },
+    {
+     "role": "snapshot",
+     "schema": "atlas.routestat_snapshot/1",
+     "required": false
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.routestat_report/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "scaling.fit",
+   "component": "scaling",
+   "inputs": [
+    {
+     "role": "input",
+     "schema": "atlas.capcurve_scaling_input/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.capcurve_scaling_estimate/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "selfmeasure.inspect",
+   "component": "selfmeasure",
+   "inputs": [
+    {
+     "role": "declaration",
+     "schema": "atlas.declaration/4",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.declaration_inspection/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "selfmeasure.instrument",
+   "component": "selfmeasure",
+   "inputs": [
+    {
+     "role": "faces",
+     "schema": "atlas.instrument_faces/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.instrument_state/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "selfmeasure.plan",
+   "component": "selfmeasure",
+   "inputs": [
+    {
+     "role": "declaration",
+     "schema": "atlas.declaration/4",
+     "required": true
+    },
+    {
+     "role": "budget",
+     "schema": "atlas.selfmeasure_plan_budget/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.observation_plan/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "semantic.project",
+   "component": "semantic",
+   "inputs": [
+    {
+     "role": "run",
+     "schema": "atlas.semantic_run/1",
+     "required": true
+    },
+    {
+     "role": "inputs",
+     "schema": "atlas.semantic_evaluation_inputs/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.semantic_projection_set/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "session.append",
+   "component": "session",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.session_append_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.session/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "session.open",
+   "component": "session",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.session_open_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.session/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "session.report",
+   "component": "session",
+   "inputs": [
+    {
+     "role": "session",
+     "schema": "atlas.session/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.session_report/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "session.revalidate",
+   "component": "session",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.session_revalidate_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.session_revalidation/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "session.validate_view",
+   "component": "session",
+   "inputs": [
+    {
+     "role": "view",
+     "schema": "atlas.model_view/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.model_view/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "space.diagnose",
+   "component": "space",
+   "inputs": [
+    {
+     "role": "space",
+     "schema": "atlas.model_space/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.space_diagnosis/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "sparse_features.dictionary_metrics",
+   "component": "sparse_features",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.sparse_features_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.sparse_features/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "sparse_features.encode",
+   "component": "sparse_features",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.sparse_features_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.sparse_features/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "sparse_features.feature_effect",
+   "component": "sparse_features",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.sparse_features_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.sparse_features/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "sparse_features.identify",
+   "component": "sparse_features",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.sparse_features_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.sparse_features/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "specdecode.acceptance",
+   "component": "specdecode",
+   "inputs": [
+    {
+     "role": "readings",
+     "schema": "atlas.acceptance_reading/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.acceptance_profile/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "specdecode.divergence",
+   "component": "specdecode",
+   "inputs": [
+    {
+     "role": "reading",
+     "schema": "atlas.draft_divergence_reading/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.draft_divergence/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "specdecode.window_impact",
+   "component": "specdecode",
+   "inputs": [
+    {
+     "role": "readings",
+     "schema": "atlas.window_impact/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.window_impact/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "spectral.deviation",
+   "component": "spectral",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.spectral_deviation_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.spectral_deviation/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "spectral.eigen_condition",
+   "component": "spectral",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.eigen_condition_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.eigen_condition/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "spectral.matrix_function",
+   "component": "spectral",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.matfun_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.matfun/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "spectral.reference",
+   "component": "spectral",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.spectral_reference_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.spectral_reference/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "spectrum.cheeger",
+   "component": "spectrum",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.spectrum_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.spectrum_cheeger/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "spectrum.fiedler",
+   "component": "spectrum",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.spectrum_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.spectrum_fiedler/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "spectrum.laplacian",
+   "component": "spectrum",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.spectrum_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.spectrum_laplacian/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "structure.bisimulation",
+   "component": "structure",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.bisim_request/2",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.bisim/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "structure.canonical.compare",
+   "component": "structure",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.canonical_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.canonical_result/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "structure.data_race",
+   "component": "structure",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.race_request/2",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.race/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "structure.equation.render",
+   "component": "structure",
+   "inputs": [
+    {
+     "role": "graph",
+     "schema": "atlas.model_graph/1",
+     "required": true
+    },
+    {
+     "role": "annotation",
+     "schema": "atlas.role_annotation/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.equation/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "structure.format_semantics",
+   "component": "structure",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.format_request/2",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.format/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "structure.model_checking",
+   "component": "structure",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.modelcheck_request/2",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.modelcheck/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "structure.optimization_legality",
+   "component": "structure",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.optlegit_request/2",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.optlegit/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "structure.pattern.match",
+   "component": "structure",
+   "inputs": [
+    {
+     "role": "graph",
+     "schema": "atlas.model_graph/1",
+     "required": true
+    },
+    {
+     "role": "patterns",
+     "schema": "atlas.pattern_set/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.role_annotation/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "structure.program_synthesis",
+   "component": "structure",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.synth_request/2",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.synth/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "structure.program_verification",
+   "component": "structure",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.progver_request/2",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.progver/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "structure.rewriting",
+   "component": "structure",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.rewrite_request/2",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.rewrite/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "structure.ssa_form",
+   "component": "structure",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.ssa_request/2",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.ssa/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "structure.symbolic_execution",
+   "component": "structure",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.symexec_request/2",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.symexec/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "structure.type_system",
+   "component": "structure",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.typesys_request/2",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.typesys/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "sufficiency.blackwell",
+   "component": "sufficiency",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.sufficiency_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.sufficiency_blackwell/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "sufficiency.dpi",
+   "component": "sufficiency",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.sufficiency_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.sufficiency_dpi/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "sufficiency.fano",
+   "component": "sufficiency",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.sufficiency_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.sufficiency_fano/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "task.canonicalize",
+   "component": "task",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.task_answer_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.task_answer/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "task.compare",
+   "component": "task",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.task_compare_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.task_comparison/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "tokenizer.artifact_census",
+   "component": "tokenizer",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.tokenizer_artifact_census_input/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.tokenizer_artifact_census/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "tokenizer.artifact_overlap",
+   "component": "tokenizer",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.tokenizer_artifact_overlap_input/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.tokenizer_artifact_overlap/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "tokenizer.sample_estimate",
+   "component": "tokenizer",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.tokenizer_sample_estimate_input/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.tokenizer_sample_estimate/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "tokens.coverage",
+   "component": "tokens",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.tokens.coverage_input/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.tokens.coverage/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "training_dynamics.collapse",
+   "component": "training_dynamics",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.training_dynamics_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.training_dynamics/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "training_dynamics.grok_lag",
+   "component": "training_dynamics",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.training_dynamics_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.training_dynamics/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "training_dynamics.spectral_summary",
+   "component": "training_dynamics",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.training_dynamics_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.training_dynamics/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "training_dynamics.stability_track",
+   "component": "training_dynamics",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.training_dynamics_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.training_dynamics/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "uncertainty.covariance_shrinkage",
+   "component": "uncertainty",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.covshrink_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.covshrink/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "uncertainty.declare",
+   "component": "uncertainty",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.error_budget_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.error_budget/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "uncertainty.explain",
+   "component": "uncertainty",
+   "inputs": [
+    {
+     "role": "budget",
+     "schema": "atlas.error_budget/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.uncertainty_explanation/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "uncertainty.fem_error",
+   "component": "uncertainty",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.fem_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.fem/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "uncertainty.from_randomized",
+   "component": "uncertainty",
+   "inputs": [
+    {
+     "role": "reading",
+     "schema": "atlas.error_budget_randomized/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.error_budget_request/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "uncertainty.kernel_approximation",
+   "component": "uncertainty",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.nystrom_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.nystrom/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "uncertainty.matrix_concentration",
+   "component": "uncertainty",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.matconc_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.matconc/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "uncertainty.mixing_time",
+   "component": "uncertainty",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.mixing_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.mixing/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "uncertainty.morris",
+   "component": "uncertainty",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.morris_screening_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.morris_screening/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "uncertainty.pce",
+   "component": "uncertainty",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.pce_expansion_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.pce_expansion/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "uncertainty.propagate",
+   "component": "uncertainty",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.error_budget_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.error_budget/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "uncertainty.qmc_discrepancy",
+   "component": "uncertainty",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.qmc_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.qmc/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "uncertainty.quadrature_error",
+   "component": "uncertainty",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.quad_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.quad/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "uncertainty.random_walk_mixing",
+   "component": "uncertainty",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.rwalk_request/2",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.rwalk/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "uncertainty.regularization_error",
+   "component": "uncertainty",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.invreg_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.invreg/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "uncertainty.sobol",
+   "component": "uncertainty",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.sobol_indices_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.sobol_indices/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "weights.discover",
+   "component": "weights",
+   "inputs": [
+    {
+     "role": "index",
+     "schema": "atlas.weight_index/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.weight_discovery/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "weights.spectrum",
+   "component": "weights",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.weight_spectrum_request/1",
+     "required": false
+    },
+    {
+     "role": "merge_analysis",
+     "schema": "atlas.merge_analysis_result/1",
+     "required": false
+    },
+    {
+     "role": "select",
+     "schema": "atlas.merge_spectrum_select/1",
+     "required": false
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.weight_spectrum/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "weights.structure",
+   "component": "weights",
+   "inputs": [
+    {
+     "role": "index",
+     "schema": "atlas.weight_index/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.weight_structure/1",
+   "read_only": true,
+   "deterministic": true
+  },
+  {
+   "id": "witness.search",
+   "component": "witness",
+   "inputs": [
+    {
+     "role": "request",
+     "schema": "atlas.witness_search_request/1",
+     "required": true
+    }
+   ],
+   "constraints": [],
+   "output_schema": "atlas.witness_search_set/1",
+   "read_only": true,
+   "deterministic": true
+  }
+ ]
+}

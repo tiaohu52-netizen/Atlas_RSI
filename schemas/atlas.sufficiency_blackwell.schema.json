@@ -1,0 +1,170 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "FarkasCertificate": {
+      "description": "Farkas 分离向量（LP 不可行的可验证证明）。",
+      "properties": {
+        "min_column_slack": {
+          "description": "`min_j yᵀA_j`（应 ≥ 0）。",
+          "format": "double",
+          "type": "number"
+        },
+        "product": {
+          "description": "`yᵀb`（应 < 0）。",
+          "format": "double",
+          "type": "number"
+        },
+        "y": {
+          "description": "分离向量（与 LP 行数同长）。",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "min_column_slack",
+        "product",
+        "y"
+      ],
+      "type": "object"
+    },
+    "LeCamReading": {
+      "description": "Le Cam 不足度区间。",
+      "properties": {
+        "kernel": {
+          "description": "上界对应的核。",
+          "items": {
+            "items": {
+              "format": "double",
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "lower_exclusive": {
+          "description": "下界（不含）：已证不可行的最大 τ。",
+          "format": "double",
+          "type": "number"
+        },
+        "note": {
+          "description": "说明。",
+          "type": "string"
+        },
+        "steps": {
+          "description": "二分步数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "upper_inclusive": {
+          "description": "上界（含）：已找到核的最小 τ。",
+          "format": "double",
+          "type": "number"
+        },
+        "verified_max_tv": {
+          "description": "上界核的实际最大 TV（独立复核值）。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "lower_exclusive",
+        "note",
+        "steps",
+        "upper_inclusive"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "Blackwell 读数（`atlas.sufficiency_blackwell/1`）。",
+  "properties": {
+    "dominated": {
+      "description": "是否 `P ⪰_B Q`。",
+      "type": "boolean"
+    },
+    "farkas": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/FarkasCertificate"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "不可行反证（`dominated = false` 时）。"
+    },
+    "kernel": {
+      "description": "核 `K[a][b]`（行随机）。",
+      "items": {
+        "items": {
+          "format": "double",
+          "type": "number"
+        },
+        "type": "array"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "le_cam": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/LeCamReading"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Le Cam 不足度（声明 `tau_steps` 时）。"
+    },
+    "note": {
+      "description": "说明。",
+      "type": "string"
+    },
+    "provenance": {
+      "description": "输入来源与级别。"
+    },
+    "reason": {
+      "description": "非 ready 时必填。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "residual": {
+      "description": "独立复核出的最大残差。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "产物 schema 标识。",
+      "type": "string"
+    },
+    "status": {
+      "description": "`ready` / `undetermined` / `needs_backend`。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "dominated",
+    "note",
+    "provenance",
+    "schema",
+    "status"
+  ],
+  "title": "BlackwellReading",
+  "type": "object"
+}

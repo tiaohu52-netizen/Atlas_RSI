@@ -1,0 +1,44 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "这条事实落在哪个位置：主体 / 轴 / 范围，加上开放属性表。\n\n`axis` 是开放的词表（`nll`、`delta_nll`、`kld`、`top1_agreement`、`ppl_ratio`、 `bits_per_weight`…），Rust 不枚举。`attributes` 承载格式细节 （`format`、`group_size`、`container_bytes`…），避免每加一种压缩格式就改结构。",
+  "properties": {
+    "attributes": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "description": "开放属性表：格式、分组大小、容器字节数等。",
+      "type": "object"
+    },
+    "axis": {
+      "description": "能力轴：测的是什么。",
+      "type": "string"
+    },
+    "schema": {
+      "description": "契约标识。",
+      "type": "string"
+    },
+    "scope": {
+      "description": "范围：实验臂、模块名、压缩档名等。",
+      "type": "string"
+    },
+    "subject": {
+      "description": "主体：模型或实验对象（例如 `Bonsai2`、`Clover-35B-A3B-Preview`）。",
+      "type": "string"
+    },
+    "unit": {
+      "description": "数值单位；无量纲时为 `None`。",
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "axis",
+    "schema",
+    "scope",
+    "subject"
+  ],
+  "title": "CapabilitySlot",
+  "type": "object"
+}

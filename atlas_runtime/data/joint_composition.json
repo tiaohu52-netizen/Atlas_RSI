@@ -1,0 +1,55 @@
+{
+  "source": "atlas_runtime/joint/{field,model}.py 的联合对象结构表：2026-11-03 从 field.py 的模块级名单（TOWERS / BRIDGE_LINEARS 四投影串）与 model.py 的按名字挑投影（q/k/v/o_proj 元组）、按子串判角色（_role_of）与带架构词的层号正则搬出（PY-4/PY-5 数据化；设计 docs/DESIGN_IR_AND_PYTHON_STANDARD_20261101.md §2.5、§3.2 PY-4 PY-5、§5 阶段 4）。改这份文件不改 Python。",
+  "note": "联合对象的三桶是**这个对象自己声明的组成**（small + big + bridge 在同一次前向里），不是模型内部模块名；两塔的 Linear 掩码按**结构事实**划分（是否带二维权重的缩并、输出头的形状判据），不写家族词表。边界纪律：本表只声明结构与口径参数，不构成任何「双塔 bridge 已训练有效 / 留出泛化 / 自由生成有效」的证据；联合 KV-cache 一条证据都没有，联合路径一律 use_cache=False（见 RESEARCH_MODEL_COMPOSITION_AND_EVIDENCE_BOUNDARY_20261103.md §3.2/§4）。",
+  "towers": ["small", "big", "bridge"],
+  "bridge_container": "bridge",
+  "bridge_classes": {
+    "xattn": "cross_attention_bridge",
+    "linear": "linear_bridge"
+  },
+  "bridge_caliber": {
+    "norm_epsilon": 1e-06,
+    "note": "q/k per-head 归一化的下限（口径参数，PY-6：以前是写在 forward 里的字面量）。分数缩放 1/√d_head 不写在这里：它由 IR 文档 ir/joint_field_capture.json 的 scale 子图经 Rust 求值（atlas.attn 把 scale 声明成显式输入）。"
+  },
+  "roles": {
+    "bridge_bucket": "bridge",
+    "unlabeled": "other",
+    "note": "bridge 桶的角色名是这个联合对象自己给第三桶的名字（不是模型内部模块名）；unlabeled 是声明里「没扮演任何结构角色」的标签，沿地址祖先链找最近一个已声明角色时跳过它。"
+  },
+  "role_source": {
+    "module": "atlas_runtime.declaration",
+    "function": "declare",
+    "manifest_field": "roles",
+    "why": "两塔内部谁扮演什么角色 = 模型自声明（其判定消费 patterns/*.json 结构模式）。联合场不再自己按子串判角色，也不允许出现第二份角色词表。"
+  },
+  "lora_mask": {
+    "rule": "每一塔里所有「带二维权重的缩并模块」，减去该塔的输出头；再并上 bridge 容器的全部缩并子模块。",
+    "contraction_test": "linear_with_2d_weight",
+    "output_head_test": {
+      "kind": "out_features_equals_vocab",
+      "note": "输出头用**形状判据**（out_features == config.vocab_size）识别，不按模块名字符串排除；换家族不需要改这里。"
+    },
+    "bridge_slots": "all_direct_contraction_children"
+  },
+  "joint_path": {
+    "rule": "大塔只到 big_tap 的**输入**：层号 0..big_tap-1 在联合计算图里；加上声明角色属于 reachable_roles 的地址（输入嵌入在图上）；always_on_path 里的桶整桶在图上。",
+    "always_on_path": ["small", "bridge"],
+    "reachable_roles": ["embed-like"],
+    "tap_rule": "block_index_lt_big_tap",
+    "note": "这是联合模型的**结构事实**（哪些模块在前向到 loss 的图上），不是训练结果，也不是效果证据。"
+  },
+  "field_stats": {
+    "path_stat_keys": ["n_path", "n_response", "dot_path"],
+    "capacity_keys": ["best", "random", "random_std", "random_response"],
+    "capacity_missing_mark": "missing"
+  },
+  "caliber": {
+    "denominator_epsilon": 1e-12,
+    "note": "余弦与范数比里的数值下限：以前散在 Python 里当字面量（PY-6）。现在是**口径参数**，随读数写进 caliber.extra；真正做除法/开方的算式在 ir/joint_field_capture.json 的 IR 文档里由 Rust 求值。"
+  },
+  "presentation_order": {
+    "sort_by": ["tower", "target_rms_weight", "module"],
+    "missing_weight_last": true,
+    "note": "排序是呈现顺序，不是读数：塔不在声明的桶里、或权重能量没测到，排到最后，不把缺失折成 0 参与大小比较（PY-6）。"
+  }
+}

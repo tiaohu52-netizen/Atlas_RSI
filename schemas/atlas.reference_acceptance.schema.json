@@ -1,0 +1,147 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "Domain": {
+      "description": "适用域：一个家族 + 若干声明轴（轴名 → 取值集合）。空轴 = 不限定该轴。",
+      "properties": {
+        "axes": {
+          "additionalProperties": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "default": {},
+          "description": "声明轴 → 取值集合（规范形：键由 BTreeMap 排序，值在 `define` 时排序去重）。",
+          "type": "object"
+        },
+        "family": {
+          "description": "对象家族（自由串，由命题声明，不按模型家族写分支）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "family"
+      ],
+      "type": "object"
+    },
+    "Falsifier": {
+      "description": "可证伪判据：测量哪个量、阈值多少、哪个方向为真即证伪。",
+      "properties": {
+        "direction": {
+          "description": "方向（[`DIRECTIONS`] 之一）。",
+          "type": "string"
+        },
+        "measurement": {
+          "description": "被测量的量名（攻击时 `measurement.quantity` 必须与之相同）。",
+          "type": "string"
+        },
+        "threshold": {
+          "description": "阈值（非负有限数；偏差与它比较）。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "direction",
+        "measurement",
+        "threshold"
+      ],
+      "type": "object"
+    },
+    "Provenance": {
+      "description": "出处：哪个 session、哪个操作产出了这条记录。",
+      "properties": {
+        "operation": {
+          "description": "操作 id（如 `proposition.attack`）。",
+          "type": "string"
+        },
+        "session": {
+          "description": "session id。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "operation",
+        "session"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "`atlas.reference_acceptance/1` 根对象：一次参照接纳的域匹配判定。",
+  "properties": {
+    "accepted": {
+      "description": "接纳结论（必须等于 [`domain_covers`] 复算）。",
+      "type": "boolean"
+    },
+    "falsifier": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/Falsifier"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "目标命题的可证伪判据（源记录）：`falsifier.measurement` 即参照所测的**量名**。\n\n参照供给必须携带同名量（见 [`crate::reference_evidence::ReferenceSupply`]）； 量名不同（如 norm_scale 的规律供 intervene.nll）不得作为该统计量的证据。\n\n旧 `/1` 记录可能没有这一字段；反序列化为 `None`。**已接纳**的记录若缺它， [`reference_acceptance_violations`] 会拒绝，不能凭缺失口径产生已判结论。"
+    },
+    "law": {
+      "description": "来源规律 id。",
+      "type": "string"
+    },
+    "law_domain": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Domain"
+        }
+      ],
+      "description": "参照域（嵌入使规则可独立复算覆盖）。"
+    },
+    "proposition": {
+      "description": "目标命题 id。",
+      "type": "string"
+    },
+    "proposition_domain": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Domain"
+        }
+      ],
+      "description": "目标命题域。"
+    },
+    "provenance": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Provenance"
+        }
+      ],
+      "description": "出处。"
+    },
+    "reason": {
+      "description": "人话理由（接纳 / 不接纳的原因）。",
+      "type": "string"
+    },
+    "schema": {
+      "description": "格式版本。",
+      "type": "string"
+    },
+    "uncertainty": {
+      "description": "参照携带的不确定度界（接纳后供下游可判记账）。",
+      "format": "double",
+      "type": "number"
+    }
+  },
+  "required": [
+    "accepted",
+    "law",
+    "law_domain",
+    "proposition",
+    "proposition_domain",
+    "provenance",
+    "reason",
+    "schema",
+    "uncertainty"
+  ],
+  "title": "ReferenceAcceptance",
+  "type": "object"
+}

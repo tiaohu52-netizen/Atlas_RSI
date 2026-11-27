@@ -1,0 +1,517 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "Budget": {
+      "description": "测量预算。缺省表示该项不设上限。",
+      "properties": {
+        "max_forwards": {
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "max_memory_gib": {
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "max_seconds": {
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "Cost": {
+      "description": "测量成本。",
+      "properties": {
+        "forwards": {
+          "description": "前向次数；未知为 `None`。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "memory_gib": {
+          "description": "峰值显存（GiB）；未知为 `None`。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "seconds": {
+          "description": "预计时长（秒）；未知为 `None`。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "Falsifier": {
+      "description": "失败条件：假设错时先崩在哪个数字上。",
+      "properties": {
+        "condition": {
+          "description": "可判定条件（例如 `value - reference > 0`）。",
+          "type": "string"
+        },
+        "first_break": {
+          "description": "假设错时最先崩的数字与方向说明。",
+          "type": "string"
+        },
+        "metric": {
+          "description": "先崩的观测量名。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "condition",
+        "first_break",
+        "metric"
+      ],
+      "type": "object"
+    },
+    "Intent": {
+      "description": "想改动什么。",
+      "properties": {
+        "description": {
+          "description": "改动描述。",
+          "type": "string"
+        },
+        "kind": {
+          "description": "改动类别（开放词表：precision / structure / capacity / data / …）。",
+          "type": "string"
+        },
+        "objects": {
+          "default": [],
+          "description": "声明涉及的对象（可选，用于复核候选是否落在同一改动范围内）。",
+          "items": {
+            "$ref": "#/definitions/Target"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "description",
+        "kind"
+      ],
+      "type": "object"
+    },
+    "Magnitude": {
+      "description": "预期可观测量的量级区间。",
+      "properties": {
+        "high": {
+          "description": "上界。",
+          "format": "double",
+          "type": "number"
+        },
+        "low": {
+          "description": "下界。",
+          "format": "double",
+          "type": "number"
+        },
+        "unit": {
+          "description": "单位。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "high",
+        "low",
+        "unit"
+      ],
+      "type": "object"
+    },
+    "Measurement": {
+      "description": "一次读数的四元组；缺项保持 `None`。",
+      "properties": {
+        "provenance": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Provenance"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reason": {
+          "description": "记 `missing` / `undetermined` 的原因；`ready` 时可缺省。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reference": {
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "status": {
+          "description": "`ready` / `missing` / `undetermined`。",
+          "type": "string"
+        },
+        "uncertainty": {
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "value": {
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "type": "object"
+    },
+    "Observable": {
+      "description": "预期可观测的量。",
+      "properties": {
+        "direction": {
+          "description": "预期方向（开放词表：increase / decrease / unchanged / any / …）。",
+          "type": "string"
+        },
+        "magnitude": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Magnitude"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "预期量级；未声明时保持 `None`（记 missing，不补 0）。"
+        },
+        "name": {
+          "description": "观测量名（开放词表）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "direction",
+        "name"
+      ],
+      "type": "object"
+    },
+    "Probe": {
+      "description": "调用方提交的一条候选声明。",
+      "properties": {
+        "change": {
+          "description": "对目标做了什么改动。",
+          "type": "string"
+        },
+        "cost": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Cost"
+            }
+          ],
+          "description": "测量成本。"
+        },
+        "falsifier": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Falsifier"
+            }
+          ],
+          "description": "失败条件。"
+        },
+        "id": {
+          "description": "probe id；同一请求内唯一。",
+          "type": "string"
+        },
+        "observable": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Observable"
+            }
+          ],
+          "description": "预期的观测量。"
+        },
+        "target": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Target"
+            }
+          ],
+          "description": "改动的确切对象。"
+        }
+      },
+      "required": [
+        "change",
+        "cost",
+        "falsifier",
+        "id",
+        "observable",
+        "target"
+      ],
+      "type": "object"
+    },
+    "Provenance": {
+      "description": "证据来源标识。真实 provider 必须能让一条读数被追溯到具体权重与具体前向。",
+      "properties": {
+        "device": {
+          "description": "执行设备。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "input_digest": {
+          "description": "输入摘要；真实 provider 应给出，fixture 可缺省。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "operation": {
+          "description": "provider 内部使用的操作名。",
+          "type": "string"
+        },
+        "provider": {
+          "description": "provider 标识。",
+          "type": "string"
+        },
+        "script": {
+          "description": "实际执行前向的脚本路径。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "timestamp": {
+          "description": "测量时间戳（ISO-8601）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tokens": {
+          "description": "参与前向的 token 数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "torch_version": {
+          "description": "torch 版本。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "weights_path": {
+          "description": "权重目录（真实 provider 必填）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "weights_sha256": {
+          "description": "全部权重文件的组合 sha256（真实 provider 必填；缺此字段读数不可追溯）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "operation",
+        "provider"
+      ],
+      "type": "object"
+    },
+    "ProviderDecl": {
+      "description": "证据来源声明。已实现 `fixture` 与 `real_forward`。",
+      "properties": {
+        "kind": {
+          "description": "provider 种类（开放词表；`fixture` / `real_forward`）。",
+          "type": "string"
+        },
+        "readings": {
+          "additionalProperties": {
+            "$ref": "#/definitions/Measurement"
+          },
+          "default": {},
+          "description": "fixture 的合成读数，按 probe id 索引。",
+          "type": "object"
+        },
+        "real_forward": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RealForwardConfig"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "真实前向 provider 的运行参数；`kind = real_forward` 时必填。"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "type": "object"
+    },
+    "RealForwardConfig": {
+      "description": "真实前向 provider 的运行参数：解释器、脚本、权重、语料窗口。",
+      "properties": {
+        "compute_dtype": {
+          "default": "bfloat16",
+          "description": "计算 dtype（`bfloat16` / `float32`）。",
+          "type": "string"
+        },
+        "corpus": {
+          "description": "token 化后的语料窗口目录。",
+          "type": "string"
+        },
+        "device": {
+          "default": "cpu",
+          "description": "执行设备（`cpu` / `cuda`）。",
+          "type": "string"
+        },
+        "models": {
+          "description": "物化权重目录（含 manifest.json 与逐张量 npy）。",
+          "type": "string"
+        },
+        "python": {
+          "description": "Python 解释器路径。",
+          "type": "string"
+        },
+        "repeats": {
+          "default": 2,
+          "description": "每条 probe 重复前向次数（两次之差即 uncertainty）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "script": {
+          "description": "前向脚本路径（`forward_measure.py`）。",
+          "type": "string"
+        },
+        "sha256_cache": {
+          "description": "权重摘要缓存文件；缺省则不缓存（每次重算）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "threads": {
+          "description": "CPU 线程数；缺省用 torch 默认。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "tokens": {
+          "default": 512,
+          "description": "参与前向的 token 数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "window": {
+          "default": 0,
+          "description": "语料窗口序号。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "corpus",
+        "models",
+        "python",
+        "script"
+      ],
+      "type": "object"
+    },
+    "Target": {
+      "description": "改动的确切对象：层 / 张量 / 域 / 样本集。",
+      "properties": {
+        "object": {
+          "description": "对象标识（层名、张量名、域或样本集 id）。",
+          "type": "string"
+        },
+        "object_kind": {
+          "description": "对象种类（开放词表：layer / tensor / domain / sample_set / …）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "object",
+        "object_kind"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "`witness.search` 的输入。",
+  "properties": {
+    "budget": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Budget"
+        }
+      ],
+      "description": "测量预算。"
+    },
+    "intent": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Intent"
+        }
+      ],
+      "description": "想改动什么。"
+    },
+    "probes": {
+      "default": [],
+      "description": "候选声明。",
+      "items": {
+        "$ref": "#/definitions/Probe"
+      },
+      "type": "array"
+    },
+    "provider": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ProviderDecl"
+        }
+      ],
+      "description": "证据来源。"
+    }
+  },
+  "required": [
+    "budget",
+    "intent",
+    "provider"
+  ],
+  "title": "WitnessRequest",
+  "type": "object"
+}

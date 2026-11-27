@@ -1,0 +1,95 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "RoundingMode": {
+      "description": "Declared rounding convention used when the codes were produced.",
+      "oneOf": [
+        {
+          "description": "Round exact halfway cases to the nearest even integer.",
+          "enum": [
+            "ties_to_even"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Round exact halfway cases away from zero.",
+          "enum": [
+            "half_away_from_zero"
+          ],
+          "type": "string"
+        }
+      ]
+    }
+  },
+  "description": "Explicit request for interpreting integer quantized codes.",
+  "properties": {
+    "code_max": {
+      "description": "Inclusive representable integer code range.",
+      "format": "int64",
+      "type": "integer"
+    },
+    "code_min": {
+      "description": "Inclusive representable integer code range.",
+      "format": "int64",
+      "type": "integer"
+    },
+    "codes": {
+      "description": "Signed integer codes, in caller-provided order.",
+      "items": {
+        "format": "int64",
+        "type": "integer"
+      },
+      "type": "array"
+    },
+    "kind": {
+      "description": "Explicit request kind.",
+      "type": "string"
+    },
+    "original": {
+      "default": null,
+      "description": "Optional original values aligned one-to-one with `codes`.",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "rounding": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/RoundingMode"
+        }
+      ],
+      "description": "Rounding convention declared by the caller."
+    },
+    "scale": {
+      "description": "Linear dequantization scale; must be finite and positive.",
+      "format": "double",
+      "type": "number"
+    },
+    "schema": {
+      "description": "Input contract.",
+      "type": "string"
+    },
+    "zero_point": {
+      "description": "Explicit integer zero point.",
+      "format": "int64",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "code_max",
+    "code_min",
+    "codes",
+    "kind",
+    "rounding",
+    "scale",
+    "schema",
+    "zero_point"
+  ],
+  "title": "QuantizationRequest",
+  "type": "object"
+}

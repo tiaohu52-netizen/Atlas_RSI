@@ -1,0 +1,93 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "Resources": {
+      "properties": {
+        "control_decoder_forwards": {
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "control_head_calls": {
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "decoder_forwards": {
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "emitted_tokens": {
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "input_positions": {
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "output_head_calls": {
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "windows": {
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "control_decoder_forwards",
+        "control_head_calls",
+        "decoder_forwards",
+        "emitted_tokens",
+        "input_positions",
+        "output_head_calls",
+        "windows"
+      ],
+      "type": "object"
+    }
+  },
+  "properties": {
+    "calibration": true,
+    "matched_logits": true,
+    "model": {
+      "type": "string"
+    },
+    "panels": true,
+    "protocol": true,
+    "provenance": true,
+    "resources": {
+      "$ref": "#/definitions/Resources"
+    },
+    "rows": {
+      "items": true,
+      "type": "array"
+    },
+    "schema": {
+      "type": "string"
+    },
+    "uncertainty": {
+      "type": "string"
+    },
+    "versions": true
+  },
+  "required": [
+    "calibration",
+    "matched_logits",
+    "model",
+    "panels",
+    "protocol",
+    "provenance",
+    "resources",
+    "rows",
+    "schema",
+    "uncertainty",
+    "versions"
+  ],
+  "title": "Report",
+  "type": "object"
+}

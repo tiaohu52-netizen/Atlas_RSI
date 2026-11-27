@@ -1,0 +1,19 @@
+// 偏微分方程离散化的稳定性公式（K25 接入）。
+//
+// 这里是**纯公式数据**：CFL 数与 von Neumann 放大因子上界写成公式，由通用求值器执行，
+// Rust 侧没有逐项分支。
+//
+// 单位：所有参数与返回都是无量纲标量（`scalar`）。
+//
+// 不在公式语言里的部分（如实登记，不冒充已登记）：
+// - **Lax 等价定理的「相容」是格式属性**，需截断误差分析 ⇒ 只接受调用方声明；
+// - 放大因子 `g(θ)` 的**推导**（需要离散格式与符号计算）⇒ 未登记，只接受显式 `max|g|`；
+// - 域外分支（Δx ≤ 0 / |g| < 0）：由 crate 产出 `undetermined`。
+
+/// CFL 数 `c·Δt/Δx`。
+formula pde_cfl(wave_speed: scalar, dt: scalar, dx: scalar) -> scalar =
+  wave_speed * dt / dx
+
+/// von Neumann 稳定判据的放大因子上界（`|g| ≤ 1`）。
+formula pde_amplification_bound(amplification_max: scalar) -> scalar =
+  amplification_max

@@ -1,0 +1,75 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "RoPE 谱产物（`atlas.rope_spectrum/1`）。",
+  "properties": {
+    "nyquist": {
+      "description": "Nyquist 频率。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "provenance": {
+      "description": "公式 id + 输入来源。"
+    },
+    "reason": {
+      "description": "非 ready 时的原因。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "rho_lambda": {
+      "description": "最大频率 `θ_max = θ^{−2·0/d_r} = 1` 对应的角频率。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "固定为 [`crate::SCHEMA_ROPE_SPECTRUM`]。",
+      "type": "string"
+    },
+    "status": {
+      "description": "`ready` / `undetermined` / `missing`。",
+      "type": "string"
+    },
+    "theta_max": {
+      "description": "最大角频率。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "wavelengths": {
+      "default": [],
+      "description": "各频率对的波长。",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": "array"
+    },
+    "yarn_wavelengths": {
+      "description": "YaRN 波长（声明 YaRN 时）。",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "provenance",
+    "schema",
+    "status"
+  ],
+  "title": "RopeSpectrum",
+  "type": "object"
+}

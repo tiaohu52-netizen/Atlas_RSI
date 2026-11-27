@@ -1,0 +1,155 @@
+{
+  "rule_family": "capability",
+  "rules": [
+    "capability.semantic_hypothesis_sound",
+    "capability.basis_cost_face_sound",
+    "capability.receipt_collection_sound",
+    "capability.basis_cost_selection_sound"
+  ],
+  "covered_rules": [
+    "capability.semantic_hypothesis_sound",
+    "capability.basis_cost_face_sound",
+    "capability.receipt_collection_sound",
+    "capability.basis_cost_selection_sound"
+  ],
+  "killrate_families": [
+    "capability"
+  ],
+  "default_baseline": "crates/atlas-check/src/rules/capability/tests.rs 的 hypothesis_value() / cost_face_value() / collection_value() / selection_value()（各自正例已断言安静）",
+  "mutations": [
+    {
+      "check": "capability.hypothesis_unstable_basis",
+      "family": "capability",
+      "pointer": "/structural_basis_stable",
+      "replacement": false,
+      "mutation": "结构基座不稳定却仍自称 testable",
+      "rationale": "testable 必须由结构基座稳定性重算",
+      "source_test": "crates/atlas-check/src/rules/capability/tests.rs::premature_hypothesis_masquerading_as_testable_is_rejected",
+      "baseline": "crates/atlas-check/src/rules/capability/tests.rs::hypothesis_value()"
+    },
+    {
+      "check": "capability.hypothesis_confirmed_authority",
+      "family": "capability",
+      "pointer": "/authority",
+      "replacement": "confirmed",
+      "mutation": "假设冒充 confirmed 权威",
+      "rationale": "假设不得冒充新发现/已确认",
+      "source_test": "crates/atlas-check/src/rules/capability/tests.rs::hypothesis_claiming_confirmed_authority_is_rejected",
+      "baseline": "crates/atlas-check/src/rules/capability/tests.rs::hypothesis_value()"
+    },
+    {
+      "check": "capability.cost_face_memory_lie",
+      "family": "capability",
+      "pointer": "/cost_face/l1.a/memory_gb",
+      "replacement": 999.0,
+      "mutation": "把代价面里的内存改成 999",
+      "rationale": "cost_face 必须由 costs 逐抽头复算",
+      "source_test": "crates/atlas-check/src/rules/capability/tests.rs::tampered_cost_face_is_rejected",
+      "baseline": "crates/atlas-check/src/rules/capability/tests.rs::cost_face_value()"
+    },
+    {
+      "check": "capability.cost_face_complete_lie",
+      "family": "capability",
+      "pointer": "/complete",
+      "replacement": false,
+      "mutation": "把代价面的 complete 改成 false（与 missing_taps 不一致）",
+      "rationale": "complete 必须与 missing_taps 复算一致",
+      "source_test": "crates/atlas-check/src/rules/capability/tests.rs::tampered_cost_face_complete_is_rejected",
+      "baseline": "crates/atlas-check/src/rules/capability/tests.rs::cost_face_value()"
+    },
+    {
+      "check": "capability.hidden_missing_cost_costs",
+      "family": "capability",
+      "pointer": "/costs",
+      "replacement": {},
+      "mutation": "清空原始代价表（负例同时清空 cost_face）",
+      "rationale": "缺代价必须进 missing_taps，不得静默；本条只清空 costs，cost_face 仍声称有代价 ⇒ 复算必不一致",
+      "source_test": "crates/atlas-check/src/rules/capability/tests.rs::hidden_missing_cost_is_rejected",
+      "baseline": "crates/atlas-check/src/rules/capability/tests.rs::cost_face_value()"
+    },
+    {
+      "check": "capability.hidden_missing_cost_face",
+      "family": "capability",
+      "pointer": "/cost_face",
+      "replacement": {},
+      "mutation": "清空代价面（负例同时清空 costs）",
+      "rationale": "同上，两处一起清空即该负例的完整篡改",
+      "source_test": "crates/atlas-check/src/rules/capability/tests.rs::hidden_missing_cost_is_rejected",
+      "baseline": "crates/atlas-check/src/rules/capability/tests.rs::cost_face_value()"
+    },
+    {
+      "check": "capability.collection_counts_lie",
+      "family": "capability",
+      "pointer": "/counts/unique",
+      "replacement": 5,
+      "mutation": "把唯一见证数改成 5",
+      "rationale": "计数必须守恒（由 witnesses/rejected 逐条重算）",
+      "source_test": "crates/atlas-check/src/rules/capability/tests.rs::tampered_collection_counts_are_rejected",
+      "baseline": "crates/atlas-check/src/rules/capability/tests.rs::collection_value()"
+    },
+    {
+      "check": "capability.collection_witness_digest_lie",
+      "family": "capability",
+      "pointer": "/witnesses/0/digest",
+      "replacement": "0000000000000000000000000000000000000000000000000000000000000000",
+      "mutation": "把见证摘要换成全 0",
+      "rationale": "见证摘要必须可复算/可指回来源",
+      "source_test": "crates/atlas-check/src/rules/capability/tests.rs::tampered_witness_digest_is_rejected",
+      "baseline": "crates/atlas-check/src/rules/capability/tests.rs::collection_value()"
+    },
+    {
+      "check": "capability.collection_occurrences_inflated",
+      "family": "capability",
+      "pointer": "/witnesses/0/occurrences",
+      "replacement": 3,
+      "mutation": "把出现次数从 2 抬到 3",
+      "rationale": "occurrences 必须等于内嵌回执逐条统计",
+      "source_test": "crates/atlas-check/src/rules/capability/tests.rs::inflated_occurrences_are_rejected",
+      "baseline": "该测试的 collection_from(...) 产物（断言 occurrences 原值为 2）"
+    },
+    {
+      "check": "capability.collection_store_verified_lie",
+      "family": "capability",
+      "pointer": "/witnesses/0/store_digest_verified",
+      "replacement": true,
+      "mutation": "没有 store 来源却自称已核对 store 摘要",
+      "rationale": "store_digest_verified 必须有 store 来源支撑",
+      "source_test": "crates/atlas-check/src/rules/capability/tests.rs::claimed_store_verification_without_a_store_source_is_rejected",
+      "baseline": "crates/atlas-check/src/rules/capability/tests.rs::collection_value()"
+    },
+    {
+      "check": "capability.collection_hidden_rejected",
+      "family": "capability",
+      "pointer": "/rejected",
+      "replacement": [],
+      "mutation": "把被拒来源列表抹空",
+      "rationale": "被拒来源必须留痕，不得藏进计数",
+      "source_test": "crates/atlas-check/src/rules/capability/tests.rs::hidden_rejected_source_is_rejected",
+      "baseline": "该测试的 collection_from(vec![ReceiptSource{…}]) 产物（断言 rejected 原有 1 条）"
+    },
+    {
+      "check": "capability.cost_selection_wrong_pick",
+      "family": "capability",
+      "pointer": "/selected",
+      "replacement": [
+        "l1.a"
+      ],
+      "mutation": "把选中集合从 l1.b 改成 l1.a",
+      "rationale": "selected 必须按声明代价与约束复算",
+      "source_test": "crates/atlas-check/src/rules/capability/tests.rs::tampered_cost_selection_is_rejected",
+      "baseline": "crates/atlas-check/src/rules/capability/tests.rs::selection_value()（断言 selected 原值为 [\"l1.b\"]）"
+    },
+    {
+      "check": "capability.cost_selection_unpriced",
+      "family": "capability",
+      "pointer": "/request/costs/l1.b",
+      "replacement": {},
+      "mutation": "把 l1.b 的代价清空却仍给它定价",
+      "rationale": "缺代价必须进 unpriced，不得静默定价",
+      "source_test": "crates/atlas-check/src/rules/capability/tests.rs::silently_priced_missing_cost_is_rejected",
+      "baseline": "crates/atlas-check/src/rules/capability/tests.rs::selection_value()"
+    }
+  ],
+  "uncovered_rules": [],
+  "notes": []
+}

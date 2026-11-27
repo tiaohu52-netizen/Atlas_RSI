@@ -1,0 +1,170 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "ScalingPredictionStatus": {
+      "description": "预测条件/范围标记。",
+      "oneOf": [
+        {
+          "description": "预测位置在各轴观测范围内。",
+          "enum": [
+            "within_observed_range"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "至少一个轴超出观测范围，属于外推。",
+          "enum": [
+            "extrapolated"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "ScalingStatus": {
+      "description": "Scaling estimator 状态。",
+      "oneOf": [
+        {
+          "description": "满秩拟合成功。",
+          "enum": [
+            "fit"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "可用观测不足以估计所有参数。",
+          "enum": [
+            "insufficient"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "设计矩阵不满秩，参数不可辨识。",
+          "enum": [
+            "rank_deficient"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "输入尺度/响应非正或其他输入不合法。",
+          "enum": [
+            "invalid_input"
+          ],
+          "type": "string"
+        }
+      ]
+    }
+  },
+  "description": "scaling 估计结果。",
+  "properties": {
+    "budget": {
+      "description": "调用方预算回显，不代表预算可行性判定。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "confidence_interval": {
+      "description": "delta-method 置信区间；需显式给 confidence_z 且可计算时提供。",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "maxItems": 2,
+      "minItems": 2,
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "empirical_only": {
+      "description": "此结果是经验拟合，不是经验证的真实 scaling law。",
+      "type": "boolean"
+    },
+    "exponents": {
+      "description": "各轴幂指数；不可估计时为 None。",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "intercept": {
+      "description": "截距；不可估计时为 None。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "n_observations": {
+      "description": "观测行数（包含缺测行）。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "n_used": {
+      "description": "实际参与拟合的行数。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "predicted_value": {
+      "description": "目标尺度下预测响应；不可估计时为 None。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "prediction_status": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/ScalingPredictionStatus"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "目标的观测范围条件。"
+    },
+    "rank": {
+      "description": "设计矩阵秩。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "schema": {
+      "description": "契约标识。",
+      "type": "string"
+    },
+    "status": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ScalingStatus"
+        }
+      ],
+      "description": "拟合状态。"
+    },
+    "threshold_met": {
+      "description": "显式阈值是否满足；缺预测或阈值时为 None。",
+      "type": [
+        "boolean",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "empirical_only",
+    "n_observations",
+    "n_used",
+    "rank",
+    "schema",
+    "status"
+  ],
+  "title": "ScalingEstimate",
+  "type": "object"
+}

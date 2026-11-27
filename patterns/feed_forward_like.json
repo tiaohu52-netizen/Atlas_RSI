@@ -1,0 +1,20 @@
+{
+  "schema": "atlas.pattern_set/1",
+  "patterns": [
+    {
+      "id": "feed_forward_like",
+      "role": "feed_forward_like",
+      "notes": "一路缩并 → 一个逐元素/激活类节点 → 另一路缩并：数据先被线性映射，再被一个不跨位置的函数改变，再被线性映射回去。中间节点同时接受 activation 与 element_wise，因为「激活」在计算图里可能就是逐元素算子——判据仍然是这条流的结构位置，不是它叫什么。",
+      "output": "out",
+      "nodes": [
+        { "var": "in", "kinds": ["contract"] },
+        { "var": "bent", "kinds": ["activation", "element_wise"] },
+        { "var": "out", "kinds": ["contract"] }
+      ],
+      "edges": [
+        { "from": "in", "to": "bent" },
+        { "from": "bent", "to": "out" }
+      ]
+    }
+  ]
+}

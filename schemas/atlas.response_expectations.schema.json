@@ -1,0 +1,72 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": true,
+  "definitions": {
+    "ResponseExpectedOutput": {
+      "additionalProperties": true,
+      "description": "One output expected from an independent recomputation.",
+      "properties": {
+        "expected": {
+          "description": "Value computed independently of the Atlas result.",
+          "format": "double",
+          "type": "number"
+        },
+        "output": {
+          "description": "Stable output name.",
+          "type": "string"
+        },
+        "python_recorded": {
+          "description": "Value recorded by the producing Python experiment.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "quantity": {
+          "description": "Declared quantity, when available.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "expected",
+        "output"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "Expected values used to validate an Atlas computation.",
+  "properties": {
+    "computation": {
+      "description": "Computation id being checked.",
+      "type": "string"
+    },
+    "outputs": {
+      "description": "Expected outputs.",
+      "items": {
+        "$ref": "#/definitions/ResponseExpectedOutput"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "default": "atlas.response_expectations/1",
+      "description": "Schema id.",
+      "type": "string"
+    },
+    "tolerance": {
+      "description": "Absolute comparison tolerance.",
+      "format": "double",
+      "type": "number"
+    }
+  },
+  "required": [
+    "computation",
+    "outputs",
+    "tolerance"
+  ],
+  "title": "ResponseExpectations",
+  "type": "object"
+}

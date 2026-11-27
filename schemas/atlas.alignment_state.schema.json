@@ -1,0 +1,268 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "Payload": {
+      "description": "读数的载荷：标量或向量。",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "description": "标量读数。",
+          "properties": {
+            "scalar": {
+              "format": "double",
+              "type": "number"
+            }
+          },
+          "required": [
+            "scalar"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "向量读数。",
+          "properties": {
+            "vector": {
+              "items": {
+                "format": "double",
+                "type": "number"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "vector"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "Reference": {
+      "description": "参照：planted 方向恢复余弦 / 结构零 / 机会水平 / 缺失。\n\n缺失不是 0：没有声明参照时如实记 [`Reference::Missing`]，不伪造闭式真值。",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "description": "合成夹具声明的 planted 方向；载荷是估计方向相对它的恢复余弦。",
+          "properties": {
+            "planted_direction": {
+              "format": "double",
+              "type": "number"
+            }
+          },
+          "required": [
+            "planted_direction"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "结构零（如正交投影消融 / α=0 steering 的精确 0）；载荷是结构零取值。",
+          "properties": {
+            "structural_zero": {
+              "format": "double",
+              "type": "number"
+            }
+          },
+          "required": [
+            "structural_zero"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "机会水平（如随机方向 steering 的高维小效应 / 线性 probe 的 chance 准确率）。",
+          "properties": {
+            "chance": {
+              "format": "double",
+              "type": "number"
+            }
+          },
+          "required": [
+            "chance"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "无参照（真实模型无 planted 真值 ⇒ 只报干预行为效应，不报「恢复正确」）。",
+          "enum": [
+            "missing"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "Status": {
+      "description": "读数状态。",
+      "oneOf": [
+        {
+          "description": "读数已产出（`ready ≠ observed`）。",
+          "enum": [
+            "ready"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "数学不可识别 / 原始激活或读出不可达，`value` 缺失。",
+          "enum": [
+            "missing"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "数学不适用 / CI 含 null / 前提不成立。",
+          "enum": [
+            "undetermined"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "无可比 report（unit/estimator 不一致时拒绝比较）。",
+          "enum": [
+            "incomparable"
+          ],
+          "type": "string"
+        },
+        {
+          "additionalProperties": false,
+          "description": "需要后端 witness；携带缺什么、能到哪、已算出什么。",
+          "properties": {
+            "needs_backend": {
+              "properties": {
+                "already_computed": {
+                  "description": "已经算出的部分。",
+                  "type": "string"
+                },
+                "missing": {
+                  "description": "缺失的后端能力。",
+                  "type": "string"
+                },
+                "would_reach": {
+                  "description": "补齐后能到达的读数。",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "already_computed",
+                "missing",
+                "would_reach"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "needs_backend"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "Uncertainty": {
+      "description": "不确定度：精确（闭式/结构零）、CI95、或未定。",
+      "oneOf": [
+        {
+          "description": "精确（闭式/结构 0）。",
+          "enum": [
+            "exact"
+          ],
+          "type": "string"
+        },
+        {
+          "additionalProperties": false,
+          "description": "95% 置信区间（缺界 ⇒ `Undetermined`，不补 0）。",
+          "properties": {
+            "ci95": {
+              "properties": {
+                "hi": {
+                  "description": "上端点。",
+                  "format": "double",
+                  "type": "number"
+                },
+                "lo": {
+                  "description": "下端点。",
+                  "format": "double",
+                  "type": "number"
+                }
+              },
+              "required": [
+                "hi",
+                "lo"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "ci95"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "缺不确定度界。",
+          "enum": [
+            "undetermined"
+          ],
+          "type": "string"
+        }
+      ]
+    }
+  },
+  "description": "四元组读数：数量、值、参照、不确定度、来源、状态、单位。",
+  "properties": {
+    "provenance": {
+      "description": "来源与条件声明。",
+      "type": "string"
+    },
+    "quantity": {
+      "description": "读数的数量名。",
+      "type": "string"
+    },
+    "reference": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Reference"
+        }
+      ],
+      "description": "参照（planted / 结构零 / 机会水平 / 缺失）。"
+    },
+    "status": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Status"
+        }
+      ],
+      "description": "状态。"
+    },
+    "uncertainty": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Uncertainty"
+        }
+      ],
+      "description": "不确定度。"
+    },
+    "unit": {
+      "description": "单位（`activation_coordinate` / `logit_margin` / `behavior_rate`）。",
+      "type": "string"
+    },
+    "value": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/Payload"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "点估计；`None` 表示缺失，**不是 0**。"
+    }
+  },
+  "required": [
+    "provenance",
+    "quantity",
+    "reference",
+    "status",
+    "uncertainty",
+    "unit"
+  ],
+  "title": "AlignmentStateReading",
+  "type": "object"
+}

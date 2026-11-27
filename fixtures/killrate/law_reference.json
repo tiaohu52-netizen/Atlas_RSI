@@ -1,0 +1,26 @@
+{
+  "rule_family": "law_reference",
+  "rules": [
+    "law_reference.sound"
+  ],
+  "covered_rules": [
+    "law_reference.sound"
+  ],
+  "killrate_families": [
+    "law_reference"
+  ],
+  "default_baseline": "crates/atlas-check/src/rules/proposition/tests.rs::reference()（intact_reference_passes）",
+  "mutations": [
+    {
+      "check": "law_reference.unratified",
+      "family": "law_reference",
+      "pointer": "/authority",
+      "replacement": "proposal",
+      "mutation": "把参照的权威降成 proposal",
+      "rationale": "规律参照必须是 user_ratified；未批准不得当参照",
+      "source_test": "crates/atlas-check/src/rules/proposition/tests.rs::unratified_reference_is_rejected"
+    }
+  ],
+  "uncovered_rules": [],
+  "notes": []
+}

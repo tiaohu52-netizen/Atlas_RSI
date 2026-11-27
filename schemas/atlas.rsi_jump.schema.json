@@ -1,0 +1,386 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "DiscoveredFormula": {
+      "description": "一条发现的新公式（库里没有、在 held-out 上泛化、超零模型带）。",
+      "properties": {
+        "body_digest": {
+          "description": "公式体摘要。",
+          "type": "string"
+        },
+        "dev_solved": {
+          "description": "dev 全族解出题数（按单条任务计数）。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "dev_total": {
+          "description": "dev 全族总题数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "name": {
+          "description": "公式名。",
+          "type": "string"
+        },
+        "sealed_solved": {
+          "description": "sealed 全族解出题数（按单条任务计数）。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "sealed_total": {
+          "description": "sealed 全族总题数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "solves_kinds": {
+          "description": "按**种类全解**计入的任务种类（排序）：该种类的 sealed 子集全部解出，且该种类 的 dev 子集至少解出一题。混合族里逐种类判定既避免少数题上的巧合，也避免把 不同种植真值混成一条不可实现的\"全族全解\"要求。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "source": {
+          "description": "完整公式源（可注册回公式库）。",
+          "type": "string"
+        },
+        "wilson_high": {
+          "description": "sealed 全族解出率 Wilson 95% 上界（分母是全族 sealed 题数）。",
+          "format": "double",
+          "type": "number"
+        },
+        "wilson_low": {
+          "description": "sealed 全族解出率 Wilson 95% 下界（分母是全族 sealed 题数）。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "body_digest",
+        "dev_solved",
+        "dev_total",
+        "name",
+        "sealed_solved",
+        "sealed_total",
+        "solves_kinds",
+        "source",
+        "wilson_high",
+        "wilson_low"
+      ],
+      "type": "object"
+    },
+    "RsiC6": {
+      "description": "C6：债务燃烧判据。三态债务在任务面上的对应物是「算不出的任务」； 发现公式扩展能力空间后，这些任务被算出，债务即被燃烧。",
+      "properties": {
+        "burn_rate": {
+          "description": "燃烧率 = `debt_burned / baseline_unsolvable`（无债务时为 1）。",
+          "format": "double",
+          "type": "number"
+        },
+        "debt_burned": {
+          "description": "燃烧的任务债务数（算不出 → 算得出）。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "established": {
+          "description": "是否成立。",
+          "type": "boolean"
+        },
+        "jump_delta": {
+          "description": "解出覆盖净增（占任务面比例）。",
+          "format": "double",
+          "type": "number"
+        },
+        "witness": {
+          "description": "人话见证：由上述读数派生。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "burn_rate",
+        "debt_burned",
+        "established",
+        "jump_delta",
+        "witness"
+      ],
+      "type": "object"
+    },
+    "RsiDiscovery": {
+      "description": "一份可复算的公式发现报告。",
+      "properties": {
+        "baseline_program_solved": {
+          "description": "现有程序空间在发现靶子上解出的题数（ novelty 基线，应为 0）。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "candidates_compiled": {
+          "description": "通过定义期检查的候选数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "candidates_enumerated": {
+          "description": "枚举的候选数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "candidates_rejected": {
+          "description": "定义期被拒的候选数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "discovered": {
+          "description": "发现的新公式（泛化 + 超零模型）。",
+          "items": {
+            "$ref": "#/definitions/DiscoveredFormula"
+          },
+          "type": "array"
+        },
+        "discovery_digest": {
+          "description": "发现摘要。",
+          "type": "string"
+        },
+        "request": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/RsiDiscoveryRequest"
+            }
+          ],
+          "description": "内嵌请求。"
+        },
+        "schema": {
+          "description": "契约 id。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "baseline_program_solved",
+        "candidates_compiled",
+        "candidates_enumerated",
+        "candidates_rejected",
+        "discovered",
+        "discovery_digest",
+        "request",
+        "schema"
+      ],
+      "type": "object"
+    },
+    "RsiDiscoveryRequest": {
+      "description": "一次公式发现的请求。",
+      "properties": {
+        "difficulty": {
+          "description": "难度旋钮。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "seed": {
+          "description": "捕获种子。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "split": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/RsiSplitSizes"
+            }
+          ],
+          "description": "dev / sealed 三等分规模（train 面发现不用，置同值保持捕获形状）。"
+        }
+      },
+      "required": [
+        "difficulty",
+        "seed",
+        "split"
+      ],
+      "type": "object"
+    },
+    "RsiJumpRequest": {
+      "description": "一次跳跃实验的请求；跳跃报告只靠它复算。",
+      "properties": {
+        "difficulty": {
+          "description": "难度旋钮。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "discovery_seed": {
+          "description": "公式发现种子（独立于跳跃任务面）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "seed": {
+          "description": "跳跃任务面种子（与发现种子不同，保证 held-out）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "split": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/RsiSplitSizes"
+            }
+          ],
+          "description": "dev / sealed 规模（跳跃在 sealed 面上裁决）。"
+        }
+      },
+      "required": [
+        "difficulty",
+        "discovery_seed",
+        "seed",
+        "split"
+      ],
+      "type": "object"
+    },
+    "RsiSplitSizes": {
+      "description": "三等分规模。",
+      "properties": {
+        "dev": {
+          "description": "开发集任务数（improver 可见，用于竞争候选）。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "sealed": {
+          "description": "封存集任务数（improver 不可见，用于封存集比较）。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "train": {
+          "description": "训练面任务数（合成 BF16 模型在这里训练；种植模型保留为公开任务面）。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "dev",
+        "sealed",
+        "train"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "一份可复算的跳跃报告。",
+  "properties": {
+    "augmented_solvable": {
+      "description": "扩展后解出的任务数。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "augmented_unsolvable": {
+      "description": "扩展后算不出的任务数。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "baseline_solvable": {
+      "description": "扩展前解出的任务数。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "baseline_unsolvable": {
+      "description": "扩展前算不出的任务数（任务面债务）。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "c6": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/RsiC6"
+        }
+      ],
+      "description": "C6 债务燃烧判据。"
+    },
+    "debt_burned": {
+      "description": "燃烧的任务债务数。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "discovery": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/RsiDiscovery"
+        }
+      ],
+      "description": "公式发现报告（跳跃的能力来源）。"
+    },
+    "jump_delta": {
+      "description": "解出覆盖净增。",
+      "format": "double",
+      "type": "number"
+    },
+    "jump_digest": {
+      "description": "跳跃摘要。",
+      "type": "string"
+    },
+    "new_programs": {
+      "description": "扩展空间相对随带空间新增的程序名（排序）。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "request": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/RsiJumpRequest"
+        }
+      ],
+      "description": "内嵌请求。"
+    },
+    "schema": {
+      "description": "契约 id。",
+      "type": "string"
+    },
+    "sealed_after": {
+      "description": "扩展后 sealed 通过率。",
+      "format": "double",
+      "type": "number"
+    },
+    "sealed_before": {
+      "description": "扩展前 sealed 通过率。",
+      "format": "double",
+      "type": "number"
+    },
+    "surface_tasks": {
+      "description": "跳跃任务面（sealed）任务总数。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "augmented_solvable",
+    "augmented_unsolvable",
+    "baseline_solvable",
+    "baseline_unsolvable",
+    "c6",
+    "debt_burned",
+    "discovery",
+    "jump_delta",
+    "jump_digest",
+    "new_programs",
+    "request",
+    "schema",
+    "sealed_after",
+    "sealed_before",
+    "surface_tasks"
+  ],
+  "title": "RsiJump",
+  "type": "object"
+}

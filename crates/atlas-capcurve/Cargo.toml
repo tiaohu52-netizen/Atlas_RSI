@@ -1,0 +1,13 @@
+[package]
+name = "atlas-capcurve"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "压缩档曲线回归器：单调拟合 ΔNLL(bpw)、LOO 误差与外推护栏；解析 llama.cpp eval2 逐 chunk 表"
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+schemars = { workspace = true }
+thiserror = { workspace = true }

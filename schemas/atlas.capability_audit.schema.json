@@ -1,0 +1,210 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "OperationConstraint": {
+      "description": "One declared cross-port constraint over operation input roles.",
+      "properties": {
+        "kind": {
+          "description": "One of `at_least_one`, `at_most_one`, `exactly_one`, `all_or_none`.",
+          "type": "string"
+        },
+        "ports": {
+          "description": "Port roles participating in the constraint.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "kind",
+        "ports"
+      ],
+      "type": "object"
+    },
+    "OperationPolicyFact": {
+      "description": "Optional ports and cross-port constraints declared by one operation.",
+      "properties": {
+        "constraints": {
+          "description": "Declared cross-port constraints.",
+          "items": {
+            "$ref": "#/definitions/OperationConstraint"
+          },
+          "type": "array"
+        },
+        "operation": {
+          "description": "Operation id.",
+          "type": "string"
+        },
+        "optional_ports": {
+          "description": "Input roles that may be absent.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "constraints",
+        "operation",
+        "optional_ports"
+      ],
+      "type": "object"
+    },
+    "SchemaFanout": {
+      "description": "Producers and consumers of one schema.",
+      "properties": {
+        "consumers": {
+          "description": "Operations that consume it.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "producers": {
+          "description": "Operations that produce it.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "schema": {
+          "description": "Schema id.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "consumers",
+        "producers",
+        "schema"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "Current connectivity facts over declared operation ports.",
+  "properties": {
+    "components": {
+      "description": "Distinct components.",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "components_with_cross_links": {
+      "description": "Components participating in at least one cross-operation link.",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "direct_links": {
+      "description": "Number of direct producer -> consumer links (one per schema edge).",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "id": {
+      "description": "Stable audit id.",
+      "type": "string"
+    },
+    "meta": {
+      "additionalProperties": true,
+      "default": {},
+      "description": "Open metadata.",
+      "type": "object"
+    },
+    "multi_consumer": {
+      "description": "Schemas with more than one consumer.",
+      "items": {
+        "$ref": "#/definitions/SchemaFanout"
+      },
+      "type": "array"
+    },
+    "multi_producer": {
+      "description": "Schemas with more than one producer.",
+      "items": {
+        "$ref": "#/definitions/SchemaFanout"
+      },
+      "type": "array"
+    },
+    "operations": {
+      "description": "Number of operations.",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "operations_with_constraints": {
+      "default": 0,
+      "description": "Operations declaring cross-port constraints.",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "operations_with_consumed_output": {
+      "description": "Operations whose output is consumed by at least one operation.",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "operations_with_optional_ports": {
+      "default": 0,
+      "description": "Operations declaring at least one optional input port.",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "operations_with_produced_input": {
+      "description": "Operations with at least one input produced by another operation.",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "policy_operations": {
+      "default": [],
+      "description": "Optional ports and constraints, one entry per operation that declares them.",
+      "items": {
+        "$ref": "#/definitions/OperationPolicyFact"
+      },
+      "type": "array"
+    },
+    "producerless_inputs": {
+      "description": "Input schemas with no producer operation (external declarations).",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "description": "Schema id; must equal [`SCHEMA_CAPABILITY_AUDIT`].",
+      "type": "string"
+    },
+    "schemas": {
+      "description": "Number of distinct schemas mentioned by any port.",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "unconsumed_outputs": {
+      "description": "Output schemas with no consumer operation.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "components",
+    "components_with_cross_links",
+    "direct_links",
+    "id",
+    "multi_consumer",
+    "multi_producer",
+    "operations",
+    "operations_with_consumed_output",
+    "operations_with_produced_input",
+    "producerless_inputs",
+    "schema",
+    "schemas",
+    "unconsumed_outputs"
+  ],
+  "title": "CapabilityAudit",
+  "type": "object"
+}

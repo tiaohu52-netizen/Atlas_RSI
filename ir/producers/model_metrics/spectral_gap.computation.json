@@ -1,0 +1,65 @@
+{
+  "schema": "atlas.computation/2",
+  "id": "ir.model_metrics.spectral_gap",
+  "meta": {
+    "doc_role": "spec",
+    "purpose": "原 Python 指标 DSL 的 ``spectral_gap``（谱间隙 λ_first − λ_second）改写成**按公式名引用的 IR 公式**：spectral_gap。样例载荷 e=[4,1,3,2]、名次 (0,1) ⇒ 有序谱 [4,3,2,1] 取 4−3 = 1。",
+    "note": "算术只有一份：model_math.atlas 的 `spectral_gap<u>(e: u[spec], first: index, second: index) -> u = gather(sort_desc(e), first, spec) - gather(sort_desc(e), second, spec)`。两个名次是**显式口径输入**（不写死在公式里）；走有序谱而不是「置零再取 max」，因为重根（λ1 = λ2）时真间隙是 0，置零法会跳过相等值取到 λ3 给出虚高间隙。本文档不重述算术，只按名字引用。",
+    "replaces": "atlas_runtime/selfdirect.py 的原 Python 指标 DSL spectral_gap 分支（已删除，PY-4）",
+    "source_design": "docs/DESIGN_IR_AND_PYTHON_STANDARD_20261101.md §3.2 PY-4"
+  },
+  "objects": [
+    {"id": "M", "kind": "model", "identity": {"architecture": "unspecified", "readout": "sample-spectrum"}, "visibility": "white"}
+  ],
+  "inputs": [
+    {
+      "id": "e.sample",
+      "role": "readout",
+      "object": "M",
+      "unit": "scalar",
+      "value": [4, 1, 3, 2],
+      "meta": {"axis": "spec", "why": "样例谱载荷（故意乱序以证明公式内排序生效）"}
+    },
+    {
+      "id": "caliber.first",
+      "role": "caliber",
+      "unit": "index",
+      "value": 0,
+      "meta": {"name": "first", "why": "第一名次是口径输入，写进声明；单位 index（词表/谱下标），不是 count"}
+    },
+    {
+      "id": "caliber.second",
+      "role": "caliber",
+      "unit": "index",
+      "value": 1,
+      "meta": {"name": "second", "why": "第二名次是口径输入，写进声明"}
+    }
+  ],
+  "nodes": [
+    {
+      "id": "spectral_gap.e",
+      "op": "atlas.spectral_gap",
+      "level": "l2",
+      "args": [
+        {"port": "e", "input": "e.sample"},
+        {"port": "first", "input": "caliber.first"},
+        {"port": "second", "input": "caliber.second"}
+      ],
+      "outputs": [
+        {"name": "g", "identity": {"unit": "scalar", "estimator": "atlas.spectral_gap", "model": "M"}}
+      ]
+    }
+  ],
+  "outputs": [
+    {
+      "id": "o.spectral_gap",
+      "node": "spectral_gap.e",
+      "port": "g",
+      "quantity": "spectral_gap",
+      "scope": "n/a",
+      "unit": "scalar",
+      "estimator": "atlas.spectral_gap",
+      "model": "M"
+    }
+  ]
+}

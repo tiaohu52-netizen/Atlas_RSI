@@ -1,0 +1,41 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "请求（输入端口 `atlas.fft_exact_count_request/1`）。",
+  "properties": {
+    "modulus": {
+      "description": "NTT 模数 `q`（ntt 用，要求 `q ≡ 1 (mod 2n)`）。",
+      "format": "uint64",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "n": {
+      "description": "变换长度 `n`（必须是 2 的幂）。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "transform": {
+      "description": "变换类型：`\"fft\"` / `\"wht\"` / `\"ntt\"`。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "u": {
+      "description": "单位舍入 `u`（fft / wht 用）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    }
+  },
+  "title": "FftExactCountRequest",
+  "type": "object"
+}

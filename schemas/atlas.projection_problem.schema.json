@@ -1,0 +1,274 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "BaseRef": {
+      "description": "基座引用；求解时必须与投影场的模型 id 一致。",
+      "properties": {
+        "id": {
+          "description": "模型 spec，例如 `hf:/models/qwen2.5-0.5b`。",
+          "type": "string"
+        },
+        "weight_hash": {
+          "default": null,
+          "description": "权重哈希；未测时为 null。",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    },
+    "CoverageConstraint": {
+      "description": "全局覆盖约束。",
+      "properties": {
+        "max_cost": {
+          "default": null,
+          "description": "总成本上限；缺省表示不限制。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "max_operators": {
+          "default": null,
+          "description": "最多选几个算子；缺省表示不限制。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "DataRef": {
+      "description": "语料引用；求解时必须与投影场的语料 id 一致。",
+      "properties": {
+        "fingerprint": {
+          "default": null,
+          "description": "语料指纹；未测时为 null。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "id": {
+          "description": "语料 id 或路径。",
+          "type": "string"
+        },
+        "split": {
+          "description": "`train` / `holdout`；投影场默认是训练段。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "split"
+      ],
+      "type": "object"
+    },
+    "EvidenceLevel": {
+      "description": "证据等级；与 §9 的三级证据链一致。",
+      "oneOf": [
+        {
+          "description": "只有架构声明，没有投影场。",
+          "enum": [
+            "prior_only"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "50–200 条探针得到的局部场。",
+          "enum": [
+            "local_probe"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "完整语料的投影场。",
+          "enum": [
+            "corpus"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "Objective": {
+      "description": "目标泛函；不同度量不可直接比较。",
+      "properties": {
+        "kind": {
+          "description": "`sft` / `rl` / `dpo` / `distill`。",
+          "type": "string"
+        },
+        "metric": {
+          "description": "`fisher` / `kl` / `preference` 等度量口径。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "metric"
+      ],
+      "type": "object"
+    },
+    "OperatorRequest": {
+      "description": "一个候选算子及其预算；算子 id 必须在编译期注册表里。",
+      "properties": {
+        "budget": {
+          "additionalProperties": {
+            "format": "double",
+            "type": "number"
+          },
+          "default": {},
+          "description": "算子自己的预算参数，例如 `rank` / `entries` / `dim`。",
+          "type": "object"
+        },
+        "cost": {
+          "description": "归一化成本；必须与其他算子同一单位，由调用方显式给出。",
+          "format": "double",
+          "type": "number"
+        },
+        "id": {
+          "description": "稳定算子 id，例如 `lora.attn_mlp`。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "cost",
+        "id"
+      ],
+      "type": "object"
+    },
+    "Requirement": {
+      "description": "能力需求。",
+      "properties": {
+        "capability_vector": {
+          "description": "语义能力向量；人读，求解不猜它的含义。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "must_not_degrade": {
+          "default": [],
+          "description": "不许退化的档位；当前只能报「未测」。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "target_roles": {
+          "description": "能力向量在投影场上的可测绑定：代数角色名。\n\n必须显式给出；求解器不会把自然语言能力名猜成角色。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "target_rungs": {
+          "description": "期望改变的分辨率档位。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "capability_vector",
+        "target_roles",
+        "target_rungs"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "`atlas.projection_problem/1`。",
+  "properties": {
+    "base": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/BaseRef"
+        }
+      ],
+      "description": "基座引用。"
+    },
+    "constraint": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/CoverageConstraint"
+        }
+      ],
+      "default": {
+        "max_cost": null,
+        "max_operators": null
+      },
+      "description": "全局预算约束。"
+    },
+    "data": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/DataRef"
+        }
+      ],
+      "description": "语料引用。"
+    },
+    "evidence_level": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/EvidenceLevel"
+        }
+      ],
+      "description": "证据等级。"
+    },
+    "objective": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Objective"
+        }
+      ],
+      "description": "目标泛函。"
+    },
+    "operators": {
+      "description": "候选算子。",
+      "items": {
+        "$ref": "#/definitions/OperatorRequest"
+      },
+      "type": "array"
+    },
+    "requirement": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Requirement"
+        }
+      ],
+      "description": "能力需求。"
+    },
+    "resolution": {
+      "description": "分辨率滤链；必须覆盖 `target_rungs`。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "description": "schema 标识，必须等于 [`SCHEMA_PROJECTION_PROBLEM`]。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "base",
+    "data",
+    "evidence_level",
+    "objective",
+    "operators",
+    "requirement",
+    "resolution",
+    "schema"
+  ],
+  "title": "ProjectionProblem",
+  "type": "object"
+}

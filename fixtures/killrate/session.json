@@ -1,0 +1,51 @@
+{
+  "rule_family": "session",
+  "rules": [
+    "session.model_view_consistent",
+    "session.entries_consistent",
+    "session.revalidation_consistent"
+  ],
+  "covered_rules": [
+    "session.model_view_consistent",
+    "session.entries_consistent",
+    "session.revalidation_consistent"
+  ],
+  "killrate_families": [
+    "session"
+  ],
+  "default_baseline": "crates/atlas-check/src/tests/consistency_registration.rs::model_view_json() / session_json() / revalidation_json()（三个 legal_result_is_quiet 正例）",
+  "mutations": [
+    {
+      "check": "session.model_view_without_identity",
+      "family": "session",
+      "pointer": "/model/revision",
+      "replacement": null,
+      "mutation": "抹掉模型视图的 revision（也没有 fingerprint）",
+      "rationale": "model 至少要有一个 revision 或 fingerprint；Option 字段置 null 等价于负例的删键",
+      "source_test": "crates/atlas-check/src/tests/consistency_registration.rs::model_view_without_stable_identity_is_flagged",
+      "baseline": "crates/atlas-check/src/tests/consistency_registration.rs::model_view_json()"
+    },
+    {
+      "check": "session.ok_entry_without_result_ref",
+      "family": "session",
+      "pointer": "/entries/0/result_ref",
+      "replacement": null,
+      "mutation": "ok 条目抹掉结果指针",
+      "rationale": "status=ok 的条目必须有 result_ref；Option 字段置 null 等价于负例的删键",
+      "source_test": "crates/atlas-check/src/tests/consistency_registration.rs::session_ok_entry_without_result_ref_is_flagged",
+      "baseline": "crates/atlas-check/src/tests/consistency_registration.rs::session_json()"
+    },
+    {
+      "check": "session.must_remeasure_without_entries",
+      "family": "session",
+      "pointer": "/affected_entries",
+      "replacement": [],
+      "mutation": "判 must_remeasure 却清空受影响条目",
+      "rationale": "must_remeasure 必须点名受影响条目",
+      "source_test": "crates/atlas-check/src/tests/consistency_registration.rs::revalidation_must_remeasure_without_affected_entries_is_flagged",
+      "baseline": "crates/atlas-check/src/tests/consistency_registration.rs::revalidation_json()"
+    }
+  ],
+  "uncovered_rules": [],
+  "notes": []
+}

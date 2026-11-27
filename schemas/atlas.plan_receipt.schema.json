@@ -1,0 +1,231 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "BudgetReceipt": {
+      "description": "预算摘要。",
+      "properties": {
+        "limit_forward": {
+          "description": "上限。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "used_forward": {
+          "description": "执行集（有效 ready 节点）的 forward 总量。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "limit_forward",
+        "used_forward"
+      ],
+      "type": "object"
+    },
+    "Diagnostic": {
+      "description": "一条稳定的校验诊断。\n\n序列化到 receipt 的 `checks` 时只保留 `code` / `stage` / `subject` / `message`； `severity` 仅用于内部判定是否拒绝。",
+      "properties": {
+        "code": {
+          "description": "稳定错误码，例如 `budget/exceeded`。",
+          "type": "string"
+        },
+        "message": {
+          "description": "人类可读说明。",
+          "type": "string"
+        },
+        "stage": {
+          "description": "检查阶段：`schema` / `params` / `graph` / `status` / `budget` / `parse`。",
+          "type": "string"
+        },
+        "subject": {
+          "description": "受影响的节点 id、参数路径或 `-`。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "stage",
+        "subject"
+      ],
+      "type": "object"
+    },
+    "NextAction": {
+      "description": "下一步执行建议。",
+      "properties": {
+        "arguments": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/NextActionArgs"
+            }
+          ],
+          "description": "命令参数。"
+        },
+        "command": {
+          "description": "运行时命令。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "arguments",
+        "command"
+      ],
+      "type": "object"
+    },
+    "NextActionArgs": {
+      "description": "下一步命令参数。",
+      "properties": {
+        "plan": {
+          "description": "计划文件路径。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "plan"
+      ],
+      "type": "object"
+    },
+    "NodeReceipt": {
+      "description": "回执中的节点摘要（`status` 为传播后的有效状态）。",
+      "properties": {
+        "id": {
+          "description": "节点 id。",
+          "type": "string"
+        },
+        "op": {
+          "description": "操作名。",
+          "type": "string"
+        },
+        "reason": {
+          "description": "原因（声明原因或依赖阻塞说明）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "status": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/NodeStatus"
+            }
+          ],
+          "description": "有效状态。"
+        }
+      },
+      "required": [
+        "id",
+        "op",
+        "status"
+      ],
+      "type": "object"
+    },
+    "NodeStatus": {
+      "description": "节点声明状态。",
+      "oneOf": [
+        {
+          "description": "可执行。",
+          "enum": [
+            "ready"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "数据/依赖缺失。",
+          "enum": [
+            "missing"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "明确阻塞。",
+          "enum": [
+            "blocked"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "ReceiptStatus": {
+      "description": "回执结论。",
+      "oneOf": [
+        {
+          "description": "计划可执行。",
+          "enum": [
+            "valid"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "计划被拒绝。",
+          "enum": [
+            "rejected"
+          ],
+          "type": "string"
+        }
+      ]
+    }
+  },
+  "description": "机器可读校验回执。",
+  "properties": {
+    "budget": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/BudgetReceipt"
+        }
+      ],
+      "description": "预算使用情况。"
+    },
+    "checks": {
+      "description": "全部诊断（含 warning）。",
+      "items": {
+        "$ref": "#/definitions/Diagnostic"
+      },
+      "type": "array"
+    },
+    "next_action": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/NextAction"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "仅在计划有效且提供了路径时非空。"
+    },
+    "nodes": {
+      "description": "每个节点的有效状态。",
+      "items": {
+        "$ref": "#/definitions/NodeReceipt"
+      },
+      "type": "array"
+    },
+    "plan_sha256": {
+      "description": "输入字节的 sha256（小写 hex）。",
+      "type": "string"
+    },
+    "schema": {
+      "description": "回执 schema。",
+      "type": "string"
+    },
+    "status": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ReceiptStatus"
+        }
+      ],
+      "description": "校验结论。"
+    }
+  },
+  "required": [
+    "budget",
+    "checks",
+    "nodes",
+    "plan_sha256",
+    "schema",
+    "status"
+  ],
+  "title": "Receipt",
+  "type": "object"
+}

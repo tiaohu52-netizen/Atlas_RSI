@@ -1,0 +1,42 @@
+{
+  "schema": "atlas.computation/2",
+  "id": "ir.model_metrics.ratio",
+  "meta": {
+    "doc_role": "spec",
+    "purpose": "原 Python 指标 DSL 的 ``ratio``（两个同单位量的商）改写成按公式名引用的 IR 公式：ratio（份额则用 share，同一代数、返回单位不同）。",
+    "note": "算术只有一份：slice.atlas 的 `ratio<u>(x: u, y: u) -> ratio = x / y` 与 `share<u>(x: u, y: u) -> share = x / y`。除法两端单位必须同量，由类型检查拒绝，不靠约定。",
+    "replaces": "atlas_runtime/selfdirect.py:_eval 的 ratio 分支（已删除，PY-4）",
+    "source_design": "docs/DESIGN_IR_AND_PYTHON_STANDARD_20261101.md §3.2 PY-4 / PY-1"
+  },
+  "objects": [
+    {"id": "M", "kind": "model", "identity": {"architecture": "unspecified"}, "visibility": "white"}
+  ],
+  "inputs": [
+    {"id": "numerator.sample", "role": "readout", "object": "M", "unit": "norm", "value": 3.0},
+    {"id": "denominator.sample", "role": "readout", "object": "M", "unit": "norm", "value": 5.0}
+  ],
+  "nodes": [
+    {
+      "id": "ratio.n_d",
+      "op": "atlas.ratio",
+      "level": "l2",
+      "args": [{"port": "x", "input": "numerator.sample"},
+                {"port": "y", "input": "denominator.sample"}],
+      "outputs": [
+        {"name": "q", "identity": {"unit": "ratio", "estimator": "atlas.ratio", "model": "M"}}
+      ]
+    }
+  ],
+  "outputs": [
+    {
+      "id": "o.ratio",
+      "node": "ratio.n_d",
+      "port": "q",
+      "quantity": "ratio",
+      "scope": "n/a",
+      "unit": "ratio",
+      "estimator": "atlas.ratio",
+      "model": "M"
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "读数（产物 `atlas.parallel/1`）。",
+  "properties": {
+    "amdahl_speedup": {
+      "description": "Amdahl 加速比（若给串行比例）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "communication_volume": {
+      "description": "通信量（若给消息数与字数）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "provenance": {
+      "description": "输入来源与级别。"
+    },
+    "reason": {
+      "description": "非 ready 时必填。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "产物 schema 标识。",
+      "type": "string"
+    },
+    "speedup": {
+      "description": "相对串行的加速比。",
+      "format": "double",
+      "type": "number"
+    },
+    "status": {
+      "description": "`ready` / `missing` / `undetermined` / `needs_backend`。",
+      "type": "string"
+    },
+    "work_span_time": {
+      "description": "work-span 总时间。",
+      "format": "double",
+      "type": "number"
+    }
+  },
+  "required": [
+    "provenance",
+    "schema",
+    "speedup",
+    "status",
+    "work_span_time"
+  ],
+  "title": "Parallel",
+  "type": "object"
+}

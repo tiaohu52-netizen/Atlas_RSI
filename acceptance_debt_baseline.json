@@ -1,0 +1,72 @@
+{
+  "schema": "atlas.acceptance_debt/1",
+  "version": 1,
+  "entries": [
+    {
+      "debt_id": "G1.gguf_worker_loader",
+      "gate": "G1",
+      "status": "needs_backend",
+      "claim": "GGUF model can enter the execution path and expose its declared readable surface",
+      "evidence": "STATUS_COMPONENT_WIRING_20261031.md:158-162",
+      "resolution": "implement and independently verify a content-addressed GGUF execution adapter",
+      "owner": "model-adapters",
+      "introduced_by": "baseline-2026-10-31",
+      "parent_debt": null
+    },
+    {
+      "debt_id": "G1.open_model_families",
+      "gate": "G1",
+      "status": "missing",
+      "claim": "black-box, stateful, non-chat and non-Torch model entry has a real capability path",
+      "evidence": "STATUS_COMPONENT_WIRING_20261031.md:158-162",
+      "resolution": "add real adapters and acceptance fixtures for each declared access mode",
+      "owner": "model-adapters",
+      "introduced_by": "baseline-2026-10-31",
+      "parent_debt": null
+    },
+    {
+      "debt_id": "G2.readout_surface",
+      "gate": "G2",
+      "status": "missing",
+      "claim": "all declared static and execution-time readable quantities are executable and independently checked",
+      "evidence": "STATUS_COMPONENT_WIRING_20261031.md:143-157",
+      "resolution": "close the declared quantity surface with real measurements and independent recomputation",
+      "owner": "measurement",
+      "introduced_by": "baseline-2026-10-31",
+      "parent_debt": null
+    },
+    {
+      "debt_id": "G3.four_axis_response",
+      "gate": "G3",
+      "status": "undetermined",
+      "claim": "corpus, task, training and internal-change response cells are all paired and comparable",
+      "evidence": "STATUS_COMPONENT_WIRING_20261031.md:163-165; STATUS_MEASUREMENT_COMPARISON_20261031.md:19-25",
+      "resolution": "produce four-axis paired measurements with source-generated conditions and held-out checks",
+      "owner": "response-evidence",
+      "introduced_by": "baseline-2026-10-31",
+      "parent_debt": null
+    },
+    {
+      "debt_id": "G4.derivation_closure",
+      "gate": "G4",
+      "status": "missing",
+      "claim": "every value has a replayable method, inputs, reference, uncertainty, provenance and claim boundary",
+      "evidence": "STATUS_COMPONENT_WIRING_20261031.md:163-165",
+      "resolution": "implement derivation closure and consume it from all L1/L2/L3 result paths",
+      "owner": "evidence-lineage",
+      "introduced_by": "baseline-2026-10-31",
+      "parent_debt": null
+    },
+    {
+      "debt_id": "G4.external_receipt",
+      "gate": "G4",
+      "status": "needs_backend",
+      "claim": "external values are bound to dispatch inputs, output payload and an independent execution attempt",
+      "evidence": "STATUS_MEASUREMENT_COMPARISON_20261031.md:21-25",
+      "resolution": "finish receipt binding and verify it in dispatch, shard and comparison paths",
+      "owner": "evidence-lineage",
+      "introduced_by": "baseline-2026-10-31",
+      "parent_debt": null
+    }
+  ]
+}

@@ -1,0 +1,149 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "ButcherOrderConditions": {
+      "description": "Butcher 阶条件判定结果（1–4 阶的 8 棵 rooted tree 全查）。\n\n这是**矩阵归约**（矩阵-向量乘 + 求和），与 csrec 的互相干同一类：公式语言没有 矩阵内核，由本 crate 单一实现；逐树残差内嵌，判定可独立复算。",
+      "properties": {
+        "checked_up_to": {
+          "description": "查到的最高阶（本实现登记到 4）。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "conditions": {
+          "description": "逐树残差（按阶、树序排列）。",
+          "items": {
+            "$ref": "#/definitions/OrderConditionResidual"
+          },
+          "type": "array"
+        },
+        "order": {
+          "description": "方法阶：全部条件连续满足的最高阶。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "tolerance": {
+          "description": "判满容差（调用方声明，原样回显）。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "checked_up_to",
+        "conditions",
+        "order",
+        "tolerance"
+      ],
+      "type": "object"
+    },
+    "OrderConditionResidual": {
+      "description": "一棵 rooted-tree 阶条件的残差与判定。",
+      "properties": {
+        "order": {
+          "description": "该树对应的阶。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "residual": {
+          "description": "`Σ … − 右端` 的残差；`|residual| ≤ tolerance` 即满足。",
+          "format": "double",
+          "type": "number"
+        },
+        "satisfied": {
+          "description": "是否满足（调用方声明的容差内）。",
+          "type": "boolean"
+        },
+        "tree": {
+          "description": "树的标准记号（Hairer & Wanner II §II.3 命名）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "order",
+        "residual",
+        "satisfied",
+        "tree"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "读数（产物 `atlas.odestab/1`）。",
+  "properties": {
+    "a_stable_at_point": {
+      "description": "A-稳定判据是否成立（`|R(z)| ≤ 1`）。",
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "butcher_order_conditions": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/ButcherOrderConditions"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Butcher 阶条件逐树判定（若给出显式表与容差；1–4 阶 8 棵 rooted tree）。"
+    },
+    "dahlquist_barrier": {
+      "description": "Dahlquist 第二障碍（A-稳定线性多步最高阶）。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "provenance": {
+      "description": "输入来源与级别。"
+    },
+    "reason": {
+      "description": "非 ready 时必填。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "产物 schema 标识。",
+      "type": "string"
+    },
+    "stability_magnitude": {
+      "description": "`|R(z)|`（若给出系数与查询点）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "status": {
+      "description": "`ready` / `missing` / `undetermined` / `needs_backend`。",
+      "type": "string"
+    },
+    "step_limit": {
+      "description": "显式步长上限（若给出步长常数与快特征值）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "stiffness_ratio": {
+      "description": "刚性比（若给出特征值）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "dahlquist_barrier",
+    "provenance",
+    "schema",
+    "status"
+  ],
+  "title": "OdeStab",
+  "type": "object"
+}

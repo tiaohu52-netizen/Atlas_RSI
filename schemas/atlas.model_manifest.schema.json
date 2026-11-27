@@ -1,0 +1,171 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "ManifestLayer": {
+      "description": "一层的块汇总。\n\n`index` 与 `params` 是可比对的事实（层号、该层参数量）；`blocks` 里每个块 带什么细节由各家族的扫描决定，所以保持开放 —— 但键必须是字符串，值必须是对象。",
+      "properties": {
+        "blocks": {
+          "additionalProperties": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "default": {},
+          "description": "该层里的块（角色名 ⇒ 块的细节）。",
+          "type": "object"
+        },
+        "index": {
+          "description": "层序号（从 0 开始）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "params": {
+          "default": 0,
+          "description": "该层参数量。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "index"
+      ],
+      "type": "object"
+    },
+    "ManifestStructure": {
+      "description": "清单的结构部分。",
+      "properties": {
+        "layers": {
+          "default": [],
+          "description": "逐层汇总。",
+          "items": {
+            "$ref": "#/definitions/ManifestLayer"
+          },
+          "type": "array"
+        },
+        "n_unmapped": {
+          "description": "未归入的条数；与 `unmapped` 的长度对得上时才算说得通。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "unmapped": {
+          "description": "没归进任何层的张量名（扫描器认不出的部分必须看得见，不许静默丢掉）。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    }
+  },
+  "description": "一个模型的清单：它是**扫描结果**，不是模型自报的声明。",
+  "properties": {
+    "capabilities": {
+      "additionalProperties": true,
+      "default": {},
+      "description": "能力位（MoE / 专家数 / 词表 / dtype……由适配器写，Atlas 不维护允许名单）。",
+      "type": "object"
+    },
+    "class": {
+      "description": "模型类别名（wire 上仍叫 `class`；Rust 里 `class` 是关键字）。",
+      "type": "string"
+    },
+    "config": {
+      "additionalProperties": true,
+      "default": {},
+      "description": "模型配置（家族相关的开放键值）。",
+      "type": "object"
+    },
+    "created": {
+      "description": "生成时间（可选；由扫描端决定要不要记）。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "n_layers": {
+      "description": "层数（按聚出来的层算，与家族命名无关）。",
+      "format": "uint64",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "n_modules": {
+      "description": "模块数。",
+      "format": "uint64",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "n_params": {
+      "description": "参数量。",
+      "format": "uint64",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "n_trainable": {
+      "default": 0,
+      "description": "可训练参数量；不区分时缺省为 0（与旧的权重扫描清单一致）。",
+      "format": "uint64",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "name": {
+      "description": "模型名（人看的）。",
+      "type": "string"
+    },
+    "role_params": {
+      "additionalProperties": {
+        "format": "uint64",
+        "minimum": 0.0,
+        "type": "integer"
+      },
+      "description": "角色 ⇒ 该角色参数量。",
+      "type": "object"
+    },
+    "roles": {
+      "additionalProperties": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "description": "角色 ⇒ 该角色的张量名。与 [`ModelManifest::role_params`] 成对出现： 只给一份就等于让读者猜另一份。",
+      "type": "object"
+    },
+    "schema": {
+      "default": "atlas.model_manifest/1",
+      "description": "格式版本（`atlas.model_manifest/1`）。",
+      "type": "string"
+    },
+    "structure": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ManifestStructure"
+        }
+      ],
+      "default": {
+        "layers": []
+      },
+      "description": "结构部分（逐层汇总与未归入项）。"
+    },
+    "weight_hash": {
+      "description": "权重哈希（采样摘要，不是完整内容哈希；跨产物身份仍需独立见证）。",
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "class",
+    "n_layers",
+    "n_modules",
+    "n_params",
+    "name",
+    "role_params",
+    "roles"
+  ],
+  "title": "ModelManifest",
+  "type": "object"
+}

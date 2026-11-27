@@ -1,0 +1,75 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "GQA 商产物（`atlas.gqa_quotient/1`）。",
+  "properties": {
+    "compression_ratio": {
+      "description": "压缩比。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "group_size": {
+      "description": "组大小 `g = n_q / n_kv`。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "kv_cache_bytes": {
+      "description": "KV cache 字节 / token / layer。",
+      "format": "uint64",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "mha_cache_bytes": {
+      "description": "MHA 等价 cache 字节。",
+      "format": "uint64",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "provenance": {
+      "description": "公式 id + 输入来源。"
+    },
+    "quotient_size": {
+      "description": "商大小 `n_kv`。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "reason": {
+      "description": "非 ready 时的原因。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "固定为 [`crate::SCHEMA_GQA_QUOTIENT`]。",
+      "type": "string"
+    },
+    "status": {
+      "description": "`ready` / `undetermined` / `missing`。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "provenance",
+    "schema",
+    "status"
+  ],
+  "title": "GqaQuotient",
+  "type": "object"
+}

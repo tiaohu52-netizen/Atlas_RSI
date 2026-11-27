@@ -1,0 +1,58 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "description": "Inputs for a constrained first-order edit proposal on one rectangular region.",
+  "properties": {
+    "gradient": {
+      "description": "Measured derivative of the fit loss with respect to this block, output rows by input columns.",
+      "items": {
+        "items": {
+          "format": "double",
+          "type": "number"
+        },
+        "type": "array"
+      },
+      "type": "array"
+    },
+    "preserve_rows": {
+      "description": "Observed inputs restricted to the editable columns of this operator.",
+      "items": {
+        "items": {
+          "format": "double",
+          "type": "number"
+        },
+        "type": "array"
+      },
+      "type": "array"
+    },
+    "rank": {
+      "description": "Maximum rank of the update.",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "region": {
+      "description": "Region identity from the originating study.",
+      "type": "string"
+    },
+    "relative_cutoff": {
+      "description": "Relative singular cutoff for the anchor span and relative gradient resolution.",
+      "format": "double",
+      "type": "number"
+    },
+    "schema": {
+      "description": "Must equal `atlas.cooperative_direction_request/1`.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "gradient",
+    "preserve_rows",
+    "rank",
+    "region",
+    "relative_cutoff",
+    "schema"
+  ],
+  "title": "DirectionRequest",
+  "type": "object"
+}

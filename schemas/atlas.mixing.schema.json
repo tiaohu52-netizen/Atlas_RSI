@@ -1,0 +1,62 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "读数（产物 `atlas.mixing/1`）。",
+  "properties": {
+    "conductance_lower_bound": {
+      "description": "conductance 下界 `γ/2`（若给 γ）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "controlled": {
+      "description": "是否受控（谱隙 > 0）。",
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "mixing_time_bound": {
+      "description": "Cheeger 混合时间上界 `(1/Φ²)·ln(1/π_min)`（若给 Φ 与 π_min）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "provenance": {
+      "description": "输入来源与级别。"
+    },
+    "reason": {
+      "description": "非 ready 时必填。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "产物 schema 标识。",
+      "type": "string"
+    },
+    "spectral_gap": {
+      "description": "谱隙 `γ = 1 − |λ₂|`（若给 λ₂）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "status": {
+      "description": "`ready` / `missing` / `undetermined` / `needs_backend`。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "provenance",
+    "schema",
+    "status"
+  ],
+  "title": "Mixing",
+  "type": "object"
+}

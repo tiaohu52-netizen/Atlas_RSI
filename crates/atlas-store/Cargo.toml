@@ -1,0 +1,14 @@
+[package]
+name = "atlas-store"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "atlas 内容寻址产物库、快照清单读写与版本迁移"
+
+[dependencies]
+atlas-core = { path = "../atlas-core" }
+atlas-digest = { path = "../atlas-digest" }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }

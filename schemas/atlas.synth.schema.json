@@ -1,0 +1,42 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "读数（产物 `atlas.synth/1`）。",
+  "properties": {
+    "constructively_correct": {
+      "description": "构造即正确性。",
+      "type": "string"
+    },
+    "provenance": {
+      "description": "输入来源与级别。"
+    },
+    "reason": {
+      "description": "非 ready 时必填。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "产物 schema 标识。",
+      "type": "string"
+    },
+    "search_space": {
+      "description": "搜索空间大小。",
+      "format": "double",
+      "type": "number"
+    },
+    "status": {
+      "description": "`ready` / `missing` / `undetermined` / `needs_backend`。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "constructively_correct",
+    "provenance",
+    "schema",
+    "search_space",
+    "status"
+  ],
+  "title": "Synth",
+  "type": "object"
+}

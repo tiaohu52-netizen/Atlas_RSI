@@ -1,0 +1,272 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "ComponentProtocol": {
+      "description": "Shared component protocol metadata carried by backend artifacts.",
+      "properties": {
+        "attempt": {
+          "description": "Unique execution attempt identity.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "channel": {
+          "description": "Logical routing channel.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "evidence_receipt": {
+          "description": "Evidence receipt, retained as open JSON for cross-language adapters."
+        },
+        "input_schema": {
+          "description": "Input port schema identity.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "operation": {
+          "description": "Operation implemented or requested on the channel.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "output_schema": {
+          "description": "Output port schema identity.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "request_digest": {
+          "description": "Canonical request payload digest.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "resource_metadata": {
+          "additionalProperties": true,
+          "description": "Observed resource facts.",
+          "type": "object"
+        },
+        "result_digest": {
+          "description": "Canonical result payload digest.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "CorpusRef": {
+      "description": "请求里的语料身份。",
+      "properties": {
+        "format": {
+          "description": "语料格式（`text_utf8` / `jsonl` / 任意）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "id": {
+          "description": "语料 id。",
+          "type": "string"
+        },
+        "language": {
+          "description": "语料语言。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "meta": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "自由补充（截断长度、行集口径、模板……）。",
+          "type": "object"
+        },
+        "uri": {
+          "description": "语料 uri（文件 / 目录 / 行集库 / 任意定位符）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    },
+    "ModelRef": {
+      "description": "请求里的模型身份。",
+      "properties": {
+        "format": {
+          "description": "模型格式（`safetensors` / `gguf` / 任意）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "id": {
+          "description": "模型 id（调用方定义的稳定名字）。",
+          "type": "string"
+        },
+        "meta": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "自由补充（dtype、revision、量化口径……）。",
+          "type": "object"
+        },
+        "uri": {
+          "description": "模型 uri（本地路径 / hub 地址 / 任意定位符）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    },
+    "RequestProvenance": {
+      "description": "请求的溯源：谁、为什么。",
+      "properties": {
+        "meta": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "自由补充。",
+          "type": "object"
+        },
+        "reason": {
+          "description": "为什么需要这个测量。",
+          "type": "string"
+        },
+        "requested_by": {
+          "description": "谁发起的（人 / 脚本 / 上游组件）。",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "Unit": {
+      "type": "string"
+    }
+  },
+  "description": "`atlas.backend_request/1`：一条要外部后端计算的测量请求。",
+  "properties": {
+    "backend": {
+      "default": "",
+      "description": "目标后端 id；空 = 让 Atlas 在所有后端里解析选择。",
+      "type": "string"
+    },
+    "corpus": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/CorpusRef"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "语料身份；模型级量可以没有。"
+    },
+    "meta": {
+      "additionalProperties": true,
+      "default": {},
+      "description": "自由补充。",
+      "type": "object"
+    },
+    "model": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ModelRef"
+        }
+      ],
+      "description": "模型身份。"
+    },
+    "params": {
+      "additionalProperties": true,
+      "default": {},
+      "description": "后端特有的参数；开放字段。",
+      "type": "object"
+    },
+    "pathway": {
+      "default": "",
+      "description": "通路；空 = 模型级 / 与通路无关。",
+      "type": "string"
+    },
+    "protocol": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ComponentProtocol"
+        }
+      ],
+      "default": {},
+      "description": "Shared component protocol profile."
+    },
+    "provenance": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/RequestProvenance"
+        }
+      ],
+      "default": {
+        "meta": {}
+      },
+      "description": "请求溯源。"
+    },
+    "quantity": {
+      "description": "要计算的量名；开放词表。",
+      "type": "string"
+    },
+    "schema": {
+      "description": "schema 标识（必须是 `atlas.backend_request/1`）。",
+      "type": "string"
+    },
+    "seed": {
+      "description": "随机种子（可复现要求）。",
+      "format": "uint64",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "steps": {
+      "description": "步数 / 迭代预算（由后端解释）。",
+      "format": "uint64",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "unit": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/Unit"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "期望单位；未提供 = 由后端选择并在结果里报告。"
+    }
+  },
+  "required": [
+    "model",
+    "quantity",
+    "schema"
+  ],
+  "title": "BackendRequest",
+  "type": "object"
+}

@@ -1,0 +1,255 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "Comparison": {
+      "properties": {
+        "censored": {
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "correct": {
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "end_to_end_speed_ratio": {
+          "format": "double",
+          "type": "number"
+        },
+        "exact_paired_p": {
+          "format": "double",
+          "type": "number"
+        },
+        "n": {
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "new_correct": {
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "new_failures": {
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "reference_correct": {
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "censored",
+        "correct",
+        "end_to_end_speed_ratio",
+        "exact_paired_p",
+        "n",
+        "new_correct",
+        "new_failures",
+        "reference_correct"
+      ],
+      "type": "object"
+    },
+    "Execution": {
+      "properties": {
+        "correct": {
+          "type": "boolean"
+        },
+        "count": {
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "ended": {
+          "type": "boolean"
+        },
+        "seconds": {
+          "format": "double",
+          "type": "number"
+        },
+        "text": {
+          "type": "string"
+        },
+        "tokens": {
+          "items": {
+            "format": "uint64",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "correct",
+        "count",
+        "ended",
+        "seconds",
+        "text",
+        "tokens"
+      ],
+      "type": "object"
+    },
+    "Identity": {
+      "properties": {
+        "adapter_fingerprint": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "implementation": {
+          "type": "string"
+        },
+        "model": {
+          "type": "string"
+        },
+        "plans": {
+          "additionalProperties": {
+            "items": {
+              "format": "uint",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "implementation",
+        "model",
+        "plans"
+      ],
+      "type": "object"
+    },
+    "PairedExample": {
+      "properties": {
+        "answers": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "group": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "order": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "outputs": {
+          "additionalProperties": {
+            "$ref": "#/definitions/Execution"
+          },
+          "type": "object"
+        },
+        "source": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "answers",
+        "group",
+        "id",
+        "order",
+        "outputs",
+        "source"
+      ],
+      "type": "object"
+    }
+  },
+  "properties": {
+    "cases_digest": {
+      "type": "string"
+    },
+    "compiler": true,
+    "groups": {
+      "additionalProperties": {
+        "additionalProperties": {
+          "$ref": "#/definitions/Comparison"
+        },
+        "type": "object"
+      },
+      "type": "object"
+    },
+    "identity": {
+      "$ref": "#/definitions/Identity"
+    },
+    "max_new_failures": {
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "min_correct_gain": {
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "n_forward": {
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "policy_digest": {
+      "type": "string"
+    },
+    "programs": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "type": "object"
+    },
+    "rows": {
+      "items": {
+        "$ref": "#/definitions/PairedExample"
+      },
+      "type": "array"
+    },
+    "sample_gate_passed": {
+      "type": "boolean"
+    },
+    "schema": {
+      "type": "string"
+    },
+    "scope": {
+      "type": "string"
+    },
+    "versus_stock": {
+      "additionalProperties": {
+        "$ref": "#/definitions/Comparison"
+      },
+      "type": "object"
+    },
+    "versus_without_new_formulas": {
+      "$ref": "#/definitions/Comparison"
+    }
+  },
+  "required": [
+    "cases_digest",
+    "compiler",
+    "groups",
+    "identity",
+    "max_new_failures",
+    "min_correct_gain",
+    "n_forward",
+    "policy_digest",
+    "programs",
+    "rows",
+    "sample_gate_passed",
+    "schema",
+    "scope",
+    "versus_stock",
+    "versus_without_new_formulas"
+  ],
+  "title": "Audit",
+  "type": "object"
+}

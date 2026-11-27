@@ -1,0 +1,112 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "Alias": {
+      "description": "别名组：一组表面形式映射到同一个规范答案。",
+      "properties": {
+        "canonical": {
+          "description": "规范答案。",
+          "type": "string"
+        },
+        "surfaces": {
+          "description": "表面形式（多个写法可以并存）。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "canonical",
+        "surfaces"
+      ],
+      "type": "object"
+    },
+    "NormalizationRule": {
+      "description": "调用方声明的规范化规则。",
+      "properties": {
+        "aliases": {
+          "default": [],
+          "description": "别名表。",
+          "items": {
+            "$ref": "#/definitions/Alias"
+          },
+          "type": "array"
+        },
+        "allowed": {
+          "default": [],
+          "description": "允许的答案集；空表示开放（不做闭集校验）。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "answer_form": {
+          "description": "答案形态（choice / span / number / program / text / …，开放词表）。",
+          "type": "string"
+        },
+        "case_fold": {
+          "default": false,
+          "description": "是否折叠大小写。",
+          "type": "boolean"
+        },
+        "collapse_whitespace": {
+          "default": false,
+          "description": "是否把连续空白折叠为单个空格。",
+          "type": "boolean"
+        },
+        "id": {
+          "description": "规则 id；比较时两侧必须相同。",
+          "type": "string"
+        },
+        "strip_chars": {
+          "default": [],
+          "description": "需要删除的字符（声明数据，不是内置标点表）。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "trim": {
+          "default": false,
+          "description": "是否去除首尾空白。",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "answer_form",
+        "id"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "规范化请求。",
+  "properties": {
+    "evidence": {
+      "description": "调用方附加的证据（可选，原样回显）。"
+    },
+    "raw_output": {
+      "description": "模型原始输出，逐字保留。",
+      "type": "string"
+    },
+    "rule": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/NormalizationRule"
+        }
+      ],
+      "description": "规范化规则。"
+    },
+    "task": {
+      "description": "任务标识（比较时两侧必须相同）。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "raw_output",
+    "rule",
+    "task"
+  ],
+  "title": "CanonicalizeRequest",
+  "type": "object"
+}

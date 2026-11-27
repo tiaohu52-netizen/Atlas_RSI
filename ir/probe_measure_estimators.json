@@ -1,0 +1,221 @@
+{
+  "schema": "atlas.computation/2",
+  "id": "ir.probe.measure_estimators",
+  "meta": {
+    "doc_role": "spec",
+    "purpose": "measure.py 的 REGISTRY 原来在 Python 里算 rms_norm / l2_norm / mean_abs / logit_entropy / top1_hit / nll / effective_rank ⇒ 执行器现在只交激活与 logits 读数，量由这些公式产出（Rust）。",
+    "replaces": "atlas_runtime/measure.py 里 rms_norm / l2_norm / mean_abs / output_entropy / logit_entropy / top1_hit / nll / effective_rank 的 Python 折叠实现（按函数名查，行号会腐）",
+    "source_design": "docs/DESIGN_IR_AND_PYTHON_STANDARD_20261101.md §3.2 PY-1 / PY-6 / §5 阶段 1 与阶段 3",
+    "l1_inputs": [
+      "readout.activations",
+      "readout.logit_row",
+      "readout.logits_positions"
+    ],
+    "caliber_inputs": [],
+    "formulas": {
+      "mean_abs": "mean_abs",
+      "l2_norm": "l2_mean",
+      "rms_norm": "rms",
+      "output_entropy": "output_entropy",
+      "logit_entropy": "softmax_entropy",
+      "effective_rank": "coordinate_energy_effective_count",
+      "nll": "nll_mean",
+      "top1_hit": "top1_hit"
+    },
+    "needs_formula": {},
+    "binding": "执行器契约表（atlas_runtime/measure.py:_contract_table）的 formula 列必须是 `atlas formula list` 里真实存在的名字；逐条核对与 numpy 独立参照见 atlas_runtime/tests/test_measure_formula_oracle.py。折叠遇到 0 分母（整零行归一化）由 Rust 判「分母为 0；比值没有定义」，不产出 NaN。",
+    "caliber_extra": {
+      "rms_norm": "sqrt(mean(x .* x))：全程非负，不用 E[x²]-E[x]² 那条有灾难性抵消的一步法",
+      "source_dtype": "float32"
+    },
+    "note": "本文档点名的三条公式都不吃下限参数：`softmax_entropy` 走 `log_softmax`（数值稳定，不需要 clamp），`slice_row_norm` / `estimator_mean` 只做除法给非零范数；零分母那一格由 Rust 判「分母为 0；比值没有定义」，不补下限。需要下限的是 `output_entropy` / `coordinate_energy_effective_count`（它们才带 `floor` 形参，见 ir/probe_measure_estimators 的 sibling 文档与`atlas_runtime/measure.py` 契约表的 `formula_inputs`）。"
+  },
+  "objects": [
+    {
+      "id": "M",
+      "kind": "model",
+      "identity": {
+        "architecture": "unspecified"
+      },
+      "visibility": "white"
+    }
+  ],
+  "inputs": [
+    {
+      "id": "readout.activations",
+      "role": "readout",
+      "unit": "scalar",
+      "value": [
+        [
+          1.0,
+          2.0
+        ],
+        [
+          3.0,
+          4.0
+        ]
+      ],
+      "meta": {
+        "axis": "position,feature"
+      }
+    },
+    {
+      "id": "readout.logit_row",
+      "role": "readout",
+      "unit": "scalar",
+      "value": [
+        2.0,
+        1.0,
+        0.0
+      ],
+      "meta": {
+        "axis": "vocab"
+      }
+    },
+    {
+      "id": "readout.logits_positions",
+      "role": "readout",
+      "unit": "scalar",
+      "value": [
+        [
+          2.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.5,
+          0.5,
+          3.0
+        ]
+      ],
+      "meta": {
+        "axis": "position,vocab",
+        "why": "被评测位置的 logits（执行器读到的 `[pos, vocab]` 载荷）：`logit_entropy` 这个量取的是逐位置熵的均值"
+      }
+    }
+  ],
+  "nodes": [
+    {
+      "id": "l2.rows",
+      "op": "atlas.slice_row_norm",
+      "level": "l2",
+      "args": [
+        {
+          "port": "x",
+          "input": "readout.activations"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "v",
+          "identity": {
+            "unit": "scalar",
+            "estimator": "atlas.slice_row_norm",
+            "model": "M"
+          }
+        }
+      ]
+    },
+    {
+      "id": "l2.mean",
+      "op": "atlas.estimator_mean",
+      "level": "l2",
+      "args": [
+        {
+          "port": "x",
+          "node": "l2.rows",
+          "output": "v"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "v",
+          "identity": {
+            "unit": "scalar",
+            "estimator": "atlas.estimator_mean",
+            "model": "M"
+          }
+        }
+      ]
+    },
+    {
+      "id": "entropy.logits",
+      "op": "atlas.softmax_entropy",
+      "level": "l2",
+      "args": [
+        {
+          "port": "logits",
+          "input": "readout.logit_row"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "v",
+          "identity": {
+            "unit": "nat",
+            "estimator": "atlas.softmax_entropy",
+            "model": "M"
+          }
+        }
+      ]
+    },
+    {
+      "id": "entropy.mean_over_positions",
+      "op": "atlas.softmax_entropy_mean",
+      "level": "l2",
+      "args": [
+        {
+          "port": "x",
+          "input": "readout.logits_positions"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "v",
+          "identity": {
+            "unit": "nat",
+            "estimator": "atlas.softmax_entropy_mean",
+            "model": "M"
+          }
+        }
+      ]
+    }
+  ],
+  "outputs": [
+    {
+      "id": "o.l2_mean",
+      "node": "l2.mean",
+      "port": "v",
+      "quantity": "l2_norm_mean",
+      "scope": "n/a",
+      "unit": "scalar",
+      "estimator": "atlas.estimator_mean",
+      "pathway": "measure.activations"
+    },
+    {
+      "id": "o.logit_entropy_position",
+      "node": "entropy.logits",
+      "port": "v",
+      "quantity": "logit_entropy_position",
+      "scope": "n/a",
+      "unit": "nat",
+      "estimator": "atlas.softmax_entropy",
+      "pathway": "measure.logits",
+      "meta": {
+        "note": "单行（逐位置）实例：一个位置的熵；聚合量 `logit_entropy` 由 softmax_entropy_mean 产出"
+      }
+    },
+    {
+      "id": "o.logit_entropy",
+      "node": "entropy.mean_over_positions",
+      "port": "v",
+      "quantity": "logit_entropy",
+      "scope": "n/a",
+      "unit": "nat",
+      "estimator": "atlas.softmax_entropy_mean",
+      "meta": {
+        "note": "执行器声明的 `logit_entropy` 就是这个量：沿 vocab 求熵再沿 position 取均值，一条节点写清"
+      }
+    }
+  ]
+}

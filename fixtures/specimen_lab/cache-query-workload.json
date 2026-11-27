@@ -1,0 +1,36 @@
+{
+  "specimen": {
+    "seed": 211, "vocab_size": 20, "width": 16, "prefix_length": 24,
+    "panels": {"fit": {"prefixes": 8, "seed": 107}, "audit": {"prefixes": 12, "seed": 311},
+               "confirmation_frame": {"prefixes": 36, "seed": 1321}},
+    "confirmation": {"sample_prefixes": 20, "seed": 1607, "confidence": 0.95, "margin_nats": 0,
+                     "maximum_excess_fraction": 0.30, "incumbent": "nominal", "contender": "robust"},
+    "study": {
+      "space": {"where": {"kind": ["value"]}, "partition": ["head"], "head_axis": 1,
+                "choices": [{"bits": 2, "axis": -1}, {"bits": 4, "axis": -1}, {"bits": 8, "axis": -1}], "trials": 9},
+      "budget": {"fraction": 0.609375}, "mixture": {"nominal": {"first": 0.985, "second": 0.015}},
+      "bootstrap": {"draws": 512, "seed": 1097}, "holdout_unit": "prefix", "max_control_logit_error": 0.00001
+    }
+  },
+  "language": {
+    "corpus": {
+      "url": "https://huggingface.co/datasets/roneneldan/TinyStories/resolve/f54c09fd23315a6f9c86f9dc80f725de7d8f9c64/TinyStoriesV2-GPT4-valid.txt",
+      "bytes": 131072, "sha256": "4e5d937c4892ef7223004156b391bb8c7dfb556d5c536f5bc4afb7bd7950df03",
+      "separator": "<|endoftext|>"
+    },
+    "seed": 743, "suffix_length": 5,
+    "panels": {"fit": {"prefixes": 8, "prefix_length": 32},
+               "audit": {"prefixes": 12, "prefix_length": 32},
+               "longer": {"prefixes": 12, "prefix_length": 80},
+               "confirmation_frame": {"prefixes": 36, "prefix_length": 32}},
+    "confirmation": {"sample_prefixes": 20, "seed": 1811, "confidence": 0.95, "margin_nats": 0,
+                     "maximum_excess_fraction": 0.30, "incumbent": "nominal", "contender": "robust"},
+    "study": {
+      "space": {"partition": ["layer", "kind"],
+                "choices": [{"bits": 2, "axis": -2, "group": 16}, {"bits": 5, "axis": -1},
+                            {"bits": 4, "axis": -2, "group": 32}], "trials": 50},
+      "budget": {"fraction": 0.22}, "mixture": {"nominal": {"continuation": 0.90, "prefix_echo": 0.10}},
+      "bootstrap": {"draws": 1024, "seed": 1109}, "holdout_unit": "prefix", "max_control_logit_error": 0.001
+    }
+  }
+}

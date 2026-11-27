@@ -1,0 +1,60 @@
+// Atlas 的工程公式库。
+//
+// 这里的每一条都是**数据**，不是 Rust 分支：加法、除法、范数都由原语组合出来，
+// 新增一个量只需要加一行公式。
+//
+// 类型是函数的一部分：`<u>` 是单位变量，公式对定义域内所有单位成立；
+// 点积的两个量可有不同单位，返回单位是两者的乘积。
+
+formula slice_diff<u>(x: u[], y: u[]) -> u[] same_quantity = x - y
+
+formula slice_norm<u>(x: u[]) -> u = sqrt(sum(x .* x))
+
+formula slice_dot<u,v>(x: u[], y: v[]) -> u*v same_quantity = dot(x, y)
+
+formula slice_cos<u>(x: u[], y: u[]) -> cosine same_quantity = dot(x, y) / (sqrt(dot(x, x)) * sqrt(dot(y, y)))
+
+formula slice_proj<u>(x: u[], d: u[]) -> u[] = d * (dot(x, d) / dot(d, d))
+
+formula slice_residual<u>(x: u[], d: u[]) -> u[] = x - slice_proj(x, d)
+
+formula slice_align<u>(x: u[], y: u[]) -> ratio same_quantity = min(slice_norm(x - y), slice_norm(x + y)) / slice_norm(x)
+
+// 两个同单位切片之间的 L2 距离：数学就是「差的范数」，直接复用 slice_norm，
+// 不重新展开一遍 sqrt(sum(...))。返回单位由类型实例化给出（= 操作数单位），
+// 不在 Rust 里逐算子写死。
+formula slice_distance<u>(x: u[], y: u[]) -> u same_quantity = slice_norm(x - y)
+
+formula slice_affordance<u>(available: u, needed: u) -> share = clamp(needed / available, 0, 1)
+
+formula ratio<u>(x: u, y: u) -> ratio same_quantity = x / y
+
+formula share<u>(x: u, y: u) -> share same_quantity = x / y
+
+// 保留矩阵形状的按轴读数；方差使用总体方差（除 N）。
+formula slice_row_norm<u>(x: u[,]) -> u[] = norm_rows(x)
+formula slice_col_norm<u>(x: u[,]) -> u[] = norm_cols(x)
+formula slice_norm_ratio<u>(x: u[], y: u[]) -> ratio same_quantity = slice_norm(x) / slice_norm(y)
+formula slice_sparsity<u>(x: u[]) -> share = count_zero(x) / size(x)
+formula slice_stack_mean<u>(x: u[,]) -> u[] = mean_axis0(x)
+formula slice_stack_variance<u>(x: u[,]) -> u*u[] = var_axis0(x, 0)
+
+// —— 切片寻址算子的 **IR 声明**（替代 `op_meta.rs` 的 SLICE_OPERATORS 第二张表）——
+//
+// 每个算子是一条**声明-only 记录**：它自己不算数（数学在上面那条工程公式里），
+// 只声明「这个算子消费哪条公式（`@formula=`）、操作数是哪个族的切片（`@family=`）、
+// 层级（`@level=`）、要不要过可比性闸（`@comparability=`）」。
+// `same_quantity` 与元数**不在这里重复**：它们从被引用的公式签名读出（设计 §2.2）。
+// `atlas-compute` 读这些字符串来解释算子，Rust 里一个算式、一份名单都不再维护。
+declare norm_parameter<u>(x: u[]) -> u @op="parameter.norm" @formula=slice_norm @family=parameter @level=L1 @effect=read
+declare row_norm_parameter<u>(x: u[,]) -> u[] @op="parameter.row_norm" @formula=slice_row_norm @family=parameter @level=L1 @effect=read
+declare col_norm_parameter<u>(x: u[,]) -> u[] @op="parameter.col_norm" @formula=slice_col_norm @family=parameter @level=L1 @effect=read
+declare diff_parameter<u>(x: u[], y: u[]) -> u[] @op="parameter.diff" @formula=slice_diff @family=parameter @level=L1 @effect=read @comparability=true
+declare distance_parameter<u>(x: u[], y: u[]) -> u @op="parameter.distance" @formula=slice_distance @family=parameter @level=L1 @effect=read @comparability=true
+declare cosine_parameter<u>(x: u[], y: u[]) -> cosine @op="parameter.cosine" @formula=slice_cos @family=parameter @level=L1 @effect=read @comparability=true
+declare norm_vector<u>(x: u[]) -> u @op="vector.norm" @formula=slice_norm @family=vector @level=L1 @effect=read
+declare dot_vector<u,v>(x: u[], y: v[]) -> u*v @op="vector.dot" @formula=slice_dot @family=vector @level=L1 @effect=read @comparability=true
+declare cos_vector<u>(x: u[], y: u[]) -> cosine @op="vector.cos" @formula=slice_cos @family=vector @level=L1 @effect=read @comparability=true
+declare distance_vector<u>(x: u[], y: u[]) -> u @op="vector.distance" @formula=slice_distance @family=vector @level=L1 @effect=read @comparability=true
+declare proj_vector<u>(x: u[], y: u[]) -> u[] @op="vector.proj" @formula=slice_proj @family=vector @level=L1 @effect=read @comparability=true
+declare residual_vector<u>(x: u[], y: u[]) -> u[] @op="vector.residual" @formula=slice_residual @family=vector @level=L1 @effect=read @comparability=true

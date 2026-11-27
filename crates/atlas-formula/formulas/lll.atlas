@@ -1,0 +1,21 @@
+// 格基约化与 LLL 算法的逼近界公式（K22 接入）。
+//
+// 这里是**纯公式数据**：LLL 的第一逐次极小逼近因子与正交性缺陷上界写成公式，
+// 由通用求值器执行，Rust 侧没有逐项分支。
+//
+// 单位：所有参数与返回都是无量纲标量（`scalar`）。
+//
+// 与 atlas-lll 的分工：公式行是**闭式登记**；BKZ 的启发式界与域外判定落在
+// `atlas-lll` 的纯函数里。
+//
+// 不在公式语言里的部分（如实登记，不冒充已登记）：
+// - **BKZ 的块大小依赖是启发式（GSA）**，未登记为定理；请求 BKZ ⇒ `undetermined`；
+// - 具体约化基的正交性缺陷实测：需要格基 ⇒ 未登记为公式；
+// - 域外分支（n < 2）：由 crate 产出 `undetermined`。
+
+/// 第一逐次极小逼近因子上界 `2^{(n−1)/2}`。
+formula lll_approximation_factor(n: scalar) -> scalar = exp((n - 1.0) / 2.0 * log(2.0))
+
+/// 正交性缺陷上界 `2^{n(n−1)/4}`。
+formula lll_orthogonality_defect(n: scalar) -> scalar =
+  exp(n * (n - 1.0) / 4.0 * log(2.0))

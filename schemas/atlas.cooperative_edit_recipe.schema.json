@@ -1,0 +1,393 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "definitions": {
+    "CaseRole": {
+      "description": "Behavioral role of a declared trajectory.",
+      "oneOf": [
+        {
+          "description": "Improve the target behavior.",
+          "enum": [
+            "goal"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Constrain regressions against the same model before the edit.",
+          "enum": [
+            "retain"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "CaseSplit": {
+      "description": "How observations enter fitting and selection.",
+      "oneOf": [
+        {
+          "description": "Build a direction or a protection subspace.",
+          "enum": [
+            "fit"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Measure and select candidate programs.",
+          "enum": [
+            "validation"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Evaluate the fixed selection on independent observations.",
+          "enum": [
+            "audit"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "CaseTarget": {
+      "description": "A trajectory event or a target distribution; these have distinct losses.",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "description": "Use the actual next tokens from this chapter.",
+          "properties": {
+            "kind": {
+              "enum": [
+                "observed"
+              ],
+              "type": "string"
+            },
+            "length": {
+              "format": "uint",
+              "minimum": 0.0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "kind",
+            "length"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "A caller-specified, finite prefix-free event. Measured against the full model vocabulary.",
+          "properties": {
+            "continuations": {
+              "items": {
+                "items": {
+                  "format": "uint32",
+                  "minimum": 0.0,
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              "type": "array"
+            },
+            "kind": {
+              "enum": [
+                "declared"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "continuations",
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Recover the frozen, data-defined acceptable next-token set.",
+          "properties": {
+            "kind": {
+              "enum": [
+                "ideal_trajectory"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Use empirical ideal-model scores, normalized over the seen tokens in that set.",
+          "properties": {
+            "kind": {
+              "enum": [
+                "ideal_distribution"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "EditBudget": {
+      "additionalProperties": false,
+      "description": "Model application and editable-coordinate budgets.",
+      "properties": {
+        "max_backwards": {
+          "description": "Maximum backward calls.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "max_candidates": {
+          "description": "Maximum candidate count.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "max_elements": {
+          "description": "Maximum number of writable weight elements.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "max_forwards": {
+          "description": "Maximum forward calls.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "max_backwards",
+        "max_candidates",
+        "max_elements",
+        "max_forwards"
+      ],
+      "type": "object"
+    },
+    "EditPolicy": {
+      "additionalProperties": false,
+      "description": "Declared selection and preservation bands.",
+      "properties": {
+        "max_case_regression": {
+          "description": "Largest permitted regression on a retention case.",
+          "format": "double",
+          "type": "number"
+        },
+        "max_global_regression": {
+          "description": "Largest permitted global regression.",
+          "format": "double",
+          "type": "number"
+        },
+        "max_group_regression": {
+          "description": "Largest permitted regression in any measured group.",
+          "format": "double",
+          "type": "number"
+        },
+        "min_gain": {
+          "description": "Minimum target improvement.",
+          "format": "double",
+          "type": "number"
+        },
+        "numeric_tolerance": {
+          "description": "Caller-declared numerical tolerance.",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "max_case_regression",
+        "max_global_regression",
+        "max_group_regression",
+        "min_gain",
+        "numeric_tolerance"
+      ],
+      "type": "object"
+    },
+    "EditRegion": {
+      "additionalProperties": false,
+      "description": "A half-open rectangular slice of an explicitly named weight matrix.",
+      "properties": {
+        "cols": {
+          "description": "Half-open input-feature interval.",
+          "items": {
+            "format": "uint",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": "array"
+        },
+        "id": {
+          "description": "Candidate program may refer to this region by ID.",
+          "type": "string"
+        },
+        "parameter": {
+          "description": "Exact named parameter in the resident model.",
+          "type": "string"
+        },
+        "rows": {
+          "description": "Half-open output-row interval.",
+          "items": {
+            "format": "uint",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": "array"
+        }
+      },
+      "required": [
+        "cols",
+        "id",
+        "parameter",
+        "rows"
+      ],
+      "type": "object"
+    },
+    "EditSearch": {
+      "additionalProperties": false,
+      "description": "Candidate controls supplied by the caller.",
+      "properties": {
+        "direction_operation": {
+          "description": "Optional compatible read-only Atlas operation that proposes the protected direction.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "max_order": {
+          "description": "Maximum number of distinct regions in a joint candidate.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "rank": {
+          "description": "Maximum update rank per region.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "relative_cutoff": {
+          "description": "Relative singular-value cutoff for the protected row span.",
+          "format": "double",
+          "type": "number"
+        },
+        "scales": {
+          "description": "Candidate scale factors applied to the measured directions.",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "max_order",
+        "rank",
+        "relative_cutoff",
+        "scales"
+      ],
+      "type": "object"
+    },
+    "RecipeCase": {
+      "additionalProperties": false,
+      "description": "Chapter is zero-based within the fingerprinted stream. Position names the last input, so the first target is at position + 1.",
+      "properties": {
+        "chapter": {
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "group": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "position": {
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "role": {
+          "$ref": "#/definitions/CaseRole"
+        },
+        "split": {
+          "$ref": "#/definitions/CaseSplit"
+        },
+        "target": {
+          "$ref": "#/definitions/CaseTarget"
+        },
+        "weight": {
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "chapter",
+        "group",
+        "id",
+        "position",
+        "role",
+        "split",
+        "target",
+        "weight"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "All model coordinates, data selection and acceptance budgets come from the caller.",
+  "properties": {
+    "budget": {
+      "$ref": "#/definitions/EditBudget"
+    },
+    "cases": {
+      "items": {
+        "$ref": "#/definitions/RecipeCase"
+      },
+      "type": "array"
+    },
+    "id": {
+      "type": "string"
+    },
+    "policy": {
+      "$ref": "#/definitions/EditPolicy"
+    },
+    "regions": {
+      "items": {
+        "$ref": "#/definitions/EditRegion"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "type": "string"
+    },
+    "search": {
+      "$ref": "#/definitions/EditSearch"
+    },
+    "source": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "budget",
+    "cases",
+    "id",
+    "policy",
+    "regions",
+    "schema",
+    "search",
+    "source"
+  ],
+  "title": "EditRecipe",
+  "type": "object"
+}

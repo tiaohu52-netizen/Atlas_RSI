@@ -1,0 +1,27 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "跨模型几何测量：big tap × small layer 的 CKA。",
+  "properties": {
+    "cka": {
+      "additionalProperties": {
+        "additionalProperties": {
+          "format": "double",
+          "type": "number"
+        },
+        "type": "object"
+      },
+      "description": "`cka[big_tap][small_layer] = cos`。",
+      "type": "object"
+    },
+    "schema": {
+      "description": "schema 标识，必须等于 [`SCHEMA_FUSION_CKA`]。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "cka",
+    "schema"
+  ],
+  "title": "FusionCka",
+  "type": "object"
+}

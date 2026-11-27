@@ -1,0 +1,19 @@
+[package]
+name = "atlas-sparse-features"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "稀疏特征字典（X9）：线性 SAE 编码、重建/稀疏/死特征/相干健康度、声明读出下的特征编辑效应与 planted 方向匹配；纯算术，不训练 SAE、不加载模型"
+
+[features]
+default = ["schema"]
+schema = ["dep:schemars"]
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+schemars = { workspace = true, optional = true }
+
+[dev-dependencies]
+serde_json = { workspace = true }

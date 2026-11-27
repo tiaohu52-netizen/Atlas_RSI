@@ -1,0 +1,218 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "CapabilityPlan": {
+      "description": "A deterministic multi-hop plan from caller-provided schemas to one target.",
+      "properties": {
+        "complete": {
+          "description": "True when every required input was resolved.",
+          "type": "boolean"
+        },
+        "id": {
+          "description": "Stable plan id.",
+          "type": "string"
+        },
+        "inputs": {
+          "description": "Caller-provided inputs.",
+          "items": {
+            "$ref": "#/definitions/PlanInput"
+          },
+          "type": "array"
+        },
+        "meta": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "Open metadata.",
+          "type": "object"
+        },
+        "missing": {
+          "default": [],
+          "description": "Unresolved schemas; empty only when `complete`.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "nodes": {
+          "description": "Operation nodes in dependency order.",
+          "items": {
+            "$ref": "#/definitions/PlanNode"
+          },
+          "type": "array"
+        },
+        "roots": {
+          "description": "Target source (`cell:<id>` or `input:<name>`).",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "schema": {
+          "description": "Schema id; must equal [`SCHEMA_CAPABILITY_PLAN`].",
+          "type": "string"
+        },
+        "target_schema": {
+          "description": "Wanted output schema.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "complete",
+        "id",
+        "inputs",
+        "nodes",
+        "roots",
+        "schema",
+        "target_schema"
+      ],
+      "type": "object"
+    },
+    "PlanCacheEntry": {
+      "properties": {
+        "bytes": {
+          "default": 0,
+          "description": "Estimated bytes held by this entry (key + plan JSON).",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "last_used": {
+          "default": 0,
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "plan": {
+          "$ref": "#/definitions/CapabilityPlan"
+        },
+        "plan_digest": {
+          "description": "Digest of the cached plan, so a hand-edited entry is detectable.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "plan",
+        "plan_digest"
+      ],
+      "type": "object"
+    },
+    "PlanInput": {
+      "description": "One required caller-provided input.",
+      "properties": {
+        "name": {
+          "description": "Stable input name used by plan sources (`input:<name>`).\n\nLegacy plans use the schema id as the name. Named-value plans may use any distinct name (e.g. `before`/`after`) for the same schema.",
+          "type": "string"
+        },
+        "schema": {
+          "description": "Required schema.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "schema"
+      ],
+      "type": "object"
+    },
+    "PlanNode": {
+      "description": "One operation node in the plan.",
+      "properties": {
+        "component": {
+          "description": "Owning component.",
+          "type": "string"
+        },
+        "id": {
+          "description": "Stable local node id.",
+          "type": "string"
+        },
+        "inputs": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Operation role -> `input:<name>` or `cell:<id>`.",
+          "type": "object"
+        },
+        "operation": {
+          "description": "Catalog operation id.",
+          "type": "string"
+        },
+        "output_schema": {
+          "description": "Output schema.",
+          "type": "string"
+        },
+        "semantic_key": {
+          "description": "Content identity for the shared-plan cache.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "component",
+        "id",
+        "inputs",
+        "operation",
+        "output_schema",
+        "semantic_key"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "Persistent planning cache.",
+  "properties": {
+    "access_counter": {
+      "default": 0,
+      "description": "Monotone access counter for LRU.",
+      "format": "uint64",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "catalog_digest": {
+      "description": "Catalog digest this cache belongs to.",
+      "type": "string"
+    },
+    "entries": {
+      "additionalProperties": {
+        "$ref": "#/definitions/PlanCacheEntry"
+      },
+      "default": {},
+      "type": "object"
+    },
+    "hits": {
+      "default": 0,
+      "description": "Hit counter for reporting.",
+      "format": "uint64",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "max_bytes": {
+      "default": 0,
+      "description": "Maximum estimated bytes; 0 = unlimited.",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "max_entries": {
+      "default": 0,
+      "description": "Maximum entries; 0 = unlimited.",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "misses": {
+      "default": 0,
+      "description": "Miss counter for reporting.",
+      "format": "uint64",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "schema": {
+      "description": "Schema id; must equal [`SCHEMA_PLAN_CACHE`].",
+      "type": "string"
+    }
+  },
+  "required": [
+    "catalog_digest",
+    "schema"
+  ],
+  "title": "PlanCache",
+  "type": "object"
+}

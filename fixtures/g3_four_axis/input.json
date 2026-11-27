@@ -1,0 +1,13 @@
+{
+  "schema": "atlas.g3_four_axis_fixture_input/1",
+  "synthetic_only": true,
+  "identity": {"model": "synthetic-gated-response", "checkpoint": "sha256:synthetic-checkpoint-v1", "interface": "sha256:synthetic-interface-v1"},
+  "context": {"task_family": "binary-choice-and-state-probe", "estimator": "analytic-log-probability-and-state-delta", "scope": "declared-fixture-items-and-state-slot"},
+  "conditions": [
+    {"cell": "corpus", "axis": "corpus", "condition_id": "corpus.raw.v1", "raw_corpus": [{"id":"c-train-01","split":"train","text":"amber north"},{"id":"c-train-02","split":"train","text":"birch east"},{"id":"c-train-03","split":"train","text":"cedar west"},{"id":"c-held-01","split":"held_out","text":"delta south"},{"id":"c-held-02","split":"held_out","text":"elm north"}], "effects": {"c-train-01":0.8,"c-train-02":0.6,"c-train-03":0.7,"c-held-01":0.55,"c-held-02":0.45}},
+    {"cell": "task", "axis": "task", "condition_id": "task.mapping.v1", "task": {"id":"task-reverse-map","instruction":"choose the option matching the reversed token mapping","mapping":{"north":"south","east":"west","west":"east","south":"north"}}, "effects": {"train-01":0.65,"train-02":0.75,"train-03":0.6,"held-01":0.5,"held-02":0.4}},
+    {"cell": "training", "axis": "training", "condition_id": "training.trajectory.v1", "training_trajectory": [{"step":0,"checkpoint":"synthetic-pre","state":2.0},{"step":1,"checkpoint":"synthetic-mid","state":1.5},{"step":2,"checkpoint":"synthetic-post","state":1.0}], "effects": {"train":1.0,"held_out":0.7}},
+    {"cell": "internal-change", "axis": "internal_change", "condition_id": "intervention.retained-clear.v1", "intervention": {"id":"clear-retained-slot","target":"state.retained","operation":"set","value":0.0,"synthetic":true}, "effects": {"train":1.0,"held_out":0.65}}
+  ],
+  "held_out_ids": ["c-held-01", "c-held-02", "held-01", "held-02"]
+}

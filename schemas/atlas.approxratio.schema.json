@@ -1,0 +1,45 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "读数（产物 `atlas.approxratio/1`）。",
+  "properties": {
+    "integrality_gap": {
+      "description": "积分间隙（若两者都给）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "provenance": {
+      "description": "输入来源与级别。"
+    },
+    "ratio": {
+      "description": "近似比。",
+      "format": "double",
+      "type": "number"
+    },
+    "reason": {
+      "description": "非 ready 时必填。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "产物 schema 标识。",
+      "type": "string"
+    },
+    "status": {
+      "description": "`ready` / `missing` / `undetermined` / `needs_backend`。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "provenance",
+    "ratio",
+    "schema",
+    "status"
+  ],
+  "title": "ApproxRatio",
+  "type": "object"
+}

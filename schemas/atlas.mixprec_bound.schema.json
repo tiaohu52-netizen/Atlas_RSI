@@ -1,0 +1,90 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "读数（产物 `atlas.mixprec_bound/1`）。",
+  "properties": {
+    "convergence_factor": {
+      "description": "收敛因子 `ρ = κ·u_lu`。",
+      "format": "double",
+      "type": "number"
+    },
+    "converges": {
+      "description": "是否满足 `κ·u_lu < 1`。",
+      "type": "boolean"
+    },
+    "fixed_point": {
+      "description": "极限相对误差 `κ·u_r/(1−κ·u_lu)`。",
+      "format": "double",
+      "type": "number"
+    },
+    "iterations_to_tolerance": {
+      "description": "达到 `tol` 所需迭代次数（需 `e0`、`tol` 且 `tol > e*`）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "kappa": {
+      "description": "条件数。",
+      "format": "double",
+      "type": "number"
+    },
+    "provenance": {
+      "description": "输入来源与级别。"
+    },
+    "reason": {
+      "description": "非 ready 时必填。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "产物 schema 标识。",
+      "type": "string"
+    },
+    "selected_precision": {
+      "description": "所选最低可用 LU 精度。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "status": {
+      "description": "`ready` / `missing` / `undetermined` / `needs_backend`。",
+      "type": "string"
+    },
+    "u_lu": {
+      "description": "LU 因子单位舍入。",
+      "format": "double",
+      "type": "number"
+    },
+    "u_r": {
+      "description": "残差单位舍入。",
+      "format": "double",
+      "type": "number"
+    },
+    "u_x": {
+      "description": "解更新单位舍入（三精度）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "convergence_factor",
+    "converges",
+    "fixed_point",
+    "kappa",
+    "provenance",
+    "schema",
+    "status",
+    "u_lu",
+    "u_r"
+  ],
+  "title": "MixprecBound",
+  "type": "object"
+}

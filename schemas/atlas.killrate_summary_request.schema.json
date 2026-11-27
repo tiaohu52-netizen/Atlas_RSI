@@ -1,0 +1,177 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "KillrateCheck": {
+      "description": "一条杀伤率结果。",
+      "properties": {
+        "check": {
+          "description": "检查标识（`family.mutation`）。",
+          "type": "string"
+        },
+        "detail": {
+          "default": null,
+          "description": "跳过原因。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "evidence": {
+          "default": null,
+          "description": "规则给出的第一条违例（证据）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "family": {
+          "description": "报告族（math / declare / emergent / cast / twins / chain）。",
+          "type": "string"
+        },
+        "mutation": {
+          "default": null,
+          "description": "注入的变体说明。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "verdict": {
+          "description": "`killed` / `vacuous` / `skipped`。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "check",
+        "family",
+        "verdict"
+      ],
+      "type": "object"
+    },
+    "KillrateCounts": {
+      "description": "`atlas.foundry_killrate/1` 计数。",
+      "properties": {
+        "checks": {
+          "description": "变体总数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "killed": {
+          "description": "被规则杀掉的变体数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "skipped": {
+          "description": "夹具不适用而跳过的变体数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "vacuous": {
+          "description": "规则放行的变体数（检查空转）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "checks",
+        "killed",
+        "skipped",
+        "vacuous"
+      ],
+      "type": "object"
+    },
+    "KillrateReport": {
+      "description": "`atlas.foundry_killrate/1` 根对象：错误读数注入后每类检查的杀伤情况。",
+      "properties": {
+        "checks": {
+          "description": "逐变体结果。",
+          "items": {
+            "$ref": "#/definitions/KillrateCheck"
+          },
+          "type": "array"
+        },
+        "counts": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/KillrateCounts"
+            }
+          ],
+          "description": "计数。"
+        },
+        "generator": {
+          "description": "生产者脚本。",
+          "type": "string"
+        },
+        "generator_version": {
+          "description": "生产者版本。",
+          "type": "string"
+        },
+        "reports": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {},
+          "description": "各报告族到报告路径的对照。",
+          "type": "object"
+        },
+        "schema": {
+          "description": "格式版本。",
+          "type": "string"
+        },
+        "vacuous": {
+          "default": [],
+          "description": "被放行的检查（必须为空才算有杀伤力）。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "checks",
+        "counts",
+        "generator",
+        "generator_version",
+        "schema"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "汇总请求：调用方声明收口范围 + 已产出的逐族台账。",
+  "properties": {
+    "declared_families": {
+      "description": "本轮要收口的族名（非空、不重复；核不硬编码族名单）。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "provenance": {
+      "description": "出处（调用方声明，非空）。",
+      "type": "string"
+    },
+    "reports": {
+      "description": "已产出的杀伤率台账（每份必须自洽，核不替它修计数）。",
+      "items": {
+        "$ref": "#/definitions/KillrateReport"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "description": "格式版本（[`SCHEMA_KILLRATE_SUMMARY_REQUEST`]）。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "declared_families",
+    "provenance",
+    "reports",
+    "schema"
+  ],
+  "title": "KillrateSummaryRequest",
+  "type": "object"
+}

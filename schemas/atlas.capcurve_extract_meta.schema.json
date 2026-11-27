@@ -1,0 +1,35 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "提取产物的产出元数据（CurvePoints 的口径字段是调用方声明）。",
+  "properties": {
+    "axis": {
+      "description": "量轴名，例如 `mean_dnll_per_token`。",
+      "type": "string"
+    },
+    "baseline": {
+      "description": "基线档名（例如 `bf16`）。",
+      "type": "string"
+    },
+    "model": {
+      "description": "模型或实验对象。",
+      "type": "string"
+    },
+    "schema": {
+      "description": "契约标识。",
+      "type": "string"
+    },
+    "unit": {
+      "description": "单位，例如 `nat/token`。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "axis",
+    "baseline",
+    "model",
+    "schema",
+    "unit"
+  ],
+  "title": "ExtractMeta",
+  "type": "object"
+}

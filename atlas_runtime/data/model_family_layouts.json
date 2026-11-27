@@ -1,0 +1,2037 @@
+{
+  "source": "atlas_runtime/model_declaration.py 的**家族表**：2026-11-03 由 PY-D 搬出（缺口报告 X9 / 02 GAP-8 点名 `_CONFIG_KEYS` 只认 5 个 GPT-2 键；设计 docs/DESIGN_IR_AND_PYTHON_STANDARD_20261101.md §2.5「不得维护模型家族表」、§3.2 PY-4/PY-5/PY-6、§5 阶段 4 验收 1）。改这份文件不改 Python。",
+  "note": "三段数据：\n  1. `canonical_fields` + `families[*].config_keys`：声明的 config 层要哪些事实、各家族在自己 config 里叫什么键。未知家族按**各家族已登记键名的并集**逐字段解析（并集从本表推导，不再另写一张别名表）。\n  2. `layouts[*]`：家族的**组件配方**（id / module / role / stage 模板、形状与参数量的算式、flow 边、回执测量提升规则）。这些名字曾经是 Python 里的字面量（PY-5），现在属于数据。\n  3. `param_counts` / `parameter_formulas`：参数量的算式与给人看的公式串——算式只有一份，展示串由同一份数据给。\n仍然没有做到的（诚实登记，见 `gaps_this_round`）：参数量的乘法算式在 Python 里求值，因为分发的公式库只有 `atlas.affine`（a·x+b）与 `atlas.add/sub`，**没有两条 config 标量相乘的具名公式**；等这条公式进了 `crates/atlas-formula/formulas/`，这段算术应当搬进 IR。\n算术口径：`params` 里的 `{\"const\": 0}` 是**结构事实**（残差汇入无参数、tied 输出头不新增参数），不是把缺失折成 0；取不到的 config 键一律具名报错。",
+  "canonical_fields": [
+    "n_layer",
+    "n_head",
+    "n_embd",
+    "vocab_size",
+    "n_positions"
+  ],
+  "field_labels": {
+    "n_layer": "重复块（层）数",
+    "n_head": "注意力头数",
+    "n_embd": "隐藏宽度",
+    "vocab_size": "词表大小",
+    "n_positions": "位置数（上下文长度）"
+  },
+  "families": {
+    "gpt2": {
+      "config_keys": {
+        "n_layer": [
+          "n_layer"
+        ],
+        "n_head": [
+          "n_head"
+        ],
+        "n_embd": [
+          "n_embd"
+        ],
+        "vocab_size": [
+          "vocab_size"
+        ],
+        "n_positions": [
+          "n_positions",
+          "n_ctx",
+          "block_size"
+        ]
+      },
+      "layout": "conv1d_two_norm_block",
+      "why": "GPT-2 及其派生（key 名就是 HF GPT2Config 的键）"
+    },
+    "llama": {
+      "config_keys": {
+        "n_layer": [
+          "num_hidden_layers"
+        ],
+        "n_head": [
+          "num_attention_heads"
+        ],
+        "n_embd": [
+          "hidden_size"
+        ],
+        "vocab_size": [
+          "vocab_size"
+        ],
+        "n_positions": [
+          "max_position_embeddings"
+        ]
+      },
+      "layout": "rmsnorm_swiglu_block",
+      "why": "LLaMA 式 HF config（RMSNorm + SwiGLU）"
+    },
+    "qwen2": {
+      "config_keys": {
+        "n_layer": [
+          "num_hidden_layers"
+        ],
+        "n_head": [
+          "num_attention_heads"
+        ],
+        "n_embd": [
+          "hidden_size"
+        ],
+        "vocab_size": [
+          "vocab_size"
+        ],
+        "n_positions": [
+          "max_position_embeddings"
+        ]
+      },
+      "layout": "rmsnorm_swiglu_block",
+      "why": "与 LLaMA 骨架同一套 HF 键名（注意力有 q/k/v 偏置、没有 bias 的 down_proj 差异不影响 config 五字段）"
+    },
+    "qwen3": {
+      "config_keys": {
+        "n_layer": [
+          "num_hidden_layers"
+        ],
+        "n_head": [
+          "num_attention_heads"
+        ],
+        "n_embd": [
+          "hidden_size"
+        ],
+        "vocab_size": [
+          "vocab_size"
+        ],
+        "n_positions": [
+          "max_position_embeddings"
+        ]
+      },
+      "layout": "rmsnorm_swiglu_block",
+      "why": "同上"
+    },
+    "mistral": {
+      "config_keys": {
+        "n_layer": [
+          "num_hidden_layers"
+        ],
+        "n_head": [
+          "num_attention_heads"
+        ],
+        "n_embd": [
+          "hidden_size"
+        ],
+        "vocab_size": [
+          "vocab_size"
+        ],
+        "n_positions": [
+          "max_position_embeddings",
+          "model_max_length"
+        ]
+      },
+      "layout": "rmsnorm_swiglu_block",
+      "why": "同上；sliding_window 等键不影响这五条事实"
+    },
+    "gemma": {
+      "config_keys": {
+        "n_layer": [
+          "num_hidden_layers"
+        ],
+        "n_head": [
+          "num_attention_heads"
+        ],
+        "n_embd": [
+          "hidden_size"
+        ],
+        "vocab_size": [
+          "vocab_size"
+        ],
+        "n_positions": [
+          "max_position_embeddings"
+        ]
+      },
+      "layout": null,
+      "why": "config 键能解析，但**没有登记组件配方** ⇒ build_declaration 会具名报 missing（不套别的家族的形状）"
+    }
+  },
+  "gaps_this_round": {
+    "param_count_multiplication_in_python": "缺 `atlas.mul<u,v>(x: u, y: v) -> u*v` 这类**两条标量相乘**的具名公式（库里只有 affine(a·x+b)、add/sub/ratio/share 与向量点积 slice_dot）；参数量的算式因此还在 Python 里求值。补进公式库后应改走 ir_eval，并把这条 gap 删掉。",
+    "families_without_layout": "config 键表覆盖面（并集别名）大于布局配方：`layout=null` 的家族只能出到「config 事实 + 具名 missing」，不能出组件图。新家族 = 在这里加一条 layout。",
+    "head_dim_from_kv_heads": "GQA 家族的 kv 头数（num_key_value_heads）没有进 canonical 五字段 ⇒ 配方的 q/k/v 形状按 MHA 展开；要区分 GQA 需要把 kv 头数提升为声明事实（见 X9 的同名缺口）。"
+  },
+  "receipt_fields": {
+    "impact": "impact",
+    "tokenview": "tokenview",
+    "weight_hash_path": [
+      "model",
+      "weight_hash"
+    ],
+    "schema_path": [
+      "schema"
+    ]
+  },
+  "receipt_uses": {
+    "impact": [
+      "head ablation",
+      "c_proj OOD norm",
+      "baseline loss"
+    ],
+    "tokenview": [
+      "per-depth logit-lens agreement"
+    ]
+  },
+  "weight_hash_source_suffix": "#model.weight_hash",
+  "layouts": {
+    "conv1d_two_norm_block": {
+      "why": "GPT-2 家族：每层 two LayerNorm + Conv1D 融合 QKV + 两层 MLP；权重 tied。",
+      "derived": {
+        "head_dim": {
+          "floor_div": [
+            "n_embd",
+            "n_head"
+          ]
+        },
+        "ffn_inner": {
+          "product": [
+            4,
+            "n_embd"
+          ]
+        },
+        "qkv_width": {
+          "product": [
+            3,
+            "n_embd"
+          ]
+        }
+      },
+      "param_counts": {
+        "wte": {
+          "product": [
+            "vocab_size",
+            "n_embd"
+          ]
+        },
+        "wpe": {
+          "product": [
+            "n_positions",
+            "n_embd"
+          ]
+        },
+        "ln": {
+          "product": [
+            2,
+            "n_embd"
+          ]
+        },
+        "c_attn": {
+          "sum": [
+            {
+              "product": [
+                "n_embd",
+                "qkv_width"
+              ]
+            },
+            "qkv_width"
+          ]
+        },
+        "c_proj_attn": {
+          "sum": [
+            {
+              "product": [
+                "n_embd",
+                "n_embd"
+              ]
+            },
+            "n_embd"
+          ]
+        },
+        "head": {
+          "product": [
+            3,
+            {
+              "sum": [
+                {
+                  "product": [
+                    "n_embd",
+                    "head_dim"
+                  ]
+                },
+                "head_dim"
+              ]
+            }
+          ]
+        },
+        "c_fc": {
+          "sum": [
+            {
+              "product": [
+                "n_embd",
+                "ffn_inner"
+              ]
+            },
+            "ffn_inner"
+          ]
+        },
+        "c_proj_mlp": {
+          "sum": [
+            {
+              "product": [
+                "ffn_inner",
+                "n_embd"
+              ]
+            },
+            "n_embd"
+          ]
+        },
+        "attn_total": {
+          "sum": [
+            "c_attn",
+            "c_proj_attn"
+          ]
+        },
+        "mlp_total": {
+          "sum": [
+            "c_fc",
+            "c_proj_mlp"
+          ]
+        },
+        "block": {
+          "sum": [
+            "ln",
+            "c_attn",
+            "c_proj_attn",
+            "ln",
+            "c_fc",
+            "c_proj_mlp"
+          ]
+        },
+        "total": {
+          "sum": [
+            "wte",
+            "wpe",
+            {
+              "product": [
+                "n_layer",
+                "block"
+              ]
+            },
+            "ln"
+          ]
+        }
+      },
+      "parameter_formulas": [
+        {
+          "key": "embedding.wte",
+          "formula": "vocab_size * n_embd"
+        },
+        {
+          "key": "embedding.wpe",
+          "formula": "n_positions * n_embd"
+        },
+        {
+          "key": "layer_norm",
+          "formula": "2 * n_embd"
+        },
+        {
+          "key": "block.attn.c_attn",
+          "formula": "n_embd * (3 * n_embd) + 3 * n_embd"
+        },
+        {
+          "key": "block.attn.c_proj",
+          "formula": "n_embd * n_embd + n_embd"
+        },
+        {
+          "key": "block.attn.head",
+          "formula": "3 * (n_embd * (n_embd // n_head) + (n_embd // n_head))"
+        },
+        {
+          "key": "block.mlp.c_fc",
+          "formula": "n_embd * (4 * n_embd) + 4 * n_embd"
+        },
+        {
+          "key": "block.mlp.c_proj",
+          "formula": "(4 * n_embd) * n_embd + n_embd"
+        },
+        {
+          "key": "block.total",
+          "formula": "layer_norm + c_attn + c_proj + layer_norm + c_fc + c_proj"
+        },
+        {
+          "key": "model.total",
+          "formula": "wte + wpe + n_layer * block.total + final_layer_norm"
+        },
+        {
+          "key": "lm_head",
+          "formula": "0（与 wte tied，不新增参数）"
+        }
+      ],
+      "components": [
+        {
+          "id": "emb.wte",
+          "module": "transformer.wte",
+          "role": "embedding",
+          "stage": "embedding",
+          "shape": [
+            {
+              "product": [
+                "vocab_size",
+                "n_embd"
+              ]
+            }
+          ],
+          "params": {
+            "count": "wte"
+          },
+          "extras": {
+            "table": "token",
+            "dtype": "weight"
+          }
+        },
+        {
+          "id": "emb.wpe",
+          "module": "transformer.wpe",
+          "role": "embedding",
+          "stage": "embedding",
+          "shape": [
+            {
+              "product": [
+                "n_positions",
+                "n_embd"
+              ]
+            }
+          ],
+          "params": {
+            "count": "wpe"
+          },
+          "extras": {
+            "table": "position",
+            "dtype": "weight"
+          }
+        },
+        {
+          "foreach": {
+            "kind": "config_range",
+            "field": "n_layer",
+            "var": "i"
+          },
+          "components": [
+            {
+              "id": "block.{i}",
+              "module": "transformer.h.{i}",
+              "role": "transformer_block",
+              "stage": "block",
+              "shape": [
+                {
+                  "product": [
+                    "n_positions",
+                    "n_embd"
+                  ]
+                }
+              ],
+              "params": {
+                "count": "block"
+              },
+              "extras": {
+                "block_index": {
+                  "var": "i"
+                },
+                "params_aggregate": {
+                  "const": true
+                }
+              },
+              "measurements": {
+                "lift_id_present": "logit_lens.block{i}",
+                "always_key": true
+              }
+            },
+            {
+              "id": "block.{i}.ln1",
+              "module": "transformer.h.{i}.ln_1",
+              "role": "layer_norm",
+              "stage": "block.detail",
+              "shape": [
+                {
+                  "product": [
+                    "n_embd"
+                  ]
+                }
+              ],
+              "params": {
+                "count": "ln"
+              },
+              "extras": {
+                "norm": "LayerNorm",
+                "eps": {
+                  "config": "layer_norm_epsilon"
+                }
+              }
+            },
+            {
+              "id": "block.{i}.attn",
+              "module": "transformer.h.{i}.attn",
+              "role": "attention",
+              "stage": "block.detail",
+              "shape": [
+                {
+                  "product": [
+                    "n_positions",
+                    "n_embd"
+                  ]
+                }
+              ],
+              "params": {
+                "count": "attn_total"
+              },
+              "extras": {
+                "num_heads": {
+                  "field": "n_head"
+                },
+                "params_aggregate": {
+                  "const": true
+                }
+              }
+            },
+            {
+              "id": "block.{i}.attn.c_proj",
+              "module": "transformer.h.{i}.attn.c_proj",
+              "role": "attention_output_projection",
+              "stage": "block.detail",
+              "shape": [
+                {
+                  "product": [
+                    "n_embd",
+                    "n_embd"
+                  ]
+                }
+              ],
+              "params": {
+                "count": "c_proj_attn"
+              },
+              "extras": {
+                "params_included_in": "block.{i}.attn"
+              },
+              "measurements": {
+                "lift_id_present": "ood.block{i}.attn.c_proj",
+                "only_for_index": 0
+              }
+            },
+            {
+              "id": "block.{i}.ln2",
+              "module": "transformer.h.{i}.ln_2",
+              "role": "layer_norm",
+              "stage": "block.detail",
+              "shape": [
+                {
+                  "product": [
+                    "n_embd"
+                  ]
+                }
+              ],
+              "params": {
+                "count": "ln"
+              },
+              "extras": {
+                "norm": "LayerNorm",
+                "eps": {
+                  "config": "layer_norm_epsilon"
+                }
+              }
+            },
+            {
+              "id": "block.{i}.mlp",
+              "module": "transformer.h.{i}.mlp",
+              "role": "mlp",
+              "stage": "block.detail",
+              "shape": [
+                {
+                  "product": [
+                    "n_positions",
+                    "n_embd"
+                  ]
+                }
+              ],
+              "params": {
+                "count": "mlp_total"
+              },
+              "extras": {
+                "expansion": {
+                  "var": "ffn_inner"
+                },
+                "params_aggregate": {
+                  "const": true
+                }
+              }
+            },
+            {
+              "id": "block.{i}.mlp.fc",
+              "module": "transformer.h.{i}.mlp.c_fc",
+              "role": "mlp_fc",
+              "stage": "block.detail",
+              "shape": [
+                {
+                  "product": [
+                    "n_embd",
+                    "ffn_inner"
+                  ]
+                }
+              ],
+              "params": {
+                "count": "c_fc"
+              }
+            },
+            {
+              "id": "block.{i}.mlp.proj",
+              "module": "transformer.h.{i}.mlp.c_proj",
+              "role": "mlp_proj",
+              "stage": "block.detail",
+              "shape": [
+                {
+                  "product": [
+                    "ffn_inner",
+                    "n_embd"
+                  ]
+                }
+              ],
+              "params": {
+                "count": "c_proj_mlp"
+              }
+            }
+          ]
+        },
+        {
+          "foreach": {
+            "kind": "config_range",
+            "field": "n_head",
+            "var": "h"
+          },
+          "let": {
+            "slice_start": {
+              "product": [
+                "h",
+                "head_dim"
+              ]
+            },
+            "slice_end": {
+              "product": [
+                {
+                  "plus_one": "h"
+                },
+                "head_dim"
+              ]
+            },
+            "key_start": {
+              "sum": [
+                "n_embd",
+                {
+                  "product": [
+                    "h",
+                    "head_dim"
+                  ]
+                }
+              ]
+            },
+            "key_end": {
+              "sum": [
+                "n_embd",
+                {
+                  "product": [
+                    {
+                      "plus_one": "h"
+                    },
+                    "head_dim"
+                  ]
+                }
+              ]
+            },
+            "value_start": {
+              "sum": [
+                {
+                  "product": [
+                    2,
+                    "n_embd"
+                  ]
+                },
+                {
+                  "product": [
+                    "h",
+                    "head_dim"
+                  ]
+                }
+              ]
+            },
+            "value_end": {
+              "sum": [
+                {
+                  "product": [
+                    2,
+                    "n_embd"
+                  ]
+                },
+                {
+                  "product": [
+                    {
+                      "plus_one": "h"
+                    },
+                    "head_dim"
+                  ]
+                }
+              ]
+            }
+          },
+          "components": [
+            {
+              "id": "block.0.attn.head.{h}",
+              "module": "transformer.h.0.attn",
+              "role": "attention_head",
+              "stage": "block.0.detail",
+              "shape": [
+                {
+                  "product": [
+                    "n_embd"
+                  ]
+                },
+                {
+                  "product": [
+                    3,
+                    "head_dim"
+                  ]
+                }
+              ],
+              "params": {
+                "count": "head"
+              },
+              "extras": {
+                "head_index": {
+                  "var": "h"
+                },
+                "query_slice": {
+                  "pair": [
+                    "slice_start",
+                    "slice_end"
+                  ]
+                },
+                "key_slice": {
+                  "pair": [
+                    "key_start",
+                    "key_end"
+                  ]
+                },
+                "value_slice": {
+                  "pair": [
+                    "value_start",
+                    "value_end"
+                  ]
+                },
+                "output_slice": {
+                  "pair": [
+                    "slice_start",
+                    "slice_end"
+                  ]
+                },
+                "params_included_in": "block.0.attn",
+                "measurement_definition": "c_proj input slice [{slice_start}:{slice_end})"
+              },
+              "measurements": {
+                "lift_id_present": "ablate.block0.head{h}",
+                "always_key": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "block.0.add1",
+          "module": "transformer.h.0",
+          "role": "residual_add",
+          "stage": "block.0.detail",
+          "shape": [
+            {
+              "product": [
+                "n_positions",
+                "n_embd"
+              ]
+            }
+          ],
+          "params": {
+            "const": 0
+          },
+          "params_note": "残差汇入不新增参数：这是结构事实，不是缺失兜底",
+          "extras": {
+            "op": "residual_add",
+            "inputs": [
+              "block.0",
+              "block.0.attn.c_proj"
+            ]
+          }
+        },
+        {
+          "id": "block.0.add2",
+          "module": "transformer.h.0",
+          "role": "residual_add",
+          "stage": "block.0.detail",
+          "shape": [
+            {
+              "product": [
+                "n_positions",
+                "n_embd"
+              ]
+            }
+          ],
+          "params": {
+            "const": 0
+          },
+          "params_note": "同上",
+          "extras": {
+            "op": "residual_add",
+            "inputs": [
+              "block.0.add1",
+              "block.0.mlp.proj"
+            ]
+          }
+        },
+        {
+          "id": "ln_f",
+          "module": "transformer.ln_f",
+          "role": "final_layer_norm",
+          "stage": "output",
+          "shape": [
+            {
+              "product": [
+                "n_embd"
+              ]
+            }
+          ],
+          "params": {
+            "count": "ln"
+          },
+          "extras": {
+            "norm": "LayerNorm",
+            "eps": {
+              "config": "layer_norm_epsilon"
+            }
+          }
+        },
+        {
+          "id": "lm_head",
+          "module": "lm_head",
+          "role": "lm_head",
+          "stage": "output",
+          "shape": [
+            {
+              "product": [
+                "n_embd",
+                "vocab_size"
+              ]
+            }
+          ],
+          "params": {
+            "const": 0
+          },
+          "params_note": "与输入嵌入 tied ⇒ 不新增参数（结构事实）",
+          "extras": {
+            "tied_to": "emb.wte",
+            "dtype": "weight"
+          }
+        }
+      ],
+      "flow": [
+        {
+          "id": "main.emb.wte-block0",
+          "from": "emb.wte",
+          "to": "block.0",
+          "label": "token embedding"
+        },
+        {
+          "id": "main.emb.wpe-block0",
+          "from": "emb.wpe",
+          "to": "block.0",
+          "label": "position embedding"
+        },
+        {
+          "foreach": {
+            "kind": "adjacent_range",
+            "field": "n_layer",
+            "vars": [
+              "a",
+              "b"
+            ]
+          },
+          "edges": [
+            {
+              "id": "main.block{a}-block{b}",
+              "from": "block.{a}",
+              "to": "block.{b}",
+              "label": "hidden state"
+            }
+          ]
+        },
+        {
+          "id": "main.block{last}-ln_f",
+          "from": "block.{last}",
+          "to": "ln_f",
+          "label": "final hidden state",
+          "let": {
+            "last": {
+              "minus_one": "n_layer"
+            }
+          }
+        },
+        {
+          "id": "main.ln_f-lm_head",
+          "from": "ln_f",
+          "to": "lm_head",
+          "label": "normalized hidden state"
+        },
+        {
+          "id": "detail.block0-ln1",
+          "from": "block.0",
+          "to": "block.0.ln1",
+          "label": "residual stream",
+          "scope": "block.0.detail"
+        },
+        {
+          "id": "detail.ln1-attn",
+          "from": "block.0.ln1",
+          "to": "block.0.attn",
+          "label": "normalized hidden",
+          "scope": "block.0.detail"
+        },
+        {
+          "foreach": {
+            "kind": "config_range",
+            "field": "n_head",
+            "var": "h"
+          },
+          "edges": [
+            {
+              "id": "detail.attn-head{h}",
+              "from": "block.0.attn",
+              "to": "block.0.attn.head.{h}",
+              "label": "Q/K/V slice {h}",
+              "scope": "block.0.detail"
+            }
+          ]
+        },
+        {
+          "foreach": {
+            "kind": "config_range",
+            "field": "n_head",
+            "var": "h"
+          },
+          "edges": [
+            {
+              "id": "detail.head{h}-cproj",
+              "from": "block.0.attn.head.{h}",
+              "to": "block.0.attn.c_proj",
+              "label": "head output {h}",
+              "scope": "block.0.detail"
+            }
+          ]
+        },
+        {
+          "id": "detail.cproj-add1",
+          "from": "block.0.attn.c_proj",
+          "to": "block.0.add1",
+          "label": "attention output",
+          "scope": "block.0.detail"
+        },
+        {
+          "id": "detail.add1-ln2",
+          "from": "block.0.add1",
+          "to": "block.0.ln2",
+          "label": "residual stream",
+          "scope": "block.0.detail"
+        },
+        {
+          "id": "detail.ln2-mlp_fc",
+          "from": "block.0.ln2",
+          "to": "block.0.mlp.fc",
+          "label": "normalized hidden",
+          "scope": "block.0.detail"
+        },
+        {
+          "id": "detail.mlp_fc-mlp_proj",
+          "from": "block.0.mlp.fc",
+          "to": "block.0.mlp.proj",
+          "label": "GELU(·)",
+          "scope": "block.0.detail"
+        },
+        {
+          "id": "detail.mlp_proj-add2",
+          "from": "block.0.mlp.proj",
+          "to": "block.0.add2",
+          "label": "MLP output",
+          "scope": "block.0.detail"
+        },
+        {
+          "id": "detail.residual-block0-add1",
+          "from": "block.0",
+          "to": "block.0.add1",
+          "label": "residual bypass",
+          "scope": "block.0.detail",
+          "residual": true
+        },
+        {
+          "id": "detail.residual-block0-add2",
+          "from": "block.0",
+          "to": "block.0.add2",
+          "label": "residual bypass",
+          "scope": "block.0.detail",
+          "residual": true
+        },
+        {
+          "id": "detail.add2-block1",
+          "from": "block.0.add2",
+          "to": "block.1",
+          "label": "block output",
+          "scope": "block.0.detail"
+        }
+      ],
+      "measurement_lifts": [
+        {
+          "key": "head_ablation",
+          "receipt": "impact",
+          "foreach": {
+            "kind": "declared_records",
+            "path": [
+              "records"
+            ],
+            "var": "record",
+            "index_var": "h",
+            "ids": [
+              "real.L0.head0",
+              "real.L0.head1"
+            ]
+          },
+          "id": "ablate.block0.head{h}",
+          "fields": {
+            "metric": "delta_loss",
+            "unit": "nats",
+            "value": {
+              "row_field": "delta_loss"
+            },
+            "q": {
+              "row_field": "q"
+            },
+            "n_pairs": {
+              "row_field": "n_pairs"
+            },
+            "target": "block.0.attn.head.{h}",
+            "definition": "zero ablation of c_proj input slice [{slice_start}:{slice_end})"
+          },
+          "locator": "records[id={record}].delta_loss",
+          "let": {
+            "slice_start": {
+              "product": [
+                "h",
+                "head_dim"
+              ]
+            },
+            "slice_end": {
+              "product": [
+                {
+                  "plus_one": "h"
+                },
+                "head_dim"
+              ]
+            }
+          }
+        },
+        {
+          "key": "ood_ratio",
+          "receipt": "impact",
+          "foreach": {
+            "kind": "single",
+            "path": [
+              "ood_check"
+            ],
+            "var": "row",
+            "require_field": "ratio_mean"
+          },
+          "id": "ood.block0.attn.c_proj",
+          "fields": {
+            "metric": "output_norm_ratio_zero_ablate",
+            "unit": "ratio",
+            "value": {
+              "row_field": "ratio_mean"
+            },
+            "target": "block.0.attn.c_proj",
+            "definition": "output projection output norm after zero ablation / baseline output norm"
+          },
+          "locator": "ood_check.ratio_mean"
+        },
+        {
+          "key": "baseline_loss",
+          "receipt": "impact",
+          "foreach": {
+            "kind": "single",
+            "path": [
+              "baseline"
+            ],
+            "var": "row",
+            "require_field": "loss_mean"
+          },
+          "id": "baseline.loss_mean",
+          "fields": {
+            "metric": "loss.mean",
+            "unit": "nats",
+            "value": {
+              "row_field": "loss_mean"
+            },
+            "target": "model",
+            "definition": "batch-mean teacher-forcing loss of unmodified weights"
+          },
+          "locator": "baseline.loss_mean"
+        },
+        {
+          "key": "logit_lens_depth",
+          "receipt": "tokenview",
+          "foreach": {
+            "kind": "parallel_arrays",
+            "paths": [
+              [
+                "logit_lens",
+                "depths"
+              ],
+              [
+                "logit_lens",
+                "agreement"
+              ]
+            ],
+            "vars": [
+              "depth",
+              "agreement"
+            ],
+            "skip_below": {
+              "var": "depth",
+              "value": 1
+            }
+          },
+          "id": "logit_lens.block{depth_minus_one}",
+          "let": {
+            "depth_minus_one": {
+              "minus_one": "depth"
+            }
+          },
+          "fields": {
+            "metric": "logit_lens.agreement",
+            "unit": "fraction",
+            "value": {
+              "var": "agreement"
+            },
+            "depth": {
+              "var": "depth"
+            },
+            "target": "block.{depth_minus_one}"
+          },
+          "locator": "logit_lens.agreement[{depth}]"
+        },
+        {
+          "key": "first_depth_ge",
+          "receipt": "tokenview",
+          "foreach": {
+            "kind": "scalar_fact",
+            "path": [
+              "logit_lens",
+              "first_depth_ge_0.5"
+            ],
+            "var": "value"
+          },
+          "id": "logit_lens.first_depth_ge_0.5",
+          "fields": {
+            "metric": "logit_lens.first_depth_ge_0.5",
+            "unit": "depth",
+            "value": {
+              "var": "value"
+            },
+            "target": "model"
+          },
+          "locator": "logit_lens.first_depth_ge_0.5"
+        }
+      ]
+    },
+    "rmsnorm_swiglu_block": {
+      "why": "LLaMA 式家族：每层 RMSNorm + 分离 q/k/v + o_proj + SwiGLU（gate/up/down）；输出头不 tied（默认独立矩阵）。",
+      "derived": {
+        "head_dim": {
+          "floor_div": [
+            "n_embd",
+            "n_head"
+          ]
+        },
+        "ffn_inner": {
+          "product": [
+            {
+              "floor_div": [
+                {
+                  "product": [
+                    "n_embd",
+                    8
+                  ]
+                },
+                3
+              ]
+            },
+            "n_head"
+          ]
+        }
+      },
+      "param_counts": {
+        "emb": {
+          "product": [
+            "vocab_size",
+            "n_embd"
+          ]
+        },
+        "norm": {
+          "product": [
+            "n_embd"
+          ]
+        },
+        "q_proj": {
+          "sum": [
+            {
+              "product": [
+                "n_embd",
+                "n_embd"
+              ]
+            }
+          ]
+        },
+        "kv_proj": {
+          "sum": [
+            {
+              "product": [
+                "n_embd",
+                "n_embd"
+              ]
+            }
+          ]
+        },
+        "o_proj": {
+          "sum": [
+            {
+              "product": [
+                "n_embd",
+                "n_embd"
+              ]
+            }
+          ]
+        },
+        "attn_total": {
+          "sum": [
+            "q_proj",
+            "kv_proj",
+            "kv_proj",
+            "o_proj"
+          ]
+        },
+        "gate_proj": {
+          "product": [
+            "n_embd",
+            "ffn_inner"
+          ]
+        },
+        "up_proj": {
+          "product": [
+            "n_embd",
+            "ffn_inner"
+          ]
+        },
+        "down_proj": {
+          "product": [
+            "ffn_inner",
+            "n_embd"
+          ]
+        },
+        "mlp_total": {
+          "sum": [
+            "gate_proj",
+            "up_proj",
+            "down_proj"
+          ]
+        },
+        "block": {
+          "sum": [
+            "norm",
+            "attn_total",
+            "norm",
+            "mlp_total"
+          ]
+        },
+        "head": {
+          "sum": [
+            {
+              "product": [
+                "n_embd",
+                "head_dim"
+              ]
+            }
+          ]
+        },
+        "total": {
+          "sum": [
+            "emb",
+            {
+              "product": [
+                "n_layer",
+                "block"
+              ]
+            },
+            "norm",
+            "emb"
+          ]
+        }
+      },
+      "parameter_formulas": [
+        {
+          "key": "embedding",
+          "formula": "vocab_size * hidden_size"
+        },
+        {
+          "key": "rms_norm",
+          "formula": "hidden_size（增益向量，无偏置）"
+        },
+        {
+          "key": "block.attn.q_proj",
+          "formula": "hidden_size * hidden_size"
+        },
+        {
+          "key": "block.attn.k_proj",
+          "formula": "hidden_size * hidden_size（MHA 假设；GQA 需 kv 头数事实）"
+        },
+        {
+          "key": "block.attn.v_proj",
+          "formula": "hidden_size * hidden_size（同上）"
+        },
+        {
+          "key": "block.attn.o_proj",
+          "formula": "hidden_size * hidden_size"
+        },
+        {
+          "key": "block.mlp.gate_proj",
+          "formula": "hidden_size * ffn_inner"
+        },
+        {
+          "key": "block.mlp.up_proj",
+          "formula": "hidden_size * ffn_inner"
+        },
+        {
+          "key": "block.mlp.down_proj",
+          "formula": "ffn_inner * hidden_size"
+        },
+        {
+          "key": "block.total",
+          "formula": "rms_norm + q_proj + k_proj + v_proj + o_proj + rms_norm + gate_proj + up_proj + down_proj"
+        },
+        {
+          "key": "model.total",
+          "formula": "embedding + n_layer * block.total + rms_norm + output"
+        }
+      ],
+      "components": [
+        {
+          "id": "tok_emb",
+          "module": "model.embed_tokens",
+          "role": "embedding",
+          "stage": "embedding",
+          "shape": [
+            {
+              "product": [
+                "vocab_size",
+                "n_embd"
+              ]
+            }
+          ],
+          "params": {
+            "count": "emb"
+          },
+          "extras": {
+            "table": "token",
+            "dtype": "weight"
+          }
+        },
+        {
+          "foreach": {
+            "kind": "config_range",
+            "field": "n_layer",
+            "var": "i"
+          },
+          "components": [
+            {
+              "id": "L{i}",
+              "module": "model.layers.{i}",
+              "role": "decoder_block",
+              "stage": "block",
+              "shape": [
+                {
+                  "product": [
+                    "n_positions",
+                    "n_embd"
+                  ]
+                }
+              ],
+              "params": {
+                "count": "block"
+              },
+              "extras": {
+                "block_index": {
+                  "var": "i"
+                },
+                "params_aggregate": {
+                  "const": true
+                }
+              },
+              "measurements": {
+                "lift_id_present": "logit_lens.L{i}",
+                "always_key": true
+              }
+            },
+            {
+              "id": "L{i}.in_norm",
+              "module": "model.layers.{i}.input_layernorm",
+              "role": "rms_norm",
+              "stage": "block.detail",
+              "shape": [
+                {
+                  "product": [
+                    "n_embd"
+                  ]
+                }
+              ],
+              "params": {
+                "count": "norm"
+              },
+              "extras": {
+                "norm": "RMSNorm",
+                "eps": {
+                  "config": "rms_norm_eps"
+                }
+              }
+            },
+            {
+              "id": "L{i}.attn",
+              "module": "model.layers.{i}.self_attn",
+              "role": "attention",
+              "stage": "block.detail",
+              "shape": [
+                {
+                  "product": [
+                    "n_positions",
+                    "n_embd"
+                  ]
+                }
+              ],
+              "params": {
+                "count": "attn_total"
+              },
+              "extras": {
+                "num_heads": {
+                  "field": "n_head"
+                },
+                "params_aggregate": {
+                  "const": true
+                }
+              }
+            },
+            {
+              "id": "L{i}.attn.q_proj",
+              "module": "model.layers.{i}.self_attn.q_proj",
+              "role": "attn_query_projection",
+              "stage": "block.detail",
+              "shape": [
+                {
+                  "product": [
+                    "n_embd",
+                    "n_embd"
+                  ]
+                }
+              ],
+              "params": {
+                "count": "q_proj"
+              },
+              "extras": {
+                "params_included_in": "L{i}.attn"
+              }
+            },
+            {
+              "id": "L{i}.attn.k_proj",
+              "module": "model.layers.{i}.self_attn.k_proj",
+              "role": "attn_key_projection",
+              "stage": "block.detail",
+              "shape": [
+                {
+                  "product": [
+                    "n_embd",
+                    "n_embd"
+                  ]
+                }
+              ],
+              "params": {
+                "count": "kv_proj"
+              },
+              "extras": {
+                "params_included_in": "L{i}.attn"
+              }
+            },
+            {
+              "id": "L{i}.attn.v_proj",
+              "module": "model.layers.{i}.self_attn.v_proj",
+              "role": "attn_value_projection",
+              "stage": "block.detail",
+              "shape": [
+                {
+                  "product": [
+                    "n_embd",
+                    "n_embd"
+                  ]
+                }
+              ],
+              "params": {
+                "count": "kv_proj"
+              },
+              "extras": {
+                "params_included_in": "L{i}.attn"
+              }
+            },
+            {
+              "id": "L{i}.attn.o_proj",
+              "module": "model.layers.{i}.self_attn.o_proj",
+              "role": "attn_output_projection",
+              "stage": "block.detail",
+              "shape": [
+                {
+                  "product": [
+                    "n_embd",
+                    "n_embd"
+                  ]
+                }
+              ],
+              "params": {
+                "count": "o_proj"
+              },
+              "extras": {
+                "params_included_in": "L{i}.attn"
+              }
+            },
+            {
+              "id": "L{i}.post_norm",
+              "module": "model.layers.{i}.post_attention_layernorm",
+              "role": "rms_norm",
+              "stage": "block.detail",
+              "shape": [
+                {
+                  "product": [
+                    "n_embd"
+                  ]
+                }
+              ],
+              "params": {
+                "count": "norm"
+              },
+              "extras": {
+                "norm": "RMSNorm",
+                "eps": {
+                  "config": "rms_norm_eps"
+                }
+              }
+            },
+            {
+              "id": "L{i}.mlp",
+              "module": "model.layers.{i}.mlp",
+              "role": "feed_forward",
+              "stage": "block.detail",
+              "shape": [
+                {
+                  "product": [
+                    "n_positions",
+                    "n_embd"
+                  ]
+                }
+              ],
+              "params": {
+                "count": "mlp_total"
+              },
+              "extras": {
+                "expansion": {
+                  "count": "ffn_inner"
+                },
+                "params_aggregate": {
+                  "const": true
+                }
+              }
+            },
+            {
+              "id": "L{i}.mlp.gate",
+              "module": "model.layers.{i}.mlp.gate_proj",
+              "role": "mlp_gate_projection",
+              "stage": "block.detail",
+              "shape": [
+                {
+                  "product": [
+                    "n_embd",
+                    "ffn_inner"
+                  ]
+                }
+              ],
+              "params": {
+                "count": "gate_proj"
+              }
+            },
+            {
+              "id": "L{i}.mlp.up",
+              "module": "model.layers.{i}.mlp.up_proj",
+              "role": "mlp_up_projection",
+              "stage": "block.detail",
+              "shape": [
+                {
+                  "product": [
+                    "n_embd",
+                    "ffn_inner"
+                  ]
+                }
+              ],
+              "params": {
+                "count": "up_proj"
+              }
+            },
+            {
+              "id": "L{i}.mlp.down",
+              "module": "model.layers.{i}.mlp.down_proj",
+              "role": "mlp_down_projection",
+              "stage": "block.detail",
+              "shape": [
+                {
+                  "product": [
+                    "ffn_inner",
+                    "n_embd"
+                  ]
+                }
+              ],
+              "params": {
+                "count": "down_proj"
+              }
+            }
+          ]
+        },
+        {
+          "foreach": {
+            "kind": "config_range",
+            "field": "n_head",
+            "var": "h"
+          },
+          "let": {
+            "slice_start": {
+              "product": [
+                "h",
+                "head_dim"
+              ]
+            },
+            "slice_end": {
+              "product": [
+                {
+                  "plus_one": "h"
+                },
+                "head_dim"
+              ]
+            }
+          },
+          "components": [
+            {
+              "id": "L0.attn.head.{h}",
+              "module": "model.layers.0.self_attn",
+              "role": "attention_head",
+              "stage": "L0.detail",
+              "shape": [
+                {
+                  "product": [
+                    "n_embd"
+                  ]
+                },
+                {
+                  "product": [
+                    "head_dim"
+                  ]
+                }
+              ],
+              "params": {
+                "count": "head"
+              },
+              "extras": {
+                "head_index": {
+                  "var": "h"
+                },
+                "query_slice": {
+                  "pair": [
+                    "slice_start",
+                    "slice_end"
+                  ]
+                },
+                "params_included_in": "L0.attn"
+              },
+              "measurements": {
+                "lift_id_present": "ablate.L0.head{h}",
+                "always_key": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "L0.add1",
+          "module": "model.layers.0",
+          "role": "residual_add",
+          "stage": "L0.detail",
+          "shape": [
+            {
+              "product": [
+                "n_positions",
+                "n_embd"
+              ]
+            }
+          ],
+          "params": {
+            "const": 0
+          },
+          "params_note": "残差汇入不新增参数（结构事实）",
+          "extras": {
+            "op": "residual_add",
+            "inputs": [
+              "L0",
+              "L0.attn.o_proj"
+            ]
+          }
+        },
+        {
+          "id": "L0.add2",
+          "module": "model.layers.0",
+          "role": "residual_add",
+          "stage": "L0.detail",
+          "shape": [
+            {
+              "product": [
+                "n_positions",
+                "n_embd"
+              ]
+            }
+          ],
+          "params": {
+            "const": 0
+          },
+          "params_note": "同上",
+          "extras": {
+            "op": "residual_add",
+            "inputs": [
+              "L0.add1",
+              "L0.mlp.down"
+            ]
+          }
+        },
+        {
+          "id": "final_norm",
+          "module": "model.norm",
+          "role": "final_rms_norm",
+          "stage": "output",
+          "shape": [
+            {
+              "product": [
+                "n_embd"
+              ]
+            }
+          ],
+          "params": {
+            "count": "norm"
+          },
+          "extras": {
+            "norm": "RMSNorm",
+            "eps": {
+              "config": "rms_norm_eps"
+            }
+          }
+        },
+        {
+          "id": "readout",
+          "module": "lm_head",
+          "role": "readout",
+          "stage": "output",
+          "shape": [
+            {
+              "product": [
+                "n_embd",
+                "vocab_size"
+              ]
+            }
+          ],
+          "params": {
+            "count": "emb"
+          },
+          "extras": {
+            "tied_to": {
+              "config": "tie_word_embeddings"
+            },
+            "dtype": "weight"
+          }
+        }
+      ],
+      "flow": [
+        {
+          "id": "main.tok_emb-L0",
+          "from": "tok_emb",
+          "to": "L0",
+          "label": "token embedding"
+        },
+        {
+          "foreach": {
+            "kind": "adjacent_range",
+            "field": "n_layer",
+            "vars": [
+              "a",
+              "b"
+            ]
+          },
+          "edges": [
+            {
+              "id": "main.L{a}-L{b}",
+              "from": "L{a}",
+              "to": "L{b}",
+              "label": "hidden state"
+            }
+          ]
+        },
+        {
+          "id": "main.L{last}-final_norm",
+          "from": "L{last}",
+          "to": "final_norm",
+          "label": "final hidden state",
+          "let": {
+            "last": {
+              "minus_one": "n_layer"
+            }
+          }
+        },
+        {
+          "id": "main.final_norm-readout",
+          "from": "final_norm",
+          "to": "readout",
+          "label": "normalized hidden state"
+        },
+        {
+          "id": "detail.L0-in_norm",
+          "from": "L0",
+          "to": "L0.in_norm",
+          "label": "residual stream",
+          "scope": "L0.detail"
+        },
+        {
+          "id": "detail.in_norm-attn",
+          "from": "L0.in_norm",
+          "to": "L0.attn",
+          "label": "normalized hidden",
+          "scope": "L0.detail"
+        },
+        {
+          "foreach": {
+            "kind": "config_range",
+            "field": "n_head",
+            "var": "h"
+          },
+          "edges": [
+            {
+              "id": "detail.attn-head{h}",
+              "from": "L0.attn",
+              "to": "L0.attn.head.{h}",
+              "label": "query slice {h}",
+              "scope": "L0.detail"
+            }
+          ]
+        },
+        {
+          "foreach": {
+            "kind": "config_range",
+            "field": "n_head",
+            "var": "h"
+          },
+          "edges": [
+            {
+              "id": "detail.head{h}-o_proj",
+              "from": "L0.attn.head.{h}",
+              "to": "L0.attn.o_proj",
+              "label": "head output {h}",
+              "scope": "L0.detail"
+            }
+          ]
+        },
+        {
+          "id": "detail.o_proj-add1",
+          "from": "L0.attn.o_proj",
+          "to": "L0.add1",
+          "label": "attention output",
+          "scope": "L0.detail"
+        },
+        {
+          "id": "detail.add1-post_norm",
+          "from": "L0.add1",
+          "to": "L0.post_norm",
+          "label": "residual stream",
+          "scope": "L0.detail"
+        },
+        {
+          "id": "detail.post_norm-mlp_gate",
+          "from": "L0.post_norm",
+          "to": "L0.mlp.gate",
+          "label": "normalized hidden",
+          "scope": "L0.detail"
+        },
+        {
+          "id": "detail.mlp_gate-mlp_down",
+          "from": "L0.mlp.gate",
+          "to": "L0.mlp.down",
+          "label": "SiLU(·) ⊙ up_proj",
+          "scope": "L0.detail"
+        },
+        {
+          "id": "detail.mlp_down-add2",
+          "from": "L0.mlp.down",
+          "to": "L0.add2",
+          "label": "MLP output",
+          "scope": "L0.detail"
+        },
+        {
+          "id": "detail.residual-L0-add1",
+          "from": "L0",
+          "to": "L0.add1",
+          "label": "residual bypass",
+          "scope": "L0.detail",
+          "residual": true
+        },
+        {
+          "id": "detail.residual-L0-add2",
+          "from": "L0",
+          "to": "L0.add2",
+          "label": "residual bypass",
+          "scope": "L0.detail",
+          "residual": true
+        },
+        {
+          "id": "detail.add2-L1",
+          "from": "L0.add2",
+          "to": "L1",
+          "label": "block output",
+          "scope": "L0.detail"
+        }
+      ],
+      "measurement_lifts": [
+        {
+          "key": "head_ablation",
+          "receipt": "impact",
+          "foreach": {
+            "kind": "declared_records",
+            "path": [
+              "records"
+            ],
+            "var": "record",
+            "index_var": "h",
+            "ids_template": "real.L0.head{h}",
+            "count_field": "n_head"
+          },
+          "id": "ablate.L0.head{h}",
+          "fields": {
+            "metric": "delta_loss",
+            "unit": "nats",
+            "value": {
+              "row_field": "delta_loss"
+            },
+            "q": {
+              "row_field": "q"
+            },
+            "n_pairs": {
+              "row_field": "n_pairs"
+            },
+            "target": "L0.attn.head.{h}",
+            "definition": "zero ablation of query slice [{slice_start}:{slice_end})"
+          },
+          "locator": "records[id={record}].delta_loss",
+          "let": {
+            "slice_start": {
+              "product": [
+                "h",
+                "head_dim"
+              ]
+            },
+            "slice_end": {
+              "product": [
+                {
+                  "plus_one": "h"
+                },
+                "head_dim"
+              ]
+            }
+          }
+        },
+        {
+          "key": "logit_lens_depth",
+          "receipt": "tokenview",
+          "foreach": {
+            "kind": "parallel_arrays",
+            "paths": [
+              [
+                "logit_lens",
+                "depths"
+              ],
+              [
+                "logit_lens",
+                "agreement"
+              ]
+            ],
+            "vars": [
+              "depth",
+              "agreement"
+            ],
+            "skip_below": {
+              "var": "depth",
+              "value": 1
+            }
+          },
+          "id": "logit_lens.L{depth_minus_one}",
+          "let": {
+            "depth_minus_one": {
+              "minus_one": "depth"
+            }
+          },
+          "fields": {
+            "metric": "logit_lens.agreement",
+            "unit": "fraction",
+            "value": {
+              "var": "agreement"
+            },
+            "depth": {
+              "var": "depth"
+            },
+            "target": "L{depth_minus_one}"
+          },
+          "locator": "logit_lens.agreement[{depth}]"
+        },
+        {
+          "key": "baseline_loss",
+          "receipt": "impact",
+          "foreach": {
+            "kind": "single",
+            "path": [
+              "baseline"
+            ],
+            "var": "row",
+            "require_field": "loss_mean"
+          },
+          "id": "baseline.loss_mean",
+          "fields": {
+            "metric": "loss.mean",
+            "unit": "nats",
+            "value": {
+              "row_field": "loss_mean"
+            },
+            "target": "model",
+            "definition": "batch-mean teacher-forcing loss of unmodified weights"
+          },
+          "locator": "baseline.loss_mean"
+        }
+      ]
+    }
+  },
+  "divisibility_checks": [
+    {
+      "numerator": "n_embd",
+      "denominator": "n_head",
+      "why": "头维度必须是整数：宽度不能被头数整除就说不出这个模型"
+    }
+  ]
+}

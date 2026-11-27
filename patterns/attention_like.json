@@ -1,0 +1,26 @@
+{
+  "schema": "atlas.pattern_set/1",
+  "patterns": [
+    {
+      "id": "attention_like",
+      "role": "attention_like",
+      "notes": "两路缩并的输出一同进入第三个缩并（分数），分数经沿轴归一成为分布，分布再与第三路缩并的输出一同进入收尾缩并。这条流是「用数据自己算出的权重去加权另一路数据」的形状，与任何模块名无关；第三路声明为可选变量，所以只有两路的变体也命中，命中依据仍然全在结构里。\n`via` 是同一判断的一部分，不是第二种判断：真实前端导出的图会在这些步骤之间插入布局与缩放节点（转置、reshape、除以 √d 这类），它们改变的是**排版**，不是「用算出的权重去加权另一路数据」这个结构。所以边上写「允许经由 element_wise / gather 的中间节点」，而不再另写一份把这些节点逐个列出来的模式——同一个判断只有一份数据。\n中转名单同时是上限：路径上出现第二个 softmax 或缩并就说明这段流已经不是这个形状，跳过它反而会误认。名单里没有的名字一律挡住，不靠 Rust 的白名单。",
+      "output": "context",
+      "nodes": [
+        { "var": "first", "kinds": ["contract"] },
+        { "var": "second", "kinds": ["contract"] },
+        { "var": "mixed", "kinds": ["contract"] },
+        { "var": "distribution", "kinds": ["softmax"] },
+        { "var": "carried", "kinds": ["contract"], "optional": true },
+        { "var": "context", "kinds": ["contract"] }
+      ],
+      "edges": [
+        { "from": "first", "to": "mixed", "via": ["element_wise", "gather"] },
+        { "from": "second", "to": "mixed", "via": ["element_wise", "gather"] },
+        { "from": "mixed", "to": "distribution", "via": ["element_wise", "gather"] },
+        { "from": "distribution", "to": "context", "via": ["element_wise", "gather"] },
+        { "from": "carried", "to": "context", "via": ["element_wise", "gather"] }
+      ]
+    }
+  ]
+}

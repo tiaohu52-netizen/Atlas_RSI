@@ -1,0 +1,97 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "VirtualAxisKind": {
+      "description": "虚构模型可主动探索的编辑轴类型。",
+      "enum": [
+        "enum",
+        "numeric",
+        "boolean"
+      ],
+      "type": "string"
+    },
+    "VirtualAxisSpec": {
+      "description": "一条声明式可编辑轴描述。",
+      "properties": {
+        "axis": {
+          "description": "apply() 使用的具名编辑轴。",
+          "type": "string"
+        },
+        "candidates": {
+          "description": "本研究允许测试的候选值。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "comparator": {
+          "description": "与目标比较的方向。",
+          "type": "string"
+        },
+        "cost": {
+          "description": "本轴一次观测的估算成本。",
+          "format": "double",
+          "type": "number"
+        },
+        "current": {
+          "description": "当前声明值。",
+          "type": "string"
+        },
+        "kind": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/VirtualAxisKind"
+            }
+          ],
+          "description": "离散或连续值类型。"
+        },
+        "metric": {
+          "description": "由实测报告计算的目标量。",
+          "type": "string"
+        },
+        "precision": {
+          "description": "该轴可支持的最高证据精度。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "axis",
+        "candidates",
+        "comparator",
+        "cost",
+        "current",
+        "kind",
+        "metric",
+        "precision"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "虚构模型主动提出的可证伪编辑。",
+  "properties": {
+    "axis": {
+      "$ref": "#/definitions/VirtualAxisSpec"
+    },
+    "parent_digest": {
+      "type": "string"
+    },
+    "rationale": {
+      "type": "string"
+    },
+    "target_gap": {
+      "type": "string"
+    },
+    "value": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "axis",
+    "parent_digest",
+    "rationale",
+    "target_gap",
+    "value"
+  ],
+  "title": "VirtualEditProposal",
+  "type": "object"
+}

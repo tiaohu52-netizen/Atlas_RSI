@@ -1,0 +1,229 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "AttributionProvenance": {
+      "description": "归因请求的来源声明。",
+      "properties": {
+        "seed": {
+          "description": "随机种子。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "source": {
+          "description": "来源：`external_executor` / `synthetic_sim`。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "synthetic_only": {
+          "description": "是否仅合成（不得升级为 `real_evidence`）。",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    }
+  },
+  "description": "请求（输入端口 `atlas.attribution_request/1`）。\n\n一份请求承载四个 operation 的全部声明字段；每个 operation 只消费自己需要的字段， 缺失时返回 `Missing`，不补默认值。",
+  "properties": {
+    "baseline": {
+      "description": "IG baseline `h'`（显式输入，绝不用总体均值替换）。",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "checkpoint_ref": {
+      "description": "checkpoint 引用。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "damping": {
+      "description": "damping `λ`（声明输入，不是核心常量）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "g": {
+      "description": "同一段梯度（`attribution.self_influence`）。",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "g_test": {
+      "description": "测试样本梯度 `g_test`（`attribution.influence`）。",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "g_train": {
+      "description": "训练样本梯度 `g_train`（`attribution.influence`）。",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "h": {
+      "description": "站点激活 `h`（`attribution.integrated_gradients`）。",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "has_ablation": {
+      "description": "是否有 L2 消融执行器（`attribution.localize`；缺省视为已供给）。",
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "has_activations": {
+      "description": "是否有 L2 激活（`attribution.localize`；缺省视为已供给）。",
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "has_gradients": {
+      "description": "是否有 L4 梯度（`attribution.localize`；缺省视为已供给）。",
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "hessian": {
+      "description": "平均 Hessian `H`（精确小系统）。",
+      "items": {
+        "items": {
+          "format": "double",
+          "type": "number"
+        },
+        "type": "array"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "joint_effect": {
+      "description": "联合消融效应。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "m0": {
+      "description": "未消融 margin `m0`。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "margin_weights": {
+      "description": "线性 margin 读出权重 `w`（`m = w·h`）。",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "model_ref": {
+      "description": "模型引用。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "necessity_frac": {
+      "description": "必要性阈值分数（显式输入，不是核心常量）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "provenance": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/AttributionProvenance"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "来源声明。"
+    },
+    "single_effects": {
+      "description": "单通道消融效应。",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "steps": {
+      "description": "IG 步数 `S`（显式输入）。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "top_attr_units": {
+      "description": "归因 top-k 单位（`attribution.localize`）。",
+      "items": {
+        "format": "uint",
+        "minimum": 0.0,
+        "type": "integer"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    }
+  },
+  "title": "AttributionRequest",
+  "type": "object"
+}

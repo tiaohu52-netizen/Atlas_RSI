@@ -1,0 +1,17 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "请求（输入端口 `atlas.mmcomplex_request/1`）。",
+  "properties": {
+    "n": {
+      "description": "矩阵阶 `n`。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "n"
+  ],
+  "title": "MmComplexRequest",
+  "type": "object"
+}

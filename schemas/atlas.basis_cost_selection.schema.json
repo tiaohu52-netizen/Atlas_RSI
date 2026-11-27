@@ -1,0 +1,418 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "Approximation": {
+      "description": "How the basis was computed and what guarantee it carries.",
+      "properties": {
+        "exact_limit": {
+          "description": "Candidate count above which exact search is skipped.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "max_cover": {
+          "description": "Largest number of wants any single candidate tap covers.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "method": {
+          "description": "`exact` or `greedy`.",
+          "type": "string"
+        },
+        "ratio_symbol": {
+          "description": "Symbolic bound; `H(max_cover)` for greedy, `1` for exact.",
+          "type": "string"
+        },
+        "ratio_value": {
+          "description": "Numeric value of the bound (harmonic number for greedy, 1.0 for exact).",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "exact_limit",
+        "max_cover",
+        "method",
+        "ratio_symbol",
+        "ratio_value"
+      ],
+      "type": "object"
+    },
+    "BasisCostSelectRequest": {
+      "description": "成本感知选择请求：测量基请求 + 声明成本 + 声明目标轴 + 声明逐维预算。",
+      "properties": {
+        "basis": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/MeasurementBasisRequest"
+            }
+          ],
+          "description": "既有测量基请求（candidates/targets/operations/exact_limit 原样复用，不另立形状）。"
+        },
+        "budgets": {
+          "additionalProperties": {
+            "format": "double",
+            "type": "number"
+          },
+          "default": {},
+          "description": "调用方声明的逐维预算上限（硬约束；空 = 不设预算）。",
+          "type": "object"
+        },
+        "costs": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "调用方声明的逐 tap 成本（开放维名；数值维才可定价/计预算）。",
+          "type": "object"
+        },
+        "objective": {
+          "description": "调用方声明要最小化的成本维名（单轴，不聚合）。",
+          "type": "string"
+        },
+        "provenance": {
+          "description": "出处。",
+          "type": "string"
+        },
+        "schema": {
+          "description": "格式版本。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "basis",
+        "objective",
+        "provenance",
+        "schema"
+      ],
+      "type": "object"
+    },
+    "BasisGap": {
+      "description": "One wanted schema that the basis does not cover, with the reason.",
+      "properties": {
+        "reason": {
+          "description": "`no_producer_chain`, `greedy_local_optimum` or `exact_search_limit`.",
+          "type": "string"
+        },
+        "schema": {
+          "description": "Wanted schema left uncovered.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "reason",
+        "schema"
+      ],
+      "type": "object"
+    },
+    "BudgetLine": {
+      "description": "一条预算轴读数。",
+      "properties": {
+        "dimension": {
+          "description": "成本维名。",
+          "type": "string"
+        },
+        "limit": {
+          "description": "调用方声明的上限。",
+          "format": "double",
+          "type": "number"
+        },
+        "used": {
+          "description": "选中 tap 在该维的合计。",
+          "format": "double",
+          "type": "number"
+        },
+        "within": {
+          "description": "是否在上限内（必须等于复算）。",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "dimension",
+        "limit",
+        "used",
+        "within"
+      ],
+      "type": "object"
+    },
+    "FrontierEntry": {
+      "description": "前沿上的一条可行选择（覆盖数 ↑、声明目标成本 ↓ 的非支配解）。",
+      "properties": {
+        "cost_totals": {
+          "additionalProperties": {
+            "format": "double",
+            "type": "number"
+          },
+          "description": "该选择的逐维成本合计（其余维只携带，不参与排序）。",
+          "type": "object"
+        },
+        "covered": {
+          "description": "覆盖的 want 数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "selected": {
+          "description": "选中的 L1 tap（排序）。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "cost_totals",
+        "covered",
+        "selected"
+      ],
+      "type": "object"
+    },
+    "MeasurementBasisRequest": {
+      "description": "A basis request: declared taps, declared wants, and the declared operation surface.\n\n`operations` is data, not a catalog lookup: the CLI injects the current catalog's read-only deterministic surface so the answer stays replayable from the artifact alone.",
+      "properties": {
+        "candidates": {
+          "description": "L1 schemas the caller is willing to measure.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "exact_limit": {
+          "description": "Candidate count above which exact subset search is skipped for greedy coverage.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "operations": {
+          "default": [],
+          "description": "Declared operation surface; empty means nothing is derivable, which is reported as gaps rather than guessed from a hidden catalog.",
+          "items": {
+            "$ref": "#/definitions/OperationSpec"
+          },
+          "type": "array"
+        },
+        "schema": {
+          "description": "Schema id; must equal [`SCHEMA_MEASUREMENT_BASIS_REQUEST`].",
+          "type": "string"
+        },
+        "targets": {
+          "description": "Wanted schemas the basis must cover.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "candidates",
+        "exact_limit",
+        "schema",
+        "targets"
+      ],
+      "type": "object"
+    },
+    "OperationConstraint": {
+      "description": "One declared cross-port constraint over operation input roles.",
+      "properties": {
+        "kind": {
+          "description": "One of `at_least_one`, `at_most_one`, `exactly_one`, `all_or_none`.",
+          "type": "string"
+        },
+        "ports": {
+          "description": "Port roles participating in the constraint.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "kind",
+        "ports"
+      ],
+      "type": "object"
+    },
+    "OperationPort": {
+      "description": "One declared operation input port.",
+      "properties": {
+        "required": {
+          "default": true,
+          "description": "Whether the operation can run when this port is absent.",
+          "type": "boolean"
+        },
+        "role": {
+          "description": "Port role.",
+          "type": "string"
+        },
+        "schema": {
+          "description": "Required schema.",
+          "type": "string"
+        },
+        "value": {
+          "description": "Explicit named-value binding (T2-13). When set, this port consumes the caller-provided value with exactly this name; the name must be declared with a matching schema. When absent, a unique value of the schema binds directly, and multiple values bind by `role == name` or fail as ambiguous.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "role",
+        "schema"
+      ],
+      "type": "object"
+    },
+    "OperationSpec": {
+      "description": "One declared operation usable by the planner.",
+      "properties": {
+        "component": {
+          "description": "Owning component.",
+          "type": "string"
+        },
+        "constraints": {
+          "default": [],
+          "description": "Cross-port constraints over input roles.",
+          "items": {
+            "$ref": "#/definitions/OperationConstraint"
+          },
+          "type": "array"
+        },
+        "deterministic": {
+          "description": "The planner only admits deterministic operations.",
+          "type": "boolean"
+        },
+        "id": {
+          "description": "Operation id.",
+          "type": "string"
+        },
+        "inputs": {
+          "description": "Required input ports.",
+          "items": {
+            "$ref": "#/definitions/OperationPort"
+          },
+          "type": "array"
+        },
+        "output_schema": {
+          "description": "Output schema.",
+          "type": "string"
+        },
+        "read_only": {
+          "description": "The planner only admits read-only operations.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "component",
+        "deterministic",
+        "id",
+        "inputs",
+        "output_schema",
+        "read_only"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "`atlas.basis_cost_selection/1` 根对象：内嵌请求，使规则可独立复算全部结论。",
+  "properties": {
+    "approximation": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Approximation"
+        }
+      ],
+      "description": "计算保证（exact/greedy + 近似因子 + 声明的 exact_limit）。"
+    },
+    "budget_lines": {
+      "description": "逐预算轴读数（按维名排序）。",
+      "items": {
+        "$ref": "#/definitions/BudgetLine"
+      },
+      "type": "array"
+    },
+    "complete": {
+      "description": "是否覆盖全部 wants。",
+      "type": "boolean"
+    },
+    "cost_totals": {
+      "additionalProperties": {
+        "format": "double",
+        "type": "number"
+      },
+      "description": "选中 tap 的逐维成本合计（只汇总数值维）。",
+      "type": "object"
+    },
+    "covered_q": {
+      "description": "被覆盖的 wants（排序）。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "evaluations": {
+      "description": "实际检查的子集数（穷举）或贪心轮数。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "frontier": {
+      "description": "可行子集的 Pareto 前沿（只在穷举模式产出；贪心为空）。",
+      "items": {
+        "$ref": "#/definitions/FrontierEntry"
+      },
+      "type": "array"
+    },
+    "provenance": {
+      "description": "出处。",
+      "type": "string"
+    },
+    "request": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/BasisCostSelectRequest"
+        }
+      ],
+      "description": "内嵌请求（复算依据）。"
+    },
+    "schema": {
+      "description": "格式版本。",
+      "type": "string"
+    },
+    "selected": {
+      "description": "选中的 L1 tap（排序；无可行解时为空）。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "uncovered_q": {
+      "description": "未覆盖的 wants，逐条带原因。",
+      "items": {
+        "$ref": "#/definitions/BasisGap"
+      },
+      "type": "array"
+    },
+    "unpriced": {
+      "description": "缺数值成本而被排除的候选（排序去重）。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "approximation",
+    "budget_lines",
+    "complete",
+    "cost_totals",
+    "covered_q",
+    "evaluations",
+    "frontier",
+    "provenance",
+    "request",
+    "schema",
+    "selected",
+    "uncovered_q",
+    "unpriced"
+  ],
+  "title": "BasisCostSelection",
+  "type": "object"
+}

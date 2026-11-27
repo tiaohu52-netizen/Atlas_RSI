@@ -1,0 +1,62 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "解析参照请求（`atlas.spectral_reference_request/1`）。",
+  "properties": {
+    "gamma": {
+      "default": null,
+      "description": "维度比 `gamma = p/n`；缺失 ⇒ `missing`。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "moment_decl": {
+      "default": null,
+      "description": "矩条件声明（`mu4` / `variance_finite`）；`variance_finite=false` ⇒ `undetermined(heavy_tail)`。"
+    },
+    "n": {
+      "default": null,
+      "description": "样本数（有限 n 修正用；缺失时有限 n 项不产出）。",
+      "format": "uint64",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "normalization": {
+      "default": null,
+      "description": "归一化约定（`trace_over_p` / ...）；记录进 provenance，不写死默认。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "p": {
+      "default": null,
+      "description": "特征数（有限 n 修正用）。",
+      "format": "uint64",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "population_spectrum": {
+      "default": null,
+      "description": "总体谱分布 `H` 的声明（离散/连续）；MP 是 `H` 显式声明为 `delta_{sigma^2}` 时的特例。"
+    },
+    "sigma2": {
+      "default": null,
+      "description": "条目方差 `sigma^2`；缺失 ⇒ `missing`（不得用默认 1 顶替）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    }
+  },
+  "title": "ReferenceRequest",
+  "type": "object"
+}

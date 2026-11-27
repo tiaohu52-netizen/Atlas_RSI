@@ -1,0 +1,109 @@
+{
+  "id": "ir.producers.model_metrics.map",
+  "document_kind": "指标 ⇒ 公式名 登记表（不是契约文档：不自定义 schema id、不自带版本号，契约一律来自 `atlas schema --all`）",
+  "meta": {
+    "purpose": "把被删除的 Python 指标 DSL（原 atlas_runtime/selfdirect.py 的 ATOMS / UNARY_OPS / BINARY_OPS / OPS / UNIT_BY_OP / DIRECTION_BY_OP / _eval）逐个改写成 **按公式名引用的 IR 公式**；本文件是那张映射的登记表。",
+    "authority": "登记，不是能力声明。expressible 的条目状态为 defined（可由 atlas compute run 求值，见同目录 *.computation.json）；needs_formula 的条目状态为 defined + needs_backend，**没有**任何 Python 实现。",
+    "source_design": "docs/DESIGN_IR_AND_PYTHON_STANDARD_20261101.md §3.2 PY-4 / §5 阶段 3",
+    "verify": [
+      "atlas formula list",
+      "atlas compute run ir/producers/model_metrics/<name>.computation.json --out /tmp/<name>.result.json"
+    ],
+    "note": "op 名字一律取 `atlas formula list` 已登记的公式名（crates/atlas-formula/formulas/*.atlas）。这里不重述任何算术：公式定义只有一份，在公式库里。"
+  },
+  "formula_source_of_truth": [
+    "crates/atlas-formula/formulas/slice.atlas",
+    "crates/atlas-formula/formulas/model_math.atlas",
+    "crates/atlas-formula/formulas/estimator.atlas"
+  ],
+  "metrics": [
+    {
+      "old_dsl_op": "l2",
+      "unit": "与元素同单位（原 DSL 标 norm）",
+      "status": "expressible",
+      "formula": "slice_norm",
+      "signature": "(x: u[]) -> u",
+      "ir": "ir/producers/model_metrics/l2.computation.json",
+      "note": "原 DSL 的实现是 sqrt(sum(x*x)) 的按名分派；现在是公式名引用，算术只存在于公式库里。"
+    },
+    {
+      "old_dsl_op": "cos",
+      "unit": "cosine / ratio",
+      "status": "expressible",
+      "formula": "slice_cos",
+      "signature": "(x: u[], y: u[]) -> cosine",
+      "ir": "ir/producers/model_metrics/cos.computation.json",
+      "note": "两两余弦矩阵用 cos_matrix（命名轴 [row, feat] × [col, feat] -> [row, col]）；逐对余弦用 slice_cos。"
+    },
+    {
+      "old_dsl_op": "ratio",
+      "unit": "ratio",
+      "status": "expressible",
+      "formula": "ratio",
+      "signature": "(x: u, y: u) -> ratio",
+      "ir": "ir/producers/model_metrics/ratio.computation.json",
+      "note": "份额用 share（同一条代数，返回单位不同）；两者都在 slice.atlas 里是数据。"
+    },
+    {
+      "old_dsl_op": "entropy",
+      "unit": "nat（无量纲对数；类型检查禁止给有单位的量取 log）",
+      "status": "expressible",
+      "formula": "entropy",
+      "signature": "(p: scalar[vocab], floor: scalar) -> scalar",
+      "also": ["softmax_entropy (logits 出发)", "kl", "nll", "nll_mean"],
+      "ir": "ir/producers/model_metrics/entropy.computation.json",
+      "note": "clamp 下限 floor 是**显式口径参数**，必须由 IR 给出（PY-6：不许在实现里藏 epsilon）。",
+      "caliber_parameters": ["floor"]
+    },
+    {
+      "old_dsl_op": "rms",
+      "status": "expressible",
+      "formula": "rms",
+      "signature": "(x: u[pos, feat]) -> u",
+      "why_resolved": "公式已登记：crates/atlas-formula/formulas/model_math.atlas:80 `rms<u>(x: u[pos, feat]) -> u = sqrt(mean(x .* x))`。旧 why 说「公式库里没有这个名字」已过时（2026-11-03 公式库 34→39 批次补上了本名）；slice_norm = sqrt(sum(x*x)) 差 1/n 因子，仍是另一个量，未冒充。",
+      "ir": "ir/producers/model_metrics/rms.computation.json",
+      "verified": "2026-11-16：atlas compute run ⇒ o.rms = 3.5355339059327378（x=[[3,4]]，√12.5）；atlas compute check ok"
+    },
+    {
+      "old_dsl_op": "mean_abs",
+      "status": "expressible",
+      "formula": "mean_abs",
+      "signature": "(x: u[pos, feat]) -> u",
+      "why_resolved": "公式已登记：crates/atlas-formula/formulas/model_math.atlas:73 `mean_abs<u>(x: u[pos, feat]) -> u = mean(abs(x))`。旧 why 的阻塞（abs 是内核、无可引用公式名）已由具名公式消除。",
+      "ir": "ir/producers/model_metrics/mean_abs.computation.json",
+      "verified": "2026-11-16：atlas compute run ⇒ o.mean_abs = 3.5（x=[[3,-4]]）；atlas compute check ok"
+    },
+    {
+      "old_dsl_op": "effective_rank",
+      "status": "needs_formula",
+      "needs_formula": "covariance/Gram 矩阵的特征值原语（谱有效秩）",
+      "why": "需要协方差/ Gram 矩阵的**特征值**（exp(熵(归一化特征值))，文献名 effective rank（Roy & Vetterli, 2007））。公式语言里没有 eigvalsh，也没有按轴的特征值原语；这不是「写不出来」的措辞问题，是缺原语。原 DSL 用 np.linalg.eigvalsh 在 Python 里算，属于 PY-1/PY-4 违例，已删除。",
+      "prerequisite": "表达式子语言需要特征值原语（设计 §2.1 未覆盖；§2.2 的求解推导也不覆盖谱分解）",
+      "renamed_to": {
+        "formula": "coordinate_energy_effective_count",
+        "signature": "(x: u[pos, vocab], floor: scalar) -> count",
+        "ir": "ir/producers/model_metrics/coordinate_energy_effective_count.computation.json",
+        "note": "历史名 effective_rank 已按 PROTOCOL §1.4 改指**坐标能量有效份数**（每行 |x|² 归一分布的 exp(H(p))）并已登记 expressible（2026-11-16 验证：atlas compute run ⇒ 1.9220997241070779，x=[[3,4]]、floor=1e-12）。它与谱有效秩**不是同一量**：本条目保留旧 DSL 语义（谱分解路线）的缺口，改名不消掉这个缺口。"
+      },
+      "ir": null
+    },
+    {
+      "old_dsl_op": "spectral_gap",
+      "status": "expressible",
+      "formula": "spectral_gap",
+      "signature": "(e: u[spec], first: index, second: index) -> u",
+      "why_resolved": "谱间隙本身已登记：crates/atlas-formula/formulas/model_math.atlas:223 `spectral_gap<u>(e: u[spec], first: index, second: index) -> u = gather(sort_desc(e), first, spec) - gather(sort_desc(e), second, spec)`。两个名次是**显式口径输入**（不写死在公式里）；走有序谱而不是「置零再取 max」，因为重根（λ1 = λ2）时真间隙是 0，置零法会取到 λ3 虚高。",
+      "ir": "ir/producers/model_metrics/spectral_gap.computation.json",
+      "verified": "2026-11-16：atlas compute run ⇒ o.spectral_gap = 1（e=[4,1,3,2]、first=0、second=1，乱序谱证明公式内排序生效）；atlas compute check ok",
+      "residual_gap": "旧 DSL 的 spectral_gap 含**从矩阵取谱**（np.linalg.svd → svdvals）步骤；矩阵→谱的原语缺口保留在本字段，不因谱间隙公式登记而消掉。已观测谱的上游：J1 `weights.spectrum` / K9 `spectral.reference`。"
+    }
+  ],
+  "address_layer": {
+    "kept_in_python": "atlas_runtime/tensor_capture.py —— 只做「地址 ⇒ 张量」（act / param / grad / update 桶 + 末轴切片），没有桶名单、没有算子表、没有归约。",
+    "removed_from_python": "atlas_runtime/selfdirect.py（ATOMS / UNARY_OPS / BINARY_OPS / OPS / UNIT_BY_OP / DIRECTION_BY_OP / _eval / metric_values / discover / select_grad_targets / envelope_stats / probe_training）与 atlas_runtime/selfexpr.py（文本 DSL 语法）；原文见 work/ir_python_standard_20261101/retired/。",
+    "needs_rust_component": "formula_eval_on_captured_tensor —— 把已捕获张量交给公式引擎按公式名求值的那条边（现在 atlas compute run 只吃 computation 文档里的 inline value 或 tensor 引用；worker 侧还没有「捕获 + 求公式」的 op）。"
+  },
+  "direction_by_op_replaced_by": {
+    "note": "原 DIRECTION_BY_OP（higher_better / lower_better / two_sided）是给护栏用的**塌陷方向**判断，属于 L3 裁定输入；Python 侧已删除。它不是公式，也不该是：方向是「和哪个参照比」的问题，由 Rust 侧比较/判定组件按声明的参照给出（authority = proposal）。"
+  }
+}

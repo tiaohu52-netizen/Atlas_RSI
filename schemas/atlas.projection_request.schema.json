@@ -1,0 +1,67 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "一次轨迹投影与 SFT 请求。",
+  "properties": {
+    "expert_trajectory": {
+      "description": "离策略专家轨迹。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "learning_rate": {
+      "description": "SFT 学习率。",
+      "format": "double",
+      "type": "number"
+    },
+    "mcmc_steps": {
+      "description": "对称 MH 的迭代数。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "prior_trajectories": {
+      "description": "base 提案器的已有轨迹，用于估计初始转移分布与能力保持读数。",
+      "items": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "description": "契约 id。",
+      "type": "string"
+    },
+    "seed": {
+      "description": "MCMC 种子。",
+      "format": "uint64",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "sft_steps": {
+      "description": "投影后轨迹上的全批量 SFT 步数。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "smoothing": {
+      "description": "base bigram 的加平滑量（必须为正，不许用零概率屏蔽专家动作）。",
+      "format": "double",
+      "type": "number"
+    }
+  },
+  "required": [
+    "expert_trajectory",
+    "learning_rate",
+    "mcmc_steps",
+    "prior_trajectories",
+    "schema",
+    "seed",
+    "sft_steps",
+    "smoothing"
+  ],
+  "title": "ProjectionRequest",
+  "type": "object"
+}

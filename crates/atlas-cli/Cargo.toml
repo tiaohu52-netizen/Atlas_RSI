@@ -1,0 +1,51 @@
+[package]
+name = "atlas-cli"
+default-run = "atlas"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Atlas agent runtime, scientific tools, and MCP server"
+
+[[bin]]
+name = "atlas"
+path = "src/main.rs"
+
+[[bin]]
+name = "atlas-desktop"
+path = "src/desktop_launcher.rs"
+
+# 控制面与 torch 无关；bundle 比较用标准 base64 解码并校验编码。
+[dependencies]
+atlas-core = { path = "../atlas-core" }
+atlas-desktop = { path = "../atlas-desktop" }
+atlas-store = { path = "../atlas-store" }
+atlas-check = { path = "../atlas-check" }
+atlas-prescribe = { path = "../atlas-prescribe" }
+atlas-selfmeasure = { path = "../atlas-selfmeasure" }
+atlas-ledger = { path = "../atlas-ledger" }
+atlas-space = { path = "../atlas-space" }
+atlas-backend = { path = "../atlas-backend" }
+atlas-compute = { path = "../atlas-compute" }
+atlas-formula = { path = "../atlas-formula" }
+atlas-observe = { path = "../atlas-observe" }
+atlas-assembly = { path = "../atlas-assembly" }
+atlas-capability = { path = "../atlas-capability" }
+atlas-recursion = { path = "../atlas-recursion" }
+atlas-session = { path = "../atlas-session" }
+atlas-flow = { path = "../atlas-flow" }
+atlas-registry = { path = "../atlas-registry" }
+atlas-tokens = { path = "../atlas-tokens" }
+atlas-role = { path = "../atlas-role" }
+atlas-explore = { path = "../atlas-explore" }
+atlas-digest = { path = "../atlas-digest" }
+serde = { workspace = true }
+serde_json = { workspace = true }
+schemars = { workspace = true }
+thiserror = { workspace = true }
+sha2 = { workspace = true }
+hex = { workspace = true }
+base64 = "0.22"
+fs2 = "0.4.3"
+getrandom = "0.3"
+tiny_http = "0.12"

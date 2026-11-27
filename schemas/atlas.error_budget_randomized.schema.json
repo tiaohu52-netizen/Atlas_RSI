@@ -1,0 +1,87 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "读数（产物 `atlas.error_budget_randomized/1`）。",
+  "properties": {
+    "bound": {
+      "description": "失败概率界 / Yao 下界。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "cert_kind": {
+      "description": "来源强度：`proven` / `conjectured` / `sampled`。",
+      "type": "string"
+    },
+    "details": {
+      "description": "模式相关的细节。"
+    },
+    "gaps": {
+      "default": [],
+      "description": "具名缺口。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "mode": {
+      "description": "模式回显。",
+      "type": "string"
+    },
+    "provenance": {
+      "description": "输入来源与级别。"
+    },
+    "reason": {
+      "description": "非 ready 时必填。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "required_bits": {
+      "description": "反解出的所需位数。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "产物 schema 标识。",
+      "type": "string"
+    },
+    "scheme_gate": {
+      "description": "方案闸：`passed` / `refused` / `not_applicable`。",
+      "type": "string"
+    },
+    "status": {
+      "description": "`ready` / `partial` / `undetermined` / `needs_backend`。",
+      "type": "string"
+    },
+    "theorem_used": {
+      "description": "用到的定理。",
+      "type": "string"
+    },
+    "upgrade_ceiling": {
+      "description": "短摘要能升级到的最强来源强度。",
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "cert_kind",
+    "details",
+    "mode",
+    "provenance",
+    "schema",
+    "scheme_gate",
+    "status",
+    "theorem_used"
+  ],
+  "title": "ErrorBudgetReading",
+  "type": "object"
+}

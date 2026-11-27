@@ -1,0 +1,68 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "ReviewCheck": {
+      "description": "一条复核项。",
+      "properties": {
+        "detail": {
+          "description": "说明。",
+          "type": "string"
+        },
+        "id": {
+          "description": "检查 id。",
+          "type": "string"
+        },
+        "status": {
+          "description": "`ok` / `violated` / `undetermined` / `missing`。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "detail",
+        "id",
+        "status"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "复核产物。",
+  "properties": {
+    "checks": {
+      "default": [],
+      "description": "逐项检查。",
+      "items": {
+        "$ref": "#/definitions/ReviewCheck"
+      },
+      "type": "array"
+    },
+    "conclusion": {
+      "description": "结论状态，固定 `undetermined`。",
+      "type": "string"
+    },
+    "conclusion_reason": {
+      "description": "结论为何不能更强。",
+      "type": "string"
+    },
+    "plan_id": {
+      "description": "被复核的计划 id。",
+      "type": "string"
+    },
+    "protocol": {
+      "description": "协议状态：`valid` / `invalid` / `undetermined`。",
+      "type": "string"
+    },
+    "schema": {
+      "description": "契约标识。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "conclusion",
+    "conclusion_reason",
+    "plan_id",
+    "protocol",
+    "schema"
+  ],
+  "title": "ExperimentReview",
+  "type": "object"
+}

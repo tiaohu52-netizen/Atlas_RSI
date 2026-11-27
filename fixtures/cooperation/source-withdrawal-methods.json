@@ -1,0 +1,87 @@
+{
+  "schema": "atlas.math_method_manifest/1",
+  "formula_sources": [
+    "formula outline_withholding_probs(logp00: scalar[vocab], logp01: scalar[vocab], logp11: scalar[vocab], strength: scalar) -> scalar[vocab] =\n  softmax(logp11 - strength * (logp01 - logp00), vocab)\n"
+  ],
+  "methods": [
+    {
+      "id": "math.outline_withholding_probs",
+      "formula": "outline_withholding_probs",
+      "ports": {
+        "neither": {
+          "schema": "research.source_visibility_log_probs/1",
+          "subject_pointer": "/subject",
+          "context_pointers": {"vocabulary": "/vocabulary"},
+          "requires": {"/visibility": "00"}
+        },
+        "outline_only": {
+          "schema": "research.source_visibility_log_probs/1",
+          "subject_pointer": "/subject",
+          "context_pointers": {"vocabulary": "/vocabulary"},
+          "requires": {"/visibility": "01"}
+        },
+        "joint": {
+          "schema": "research.source_visibility_log_probs/1",
+          "subject_pointer": "/subject",
+          "context_pointers": {"vocabulary": "/vocabulary"},
+          "requires": {"/visibility": "11"}
+        },
+        "strength": {
+          "schema": "research.outline_withholding_strength/1",
+          "subject_pointer": "/subject",
+          "context_pointers": {"vocabulary": "/vocabulary"}
+        }
+      },
+      "args": [
+        {
+          "port": "neither",
+          "pointer": "/value",
+          "role": "logp00",
+          "quantity": "next_token_natural_log_probability",
+          "estimator": "normalized_next_token_log_probability",
+          "unit": "scalar",
+          "rank": 1,
+          "axes": ["vocab"]
+        },
+        {
+          "port": "outline_only",
+          "pointer": "/value",
+          "role": "logp01",
+          "quantity": "next_token_natural_log_probability",
+          "estimator": "normalized_next_token_log_probability",
+          "unit": "scalar",
+          "rank": 1,
+          "axes": ["vocab"]
+        },
+        {
+          "port": "joint",
+          "pointer": "/value",
+          "role": "logp11",
+          "quantity": "next_token_natural_log_probability",
+          "estimator": "normalized_next_token_log_probability",
+          "unit": "scalar",
+          "rank": 1,
+          "axes": ["vocab"]
+        },
+        {
+          "port": "strength",
+          "pointer": "/value",
+          "role": "strength",
+          "quantity": "outline_withholding_strength",
+          "estimator": "caller_supplied_parameter",
+          "unit": "scalar",
+          "rank": 0,
+          "axes": []
+        }
+      ],
+      "output": {
+        "schema": "research.outline_withholding_probabilities/1",
+        "quantity": "next_token_probability",
+        "estimator": "outline_withholding_odds",
+        "unit": "scalar",
+        "rank": 1,
+        "axes": ["vocab"]
+      }
+    }
+  ]
+}

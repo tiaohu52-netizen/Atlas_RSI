@@ -1,0 +1,1148 @@
+{
+  "schema": "atlas.forward_observation_cache_evidence/1",
+  "environment": {
+    "python": "3.11.15",
+    "torch": "2.8.0+cpu",
+    "transformers": "5.12.1",
+    "device": "cpu",
+    "cpu_threads": 1
+  },
+  "receipt_source": "python/atlas_worker.py --device cpu, one NDJSON request per line, done receipts",
+  "reproduction": [
+    "python",
+    "-B",
+    "examples/verify_forward_observation_cache.py",
+    "--temp-root",
+    "<existing scratch directory>"
+  ],
+  "scope": "local checkpoints at the recorded revisions, measured serialized file lengths, fixed read-only future replay",
+  "contracts": {
+    "model_revisions": {
+      "qwen": "060db6499f32faf8b98477b0a26969ef7d8b9987",
+      "tinystories": "77f1b168e219585646439073245fe87e56b3023e"
+    },
+    "token_ids": [
+      17,
+      43,
+      2
+    ],
+    "selectors": [
+      {
+        "axis": -2,
+        "index": {
+          "at": -1
+        }
+      },
+      {
+        "axis": -1,
+        "index": {
+          "range": {
+            "start": 0,
+            "end": 3
+          }
+        }
+      }
+    ],
+    "qwen_module": "model.layers.0.self_attn.q_proj",
+    "tinystories_module": "transformer.h.0.attn.attention.q_proj",
+    "qwen_object_bytes": 8,
+    "receipts": [
+      {
+        "n_forward": 1,
+        "tensor_reads": 1,
+        "hook_registrations": 1,
+        "cache": {
+          "status": "ineligible",
+          "hits": 0,
+          "eligible_observations": 0,
+          "replayed_from_values": 0,
+          "product_hits": 0,
+          "writes": 0,
+          "reason": "no compatible pure forward contract and execution identity"
+        },
+        "consumers": {
+          "query": {
+            "status": "observed",
+            "dtype": "torch.bfloat16",
+            "shape": [
+              1,
+              1,
+              4
+            ],
+            "origin": "forward",
+            "payload_bytes": 8,
+            "payload_sha256": "sha256:dae84a1ffaa447870dadf62eba1564618a8c6c311105417cecc7988b983db8a7"
+          }
+        },
+        "scenario": "qwen_no_claim",
+        "process": 1
+      },
+      {
+        "n_forward": 1,
+        "tensor_reads": 1,
+        "hook_registrations": 1,
+        "cache": {
+          "status": "ineligible",
+          "hits": 0,
+          "eligible_observations": 0,
+          "replayed_from_values": 0,
+          "product_hits": 0,
+          "writes": 0,
+          "reason": "no compatible pure forward contract and execution identity"
+        },
+        "consumers": {
+          "query": {
+            "status": "observed",
+            "dtype": "torch.bfloat16",
+            "shape": [
+              1,
+              1,
+              4
+            ],
+            "origin": "forward",
+            "payload_bytes": 8,
+            "payload_sha256": "sha256:dae84a1ffaa447870dadf62eba1564618a8c6c311105417cecc7988b983db8a7"
+          }
+        },
+        "scenario": "qwen_no_claim_repeat",
+        "process": 1
+      },
+      {
+        "n_forward": 1,
+        "tensor_reads": 1,
+        "hook_registrations": 1,
+        "cache": {
+          "status": "miss",
+          "hits": 0,
+          "eligible_observations": 1,
+          "replayed_from_values": 0,
+          "product_hits": 0,
+          "writes": 1,
+          "execution_contract": {
+            "authority": "caller",
+            "declaration": {
+              "basis": "Read-only checkpoint with no externally attached state. Paired ordinary CPU output check.",
+              "pure": true,
+              "revision": "060db6499f32faf8b98477b0a26969ef7d8b9987",
+              "scope": "CPU eval, fixed explicit token batch, request-local state"
+            }
+          }
+        },
+        "consumers": {
+          "query": {
+            "status": "observed",
+            "dtype": "torch.bfloat16",
+            "shape": [
+              1,
+              1,
+              4
+            ],
+            "origin": "forward",
+            "payload_bytes": 8,
+            "payload_sha256": "sha256:dae84a1ffaa447870dadf62eba1564618a8c6c311105417cecc7988b983db8a7"
+          }
+        },
+        "scenario": "qwen_caller_cold",
+        "process": 1
+      },
+      {
+        "n_forward": 1,
+        "tensor_reads": 1,
+        "hook_registrations": 1,
+        "cache": {
+          "status": "miss",
+          "hits": 0,
+          "eligible_observations": 1,
+          "replayed_from_values": 0,
+          "product_hits": 0,
+          "writes": 1,
+          "execution_contract": {
+            "authority": "provider",
+            "provider": "builtin:gpt_neo_cpu",
+            "declaration": {
+              "basis": "request-local forward state and TinyStories-1M byte-preserving replay",
+              "pure": true,
+              "revision": "transformers.GPTNeoForCausalLM/cpu-eager/1",
+              "scope": "stock GPT-Neo CPU eager evaluation without existing KV state"
+            }
+          }
+        },
+        "consumers": {
+          "query": {
+            "status": "observed",
+            "dtype": "torch.float32",
+            "shape": [
+              1,
+              1,
+              4
+            ],
+            "origin": "forward",
+            "payload_bytes": 16,
+            "payload_sha256": "sha256:2d0a92d61c6c6840b53c42bb1dc4e0f228dcf23a2735dd141893243f02d67d0e"
+          }
+        },
+        "scenario": "tinystories_provider_cold",
+        "process": 1
+      },
+      {
+        "n_forward": 0,
+        "tensor_reads": 0,
+        "hook_registrations": 0,
+        "cache": {
+          "status": "hit",
+          "hits": 1,
+          "eligible_observations": 1,
+          "replayed_from_values": 1,
+          "product_hits": 0,
+          "writes": 0,
+          "execution_contract": {
+            "authority": "caller",
+            "declaration": {
+              "basis": "Read-only checkpoint with no externally attached state. Paired ordinary CPU output check.",
+              "pure": true,
+              "revision": "060db6499f32faf8b98477b0a26969ef7d8b9987",
+              "scope": "CPU eval, fixed explicit token batch, request-local state"
+            }
+          }
+        },
+        "consumers": {
+          "query": {
+            "status": "observed",
+            "dtype": "torch.bfloat16",
+            "shape": [
+              1,
+              1,
+              4
+            ],
+            "origin": "cache",
+            "payload_bytes": 8,
+            "payload_sha256": "sha256:dae84a1ffaa447870dadf62eba1564618a8c6c311105417cecc7988b983db8a7"
+          }
+        },
+        "scenario": "qwen_caller_hot",
+        "process": 2
+      },
+      {
+        "n_forward": 1,
+        "tensor_reads": 1,
+        "hook_registrations": 1,
+        "cache": {
+          "status": "miss",
+          "hits": 0,
+          "eligible_observations": 1,
+          "replayed_from_values": 0,
+          "product_hits": 0,
+          "writes": 1,
+          "execution_contract": {
+            "authority": "caller",
+            "declaration": {
+              "basis": "Read-only checkpoint with no externally attached state. Paired ordinary CPU output check.",
+              "pure": true,
+              "revision": "060db6499f32faf8b98477b0a26969ef7d8b9987",
+              "scope": "CPU eval, fixed explicit token batch, request-local state, alternate policy namespace"
+            }
+          }
+        },
+        "consumers": {
+          "query": {
+            "status": "observed",
+            "dtype": "torch.bfloat16",
+            "shape": [
+              1,
+              1,
+              4
+            ],
+            "origin": "forward",
+            "payload_bytes": 8,
+            "payload_sha256": "sha256:dae84a1ffaa447870dadf62eba1564618a8c6c311105417cecc7988b983db8a7"
+          }
+        },
+        "scenario": "qwen_other_scope",
+        "process": 2
+      },
+      {
+        "n_forward": 1,
+        "tensor_reads": 1,
+        "hook_registrations": 1,
+        "cache": {
+          "status": "ineligible",
+          "hits": 0,
+          "eligible_observations": 0,
+          "replayed_from_values": 0,
+          "product_hits": 0,
+          "writes": 0,
+          "reason": "no compatible pure forward contract and execution identity"
+        },
+        "consumers": {
+          "query": {
+            "status": "observed",
+            "dtype": "torch.bfloat16",
+            "shape": [
+              1,
+              1,
+              4
+            ],
+            "origin": "forward",
+            "payload_bytes": 8,
+            "payload_sha256": "sha256:dae84a1ffaa447870dadf62eba1564618a8c6c311105417cecc7988b983db8a7"
+          }
+        },
+        "scenario": "qwen_claim_removed",
+        "process": 2
+      },
+      {
+        "n_forward": 0,
+        "tensor_reads": 0,
+        "hook_registrations": 0,
+        "cache": {
+          "status": "hit",
+          "hits": 1,
+          "eligible_observations": 1,
+          "replayed_from_values": 1,
+          "product_hits": 0,
+          "writes": 0,
+          "execution_contract": {
+            "authority": "provider",
+            "provider": "builtin:gpt_neo_cpu",
+            "declaration": {
+              "basis": "request-local forward state and TinyStories-1M byte-preserving replay",
+              "pure": true,
+              "revision": "transformers.GPTNeoForCausalLM/cpu-eager/1",
+              "scope": "stock GPT-Neo CPU eager evaluation without existing KV state"
+            }
+          }
+        },
+        "consumers": {
+          "query": {
+            "status": "observed",
+            "dtype": "torch.float32",
+            "shape": [
+              1,
+              1,
+              4
+            ],
+            "origin": "cache",
+            "payload_bytes": 16,
+            "payload_sha256": "sha256:2d0a92d61c6c6840b53c42bb1dc4e0f228dcf23a2735dd141893243f02d67d0e"
+          }
+        },
+        "scenario": "tinystories_provider_hot",
+        "process": 2
+      }
+    ]
+  },
+  "future_queries": {
+    "model_revision": "77f1b168e219585646439073245fe87e56b3023e",
+    "source_file_bytes": 1696,
+    "source_receipt": {
+      "n_forward": 1,
+      "tensor_reads": 2,
+      "hook_registrations": 2,
+      "cache": {
+        "status": "miss",
+        "hits": 0,
+        "eligible_observations": 2,
+        "replayed_from_values": 0,
+        "product_hits": 0,
+        "writes": 2,
+        "execution_contract": {
+          "authority": "provider",
+          "provider": "builtin:gpt_neo_cpu",
+          "declaration": {
+            "basis": "request-local forward state and TinyStories-1M byte-preserving replay",
+            "pure": true,
+            "revision": "transformers.GPTNeoForCausalLM/cpu-eager/1",
+            "scope": "stock GPT-Neo CPU eager evaluation without existing KV state"
+          }
+        }
+      },
+      "consumers": {
+        "q": {
+          "status": "observed",
+          "dtype": "torch.float32",
+          "shape": [
+            1,
+            1,
+            4
+          ],
+          "origin": "forward",
+          "summary": {
+            "shape": {
+              "status": "observed",
+              "value": [
+                1,
+                1,
+                4
+              ],
+              "unit": "count",
+              "derivation": {
+                "method": "shape_fact"
+              },
+              "origin": "forward"
+            }
+          },
+          "payload_bytes": 16,
+          "payload_sha256": "sha256:2d0a92d61c6c6840b53c42bb1dc4e0f228dcf23a2735dd141893243f02d67d0e"
+        },
+        "v": {
+          "status": "observed",
+          "dtype": "torch.float32",
+          "shape": [
+            1,
+            1,
+            4
+          ],
+          "origin": "forward",
+          "summary": {
+            "shape": {
+              "status": "observed",
+              "value": [
+                1,
+                1,
+                4
+              ],
+              "unit": "count",
+              "derivation": {
+                "method": "shape_fact"
+              },
+              "origin": "forward"
+            }
+          }
+        }
+      }
+    },
+    "source_request": {
+      "op": "forward_observe",
+      "input_ids": [
+        17,
+        43,
+        2
+      ],
+      "max_retained_bytes": 16,
+      "consumers": {
+        "q": {
+          "module": "transformer.h.0.attn.attention.q_proj",
+          "selectors": [
+            {
+              "axis": -2,
+              "index": {
+                "at": -1
+              }
+            },
+            {
+              "axis": -1,
+              "index": {
+                "range": {
+                  "start": 0,
+                  "end": 3
+                }
+              }
+            }
+          ],
+          "retain": "bytes",
+          "summary": [
+            "shape"
+          ]
+        },
+        "v": {
+          "module": "transformer.h.0.attn.attention.v_proj",
+          "selectors": [
+            {
+              "axis": -2,
+              "index": {
+                "at": -1
+              }
+            },
+            {
+              "axis": -1,
+              "index": {
+                "range": {
+                  "start": 0,
+                  "end": 3
+                }
+              }
+            }
+          ],
+          "summary": [
+            "shape"
+          ]
+        }
+      }
+    },
+    "queries": [
+      {
+        "id": "Q bytes",
+        "repeats": 2,
+        "request": {
+          "op": "forward_observe",
+          "input_ids": [
+            17,
+            43,
+            2
+          ],
+          "max_retained_bytes": 16,
+          "consumers": {
+            "x": {
+              "module": "transformer.h.0.attn.attention.q_proj",
+              "selectors": [
+                {
+                  "axis": -2,
+                  "index": {
+                    "at": -1
+                  }
+                },
+                {
+                  "axis": -1,
+                  "index": {
+                    "range": {
+                      "start": 0,
+                      "end": 3
+                    }
+                  }
+                }
+              ],
+              "retain": "bytes"
+            }
+          }
+        }
+      },
+      {
+        "id": "new Q rank",
+        "repeats": 1,
+        "request": {
+          "op": "forward_observe",
+          "input_ids": [
+            17,
+            43,
+            2
+          ],
+          "max_retained_bytes": 16,
+          "consumers": {
+            "x": {
+              "module": "transformer.h.0.attn.attention.q_proj",
+              "selectors": [
+                {
+                  "axis": -2,
+                  "index": {
+                    "at": -1
+                  }
+                },
+                {
+                  "axis": -1,
+                  "index": {
+                    "range": {
+                      "start": 0,
+                      "end": 3
+                    }
+                  }
+                }
+              ],
+              "summary": [
+                "rank"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "V prior shape",
+        "repeats": 2,
+        "request": {
+          "op": "forward_observe",
+          "input_ids": [
+            17,
+            43,
+            2
+          ],
+          "max_retained_bytes": 16,
+          "consumers": {
+            "x": {
+              "module": "transformer.h.0.attn.attention.v_proj",
+              "selectors": [
+                {
+                  "axis": -2,
+                  "index": {
+                    "at": -1
+                  }
+                },
+                {
+                  "axis": -1,
+                  "index": {
+                    "range": {
+                      "start": 0,
+                      "end": 3
+                    }
+                  }
+                }
+              ],
+              "summary": [
+                "shape"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "unseen input",
+        "repeats": 3,
+        "request": {
+          "op": "forward_observe",
+          "input_ids": [
+            17,
+            43,
+            3
+          ],
+          "max_retained_bytes": 16,
+          "consumers": {
+            "x": {
+              "module": "transformer.h.0.attn.attention.q_proj",
+              "selectors": [
+                {
+                  "axis": -2,
+                  "index": {
+                    "at": -1
+                  }
+                },
+                {
+                  "axis": -1,
+                  "index": {
+                    "range": {
+                      "start": 0,
+                      "end": 3
+                    }
+                  }
+                }
+              ],
+              "retain": "bytes"
+            }
+          }
+        }
+      }
+    ],
+    "plan_n_forward": 0,
+    "plan": {
+      "schema": "atlas.forward_cache_plan/1",
+      "selected": {
+        "records": [
+          "sha256:3ba2859dd25db58edafafa38af9e531d1602ef19b3f848959cb0b9040eb1c9d4",
+          "sha256:8465c96dc78673a4ed4a94a5d1978d73efdd11e1c5674f6d81d982a0edf459ad",
+          "sha256:a3b2f771c5198c7f4ccd06b099a2daaa2df721ae20d0ddad7862154080b63c8b",
+          "sha256:b5e3ef4e446f1f943cc52ea46ff138a63a569f6fbe6e65e0e2de7ece7d70aa65"
+        ],
+        "retained_bytes": 1377,
+        "index_bytes": 1361,
+        "shared_blob_bytes": 16,
+        "hot_queries": [
+          "Q bytes",
+          "V prior shape",
+          "new Q rank"
+        ],
+        "cold_queries": [
+          "unseen input"
+        ],
+        "predicted_forward_calls": 3
+      },
+      "frontier": [
+        {
+          "records": [
+            "sha256:3ba2859dd25db58edafafa38af9e531d1602ef19b3f848959cb0b9040eb1c9d4",
+            "sha256:8465c96dc78673a4ed4a94a5d1978d73efdd11e1c5674f6d81d982a0edf459ad",
+            "sha256:a3b2f771c5198c7f4ccd06b099a2daaa2df721ae20d0ddad7862154080b63c8b",
+            "sha256:b5e3ef4e446f1f943cc52ea46ff138a63a569f6fbe6e65e0e2de7ece7d70aa65"
+          ],
+          "retained_bytes": 1377,
+          "index_bytes": 1361,
+          "shared_blob_bytes": 16,
+          "hot_queries": [
+            "Q bytes",
+            "V prior shape",
+            "new Q rank"
+          ],
+          "cold_queries": [
+            "unseen input"
+          ],
+          "predicted_forward_calls": 3
+        },
+        {
+          "records": [
+            "sha256:a3b2f771c5198c7f4ccd06b099a2daaa2df721ae20d0ddad7862154080b63c8b",
+            "sha256:b5e3ef4e446f1f943cc52ea46ff138a63a569f6fbe6e65e0e2de7ece7d70aa65"
+          ],
+          "retained_bytes": 731,
+          "index_bytes": 715,
+          "shared_blob_bytes": 16,
+          "hot_queries": [
+            "Q bytes",
+            "new Q rank"
+          ],
+          "cold_queries": [
+            "V prior shape",
+            "unseen input"
+          ],
+          "predicted_forward_calls": 5
+        },
+        {
+          "records": [
+            "sha256:3ba2859dd25db58edafafa38af9e531d1602ef19b3f848959cb0b9040eb1c9d4",
+            "sha256:8465c96dc78673a4ed4a94a5d1978d73efdd11e1c5674f6d81d982a0edf459ad"
+          ],
+          "retained_bytes": 646,
+          "index_bytes": 646,
+          "shared_blob_bytes": 0,
+          "hot_queries": [
+            "V prior shape"
+          ],
+          "cold_queries": [
+            "Q bytes",
+            "new Q rank",
+            "unseen input"
+          ],
+          "predicted_forward_calls": 6
+        },
+        {
+          "records": [],
+          "retained_bytes": 0,
+          "index_bytes": 0,
+          "shared_blob_bytes": 0,
+          "hot_queries": [],
+          "cold_queries": [
+            "Q bytes",
+            "V prior shape",
+            "new Q rank",
+            "unseen input"
+          ],
+          "predicted_forward_calls": 8
+        }
+      ],
+      "frontier_complete": true,
+      "states_admitted": 57,
+      "states_visited": 57,
+      "query_subsets_evaluated": 8,
+      "max_states": 4096,
+      "max_bytes": 3000,
+      "query_repeats": {
+        "Q bytes": 2,
+        "new Q rank": 1,
+        "V prior shape": 2,
+        "unseen input": 3
+      },
+      "candidate_records": 4,
+      "scope": "verified records in the existing cache and declared future queries, fixed read-only cache, serialized index plus digest-deduplicated blob bytes, one forward per uncovered query execution",
+      "query_gaps": {
+        "unseen input": "observation identity or requested derivation is unavailable"
+      },
+      "record_costs": {
+        "sha256:3ba2859dd25db58edafafa38af9e531d1602ef19b3f848959cb0b9040eb1c9d4": {
+          "kind": "summary",
+          "name": "shape",
+          "index_bytes": 319,
+          "blobs": {}
+        },
+        "sha256:8465c96dc78673a4ed4a94a5d1978d73efdd11e1c5674f6d81d982a0edf459ad": {
+          "kind": "observation",
+          "index_bytes": 327,
+          "blobs": {}
+        },
+        "sha256:a3b2f771c5198c7f4ccd06b099a2daaa2df721ae20d0ddad7862154080b63c8b": {
+          "kind": "observation",
+          "index_bytes": 327,
+          "blobs": {}
+        },
+        "sha256:b5e3ef4e446f1f943cc52ea46ff138a63a569f6fbe6e65e0e2de7ece7d70aa65": {
+          "kind": "exact_values",
+          "index_bytes": 388,
+          "blobs": {
+            "sha256:2d0a92d61c6c6840b53c42bb1dc4e0f228dcf23a2735dd141893243f02d67d0e": 16
+          }
+        }
+      },
+      "query_choices": {
+        "Q bytes": [
+          [
+            [
+              "sha256:a3b2f771c5198c7f4ccd06b099a2daaa2df721ae20d0ddad7862154080b63c8b",
+              "sha256:b5e3ef4e446f1f943cc52ea46ff138a63a569f6fbe6e65e0e2de7ece7d70aa65"
+            ]
+          ]
+        ],
+        "new Q rank": [
+          [
+            [
+              "sha256:a3b2f771c5198c7f4ccd06b099a2daaa2df721ae20d0ddad7862154080b63c8b",
+              "sha256:b5e3ef4e446f1f943cc52ea46ff138a63a569f6fbe6e65e0e2de7ece7d70aa65"
+            ]
+          ]
+        ],
+        "V prior shape": [
+          [
+            [
+              "sha256:3ba2859dd25db58edafafa38af9e531d1602ef19b3f848959cb0b9040eb1c9d4",
+              "sha256:8465c96dc78673a4ed4a94a5d1978d73efdd11e1c5674f6d81d982a0edf459ad"
+            ]
+          ]
+        ],
+        "unseen input": null
+      },
+      "seeded_cache": {
+        "max_bytes": 3000,
+        "read_only": true
+      }
+    },
+    "independent_subsets": 16,
+    "independent_frontier": [
+      [
+        0,
+        8
+      ],
+      [
+        646,
+        6
+      ],
+      [
+        731,
+        5
+      ],
+      [
+        1377,
+        3
+      ]
+    ],
+    "replay_receipts": [
+      {
+        "n_forward": 0,
+        "tensor_reads": 0,
+        "hook_registrations": 0,
+        "cache": {
+          "status": "hit",
+          "hits": 1,
+          "eligible_observations": 1,
+          "replayed_from_values": 1,
+          "product_hits": 0,
+          "writes": 0,
+          "execution_contract": {
+            "authority": "provider",
+            "provider": "builtin:gpt_neo_cpu",
+            "declaration": {
+              "basis": "request-local forward state and TinyStories-1M byte-preserving replay",
+              "pure": true,
+              "revision": "transformers.GPTNeoForCausalLM/cpu-eager/1",
+              "scope": "stock GPT-Neo CPU eager evaluation without existing KV state"
+            }
+          }
+        },
+        "consumers": {
+          "x": {
+            "status": "observed",
+            "dtype": "torch.float32",
+            "shape": [
+              1,
+              1,
+              4
+            ],
+            "origin": "cache",
+            "payload_bytes": 16,
+            "payload_sha256": "sha256:2d0a92d61c6c6840b53c42bb1dc4e0f228dcf23a2735dd141893243f02d67d0e"
+          }
+        }
+      },
+      {
+        "n_forward": 0,
+        "tensor_reads": 0,
+        "hook_registrations": 0,
+        "cache": {
+          "status": "hit",
+          "hits": 1,
+          "eligible_observations": 1,
+          "replayed_from_values": 1,
+          "product_hits": 0,
+          "writes": 0,
+          "execution_contract": {
+            "authority": "provider",
+            "provider": "builtin:gpt_neo_cpu",
+            "declaration": {
+              "basis": "request-local forward state and TinyStories-1M byte-preserving replay",
+              "pure": true,
+              "revision": "transformers.GPTNeoForCausalLM/cpu-eager/1",
+              "scope": "stock GPT-Neo CPU eager evaluation without existing KV state"
+            }
+          }
+        },
+        "consumers": {
+          "x": {
+            "status": "observed",
+            "dtype": "torch.float32",
+            "shape": [
+              1,
+              1,
+              4
+            ],
+            "origin": "cache",
+            "payload_bytes": 16,
+            "payload_sha256": "sha256:2d0a92d61c6c6840b53c42bb1dc4e0f228dcf23a2735dd141893243f02d67d0e"
+          }
+        }
+      },
+      {
+        "n_forward": 0,
+        "tensor_reads": 0,
+        "hook_registrations": 0,
+        "cache": {
+          "status": "hit",
+          "hits": 1,
+          "eligible_observations": 1,
+          "replayed_from_values": 1,
+          "product_hits": 0,
+          "writes": 0,
+          "execution_contract": {
+            "authority": "provider",
+            "provider": "builtin:gpt_neo_cpu",
+            "declaration": {
+              "basis": "request-local forward state and TinyStories-1M byte-preserving replay",
+              "pure": true,
+              "revision": "transformers.GPTNeoForCausalLM/cpu-eager/1",
+              "scope": "stock GPT-Neo CPU eager evaluation without existing KV state"
+            }
+          }
+        },
+        "consumers": {
+          "x": {
+            "status": "observed",
+            "dtype": "torch.float32",
+            "shape": [
+              1,
+              1,
+              4
+            ],
+            "origin": "cache",
+            "summary": {
+              "rank": {
+                "status": "observed",
+                "value": 3,
+                "unit": "count",
+                "derivation": {
+                  "method": "shape_fact"
+                },
+                "origin": "retained"
+              }
+            }
+          }
+        }
+      },
+      {
+        "n_forward": 0,
+        "tensor_reads": 0,
+        "hook_registrations": 0,
+        "cache": {
+          "status": "hit",
+          "hits": 1,
+          "eligible_observations": 1,
+          "replayed_from_values": 0,
+          "product_hits": 1,
+          "writes": 0,
+          "execution_contract": {
+            "authority": "provider",
+            "provider": "builtin:gpt_neo_cpu",
+            "declaration": {
+              "basis": "request-local forward state and TinyStories-1M byte-preserving replay",
+              "pure": true,
+              "revision": "transformers.GPTNeoForCausalLM/cpu-eager/1",
+              "scope": "stock GPT-Neo CPU eager evaluation without existing KV state"
+            }
+          }
+        },
+        "consumers": {
+          "x": {
+            "status": "observed",
+            "dtype": "torch.float32",
+            "shape": [
+              1,
+              1,
+              4
+            ],
+            "origin": "cache",
+            "summary": {
+              "shape": {
+                "derivation": {
+                  "method": "shape_fact"
+                },
+                "status": "observed",
+                "unit": "count",
+                "value": [
+                  1,
+                  1,
+                  4
+                ],
+                "origin": "cache"
+              }
+            }
+          }
+        }
+      },
+      {
+        "n_forward": 0,
+        "tensor_reads": 0,
+        "hook_registrations": 0,
+        "cache": {
+          "status": "hit",
+          "hits": 1,
+          "eligible_observations": 1,
+          "replayed_from_values": 0,
+          "product_hits": 1,
+          "writes": 0,
+          "execution_contract": {
+            "authority": "provider",
+            "provider": "builtin:gpt_neo_cpu",
+            "declaration": {
+              "basis": "request-local forward state and TinyStories-1M byte-preserving replay",
+              "pure": true,
+              "revision": "transformers.GPTNeoForCausalLM/cpu-eager/1",
+              "scope": "stock GPT-Neo CPU eager evaluation without existing KV state"
+            }
+          }
+        },
+        "consumers": {
+          "x": {
+            "status": "observed",
+            "dtype": "torch.float32",
+            "shape": [
+              1,
+              1,
+              4
+            ],
+            "origin": "cache",
+            "summary": {
+              "shape": {
+                "derivation": {
+                  "method": "shape_fact"
+                },
+                "status": "observed",
+                "unit": "count",
+                "value": [
+                  1,
+                  1,
+                  4
+                ],
+                "origin": "cache"
+              }
+            }
+          }
+        }
+      },
+      {
+        "n_forward": 1,
+        "tensor_reads": 1,
+        "hook_registrations": 1,
+        "cache": {
+          "status": "miss",
+          "hits": 0,
+          "eligible_observations": 1,
+          "replayed_from_values": 0,
+          "product_hits": 0,
+          "writes": 0,
+          "execution_contract": {
+            "authority": "provider",
+            "provider": "builtin:gpt_neo_cpu",
+            "declaration": {
+              "basis": "request-local forward state and TinyStories-1M byte-preserving replay",
+              "pure": true,
+              "revision": "transformers.GPTNeoForCausalLM/cpu-eager/1",
+              "scope": "stock GPT-Neo CPU eager evaluation without existing KV state"
+            }
+          }
+        },
+        "consumers": {
+          "x": {
+            "status": "observed",
+            "dtype": "torch.float32",
+            "shape": [
+              1,
+              1,
+              4
+            ],
+            "origin": "forward",
+            "payload_bytes": 16,
+            "payload_sha256": "sha256:59dafee26f5d3b7f9a899cf8e23565c176dbd77e8007de107b76295664d1a295"
+          }
+        }
+      },
+      {
+        "n_forward": 1,
+        "tensor_reads": 1,
+        "hook_registrations": 1,
+        "cache": {
+          "status": "miss",
+          "hits": 0,
+          "eligible_observations": 1,
+          "replayed_from_values": 0,
+          "product_hits": 0,
+          "writes": 0,
+          "execution_contract": {
+            "authority": "provider",
+            "provider": "builtin:gpt_neo_cpu",
+            "declaration": {
+              "basis": "request-local forward state and TinyStories-1M byte-preserving replay",
+              "pure": true,
+              "revision": "transformers.GPTNeoForCausalLM/cpu-eager/1",
+              "scope": "stock GPT-Neo CPU eager evaluation without existing KV state"
+            }
+          }
+        },
+        "consumers": {
+          "x": {
+            "status": "observed",
+            "dtype": "torch.float32",
+            "shape": [
+              1,
+              1,
+              4
+            ],
+            "origin": "forward",
+            "payload_bytes": 16,
+            "payload_sha256": "sha256:59dafee26f5d3b7f9a899cf8e23565c176dbd77e8007de107b76295664d1a295"
+          }
+        }
+      },
+      {
+        "n_forward": 1,
+        "tensor_reads": 1,
+        "hook_registrations": 1,
+        "cache": {
+          "status": "miss",
+          "hits": 0,
+          "eligible_observations": 1,
+          "replayed_from_values": 0,
+          "product_hits": 0,
+          "writes": 0,
+          "execution_contract": {
+            "authority": "provider",
+            "provider": "builtin:gpt_neo_cpu",
+            "declaration": {
+              "basis": "request-local forward state and TinyStories-1M byte-preserving replay",
+              "pure": true,
+              "revision": "transformers.GPTNeoForCausalLM/cpu-eager/1",
+              "scope": "stock GPT-Neo CPU eager evaluation without existing KV state"
+            }
+          }
+        },
+        "consumers": {
+          "x": {
+            "status": "observed",
+            "dtype": "torch.float32",
+            "shape": [
+              1,
+              1,
+              4
+            ],
+            "origin": "forward",
+            "payload_bytes": 16,
+            "payload_sha256": "sha256:59dafee26f5d3b7f9a899cf8e23565c176dbd77e8007de107b76295664d1a295"
+          }
+        }
+      }
+    ],
+    "seed_bytes_before_and_after": [
+      1377,
+      1377
+    ]
+  }
+}

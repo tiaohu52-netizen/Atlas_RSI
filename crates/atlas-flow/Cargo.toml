@@ -1,0 +1,24 @@
+[package]
+name = "atlas-flow"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Atlas 计算计划（节点 DAG）的严格校验与 receipt（对应 schemas/atlas.plan.schema.json）"
+
+[lib]
+name = "atlas_flow"
+path = "src/lib.rs"
+
+# `schema` 是唯一多出来的依赖，且 optional、非 default：只有契约注册表导出
+# receipt 契约时才启用，常规构建仍然只有下面这几个依赖。
+[features]
+default = []
+schema = ["dep:schemars"]
+
+[dependencies]
+atlas-digest = { path = "../atlas-digest" }
+serde = { workspace = true }
+serde_json = { workspace = true }
+schemars = { workspace = true, optional = true }
+thiserror = { workspace = true }

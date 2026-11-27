@@ -1,0 +1,424 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": {
+    "$ref": "#/definitions/SemanticEvaluationInput"
+  },
+  "definitions": {
+    "FamilyEvidence": {
+      "description": "外部声明的 family 成员与实际观测子集。",
+      "properties": {
+        "member_ids": {
+          "description": "声明的全部成员 id。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "name": {
+          "description": "人类词表中的 family 名。",
+          "type": "string"
+        },
+        "observed_ids": {
+          "description": "其中实际观测到的唯一子集。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "source": {
+          "description": "可选的 family 定义来源。",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "member_ids",
+        "name",
+        "observed_ids"
+      ],
+      "type": "object"
+    },
+    "SemanticBaseline": {
+      "description": "身份匹配的历史语义量（训练前 / 另一个 checkpoint）。",
+      "properties": {
+        "identity": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/SemanticIdentity"
+            }
+          ],
+          "description": "历史来源回显的当前 observation 身份。"
+        },
+        "scores": {
+          "additionalProperties": {
+            "format": "double",
+            "type": "number"
+          },
+          "description": "对齐后的历史分数；Rust 绝不拿参照标签的分数顶替。",
+          "type": "object"
+        },
+        "source": {
+          "description": "历史量来源。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "identity",
+        "scores",
+        "source"
+      ],
+      "type": "object"
+    },
+    "SemanticCounterfactual": {
+      "description": "外部实测的干预响应，不是本地推断的干预。",
+      "properties": {
+        "baseline": {
+          "additionalProperties": {
+            "format": "double",
+            "type": "number"
+          },
+          "description": "干预前分数。",
+          "type": "object"
+        },
+        "differences": {
+          "additionalProperties": {
+            "format": "double",
+            "type": "number"
+          },
+          "default": {},
+          "description": "实测有向差值 `left-right`，键为 `left|right`。",
+          "type": "object"
+        },
+        "execution_validated": {
+          "description": "外部是否校验过执行身份与有效性。",
+          "type": "boolean"
+        },
+        "identity": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/SemanticIdentity"
+            }
+          ],
+          "description": "当前 observation 身份，含 pathway 与 variable。"
+        },
+        "intervention": {
+          "additionalProperties": {
+            "format": "double",
+            "type": "number"
+          },
+          "description": "干预后分数。",
+          "type": "object"
+        },
+        "source": {
+          "description": "实测执行来源。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "baseline",
+        "execution_validated",
+        "identity",
+        "intervention",
+        "source"
+      ],
+      "type": "object"
+    },
+    "SemanticEvaluationInput": {
+      "description": "一个 observation 的质量控制证据。\n\n所有字段都可缺省；缺省意味着「没有这项证据」，不是「零」。",
+      "properties": {
+        "alignment_assessed": {
+          "default": false,
+          "description": "跨 checkpoint 共享词表对齐是否已检查。",
+          "type": "boolean"
+        },
+        "baseline": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/SemanticBaseline"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "身份匹配的历史观测。"
+        },
+        "counterfactual": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/SemanticCounterfactual"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "外部实测干预响应。"
+        },
+        "expectation": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/SemanticExpectation"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "版本化词表声明的期望。"
+        },
+        "family": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/FamilyEvidence"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "声明的 family 全集与观测子集。"
+        },
+        "meta": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "开放元数据。",
+          "type": "object"
+        },
+        "replay": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/SemanticReplay"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "独立重放。"
+        },
+        "residual_mass": {
+          "description": "候选集合之外的实测 residual 质量，[0, 1]。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "thresholds": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/SemanticThresholds"
+            }
+          ],
+          "default": {
+            "score_tolerance": 1e-12,
+            "tolerance": 1e-12
+          },
+          "description": "可选数值门限。"
+        }
+      },
+      "type": "object"
+    },
+    "SemanticExpectation": {
+      "description": "由版本化人类词表声明的期望关系，绝不从最大分数倒推。",
+      "properties": {
+        "kind": {
+          "description": "开放的期望种类。",
+          "type": "string"
+        },
+        "left": {
+          "description": "左侧候选名。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "meta": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "开放补充。",
+          "type": "object"
+        },
+        "relation": {
+          "description": "`present`、`ordered`、`left_gt_right`、`left_eq_right` 或其它外部关系。",
+          "type": "string"
+        },
+        "right": {
+          "description": "右侧候选名；若期望的是对照关系。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source": {
+          "description": "期望在版本化词表中的来源。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "relation",
+        "source"
+      ],
+      "type": "object"
+    },
+    "SemanticIdentity": {
+      "description": "Identity facets required before comparing external evidence with an observation.",
+      "properties": {
+        "context": {
+          "description": "External prompt or corpus identity the signal was measured under.",
+          "type": "string"
+        },
+        "estimator": {
+          "description": "Score estimator.",
+          "type": "string"
+        },
+        "intermediate_id": {
+          "description": "Intermediate signal id.",
+          "type": "string"
+        },
+        "intermediate_level": {
+          "description": "Intermediate signal level.",
+          "type": "string"
+        },
+        "model": {
+          "description": "Backend artifact identity the signal was measured from.",
+          "type": "string"
+        },
+        "pathway": {
+          "description": "Exact JSON encoding of the observation pathway selector.",
+          "type": "string"
+        },
+        "unit": {
+          "description": "Score unit.",
+          "type": "string"
+        },
+        "variable": {
+          "description": "Exact JSON encoding of the observation variable selector.",
+          "type": "string"
+        },
+        "vocabulary": {
+          "description": "Shared human vocabulary version.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "context",
+        "estimator",
+        "intermediate_id",
+        "intermediate_level",
+        "model",
+        "pathway",
+        "unit",
+        "variable",
+        "vocabulary"
+      ],
+      "type": "object"
+    },
+    "SemanticReplay": {
+      "description": "对同一个语义量的独立重放。",
+      "properties": {
+        "differences": {
+          "additionalProperties": {
+            "format": "double",
+            "type": "number"
+          },
+          "default": {},
+          "description": "观测到的有向 `left-right` 差值，键为 `left|right`。",
+          "type": "object"
+        },
+        "identity": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/SemanticIdentity"
+            }
+          ],
+          "description": "当前 observation 的全部身份面。"
+        },
+        "scores": {
+          "additionalProperties": {
+            "format": "double",
+            "type": "number"
+          },
+          "description": "候选分数读数。",
+          "type": "object"
+        },
+        "source": {
+          "description": "独立重放来源。",
+          "type": "string"
+        },
+        "tolerance": {
+          "description": "外部重放容差。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "identity",
+        "scores",
+        "source",
+        "tolerance"
+      ],
+      "type": "object"
+    },
+    "SemanticThresholds": {
+      "description": "可选门限。没有门限时只报算术，不给覆盖裁定。\n\n两个 `tolerance` 字段不是「显著性阈值」：它们是 f64 恒等比较的舍入窗口 （缺省 `1e-12`，判「和是否等于 1」「两个分数谁大」）。五个 `Option` 字段才是判定阈值， `None` 表示该维度**没有裁定**，不是默认通过。",
+      "properties": {
+        "coverage_min": {
+          "description": "候选集合解释的最小质量比例，[0, 1]。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "entropy_max": {
+          "description": "归一化候选熵上限，[0, 1]。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "required_family_coverage": {
+          "description": "最小 family 观测比例，[0, 1]。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "residual_max": {
+          "description": "外部实测 residual 质量上限，[0, 1]。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "score_tolerance": {
+          "default": 1e-12,
+          "description": "候选分数关系容差（舍入窗口，缺省 `1e-12`）。",
+          "format": "double",
+          "type": "number"
+        },
+        "support_cut": {
+          "description": "最小 support 计数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "tolerance": {
+          "default": 1e-12,
+          "description": "通用浮点容差（舍入窗口，缺省 `1e-12`）。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "type": "object"
+    }
+  },
+  "title": "Map_of_SemanticEvaluationInput",
+  "type": "object"
+}

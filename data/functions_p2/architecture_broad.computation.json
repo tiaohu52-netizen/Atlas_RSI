@@ -1,0 +1,158 @@
+{
+  "schema": "atlas.computation/2",
+  "id": "functions.architecture_broad",
+  "meta": {
+    "purpose": "P2 跨架构测试集：宽架构（恒等读出）下的读出范数与读数方向余弦",
+    "ground_truth": "a=(3,4)：恒等读出 ‖Ia‖=5；cos(a,d) 与 d=(1,0) 都是 3/5=0.6，且余弦只属于输入对，与读出架构无关",
+    "note": "与 architecture_narrow 一样把模型写成包内 id `M`（架构不同）、语料写成 `D`（同一份 analytic 语料）。跨产物比较必须先见证。 恒等读出下 out = I·a = a，所以 o.out.norm 走一个独立的 norm.out 节点（同一输入，不同登记端口）。"
+  },
+  "objects": [
+    {
+      "id": "M",
+      "kind": "model",
+      "identity": {
+        "architecture": "dense-2d-identity-readout",
+        "readout": "[[1,0],[0,1]]",
+        "rank": 2
+      },
+      "visibility": "white"
+    },
+    {
+      "id": "D",
+      "kind": "corpus",
+      "identity": {
+        "source": "synthetic-reading-3-4",
+        "split": "analytic"
+      },
+      "provenance": {
+        "digest": "sha256:f8ea94b84c82c4121ae255fac7d2fd9eb15c956e49ad083f92587f3b24fc3a78"
+      },
+      "visibility": "white"
+    }
+  ],
+  "inputs": [
+    {
+      "id": "reading",
+      "role": "value",
+      "unit": "scalar",
+      "value": [
+        3,
+        4
+      ]
+    },
+    {
+      "id": "direction",
+      "role": "direction",
+      "unit": "scalar",
+      "value": [
+        1,
+        0
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "id": "norm.reading",
+      "op": "atlas.slice_norm",
+      "level": "l2",
+      "args": [
+        {
+          "port": "x",
+          "input": "reading"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "n",
+          "identity": {
+            "unit": "scalar",
+            "estimator": "atlas.slice_norm",
+            "model": "M",
+            "corpus": "D"
+          }
+        }
+      ]
+    },
+    {
+      "id": "reading.cos",
+      "op": "atlas.slice_cos",
+      "level": "l2",
+      "args": [
+        {
+          "port": "x",
+          "input": "reading"
+        },
+        {
+          "port": "y",
+          "input": "direction"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "c",
+          "identity": {
+            "unit": "cosine",
+            "estimator": "atlas.slice_cos",
+            "corpus": "D"
+          }
+        }
+      ]
+    },
+    {
+      "id": "norm.out",
+      "op": "atlas.slice_norm",
+      "level": "l2",
+      "args": [
+        {
+          "port": "x",
+          "input": "reading"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "n",
+          "identity": {
+            "unit": "scalar",
+            "estimator": "atlas.slice_norm",
+            "model": "M",
+            "corpus": "D"
+          }
+        }
+      ]
+    }
+  ],
+  "outputs": [
+    {
+      "id": "o.reading.norm",
+      "node": "norm.reading",
+      "port": "n",
+      "quantity": "reading_norm",
+      "scope": "n/a",
+      "unit": "scalar",
+      "estimator": "atlas.slice_norm",
+      "model": "M",
+      "corpus": "D"
+    },
+    {
+      "id": "o.out.norm",
+      "node": "norm.out",
+      "port": "n",
+      "quantity": "readout_norm",
+      "scope": "n/a",
+      "unit": "scalar",
+      "estimator": "atlas.slice_norm",
+      "model": "M",
+      "corpus": "D"
+    },
+    {
+      "id": "o.reading.cosine",
+      "node": "reading.cos",
+      "port": "c",
+      "quantity": "reading_direction_cosine",
+      "scope": "n/a",
+      "unit": "cosine",
+      "estimator": "atlas.slice_cos",
+      "corpus": "D"
+    }
+  ]
+}

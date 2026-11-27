@@ -1,0 +1,52 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "Input for an explicit dense matrix spectrum calculation.",
+  "properties": {
+    "cols": {
+      "description": "Number of columns.",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "entropy_floor": {
+      "description": "Caller-declared probability floor used by the smoothed entropy estimator.",
+      "format": "double",
+      "type": "number"
+    },
+    "matrix": {
+      "description": "Row-major matrix values supplied by the caller.",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": "array"
+    },
+    "relative_tolerance": {
+      "description": "Caller-declared relative tolerance for numerical rank.",
+      "format": "double",
+      "type": "number"
+    },
+    "rows": {
+      "description": "Number of rows.",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "top_k": {
+      "description": "Caller-requested top-k energy count.",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "cols",
+    "entropy_floor",
+    "matrix",
+    "relative_tolerance",
+    "rows",
+    "top_k"
+  ],
+  "title": "SpectralRequest",
+  "type": "object"
+}

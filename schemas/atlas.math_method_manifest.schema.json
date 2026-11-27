@@ -1,0 +1,217 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "definitions": {
+    "MathArgument": {
+      "additionalProperties": false,
+      "description": "Source address and declared interpretation of one operand. Plain domain fields derive meaning from their schema + pointer contract. A canonical `/value` additionally requires and checks its sibling quantity, estimator, unit and axes at invocation.",
+      "properties": {
+        "axes": {
+          "description": "Physical axes in payload order.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "estimator": {
+          "description": "Exact estimator of the selected value.",
+          "type": "string"
+        },
+        "pointer": {
+          "description": "RFC 6901 pointer relative to the object's payload, not to the TypedValue wrapper.",
+          "type": "string"
+        },
+        "port": {
+          "description": "Key in `ports` (one object can supply multiple arguments).",
+          "type": "string"
+        },
+        "quantity": {
+          "description": "Quantity of the selected value.",
+          "type": "string"
+        },
+        "rank": {
+          "description": "Exact rank of the selected value.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "role": {
+          "description": "Conceptual use in this call (may differ from the formal parameter name).",
+          "type": "string"
+        },
+        "unit": {
+          "description": "Concrete unit of each selected element.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "axes",
+        "estimator",
+        "pointer",
+        "port",
+        "quantity",
+        "rank",
+        "role",
+        "unit"
+      ],
+      "type": "object"
+    },
+    "MathMethod": {
+      "additionalProperties": false,
+      "description": "A named interpretation of one formula over existing typed objects.",
+      "properties": {
+        "args": {
+          "description": "One selection per formal parameter, in formula call order.",
+          "items": {
+            "$ref": "#/definitions/MathArgument"
+          },
+          "type": "array"
+        },
+        "formula": {
+          "description": "Name of a real formula with an evaluable body, not a declare-only operation.",
+          "type": "string"
+        },
+        "id": {
+          "description": "Stable, globally unique operation id.",
+          "type": "string"
+        },
+        "output": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/MathOutput"
+            }
+          ],
+          "description": "Declared meaning and expected type of the result. Not inferred from shape."
+        },
+        "ports": {
+          "additionalProperties": {
+            "$ref": "#/definitions/MathObjectPort"
+          },
+          "description": "Required object inputs keyed by catalog port name (not by schema).",
+          "type": "object"
+        }
+      },
+      "required": [
+        "args",
+        "formula",
+        "id",
+        "output",
+        "ports"
+      ],
+      "type": "object"
+    },
+    "MathObjectPort": {
+      "additionalProperties": false,
+      "description": "One source object with its own explicit physical identity and optional preconditions.",
+      "properties": {
+        "context_pointers": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {},
+          "description": "Required physical coordinates outside the subject. All ports declare the same keys; each uses its own pointers. Missing or unequal coordinates prevent calculation.",
+          "type": "object"
+        },
+        "requires": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "RFC 6901 pointer -> required literal JSON value (e.g. a unit, frame or calibration).",
+          "type": "object"
+        },
+        "schema": {
+          "description": "Versioned schema of the object (inner and outer tags must agree).",
+          "type": "string"
+        },
+        "source_digests": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {},
+          "description": "Other input port -> pointer in this object to the expected digest of that whole TypedValue. Checks common-source lineage even if two objects claim the same subject.",
+          "type": "object"
+        },
+        "subject_pointer": {
+          "description": "RFC 6901 pointer to a nonmissing subject, e.g. a full physical condition digest.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema",
+        "subject_pointer"
+      ],
+      "type": "object"
+    },
+    "MathOutput": {
+      "additionalProperties": false,
+      "description": "The canonical output layout always puts the computed number/array at `/value`.",
+      "properties": {
+        "axes": {
+          "description": "Result axes in order. Named formula axes must agree.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "estimator": {
+          "description": "Method-specific estimator, not an implicit semantic alias of the formula.",
+          "type": "string"
+        },
+        "quantity": {
+          "description": "Quantity being reported, independent of the estimator.",
+          "type": "string"
+        },
+        "rank": {
+          "description": "Required instantiated return rank.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "schema": {
+          "description": "Domain output schema or [`SCHEMA_MATH_METHOD_VALUE`].",
+          "type": "string"
+        },
+        "unit": {
+          "description": "Required instantiated return unit.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "axes",
+        "estimator",
+        "quantity",
+        "rank",
+        "schema",
+        "unit"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "The caller owns file I/O. Sources are contents, never filenames to resolve at invocation.",
+  "properties": {
+    "formula_sources": {
+      "default": [],
+      "description": "Additional sources compiled together with the shipped library. No shadowing.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "methods": {
+      "description": "Only these explicit methods become catalog operations.",
+      "items": {
+        "$ref": "#/definitions/MathMethod"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "description": "Must be [`SCHEMA_MATH_METHOD_MANIFEST`].",
+      "type": "string"
+    }
+  },
+  "required": [
+    "methods",
+    "schema"
+  ],
+  "title": "MathMethodManifest",
+  "type": "object"
+}

@@ -1,0 +1,37 @@
+{
+  "op": "specimen_polynomial_operator",
+  "source": {
+    "format": "atlas-parametric-polynomial-specimen-v1",
+    "inputs": ["x", "y"],
+    "parameters": [],
+    "outputs": [{
+      "name": "f",
+      "terms": [
+        {"powers": [1, 0], "coefficient": {"terms": [{"powers": [], "value": "1"}]}},
+        {"powers": [0, 1], "coefficient": {"terms": [{"powers": [], "value": "1"}]}}
+      ]
+    }],
+    "domain": {"constraints": [{"sub": [{"var": "x"}, {"var": "y"}]}]}
+  },
+  "surrogate": {
+    "format": "atlas-parametric-polynomial-specimen-v1",
+    "inputs": ["x", "y"],
+    "parameters": [],
+    "outputs": [{
+      "name": "f",
+      "terms": [
+        {"powers": [1, 0], "coefficient": {"terms": [{"powers": [], "value": "2"}]}}
+      ]
+    }],
+    "domain": {"constraints": [{"sub": [{"var": "x"}, {"var": "y"}]}]}
+  },
+  "domain": {
+    "constraints": [{"sub": [{"var": "x"}, {"var": "y"}]}],
+    "points": [{"x": "1", "y": "1"}]
+  },
+  "operators": {
+    "dx": [{"derivative": {"of": {"probe": 0}, "variable": "x"}}]
+  },
+  "steps": ["dx"],
+  "limits": {"max_variables": 8, "max_terms": 64, "max_degree": 8, "max_steps": 8}
+}

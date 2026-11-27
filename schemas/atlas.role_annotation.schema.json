@@ -1,0 +1,237 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "MatchKind": {
+      "description": "匹配可信度。",
+      "oneOf": [
+        {
+          "description": "模式的全部必需变量都绑上了，且每条边、每个谓词都成立（没有松弛）。 对 `repeated_block` 对象，它表示同构是逐点核实过的。",
+          "properties": {
+            "kind": {
+              "enum": [
+                "exact"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "结构上接近但有松弛：`covered_ratio` = 绑上的必需变量数 / 必需变量总数。 `0.0` 表示没有任何模式覆盖到这个对象——它仍然是合法对象。",
+          "properties": {
+            "covered_ratio": {
+              "description": "覆盖比例（[0,1]）。",
+              "format": "double",
+              "type": "number"
+            },
+            "kind": {
+              "enum": [
+                "structural"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "covered_ratio",
+            "kind"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "MissingStructure": {
+      "description": "一条结构信息缺失。\n\n**为什么前端缺失和匹配时缺失共用一个类型**：两者回答的是同一个问题—— 「要说清这个对象，还差什么」。设计 §2.5 第三条要求「识别不了时记 `missing` （并给出缺什么结构信息）」，而 §PY-6 禁止把它折叠成数值；共用一个类型让 生产者的 `missing` 能原样透传到标注文档里，不在中途被翻译掉。",
+      "properties": {
+        "expected": {
+          "description": "判据本来要求什么。",
+          "type": "string"
+        },
+        "found": {
+          "description": "实际看到了什么（或为什么导不出）。",
+          "type": "string"
+        },
+        "needs": {
+          "description": "延迟态三要素之一：缺的是**哪一种能力**。不参与判定，只说清缺口 （ATLAS.md §1.4：`needs_backend` 必须点名缺什么）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "retained": {
+          "description": "延迟态三要素之三：**已经算出**并仍然保留的事实，不因延迟而丢弃。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "unlocks": {
+          "description": "延迟态三要素之二：补上 `needs` 之后，这条链**能走到哪一步**。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "what": {
+          "description": "缺的是哪个对象/哪一步的输入。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "expected",
+        "found",
+        "what"
+      ],
+      "type": "object"
+    },
+    "RepeatBlock": {
+      "description": "重复组里的一个块（一个「层」对象）。",
+      "properties": {
+        "entry": {
+          "description": "块接收外部数据流的节点。同构保证各块的 `entry` 处在同一相对位置。",
+          "type": "string"
+        },
+        "nodes": {
+          "description": "块内节点 id（升序）。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "object_id": {
+          "description": "块根：这条块向外输出值的节点，也就是该层对象的地址。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "entry",
+        "nodes",
+        "object_id"
+      ],
+      "type": "object"
+    },
+    "RepeatGroup": {
+      "description": "一组两两同构、入口位置一致的块。",
+      "properties": {
+        "blocks": {
+          "description": "同构成员（按块根 id 升序）。",
+          "items": {
+            "$ref": "#/definitions/RepeatBlock"
+          },
+          "type": "array"
+        },
+        "declared": {
+          "default": false,
+          "description": "`true` = 前端声明、经本 crate 逐点核实；`false` = 纯结构推出。",
+          "type": "boolean"
+        },
+        "id": {
+          "description": "确定名：以组内首个块根节点为锚。**不是内容摘要**——规范化身份属于 §2.3 的 normalize 组件。",
+          "type": "string"
+        },
+        "signature": {
+          "description": "该组的结构签名文本：判据本身可直接复核，不是一段哈希。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "blocks",
+        "id",
+        "signature"
+      ],
+      "type": "object"
+    },
+    "RoleAnnotation": {
+      "description": "一个对象的一条标注。",
+      "properties": {
+        "confidence": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/MatchKind"
+            }
+          ],
+          "description": "可信度。"
+        },
+        "members": {
+          "description": "该对象由哪些图节点构成（升序）。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "missing": {
+          "description": "差一点命中时，缺了哪些结构信息。",
+          "items": {
+            "$ref": "#/definitions/MissingStructure"
+          },
+          "type": "array"
+        },
+        "object_id": {
+          "description": "对象地址：模式锚点变量的绑定节点，或重复块的块根。",
+          "type": "string"
+        },
+        "pattern_id": {
+          "description": "依据哪个模式。**没匹配任何模式时是 `None`，不是某个「默认模式」**。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "role": {
+          "description": "角色名。命中模式 = 模式自带的 `role`；否则 [`ROLE_UNANNOTATED`] / [`ROLE_REPEATED_BLOCK`]。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "confidence",
+        "members",
+        "object_id",
+        "role"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "标注文档（`atlas.role_annotation/1`）。",
+  "properties": {
+    "annotations": {
+      "description": "全部对象标注（按 `object_id` 升序）。",
+      "items": {
+        "$ref": "#/definitions/RoleAnnotation"
+      },
+      "type": "array"
+    },
+    "missing": {
+      "description": "图/前端层面缺的结构信息（含生产者 `missing` 的透传）。",
+      "items": {
+        "$ref": "#/definitions/MissingStructure"
+      },
+      "type": "array"
+    },
+    "model_digest": {
+      "description": "原样回指模型摘要，保证标注可追溯到那次导出。",
+      "type": "string"
+    },
+    "repeats": {
+      "description": "结构重复组：层身份的唯一来源。",
+      "items": {
+        "$ref": "#/definitions/RepeatGroup"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "description": "固定为 [`crate::SCHEMA_ROLE_ANNOTATION`]。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "annotations",
+    "missing",
+    "model_digest",
+    "repeats",
+    "schema"
+  ],
+  "title": "RoleAnnotationDocument",
+  "type": "object"
+}

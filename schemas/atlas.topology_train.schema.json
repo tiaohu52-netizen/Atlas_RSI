@@ -1,0 +1,471 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "Architecture": {
+      "description": "模型级架构声明。",
+      "properties": {
+        "blocks": {
+          "description": "逐 block 声明（顺序即深度）。",
+          "items": {
+            "$ref": "#/definitions/BlockSpec"
+          },
+          "type": "array"
+        },
+        "ctx_len": {
+          "description": "上下文长度。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "lm_head_bias": {
+          "description": "输出头是否带偏置。",
+          "type": "boolean"
+        },
+        "tie_embeddings": {
+          "description": "是否共享词嵌入与输出头权重。",
+          "type": "boolean"
+        },
+        "vocab_size": {
+          "description": "词表大小。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "blocks",
+        "ctx_len",
+        "lm_head_bias",
+        "tie_embeddings",
+        "vocab_size"
+      ],
+      "type": "object"
+    },
+    "BlockSpec": {
+      "description": "单个 block 的架构声明。",
+      "properties": {
+        "activation": {
+          "description": "激活函数。",
+          "type": "string"
+        },
+        "attention_kind": {
+          "description": "注意力种类（mha / gqa / mqa / linear / none）。",
+          "type": "string"
+        },
+        "d_model": {
+          "description": "隐藏维。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "heads": {
+          "description": "查询头数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "kind": {
+          "description": "模块种类（dense / moe / ssm / recurrent …）。",
+          "type": "string"
+        },
+        "kv_heads": {
+          "description": "KV 头数（GQA / MQA；缺省 = heads）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "mlp_ratio": {
+          "description": "MLP 扩张比。",
+          "format": "double",
+          "type": "number"
+        },
+        "moe": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/MoeSpec"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "MoE 声明（kind = moe 时必需）。"
+        },
+        "norm_kind": {
+          "description": "归一化种类。",
+          "type": "string"
+        },
+        "norm_placement": {
+          "description": "归一化位置（pre / post / sandwich）。",
+          "type": "string"
+        },
+        "ssm": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/SsmSpec"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "状态空间声明（kind = ssm 时必需）。"
+        }
+      },
+      "required": [
+        "activation",
+        "attention_kind",
+        "d_model",
+        "heads",
+        "kind",
+        "mlp_ratio",
+        "norm_kind",
+        "norm_placement"
+      ],
+      "type": "object"
+    },
+    "LayerDynamics": {
+      "description": "逐层训练动力学读数。",
+      "properties": {
+        "grad_norm": {
+          "description": "FFN 梯度 Frobenius 范数（gate+up+down）。",
+          "format": "double",
+          "type": "number"
+        },
+        "increment_norm": {
+          "description": "一步 BF16 更新后 gate 权重增量范数。",
+          "format": "double",
+          "type": "number"
+        },
+        "layer": {
+          "description": "层序号。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "weight_gram_top_eigen": {
+          "description": "gate 权重 Gram 顶特征值（独立 Jacobi）。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "grad_norm",
+        "increment_norm",
+        "layer",
+        "weight_gram_top_eigen"
+      ],
+      "type": "object"
+    },
+    "MoeSpec": {
+      "description": "MoE 轴。",
+      "properties": {
+        "experts": {
+          "description": "专家数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "route_bias": {
+          "description": "是否带路由偏置。",
+          "type": "boolean"
+        },
+        "top_k": {
+          "description": "每 token 路由数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "experts",
+        "route_bias",
+        "top_k"
+      ],
+      "type": "object"
+    },
+    "SsmSpec": {
+      "description": "状态空间轴。",
+      "properties": {
+        "conv": {
+          "description": "卷积核宽。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "d_state": {
+          "description": "状态维。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "dt_rank": {
+          "description": "步长秩。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "conv",
+        "d_state",
+        "dt_rank"
+      ],
+      "type": "object"
+    },
+    "TopologyRealCertificate": {
+      "description": "拓扑真实证书：界定哪些轴真实、哪些虚构、哪些声明有效。",
+      "properties": {
+        "excluded_claims": {
+          "description": "排除的声明（越界即缺陷）。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "fictional_axes": {
+          "description": "虚构的轴。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "loss_relevance": {
+          "description": "loss 相关性（恒 [`LOSS_RELEVANCE_NONE`]）。",
+          "type": "string"
+        },
+        "params_mode": {
+          "description": "参数模式：[`PARAMS_FICTIONAL`]（config 拓扑 + 虚构种植）或 [`PARAMS_REAL_OBSERVED`]（`--weights`：结构总量来自真实容器形状观测，权重值仍虚构）。",
+          "type": "string"
+        },
+        "real_axes": {
+          "description": "取自真实的架构轴。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "schema": {
+          "description": "契约 id。",
+          "type": "string"
+        },
+        "topology_digest": {
+          "description": "拓扑摘要（架构 + 元数据）。",
+          "type": "string"
+        },
+        "topology_source": {
+          "description": "拓扑来源。",
+          "type": "string"
+        },
+        "valid_claims": {
+          "description": "有效声明范围。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "excluded_claims",
+        "fictional_axes",
+        "loss_relevance",
+        "params_mode",
+        "real_axes",
+        "schema",
+        "topology_digest",
+        "topology_source",
+        "valid_claims"
+      ],
+      "type": "object"
+    },
+    "TopologyTrainRequest": {
+      "description": "训练请求：真实拓扑 + 虚构参数 + 训练旋钮。",
+      "properties": {
+        "architecture": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Architecture"
+            }
+          ],
+          "description": "真实架构拓扑（FFN 栈由此派生）。"
+        },
+        "batch": {
+          "description": "批大小。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "classes": {
+          "description": "分类数（读出 head）。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "init_scale": {
+          "description": "初始化幅度。",
+          "format": "double",
+          "type": "number"
+        },
+        "learning_rate": {
+          "description": "学习率。",
+          "format": "double",
+          "type": "number"
+        },
+        "seed": {
+          "description": "虚构参数种植种子。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "source": {
+          "description": "拓扑来源标识。",
+          "type": "string"
+        },
+        "steps": {
+          "description": "训练步数。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "architecture",
+        "batch",
+        "classes",
+        "init_scale",
+        "learning_rate",
+        "seed",
+        "source",
+        "steps"
+      ],
+      "type": "object"
+    },
+    "TruthRow": {
+      "description": "一条种植真值。",
+      "properties": {
+        "derivation": {
+          "description": "推导说明（人话，可选）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "expected_value": {
+          "description": "期望值。",
+          "format": "double",
+          "type": "number"
+        },
+        "location": {
+          "description": "位置（张量名 / 模块名 / `layer0.head0`）。",
+          "type": "string"
+        },
+        "quantity": {
+          "description": "量的名字（如 `head0_output_norm`、`function_vector_norm`、`top_singular_value`）。",
+          "type": "string"
+        },
+        "tolerance": {
+          "description": "容差（必须 > 0；0 表示没有可声明来源，按未定义处理）。",
+          "format": "double",
+          "type": "number"
+        },
+        "tolerance_source": {
+          "description": "容差来源（公式名 / 浮点界 / 声明字段路径）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "expected_value",
+        "location",
+        "quantity",
+        "tolerance",
+        "tolerance_source"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "一份可复算的训练动力学报告。",
+  "properties": {
+    "certificate": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/TopologyRealCertificate"
+        }
+      ],
+      "description": "拓扑真实证书（训练动力学模式）。"
+    },
+    "dynamics": {
+      "description": "逐层动力学。",
+      "items": {
+        "$ref": "#/definitions/LayerDynamics"
+      },
+      "type": "array"
+    },
+    "final_loss": {
+      "description": "末步 loss（仅读数，非性能声明）。",
+      "format": "double",
+      "type": "number"
+    },
+    "hidden": {
+      "description": "隐藏维。",
+      "format": "uint64",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "initial_loss": {
+      "description": "初始 loss（仅读数，非性能声明）。",
+      "format": "double",
+      "type": "number"
+    },
+    "intermediate": {
+      "description": "FFN 中间维。",
+      "format": "uint64",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "layers": {
+      "description": "层数。",
+      "format": "uint64",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "request": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/TopologyTrainRequest"
+        }
+      ],
+      "description": "内嵌请求。"
+    },
+    "schema": {
+      "description": "契约 id。",
+      "type": "string"
+    },
+    "topology_train_digest": {
+      "description": "报告摘要。",
+      "type": "string"
+    },
+    "truth_rows": {
+      "description": "构造 / 独立参照真值行。",
+      "items": {
+        "$ref": "#/definitions/TruthRow"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "certificate",
+    "dynamics",
+    "final_loss",
+    "hidden",
+    "initial_loss",
+    "intermediate",
+    "layers",
+    "request",
+    "schema",
+    "topology_train_digest",
+    "truth_rows"
+  ],
+  "title": "TopologyTrain",
+  "type": "object"
+}

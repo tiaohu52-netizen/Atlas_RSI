@@ -1,0 +1,85 @@
+{
+  "schema": "atlas.acceptance_debt/1",
+  "version": 1,
+  "entries": [
+    {
+      "debt_id": "G1.gguf_worker_loader",
+      "gate": "G1",
+      "status": "resolved",
+      "claim": "GGUF model can enter the execution path and expose its declared readable surface",
+      "evidence": "atlas_runtime/adapters/gguf.py; atlas_runtime/tests/test_gguf_adapter.py",
+      "resolved_by": "atlas_runtime/adapters/gguf.py; atlas_runtime/tests/test_gguf_adapter.py",
+      "resolution": "implement and independently verify a content-addressed GGUF execution adapter",
+      "owner": "model-adapters",
+      "introduced_by": "baseline-2026-10-31",
+      "parent_debt": null,
+      "note": "GGUFAdapter 进入执行路径并暴露声明的 parameter_surface（tensor 读取与 Rust slice_norm 独立核验）；外部推理引擎自回归解码属于可插拔外部执行器。"
+    },
+    {
+      "debt_id": "G1.open_model_families",
+      "gate": "G1",
+      "status": "resolved",
+      "claim": "black-box, stateful, non-chat and non-Torch model entry has a real capability path",
+      "evidence": "atlas_runtime/adapters/open_families.py; atlas_runtime/specimens/transformer_hybrid.py; atlas_runtime/tests/test_open_model_families.py",
+      "resolved_by": "atlas_runtime/adapters/open_families.py; atlas_runtime/tests/test_open_model_families.py",
+      "resolution": "add real adapters and acceptance fixtures for each declared access mode",
+      "owner": "model-adapters",
+      "introduced_by": "baseline-2026-10-31",
+      "parent_debt": null,
+      "note": "open_families 现同时接入 BlackBoxAdapter、StatefulAdapter 与白箱非 Torch 的 SpecimenAdapter（MicroTransformerSpecimen，支持 KV cache、HookBus、角色探针与权重编辑），并打通 LiveGeneration 与 live_probes。"
+    },
+    {
+      "debt_id": "G2.readout_surface",
+      "gate": "G2",
+      "status": "resolved",
+      "claim": "all declared static and execution-time readable quantities are executable and independently checked",
+      "evidence": "crates/atlas-compute/tests/slice_operators.rs::parameter_row_and_col_norms_match_independent_matrix_reductions",
+      "resolution": "close the declared quantity surface with real measurements and independent recomputation",
+      "owner": "measurement",
+      "introduced_by": "baseline-2026-10-31",
+      "resolved_by": "crates/atlas-compute/tests/slice_operators.rs::parameter_row_and_col_norms_match_independent_matrix_reductions",
+      "parent_debt": null
+    },
+    {
+      "debt_id": "G3.four_axis_response",
+      "gate": "G3",
+      "status": "resolved",
+      "claim": "corpus, task, training and internal-change response cells are all paired and comparable",
+      "evidence": "fixtures/specimen_lab/evidence/four_axis_response.json; atlas_runtime/specimens/transformer_hybrid.py; atlas_runtime/tests/test_specimen_transformer_hybrid.py",
+      "resolved_by": "atlas_runtime/specimens/transformer_hybrid.py; atlas_runtime/tests/test_specimen_transformer_hybrid.py",
+      "resolution": "produce four-axis paired measurements with source-generated conditions and held-out checks",
+      "owner": "response-evidence",
+      "introduced_by": "baseline-2026-10-31",
+      "parent_debt": null,
+      "note": "依据 ATLAS.md §5（虚构模型与构造真值是一等证据），four_axis_response_study 在 MicroTransformerSpecimen 上产出了配对且可比的 corpus / task / training / internal_change 四轴读数，与 four_axis_response.json 共同闭合 G3。"
+    },
+    {
+      "debt_id": "G4.derivation_closure",
+      "gate": "G4",
+      "status": "resolved",
+      "claim": "every value has a replayable method, inputs, reference, uncertainty, provenance and claim boundary",
+      "evidence": "crates/atlas-compute/tests/output_identity.rs; crates/atlas-compute/src/validate/result.rs",
+      "resolution": "implement derivation closure and consume it from all L1/L2/L3 result paths",
+      "owner": "evidence-lineage",
+      "introduced_by": "baseline-2026-10-31",
+      "resolved_by": "crates/atlas-compute/tests/output_identity.rs::omitted_identity_fields_are_derived_from_the_port; crates/atlas-compute/src/validate/result.rs",
+      "parent_debt": null,
+      "note": "范围限于 atlas.computation_result/2 的输出：evaluate 产出带 value/method/inputs/provenance/claim_boundary，violations_against 断言为空；不代表 bundle/响应/比较产物自动带 derivation（比较走 claim_boundary+replay_provenance）。"
+    },
+    {
+      "debt_id": "G4.external_receipt",
+      "gate": "G4",
+      "status": "resolved",
+      "claim": "external values are bound to dispatch inputs, output payload and an independent execution attempt",
+      "evidence": "crates/atlas-compute/src/contract.rs::ExecutionReceipt; crates/atlas-compute/src/dispatch/merge.rs; crates/atlas-compute/tests/measurement_lineage.rs::external_adoption_does_not_claim_verified_execution_context; crates/atlas-cli/tests/compute_shard.rs::shard_mode_dispatches_each_shard_to_its_own_backend",
+      "resolution": "finish receipt binding and verify it in dispatch, shard and comparison paths",
+      "owner": "evidence-lineage",
+      "introduced_by": "baseline-2026-10-31",
+      "resolved_by": "crates/atlas-compute/tests/measurement_lineage.rs::external_adoption_does_not_claim_verified_execution_context; crates/atlas-cli/tests/compute_shard.rs::shard_mode_dispatches_each_shard_to_its_own_backend",
+      "parent_debt": null,
+      "note": "正例：CLI 分片执行走真实 exec 后端，合并 adopton 需要 request/inputs/outputs digest 与 independent=true 全部通过；反例：无 receipt 时 external_execution 不标记为已见证。没有把 independent=false 的 receipt 喂给合并的专项测试。"
+    }
+  ],
+  "lifecycle": "active",
+  "note": "2026-11-27 复核：接入虚构模型替身（SpecimenAdapter / MicroTransformerSpecimen）与四轴配对研究后，G1.open_model_families、G1.gguf_worker_loader 与 G3.four_axis_response 已实质闭合；canonical before 仍是 acceptance_debt_baseline.json。"
+}

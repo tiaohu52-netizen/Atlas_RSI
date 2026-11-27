@@ -1,0 +1,333 @@
+{
+  "schema": "atlas.computation/2",
+  "id": "ir.probe.spectral_geometry",
+  "meta": {
+    "doc_role": "spec",
+    "purpose": "`space_geom` 探针的谱量（主方向能量、谱参与比）此前的缺口是**引擎没有特征值内核**，不是公式名没起好。内核补上（`eigvalsh`，Jacobi 圆法，与 numpy 逐位对到 1e-13）之后，这条链就是三段图：Gram（沿样本轴缩并）→ 谱 → 参与比 / 最大特征值。 名次类量也已分发：`sorted_spectrum` / `spectral_gap` / `top2_spectral_share` 走 `sort_desc` 取有序谱的第 k 个，名次作为口径输入给出（不写死在公式里）。",
+    "replaces": "atlas_runtime/probes/space_geom.py:embed_energy / embed_eff_rank（原来只登记缺口，不算数）",
+    "source_design": "docs/DESIGN_IR_AND_PYTHON_STANDARD_20261101.md §2.3 / §5 阶段 1",
+    "l1_inputs": [
+      "readout.embed_rows"
+    ],
+    "caliber_inputs": [
+      "caliber.spectral.floor",
+      "caliber.spectrum.rank_top",
+      "caliber.spectrum.rank_second"
+    ],
+    "caliber_extra": {
+      "aggregation": "none"
+    },
+    "needs_formula": {
+      "embed_nn_dup": "每行最大非自身余弦要先按位置排除对角（argmax + 与轴下标比较）；语言里还没有轴下标载荷 ⇒ 未分发",
+      "topk_edges": "前 k 大的边要**沿一条轴**对 rank≥2 载荷排序；`sort_desc` 现在只支持秩 1 载荷，沿轴排序的口径还没定 ⇒ 剩下的不是「没有排序」，而是「没有带轴的排序」"
+    },
+    "note": "算术只有一份：`gram` / `spectrum` / `principal_energy` / `spectral_participation_ratio` 都在分发的公式库里。"
+  },
+  "objects": [
+    {
+      "id": "M",
+      "kind": "model",
+      "identity": {
+        "architecture": "unspecified"
+      },
+      "visibility": "white"
+    }
+  ],
+  "inputs": [
+    {
+      "id": "readout.embed_rows",
+      "role": "readout",
+      "unit": "scalar",
+      "value": [
+        [
+          1.0,
+          0.0,
+          0.5
+        ],
+        [
+          0.0,
+          2.0,
+          0.5
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ]
+      ],
+      "meta": {
+        "axis": "sample,feat",
+        "why": "抽样的 embedding 行（L1 读数）"
+      }
+    },
+    {
+      "id": "caliber.spectral.floor",
+      "role": "caliber",
+      "unit": "scalar",
+      "value": 1e-12,
+      "meta": {
+        "why": "谱归一后的 clamp 下限：与 output_entropy 同一条口径纪律"
+      }
+    },
+    {
+      "id": "caliber.spectrum.rank_top",
+      "role": "caliber",
+      "unit": "index",
+      "value": 0,
+      "meta": {
+        "why": "降序谱里第 1 名的下标（0 起算）"
+      }
+    },
+    {
+      "id": "caliber.spectrum.rank_second",
+      "role": "caliber",
+      "unit": "index",
+      "value": 1,
+      "meta": {
+        "why": "第 2 名的下标；间隙与前二占比都用这两个名次"
+      }
+    }
+  ],
+  "nodes": [
+    {
+      "id": "gram",
+      "op": "atlas.gram",
+      "level": "l2",
+      "args": [
+        {
+          "port": "x",
+          "input": "readout.embed_rows"
+        },
+        {
+          "port": "y",
+          "input": "readout.embed_rows"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "v",
+          "identity": {
+            "unit": "scalar",
+            "estimator": "atlas.gram",
+            "model": "M"
+          }
+        }
+      ]
+    },
+    {
+      "id": "spectrum",
+      "op": "atlas.spectrum",
+      "level": "l2",
+      "args": [
+        {
+          "port": "x",
+          "node": "gram",
+          "output": "v"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "v",
+          "identity": {
+            "unit": "scalar",
+            "estimator": "atlas.spectrum",
+            "model": "M"
+          }
+        }
+      ]
+    },
+    {
+      "id": "energy",
+      "op": "atlas.principal_energy",
+      "level": "l2",
+      "args": [
+        {
+          "port": "x",
+          "node": "gram",
+          "output": "v"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "v",
+          "identity": {
+            "unit": "scalar",
+            "estimator": "atlas.principal_energy",
+            "model": "M"
+          }
+        }
+      ]
+    },
+    {
+      "id": "participation",
+      "op": "atlas.spectral_participation_ratio",
+      "level": "l2",
+      "args": [
+        {
+          "port": "x",
+          "node": "gram",
+          "output": "v"
+        },
+        {
+          "port": "floor",
+          "input": "caliber.spectral.floor"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "v",
+          "identity": {
+            "unit": "count",
+            "estimator": "atlas.spectral_participation_ratio",
+            "model": "M"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sorted",
+      "op": "atlas.sorted_spectrum",
+      "level": "l2",
+      "args": [
+        {
+          "port": "x",
+          "node": "gram",
+          "output": "v"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "v",
+          "identity": {
+            "unit": "scalar",
+            "estimator": "atlas.sorted_spectrum",
+            "model": "M"
+          }
+        }
+      ]
+    },
+    {
+      "id": "gap",
+      "op": "atlas.spectral_gap",
+      "level": "l2",
+      "args": [
+        {
+          "port": "e",
+          "node": "sorted",
+          "output": "v"
+        },
+        {
+          "port": "first",
+          "input": "caliber.spectrum.rank_top"
+        },
+        {
+          "port": "second",
+          "input": "caliber.spectrum.rank_second"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "v",
+          "identity": {
+            "unit": "scalar",
+            "estimator": "atlas.spectral_gap",
+            "model": "M"
+          }
+        }
+      ]
+    },
+    {
+      "id": "top2",
+      "op": "atlas.top2_spectral_share",
+      "level": "l2",
+      "args": [
+        {
+          "port": "e",
+          "node": "sorted",
+          "output": "v"
+        },
+        {
+          "port": "first",
+          "input": "caliber.spectrum.rank_top"
+        },
+        {
+          "port": "second",
+          "input": "caliber.spectrum.rank_second"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "v",
+          "identity": {
+            "unit": "share",
+            "estimator": "atlas.top2_spectral_share",
+            "model": "M"
+          }
+        }
+      ]
+    }
+  ],
+  "outputs": [
+    {
+      "id": "o.spectrum",
+      "node": "spectrum",
+      "port": "v",
+      "quantity": "spectral_values",
+      "scope": "n/a",
+      "unit": "scalar",
+      "estimator": "atlas.spectrum",
+      "meta": {
+        "shape": "[feat]",
+        "note": "升序谱；与 numpy.linalg.eigvalsh 同一条口径"
+      }
+    },
+    {
+      "id": "o.energy",
+      "node": "energy",
+      "port": "v",
+      "quantity": "principal_energy",
+      "scope": "n/a",
+      "unit": "scalar",
+      "estimator": "atlas.principal_energy",
+      "meta": {
+        "note": "主方向能量 = 谱的最大值（历史缺口名 embed_energy / unembed_energy）"
+      }
+    },
+    {
+      "id": "o.participation",
+      "node": "participation",
+      "port": "v",
+      "quantity": "spectral_participation_ratio",
+      "scope": "n/a",
+      "unit": "count",
+      "estimator": "atlas.spectral_participation_ratio",
+      "meta": {
+        "note": "exp(香农熵(归一谱))（历史缺口名 embed_eff_rank / class_eff_rank）；它与坐标能量有效份数是两个量，互不顶替"
+      }
+    },
+    {
+      "id": "o.gap",
+      "node": "gap",
+      "port": "v",
+      "quantity": "spectral_gap",
+      "scope": "n/a",
+      "unit": "scalar",
+      "estimator": "atlas.spectral_gap",
+      "meta": {
+        "note": "λ1 − λ2 走有序谱取名次；重根时必须是 0，不给虚高的间隙"
+      }
+    },
+    {
+      "id": "o.top2",
+      "node": "top2",
+      "port": "v",
+      "quantity": "top2_spectral_share",
+      "scope": "n/a",
+      "unit": "share",
+      "estimator": "atlas.top2_spectral_share",
+      "meta": {
+        "note": "(λ1 + λ2) / Σλ（历史缺口名 top2_share）"
+      }
+    }
+  ]
+}

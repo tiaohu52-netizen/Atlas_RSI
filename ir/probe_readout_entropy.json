@@ -1,0 +1,205 @@
+{
+  "schema": "atlas.computation/2",
+  "id": "ir.probe.readout_entropy",
+  "meta": {
+    "doc_role": "spec",
+    "purpose": "probes/readout.py 原来在 Python 里做 log_softmax 再 -Σp·log p 的逐位置熵 ⇒ 改成公式 softmax_entropy（从 logits）与 entropy（从概率），由 Rust 求值。 逐位置熵的均值也已分发：`softmax_entropy_mean` 把 `softmax_entropy` 的两步沿 `vocab` 展开再按 `pos` 归约 ⇒ 不需要 map-over-axis。",
+    "replaces": "atlas_runtime/probes/readout.py:43,53（log_softmax / ent）；per-position 均值见同文件 masked means",
+    "source_design": "docs/DESIGN_IR_AND_PYTHON_STANDARD_20261101.md §3.2 PY-1 / PY-6 / §5 阶段 1 与阶段 3",
+    "l1_inputs": [
+      "readout.logit_row",
+      "readout.logits_positions",
+      "readout.prob_row"
+    ],
+    "caliber_inputs": [
+      "caliber.entropy.clamp_floor"
+    ],
+    "caliber_extra": {
+      "clamp_floor": 1e-12,
+      "aggregation": "per_position"
+    },
+    "needs_formula": {},
+    "note": "算术只有一份：crates/atlas-formula/formulas/*.atlas。本文档只**点名公式**并把 L1 读数接上，不内嵌算式；数值护栏（clamp 下限 / 缩放因子）作为输入进来（PY-6），不进 Python 字面量。"
+  },
+  "objects": [
+    {
+      "id": "M",
+      "kind": "model",
+      "identity": {
+        "architecture": "unspecified"
+      },
+      "visibility": "white"
+    }
+  ],
+  "inputs": [
+    {
+      "id": "readout.logit_row",
+      "role": "readout",
+      "unit": "scalar",
+      "value": [
+        2.0,
+        1.0,
+        0.0
+      ],
+      "meta": {
+        "axis": "vocab",
+        "why": "一个位置的 logits 行（[pos, vocab] 读数的第 pos 行）；真实载荷由后端在同一地址上替换"
+      }
+    },
+    {
+      "id": "readout.prob_row",
+      "role": "readout",
+      "unit": "scalar",
+      "value": [
+        0.5,
+        0.25,
+        0.25
+      ],
+      "meta": {
+        "axis": "vocab",
+        "why": "已是概率分布时的入口（entropy 公式消费它）"
+      }
+    },
+    {
+      "id": "caliber.entropy.clamp_floor",
+      "role": "caliber",
+      "unit": "scalar",
+      "value": 1e-12,
+      "meta": {
+        "why": "clamp 下限是口径参数：进声明、进 caliber.extra，不进 Python 字面量（PY-6）"
+      }
+    },
+    {
+      "id": "readout.logits_positions",
+      "role": "readout",
+      "unit": "scalar",
+      "value": [
+        [
+          2.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.5,
+          0.5,
+          3.0
+        ]
+      ],
+      "meta": {
+        "axis": "pos,vocab",
+        "why": "两个位置的 logits（逐位置熵的均值需要 [pos, vocab] 载荷，而不是单行）；第二行故意取一个更尖的分布，两行的熵才不是一回事 —— 否则「逐位置熵的均值」与「其中一行的熵」在产物里分不清"
+      }
+    }
+  ],
+  "nodes": [
+    {
+      "id": "entropy.logits",
+      "op": "atlas.softmax_entropy",
+      "level": "l2",
+      "args": [
+        {
+          "port": "logits",
+          "input": "readout.logit_row"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "v",
+          "identity": {
+            "unit": "nat",
+            "estimator": "atlas.softmax_entropy",
+            "model": "M"
+          }
+        }
+      ]
+    },
+    {
+      "id": "entropy.probs",
+      "op": "atlas.entropy",
+      "level": "l2",
+      "args": [
+        {
+          "port": "p",
+          "input": "readout.prob_row"
+        },
+        {
+          "port": "floor",
+          "input": "caliber.entropy.clamp_floor"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "v",
+          "identity": {
+            "unit": "scalar",
+            "estimator": "atlas.entropy",
+            "model": "M"
+          }
+        }
+      ]
+    },
+    {
+      "id": "entropy.mean_over_positions",
+      "op": "atlas.softmax_entropy_mean",
+      "level": "l2",
+      "args": [
+        {
+          "port": "x",
+          "input": "readout.logits_positions"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "v",
+          "identity": {
+            "unit": "nat",
+            "estimator": "atlas.softmax_entropy_mean",
+            "model": "M"
+          }
+        }
+      ]
+    }
+  ],
+  "outputs": [
+    {
+      "id": "o.entropy_from_logits",
+      "node": "entropy.logits",
+      "port": "v",
+      "quantity": "entropy",
+      "scope": "n/a",
+      "unit": "nat",
+      "estimator": "atlas.softmax_entropy",
+      "meta": {
+        "caliber_extra": {
+          "clamp_floor": "softmax 用 log-sum-exp，不需要下限；下限只属于 entropy(p, floor)"
+        }
+      }
+    },
+    {
+      "id": "o.entropy_from_probs",
+      "node": "entropy.probs",
+      "port": "v",
+      "quantity": "entropy",
+      "scope": "n/a",
+      "unit": "scalar",
+      "estimator": "atlas.entropy",
+      "meta": {
+        "caliber_extra": {
+          "floor": "caliber.entropy.clamp_floor"
+        }
+      }
+    },
+    {
+      "id": "o.entropy_mean",
+      "node": "entropy.mean_over_positions",
+      "port": "v",
+      "quantity": "entropy_mean_over_positions",
+      "scope": "n/a",
+      "unit": "nat",
+      "estimator": "atlas.softmax_entropy_mean",
+      "meta": {
+        "note": "与逐位置实例（entropy_position_i）的算术平均同值：这里是把两次具名轴归约写成一条公式"
+      }
+    }
+  ]
+}

@@ -1,0 +1,234 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "CapabilitySlot": {
+      "description": "这条事实落在哪个位置：主体 / 轴 / 范围，加上开放属性表。\n\n`axis` 是开放的词表（`nll`、`delta_nll`、`kld`、`top1_agreement`、`ppl_ratio`、 `bits_per_weight`…），Rust 不枚举。`attributes` 承载格式细节 （`format`、`group_size`、`container_bytes`…），避免每加一种压缩格式就改结构。",
+      "properties": {
+        "attributes": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "开放属性表：格式、分组大小、容器字节数等。",
+          "type": "object"
+        },
+        "axis": {
+          "description": "能力轴：测的是什么。",
+          "type": "string"
+        },
+        "schema": {
+          "description": "契约标识。",
+          "type": "string"
+        },
+        "scope": {
+          "description": "范围：实验臂、模块名、压缩档名等。",
+          "type": "string"
+        },
+        "subject": {
+          "description": "主体：模型或实验对象（例如 `Bonsai2`、`Clover-35B-A3B-Preview`）。",
+          "type": "string"
+        },
+        "unit": {
+          "description": "数值单位；无量纲时为 `None`。",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "axis",
+        "schema",
+        "scope",
+        "subject"
+      ],
+      "type": "object"
+    },
+    "Estimate": {
+      "description": "数值的估计量。",
+      "properties": {
+        "n": {
+          "description": "样本数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "se": {
+          "description": "标准误。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "EvidenceClass": {
+      "description": "证据硬度的三档。\n\n判据来自全项目精度审计：分辨率 `R` 必须 ≤ 判据阈值 `T/100`。",
+      "oneOf": [
+        {
+          "description": "`R ≤ T/100`：分辨率比判据细两个数量级。",
+          "enum": [
+            "resolved"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "`T/100 < R ≤ T/10`：只有一个数量级的余量。",
+          "enum": [
+            "marginal"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "`R > T/10`，或 `T = 0`：结论必须降级为 `bounded`，直到重跑。",
+          "enum": [
+            "blocked"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "EvidenceGrade": {
+      "description": "一条事实的证据等级：分辨率 `R`、判据阈值 `T`、由此算出的档位。",
+      "properties": {
+        "bit_exact": {
+          "description": "是否为逐位相同（`None` 表示未声明；禁止用「打印下相同」替代它）。",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "class": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/EvidenceClass"
+            }
+          ],
+          "description": "由 `R`/`T` 算出的档位。"
+        },
+        "resolution": {
+          "description": "产物的落盘/打印分辨率 `R`（同单位）。",
+          "format": "double",
+          "type": "number"
+        },
+        "schema": {
+          "description": "契约标识。",
+          "type": "string"
+        },
+        "threshold": {
+          "description": "判据阈值 `T`（同单位）。`T = 0` 一律判 `blocked`。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "class",
+        "resolution",
+        "schema",
+        "threshold"
+      ],
+      "type": "object"
+    },
+    "Provenance": {
+      "description": "事实的出处：文件/产物 + 选择器，便于重放。",
+      "properties": {
+        "note": {
+          "description": "可选备注（例如「同一份字节」「derived from …」）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "selector": {
+          "description": "在来源里怎么找到它：JSON 字段、实验臂标签、日志指标名、行号等。",
+          "type": "string"
+        },
+        "source": {
+          "description": "来源路径或产物名（由调用方传入，组件不内置绝对路径）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "selector",
+        "source"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "一条能力事实。\n\n`value` 永远有值：取不到的读数不落成 `0`，而是根本不写这条 entry。 这样查询层看到的每条记录都是真实测量，不需要再区分「0 分」与「没测」。",
+  "properties": {
+    "estimate": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/Estimate"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "估计量（标准误、样本数）。"
+    },
+    "evidence": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/EvidenceGrade"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "证据等级；没有可声明的判据阈值时为 `None`（不伪造）。"
+    },
+    "key": {
+      "description": "查询 key；默认 `subject/axis/scope`，同一 key 后写覆盖先写。",
+      "type": "string"
+    },
+    "provenance": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/Provenance"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "出处。"
+    },
+    "schema": {
+      "description": "契约标识。",
+      "type": "string"
+    },
+    "slot": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/CapabilitySlot"
+        }
+      ],
+      "description": "事实位置。"
+    },
+    "tags": {
+      "description": "标签（`repeat`、`derived`、`compression`…），用于筛选。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "value": {
+      "description": "测量值。",
+      "format": "double",
+      "type": "number"
+    }
+  },
+  "required": [
+    "key",
+    "schema",
+    "slot",
+    "value"
+  ],
+  "title": "LedgerEntry",
+  "type": "object"
+}

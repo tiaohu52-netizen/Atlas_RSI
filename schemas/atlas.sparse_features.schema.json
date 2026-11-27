@@ -1,0 +1,442 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "AtomMatch": {
+      "description": "一个 planted 原子的最佳方向匹配。",
+      "properties": {
+        "atom": {
+          "description": "匹配到的 learned 原子下标。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "best_abs_cos": {
+          "description": "最佳绝对余弦；尺度不由此恢复。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "atom",
+        "best_abs_cos"
+      ],
+      "type": "object"
+    },
+    "DictionaryMetrics": {
+      "description": "字典健康度四元组。未定义的项留 `None`，不补 0。",
+      "properties": {
+        "coherence": {
+          "description": "原子间最大绝对余弦；少于 2 个原子或存在零原子时 `None`。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "dead_features": {
+          "description": "死特征数：`#{j : max_i f_ij ≤ τ}`。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "mean_l0": {
+          "description": "平均 L0：`mean_i 1[f_ij > τ]`。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "r2": {
+          "description": "重建 `R² = 1 - SSE/SST`；常数观测（`SST = 0`）时 `None`。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "Encoded": {
+      "description": "编码产物。",
+      "properties": {
+        "codes": {
+          "description": "稀疏码 `f = max(0, W_e h + b_e)`（n×m）。",
+          "items": {
+            "items": {
+              "format": "double",
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "type": "array"
+        },
+        "reconstruction": {
+          "description": "重建 `ĥ = W_d f + b_d`；未声明 decoder 时 `None`。",
+          "items": {
+            "items": {
+              "format": "double",
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "reconstruction_r2": {
+          "description": "重建 R²；常数观测（`SST = 0`）时 `None`。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "support": {
+          "description": "支持（`code > τ`）；未声明阈值时 `None`。",
+          "items": {
+            "items": {
+              "type": "boolean"
+            },
+            "type": "array"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "codes"
+      ],
+      "type": "object"
+    },
+    "Payload": {
+      "description": "读数载荷。四个 operation 的产物形状不同，用一份枚举如实承载。",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "description": "单个标量（如 feature edit 的 Δy）。",
+          "properties": {
+            "scalar": {
+              "format": "double",
+              "type": "number"
+            }
+          },
+          "required": [
+            "scalar"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "向量。",
+          "properties": {
+            "vector": {
+              "items": {
+                "format": "double",
+                "type": "number"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "vector"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "字典健康度四元组。",
+          "properties": {
+            "dictionary_metrics": {
+              "$ref": "#/definitions/DictionaryMetrics"
+            }
+          },
+          "required": [
+            "dictionary_metrics"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "每个 planted 原子的最佳匹配（无匹配为 `None`）。",
+          "properties": {
+            "atom_matches": {
+              "items": {
+                "anyOf": [
+                  {
+                    "$ref": "#/definitions/AtomMatch"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "atom_matches"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "编码产物：码、支持、重建与重建 R²。",
+          "properties": {
+            "encoded": {
+              "$ref": "#/definitions/Encoded"
+            }
+          },
+          "required": [
+            "encoded"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "Reference": {
+      "description": "比较锚。`Missing` 是诚实的「无参照」，不是 0。",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "description": "闭式参照值。",
+          "properties": {
+            "closed_form": {
+              "format": "double",
+              "type": "number"
+            }
+          },
+          "required": [
+            "closed_form"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "planted 真值参照（完美方向匹配为 1）。",
+          "properties": {
+            "planted_match": {
+              "format": "double",
+              "type": "number"
+            }
+          },
+          "required": [
+            "planted_match"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "无外部参照。",
+          "enum": [
+            "missing"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "Status": {
+      "description": "诚实执行状态（`NeedsBackend` 是延迟状态，不是错误）。",
+      "oneOf": [
+        {
+          "description": "四元组齐备，读数可用。",
+          "enum": [
+            "ready"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "输入事实缺失。",
+          "enum": [
+            "missing"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "数学不可识别 / 缺参照或界（常数观测、零原子、缺 planted 真值等）。",
+          "enum": [
+            "undetermined"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "建边条件不满足（维度 / 行对齐不一致、估计器不混等）。",
+          "enum": [
+            "incomparable"
+          ],
+          "type": "string"
+        },
+        {
+          "additionalProperties": false,
+          "description": "缺 L2 激活 / 字典 / 读出 / planted 后端，携带 `{缺什么, 补上能走到哪, 已算出什么}`。",
+          "properties": {
+            "needs_backend": {
+              "properties": {
+                "already_computed": {
+                  "description": "已经算出的东西。",
+                  "type": "string"
+                },
+                "missing": {
+                  "description": "缺的东西。",
+                  "type": "string"
+                },
+                "would_reach": {
+                  "description": "补上之后能走到哪。",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "already_computed",
+                "missing",
+                "would_reach"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "needs_backend"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "Uncertainty": {
+      "description": "精度声明。`Undetermined` 从不静默替换为 0。",
+      "oneOf": [
+        {
+          "description": "解析 / 精确（有限闭式和）。",
+          "enum": [
+            "exact"
+          ],
+          "type": "string"
+        },
+        {
+          "additionalProperties": false,
+          "description": "bootstrap 置信区间（由调用方声明；本 crate 不产 bootstrap）。",
+          "properties": {
+            "bootstrap_ci": {
+              "properties": {
+                "draws": {
+                  "description": "抽样次数。",
+                  "format": "uint",
+                  "minimum": 0.0,
+                  "type": "integer"
+                },
+                "hi": {
+                  "description": "上界。",
+                  "format": "double",
+                  "type": "number"
+                },
+                "lo": {
+                  "description": "下界。",
+                  "format": "double",
+                  "type": "number"
+                }
+              },
+              "required": [
+                "draws",
+                "hi",
+                "lo"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "bootstrap_ci"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "无界可用。",
+          "enum": [
+            "undetermined"
+          ],
+          "type": "string"
+        }
+      ]
+    }
+  },
+  "description": "读数（产物 `atlas.sparse_features/1`）。\n\n四元组 `(value, reference, uncertainty, provenance)` + 身份 + 状态 + 单位。 降级状态（`missing` / `undetermined` / `incomparable` / `needs_backend`）在读数内 如实携带，含已算出的部分结果，不折叠成协议错误，也不补 0。",
+  "properties": {
+    "operation": {
+      "description": "实际求值的 operation id。",
+      "type": "string"
+    },
+    "provenance": {
+      "description": "溯源（含 synthetic-only 声明）。",
+      "type": "string"
+    },
+    "quantity": {
+      "description": "量名（`sparse_codes` / `dictionary_metrics` / `feature_effect` / `atom_matches`）。",
+      "type": "string"
+    },
+    "reason": {
+      "description": "非 ready 时必填。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "reference": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Reference"
+        }
+      ],
+      "description": "比较锚。"
+    },
+    "schema": {
+      "description": "产物 schema 标识。",
+      "type": "string"
+    },
+    "status": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Status"
+        }
+      ],
+      "description": "诚实状态。"
+    },
+    "uncertainty": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Uncertainty"
+        }
+      ],
+      "description": "精度声明。"
+    },
+    "unit": {
+      "description": "单位。",
+      "type": "string"
+    },
+    "value": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/Payload"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "读数载荷；降级时可为 `None`。"
+    }
+  },
+  "required": [
+    "operation",
+    "provenance",
+    "quantity",
+    "reference",
+    "schema",
+    "status",
+    "uncertainty",
+    "unit"
+  ],
+  "title": "Reading",
+  "type": "object"
+}

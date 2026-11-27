@@ -1,0 +1,21 @@
+[package]
+name = "atlas-mixprec"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "混合精度迭代精化：收敛条件、收敛因子、固定点误差与精度选择；零模型、零 payload"
+
+[features]
+default = ["schema"]
+schema = ["dep:schemars"]
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+schemars = { workspace = true, optional = true }
+atlas-formula = { path = "../atlas-formula" }
+atlas-compute = { path = "../atlas-compute" }
+
+[dev-dependencies]
+serde_json = { workspace = true }

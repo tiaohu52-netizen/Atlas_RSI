@@ -1,0 +1,32 @@
+// 混合精度迭代精化与精度选择公式（K18 接入）。
+//
+// 这里是**纯公式数据**：Carson–Higham 收敛条件、标准不动点分析的收敛因子与极限相对误差、
+// 以及达到目标收缩因子所需的 LU 精度写成公式，由通用求值器执行，Rust 侧没有逐项分支。
+//
+// 单位：所有参数与返回都是无量纲标量（`scalar` / `ratio`）。
+//
+// 与 atlas-mixprec 的分工：公式行是**闭式登记**；「从可用精度集里选最粗可接受 u_lu」
+// （需要排序与筛选）、迭代次数计算的域外判定都落在 `atlas-mixprec` 的纯函数里。
+// 两者在 `atlas-mixprec` 的 `mixprec::tests` 里逐条对照。
+//
+// 不在公式语言里的部分（如实登记，不冒充已登记）：
+// - Carson–Higham 三精度定理含更新精度 `u_x` 的完整界：需要声明 `u_x` 与更细的误差拆分，
+//   本库只登记标准不动点形式，**不**把完整定理界冒充为已登记公式；
+// - 精度选择（可用集排序/筛选）：需要循环与比较 ⇒ 在 Rust 里；
+// - 迭代次数计算的域外分支（`tol ≤ e*` / `e0 ≤ e*` / `ρ ≥ 1`）：由 crate 产出 `undetermined`。
+
+/// 迭代精化收敛因子 `ρ = κ·u_lu`（收敛的充分条件是 `ρ < 1`）。
+formula mixprec_convergence_factor(kappa: scalar, u_lu: scalar) -> ratio = kappa * u_lu
+
+/// 极限相对误差 `e* = κ·u_r/(1−κ·u_lu)`（标准不动点分析）。
+formula mixprec_fixed_point(kappa: scalar, u_lu: scalar, u_r: scalar) -> ratio =
+  kappa * u_r / (1.0 - kappa * u_lu)
+
+/// 达到目标收缩因子 `ρ_target` 所需的 LU 精度上界 `u_lu ≤ ρ_target/κ`。
+formula mixprec_required_precision(kappa: scalar, target: scalar) -> ratio = target / kappa
+
+/// 达到目标相对误差 `tol` 所需的迭代次数 `ln((tol−e*)/(e0−e*)) / ln(ρ)`。
+/// 定义域（`0 < ρ < 1`、`tol > e*`、`e0 > e*`）由调用方声明保证；域外由 `atlas-mixprec`
+/// 产出 `undetermined(iteration_count_undefined)`，不在公式里平移或取绝对值。
+formula mixprec_iteration_count(rho: scalar, e_star: scalar, e0: scalar, tol: scalar) -> scalar =
+  log((tol - e_star) / (e0 - e_star)) / log(rho)

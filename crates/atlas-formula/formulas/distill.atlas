@@ -1,0 +1,5 @@
+/// 蒸馏误差分解 `教师误差 + 学生误差`。
+formula distill_error(teacher: scalar, student: scalar) -> scalar = teacher + student
+
+/// 温度缩放 `1/T`（蒸馏软目标温度的倒数）。
+formula distill_temperature_scaling(temperature: scalar) -> scalar = 1.0 / temperature

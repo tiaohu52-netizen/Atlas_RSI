@@ -1,0 +1,70 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "读数（产物 `atlas.csrec/1`）。",
+  "properties": {
+    "l0_recoverable": {
+      "description": "`k < bound` 是否成立（需 `k`）。",
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "l0_uniqueness_bound": {
+      "description": "spark 型唯一性界 `(1+1/μ)/2`（`μ = 0` 时为 `None`）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "mutual_coherence": {
+      "description": "互相干 `μ`。",
+      "format": "double",
+      "type": "number"
+    },
+    "provenance": {
+      "description": "输入来源与级别。"
+    },
+    "reason": {
+      "description": "非 ready 时必填。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "rip_l1_sufficient": {
+      "description": "声明的 `δ_2k` 是否满足 `δ_2k < √2−1`。",
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "rip_l1_threshold": {
+      "description": "RIP 的 `ℓ1` 充分阈值 `√2−1`。",
+      "format": "double",
+      "type": "number"
+    },
+    "rip_source": {
+      "description": "RIP 常数来源：`declared` / `not_requested` / `undetermined_combinatorial`。",
+      "type": "string"
+    },
+    "schema": {
+      "description": "产物 schema 标识。",
+      "type": "string"
+    },
+    "status": {
+      "description": "`ready` / `missing` / `undetermined` / `needs_backend`。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "mutual_coherence",
+    "provenance",
+    "rip_l1_threshold",
+    "rip_source",
+    "schema",
+    "status"
+  ],
+  "title": "CsRec",
+  "type": "object"
+}

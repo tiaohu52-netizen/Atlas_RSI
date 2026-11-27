@@ -1,0 +1,810 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "Camera": {
+      "description": "机位。",
+      "properties": {
+        "dir": {
+          "description": "视线方向。",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "pos": {
+          "description": "位置。",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "target": {
+          "description": "目标点。",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "type": [
+            "array",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "Card": {
+      "description": "卡片：挂载物与内部剖面共用的「人话 + 口径 + 出处」。",
+      "properties": {
+        "caliber": {
+          "additionalProperties": true,
+          "description": "口径。",
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "kind": {
+          "description": "种类。",
+          "type": "string"
+        },
+        "name": {
+          "description": "名称。",
+          "type": "string"
+        },
+        "numbers": {
+          "description": "数字条目。",
+          "items": {
+            "$ref": "#/definitions/CardNumber"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "plain": {
+          "description": "人话说明。",
+          "type": "string"
+        },
+        "series": {
+          "description": "曲线。",
+          "items": {
+            "$ref": "#/definitions/CardSeries"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "source": {
+          "description": "出处（bundle 引用列表）。",
+          "items": {
+            "type": "string"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "name",
+        "plain"
+      ],
+      "type": "object"
+    },
+    "CardNumber": {
+      "description": "卡片里的一个数字条目（值是字符串，因为带单位、带量级）。",
+      "properties": {
+        "label": {
+          "description": "条目名。",
+          "type": "string"
+        },
+        "value": {
+          "description": "条目值。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "label",
+        "value"
+      ],
+      "type": "object"
+    },
+    "CardSeries": {
+      "description": "卡片里的一条曲线。",
+      "properties": {
+        "points": {
+          "description": "数据点。",
+          "items": {
+            "$ref": "#/definitions/SeriesPoint"
+          },
+          "type": "array"
+        },
+        "title": {
+          "description": "曲线标题。",
+          "type": "string"
+        },
+        "unit": {
+          "description": "单位。",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "points",
+        "title"
+      ],
+      "type": "object"
+    },
+    "Depth": {
+      "description": "深度方向：z = 深度 = 层号。",
+      "properties": {
+        "axis": {
+          "description": "深度轴名（`z`）。",
+          "type": "string"
+        },
+        "driver": {
+          "description": "驱动场 id。`None` = 没有实测场 ⇒ 前端降级，不编。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "n_layers": {
+          "description": "层数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "axis",
+        "n_layers"
+      ],
+      "type": "object"
+    },
+    "Edge": {
+      "description": "一条连线（残差主干 / MoE 路由 / 注意力流）。",
+      "properties": {
+        "from": {
+          "description": "起点实例 id。",
+          "type": "string"
+        },
+        "id": {
+          "description": "唯一 id。",
+          "type": "string"
+        },
+        "kind": {
+          "description": "连线种类。",
+          "type": "string"
+        },
+        "provenance": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/SourceRef"
+            }
+          ],
+          "description": "出处。"
+        },
+        "to": {
+          "description": "终点实例 id。",
+          "type": "string"
+        },
+        "weight": {
+          "description": "权重。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "from",
+        "id",
+        "kind",
+        "provenance",
+        "to",
+        "weight"
+      ],
+      "type": "object"
+    },
+    "Field": {
+      "description": "场：实测出来的量。",
+      "properties": {
+        "axis": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/FieldAxis"
+            }
+          ],
+          "description": "轴名列表（或单个名字）。"
+        },
+        "caliber": {
+          "additionalProperties": true,
+          "description": "口径。",
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "id": {
+          "description": "唯一 id。",
+          "type": "string"
+        },
+        "kind": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/FieldKind"
+            }
+          ],
+          "description": "形状类别。"
+        },
+        "labels": {
+          "description": "标签。",
+          "items": true,
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "layer_ids": {
+          "description": "层号列表（逐层场用）。",
+          "items": {
+            "format": "uint64",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "meta": {
+          "additionalProperties": true,
+          "description": "自由元信息。",
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "provenance": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/SourceRef"
+            }
+          ],
+          "description": "出处。"
+        },
+        "unit": {
+          "description": "单位（自由串：场的单位比 bundle 的形式层单位更杂，如 frobenius）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "values": {
+          "description": "值本体（内部结构由 kind 决定，协议不约束）。"
+        }
+      },
+      "required": [
+        "axis",
+        "id",
+        "kind",
+        "provenance",
+        "values"
+      ],
+      "type": "object"
+    },
+    "FieldAxis": {
+      "anyOf": [
+        {
+          "description": "轴名列表。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        {
+          "description": "单个轴名。",
+          "type": "string"
+        }
+      ],
+      "description": "场的轴：可以是名字列表，也可以是单个名字。\n\n协议里两种都出现过（`[\"layer\"]` 与 `\"layer\"`），所以两种都得能读。"
+    },
+    "FieldKind": {
+      "description": "场的形状类别。",
+      "oneOf": [
+        {
+          "description": "逐层矩阵。",
+          "enum": [
+            "per_layer_matrix"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "逐层向量。",
+          "enum": [
+            "per_layer_vector"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "逐模块向量。",
+          "enum": [
+            "per_module"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "注意力流（逐 query→key 边）。",
+          "enum": [
+            "attn_flow"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "标量。",
+          "enum": [
+            "scalar"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "向量。",
+          "enum": [
+            "vector"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "矩阵。",
+          "enum": [
+            "matrix"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "Instance": {
+      "description": "空间里的一个实体：模型自己的每一块。",
+      "properties": {
+        "id": {
+          "description": "唯一 id。",
+          "type": "string"
+        },
+        "kind": {
+          "description": "几何种类（slab / spire / cube / branch / splitter / ring / gate / funnel / hub）。",
+          "type": "string"
+        },
+        "layer": {
+          "description": "层号 = 深度。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "n_params": {
+          "description": "参数量（体积 ∝ 参数量）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "provenance": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/SourceRef"
+            }
+          ],
+          "description": "出处：几何量必须能报出来源字段。"
+        },
+        "role": {
+          "description": "语义角色（attention-like / mlp-like / moe-expert …）。",
+          "type": "string"
+        },
+        "style": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Style"
+            }
+          ],
+          "description": "外观。"
+        },
+        "transform": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Transform"
+            }
+          ],
+          "description": "位置与体积。"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "layer",
+        "provenance",
+        "role",
+        "style",
+        "transform"
+      ],
+      "type": "object"
+    },
+    "ModelSpec": {
+      "description": "模型摘要：模型自己说的（前端标题栏与几何标尺都用它）。",
+      "properties": {
+        "class": {
+          "description": "类别（自由串）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "dtype": {
+          "description": "权重 dtype（自由串：不同底座的写法不统一）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "is_moe": {
+          "description": "是否 MoE。",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "n_experts": {
+          "description": "专家数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "n_layers": {
+          "description": "层数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "n_modules": {
+          "description": "模块数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "n_params": {
+          "description": "参数量。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "name": {
+          "description": "模型名。",
+          "type": "string"
+        },
+        "role_counts": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "角色计数（角色名 → 个数）。",
+          "type": "object"
+        },
+        "vocab": {
+          "description": "词表大小。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "weight_hash": {
+          "description": "权重哈希。",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "n_layers",
+        "n_params",
+        "name"
+      ],
+      "type": "object"
+    },
+    "SeriesPoint": {
+      "description": "曲线上的一个点。",
+      "properties": {
+        "label": {
+          "description": "点的标签（如层号）。",
+          "type": "string"
+        },
+        "value": {
+          "description": "点的值。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "label",
+        "value"
+      ],
+      "type": "object"
+    },
+    "SourceRef": {
+      "description": "出处：这个量是从哪个字段 / 产物来的。\n\n实例、连线、场三处共用一个类型：它们的 provenance 形状一样， 只是实例多一个 role。共用能保证「出处」这件事只有一种写法。",
+      "properties": {
+        "field": {
+          "description": "来源字段名。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "role": {
+          "description": "语义角色（实例用）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source": {
+          "description": "来源路径（如 `declaration.structure.layers[0].blocks.attn.params`）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source"
+      ],
+      "type": "object"
+    },
+    "Style": {
+      "description": "外观。",
+      "properties": {
+        "color": {
+          "description": "颜色（RGB）。",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "type": "array"
+        },
+        "flow": {
+          "description": "数据流方向（lateral / recurrent / local / routed …）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "opacity": {
+          "description": "不透明度 0..1。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "color"
+      ],
+      "type": "object"
+    },
+    "Timeline": {
+      "description": "动效脚本：一次前向 = 一道波沿深度推进。",
+      "properties": {
+        "attention": {
+          "additionalProperties": true,
+          "description": "注意力流段（自由 JSON）。",
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "depth": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Depth"
+            }
+          ],
+          "description": "深度方向。"
+        },
+        "duration_s": {
+          "description": "时长（秒）。",
+          "format": "double",
+          "type": "number"
+        },
+        "model": {
+          "description": "动效模型名（如 `forward_pass`）。",
+          "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "参数段（自由 JSON）。",
+          "type": [
+            "object",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "depth",
+        "duration_s",
+        "model"
+      ],
+      "type": "object"
+    },
+    "Transform": {
+      "description": "位置与体积。",
+      "properties": {
+        "position": {
+          "description": "位置。",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "type": "array"
+        },
+        "scale": {
+          "description": "体积（∝ 参数量）。",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "type": "array"
+        }
+      },
+      "required": [
+        "position",
+        "scale"
+      ],
+      "type": "object"
+    },
+    "View": {
+      "description": "预设机位：每个都说明「这一眼看到什么」（人话）。",
+      "properties": {
+        "binds": {
+          "default": [],
+          "description": "绑定的实例 / 连线 / 场 id。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "camera": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Camera"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "机位（以方向为主，距离由引擎按模型尺寸算 ⇒ 换模型不用改机位）。"
+        },
+        "id": {
+          "description": "唯一 id。",
+          "type": "string"
+        },
+        "title": {
+          "description": "标题。",
+          "type": "string"
+        },
+        "what_it_says": {
+          "description": "这一眼看到什么（人话，界面直接显示）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "what_it_says"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "场景规格：几何 + 场 + 动效 + 视图 + 挂载物 + 内部。\n\n纪律是「几何只能来自声明、强度只能来自剖面」， 所以每个实例 / 连线 / 场都带 provenance —— 「禁止手绘」的机器化形式。",
+  "properties": {
+    "edges": {
+      "description": "连线（残差主干 / MoE 路由 / 注意力流）。",
+      "items": {
+        "$ref": "#/definitions/Edge"
+      },
+      "type": "array"
+    },
+    "fields": {
+      "description": "场：实测出来的量。",
+      "items": {
+        "$ref": "#/definitions/Field"
+      },
+      "type": "array"
+    },
+    "instances": {
+      "description": "空间里的实体：模型自己的每一块。",
+      "items": {
+        "$ref": "#/definitions/Instance"
+      },
+      "type": "array"
+    },
+    "internals": {
+      "default": [],
+      "description": "模型自己内部长什么样（逐层表示 / 逐头分工）。",
+      "items": {
+        "$ref": "#/definitions/Card"
+      },
+      "type": "array"
+    },
+    "model": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ModelSpec"
+        }
+      ],
+      "description": "模型摘要。"
+    },
+    "mounts": {
+      "default": [],
+      "description": "挂到模型上的东西 ⇒ 模型自己的反应（人话 + 口径 + 出处）。",
+      "items": {
+        "$ref": "#/definitions/Card"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "description": "格式版本（`atlas.scene/1`）。",
+      "type": "string"
+    },
+    "timeline": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Timeline"
+        }
+      ],
+      "description": "动效脚本。"
+    },
+    "views": {
+      "description": "预设机位。",
+      "items": {
+        "$ref": "#/definitions/View"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "edges",
+    "fields",
+    "instances",
+    "model",
+    "schema",
+    "timeline",
+    "views"
+  ],
+  "title": "SceneSpec",
+  "type": "object"
+}

@@ -1,0 +1,104 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "Domain": {
+      "description": "适用域：一个家族 + 若干声明轴（轴名 → 取值集合）。空轴 = 不限定该轴。",
+      "properties": {
+        "axes": {
+          "additionalProperties": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "default": {},
+          "description": "声明轴 → 取值集合（规范形：键由 BTreeMap 排序，值在 `define` 时排序去重）。",
+          "type": "object"
+        },
+        "family": {
+          "description": "对象家族（自由串，由命题声明，不按模型家族写分支）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "family"
+      ],
+      "type": "object"
+    },
+    "Provenance": {
+      "description": "出处：哪个 session、哪个操作产出了这条记录。",
+      "properties": {
+        "operation": {
+          "description": "操作 id（如 `proposition.attack`）。",
+          "type": "string"
+        },
+        "session": {
+          "description": "session id。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "operation",
+        "session"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "`atlas.law_reference/1` 根对象：被批准、带不确定度界的规律参照。",
+  "properties": {
+    "authority": {
+      "description": "权威：参照只在 `user_ratified` 时成立。",
+      "type": "string"
+    },
+    "deviation": {
+      "description": "锚点迁移偏差。",
+      "format": "double",
+      "type": "number"
+    },
+    "domain": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Domain"
+        }
+      ],
+      "description": "适用域。"
+    },
+    "formula": {
+      "description": "公式。",
+      "type": "string"
+    },
+    "law": {
+      "description": "来源规律 id。",
+      "type": "string"
+    },
+    "provenance": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Provenance"
+        }
+      ],
+      "description": "出处。"
+    },
+    "schema": {
+      "description": "格式版本。",
+      "type": "string"
+    },
+    "uncertainty": {
+      "description": "偏差不确定度半宽（参照必须带界）。",
+      "format": "double",
+      "type": "number"
+    }
+  },
+  "required": [
+    "authority",
+    "deviation",
+    "domain",
+    "formula",
+    "law",
+    "provenance",
+    "schema",
+    "uncertainty"
+  ],
+  "title": "LawReference",
+  "type": "object"
+}

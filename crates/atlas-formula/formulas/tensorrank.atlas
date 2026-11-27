@@ -1,0 +1,19 @@
+// 张量分解的秩、唯一性与不可判定性公式（K15 接入）。
+//
+// 这里是**纯公式数据**：CP 秩上界写成公式，由通用求值器执行，Rust 侧没有逐项分支。
+//
+// 单位：所有参数与返回都是无量纲标量（`scalar`）。
+//
+// 与 atlas-tensorrank 的分工：公式行是**闭式登记**；模数分派、no-go 语义落在
+// `atlas-tensorrank` 的纯函数里。
+//
+// 不在公式语言里的部分（如实登记，不冒充已登记）：
+// - **精确 CP/border rank 不可高效计算**（Håstad NP-complete；Hillar–Lim NP-hard）：
+//   crate 对请求一律产出 `undetermined(tensor_rank_nphard)`，**不**用矩阵 SVD 冒充；
+// - 矩阵 Eckart–Young 最优性在张量情形**失效**（无 SVD、无最优低秩逼近保证）；
+// - 一般模数的 CP 秩上界：公式只登记 3 模形式（`min(d1·d2, d1·d3, d2·d3)`），
+//   任意模数在 Rust 里求 `min_i prod_{j≠i} d_j`。
+
+/// 3 模张量的 CP 秩上界 `min(d1·d2, d1·d3, d2·d3)`。
+formula tensor_cp_rank_upper_bound(d1: scalar, d2: scalar, d3: scalar) -> scalar =
+  min(d1 * d2, min(d1 * d3, d2 * d3))

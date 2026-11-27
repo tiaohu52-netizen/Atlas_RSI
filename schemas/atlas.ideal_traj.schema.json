@@ -1,0 +1,562 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "AcceptableSet": {
+      "description": "可接受集合 `C` 的构造口径与汇总。",
+      "properties": {
+        "cap": {
+          "description": "每个位置最多保留的**头部后继数**；观测 token 另计，总数 ≤ `cap + 1`。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "construction": {
+          "description": "构造方式，固定为 `empirical_ngram_successor_head`。",
+          "type": "string"
+        },
+        "context_support_rate": {
+          "description": "观测 token 被训练集上下文支持的位置比例。",
+          "format": "double",
+          "type": "number"
+        },
+        "include_observed": {
+          "description": "是否强制包含观测 token（保证 `T*` 在模型词表内存在）。",
+          "type": "boolean"
+        },
+        "max_set_size": {
+          "description": "最大集合大小。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "mean_set_size": {
+          "description": "平均集合大小。",
+          "format": "double",
+          "type": "number"
+        },
+        "n_positions": {
+          "description": "参与构造的目标位置数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "note": {
+          "description": "口径说明：C 是数据定义的可接受集合，不是人工语义可接受集。",
+          "type": "string"
+        },
+        "oov_target_rate": {
+          "description": "观测 token 在训练集未出现（OOV）的位置比例。",
+          "format": "double",
+          "type": "number"
+        },
+        "order": {
+          "description": "使用的最大 n-gram 阶数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "status": {
+          "description": "`built` / `coverage_gap`。",
+          "type": "string"
+        },
+        "threshold": {
+          "description": "频率阈值：保留 `p ≥ threshold × p_max` 的后继。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "cap",
+        "construction",
+        "context_support_rate",
+        "include_observed",
+        "max_set_size",
+        "mean_set_size",
+        "n_positions",
+        "note",
+        "oov_target_rate",
+        "order",
+        "status",
+        "threshold"
+      ],
+      "type": "object"
+    },
+    "FrozenRef": {
+      "description": "冻结声明。",
+      "properties": {
+        "frozen_at_t0": {
+          "description": "参照在 t=0 构造。",
+          "type": "boolean"
+        },
+        "manifest_digest": {
+          "description": "冻结 manifest 的 sha256（不含创建时间与 digest）。",
+          "type": "string"
+        },
+        "read_only": {
+          "description": "只读；后续训练不得回写。",
+          "type": "boolean"
+        },
+        "used_in_loss": {
+          "description": "是否进入训练 loss；理想参照必须为 false。",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "frozen_at_t0",
+        "manifest_digest",
+        "read_only",
+        "used_in_loss"
+      ],
+      "type": "object"
+    },
+    "TrajBase": {
+      "description": "基座引用。",
+      "properties": {
+        "declaration_hash": {
+          "description": "声明产物哈希。",
+          "type": "string"
+        },
+        "model_id": {
+          "description": "模型标识。",
+          "type": "string"
+        },
+        "weight_hash": {
+          "description": "t=0 权重指纹。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "declaration_hash",
+        "model_id",
+        "weight_hash"
+      ],
+      "type": "object"
+    },
+    "TrajCalibration": {
+      "description": "档位校准汇总。",
+      "properties": {
+        "dropped": {
+          "description": "判别力不足而被删掉的档数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "measured": {
+          "description": "`measured` 档数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "method": {
+          "description": "判别方法。",
+          "type": "string"
+        },
+        "min_separation": {
+          "description": "最小效应量阈值。",
+          "format": "double",
+          "type": "number"
+        },
+        "missing": {
+          "description": "缺测量的档数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "note": {
+          "description": "口径说明。",
+          "type": "string"
+        },
+        "proxy": {
+          "description": "`proxy` 档数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "dropped",
+        "measured",
+        "method",
+        "min_separation",
+        "missing",
+        "note",
+        "proxy"
+      ],
+      "type": "object"
+    },
+    "TrajCorpus": {
+      "description": "语料与流引用。",
+      "properties": {
+        "fingerprint": {
+          "description": "原始语料指纹。",
+          "type": "string"
+        },
+        "holdout_chapters": {
+          "description": "留出章数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "holdout_tokens": {
+          "description": "留出段目标 token 总数（每章去掉首个 token，与 probe 口径一致）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "id": {
+          "description": "语料标识。",
+          "type": "string"
+        },
+        "n_chapters": {
+          "description": "流里的章节总数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "path": {
+          "description": "原始章级文本路径。",
+          "type": "string"
+        },
+        "stream_sha256": {
+          "description": "token 流文件字节的 sha256。",
+          "type": "string"
+        },
+        "tokenizer_id": {
+          "description": "tokenizer 标识。",
+          "type": "string"
+        },
+        "train_chapters": {
+          "description": "训练章数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "train_tokens": {
+          "description": "训练段 token 总数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "vocab_size": {
+          "description": "词表大小。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "fingerprint",
+        "holdout_chapters",
+        "holdout_tokens",
+        "id",
+        "n_chapters",
+        "path",
+        "stream_sha256",
+        "tokenizer_id",
+        "train_chapters",
+        "train_tokens",
+        "vocab_size"
+      ],
+      "type": "object"
+    },
+    "TrajManifest": {
+      "description": "冻结 manifest。",
+      "properties": {
+        "bootstrap_resamples": {
+          "description": "bootstrap 重采样次数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "bootstrap_seed": {
+          "description": "bootstrap 固定 seed。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "cap": {
+          "description": "可接受集合容量上限。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "holdout_chapters": {
+          "description": "留出章数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "include_observed": {
+          "description": "是否强制包含观测 token。",
+          "type": "boolean"
+        },
+        "min_separation": {
+          "description": "档位判别的最小效应量。",
+          "format": "double",
+          "type": "number"
+        },
+        "order": {
+          "description": "可接受集合阶数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "recomputable": {
+          "description": "同输入可复算。",
+          "type": "boolean"
+        },
+        "stream_sha256": {
+          "description": "流哈希。",
+          "type": "string"
+        },
+        "threshold": {
+          "description": "可接受集合频率阈值。",
+          "format": "double",
+          "type": "number"
+        },
+        "train_chapters": {
+          "description": "训练章数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "bootstrap_resamples",
+        "bootstrap_seed",
+        "cap",
+        "holdout_chapters",
+        "include_observed",
+        "min_separation",
+        "order",
+        "recomputable",
+        "stream_sha256",
+        "threshold",
+        "train_chapters"
+      ],
+      "type": "object"
+    },
+    "TrajMeta": {
+      "description": "产物元信息。",
+      "properties": {
+        "atlas_version": {
+          "description": "Atlas 版本。",
+          "type": "string"
+        },
+        "construction": {
+          "description": "构造方式；零训练构造固定为 `zero_training`。",
+          "type": "string"
+        },
+        "created_at": {
+          "description": "创建时间（ISO 8601）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "atlas_version",
+        "construction",
+        "created_at"
+      ],
+      "type": "object"
+    },
+    "TrajRung": {
+      "description": "一个分辨率档位的读数。",
+      "properties": {
+        "axis": {
+          "description": "档位轴：`token` / `support` / `segment` / `semantic` / `morphology` / `factual`。",
+          "type": "string"
+        },
+        "base_value": {
+          "description": "基座 t=0 读数。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "bootstrap": {
+          "description": "基座读数的章节 bootstrap 90% 区间。",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "discriminates": {
+          "description": "该档是否能区分基座与理想；缺测量时为 null。",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "distance": {
+          "description": "`1 − base_value`：到理想轨迹的归一化距离。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "ideal_value": {
+          "description": "理想值；归一化后固定为 1。",
+          "format": "double",
+          "type": "number"
+        },
+        "missing_measurements": {
+          "description": "缺失的测量项。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "n_positions": {
+          "description": "参与统计的位置数；R2 为章数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "note": {
+          "description": "口径与限制。",
+          "type": "string"
+        },
+        "rung": {
+          "description": "档位 id：`R0`–`R5`。",
+          "type": "string"
+        },
+        "sd": {
+          "description": "基座读数的标准差（按章或按位置）。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "separation": {
+          "description": "`distance / sd`；标准差为 0 时为 null。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "source": {
+          "description": "读数来源：`stream` / `probe_holdout_hits` / `none`。",
+          "type": "string"
+        },
+        "statistic": {
+          "description": "统计量名。",
+          "type": "string"
+        },
+        "status": {
+          "description": "`measured` / `proxy` / `missing` / `dropped`。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "axis",
+        "ideal_value",
+        "missing_measurements",
+        "n_positions",
+        "note",
+        "rung",
+        "source",
+        "statistic",
+        "status"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "完整理想轨迹产物。",
+  "properties": {
+    "acceptable": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/AcceptableSet"
+        }
+      ],
+      "description": "可接受集合。"
+    },
+    "base": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/TrajBase"
+        }
+      ],
+      "description": "基座引用。"
+    },
+    "calibration": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/TrajCalibration"
+        }
+      ],
+      "description": "档位校准。"
+    },
+    "corpus": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/TrajCorpus"
+        }
+      ],
+      "description": "语料引用。"
+    },
+    "digest": {
+      "description": "内容摘要；忽略 `meta.created_at`、`digest` 与 `frozen.manifest_digest`。",
+      "type": "string"
+    },
+    "frozen": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/FrozenRef"
+        }
+      ],
+      "description": "冻结声明。"
+    },
+    "manifest": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/TrajManifest"
+        }
+      ],
+      "description": "冻结 manifest。"
+    },
+    "meta": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/TrajMeta"
+        }
+      ],
+      "description": "元信息。"
+    },
+    "rungs": {
+      "description": "档位读数。",
+      "items": {
+        "$ref": "#/definitions/TrajRung"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "description": "schema 标识。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "acceptable",
+    "base",
+    "calibration",
+    "corpus",
+    "digest",
+    "frozen",
+    "manifest",
+    "meta",
+    "rungs",
+    "schema"
+  ],
+  "title": "IdealTrajectoryArtifact",
+  "type": "object"
+}

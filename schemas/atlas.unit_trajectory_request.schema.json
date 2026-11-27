@@ -1,0 +1,283 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "OpenName": {
+      "type": "string"
+    },
+    "Scope": {
+      "type": "string"
+    },
+    "TrajectoryObservation": {
+      "description": "One unit observation at a checkpoint/time.",
+      "properties": {
+        "at": {
+          "description": "Stable checkpoint/time label (opaque).",
+          "type": "string"
+        },
+        "result": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/UnitResult"
+            }
+          ],
+          "description": "Unit result at this point."
+        },
+        "result_ref": {
+          "description": "Optional evidence artifact reference.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "unit_id": {
+          "description": "Unit id.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "at",
+        "result",
+        "unit_id"
+      ],
+      "type": "object"
+    },
+    "Unit": {
+      "type": "string"
+    },
+    "UnitResponse": {
+      "description": "The observed functional difference, when the baseline and signals exist.",
+      "properties": {
+        "provenance": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "Open provenance.",
+          "type": "object"
+        },
+        "reference": {
+          "description": "Baseline observation `Q(f_U)`.",
+          "format": "double",
+          "type": "number"
+        },
+        "uncertainty": {
+          "description": "Optional uncertainty.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "value": {
+          "description": "`Q(f_U ∘ I) − Q(f_U)`.",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "reference",
+        "value"
+      ],
+      "type": "object"
+    },
+    "UnitResult": {
+      "description": "Result of evaluating one local unit.",
+      "properties": {
+        "bypass_unresolved": {
+          "default": false,
+          "description": "Whether the unit declared an unobserved bypass.",
+          "type": "boolean"
+        },
+        "history_window": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/OpenName"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Declared history window, when one exists."
+        },
+        "identity": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/ValueIdentity"
+            }
+          ],
+          "description": "Full value identity. It is part of the result so downstream operations never have to re-derive an identity from a name."
+        },
+        "missing_baseline": {
+          "default": [],
+          "description": "Region ids without a measured baseline signal.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "missing_signals": {
+          "default": [],
+          "description": "Region ids without a measured current signal.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "provenance": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "Open provenance.",
+          "type": "object"
+        },
+        "reason": {
+          "description": "Why the result is not ok.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "region": {
+          "description": "Declared region at evaluation time.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "response": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/UnitResponse"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Response, only when the declared functional was actually evaluated."
+        },
+        "schema": {
+          "description": "Schema id.",
+          "type": "string"
+        },
+        "status": {
+          "description": "`ok` / `partial` / `needs_backend` / `undetermined` / `error`.",
+          "type": "string"
+        },
+        "unit_id": {
+          "description": "Unit id.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "identity",
+        "region",
+        "schema",
+        "status",
+        "unit_id"
+      ],
+      "type": "object"
+    },
+    "ValueIdentity": {
+      "description": "值的身份八元组；`quantity` 可在端口上留空，由终端输出命名。",
+      "properties": {
+        "condition": {
+          "description": "条件对象 id（C）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "corpus": {
+          "description": "语料对象 id（D）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "estimator": {
+          "description": "估计器 / 口径名；必须能指向可复跑的实现。\n\n设计 §2.3 的身份规则：这个字段可以写成**定义摘要**（`sha256:…`，由 IR 定义规范化算出）， 也可以只是一个名字。前者身份强度 `defined`，可以按摘要判定可比；后者是 `name_only`， 同名比较最多 `undetermined`——「同名不同义」不能当成可比。 [`ValueIdentity::estimator_identity`] 负责把这两种写法分开。",
+          "type": "string"
+        },
+        "frame": {
+          "description": "坐标帧 id；未知时不参与拒绝。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "model": {
+          "description": "模型对象 id（M）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "pathway": {
+          "default": "",
+          "description": "通路；空 = 模型级 / 与通路无关。",
+          "type": "string"
+        },
+        "quantity": {
+          "description": "量名；端口上可为空（由输出登记），输出身份上必须非空。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "scope": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Scope"
+            }
+          ],
+          "default": "n/a",
+          "description": "作用域。"
+        },
+        "task": {
+          "description": "任务对象 id（T）；未知时不参与拒绝。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "unit": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Unit"
+            }
+          ],
+          "description": "单位。"
+        },
+        "variable": {
+          "description": "变量对象 id（A）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "estimator",
+        "unit"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "Trajectory request.",
+  "properties": {
+    "observations": {
+      "default": [],
+      "description": "Observations, explicitly ordered by their producer.",
+      "items": {
+        "$ref": "#/definitions/TrajectoryObservation"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "description": "Schema id.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema"
+  ],
+  "title": "UnitTrajectoryRequest",
+  "type": "object"
+}

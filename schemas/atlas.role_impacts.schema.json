@@ -1,0 +1,81 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "Priority": {
+      "description": "单条聚合结果。",
+      "properties": {
+        "consistency": {
+          "description": "符号一致性：与均值同号的 batch 比例（均值 0 ⇒ 0）。",
+          "format": "double",
+          "type": "number"
+        },
+        "cost_forward": {
+          "description": "前向成本。",
+          "format": "double",
+          "type": "number"
+        },
+        "delta_loss": {
+          "description": "配对平均 ΔL。",
+          "format": "double",
+          "type": "number"
+        },
+        "id": {
+          "description": "干预 id。",
+          "type": "string"
+        },
+        "p": {
+          "description": "原始 p 值。",
+          "format": "double",
+          "type": "number"
+        },
+        "priority": {
+          "description": "priority = consistency × |ΔL| / cost。",
+          "format": "double",
+          "type": "number"
+        },
+        "q": {
+          "description": "BH 校正后的 q 值。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "consistency",
+        "cost_forward",
+        "delta_loss",
+        "id",
+        "p",
+        "priority",
+        "q"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "输出文档。",
+  "properties": {
+    "n": {
+      "description": "记录数。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "priorities": {
+      "description": "按 priority 降序（同分按 id 升序）的聚合结果。",
+      "items": {
+        "$ref": "#/definitions/Priority"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "description": "固定为 [`SCHEMA_IMPACT`]。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "n",
+    "priorities",
+    "schema"
+  ],
+  "title": "ImpactOutput",
+  "type": "object"
+}

@@ -1,0 +1,246 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "Architecture": {
+      "description": "模型级架构声明。",
+      "properties": {
+        "blocks": {
+          "description": "逐 block 声明（顺序即深度）。",
+          "items": {
+            "$ref": "#/definitions/BlockSpec"
+          },
+          "type": "array"
+        },
+        "ctx_len": {
+          "description": "上下文长度。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "lm_head_bias": {
+          "description": "输出头是否带偏置。",
+          "type": "boolean"
+        },
+        "tie_embeddings": {
+          "description": "是否共享词嵌入与输出头权重。",
+          "type": "boolean"
+        },
+        "vocab_size": {
+          "description": "词表大小。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "blocks",
+        "ctx_len",
+        "lm_head_bias",
+        "tie_embeddings",
+        "vocab_size"
+      ],
+      "type": "object"
+    },
+    "BlockSpec": {
+      "description": "单个 block 的架构声明。",
+      "properties": {
+        "activation": {
+          "description": "激活函数。",
+          "type": "string"
+        },
+        "attention_kind": {
+          "description": "注意力种类（mha / gqa / mqa / linear / none）。",
+          "type": "string"
+        },
+        "d_model": {
+          "description": "隐藏维。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "heads": {
+          "description": "查询头数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "kind": {
+          "description": "模块种类（dense / moe / ssm / recurrent …）。",
+          "type": "string"
+        },
+        "kv_heads": {
+          "description": "KV 头数（GQA / MQA；缺省 = heads）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "mlp_ratio": {
+          "description": "MLP 扩张比。",
+          "format": "double",
+          "type": "number"
+        },
+        "moe": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/MoeSpec"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "MoE 声明（kind = moe 时必需）。"
+        },
+        "norm_kind": {
+          "description": "归一化种类。",
+          "type": "string"
+        },
+        "norm_placement": {
+          "description": "归一化位置（pre / post / sandwich）。",
+          "type": "string"
+        },
+        "ssm": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/SsmSpec"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "状态空间声明（kind = ssm 时必需）。"
+        }
+      },
+      "required": [
+        "activation",
+        "attention_kind",
+        "d_model",
+        "heads",
+        "kind",
+        "mlp_ratio",
+        "norm_kind",
+        "norm_placement"
+      ],
+      "type": "object"
+    },
+    "MoeSpec": {
+      "description": "MoE 轴。",
+      "properties": {
+        "experts": {
+          "description": "专家数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "route_bias": {
+          "description": "是否带路由偏置。",
+          "type": "boolean"
+        },
+        "top_k": {
+          "description": "每 token 路由数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "experts",
+        "route_bias",
+        "top_k"
+      ],
+      "type": "object"
+    },
+    "SsmSpec": {
+      "description": "状态空间轴。",
+      "properties": {
+        "conv": {
+          "description": "卷积核宽。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "d_state": {
+          "description": "状态维。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "dt_rank": {
+          "description": "步长秩。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "conv",
+        "d_state",
+        "dt_rank"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "训练请求：真实拓扑 + 虚构参数 + 训练旋钮。",
+  "properties": {
+    "architecture": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Architecture"
+        }
+      ],
+      "description": "真实架构拓扑（FFN 栈由此派生）。"
+    },
+    "batch": {
+      "description": "批大小。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "classes": {
+      "description": "分类数（读出 head）。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "init_scale": {
+      "description": "初始化幅度。",
+      "format": "double",
+      "type": "number"
+    },
+    "learning_rate": {
+      "description": "学习率。",
+      "format": "double",
+      "type": "number"
+    },
+    "seed": {
+      "description": "虚构参数种植种子。",
+      "format": "uint64",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "source": {
+      "description": "拓扑来源标识。",
+      "type": "string"
+    },
+    "steps": {
+      "description": "训练步数。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "architecture",
+    "batch",
+    "classes",
+    "init_scale",
+    "learning_rate",
+    "seed",
+    "source",
+    "steps"
+  ],
+  "title": "TopologyTrainRequest",
+  "type": "object"
+}

@@ -1,0 +1,17 @@
+[package]
+name = "atlas-prescribe"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Atlas 训练处方（下游 proposal）：语料画像 / 筛选 / 校准（非训练侧，纯 Rust）"
+
+[dependencies]
+atlas-core = { path = "../atlas-core" }
+atlas-nla-core = { path = "../atlas-nla-core" }
+serde = { workspace = true }
+serde_json = { workspace = true }
+schemars = { workspace = true }
+thiserror = { workspace = true }
+sha2 = { workspace = true }
+hex = { workspace = true }

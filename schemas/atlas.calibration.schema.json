@@ -1,0 +1,234 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "CorpusLoco": {
+      "description": "单个语料的 LOCO 结果。",
+      "properties": {
+        "mae": {
+          "description": "平均绝对误差。",
+          "format": "double",
+          "type": "number"
+        },
+        "n": {
+          "description": "该语料的格子数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "spearman": {
+          "description": "留出预测的 Spearman（n<3 时 NaN）。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "mae",
+        "n",
+        "spearman"
+      ],
+      "type": "object"
+    },
+    "FitStats": {
+      "description": "拟合质量（同一批数据，仅作诊断，不作为验收）。",
+      "properties": {
+        "mae": {
+          "description": "平均绝对误差（bits/char）。",
+          "format": "double",
+          "type": "number"
+        },
+        "r2": {
+          "description": "决定系数。",
+          "format": "double",
+          "type": "number"
+        },
+        "spearman": {
+          "description": "样本内 Spearman。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "mae",
+        "r2",
+        "spearman"
+      ],
+      "type": "object"
+    },
+    "LocoReport": {
+      "description": "留一语料交叉验证。",
+      "properties": {
+        "mean_spearman": {
+          "description": "逐语料 Spearman 的均值。",
+          "format": "double",
+          "type": "number"
+        },
+        "median_spearman": {
+          "description": "逐语料 Spearman 的中位数。",
+          "format": "double",
+          "type": "number"
+        },
+        "overall_spearman": {
+          "description": "所有留出预测合在一起的 Spearman。",
+          "format": "double",
+          "type": "number"
+        },
+        "per_corpus": {
+          "additionalProperties": {
+            "$ref": "#/definitions/CorpusLoco"
+          },
+          "description": "逐语料结果。",
+          "type": "object"
+        }
+      },
+      "required": [
+        "mean_spearman",
+        "median_spearman",
+        "overall_spearman",
+        "per_corpus"
+      ],
+      "type": "object"
+    },
+    "Residuals": {
+      "description": "残差分位数（用于预测区间）。",
+      "properties": {
+        "q05": {
+          "description": "5% 分位。",
+          "format": "double",
+          "type": "number"
+        },
+        "q50": {
+          "description": "50% 分位。",
+          "format": "double",
+          "type": "number"
+        },
+        "q95": {
+          "description": "95% 分位。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "q05",
+        "q50",
+        "q95"
+      ],
+      "type": "object"
+    },
+    "Standardizer": {
+      "description": "标准化参数。",
+      "properties": {
+        "mean": {
+          "description": "训练折均值。",
+          "format": "double",
+          "type": "number"
+        },
+        "std": {
+          "description": "训练折标准差（0 时置 1）。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "mean",
+        "std"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "校准产物。",
+  "properties": {
+    "active_features": {
+      "description": "经共线性剪枝后实际入模的特征名（与权重一一对应）。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "created_at": {
+      "description": "创建时间。",
+      "type": "string"
+    },
+    "feature_names": {
+      "description": "全部特征名（固定 10 个）。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "fit": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/FitStats"
+        }
+      ],
+      "description": "样本内拟合质量。"
+    },
+    "intercept": {
+      "description": "截距（原始空间）。",
+      "format": "double",
+      "type": "number"
+    },
+    "loco": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/LocoReport"
+        }
+      ],
+      "description": "留一语料交叉验证。"
+    },
+    "residuals": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Residuals"
+        }
+      ],
+      "description": "LOCO 残差分位数。"
+    },
+    "schema": {
+      "description": "schema 标识。",
+      "type": "string"
+    },
+    "seed_spread_p90_nll": {
+      "description": "实验矩阵的 seed 噪声 p90（NLL/token）。",
+      "format": "double",
+      "type": "number"
+    },
+    "standardization": {
+      "description": "入模特征的标准化参数。",
+      "items": {
+        "$ref": "#/definitions/Standardizer"
+      },
+      "type": "array"
+    },
+    "training_cells": {
+      "description": "参与拟合的格子数。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "weights": {
+      "description": "标准化空间里的权重。",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "active_features",
+    "created_at",
+    "feature_names",
+    "fit",
+    "intercept",
+    "loco",
+    "residuals",
+    "schema",
+    "seed_spread_p90_nll",
+    "standardization",
+    "training_cells",
+    "weights"
+  ],
+  "title": "Calibration",
+  "type": "object"
+}

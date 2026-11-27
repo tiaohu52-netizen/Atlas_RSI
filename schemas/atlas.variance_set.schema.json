@@ -1,0 +1,91 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "VarianceArm": {
+      "description": "一个 A（臂）的多 seed 审计。",
+      "properties": {
+        "arm": {
+          "description": "臂名。",
+          "type": "string"
+        },
+        "runs": {
+          "description": "该臂的 seed 运行；至少一个。",
+          "items": {
+            "$ref": "#/definitions/VarianceRun"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "arm",
+        "runs"
+      ],
+      "type": "object"
+    },
+    "VarianceRun": {
+      "description": "一个 seed 运行。",
+      "properties": {
+        "audit": {
+          "description": "`atlas.audit/1` 文件路径（相对路径按清单所在目录解析）。",
+          "type": "string"
+        },
+        "seed": {
+          "description": "随机种子；同一臂内不得重复。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "audit",
+        "seed"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "方差分解输入：同一模型/语料/档位上的多个 A 与多 seed 审计。",
+  "properties": {
+    "arms": {
+      "description": "至少两个 A。",
+      "items": {
+        "$ref": "#/definitions/VarianceArm"
+      },
+      "type": "array"
+    },
+    "corpus": {
+      "description": "语料标识；必须与每份审计的 `bindings.corpus_id` 一致。",
+      "type": "string"
+    },
+    "model": {
+      "description": "模型标识；必须与每份审计的 `bindings.model_id` 一致。",
+      "type": "string"
+    },
+    "rung": {
+      "description": "档位 id，例如 `R0`。",
+      "type": "string"
+    },
+    "schema": {
+      "description": "schema 标识。",
+      "type": "string"
+    },
+    "step": {
+      "default": null,
+      "description": "指定 step；缺省表示每份审计的最终 step。",
+      "format": "uint64",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "arms",
+    "corpus",
+    "model",
+    "rung",
+    "schema"
+  ],
+  "title": "VarianceSet",
+  "type": "object"
+}

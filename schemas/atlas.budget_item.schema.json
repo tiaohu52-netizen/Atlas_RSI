@@ -1,0 +1,47 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "一个可选条目。",
+  "properties": {
+    "benefit": {
+      "description": "收益；正值表示值得选，负值/0 表示不值得选。",
+      "format": "double",
+      "type": "number"
+    },
+    "cost_bytes": {
+      "description": "成本（字节）。",
+      "format": "uint64",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "evidence": {
+      "description": "可选证据引用（账本 key、日志路径）。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "group": {
+      "description": "可选分组（例如层、模块族）。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "id": {
+      "description": "条目 id（在问题内唯一）。",
+      "type": "string"
+    },
+    "schema": {
+      "description": "契约标识。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "benefit",
+    "cost_bytes",
+    "id",
+    "schema"
+  ],
+  "title": "BudgetItem",
+  "type": "object"
+}

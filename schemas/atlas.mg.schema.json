@@ -1,0 +1,76 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "读数（产物 `atlas.mg/1`）。",
+  "properties": {
+    "cycle": {
+      "description": "循环类型。",
+      "type": "string"
+    },
+    "n": {
+      "description": "未知量规模。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "provenance": {
+      "description": "输入来源与级别。"
+    },
+    "reason": {
+      "description": "非 ready 时必填。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "产物 schema 标识。",
+      "type": "string"
+    },
+    "smoother_factor": {
+      "description": "光滑算子收敛因子（若声明）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "smoothing": {
+      "description": "平滑性质是否成立（`μ < 1`）。",
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "status": {
+      "description": "`ready` / `missing` / `undetermined` / `needs_backend`。",
+      "type": "string"
+    },
+    "two_grid_factor_bound": {
+      "description": "两网格收敛因子上界 `1 − 1/(C·κ)`。",
+      "format": "double",
+      "type": "number"
+    },
+    "v_cycle_order": {
+      "description": "V-cycle 运算量级 `n`。",
+      "format": "double",
+      "type": "number"
+    },
+    "w_cycle_order": {
+      "description": "W-cycle 运算量级 `n·log n`（常见量级，随问题类变化）。",
+      "format": "double",
+      "type": "number"
+    }
+  },
+  "required": [
+    "cycle",
+    "n",
+    "provenance",
+    "schema",
+    "status",
+    "two_grid_factor_bound",
+    "v_cycle_order",
+    "w_cycle_order"
+  ],
+  "title": "Mg",
+  "type": "object"
+}

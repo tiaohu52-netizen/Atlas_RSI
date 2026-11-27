@@ -1,0 +1,5 @@
+/// 非凸一阶驻点界 `1/ε²`。
+formula stationary_nonconvex(epsilon: scalar) -> scalar = 1.0 / (epsilon * epsilon)
+
+/// 凸加速收敛率 `1/ε`。
+formula stationary_convex(epsilon: scalar) -> scalar = 1.0 / epsilon

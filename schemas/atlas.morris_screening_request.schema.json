@@ -1,0 +1,111 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "InputDecl": {
+      "description": "输入维声明。",
+      "properties": {
+        "family": {
+          "description": "分布族（**只支持 `uniform`**；其他族 ⇒ `undetermined`）。",
+          "type": "string"
+        },
+        "hi": {
+          "description": "上界。",
+          "format": "double",
+          "type": "number"
+        },
+        "lo": {
+          "description": "下界。",
+          "format": "double",
+          "type": "number"
+        },
+        "name": {
+          "description": "输入名。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "family",
+        "hi",
+        "lo",
+        "name"
+      ],
+      "type": "object"
+    },
+    "Polynomial": {
+      "description": "显式多项式函数 `f(x) = Σ coeff · Π_j x_j^{multi_index[j]}`。",
+      "properties": {
+        "terms": {
+          "description": "`(multi_index, coeff)` 项。",
+          "items": {
+            "items": [
+              {
+                "items": {
+                  "format": "uint32",
+                  "minimum": 0.0,
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              {
+                "format": "double",
+                "type": "number"
+              }
+            ],
+            "maxItems": 2,
+            "minItems": 2,
+            "type": "array"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "terms"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "Morris 请求（输入端口 `atlas.morris_screening_request/1`）。",
+  "properties": {
+    "delta": {
+      "description": "步长 `Δ`（**输入，不写死**）。",
+      "format": "double",
+      "type": "number"
+    },
+    "function": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Polynomial"
+        }
+      ],
+      "description": "显式多项式函数。"
+    },
+    "inputs": {
+      "description": "输入维声明。",
+      "items": {
+        "$ref": "#/definitions/InputDecl"
+      },
+      "type": "array"
+    },
+    "n_base_points": {
+      "description": "基点数 `r`。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "seed": {
+      "description": "采样种子。",
+      "format": "uint64",
+      "minimum": 0.0,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "delta",
+    "function",
+    "inputs",
+    "n_base_points",
+    "seed"
+  ],
+  "title": "MorrisRequest",
+  "type": "object"
+}

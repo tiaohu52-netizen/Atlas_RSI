@@ -1,0 +1,106 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "StructureCertificate": {
+      "description": "一个参数块的可识别性证书。",
+      "properties": {
+        "ambient_dim": {
+          "description": "参数空间维数 `N`。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "gauge_dim": {
+          "description": "规范群维数 `dim G`（离散群记 0）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "invariant": {
+          "description": "测量不变量名（`spectrum` / `frobenius_norm` / `head_output_multiset`）。",
+          "type": "string"
+        },
+        "kind": {
+          "description": "结构类型（`matrix` / `symmetric_matrix` / `head_block` / `vector`）。",
+          "type": "string"
+        },
+        "measured_rank": {
+          "description": "测量算子雅可比在参数块上的秩 `r`。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "rank_source": {
+          "default": null,
+          "description": "秩的来源：`numerical_svd`（从数值谱算）或 `shape_hypothesis`（按形状假设）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "rank_tolerance": {
+          "default": null,
+          "description": "数值秩阈值；`rank_source=numerical_svd` 时必须 > 0。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "status": {
+          "description": "由三者重算的状态（[`STATUSES`] 之一）。",
+          "type": "string"
+        },
+        "structure": {
+          "description": "结构 id（与种植结构 / 张量位置同名）。",
+          "type": "string"
+        },
+        "symmetry": {
+          "description": "规范群名（`orthogonal` / `permutation` / `rmsnorm_scale` / `none`）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "ambient_dim",
+        "gauge_dim",
+        "invariant",
+        "kind",
+        "measured_rank",
+        "status",
+        "structure",
+        "symmetry"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "`atlas.identifiability/1` 根对象。",
+  "properties": {
+    "schema": {
+      "description": "格式版本。",
+      "type": "string"
+    },
+    "spec_digest": {
+      "description": "规格文件摘要（sha256）。",
+      "type": "string"
+    },
+    "spec_id": {
+      "description": "对应规格 id。",
+      "type": "string"
+    },
+    "structures": {
+      "description": "逐结构证书。",
+      "items": {
+        "$ref": "#/definitions/StructureCertificate"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema",
+    "spec_digest",
+    "spec_id",
+    "structures"
+  ],
+  "title": "Identifiability",
+  "type": "object"
+}

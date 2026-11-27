@@ -1,0 +1,222 @@
+{
+  "schema": "atlas.computation/2",
+  "id": "ir.probe.slot_ratio",
+  "meta": {
+    "doc_role": "spec",
+    "purpose": "外部槽（LoRA 等）增量相对原输出的大小比与方向余弦：probes/transport.py:249-252 在 Python 里算 ‖Δ‖/‖out‖ 与 cos ⇒ 改成 ratio / slice_norm / slice_cos，Rust 求值。",
+    "replaces": "atlas_runtime/probes/transport.py:249-252",
+    "source_design": "docs/DESIGN_IR_AND_PYTHON_STANDARD_20261101.md §3.2 PY-1 / PY-6 / §5 阶段 1 与阶段 3",
+    "l1_inputs": [
+      "readout.slot_delta_row",
+      "readout.module_out_row",
+      "readout.module_in_row"
+    ],
+    "caliber_inputs": [],
+    "caliber_extra": {
+      "aggregation": "mean_over_evaluated_positions（逐位置实例化）"
+    },
+    "needs_formula": {
+      "ridge_pred_cos": "线性可预测性要解岭回归（最小二乘）：Rust 侧没有该公式 ⇒ 问题保留在 needs_formula",
+      "ridge_pred_r2": "同上（SSE / SST 需要拟合解）"
+    },
+    "note": "算术只有一份：crates/atlas-formula/formulas/*.atlas。本文档只**点名公式**并把 L1 读数接上，不内嵌算式；数值护栏（clamp 下限 / 缩放因子）作为输入进来（PY-6），不进 Python 字面量。"
+  },
+  "objects": [
+    {
+      "id": "M",
+      "kind": "model",
+      "identity": {
+        "architecture": "unspecified"
+      },
+      "visibility": "white"
+    }
+  ],
+  "inputs": [
+    {
+      "id": "readout.slot_delta_row",
+      "role": "readout",
+      "unit": "scalar",
+      "value": [
+        0.1,
+        0.2
+      ],
+      "meta": {
+        "axis": "feature"
+      }
+    },
+    {
+      "id": "readout.module_out_row",
+      "role": "readout",
+      "unit": "scalar",
+      "value": [
+        1.0,
+        1.0
+      ],
+      "meta": {
+        "axis": "feature"
+      }
+    },
+    {
+      "id": "readout.module_in_row",
+      "role": "readout",
+      "unit": "scalar",
+      "value": [
+        0.9,
+        1.1
+      ],
+      "meta": {
+        "axis": "feature"
+      }
+    }
+  ],
+  "nodes": [
+    {
+      "id": "norm.delta",
+      "op": "atlas.slice_norm",
+      "level": "l2",
+      "args": [
+        {
+          "port": "x",
+          "input": "readout.slot_delta_row"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "v",
+          "identity": {
+            "unit": "scalar",
+            "estimator": "ir.slot.norm_aggregate",
+            "model": "M"
+          }
+        }
+      ]
+    },
+    {
+      "id": "norm.out",
+      "op": "atlas.slice_norm",
+      "level": "l2",
+      "args": [
+        {
+          "port": "x",
+          "input": "readout.module_out_row"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "v",
+          "identity": {
+            "unit": "scalar",
+            "estimator": "ir.slot.norm_aggregate",
+            "model": "M"
+          }
+        }
+      ]
+    },
+    {
+      "id": "slot.ratio",
+      "op": "atlas.ratio",
+      "level": "l2",
+      "args": [
+        {
+          "port": "x",
+          "node": "norm.delta",
+          "output": "v"
+        },
+        {
+          "port": "y",
+          "node": "norm.out",
+          "output": "v"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "v",
+          "identity": {
+            "unit": "ratio",
+            "estimator": "atlas.ratio",
+            "model": "M"
+          }
+        }
+      ]
+    },
+    {
+      "id": "slot.cos",
+      "op": "atlas.slice_cos",
+      "level": "l2",
+      "args": [
+        {
+          "port": "x",
+          "input": "readout.slot_delta_row"
+        },
+        {
+          "port": "y",
+          "input": "readout.module_out_row"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "v",
+          "identity": {
+            "unit": "cosine",
+            "estimator": "atlas.slice_cos",
+            "model": "M"
+          }
+        }
+      ]
+    },
+    {
+      "id": "self.cos",
+      "op": "atlas.slice_cos",
+      "level": "l2",
+      "args": [
+        {
+          "port": "x",
+          "input": "readout.module_in_row"
+        },
+        {
+          "port": "y",
+          "input": "readout.module_out_row"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "v",
+          "identity": {
+            "unit": "cosine",
+            "estimator": "atlas.slice_cos",
+            "model": "M"
+          }
+        }
+      ]
+    }
+  ],
+  "outputs": [
+    {
+      "id": "o.slot_ratio",
+      "node": "slot.ratio",
+      "port": "v",
+      "quantity": "slot_norm_ratio",
+      "scope": "n/a",
+      "unit": "ratio",
+      "estimator": "atlas.ratio"
+    },
+    {
+      "id": "o.slot_cos",
+      "node": "slot.cos",
+      "port": "v",
+      "quantity": "slot_cosine",
+      "scope": "n/a",
+      "unit": "cosine",
+      "estimator": "atlas.slice_cos"
+    },
+    {
+      "id": "o.self_cos",
+      "node": "self.cos",
+      "port": "v",
+      "quantity": "self_transport_cosine",
+      "scope": "n/a",
+      "unit": "cosine",
+      "estimator": "atlas.slice_cos"
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "请求（输入端口 `atlas.sde_request/1`）。",
+  "properties": {
+    "dt": {
+      "description": "步长 `Δt`。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "lambda": {
+      "description": "漂移系数 `λ`（线性试验 SDE）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "mu": {
+      "description": "扩散系数 `μ`。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "request_talay_tubaro": {
+      "default": false,
+      "description": "是否请求 Talay–Tubaro 展开（会 `undetermined`）。",
+      "type": "boolean"
+    }
+  },
+  "title": "SdeRequest",
+  "type": "object"
+}

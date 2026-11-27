@@ -1,0 +1,39 @@
+{
+  "schema": "atlas.component_index/1",
+  "id": "fixture.self_index",
+  "components": [
+    {
+      "schema": "atlas.component_index/1",
+      "id": "adapter.stateful",
+      "kind": "adapter",
+      "name": "stateful",
+      "origin": "declared",
+      "status": "ready",
+      "synthetic": true,
+      "capabilities": {"readout": true, "reset": true},
+      "extensions": {"adapter": {"name": "stateful"}}
+    },
+    {
+      "schema": "atlas.component_index/1",
+      "id": "operation.measure",
+      "kind": "operation",
+      "name": "measure",
+      "origin": "declared",
+      "status": "ready",
+      "synthetic": false,
+      "capabilities": {"readout": true, "reset": false},
+      "extensions": {"worker": {"operation": "measure"}}
+    },
+    {
+      "schema": "atlas.component_index/1",
+      "id": "measure.rms_norm",
+      "kind": "measure",
+      "name": "rms_norm",
+      "origin": "declared",
+      "status": "ready",
+      "synthetic": false,
+      "capabilities": {"readout": true, "reset": false},
+      "extensions": {"measure": {"computes": "rms_norm", "estimator": "atlas_runtime.measure"}}
+    }
+  ]
+}

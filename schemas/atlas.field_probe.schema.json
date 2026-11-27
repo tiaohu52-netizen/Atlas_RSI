@@ -1,0 +1,222 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "FieldProbeCorpus": {
+      "description": "语料摘要：只要求 id，其余语料量自由。",
+      "properties": {
+        "chapters_used": {
+          "default": null,
+          "description": "使用章数；未记录时缺省。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "id": {
+          "description": "语料 id。",
+          "type": "string"
+        },
+        "tokens": {
+          "default": null,
+          "description": "token 数；未记录时缺省。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    },
+    "FieldProbeModel": {
+      "description": "模型摘要：只要求 id，其余架构量自由。",
+      "properties": {
+        "id": {
+          "description": "模型 spec。",
+          "type": "string"
+        },
+        "n_layers": {
+          "default": null,
+          "description": "层数；未测时缺省。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "params": {
+          "default": null,
+          "description": "参数数；未测时缺省。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    },
+    "FieldProbeModule": {
+      "description": "逐模块读数。\n\n`role` 是开放词表：任意架构可以提供任意角色名，判定层按代数角色映射， 映射不到的角色会自然落进覆盖缺口，而不是被契约拒绝。",
+      "properties": {
+        "best_capture_r": {
+          "default": null,
+          "description": "秩-r 目标子空间能量占比。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "cos_response_path": {
+          "default": null,
+          "description": "响应方向与 A/B 路径方向的余弦。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "layer": {
+          "default": null,
+          "description": "所在层；embed 为 -1，norm/head 可能为 null。",
+          "format": "int32",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "module": {
+          "default": "",
+          "description": "模块全名；旧场可能缺省。",
+          "type": "string"
+        },
+        "random_capture_r": {
+          "default": null,
+          "description": "同秩随机子空间能量占比。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "reach_lora": {
+          "default": 0,
+          "description": "结构掩码是否覆盖。",
+          "format": "uint8",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "response_rms_weight": {
+          "default": null,
+          "description": "响应梯度（hard-label CE）的 per-parameter RMS。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "role": {
+          "description": "角色短名（开放词表）。",
+          "type": "string"
+        },
+        "target_rms_weight": {
+          "default": null,
+          "description": "目标梯度（soft-label CE）的 per-parameter RMS。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "weight_numel": {
+          "default": 0.0,
+          "description": "该模块的权重参数数。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "role"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "投影场产物（契约层）。",
+  "properties": {
+    "argv": {
+      "default": [],
+      "description": "生成命令；用于 provenance。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "corpus": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/FieldProbeCorpus"
+        }
+      ],
+      "description": "语料摘要。"
+    },
+    "created_at": {
+      "default": null,
+      "description": "生成时间；旧场可能缺省。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "field": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "default": {},
+      "description": "测量口径的自由文本（`response` / `target` / `path` / `null` ...）。",
+      "type": "object"
+    },
+    "model": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/FieldProbeModel"
+        }
+      ],
+      "description": "模型摘要。"
+    },
+    "modules": {
+      "description": "逐模块读数。",
+      "items": {
+        "$ref": "#/definitions/FieldProbeModule"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "description": "schema 标识，必须等于 [`SCHEMA_FIELD_PROBE`]。",
+      "type": "string"
+    },
+    "summary": {
+      "default": null,
+      "description": "汇总读数；不同测量可给不同的键，这里不预置字段。"
+    }
+  },
+  "required": [
+    "corpus",
+    "model",
+    "modules",
+    "schema"
+  ],
+  "title": "FieldProbeArtifact",
+  "type": "object"
+}

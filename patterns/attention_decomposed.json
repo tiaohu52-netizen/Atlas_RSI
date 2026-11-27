@@ -1,0 +1,30 @@
+{
+  "schema": "atlas.pattern_set/1",
+  "patterns": [
+    {
+      "id": "attention_decomposed",
+      "role": "attention_like",
+      "notes": "与 attention_like 同一个结构判断，但**允许中间出现布局与缩放节点**：两路缩并之一先过一个不跨位置的布局节点（transpose/reshape 一类）再进入分数缩并，分数再经一个逐元素缩放（除以 √d 这类）进入沿轴归一的分布，分布与第三路缩并的输出一同进入收尾缩并。这条 pattern 存在的意义是证明**模式是数据**：加一种写法不改 Rust（设计 §2.5 / §4），布局与缩放只是同一判断里的显式位置，不是特例名单。\n被忽略的中间节点只允许 element_wise / gather（不跨位置的布局与索引），不允许出现第二个 softmax 或 contract，否则这条流已经不是「用数据自己算出的权重去加权另一路数据」。",
+      "output": "context",
+      "nodes": [
+        { "var": "first", "kinds": ["contract"] },
+        { "var": "second", "kinds": ["contract"] },
+        { "var": "layout", "kinds": ["element_wise", "gather"] },
+        { "var": "mixed", "kinds": ["contract"] },
+        { "var": "scaled", "kinds": ["element_wise"] },
+        { "var": "distribution", "kinds": ["softmax"] },
+        { "var": "carried", "kinds": ["contract"], "optional": true },
+        { "var": "context", "kinds": ["contract"] }
+      ],
+      "edges": [
+        { "from": "first", "to": "mixed" },
+        { "from": "second", "to": "layout" },
+        { "from": "layout", "to": "mixed" },
+        { "from": "mixed", "to": "scaled" },
+        { "from": "scaled", "to": "distribution" },
+        { "from": "distribution", "to": "context" },
+        { "from": "carried", "to": "context" }
+      ]
+    }
+  ]
+}

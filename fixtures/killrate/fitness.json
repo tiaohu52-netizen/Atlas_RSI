@@ -1,0 +1,26 @@
+{
+  "rule_family": "fitness",
+  "rules": [
+    "fitness.train_requires_hidden_drift"
+  ],
+  "covered_rules": [
+    "fitness.train_requires_hidden_drift"
+  ],
+  "killrate_families": [
+    "fitness"
+  ],
+  "default_baseline": "crates/atlas-check/src/tests/kind_dispatch.rs::fitness_train_with_drift_or_other_verdict_is_quiet 的 with 产物 {\"verdict\":\"train\",\"drift_h\":{\"rel_drift_mid\":0.1}}",
+  "mutations": [
+    {
+      "check": "fitness.train_without_hidden_drift",
+      "family": "fitness",
+      "pointer": "/drift_h",
+      "replacement": null,
+      "mutation": "判 train 却把隐藏漂移抹成 null",
+      "rationale": "verdict=train 必须带 drift_h；缺漂移不得判训练",
+      "source_test": "crates/atlas-check/src/tests/kind_dispatch.rs::fitness_train_without_hidden_drift_is_flagged"
+    }
+  ],
+  "uncovered_rules": [],
+  "notes": []
+}

@@ -1,0 +1,334 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "EntropyParams": {
+      "description": "熵界参数。",
+      "properties": {
+        "n": {
+          "description": "key 数 `n >= 1`。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "range": {
+          "description": "logit 极差 `R >= 0`。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "n",
+        "range"
+      ],
+      "type": "object"
+    },
+    "LinearParams": {
+      "description": "线性注意力参数（`linear` 声明）。",
+      "properties": {
+        "key_head_dim": {
+          "description": "key 头维。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "num_key_heads": {
+          "description": "key 头数。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "num_value_heads": {
+          "description": "value 头数。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "value_head_dim": {
+          "description": "value 头维。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "key_head_dim",
+        "num_key_heads",
+        "num_value_heads",
+        "value_head_dim"
+      ],
+      "type": "object"
+    },
+    "RopeVariant": {
+      "description": "混合 RoPE 变体：一种 attention 类型（layer_type）的 RoPE 参数。\n\nSpark2_5 等混合架构每层可以是 sliding/full attention，两种类型有**各自独立**的 RoPE 基数与部分旋转因子。把这种结构压成单值 `rope_theta` 会丢信息—— 这就是本类型存在的理由（G1）。",
+      "properties": {
+        "layer_count": {
+          "description": "该类型的层数（若架构声明；用于加权聚合读数）。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "layer_type": {
+          "description": "attention 类型名（调用方命名，如 `sliding_attention` / `full_attention`）。",
+          "type": "string"
+        },
+        "partial_rotary_factor": {
+          "description": "部分旋转因子 `∈ (0,1]`（缺省 = 1.0）。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "rope_dim": {
+          "description": "RoPE 维度 `d_r`（偶数；缺省 = 声明的 rope_dim）。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "rope_theta": {
+          "description": "RoPE 基数 `θ`。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "layer_type",
+        "rope_theta"
+      ],
+      "type": "object"
+    },
+    "SaturationParams": {
+      "description": "饱和判定参数。",
+      "properties": {
+        "delta": {
+          "description": "置信参数 `δ ∈ (0,1)`。",
+          "format": "double",
+          "type": "number"
+        },
+        "n": {
+          "description": "key 数 `n >= 2`。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "delta",
+        "n"
+      ],
+      "type": "object"
+    },
+    "YarnScaling": {
+      "description": "YaRN 缩放参数。",
+      "properties": {
+        "beta_fast": {
+          "description": "快速频率 beta。",
+          "format": "double",
+          "type": "number"
+        },
+        "beta_slow": {
+          "description": "慢速频率 beta。",
+          "format": "double",
+          "type": "number"
+        },
+        "factor": {
+          "description": "缩放因子。",
+          "format": "double",
+          "type": "number"
+        },
+        "original_max_position_embeddings": {
+          "description": "原始最大位置。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "beta_fast",
+        "beta_slow",
+        "factor",
+        "original_max_position_embeddings"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "架构声明（`atlas.arch_declaration/1`，L0 对象）。",
+  "properties": {
+    "bytes_per_element": {
+      "description": "每元素字节数。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "entropy": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/EntropyParams"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "熵界参数 `(n, range)`（问熵下界时必填）。"
+    },
+    "head_dim": {
+      "description": "头维。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "hidden_size": {
+      "description": "隐藏维。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "hybrid_rope": {
+      "description": "混合 RoPE：每层类型的独立 RoPE 参数（G1；与单值 `rope_theta` 二选一）。\n\n混合架构（如 Spark2_5）每层可以是 sliding/full attention，两种类型有各自 独立的 θ 与部分旋转因子。单值 `rope_theta` 只能表达单一 RoPE 的架构—— 遇到混合架构应改声明本字段，`rope_theta`/`rope_dim` 留空。",
+      "items": {
+        "$ref": "#/definitions/RopeVariant"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "layer_types": {
+      "description": "逐层 attention 类型序列（与 `hybrid_rope` 配合；缺省 = 类型分布未知）。",
+      "items": {
+        "type": "string"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "linear": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/LinearParams"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "线性注意力声明。"
+    },
+    "max_position_embeddings": {
+      "description": "最大位置数。",
+      "format": "uint64",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "num_attention_heads": {
+      "description": "注意力头数。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "num_hidden_layers": {
+      "description": "层数。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "num_key_value_heads": {
+      "description": "KV 头数。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "partial_rotary_factor": {
+      "description": "部分旋转因子。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "qk_rope_head_dim": {
+      "description": "QK RoPE 头维。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "rope_dim": {
+      "description": "RoPE 维度 `d_r`（偶数）。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "rope_theta": {
+      "description": "RoPE 基数 `θ`。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "saturation": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/SaturationParams"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "饱和判定参数 `(n, delta)`（问饱和阈值时必填）。"
+    },
+    "schema": {
+      "description": "固定为 [`crate::SCHEMA_ARCH_DECLARATION`]。",
+      "type": "string"
+    },
+    "yarn": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/YarnScaling"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "YaRN 声明。"
+    }
+  },
+  "required": [
+    "schema"
+  ],
+  "title": "ArchDeclaration",
+  "type": "object"
+}

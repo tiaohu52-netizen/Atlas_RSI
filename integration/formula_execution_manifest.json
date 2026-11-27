@@ -1,0 +1,3841 @@
+{
+ "derived_from": [
+  "integration/formula_single_source_manifest.json",
+  "crates/*/src/**（SCHEMA_* 常量与 formula_bindings）",
+  "crates/atlas-formula/formulas/*.atlas（登记行原文摘要与内核）",
+  "crates/atlas-assembly/src/adapters/*.rs（operation 规格与 invoke 臂）"
+ ],
+ "entries": [
+  {
+   "binding_marker": "atlas_compute::eval_scalar",
+   "crate": "atlas-actsparsity",
+   "formulas": [
+    {
+     "digest": "sha256:e23c7e86dd258e9561db4befd0b8dd5ea3a55398c2aaa4b4c97fcf41dd947726",
+     "formula_id": "actsparsity_rate",
+     "kernels": [],
+     "signature": "formula actsparsity_rate(activation_rate: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/actsparsity.atlas"
+    },
+    {
+     "digest": "sha256:ec445ba0562d9c257b47a1e3d5a2cf3e2716a3e747df8eeec247380b2734dccf",
+     "formula_id": "actsparsity_dead_neurons",
+     "kernels": [],
+     "signature": "formula actsparsity_dead_neurons(sparsity: scalar, neurons: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/actsparsity.atlas"
+    }
+   ],
+   "operation_ids": [
+    "normdyn.activation_sparsity"
+   ],
+   "port_bindings": {
+    "dead_neuron_count": "actsparsity_dead_neurons",
+    "sparsity": "actsparsity_rate"
+   },
+   "product_schemas": [
+    "atlas.actsparsity/1"
+   ],
+   "request_schemas": [
+    "atlas.actsparsity_request/2"
+   ],
+   "source": "crates/atlas-actsparsity/src/actsparsity.rs",
+   "status_policy": "由事实计算：crate 自己的域校验产 missing/undetermined/needs_backend，公式失败不回退手写算式；调用方结论不被采信",
+   "unresolved": []
+  },
+  {
+   "binding_marker": "atlas_compute::eval_scalar",
+   "crate": "atlas-adcost",
+   "formulas": [
+    {
+     "digest": "sha256:56ed48fa5cb265371578cc337cf01ed4aed79a5b6d2ec745855c97d8593b1131",
+     "formula_id": "ad_reverse_flops_bound",
+     "kernels": [],
+     "signature": "formula ad_reverse_flops_bound(forward_flops: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/adcost.atlas"
+    },
+    {
+     "digest": "sha256:016831f61f4a5e22078d808ada84af568999892573fc0f9a4cdb9d2aa29ff1b9",
+     "formula_id": "ad_full_jacobian_forward",
+     "kernels": [],
+     "signature": "formula ad_full_jacobian_forward(n_inputs: scalar, forward_flops: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/adcost.atlas"
+    },
+    {
+     "digest": "sha256:31a497f5b26cde4657f46621228c0900e3480498909e516d10f485c01171fe7c",
+     "formula_id": "ad_full_jacobian_reverse",
+     "kernels": [],
+     "signature": "formula ad_full_jacobian_reverse(n_outputs: scalar, forward_flops: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/adcost.atlas"
+    },
+    {
+     "digest": "sha256:cf61cbe4681abe1cb5f409181c9f5d80cdc07a73c92adf466c4eb884ff7564c6",
+     "formula_id": "ad_checkpoint_memory",
+     "kernels": [
+      "sqrt"
+     ],
+     "signature": "formula ad_checkpoint_memory(n_levels: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/adcost.atlas"
+    },
+    {
+     "digest": "sha256:67cf7e08cb67661734b5b340534d9da24ec04bcbbb793efc5409de60febf1cb8",
+     "formula_id": "ad_tape_io_words",
+     "kernels": [],
+     "signature": "formula ad_tape_io_words(n_ops: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/adcost.atlas"
+    },
+    {
+     "digest": "sha256:a33a966dfcacff947983a9475553acd4ef6df42e673ee980dcad3da2593f74d3",
+     "formula_id": "ad_tape_io_bytes",
+     "kernels": [],
+     "signature": "formula ad_tape_io_bytes(tape_words: scalar, word_size: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/adcost.atlas"
+    }
+   ],
+   "operation_ids": [
+    "cost.ad"
+   ],
+   "port_bindings": {
+    "full_jacobian_forward_flops": "ad_full_jacobian_forward",
+    "full_jacobian_reverse_flops": "ad_full_jacobian_reverse",
+    "memory_words_optimal_checkpoint": "ad_checkpoint_memory",
+    "reverse_flops_bound": "ad_reverse_flops_bound",
+    "reverse_tape_io_bytes": "ad_tape_io_bytes",
+    "reverse_tape_io_words": "ad_tape_io_words"
+   },
+   "product_schemas": [
+    "atlas.adcost/1"
+   ],
+   "request_schemas": [
+    "atlas.adcost_request/1"
+   ],
+   "source": "crates/atlas-adcost/src/adcost.rs",
+   "status_policy": "由事实计算：crate 自己的域校验产 missing/undetermined/needs_backend，公式失败不回退手写算式；调用方结论不被采信",
+   "unresolved": []
+  },
+  {
+   "binding_marker": "atlas_compute::eval_scalar",
+   "crate": "atlas-allocator",
+   "formulas": [
+    {
+     "digest": "sha256:55ffd5b7d47eccb64a617b80d8c7db9fd604e248623fb4cead0e8634f6634b4e",
+     "formula_id": "allocator_fragmentation",
+     "kernels": [],
+     "signature": "formula allocator_fragmentation(max_block: scalar, min_block: scalar, heap: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/allocator.atlas"
+    }
+   ],
+   "operation_ids": [
+    "cost.allocator_fragmentation"
+   ],
+   "port_bindings": {
+    "fragmentation_bound": "allocator_fragmentation"
+   },
+   "product_schemas": [
+    "atlas.allocator/1"
+   ],
+   "request_schemas": [
+    "atlas.allocator_request/2"
+   ],
+   "source": "crates/atlas-allocator/src/allocator.rs",
+   "status_policy": "由事实计算：crate 自己的域校验产 missing/undetermined/needs_backend，公式失败不回退手写算式；调用方结论不被采信",
+   "unresolved": []
+  },
+  {
+   "binding_marker": "atlas_compute::eval_scalar",
+   "crate": "atlas-amortized",
+   "formulas": [
+    {
+     "digest": "sha256:084d78309a08b01887d985a83f1d962a935fb4a2107a6de745686099e7638420",
+     "formula_id": "amortized_aggregate",
+     "kernels": [],
+     "signature": "formula amortized_aggregate(costs_sum: scalar, n: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/amortized.atlas"
+    }
+   ],
+   "operation_ids": [
+    "compute.amortized_analysis"
+   ],
+   "port_bindings": {
+    "aggregate_amortized": "amortized_aggregate"
+   },
+   "product_schemas": [
+    "atlas.amortized/1"
+   ],
+   "request_schemas": [
+    "atlas.amortized_request/2"
+   ],
+   "source": "crates/atlas-amortized/src/amortized.rs",
+   "status_policy": "由事实计算：crate 自己的域校验产 missing/undetermined/needs_backend，公式失败不回退手写算式；调用方结论不被采信",
+   "unresolved": []
+  },
+  {
+   "binding_marker": "atlas_compute::eval_scalar",
+   "crate": "atlas-analysis",
+   "formulas": [
+    {
+     "digest": "sha256:d7b2323de4dd89737adf98027e55c0b11fe594df772135a0efe9927b78586203",
+     "formula_id": "analysis_fixpoint_bound",
+     "kernels": [],
+     "signature": "formula analysis_fixpoint_bound(states: scalar, transitions: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/analysis.atlas"
+    }
+   ],
+   "operation_ids": [
+    "analysis.abstract_interpretation"
+   ],
+   "port_bindings": {
+    "fixpoint_iteration_bound": "analysis_fixpoint_bound"
+   },
+   "product_schemas": [
+    "atlas.analysis/1"
+   ],
+   "request_schemas": [
+    "atlas.analysis_request/2"
+   ],
+   "source": "crates/atlas-analysis/src/analysis.rs",
+   "status_policy": "由事实计算：crate 自己的域校验产 missing/undetermined/needs_backend，公式失败不回退手写算式；调用方结论不被采信",
+   "unresolved": []
+  },
+  {
+   "binding_marker": "atlas_compute::eval_scalar",
+   "crate": "atlas-appcount",
+   "formulas": [
+    {
+     "digest": "sha256:c9b36199cb969083e26e488c6b68f047ba8e9ef47caf65bdadef247b0d988a61",
+     "formula_id": "appcount_sample_size",
+     "kernels": [],
+     "signature": "formula appcount_sample_size(epsilon: scalar, delta: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/appcount.atlas"
+    }
+   ],
+   "operation_ids": [
+    "compute.approximate_counting"
+   ],
+   "port_bindings": {
+    "sample_size": "appcount_sample_size"
+   },
+   "product_schemas": [
+    "atlas.appcount/1"
+   ],
+   "request_schemas": [
+    "atlas.appcount_request/2"
+   ],
+   "source": "crates/atlas-appcount/src/appcount.rs",
+   "status_policy": "由事实计算：crate 自己的域校验产 missing/undetermined/needs_backend，公式失败不回退手写算式；调用方结论不被采信",
+   "unresolved": []
+  },
+  {
+   "binding_marker": "atlas_compute::eval_scalar",
+   "crate": "atlas-approxratio",
+   "formulas": [
+    {
+     "digest": "sha256:b5af1b2b8cb9108111e5edf71322d8998a56acf5bef5643962758c96bc5dbd4d",
+     "formula_id": "approxratio_ratio",
+     "kernels": [],
+     "signature": "formula approxratio_ratio(approx: scalar, opt: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/approxratio.atlas"
+    },
+    {
+     "digest": "sha256:e8f5fb714029846700f2872a57e6d12918208dc6d448410f04cd3d3e35a34e65",
+     "formula_id": "approxratio_integrality_gap",
+     "kernels": [],
+     "signature": "formula approxratio_integrality_gap(ip_opt: scalar, lp_opt: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/approxratio.atlas"
+    }
+   ],
+   "operation_ids": [
+    "compute.approximation_ratio"
+   ],
+   "port_bindings": {
+    "integrality_gap": "approxratio_integrality_gap",
+    "ratio": "approxratio_ratio"
+   },
+   "product_schemas": [
+    "atlas.approxratio/1"
+   ],
+   "request_schemas": [
+    "atlas.approxratio_request/2"
+   ],
+   "source": "crates/atlas-approxratio/src/approxratio.rs",
+   "status_policy": "由事实计算：crate 自己的域校验产 missing/undetermined/needs_backend，公式失败不回退手写算式；调用方结论不被采信",
+   "unresolved": []
+  },
+  {
+   "binding_marker": "atlas_compute::eval_scalar",
+   "crate": "atlas-attention",
+   "formulas": [
+    {
+     "digest": "sha256:ced31b4639772c10c1022321f6ecedaad225d82d0cbc58f8cb5a6321df33a867",
+     "formula_id": "arch_logit_variance_scaled",
+     "kernels": [],
+     "signature": "formula arch_logit_variance_scaled(sigma2: ratio) -> ratio",
+     "source": "crates/atlas-formula/formulas/attention.atlas"
+    },
+    {
+     "digest": "sha256:e44991e3f94c24fca0267538fa8fcec8a5338e4512c4df3df8c0dea0da4186e1",
+     "formula_id": "arch_logit_variance_unscaled",
+     "kernels": [
+      "ln"
+     ],
+     "signature": "formula arch_logit_variance_unscaled(sigma2: ratio, d: scalar) -> ratio",
+     "source": "crates/atlas-formula/formulas/attention.atlas"
+    },
+    {
+     "digest": "sha256:c4b62c40420d8da777a275ad29225ceadc0f0688c85eb24e5e2755bb21a8bf1d",
+     "formula_id": "arch_saturation_threshold",
+     "kernels": [
+      "ln",
+      "log"
+     ],
+     "signature": "formula arch_saturation_threshold(n: scalar, delta: ratio) -> scalar",
+     "source": "crates/atlas-formula/formulas/attention.atlas"
+    },
+    {
+     "digest": "sha256:41e4f1e71944e7a3596092c15c5911d25bafcd5222c6d4b1fc78d2b775a9a8ab",
+     "formula_id": "arch_entropy_lower_bound",
+     "kernels": [
+      "exp",
+      "log",
+      "min"
+     ],
+     "signature": "formula arch_entropy_lower_bound(n: scalar, range: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/attention.atlas"
+    },
+    {
+     "digest": "sha256:11dc0bf5b235f13dfa426e5eec14637a6c87adb0f77cebac16e025e4ca0c528d",
+     "formula_id": "arch_linear_attention_rank_bound",
+     "kernels": [
+      "min",
+      "sqrt"
+     ],
+     "signature": "formula arch_linear_attention_rank_bound(d_feat: scalar, d_v: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/attention.atlas"
+    },
+    {
+     "digest": "sha256:d58c49280771e8fadcd852c94946b898436a981d655e812aaf7f5c372f6bb0a7",
+     "formula_id": "arch_linear_attention_duality_sqrt",
+     "kernels": [
+      "sqrt"
+     ],
+     "signature": "formula arch_linear_attention_duality_sqrt(d_feat: scalar, d_v: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/attention.atlas"
+    },
+    {
+     "digest": "sha256:5e4e51b1c60bc6411d0f49ed77602d091d41de97627eb48e0175075119da4098",
+     "formula_id": "arch_linear_attention_state_dim",
+     "kernels": [],
+     "signature": "formula arch_linear_attention_state_dim(\n  n_kv_heads: scalar, d_k: scalar, d_v: scalar\n) -> scalar",
+     "source": "crates/atlas-formula/formulas/attention.atlas"
+    },
+    {
+     "digest": "sha256:b0fadd53ba023c841e7b58ead40e8635880f43be450c101ddcc8f2e8ceb1c43f",
+     "formula_id": "arch_gqa_kv_cache_bytes",
+     "kernels": [],
+     "signature": "formula arch_gqa_kv_cache_bytes(\n  n_kv: scalar, head_dim: scalar, bytes_per_element: scalar\n) -> scalar",
+     "source": "crates/atlas-formula/formulas/attention.atlas"
+    },
+    {
+     "digest": "sha256:e9e90e0bf2ddf525792df1eb9270e0305f8bb7863ae7e2d2cb0763c872267863",
+     "formula_id": "arch_gqa_mha_cache_bytes",
+     "kernels": [],
+     "signature": "formula arch_gqa_mha_cache_bytes(\n  n_q: scalar, head_dim: scalar, bytes_per_element: scalar\n) -> scalar",
+     "source": "crates/atlas-formula/formulas/attention.atlas"
+    },
+    {
+     "digest": "sha256:7893ce954c02f991cdc9e3ffc2bdf969f1e13e0173000c777709a74b5d012727",
+     "formula_id": "arch_gqa_compression_ratio",
+     "kernels": [],
+     "signature": "formula arch_gqa_compression_ratio(n_q: scalar, n_kv: scalar) -> ratio",
+     "source": "crates/atlas-formula/formulas/attention.atlas"
+    },
+    {
+     "digest": "sha256:b27a15b4d19f38256eb201d25fc4d84f2fb4f5a9d87317e40b9f4fb47740494b",
+     "formula_id": "arch_p_max_bound",
+     "kernels": [
+      "exp"
+     ],
+     "signature": "formula arch_p_max_bound(n: scalar, r_sat: scalar) -> ratio",
+     "source": "crates/atlas-formula/formulas/attention.atlas"
+    },
+    {
+     "digest": "sha256:cc4756293cbac3f488fed2dcb1c3e61e23d9bb98264803c443188984b407462e",
+     "formula_id": "arch_cycles_period",
+     "kernels": [],
+     "signature": "formula arch_cycles_period(factor: ratio) -> scalar",
+     "source": "crates/atlas-formula/formulas/attention.atlas"
+    }
+   ],
+   "operation_ids": [
+    "attention.gqa",
+    "attention.hybrid_rope",
+    "attention.linear_state",
+    "attention.output_gate",
+    "attention.resolution",
+    "attention.rope",
+    "attention.saturation"
+   ],
+   "port_bindings": {
+    "attention_matrix_rank_bound": "arch_linear_attention_rank_bound",
+    "cycles_period": "arch_cycles_period",
+    "duality_bound_sqrt": "arch_linear_attention_duality_sqrt",
+    "kv_cache_bytes": "arch_gqa_kv_cache_bytes",
+    "mha_cache_bytes": "arch_gqa_mha_cache_bytes",
+    "p_max_bound": "arch_p_max_bound",
+    "r_sat": "arch_saturation_threshold",
+    "rank_bound": "arch_linear_attention_rank_bound",
+    "state_dimension": "arch_linear_attention_state_dim"
+   },
+   "product_schemas": [
+    "atlas.arch_declaration/1",
+    "atlas.attention_cache_bound/1",
+    "atlas.attention_cache_bound_summary/1",
+    "atlas.attention_kernel_observation/1",
+    "atlas.attention_observation/1",
+    "atlas.attention_output_gate/1",
+    "atlas.attention_saturation/1",
+    "atlas.gqa_quotient/1",
+    "atlas.hybrid_rope_spectrum/1",
+    "atlas.linear_attention_state/1",
+    "atlas.position_resolution/1",
+    "atlas.rope_spectrum/1"
+   ],
+   "request_schemas": [],
+   "source": "crates/atlas-attention/src/archmech.rs",
+   "status_policy": "由事实计算：crate 自己的域校验产 missing/undetermined/needs_backend，公式失败不回退手写算式；调用方结论不被采信",
+   "unresolved": []
+  },
+  {
+   "binding_marker": "atlas_compute::eval_scalar",
+   "crate": "atlas-bayes",
+   "formulas": [
+    {
+     "digest": "sha256:fd71cb6bbebd1ce431b466fcda821396f4fba6fbc38c91f750ac67ddd446ae32",
+     "formula_id": "bayes_contraction",
+     "kernels": [
+      "exp",
+      "log"
+     ],
+     "signature": "formula bayes_contraction(n: scalar, alpha: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/bayes.atlas"
+    }
+   ],
+   "operation_ids": [
+    "learning.posterior_contraction"
+   ],
+   "port_bindings": {
+    "contraction_rate": "bayes_contraction"
+   },
+   "product_schemas": [
+    "atlas.bayes/1"
+   ],
+   "request_schemas": [
+    "atlas.bayes_request/2"
+   ],
+   "source": "crates/atlas-bayes/src/bayes.rs",
+   "status_policy": "由事实计算：crate 自己的域校验产 missing/undetermined/needs_backend，公式失败不回退手写算式；调用方结论不被采信",
+   "unresolved": []
+  },
+  {
+   "binding_marker": "atlas_compute::eval_scalar",
+   "crate": "atlas-bisim",
+   "formulas": [
+    {
+     "digest": "sha256:55f3757b334eeb61b05c46cf8e15529fe34321193d98a4cea696a1a262bcc438",
+     "formula_id": "bisim_refinement",
+     "kernels": [
+      "log"
+     ],
+     "signature": "formula bisim_refinement(m: scalar, states: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/bisim.atlas"
+    }
+   ],
+   "operation_ids": [
+    "structure.bisimulation"
+   ],
+   "port_bindings": {
+    "refinement_complexity": "bisim_refinement"
+   },
+   "product_schemas": [
+    "atlas.bisim/1"
+   ],
+   "request_schemas": [
+    "atlas.bisim_request/2"
+   ],
+   "source": "crates/atlas-bisim/src/bisim.rs",
+   "status_policy": "由事实计算：crate 自己的域校验产 missing/undetermined/needs_backend，公式失败不回退手写算式；调用方结论不被采信",
+   "unresolved": []
+  },
+  {
+   "binding_marker": "atlas_compute::eval_scalar",
+   "crate": "atlas-cacheio",
+   "formulas": [
+    {
+     "digest": "sha256:fad5cc36593cda45f5a2e4e3fbcc749958a61334befac183fffa0c78fd9513d6",
+     "formula_id": "cacheio_matmul",
+     "kernels": [
+      "sqrt"
+     ],
+     "signature": "formula cacheio_matmul(n: scalar, m: scalar, b: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/cacheio.atlas"
+    },
+    {
+     "digest": "sha256:5c6732ad8b582b7b3e77722900194839337f8394f9a24b84dbd870e32d3fea82",
+     "formula_id": "cacheio_scan",
+     "kernels": [],
+     "signature": "formula cacheio_scan(n: scalar, b: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/cacheio.atlas"
+    }
+   ],
+   "operation_ids": [
+    "cost.cache_io"
+   ],
+   "port_bindings": {
+    "matmul_io": "cacheio_matmul",
+    "scan_io": "cacheio_scan"
+   },
+   "product_schemas": [
+    "atlas.cacheio/1",
+    "atlas.forward_cache/1",
+    "atlas.forward_cache_plan/1"
+   ],
+   "request_schemas": [
+    "atlas.cacheio_request/2"
+   ],
+   "source": "crates/atlas-cacheio/src/cacheio.rs",
+   "status_policy": "由事实计算：crate 自己的域校验产 missing/undetermined/needs_backend，公式失败不回退手写算式；调用方结论不被采信",
+   "unresolved": []
+  },
+  {
+   "binding_marker": "atlas_compute::eval_scalar",
+   "crate": "atlas-causal",
+   "formulas": [
+    {
+     "digest": "sha256:67be0e79ec34cce352219748235c7e9c4c08d5b9cca41a5ce0d6dc1133f4e6c3",
+     "formula_id": "causal_adjustment_terms",
+     "kernels": [],
+     "signature": "formula causal_adjustment_terms(parents: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/causal.atlas"
+    }
+   ],
+   "operation_ids": [
+    "learning.causal_identifiability"
+   ],
+   "port_bindings": {
+    "adjustment_terms": "causal_adjustment_terms"
+   },
+   "product_schemas": [
+    "atlas.causal/1"
+   ],
+   "request_schemas": [
+    "atlas.causal_request/2"
+   ],
+   "source": "crates/atlas-causal/src/causal.rs",
+   "status_policy": "由事实计算：crate 自己的域校验产 missing/undetermined/needs_backend，公式失败不回退手写算式；调用方结论不被采信",
+   "unresolved": []
+  },
+  {
+   "binding_marker": "atlas_compute::eval_scalar",
+   "crate": "atlas-circuit",
+   "formulas": [
+    {
+     "digest": "sha256:997daeb1662009dfc2e2e2a403d20a3192b7490cda2313fc60562958f84cac4f",
+     "formula_id": "circuit_size",
+     "kernels": [],
+     "signature": "formula circuit_size(depth: scalar, width: scalar, heads: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/circuit.atlas"
+    }
+   ],
+   "operation_ids": [
+    "attention.circuit_complexity"
+   ],
+   "port_bindings": {
+    "circuit_size_bound": "circuit_size"
+   },
+   "product_schemas": [
+    "atlas.circuit/1"
+   ],
+   "request_schemas": [
+    "atlas.circuit_request/2"
+   ],
+   "source": "crates/atlas-circuit/src/circuit.rs",
+   "status_policy": "由事实计算：crate 自己的域校验产 missing/undetermined/needs_backend，公式失败不回退手写算式；调用方结论不被采信",
+   "unresolved": []
+  },
+  {
+   "binding_marker": "atlas_compute::eval_scalar",
+   "crate": "atlas-cost",
+   "formulas": [
+    {
+     "digest": "sha256:33b478daae8faf91393dfcab307e080821c520685f1b2235dc55dd6b7a255f1c",
+     "formula_id": "cost_machine_balance",
+     "kernels": [
+      "min"
+     ],
+     "signature": "formula cost_machine_balance(p_peak: scalar, b_fast: scalar) -> ratio",
+     "source": "crates/atlas-formula/formulas/cost.atlas"
+    },
+    {
+     "digest": "sha256:a0ffc5cea9d3b411d19f81eb4661d11f82cb62f22512d19e13802e3bc37fc4bd",
+     "formula_id": "cost_arithmetic_intensity",
+     "kernels": [],
+     "signature": "formula cost_arithmetic_intensity(flops: scalar, bytes: scalar) -> ratio",
+     "source": "crates/atlas-formula/formulas/cost.atlas"
+    },
+    {
+     "digest": "sha256:04c1924481ffbfe88e6303b7490915ea3db9a1641881b7be262d4fb97ef640d9",
+     "formula_id": "cost_attainable_flops",
+     "kernels": [
+      "min"
+     ],
+     "signature": "formula cost_attainable_flops(ai: ratio, p_peak: scalar, b_fast: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/cost.atlas"
+    },
+    {
+     "digest": "sha256:525691a94f6345ffca253f09b916a77148fc33b49b184a0177e99e7b10b6d88d",
+     "formula_id": "io_hk_bound",
+     "kernels": [
+      "sqrt"
+     ],
+     "signature": "formula io_hk_bound(n: scalar, s: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/cost.atlas"
+    },
+    {
+     "digest": "sha256:09e971512314beba501ef6bb813f1ded7948406f157684e851dbac1e140878ef",
+     "formula_id": "io_gap_ratio",
+     "kernels": [],
+     "signature": "formula io_gap_ratio(q_upper: scalar, q_min: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/cost.atlas"
+    },
+    {
+     "digest": "sha256:afc0890e0d31821883d8af09eb01af6202c36a860661cc9e5af541fac0e1e752",
+     "formula_id": "ckpt_k_star",
+     "kernels": [
+      "sqrt"
+     ],
+     "signature": "formula ckpt_k_star(l: scalar, a: scalar, c: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/cost.atlas"
+    },
+    {
+     "digest": "sha256:1831ce24544075929146d6cbde06247c870aa6a6759bb79ef781d0d0a2e592b9",
+     "formula_id": "ckpt_memory",
+     "kernels": [
+      "g",
+      "ln"
+     ],
+     "signature": "formula ckpt_memory(l: scalar, a: scalar, c: scalar, k: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/cost.atlas"
+    },
+    {
+     "digest": "sha256:5be85a9c03ea99f6b57818f003addfaaf61edd628126172e51a82aae86bc9398",
+     "formula_id": "ckpt_memory_recursive",
+     "kernels": [
+      "log"
+     ],
+     "signature": "formula ckpt_memory_recursive(l: scalar, k: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/cost.atlas"
+    },
+    {
+     "digest": "sha256:ce24413b8cc2b9a3a512b2f115d3f57e99bd3bccaf5ed3880aadaeef3682f59d",
+     "formula_id": "ckpt_recompute_flops",
+     "kernels": [],
+     "signature": "formula ckpt_recompute_flops(l: scalar, per_layer_flops: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/cost.atlas"
+    }
+   ],
+   "operation_ids": [
+    "cost.checkpoint",
+    "cost.fusion",
+    "cost.io",
+    "cost.op"
+   ],
+   "port_bindings": {
+    "gap_ratio": "io_gap_ratio",
+    "k_star": "ckpt_k_star",
+    "memory_at_k_star": "ckpt_memory",
+    "q_min": "io_hk_bound",
+    "recompute_flops": "ckpt_recompute_flops"
+   },
+   "product_schemas": [
+    "atlas.checkpoint_plan/1",
+    "atlas.fusion_certificate/1",
+    "atlas.hardware_params/1",
+    "atlas.io_bound/1",
+    "atlas.op_cost/1"
+   ],
+   "request_schemas": [
+    "atlas.cost_request/1"
+   ],
+   "source": "crates/atlas-cost/src/cost.rs",
+   "status_policy": "由事实计算：crate 自己的域校验产 missing/undetermined/needs_backend，公式失败不回退手写算式；调用方结论不被采信",
+   "unresolved": []
+  },
+  {
+   "binding_marker": "atlas_compute::eval_scalar",
+   "crate": "atlas-covshrink",
+   "formulas": [
+    {
+     "digest": "sha256:42e65d0447e951f99b2ae168c1b736d47c2926c7e81266e501d9880f2084f2c6",
+     "formula_id": "covshrink_lw_intensity",
+     "kernels": [
+      "min"
+     ],
+     "signature": "formula covshrink_lw_intensity(variance_sum: scalar, diff_sq_sum: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/covshrink.atlas"
+    },
+    {
+     "digest": "sha256:5d95adbd7d36fcf898f31766f575c1a6f1b150f006cfc69e2a3ee2db447a7f59",
+     "formula_id": "covshrink_mp_edge",
+     "kernels": [
+      "sqrt"
+     ],
+     "signature": "formula covshrink_mp_edge(p: scalar, n: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/covshrink.atlas"
+    }
+   ],
+   "operation_ids": [
+    "uncertainty.covariance_shrinkage"
+   ],
+   "port_bindings": {
+    "mp_upper_edge": "covshrink_mp_edge",
+    "shrinkage_intensity": "covshrink_lw_intensity"
+   },
+   "product_schemas": [
+    "atlas.covshrink/1"
+   ],
+   "request_schemas": [
+    "atlas.covshrink_request/1"
+   ],
+   "source": "crates/atlas-covshrink/src/covshrink.rs",
+   "status_policy": "由事实计算：crate 自己的域校验产 missing/undetermined/needs_backend，公式失败不回退手写算式；调用方结论不被采信",
+   "unresolved": []
+  },
+  {
+   "binding_marker": "atlas_compute::eval_scalar",
+   "crate": "atlas-csbound",
+   "formulas": [
+    {
+     "digest": "sha256:17c60250152e7f2772a177c9f1d3c8d6e4aafaa21870c075ef16e5849c419b2c",
+     "formula_id": "csbound_coherence",
+     "kernels": [],
+     "signature": "formula csbound_coherence(mu: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/csbound.atlas"
+    }
+   ],
+   "operation_ids": [
+    "lowrank.compressed_sensing_bound"
+   ],
+   "port_bindings": {
+    "coherence_bound": "csbound_coherence"
+   },
+   "product_schemas": [
+    "atlas.csbound/1"
+   ],
+   "request_schemas": [
+    "atlas.csbound_request/2"
+   ],
+   "source": "crates/atlas-csbound/src/csbound.rs",
+   "status_policy": "由事实计算：crate 自己的域校验产 missing/undetermined/needs_backend，公式失败不回退手写算式；调用方结论不被采信",
+   "unresolved": []
+  },
+  {
+   "binding_marker": "atlas_compute::eval_scalar",
+   "crate": "atlas-csrec",
+   "formulas": [
+    {
+     "digest": "sha256:3b45b3e4201b9cecf5f3e0da8c0965331f278799f9809c549023d3ab13a5f1cc",
+     "formula_id": "csrec_l0_uniqueness_bound",
+     "kernels": [],
+     "signature": "formula csrec_l0_uniqueness_bound(mu: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/csrec.atlas"
+    },
+    {
+     "digest": "sha256:239c1527e3a8165c1e7aba8219cc24b5e007d405a196467d97b2d530db2eb0bd",
+     "formula_id": "csrec_rip_l1_threshold",
+     "kernels": [
+      "sqrt"
+     ],
+     "signature": "formula csrec_rip_l1_threshold() -> scalar",
+     "source": "crates/atlas-formula/formulas/csrec.atlas"
+    }
+   ],
+   "operation_ids": [
+    "lowrank.sparse_recovery"
+   ],
+   "port_bindings": {
+    "l0_uniqueness_bound": "csrec_l0_uniqueness_bound",
+    "rip_l1_threshold": "csrec_rip_l1_threshold"
+   },
+   "product_schemas": [
+    "atlas.csrec/1"
+   ],
+   "request_schemas": [
+    "atlas.csrec_request/1"
+   ],
+   "source": "crates/atlas-csrec/src/csrec.rs",
+   "status_policy": "由事实计算：crate 自己的域校验产 missing/undetermined/needs_backend，公式失败不回退手写算式；调用方结论不被采信",
+   "unresolved": []
+  },
+  {
+   "binding_marker": "atlas_compute::eval_scalar",
+   "crate": "atlas-depthsep",
+   "formulas": [
+    {
+     "digest": "sha256:667ce5547301dacc859a895139540f08631d6828ec81a8661e6c41251d5fe920",
+     "formula_id": "depthsep_advantage",
+     "kernels": [
+      "exp"
+     ],
+     "signature": "formula depthsep_advantage(depth: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/depthsep.atlas"
+    }
+   ],
+   "operation_ids": [
+    "normdyn.depth_separation"
+   ],
+   "port_bindings": {
+    "advantage": "depthsep_advantage"
+   },
+   "product_schemas": [
+    "atlas.depthsep/1"
+   ],
+   "request_schemas": [
+    "atlas.depthsep_request/2"
+   ],
+   "source": "crates/atlas-depthsep/src/depthsep.rs",
+   "status_policy": "由事实计算：crate 自己的域校验产 missing/undetermined/needs_backend，公式失败不回退手写算式；调用方结论不被采信",
+   "unresolved": []
+  },
+  {
+   "binding_marker": "atlas_compute::eval_scalar",
+   "crate": "atlas-difftest",
+   "formulas": [
+    {
+     "digest": "sha256:f96e63da8c4f4245aab69f6bd8f7c4d89d379e84901e1caca8ecb1753d7a7cb2",
+     "formula_id": "difftest_samples",
+     "kernels": [
+      "log"
+     ],
+     "signature": "formula difftest_samples(delta: scalar, p: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/difftest.atlas"
+    }
+   ],
+   "operation_ids": [
+    "numeric.differential_testing_power"
+   ],
+   "port_bindings": {
+    "sample_size": "difftest_samples"
+   },
+   "product_schemas": [
+    "atlas.difftest/1"
+   ],
+   "request_schemas": [
+    "atlas.difftest_request/2"
+   ],
+   "source": "crates/atlas-difftest/src/difftest.rs",
+   "status_policy": "由事实计算：crate 自己的域校验产 missing/undetermined/needs_backend，公式失败不回退手写算式；调用方结论不被采信",
+   "unresolved": []
+  },
+  {
+   "binding_marker": "atlas_compute::eval_scalar",
+   "crate": "atlas-distill",
+   "formulas": [
+    {
+     "digest": "sha256:f84f9726f484750493065231cbbeab9b9b5c892e4ccfe35c0255c151e3cfac74",
+     "formula_id": "distill_error",
+     "kernels": [],
+     "signature": "formula distill_error(teacher: scalar, student: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/distill.atlas"
+    },
+    {
+     "digest": "sha256:5d5f57d583e7bf9a82ece61c1623ba66f859bee0d2d9904f13d95efc9aab5380",
+     "formula_id": "distill_temperature_scaling",
+     "kernels": [],
+     "signature": "formula distill_temperature_scaling(temperature: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/distill.atlas"
+    }
+   ],
+   "operation_ids": [
+    "learning.distillation_error"
+   ],
+   "port_bindings": {
+    "temperature_scaling": "distill_temperature_scaling",
+    "total_error": "distill_error"
+   },
+   "product_schemas": [
+    "atlas.distill/1"
+   ],
+   "request_schemas": [
+    "atlas.distill_request/2"
+   ],
+   "source": "crates/atlas-distill/src/distill.rs",
+   "status_policy": "由事实计算：crate 自己的域校验产 missing/undetermined/needs_backend，公式失败不回退手写算式；调用方结论不被采信",
+   "unresolved": []
+  },
+  {
+   "binding_marker": "atlas_compute::eval_scalar",
+   "crate": "atlas-dp",
+   "formulas": [
+    {
+     "digest": "sha256:cc555d350b12149482d1f34b863dc5b8c43914346d71efe4bb08d502fe677611",
+     "formula_id": "dp_basic_composition",
+     "kernels": [
+      "log"
+     ],
+     "signature": "formula dp_basic_composition(steps: scalar, epsilon: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/dp.atlas"
+    },
+    {
+     "digest": "sha256:b6f3f7bf61395d173860b5704afeb91fa4ffe701cce61162d0d077c1b0a3e141",
+     "formula_id": "dp_advanced_composition",
+     "kernels": [
+      "log",
+      "sqrt"
+     ],
+     "signature": "formula dp_advanced_composition(steps: scalar, epsilon: scalar, delta: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/dp.atlas"
+    }
+   ],
+   "operation_ids": [
+    "learning.dp_composition"
+   ],
+   "port_bindings": {
+    "advanced_composition": "dp_advanced_composition",
+    "basic_composition": "dp_basic_composition"
+   },
+   "product_schemas": [
+    "atlas.dp/1"
+   ],
+   "request_schemas": [
+    "atlas.dp_request/2"
+   ],
+   "source": "crates/atlas-dp/src/dp.rs",
+   "status_policy": "由事实计算：crate 自己的域校验产 missing/undetermined/needs_backend，公式失败不回退手写算式；调用方结论不被采信",
+   "unresolved": []
+  },
+  {
+   "binding_marker": "atlas_compute::eval_scalar",
+   "crate": "atlas-eig",
+   "formulas": [
+    {
+     "digest": "sha256:5e7f55af5eed953e79aa66fd18555ba470c66a66f70e175f2c1251a1ade0c15a",
+     "formula_id": "eig_condition_number",
+     "kernels": [
+      "abs"
+     ],
+     "signature": "formula eig_condition_number(inner: ratio) -> ratio",
+     "source": "crates/atlas-formula/formulas/eig.atlas"
+    },
+    {
+     "digest": "sha256:fad34d42d2f5e15a892762cbaa8e5411f1822c4e8984266863cc2653e517a21f",
+     "formula_id": "eig_bauers_fike_bound",
+     "kernels": [
+      "sqrt"
+     ],
+     "signature": "formula eig_bauers_fike_bound(kappa_x: ratio, e_norm: ratio) -> ratio",
+     "source": "crates/atlas-formula/formulas/eig.atlas"
+    },
+    {
+     "digest": "sha256:647b22cdc7edd4438237ab50c5c3b59e19d01ba94d04bff18a258e597716de18",
+     "formula_id": "eig_departure_from_normality",
+     "kernels": [
+      "sqrt"
+     ],
+     "signature": "formula eig_departure_from_normality(\n  frobenius_sq: u*u, eigenvalue_sq_sum: u*u\n) -> u",
+     "source": "crates/atlas-formula/formulas/eig.atlas"
+    }
+   ],
+   "operation_ids": [
+    "spectral.eigen_condition"
+   ],
+   "port_bindings": {
+    "bauers_fike_bound": "eig_bauers_fike_bound",
+    "condition_numbers": "eig_condition_number",
+    "departure_from_normality": "eig_departure_from_normality"
+   },
+   "product_schemas": [
+    "atlas.eigen_condition/1"
+   ],
+   "request_schemas": [
+    "atlas.eigen_condition_request/1"
+   ],
+   "source": "crates/atlas-eig/src/eig.rs",
+   "status_policy": "由事实计算：crate 自己的域校验产 missing/undetermined/needs_backend，公式失败不回退手写算式；调用方结论不被采信",
+   "unresolved": []
+  },
+  {
+   "binding_marker": "atlas_compute::eval_scalar",
+   "crate": "atlas-extrap",
+   "formulas": [
+    {
+     "digest": "sha256:5a5a1f16631f285f087ca2350f8ec1fd627732e6a43a1cb272a3bc36c555f29a",
+     "formula_id": "length_null_entropy",
+     "kernels": [
+      "log"
+     ],
+     "signature": "formula length_null_entropy(l: scalar) -> nat",
+     "source": "crates/atlas-formula/formulas/extrap.atlas"
+    },
+    {
+     "digest": "sha256:9e679232b0acb88e4a2e4bd915756a19a636a866977dee1f15728b083f5872e7",
+     "formula_id": "length_null_mass",
+     "kernels": [],
+     "signature": "formula length_null_mass(d: scalar, l: scalar) -> ratio",
+     "source": "crates/atlas-formula/formulas/extrap.atlas"
+    },
+    {
+     "digest": "sha256:eacaa24359b1a3f0f5d450b21c0cf70ebc166aab5c86a69c20f4beff4347f85e",
+     "formula_id": "length_tv_null",
+     "kernels": [],
+     "signature": "formula length_tv_null(l_train: scalar, l_test: scalar) -> ratio",
+     "source": "crates/atlas-formula/formulas/extrap.atlas"
+    },
+    {
+     "digest": "sha256:18ee53def340dcef5341df13a95d2f380a36d0125ce1634b1dab170789e05152",
+     "formula_id": "length_geo_mean_stretch_pi",
+     "kernels": [],
+     "signature": "formula length_geo_mean_stretch_pi(s: ratio) -> ratio",
+     "source": "crates/atlas-formula/formulas/extrap.atlas"
+    },
+    {
+     "digest": "sha256:0a79f4b7cf164579ff511711a414ead9fc451d2c27d9c1c2f69bc6e5b6a26c6a",
+     "formula_id": "length_geo_mean_stretch_ntk",
+     "kernels": [
+      "sqrt"
+     ],
+     "signature": "formula length_geo_mean_stretch_ntk(s: ratio) -> ratio",
+     "source": "crates/atlas-formula/formulas/extrap.atlas"
+    },
+    {
+     "digest": "sha256:e44991e3f94c24fca0267538fa8fcec8a5338e4512c4df3df8c0dea0da4186e1",
+     "formula_id": "arch_logit_variance_unscaled",
+     "kernels": [
+      "ln"
+     ],
+     "signature": "formula arch_logit_variance_unscaled(sigma2: ratio, d: scalar) -> ratio",
+     "source": "crates/atlas-formula/formulas/attention.atlas"
+    }
+   ],
+   "operation_ids": [
+    "attention.alibi_decay",
+    "attention.length_shift",
+    "attention.rope_extrapolation"
+   ],
+   "port_bindings": {
+    "tv_null": "length_tv_null"
+   },
+   "product_schemas": [
+    "atlas.alibi_decay/1",
+    "atlas.attention_length_shift/1",
+    "atlas.length_extrapolation/1",
+    "atlas.rope_extrapolation/1"
+   ],
+   "request_schemas": [],
+   "source": "crates/atlas-extrap/src/extrap.rs",
+   "status_policy": "由事实计算：crate 自己的域校验产 missing/undetermined/needs_backend，公式失败不回退手写算式；调用方结论不被采信",
+   "unresolved": []
+  },
+  {
+   "binding_marker": "atlas_compute::eval_scalar",
+   "crate": "atlas-fem",
+   "formulas": [
+    {
+     "digest": "sha256:1b248656216c0a273507f630df2c82c79482ecc21b1b08224c3d3480e1eaa74b",
+     "formula_id": "fem_interpolation_order",
+     "kernels": [
+      "exp",
+      "log"
+     ],
+     "signature": "formula fem_interpolation_order(h: scalar, k: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/fem.atlas"
+    },
+    {
+     "digest": "sha256:e902b410c4d5973c2ad2659b0afd3dd7077532a5751f175479c60a93ea128f38",
+     "formula_id": "fem_stiffness_condition",
+     "kernels": [
+      "exp",
+      "log"
+     ],
+     "signature": "formula fem_stiffness_condition(h: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/fem.atlas"
+    },
+    {
+     "digest": "sha256:86dac7251349bbbb83e4935ceeac6bd6f9c4e476521629d84b359b32703b93ab",
+     "formula_id": "fem_cea",
+     "kernels": [],
+     "signature": "formula fem_cea(cea_constant: scalar, best_approximation: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/fem.atlas"
+    }
+   ],
+   "operation_ids": [
+    "uncertainty.fem_error"
+   ],
+   "port_bindings": {
+    "cea_bound": "fem_cea",
+    "interpolation_order": "fem_interpolation_order",
+    "stiffness_condition": "fem_stiffness_condition"
+   },
+   "product_schemas": [
+    "atlas.fem/1"
+   ],
+   "request_schemas": [
+    "atlas.fem_request/1"
+   ],
+   "source": "crates/atlas-fem/src/fem.rs",
+   "status_policy": "由事实计算：crate 自己的域校验产 missing/undetermined/needs_backend，公式失败不回退手写算式；调用方结论不被采信",
+   "unresolved": []
+  },
+  {
+   "binding_marker": "atlas_compute::eval_scalar",
+   "crate": "atlas-fft",
+   "formulas": [
+    {
+     "digest": "sha256:8b13937bebef78e8060c7cccbd76234656139856e78aabf747c5ec036d0dc0fe",
+     "formula_id": "fft_flops",
+     "kernels": [
+      "log"
+     ],
+     "signature": "formula fft_flops(n: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/fft.atlas"
+    },
+    {
+     "digest": "sha256:28ee36f8bef66200321eef1266d70610f0e3ed89eea492e3134f6603d5a8d970",
+     "formula_id": "fft_spectral_error",
+     "kernels": [
+      "exp"
+     ],
+     "signature": "formula fft_spectral_error(n: scalar, rate_constant: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/fft.atlas"
+    },
+    {
+     "digest": "sha256:75561a186160f167e8c756e928e843e1d3a9fef552e8fac5d0f566aa1baeb3a4",
+     "formula_id": "fft_dealiasing_modes",
+     "kernels": [],
+     "signature": "formula fft_dealiasing_modes(n: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/fft.atlas"
+    }
+   ],
+   "operation_ids": [
+    "cost.fft"
+   ],
+   "port_bindings": {
+    "dealiasing_modes": "fft_dealiasing_modes",
+    "fft_flops": "fft_flops",
+    "spectral_error_bound": "fft_spectral_error"
+   },
+   "product_schemas": [
+    "atlas.fft/1"
+   ],
+   "request_schemas": [
+    "atlas.fft_request/1"
+   ],
+   "source": "crates/atlas-fft/src/fft.rs",
+   "status_policy": "由事实计算：crate 自己的域校验产 missing/undetermined/needs_backend，公式失败不回退手写算式；调用方结论不被采信",
+   "unresolved": []
+  },
+  {
+   "binding_marker": "atlas_compute::eval_scalar",
+   "crate": "atlas-fmm",
+   "formulas": [
+    {
+     "digest": "sha256:bc82a4f785837ff684a7a0087e88386f7274e96a22176303fbeb0307e6ed35cb",
+     "formula_id": "fmm_direct_flops",
+     "kernels": [],
+     "signature": "formula fmm_direct_flops(n: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/fmm.atlas"
+    },
+    {
+     "digest": "sha256:b9be0e841c23c7d7298e69f751de891c038b5153718a32851e1431d56766d4db",
+     "formula_id": "fmm_flops",
+     "kernels": [],
+     "signature": "formula fmm_flops(n: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/fmm.atlas"
+    },
+    {
+     "digest": "sha256:8c8f5c30e8aa168277333844f78a1159e22ec6f99d55387958d3b648d0fdc202",
+     "formula_id": "fmm_speedup_ratio",
+     "kernels": [],
+     "signature": "formula fmm_speedup_ratio(fmm_flops: scalar, direct_flops: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/fmm.atlas"
+    },
+    {
+     "digest": "sha256:e4c16e7043a9bf1999cc27ac7f932ad39795423075ea02c2e5fac963b603e146",
+     "formula_id": "fmm_truncation_factor",
+     "kernels": [
+      "exp",
+      "log"
+     ],
+     "signature": "formula fmm_truncation_factor(scale_ratio: scalar, expansion_order: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/fmm.atlas"
+    },
+    {
+     "digest": "sha256:23308d3b36c22a126430958c1f815fa2fdafd090518af8636c5de511073cc4e7",
+     "formula_id": "fmm_barnes_hut_error",
+     "kernels": [
+      "exp",
+      "log"
+     ],
+     "signature": "formula fmm_barnes_hut_error(opening_angle: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/fmm.atlas"
+    }
+   ],
+   "operation_ids": [
+    "cost.fmm"
+   ],
+   "port_bindings": {
+    "barnes_hut_error": "fmm_barnes_hut_error",
+    "direct_flops_order": "fmm_direct_flops",
+    "fmm_flops_order": "fmm_flops",
+    "speedup_ratio": "fmm_speedup_ratio",
+    "truncation_error": "fmm_truncation_factor"
+   },
+   "product_schemas": [
+    "atlas.fmm/1"
+   ],
+   "request_schemas": [
+    "atlas.fmm_request/1"
+   ],
+   "source": "crates/atlas-fmm/src/fmm.rs",
+   "status_policy": "由事实计算：crate 自己的域校验产 missing/undetermined/needs_backend，公式失败不回退手写算式；调用方结论不被采信",
+   "unresolved": []
+  },
+  {
+   "binding_marker": "atlas_compute::eval_scalar",
+   "crate": "atlas-game",
+   "formulas": [
+    {
+     "digest": "sha256:59849aa09799a173d818560005653fa02b5e687a5ed026edcb0dacb9a09d07b7",
+     "formula_id": "game_matrix_size",
+     "kernels": [],
+     "signature": "formula game_matrix_size(m: scalar, n: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/game.atlas"
+    }
+   ],
+   "operation_ids": [
+    "learning.game_complexity"
+   ],
+   "port_bindings": {
+    "matrix_size": "game_matrix_size"
+   },
+   "product_schemas": [
+    "atlas.game/1"
+   ],
+   "request_schemas": [
+    "atlas.game_request/2"
+   ],
+   "source": "crates/atlas-game/src/game.rs",
+   "status_policy": "由事实计算：crate 自己的域校验产 missing/undetermined/needs_backend，公式失败不回退手写算式；调用方结论不被采信",
+   "unresolved": []
+  },
+  {
+   "binding_marker": "atlas_compute::eval_scalar",
+   "crate": "atlas-gnn",
+   "formulas": [
+    {
+     "digest": "sha256:010584df3683dd18c38151b427d3becbb823e848b4fc952790d604d2d519bdea",
+     "formula_id": "gnn_wl_rounds",
+     "kernels": [],
+     "signature": "formula gnn_wl_rounds(nodes: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/gnn.atlas"
+    }
+   ],
+   "operation_ids": [
+    "learning.gnn_expressivity"
+   ],
+   "port_bindings": {
+    "wl_rounds_bound": "gnn_wl_rounds"
+   },
+   "product_schemas": [
+    "atlas.gnn/1"
+   ],
+   "request_schemas": [
+    "atlas.gnn_request/2"
+   ],
+   "source": "crates/atlas-gnn/src/gnn.rs",
+   "status_policy": "由事实计算：crate 自己的域校验产 missing/undetermined/needs_backend，公式失败不回退手写算式；调用方结论不被采信",
+   "unresolved": []
+  },
+  {
+   "binding_marker": "atlas_compute::eval_scalar",
+   "crate": "atlas-init",
+   "formulas": [
+    {
+     "digest": "sha256:8244e6ec7ea837fbe7148a47b5d3f2a89ff5be7818944e5569bb2391a41944d7",
+     "formula_id": "init_xavier_variance",
+     "kernels": [],
+     "signature": "formula init_xavier_variance(fan_in: scalar, fan_out: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/init.atlas"
+    }
+   ],
+   "operation_ids": [
+    "normdyn.initialization_spectrum"
+   ],
+   "port_bindings": {
+    "xavier_variance": "init_xavier_variance"
+   },
+   "product_schemas": [
+    "atlas.init/1"
+   ],
+   "request_schemas": [
+    "atlas.init_request/2"
+   ],
+   "source": "crates/atlas-init/src/init.rs",
+   "status_policy": "由事实计算：crate 自己的域校验产 missing/undetermined/needs_backend，公式失败不回退手写算式；调用方结论不被采信",
+   "unresolved": []
+  },
+  {
+   "binding_marker": "atlas_compute::eval_scalar",
+   "crate": "atlas-invreg",
+   "formulas": [
+    {
+     "digest": "sha256:48dcd4645dcfe0479b094f0906ca886de431e1e93c9aca697de6741d593b2d2b",
+     "formula_id": "inv_tikhonov_bias",
+     "kernels": [
+      "exp",
+      "log"
+     ],
+     "signature": "formula inv_tikhonov_bias(lambda: scalar, source_exponent: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/invreg.atlas"
+    },
+    {
+     "digest": "sha256:bef704cc51262c5a3855d833d55cc6ab25d09d713f18a329b52bbe8d5b7fd67b",
+     "formula_id": "inv_tikhonov_bias_sq",
+     "kernels": [],
+     "signature": "formula inv_tikhonov_bias_sq(bias: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/invreg.atlas"
+    },
+    {
+     "digest": "sha256:9ca4ae8c7b242a57f2e3af942ccf52e1ae56a2763ef25159803345733a6e296c",
+     "formula_id": "inv_tikhonov_error",
+     "kernels": [],
+     "signature": "formula inv_tikhonov_error(bias_sq: scalar, variance: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/invreg.atlas"
+    }
+   ],
+   "operation_ids": [
+    "uncertainty.regularization_error"
+   ],
+   "port_bindings": {
+    "bias": "inv_tikhonov_bias",
+    "bias_sq": "inv_tikhonov_bias_sq",
+    "total_error": "inv_tikhonov_error"
+   },
+   "product_schemas": [
+    "atlas.invreg/1"
+   ],
+   "request_schemas": [
+    "atlas.invreg_request/1"
+   ],
+   "source": "crates/atlas-invreg/src/invreg.rs",
+   "status_policy": "由事实计算：crate 自己的域校验产 missing/undetermined/needs_backend，公式失败不回退手写算式；调用方结论不被采信",
+   "unresolved": []
+  },
+  {
+   "binding_marker": "atlas_compute::eval_scalar",
+   "crate": "atlas-iterconv",
+   "formulas": [
+    {
+     "digest": "sha256:800be2f36168001c1cb73436306814aaedf8cba43dc5ec335b4ab8acefe41858",
+     "formula_id": "iter_conv_stationary_rate",
+     "kernels": [],
+     "signature": "formula iter_conv_stationary_rate(rho: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/iterconv.atlas"
+    },
+    {
+     "digest": "sha256:158cbfa6211e344185274eacfff25133c0d12828ac37065bb00cce5b8e737b88",
+     "formula_id": "iter_conv_sor_optimal_omega",
+     "kernels": [
+      "sqrt"
+     ],
+     "signature": "formula iter_conv_sor_optimal_omega(rho_j: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/iterconv.atlas"
+    },
+    {
+     "digest": "sha256:0e2b4c16d0e5caeb72bcadb6e29be8387abce857da371796ea341779030870d7",
+     "formula_id": "iter_conv_cg_rate",
+     "kernels": [
+      "sqrt"
+     ],
+     "signature": "formula iter_conv_cg_rate(kappa: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/iterconv.atlas"
+    },
+    {
+     "digest": "sha256:b3eb8865870a27c202be22cb08d93302805c0cca2380c637dde3786353574cce",
+     "formula_id": "iter_conv_cg_error_bound",
+     "kernels": [
+      "exp",
+      "log"
+     ],
+     "signature": "formula iter_conv_cg_error_bound(e0: scalar, rate: scalar, k: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/iterconv.atlas"
+    }
+   ],
+   "operation_ids": [
+    "compute.iterative_convergence"
+   ],
+   "port_bindings": {
+    "error_bound": "iter_conv_cg_error_bound",
+    "rate_cg": "iter_conv_cg_rate",
+    "rate_stationary": "iter_conv_stationary_rate",
+    "sor_optimal_omega": "iter_conv_sor_optimal_omega"
+   },
+   "product_schemas": [
+    "atlas.iterconv/1"
+   ],
+   "request_schemas": [
+    "atlas.iterconv_request/1"
+   ],
+   "source": "crates/atlas-iterconv/src/iterconv.rs",
+   "status_policy": "由事实计算：crate 自己的域校验产 missing/undetermined/needs_backend，公式失败不回退手写算式；调用方结论不被采信",
+   "unresolved": []
+  },
+  {
+   "binding_marker": "atlas_compute::eval_scalar",
+   "crate": "atlas-jacspec",
+   "formulas": [
+    {
+     "digest": "sha256:2aee56d04075f8c364738b3814c18d572c4dd8cc74cdc760fa699f3316c35a37",
+     "formula_id": "jacspec_deviation",
+     "kernels": [
+      "abs"
+     ],
+     "signature": "formula jacspec_deviation(sigma_max: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/jacspec.atlas"
+    }
+   ],
+   "operation_ids": [
+    "normdyn.dynamic_isometry"
+   ],
+   "port_bindings": {
+    "deviation": "jacspec_deviation"
+   },
+   "product_schemas": [
+    "atlas.jacspec/1"
+   ],
+   "request_schemas": [
+    "atlas.jacspec_request/2"
+   ],
+   "source": "crates/atlas-jacspec/src/jacspec.rs",
+   "status_policy": "由事实计算：crate 自己的域校验产 missing/undetermined/needs_backend，公式失败不回退手写算式；调用方结论不被采信",
+   "unresolved": []
+  },
+  {
+   "binding_marker": "atlas_compute::eval_scalar",
+   "crate": "atlas-labelnoise",
+   "formulas": [
+    {
+     "digest": "sha256:9a61167add4e189541b3929f5add356416da1ee1ae15a475db782bb06e0dd356",
+     "formula_id": "labelnoise_risk",
+     "kernels": [],
+     "signature": "formula labelnoise_risk(eta: scalar, risk: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/labelnoise.atlas"
+    }
+   ],
+   "operation_ids": [
+    "learning.label_noise"
+   ],
+   "port_bindings": {
+    "noisy_risk": "labelnoise_risk"
+   },
+   "product_schemas": [
+    "atlas.labelnoise/1"
+   ],
+   "request_schemas": [
+    "atlas.labelnoise_request/2"
+   ],
+   "source": "crates/atlas-labelnoise/src/labelnoise.rs",
+   "status_policy": "由事实计算：crate 自己的域校验产 missing/undetermined/needs_backend，公式失败不回退手写算式；调用方结论不被采信",
+   "unresolved": []
+  },
+  {
+   "binding_marker": "atlas_compute::eval_scalar",
+   "crate": "atlas-learning",
+   "formulas": [
+    {
+     "digest": "sha256:a59e4fe8a70928598b771298cd082eb0f73e7fa3dfb2bcfef63f57caa348777b",
+     "formula_id": "learn_vc_bound",
+     "kernels": [
+      "ln",
+      "log",
+      "sqrt"
+     ],
+     "signature": "formula learn_vc_bound(n: scalar, d_vc: scalar, delta: ratio) -> scalar",
+     "source": "crates/atlas-formula/formulas/learn.atlas"
+    },
+    {
+     "digest": "sha256:afefc0b525f628574bf9852d4461871a74aaaa176e61dab1c0cc18656ec28135",
+     "formula_id": "learn_massart_rademacher_bound",
+     "kernels": [
+      "log",
+      "sqrt"
+     ],
+     "signature": "formula learn_massart_rademacher_bound(num_hypotheses: scalar, c: ratio, n: scalar) -> ratio",
+     "source": "crates/atlas-formula/formulas/learn.atlas"
+    },
+    {
+     "digest": "sha256:c4b4758381c5b462c37421672b55430ca6642e095fdacade0a9f822fe9a98007",
+     "formula_id": "learn_norm_rademacher_bound",
+     "kernels": [
+      "log",
+      "sqrt"
+     ],
+     "signature": "formula learn_norm_rademacher_bound<u>(b: ratio, x_max: u, n: scalar) -> u",
+     "source": "crates/atlas-formula/formulas/learn.atlas"
+    },
+    {
+     "digest": "sha256:4f134c2618c4c5daf5b7303c0bae30fb999d6a282fe35d8a2e3755c51cc26dc7",
+     "formula_id": "learn_kl_gaussian",
+     "kernels": [
+      "ln",
+      "log",
+      "sqrt"
+     ],
+     "signature": "formula learn_kl_gaussian<u>(mu: u, sigma2: u*u, mu0: u, sigma0_2: u*u) -> scalar",
+     "source": "crates/atlas-formula/formulas/learn.atlas"
+    },
+    {
+     "digest": "sha256:a3f8076489791ed0fbbed7cde28d3f29c641fa685c67559d27903c1524c9ed92",
+     "formula_id": "learn_pac_bayes_bound",
+     "kernels": [
+      "log",
+      "sqrt"
+     ],
+     "signature": "formula learn_pac_bayes_bound(n: scalar, kl: scalar, delta: ratio) -> ratio",
+     "source": "crates/atlas-formula/formulas/learn.atlas"
+    },
+    {
+     "digest": "sha256:51babaac122bb42ef6cc5d502ba8088763fb2525c8f3bbb16b6e4f0b66d79332",
+     "formula_id": "learn_stability_beta",
+     "kernels": [
+      "ln",
+      "sqrt"
+     ],
+     "signature": "formula learn_stability_beta(lipschitz: ratio, lambda: ratio, n: scalar) -> ratio",
+     "source": "crates/atlas-formula/formulas/learn.atlas"
+    },
+    {
+     "digest": "sha256:ec9507b7815b7af26e8e16c876c79f2326901b59544d2c9649e5109d6ea78d18",
+     "formula_id": "learn_stability_bound",
+     "kernels": [
+      "learn_stability_beta",
+      "log",
+      "sqrt"
+     ],
+     "signature": "formula learn_stability_bound(\n  lipschitz: ratio, lambda: ratio, n: scalar, l_max: ratio, delta: ratio\n) -> ratio",
+     "source": "crates/atlas-formula/formulas/learn.atlas"
+    },
+    {
+     "digest": "sha256:375f1e798f74f8c95502dd263ddb801a80ca0930b4e6fc7ce6e60aac8dea762f",
+     "formula_id": "learn_fano_lower_bound",
+     "kernels": [
+      "log"
+     ],
+     "signature": "formula learn_fano_lower_bound(num_hypotheses: scalar, mutual_info: scalar) -> ratio",
+     "source": "crates/atlas-formula/formulas/learn.atlas"
+    },
+    {
+     "digest": "sha256:577c855a818ad9366addda3a04675bdff0a668ada492dc640b978a716bba77a8",
+     "formula_id": "learn_le_cam_lower_bound",
+     "kernels": [],
+     "signature": "formula learn_le_cam_lower_bound(total_variation: ratio) -> ratio",
+     "source": "crates/atlas-formula/formulas/learn.atlas"
+    },
+    {
+     "digest": "sha256:81444525a51b58e0cd3d0da1002a3a8850e080f23e018c12a3e139fcc3c78e67",
+     "formula_id": "learn_vc_dimension_upper_bound",
+     "kernels": [
+      "log"
+     ],
+     "signature": "formula learn_vc_dimension_upper_bound(weights: scalar, layers: scalar, constant: ratio) -> scalar",
+     "source": "crates/atlas-formula/formulas/learn.atlas"
+    },
+    {
+     "digest": "sha256:65f5b0afe260218301e9015f6714c82521dcfdd25cb687164995fa3eb9cd7f6a",
+     "formula_id": "learn_generalization_gap",
+     "kernels": [],
+     "signature": "formula learn_generalization_gap(bound: ratio, measured: ratio) -> ratio",
+     "source": "crates/atlas-formula/formulas/learn.atlas"
+    }
+   ],
+   "operation_ids": [
+    "learning.bound",
+    "learning.gap",
+    "learning.grade"
+   ],
+   "port_bindings": {
+    "gap": "learn_generalization_gap"
+   },
+   "product_schemas": [
+    "atlas.bound_gap/1",
+    "atlas.computability_grade/1",
+    "atlas.generalization_bound/1"
+   ],
+   "request_schemas": [
+    "atlas.bound_gap_request/1",
+    "atlas.computability_grade_request/1",
+    "atlas.generalization_bound_request/1"
+   ],
+   "source": "crates/atlas-learning/src/learning.rs",
+   "status_policy": "由事实计算：crate 自己的域校验产 missing/undetermined/needs_backend，公式失败不回退手写算式；调用方结论不被采信",
+   "unresolved": []
+  },
+  {
+   "binding_marker": "atlas_compute::eval_scalar",
+   "crate": "atlas-lipschitz",
+   "formulas": [
+    {
+     "digest": "sha256:911f91ed467b1919fe1bc1fc3a9a0250241dcd60d57b39fcf31c7c2207c8933b",
+     "formula_id": "lipschitz_product",
+     "kernels": [],
+     "signature": "formula lipschitz_product(layer_norms: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/lipschitz.atlas"
+    }
+   ],
+   "operation_ids": [
+    "attention.lipschitz_constant"
+   ],
+   "port_bindings": {
+    "lipschitz_bound": "lipschitz_product"
+   },
+   "product_schemas": [
+    "atlas.lipschitz/1"
+   ],
+   "request_schemas": [
+    "atlas.lipschitz_request/2"
+   ],
+   "source": "crates/atlas-lipschitz/src/lipschitz.rs",
+   "status_policy": "由事实计算：crate 自己的域校验产 missing/undetermined/needs_backend，公式失败不回退手写算式；调用方结论不被采信",
+   "unresolved": []
+  },
+  {
+   "binding_marker": "atlas_compute::eval_scalar",
+   "crate": "atlas-lll",
+   "formulas": [
+    {
+     "digest": "sha256:8700360af2a7eb8f46a33e4ac877fb97b1c58ab223e777b67d0e8af408e38a9f",
+     "formula_id": "lll_approximation_factor",
+     "kernels": [
+      "exp",
+      "log",
+      "n"
+     ],
+     "signature": "formula lll_approximation_factor(n: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/lll.atlas"
+    },
+    {
+     "digest": "sha256:6f2fef405abe880f49d25d1a83d4a62013224ed3bf7ef4090817c3eae13f8233",
+     "formula_id": "lll_orthogonality_defect",
+     "kernels": [
+      "exp",
+      "log"
+     ],
+     "signature": "formula lll_orthogonality_defect(n: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/lll.atlas"
+    }
+   ],
+   "operation_ids": [
+    "numeric.lattice_reduction"
+   ],
+   "port_bindings": {
+    "approximation_factor_bound": "lll_approximation_factor",
+    "orthogonality_defect_bound": "lll_orthogonality_defect"
+   },
+   "product_schemas": [
+    "atlas.lll/1"
+   ],
+   "request_schemas": [
+    "atlas.lll_request/1"
+   ],
+   "source": "crates/atlas-lll/src/lll.rs",
+   "status_policy": "由事实计算：crate 自己的域校验产 missing/undetermined/needs_backend，公式失败不回退手写算式；调用方结论不被采信",
+   "unresolved": []
+  },
+  {
+   "binding_marker": "atlas_compute::eval_scalar",
+   "crate": "atlas-localrad",
+   "formulas": [
+    {
+     "digest": "sha256:f15c0cab961ec39b24f2f09ff94abf8caab56525b1a307f091ae5e935cae96ea",
+     "formula_id": "learn_local_massart_bound",
+     "kernels": [
+      "log",
+      "sqrt"
+     ],
+     "signature": "formula learn_local_massart_bound(c: scalar, n: scalar, local_set_size: scalar) -> ratio",
+     "source": "crates/atlas-formula/formulas/localrad.atlas"
+    },
+    {
+     "digest": "sha256:9bda5a2c6d1392d17c89de2be02811902d62fa97929ace14b5ee1db60d11df29",
+     "formula_id": "learn_khintchine_bound",
+     "kernels": [
+      "exp",
+      "sqrt"
+     ],
+     "signature": "formula learn_khintchine_bound(b: scalar, x_max: scalar, n: scalar) -> ratio",
+     "source": "crates/atlas-formula/formulas/localrad.atlas"
+    },
+    {
+     "digest": "sha256:5f6227d22d077be615661865b93d512eb3149227c66c01a55e18d66a81a463a3",
+     "formula_id": "learn_dudley_entropy_integral_l2_ball",
+     "kernels": [
+      "learn_gamma_3_2_log3",
+      "ln",
+      "sqrt"
+     ],
+     "signature": "formula learn_dudley_entropy_integral_l2_ball(\n  c_d: scalar, b: scalar, x_max: scalar, d: scalar, n: scalar\n) -> ratio",
+     "source": "crates/atlas-formula/formulas/localrad.atlas"
+    },
+    {
+     "digest": "sha256:829764b3113a27a2a834562421961eabb6796dc231628b244b440ca6d3b5e472",
+     "formula_id": "learn_local_global_gap",
+     "kernels": [
+      "ln",
+      "log",
+      "sqrt"
+     ],
+     "signature": "formula learn_local_global_gap(c: scalar, n: scalar, n_total: scalar, n_local: scalar) -> ratio",
+     "source": "crates/atlas-formula/formulas/localrad.atlas"
+    },
+    {
+     "digest": "sha256:1c38a6cd753be56ccde2f20f4d6d1bbfb22530f3f8d2d251aa06197bc7022cbb",
+     "formula_id": "learn_subroot_fixed_point",
+     "kernels": [
+      "log"
+     ],
+     "signature": "formula learn_subroot_fixed_point(c: scalar, k: scalar, n: scalar, delta: scalar) -> ratio",
+     "source": "crates/atlas-formula/formulas/localrad.atlas"
+    },
+    {
+     "digest": "sha256:a943d7d425ff67c178f34f008da6308ffcfcf9480d83f285d96b127d640ca8fe",
+     "formula_id": "learn_mcdiarmid_bound",
+     "kernels": [
+      "exp"
+     ],
+     "signature": "formula learn_mcdiarmid_bound(n: scalar, c: scalar, t: scalar) -> ratio",
+     "source": "crates/atlas-formula/formulas/localrad.atlas"
+    },
+    {
+     "digest": "sha256:27d0d6e330aa7fb08f6d232951ee64b7b2a4d65218fe17b21b360f12309b92fd",
+     "formula_id": "learn_talagrand_bound",
+     "kernels": [
+      "exp",
+      "ln",
+      "sqrt"
+     ],
+     "signature": "formula learn_talagrand_bound(t: scalar, v: scalar, c_t: scalar) -> ratio",
+     "source": "crates/atlas-formula/formulas/localrad.atlas"
+    },
+    {
+     "digest": "sha256:0d885d97a9451014f6d5e8b308fdc1603407e7dc745a22fc4f7c9954340daf53",
+     "formula_id": "learn_fast_rate_exponent",
+     "kernels": [],
+     "signature": "formula learn_fast_rate_exponent(beta: scalar) -> ratio",
+     "source": "crates/atlas-formula/formulas/localrad.atlas"
+    }
+   ],
+   "operation_ids": [
+    "learning.fast_rate",
+    "learning.local_rademacher"
+   ],
+   "port_bindings": {
+    "exponent": "learn_fast_rate_exponent",
+    "rademacher_value": "learn_khintchine_bound"
+   },
+   "product_schemas": [
+    "atlas.complexity_profile/1",
+    "atlas.fast_rate_bound/1",
+    "atlas.local_rademacher/1"
+   ],
+   "request_schemas": [
+    "atlas.fast_rate_request/1",
+    "atlas.local_rademacher_request/1"
+   ],
+   "source": "crates/atlas-localrad/src/localrad.rs",
+   "status_policy": "由事实计算：crate 自己的域校验产 missing/undetermined/needs_backend，公式失败不回退手写算式；调用方结论不被采信",
+   "unresolved": []
+  },
+  {
+   "binding_marker": "atlas_compute::eval_scalar",
+   "crate": "atlas-lowrank",
+   "formulas": [
+    {
+     "digest": "sha256:e33b3e55aae59f81098b5b3423e32b3c3633285025d80aa0923a94fe4209ac3d",
+     "formula_id": "lowrank_subspace_bound",
+     "kernels": [],
+     "signature": "formula lowrank_subspace_bound(gap: ratio, eta: ratio) -> ratio",
+     "source": "crates/atlas-formula/formulas/lowrank.atlas"
+    }
+   ],
+   "operation_ids": [
+    "lowrank.bound"
+   ],
+   "port_bindings": {
+    "subspace_bound": "lowrank_subspace_bound"
+   },
+   "product_schemas": [
+    "atlas.lowrank_bound/1",
+    "atlas.lowrank_bound_params/1"
+   ],
+   "request_schemas": [
+    "atlas.lowrank_bound_request/1"
+   ],
+   "source": "crates/atlas-lowrank/src/lowrank.rs",
+   "status_policy": "由事实计算：crate 自己的域校验产 missing/undetermined/needs_backend，公式失败不回退手写算式；调用方结论不被采信",
+   "unresolved": []
+  },
+  {
+   "binding_marker": "atlas_compute::eval_scalar",
+   "crate": "atlas-lpcomplex",
+   "formulas": [
+    {
+     "digest": "sha256:379f77f709ebabc309fd47d05686a7ae3f4700a11fb75eed171f50d4616b70b4",
+     "formula_id": "lp_klee_minty",
+     "kernels": [
+      "exp",
+      "log"
+     ],
+     "signature": "formula lp_klee_minty(n: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/lpcomplex.atlas"
+    },
+    {
+     "digest": "sha256:f4f03f8e5c1f5216f2bccc4297da25673642065c57da949e2d3705b2ce5374d8",
+     "formula_id": "lp_interior_point",
+     "kernels": [
+      "sqrt"
+     ],
+     "signature": "formula lp_interior_point(n: scalar, l_bits: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/lpcomplex.atlas"
+    },
+    {
+     "digest": "sha256:f491645a1f7263fc48045f10b06b73c9ec07313f1406c56e4cf8e55fdd24b34f",
+     "formula_id": "lp_duality_gap",
+     "kernels": [],
+     "signature": "formula lp_duality_gap(primal_objective: scalar, dual_objective: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/lpcomplex.atlas"
+    }
+   ],
+   "operation_ids": [
+    "compute.lp_complexity"
+   ],
+   "port_bindings": {
+    "duality_gap": "lp_duality_gap",
+    "interior_point_complexity": "lp_interior_point",
+    "klee_minty_worst_case": "lp_klee_minty"
+   },
+   "product_schemas": [
+    "atlas.lpcomplex/1"
+   ],
+   "request_schemas": [
+    "atlas.lpcomplex_request/1"
+   ],
+   "source": "crates/atlas-lpcomplex/src/lpcomplex.rs",
+   "status_policy": "由事实计算：crate 自己的域校验产 missing/undetermined/needs_backend，公式失败不回退手写算式；调用方结论不被采信",
+   "unresolved": []
+  },
+  {
+   "binding_marker": "atlas_compute::eval_scalar",
+   "crate": "atlas-matconc",
+   "formulas": [
+    {
+     "digest": "sha256:2621eeace4ca6124f9d943d5caeff311ebfc67a12b6f181e446f206feb84bbc6",
+     "formula_id": "matconc_bernstein",
+     "kernels": [
+      "exp"
+     ],
+     "signature": "formula matconc_bernstein(d: scalar, t: scalar, sigma_sq: scalar, r: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/matconc.atlas"
+    },
+    {
+     "digest": "sha256:b37e0272c8aa7dd5dc9a722368fe1cadd4cc042da078b2f8e528b25a8686eb7a",
+     "formula_id": "matconc_hoeffding",
+     "kernels": [
+      "exp"
+     ],
+     "signature": "formula matconc_hoeffding(d: scalar, t: scalar, sum_range_sq: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/matconc.atlas"
+    },
+    {
+     "digest": "sha256:085d956115cb5ba7f609ac3ffa128ae535fa01fba79250bd97cf527395e78c37",
+     "formula_id": "matconc_bernstein_exponent",
+     "kernels": [],
+     "signature": "formula matconc_bernstein_exponent(t: scalar, sigma_sq: scalar, r: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/matconc.atlas"
+    },
+    {
+     "digest": "sha256:09a2bb163a00a357bac4abcc166d9305d99a698987029070ac9a346e04d78fcd",
+     "formula_id": "matconc_hoeffding_exponent",
+     "kernels": [],
+     "signature": "formula matconc_hoeffding_exponent(t: scalar, sum_range_sq: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/matconc.atlas"
+    }
+   ],
+   "operation_ids": [
+    "uncertainty.matrix_concentration"
+   ],
+   "port_bindings": {
+    "exponent": "matconc_hoeffding_exponent",
+    "failure_probability": "matconc_hoeffding"
+   },
+   "product_schemas": [
+    "atlas.matconc/1"
+   ],
+   "request_schemas": [
+    "atlas.matconc_request/1"
+   ],
+   "source": "crates/atlas-matconc/src/matconc.rs",
+   "status_policy": "由事实计算：crate 自己的域校验产 missing/undetermined/needs_backend，公式失败不回退手写算式；调用方结论不被采信",
+   "unresolved": []
+  },
+  {
+   "binding_marker": "atlas_compute::eval_scalar",
+   "crate": "atlas-matfun",
+   "formulas": [
+    {
+     "digest": "sha256:573fb27b6a84a275669ad41b5d5003b7f9990f4dfa25cd84530f14094623a1ec",
+     "formula_id": "matfun_exp_norm_bound",
+     "kernels": [
+      "exp",
+      "f"
+     ],
+     "signature": "formula matfun_exp_norm_bound(a_norm: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/matfun.atlas"
+    },
+    {
+     "digest": "sha256:6dbb4d35d3dbc0f315eec0934c170bc840df31d1664c623688efc1d029ff8a90",
+     "formula_id": "matfun_condition_number",
+     "kernels": [],
+     "signature": "formula matfun_condition_number(l_norm: scalar, a_norm: scalar, f_norm: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/matfun.atlas"
+    }
+   ],
+   "operation_ids": [
+    "spectral.matrix_function"
+   ],
+   "port_bindings": {
+    "condition_number": "matfun_condition_number",
+    "exp_norm_bound": "matfun_exp_norm_bound"
+   },
+   "product_schemas": [
+    "atlas.matfun/1"
+   ],
+   "request_schemas": [
+    "atlas.matfun_request/1"
+   ],
+   "source": "crates/atlas-matfun/src/matfun.rs",
+   "status_policy": "由事实计算：crate 自己的域校验产 missing/undetermined/needs_backend，公式失败不回退手写算式；调用方结论不被采信",
+   "unresolved": []
+  },
+  {
+   "binding_marker": "atlas_compute::eval_scalar",
+   "crate": "atlas-mg",
+   "formulas": [
+    {
+     "digest": "sha256:465a003bae55542ef7994cc161838ed8cb54cbcdd5e96d3dc8b948ea54ea60f6",
+     "formula_id": "mg_two_grid_factor",
+     "kernels": [],
+     "signature": "formula mg_two_grid_factor(smoothing_constant: scalar, kappa: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/mg.atlas"
+    },
+    {
+     "digest": "sha256:ec1a2841bafde9e5324ce9a6e0ae403473f21b1623488a862da527e49b87b710",
+     "formula_id": "mg_v_cycle_order",
+     "kernels": [],
+     "signature": "formula mg_v_cycle_order(n: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/mg.atlas"
+    },
+    {
+     "digest": "sha256:953f0be6960aeefec84f19974d03ca386352bcebdc9dc35321933980e8fb88a2",
+     "formula_id": "mg_w_cycle_order",
+     "kernels": [
+      "log"
+     ],
+     "signature": "formula mg_w_cycle_order(n: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/mg.atlas"
+    }
+   ],
+   "operation_ids": [
+    "cost.multigrid"
+   ],
+   "port_bindings": {
+    "two_grid_factor_bound": "mg_two_grid_factor",
+    "v_cycle_order": "mg_v_cycle_order",
+    "w_cycle_order": "mg_w_cycle_order"
+   },
+   "product_schemas": [
+    "atlas.mg/1"
+   ],
+   "request_schemas": [
+    "atlas.mg_request/1"
+   ],
+   "source": "crates/atlas-mg/src/mg.rs",
+   "status_policy": "由事实计算：crate 自己的域校验产 missing/undetermined/needs_backend，公式失败不回退手写算式；调用方结论不被采信",
+   "unresolved": []
+  },
+  {
+   "binding_marker": "atlas_compute::eval_scalar",
+   "crate": "atlas-mi",
+   "formulas": [
+    {
+     "digest": "sha256:c4d92b131f972ad01794489ab7d4bd0e234f66bada24f4705a475d94f2e6a0c7",
+     "formula_id": "mi_miller_madow",
+     "kernels": [],
+     "signature": "formula mi_miller_madow(x_bins: scalar, y_bins: scalar, n: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/mi.atlas"
+    }
+   ],
+   "operation_ids": [
+    "learning.mutual_information"
+   ],
+   "port_bindings": {
+    "miller_madow_bias": "mi_miller_madow"
+   },
+   "product_schemas": [
+    "atlas.mi/1"
+   ],
+   "request_schemas": [
+    "atlas.mi_request/2"
+   ],
+   "source": "crates/atlas-mi/src/mi.rs",
+   "status_policy": "由事实计算：crate 自己的域校验产 missing/undetermined/needs_backend，公式失败不回退手写算式；调用方结论不被采信",
+   "unresolved": []
+  },
+  {
+   "binding_marker": "atlas_compute::eval_scalar",
+   "crate": "atlas-mixing",
+   "formulas": [
+    {
+     "digest": "sha256:b4b540950d7c1266057b7d82fe7dc693df4883c8a2f2eef40bed9f58c09ef029",
+     "formula_id": "mc_spectral_gap",
+     "kernels": [
+      "ln"
+     ],
+     "signature": "formula mc_spectral_gap(lambda2: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/mixing.atlas"
+    },
+    {
+     "digest": "sha256:d962ec5ae30e7e9acdff8d7310703daa13db4362266382a71154f4b4aabf6f81",
+     "formula_id": "mc_cheeger_bound",
+     "kernels": [
+      "log"
+     ],
+     "signature": "formula mc_cheeger_bound(conductance: scalar, pi_min: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/mixing.atlas"
+    },
+    {
+     "digest": "sha256:534fc00845aa0bfb02f6fac67784f63f67f66fd470d496a905e618e006ecae8a",
+     "formula_id": "mc_conductance_lower",
+     "kernels": [],
+     "signature": "formula mc_conductance_lower(gamma: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/mixing.atlas"
+    }
+   ],
+   "operation_ids": [
+    "uncertainty.mixing_time"
+   ],
+   "port_bindings": {
+    "conductance_lower_bound": "mc_conductance_lower",
+    "mixing_time_bound": "mc_cheeger_bound",
+    "spectral_gap": "mc_spectral_gap"
+   },
+   "product_schemas": [
+    "atlas.mixing/1"
+   ],
+   "request_schemas": [
+    "atlas.mixing_request/1"
+   ],
+   "source": "crates/atlas-mixing/src/mixing.rs",
+   "status_policy": "由事实计算：crate 自己的域校验产 missing/undetermined/needs_backend，公式失败不回退手写算式；调用方结论不被采信",
+   "unresolved": []
+  },
+  {
+   "binding_marker": "atlas_compute::eval_scalar",
+   "crate": "atlas-mixprec",
+   "formulas": [
+    {
+     "digest": "sha256:ce53133fdc10d089b46e2af0f7ecf2caddd17537e08397b3b1f3b5389fd0f9c6",
+     "formula_id": "mixprec_convergence_factor",
+     "kernels": [],
+     "signature": "formula mixprec_convergence_factor(kappa: scalar, u_lu: scalar) -> ratio",
+     "source": "crates/atlas-formula/formulas/mixprec.atlas"
+    },
+    {
+     "digest": "sha256:cffd30b508e1819e6e7e127350414a668421fe40b476401a697c70700aec7499",
+     "formula_id": "mixprec_fixed_point",
+     "kernels": [],
+     "signature": "formula mixprec_fixed_point(kappa: scalar, u_lu: scalar, u_r: scalar) -> ratio",
+     "source": "crates/atlas-formula/formulas/mixprec.atlas"
+    },
+    {
+     "digest": "sha256:4a8a0761a2dd11491a4d4a73981d6161d09876d3561a0ffa20cd38ac309400ef",
+     "formula_id": "mixprec_required_precision",
+     "kernels": [
+      "ln",
+      "undetermined"
+     ],
+     "signature": "formula mixprec_required_precision(kappa: scalar, target: scalar) -> ratio",
+     "source": "crates/atlas-formula/formulas/mixprec.atlas"
+    },
+    {
+     "digest": "sha256:79dd765ca06cd1ed1faeea51d359510de0c40268287c4d72bf568173296f9c2d",
+     "formula_id": "mixprec_iteration_count",
+     "kernels": [
+      "log"
+     ],
+     "signature": "formula mixprec_iteration_count(rho: scalar, e_star: scalar, e0: scalar, tol: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/mixprec.atlas"
+    }
+   ],
+   "operation_ids": [
+    "compute.iterative_refinement"
+   ],
+   "port_bindings": {
+    "convergence_factor": "mixprec_convergence_factor",
+    "fixed_point": "mixprec_fixed_point",
+    "iterations_to_tolerance": "mixprec_iteration_count"
+   },
+   "product_schemas": [
+    "atlas.mixprec_bound/1"
+   ],
+   "request_schemas": [
+    "atlas.mixprec_bound_request/1"
+   ],
+   "source": "crates/atlas-mixprec/src/mixprec.rs",
+   "status_policy": "由事实计算：crate 自己的域校验产 missing/undetermined/needs_backend，公式失败不回退手写算式；调用方结论不被采信",
+   "unresolved": []
+  },
+  {
+   "binding_marker": "atlas_compute::eval_scalar",
+   "crate": "atlas-moe",
+   "formulas": [
+    {
+     "digest": "sha256:1dcf66c2e117f58d4dd358e26acccf1810f1a0ca7fea0c974fbbd1f3b6c8a384",
+     "formula_id": "moe_load_share",
+     "kernels": [],
+     "signature": "formula moe_load_share(loads: token[], total: token) -> ratio[]",
+     "source": "crates/atlas-formula/formulas/moe.atlas"
+    },
+    {
+     "digest": "sha256:83c1450c23a1e9815b443ba233d9f57cdb9f74697a3086c3f0dcbd2f24be626a",
+     "formula_id": "moe_entropy_nats",
+     "kernels": [
+      "clamp",
+      "log",
+      "sum"
+     ],
+     "signature": "formula moe_entropy_nats(shares: scalar[], floor: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/moe.atlas"
+    },
+    {
+     "digest": "sha256:9883154d4bd105382d1f9e202b774b2133f09cc2a797c77b80c6bd40d0a814b7",
+     "formula_id": "moe_entropy_norm",
+     "kernels": [
+      "exp",
+      "log",
+      "moe_entropy_nats"
+     ],
+     "signature": "formula moe_entropy_norm(shares: scalar[], n_experts: scalar, floor: scalar) -> ratio",
+     "source": "crates/atlas-formula/formulas/moe.atlas"
+    },
+    {
+     "digest": "sha256:dd0e63dc56343ba52285c55c0edb5cab2a15d5f969330a64501e599a8a125922",
+     "formula_id": "moe_effective_experts",
+     "kernels": [
+      "exp",
+      "max",
+      "moe_entropy_nats",
+      "sqrt"
+     ],
+     "signature": "formula moe_effective_experts(shares: scalar[], floor: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/moe.atlas"
+    },
+    {
+     "digest": "sha256:b06854bae5b89051e7aa0d9cc9116089ddb580688fb6e55bc10a449fb77257e2",
+     "formula_id": "moe_dead_experts",
+     "kernels": [
+      "count_zero"
+     ],
+     "signature": "formula moe_dead_experts(loads: token[]) -> count",
+     "source": "crates/atlas-formula/formulas/moe.atlas"
+    },
+    {
+     "digest": "sha256:b8b00ff2931d2fe01c29634d97fb580f02fd39030d2e3dd119dda63341404211",
+     "formula_id": "moe_dead_fraction",
+     "kernels": [
+      "count_zero",
+      "size"
+     ],
+     "signature": "formula moe_dead_fraction(loads: token[]) -> ratio",
+     "source": "crates/atlas-formula/formulas/moe.atlas"
+    },
+    {
+     "digest": "sha256:4e3fec21ed37b74c1c6d9b00c92d7c4eacab9a2b1fb123c6cc65d20ac3694f93",
+     "formula_id": "moe_load_cv_clamped",
+     "kernels": [
+      "exp",
+      "ln",
+      "max",
+      "sqrt",
+      "sum"
+     ],
+     "signature": "formula moe_load_cv_clamped(shares: scalar[], n_experts: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/moe.atlas"
+    },
+    {
+     "digest": "sha256:f47f68c956ec7d5f337b97502faeb4908c2a99728b627d3c93e5fc56dc2d1fce",
+     "formula_id": "moe_max_share",
+     "kernels": [
+      "max",
+      "sum"
+     ],
+     "signature": "formula moe_max_share(loads: token[]) -> ratio",
+     "source": "crates/atlas-formula/formulas/moe.atlas"
+    },
+    {
+     "digest": "sha256:4a7ab93e921824a8f5276ac2f94996b2828ab95cf283b2c1e0d173e0d96e6ad8",
+     "formula_id": "moe_min_share",
+     "kernels": [
+      "min",
+      "sum"
+     ],
+     "signature": "formula moe_min_share(loads: token[]) -> ratio",
+     "source": "crates/atlas-formula/formulas/moe.atlas"
+    },
+    {
+     "digest": "sha256:d19d8f1a9d3d3dc63bb46d7c24912826857cc8e05df2b646626788e92fc4e249",
+     "formula_id": "moe_max_load_ratio",
+     "kernels": [
+      "max"
+     ],
+     "signature": "formula moe_max_load_ratio(loads: token[], balanced: token) -> ratio",
+     "source": "crates/atlas-formula/formulas/moe.atlas"
+    },
+    {
+     "digest": "sha256:a087c11860ec22a5c9cdf37490009aba85a45d2b0181b600acbfb4cce32eaa10",
+     "formula_id": "moe_min_zero_drop_capacity",
+     "kernels": [
+      "max"
+     ],
+     "signature": "formula moe_min_zero_drop_capacity(loads: token[], balanced: token) -> ratio",
+     "source": "crates/atlas-formula/formulas/moe.atlas"
+    },
+    {
+     "digest": "sha256:2ab63b0cfc05c6f89f34159cd6a7937f8209dae21e119ab0cece90112eb203c2",
+     "formula_id": "moe_capacity_per_expert",
+     "kernels": [
+      "sqrt"
+     ],
+     "signature": "formula moe_capacity_per_expert(\n  capacity_factor: scalar, n_tokens: scalar, top_k: scalar, n_experts: scalar\n) -> scalar",
+     "source": "crates/atlas-formula/formulas/moe.atlas"
+    },
+    {
+     "digest": "sha256:aba3171f065521e6bcb345b1e084bedb1498699a414737c1f3bc1f2df8e4d369",
+     "formula_id": "moe_dropped_assignments",
+     "kernels": [
+      "sum",
+      "where"
+     ],
+     "signature": "formula moe_dropped_assignments(loads: token[], capacities: token[]) -> token",
+     "source": "crates/atlas-formula/formulas/moe.atlas"
+    },
+    {
+     "digest": "sha256:d43c00dc552e6b81d6d5b7ad45aedda8ba341063e905ea2d113cd718cf29fc18",
+     "formula_id": "moe_drop_rate_total",
+     "kernels": [
+      "max",
+      "sum",
+      "where"
+     ],
+     "signature": "formula moe_drop_rate_total(loads: token[], capacities: token[], total: token) -> ratio",
+     "source": "crates/atlas-formula/formulas/moe.atlas"
+    },
+    {
+     "digest": "sha256:368582fe5544cd8fa2e16e08d322fd2d2a7b0e77f814d8c575a1a1ce1cc02b11",
+     "formula_id": "moe_null_cv",
+     "kernels": [
+      "sqrt"
+     ],
+     "signature": "formula moe_null_cv(n_experts: scalar, top_k: scalar, n_tokens: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/moe.atlas"
+    },
+    {
+     "digest": "sha256:ed2deb47f97d8dc2f26c9aef65fea1b49e02e150a39f429f6bfc309268182913",
+     "formula_id": "moe_null_dead_expectation",
+     "kernels": [
+      "exp",
+      "log",
+      "max"
+     ],
+     "signature": "formula moe_null_dead_expectation(n_experts: scalar, top_k: scalar, n_tokens: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/moe.atlas"
+    },
+    {
+     "digest": "sha256:53a596a06ac8784a57501d0be8cff1b526147e6d764f91686c18f8fb089a3e9e",
+     "formula_id": "moe_null_drop_expectation",
+     "kernels": [],
+     "signature": "formula moe_null_drop_expectation(n_experts: scalar, total: token, excess: token) -> ratio",
+     "source": "crates/atlas-formula/formulas/moe.atlas"
+    },
+    {
+     "digest": "sha256:2ec65a07467216744872b0982723d443750275ea353dc6863966391e3ea8d7d2",
+     "formula_id": "moe_aux_uniform_reference",
+     "kernels": [
+      "exp",
+      "ln",
+      "max",
+      "sqrt"
+     ],
+     "signature": "formula moe_aux_uniform_reference(top_k: scalar, alpha: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/moe.atlas"
+    }
+   ],
+   "operation_ids": [
+    "routestat.moe_load"
+   ],
+   "port_bindings": {
+    "capacity": "moe_capacity_per_expert",
+    "dead_experts": "moe_dead_experts",
+    "dead_fraction": "moe_dead_fraction",
+    "drop_rate": "moe_drop_rate_total",
+    "effective_experts": "moe_effective_experts",
+    "entropy_nats": "moe_entropy_nats",
+    "entropy_norm": "moe_entropy_norm",
+    "load_cv": "moe_load_cv_clamped",
+    "max_load_ratio": "moe_max_load_ratio",
+    "max_share": "moe_max_share",
+    "min_share": "moe_min_share",
+    "null_cv": "moe_null_cv",
+    "shares": "moe_load_share"
+   },
+   "product_schemas": [
+    "atlas.moe_load/1"
+   ],
+   "request_schemas": [
+    "atlas.moe_load_request/1"
+   ],
+   "source": "crates/atlas-moe/src/moe.rs",
+   "status_policy": "由事实计算：crate 自己的域校验产 missing/undetermined/needs_backend，公式失败不回退手写算式；调用方结论不被采信",
+   "unresolved": []
+  },
+  {
+   "binding_marker": "atlas_compute::eval_scalar",
+   "crate": "atlas-mmcomplex",
+   "formulas": [
+    {
+     "digest": "sha256:7204c2fffa735bc0868a1d9731181f61017f313ac948358570948a55387d09bb",
+     "formula_id": "mm_classical_flops",
+     "kernels": [],
+     "signature": "formula mm_classical_flops(n: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/mmcomplex.atlas"
+    },
+    {
+     "digest": "sha256:7997968d42a9860d7972d36197044c557fbaeac85828c31e945ac13604d6896d",
+     "formula_id": "mm_strassen_exponent",
+     "kernels": [
+      "log"
+     ],
+     "signature": "formula mm_strassen_exponent() -> scalar",
+     "source": "crates/atlas-formula/formulas/mmcomplex.atlas"
+    },
+    {
+     "digest": "sha256:cd679a0b3e5eb3f6b2968de5f9e24b364e5190a097b8ff26e52b5a67a919b04e",
+     "formula_id": "mm_strassen_order",
+     "kernels": [
+      "exp",
+      "log"
+     ],
+     "signature": "formula mm_strassen_order(n: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/mmcomplex.atlas"
+    },
+    {
+     "digest": "sha256:b1a6ee4b434ac86ddb04fd70789a3cf43434165d5f57ff98dcd339ce5dc472a3",
+     "formula_id": "mm_strassen_error_factor",
+     "kernels": [],
+     "signature": "formula mm_strassen_error_factor(n: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/mmcomplex.atlas"
+    },
+    {
+     "digest": "sha256:3a8e5530af8b3c440c2842421f7aaa99cce47cc8bb83b3d950d1eb85178110e5",
+     "formula_id": "mm_speedup_ratio",
+     "kernels": [],
+     "signature": "formula mm_speedup_ratio(strassen_order: scalar, classical_flops: scalar) -> ratio",
+     "source": "crates/atlas-formula/formulas/mmcomplex.atlas"
+    }
+   ],
+   "operation_ids": [
+    "cost.mm_complexity"
+   ],
+   "port_bindings": {
+    "classical_flops": "mm_classical_flops",
+    "speedup_ratio": "mm_speedup_ratio",
+    "strassen_error_factor": "mm_strassen_error_factor",
+    "strassen_exponent": "mm_strassen_exponent",
+    "strassen_order": "mm_strassen_order"
+   },
+   "product_schemas": [
+    "atlas.mmcomplex/1"
+   ],
+   "request_schemas": [
+    "atlas.mmcomplex_request/1"
+   ],
+   "source": "crates/atlas-mmcomplex/src/mmcomplex.rs",
+   "status_policy": "由事实计算：crate 自己的域校验产 missing/undetermined/needs_backend，公式失败不回退手写算式；调用方结论不被采信",
+   "unresolved": []
+  },
+  {
+   "binding_marker": "atlas_compute::eval_scalar",
+   "crate": "atlas-modelcheck",
+   "formulas": [
+    {
+     "digest": "sha256:3fae5c914f10f6a6bb043bb3c488cb4702b240745d020a79fe7bbcd650359e75",
+     "formula_id": "modelcheck_ctl",
+     "kernels": [],
+     "signature": "formula modelcheck_ctl(states: scalar, formula_len: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/modelcheck.atlas"
+    }
+   ],
+   "operation_ids": [
+    "structure.model_checking"
+   ],
+   "port_bindings": {
+    "ctl_complexity": "modelcheck_ctl",
+    "state_exploration_bound": "modelcheck_ctl"
+   },
+   "product_schemas": [
+    "atlas.modelcheck/1"
+   ],
+   "request_schemas": [
+    "atlas.modelcheck_request/2"
+   ],
+   "source": "crates/atlas-modelcheck/src/modelcheck.rs",
+   "status_policy": "由事实计算：crate 自己的域校验产 missing/undetermined/needs_backend，公式失败不回退手写算式；调用方结论不被采信",
+   "unresolved": []
+  },
+  {
+   "binding_marker": "atlas_compute::eval_scalar",
+   "crate": "atlas-netflow",
+   "formulas": [
+    {
+     "digest": "sha256:b572d50b5f25de3ec10c54ba0b439fe4642e7dbde98a873f9192f0c9f2faa6bf",
+     "formula_id": "netflow_duality_gap",
+     "kernels": [],
+     "signature": "formula netflow_duality_gap(maxflow: scalar, mincut: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/netflow.atlas"
+    }
+   ],
+   "operation_ids": [
+    "compute.network_flow_duality"
+   ],
+   "port_bindings": {
+    "duality_gap": "netflow_duality_gap"
+   },
+   "product_schemas": [
+    "atlas.netflow/1"
+   ],
+   "request_schemas": [
+    "atlas.netflow_request/2"
+   ],
+   "source": "crates/atlas-netflow/src/netflow.rs",
+   "status_policy": "由事实计算：crate 自己的域校验产 missing/undetermined/needs_backend，公式失败不回退手写算式；调用方结论不被采信",
+   "unresolved": []
+  },
+  {
+   "binding_marker": "atlas_compute::eval_scalar",
+   "crate": "atlas-normdyn",
+   "formulas": [
+    {
+     "digest": "sha256:99c3f72fd6ff2271f5c20d45d8feab6c15ca7918a7e1b2bbf974229b526bb085",
+     "formula_id": "norm_snr_pre",
+     "kernels": [],
+     "signature": "formula norm_snr_pre(l: ratio, v0: variance, c2f2: variance) -> ratio",
+     "source": "crates/atlas-formula/formulas/normdyn.atlas"
+    },
+    {
+     "digest": "sha256:672e7d7192422df0d802306c89a7df278c735447dbe37f965e029b6e58645afe",
+     "formula_id": "norm_snr_post",
+     "kernels": [
+      "sqrt"
+     ],
+     "signature": "formula norm_snr_post(c2f2: variance) -> ratio/variance",
+     "source": "crates/atlas-formula/formulas/normdyn.atlas"
+    },
+    {
+     "digest": "sha256:ca0b9164fea82f8fc771491140ecaf589e7d37d67406a68b52e007db041541b1",
+     "formula_id": "norm_scale_deviation_bound",
+     "kernels": [
+      "abs",
+      "sqrt"
+     ],
+     "signature": "formula norm_scale_deviation_bound(g: ratio, s2: variance, epsilon: variance) -> ratio",
+     "source": "crates/atlas-formula/formulas/normdyn.atlas"
+    },
+    {
+     "digest": "sha256:dfd48f56f598a6d4004e20b0ddfb6b80c4134d0d2c3e2761712f4592f3470937",
+     "formula_id": "norm_relative_increment",
+     "kernels": [],
+     "signature": "formula norm_relative_increment(v_final: variance, v0: variance) -> ratio",
+     "source": "crates/atlas-formula/formulas/normdyn.atlas"
+    },
+    {
+     "digest": "sha256:a138469a6176ce58fbd251bf38f0fb18eb2bc5e598f817aaba2ea7ba0d0c0793",
+     "formula_id": "norm_final_snr",
+     "kernels": [],
+     "signature": "formula norm_final_snr(v_final: variance, c2f2: variance) -> ratio",
+     "source": "crates/atlas-formula/formulas/normdyn.atlas"
+    }
+   ],
+   "operation_ids": [
+    "normdyn.recurrence"
+   ],
+   "port_bindings": {
+    "relative_increment": "norm_relative_increment",
+    "scale_invariance_bound": "norm_scale_deviation_bound",
+    "snr": "norm_final_snr"
+   },
+   "product_schemas": [
+    "atlas.norm_dynamics/1",
+    "atlas.residual_recurrence/1"
+   ],
+   "request_schemas": [],
+   "source": "crates/atlas-normdyn/src/normdyn.rs",
+   "status_policy": "由事实计算：crate 自己的域校验产 missing/undetermined/needs_backend，公式失败不回退手写算式；调用方结论不被采信",
+   "unresolved": []
+  },
+  {
+   "binding_marker": "atlas_compute::eval_scalar",
+   "crate": "atlas-ntk",
+   "formulas": [
+    {
+     "digest": "sha256:441403af0a4a9108dc5f2918b6a624d7d771d19cbcb738452216e7d39f28c1d9",
+     "formula_id": "ntk_convergence",
+     "kernels": [
+      "exp"
+     ],
+     "signature": "formula ntk_convergence(lambda_min: scalar, t: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/ntk.atlas"
+    }
+   ],
+   "operation_ids": [
+    "learning.ntk_gradient_flow"
+   ],
+   "port_bindings": {
+    "convergence_factor": "ntk_convergence"
+   },
+   "product_schemas": [
+    "atlas.ntk/1"
+   ],
+   "request_schemas": [
+    "atlas.ntk_request/2"
+   ],
+   "source": "crates/atlas-ntk/src/ntk.rs",
+   "status_policy": "由事实计算：crate 自己的域校验产 missing/undetermined/needs_backend，公式失败不回退手写算式；调用方结论不被采信",
+   "unresolved": []
+  },
+  {
+   "binding_marker": "atlas_compute::eval_scalar",
+   "crate": "atlas-numeric",
+   "formulas": [
+    {
+     "digest": "sha256:1c3f175778ad0ae507a99d9e5c7b048d0bb78f69abdda1169216b39549f4fb92",
+     "formula_id": "numeric_gamma",
+     "kernels": [],
+     "signature": "formula numeric_gamma(k: scalar, ur: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/numeric.atlas"
+    },
+    {
+     "digest": "sha256:3bcd9a62687511ddb6b0943cb37cde0a62929332f3111a36a90abc2c9821a53d",
+     "formula_id": "numeric_depth_serial",
+     "kernels": [],
+     "signature": "formula numeric_depth_serial(n: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/numeric.atlas"
+    },
+    {
+     "digest": "sha256:70a7e8ca3f7bd781215ca8c050771b78d1087872a3f91cceb8cf6bef1ecf54be",
+     "formula_id": "numeric_sum_abs_bound",
+     "kernels": [
+      "numeric_gamma"
+     ],
+     "signature": "formula numeric_sum_abs_bound<u>(k: scalar, ur: scalar, sum_abs: u) -> u",
+     "source": "crates/atlas-formula/formulas/numeric.atlas"
+    },
+    {
+     "digest": "sha256:6bb41101416a78eb954aaf9ed9e3c3c3ef7579d72af6d4274cd9e0d6d5436b61",
+     "formula_id": "numeric_sum_condition",
+     "kernels": [],
+     "signature": "formula numeric_sum_condition<u>(sum_abs: u, abs_sum: u) -> ratio",
+     "source": "crates/atlas-formula/formulas/numeric.atlas"
+    },
+    {
+     "digest": "sha256:0ca9f544cd06235b4eeb21d9aff54cb001509c60a4bd6ce07ac3b9044f56a6ec",
+     "formula_id": "numeric_bad_bound",
+     "kernels": [
+      "numeric_gamma"
+     ],
+     "signature": "formula numeric_bad_bound(k_a: scalar, k_b: scalar, ur: scalar, kappa: ratio) -> ratio",
+     "source": "crates/atlas-formula/formulas/numeric.atlas"
+    },
+    {
+     "digest": "sha256:3187e8cca85bbc792615762f962e51354302c5ba0723774dd77d1c04d26f638d",
+     "formula_id": "numeric_measured_ratio",
+     "kernels": [],
+     "signature": "formula numeric_measured_ratio<u>(measured: u, bound: u) -> ratio",
+     "source": "crates/atlas-formula/formulas/numeric.atlas"
+    }
+   ],
+   "operation_ids": [
+    "numeric.bound"
+   ],
+   "port_bindings": {
+    "abs_bound": "numeric_sum_abs_bound",
+    "bad_bound": "numeric_bad_bound",
+    "condition_number": "numeric_sum_condition",
+    "gamma_k": "numeric_gamma",
+    "measured_ratio": "numeric_measured_ratio",
+    "topology.depth_k": "numeric_depth_serial"
+   },
+   "product_schemas": [
+    "atlas.numeric_bound/1",
+    "atlas.numeric_scheme/1",
+    "atlas.reduction_topology/1",
+    "atlas.repro_certificate/1"
+   ],
+   "request_schemas": [
+    "atlas.numeric_bound_request/1"
+   ],
+   "source": "crates/atlas-numeric/src/numeric.rs",
+   "status_policy": "由事实计算：crate 自己的域校验产 missing/undetermined/needs_backend，公式失败不回退手写算式；调用方结论不被采信",
+   "unresolved": []
+  },
+  {
+   "binding_marker": "atlas_compute::eval_scalar",
+   "crate": "atlas-nystrom",
+   "formulas": [
+    {
+     "digest": "sha256:d299de419984fc353559cda42f57895cfa3cca22860e76ce66d91db9d7c6153a",
+     "formula_id": "nystrom_baseline_bound",
+     "kernels": [],
+     "signature": "formula nystrom_baseline_bound(tail_sq: scalar, n: scalar, k: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/nystrom.atlas"
+    },
+    {
+     "digest": "sha256:a7c0a15610ef3cd4c31a8a1c9bce1706d6409bd5a5091376258083e56a8f761b",
+     "formula_id": "nystrom_leverage_bound",
+     "kernels": [
+      "exp"
+     ],
+     "signature": "formula nystrom_leverage_bound(\n  tail_sq: scalar, leverage_sq_sum: scalar, n: scalar, k: scalar\n) -> scalar",
+     "source": "crates/atlas-formula/formulas/nystrom.atlas"
+    },
+    {
+     "digest": "sha256:8326a646b011911d4989866c102523a5ed32af0d97f1f32d8666893454ec5567",
+     "formula_id": "nystrom_leverage_term",
+     "kernels": [],
+     "signature": "formula nystrom_leverage_term(n: scalar, k: scalar, leverage_sq_sum: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/nystrom.atlas"
+    },
+    {
+     "digest": "sha256:c2c16ba49bfa2d9c17e523466ed210014ca8dea1bfe10179b396da14706ebe6f",
+     "formula_id": "nystrom_rff_failure",
+     "kernels": [
+      "exp"
+     ],
+     "signature": "formula nystrom_rff_failure(d: scalar, epsilon: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/nystrom.atlas"
+    }
+   ],
+   "operation_ids": [
+    "uncertainty.kernel_approximation"
+   ],
+   "port_bindings": {
+    "baseline_sq_bound": "nystrom_baseline_bound",
+    "error_sq_bound": "nystrom_leverage_bound",
+    "leverage_term": "nystrom_leverage_term",
+    "rff_failure_probability": "nystrom_rff_failure"
+   },
+   "product_schemas": [
+    "atlas.nystrom/1"
+   ],
+   "request_schemas": [
+    "atlas.nystrom_request/1"
+   ],
+   "source": "crates/atlas-nystrom/src/nystrom.rs",
+   "status_policy": "由事实计算：crate 自己的域校验产 missing/undetermined/needs_backend，公式失败不回退手写算式；调用方结论不被采信",
+   "unresolved": []
+  },
+  {
+   "binding_marker": "atlas_compute::eval_scalar",
+   "crate": "atlas-odestab",
+   "formulas": [
+    {
+     "digest": "sha256:4a62e01e558f8d6b16703a327ecf89c265485730241cce0f87d65249b4de6b33",
+     "formula_id": "ode_stiffness_ratio",
+     "kernels": [
+      "abs"
+     ],
+     "signature": "formula ode_stiffness_ratio(lambda_fast: scalar, lambda_slow: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/odestab.atlas"
+    },
+    {
+     "digest": "sha256:c0394ce96a487d6c14e5910917d6112b690b495d0822a98675d9f90c35fc5f65",
+     "formula_id": "ode_explicit_step_limit",
+     "kernels": [
+      "abs"
+     ],
+     "signature": "formula ode_explicit_step_limit(step_constant: scalar, lambda_max: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/odestab.atlas"
+    }
+   ],
+   "operation_ids": [
+    "compute.ode_stability"
+   ],
+   "port_bindings": {
+    "step_limit": "ode_explicit_step_limit",
+    "stiffness_ratio": "ode_stiffness_ratio"
+   },
+   "product_schemas": [
+    "atlas.odestab/1"
+   ],
+   "request_schemas": [
+    "atlas.odestab_request/1"
+   ],
+   "source": "crates/atlas-odestab/src/odestab.rs",
+   "status_policy": "由事实计算：crate 自己的域校验产 missing/undetermined/needs_backend，公式失败不回退手写算式；调用方结论不被采信",
+   "unresolved": []
+  },
+  {
+   "binding_marker": "atlas_compute::eval_scalar",
+   "crate": "atlas-online",
+   "formulas": [
+    {
+     "digest": "sha256:6946d213427c05536881014ec3b37924efaf066ebfe49bd82c3d6cd64a0e514a",
+     "formula_id": "online_hedge_bound",
+     "kernels": [
+      "log",
+      "sqrt"
+     ],
+     "signature": "formula online_hedge_bound(t: scalar, n_experts: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/online.atlas"
+    },
+    {
+     "digest": "sha256:90043c321202cb8c09d035be9a63650b4999fc9e14aeb099027d2d989365e152",
+     "formula_id": "online_ftrl_bound",
+     "kernels": [
+      "sqrt"
+     ],
+     "signature": "formula online_ftrl_bound(t: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/online.atlas"
+    }
+   ],
+   "operation_ids": [
+    "learning.online_regret"
+   ],
+   "port_bindings": {
+    "ftrl_bound": "online_ftrl_bound",
+    "hedge_bound": "online_hedge_bound"
+   },
+   "product_schemas": [
+    "atlas.online/1"
+   ],
+   "request_schemas": [
+    "atlas.online_request/2"
+   ],
+   "source": "crates/atlas-online/src/online.rs",
+   "status_policy": "由事实计算：crate 自己的域校验产 missing/undetermined/needs_backend，公式失败不回退手写算式；调用方结论不被采信",
+   "unresolved": []
+  },
+  {
+   "binding_marker": "atlas_compute::eval_scalar",
+   "crate": "atlas-onlineSoftmax",
+   "formulas": [
+    {
+     "digest": "sha256:53034eb377b544751fc8c2086801a4df094367d9cdca71cb920f6e769b347f1a",
+     "formula_id": "onlinesoftmax_roundoff",
+     "kernels": [],
+     "signature": "formula onlinesoftmax_roundoff(updates: scalar, unit_roundoff: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/onlinesoftmax.atlas"
+    }
+   ],
+   "operation_ids": [
+    "attention.online_softmax_error"
+   ],
+   "port_bindings": {
+    "roundoff_growth": "onlinesoftmax_roundoff"
+   },
+   "product_schemas": [
+    "atlas.onlinesoftmax/1"
+   ],
+   "request_schemas": [
+    "atlas.onlinesoftmax_request/2"
+   ],
+   "source": "crates/atlas-onlineSoftmax/src/onlinesoftmax.rs",
+   "status_policy": "由事实计算：crate 自己的域校验产 missing/undetermined/needs_backend，公式失败不回退手写算式；调用方结论不被采信",
+   "unresolved": []
+  },
+  {
+   "binding_marker": "atlas_compute::eval_scalar",
+   "crate": "atlas-optimizer",
+   "formulas": [
+    {
+     "digest": "sha256:a1e1cae764741147d9dd084382b93b02c6fc24fb49be9220f3c6721446f03008",
+     "formula_id": "opt_gd_rate",
+     "kernels": [
+      "abs"
+     ],
+     "signature": "formula opt_gd_rate<u>(lambda: u, eta: ratio/u) -> ratio",
+     "source": "crates/atlas-formula/formulas/optimizer.atlas"
+    },
+    {
+     "digest": "sha256:12e35b0a266d79ebd39e53ae47e0f83609e39d29c7d0a6655d29b3cd666c5cfe",
+     "formula_id": "opt_gd_optimal_rate",
+     "kernels": [],
+     "signature": "formula opt_gd_optimal_rate<u>(mu: u, l: u) -> ratio",
+     "source": "crates/atlas-formula/formulas/optimizer.atlas"
+    },
+    {
+     "digest": "sha256:f703eedd2dae2817fa17d0aa65b8dd46c4dc3ee60ca30f8922c67d91c24f2e66",
+     "formula_id": "opt_gd_optimal_eta",
+     "kernels": [],
+     "signature": "formula opt_gd_optimal_eta<u>(mu: u, l: u) -> ratio/u",
+     "source": "crates/atlas-formula/formulas/optimizer.atlas"
+    },
+    {
+     "digest": "sha256:61c5035ef354ceec786d3985ca0110ecb77a7aab87268febd3ef591da9b75648",
+     "formula_id": "opt_gd_eta_window_lo",
+     "kernels": [],
+     "signature": "formula opt_gd_eta_window_lo<u>(r: ratio, mu: u) -> ratio/u",
+     "source": "crates/atlas-formula/formulas/optimizer.atlas"
+    },
+    {
+     "digest": "sha256:c8ece9b84978171fa9c27ad404c6949a5ed696742fe1f117f07b8d4b7327aefd",
+     "formula_id": "opt_gd_eta_window_hi",
+     "kernels": [],
+     "signature": "formula opt_gd_eta_window_hi<u>(r: ratio, l: u) -> ratio/u",
+     "source": "crates/atlas-formula/formulas/optimizer.atlas"
+    },
+    {
+     "digest": "sha256:9c8f3c666250aab65b3f8855b657fce4eaab43e7f5579871cd4fb3a74af09787",
+     "formula_id": "opt_hb_critical_lower",
+     "kernels": [
+      "sqrt"
+     ],
+     "signature": "formula opt_hb_critical_lower(beta: ratio) -> ratio",
+     "source": "crates/atlas-formula/formulas/optimizer.atlas"
+    },
+    {
+     "digest": "sha256:f46d528af82a9392f4ebd87d6ef43ba8a75b9b4bf22e3929479ceaca852f2cb2",
+     "formula_id": "opt_hb_critical_upper",
+     "kernels": [
+      "sqrt"
+     ],
+     "signature": "formula opt_hb_critical_upper(beta: ratio) -> ratio",
+     "source": "crates/atlas-formula/formulas/optimizer.atlas"
+    },
+    {
+     "digest": "sha256:ed2b10c8648f3c3601508c3ca7cdc9cebb70307a20f24a0242af745762359d16",
+     "formula_id": "opt_hb_critical_ceiling",
+     "kernels": [],
+     "signature": "formula opt_hb_critical_ceiling(beta: ratio) -> ratio",
+     "source": "crates/atlas-formula/formulas/optimizer.atlas"
+    },
+    {
+     "digest": "sha256:d61ae974cc15165f80ad0b81fcf082eb3effa5fafc704a6b686068a7309ee241",
+     "formula_id": "opt_hb_optimal_rate",
+     "kernels": [
+      "sqrt"
+     ],
+     "signature": "formula opt_hb_optimal_rate<u>(mu: u, l: u) -> ratio",
+     "source": "crates/atlas-formula/formulas/optimizer.atlas"
+    },
+    {
+     "digest": "sha256:848e3a22319548bd6faf382d5e32f6fa04e7cf1b03ac8b1dc489ff3f2869dcbd",
+     "formula_id": "opt_hb_optimal_beta",
+     "kernels": [
+      "opt_hb_optimal_rate"
+     ],
+     "signature": "formula opt_hb_optimal_beta<u>(mu: u, l: u) -> ratio",
+     "source": "crates/atlas-formula/formulas/optimizer.atlas"
+    },
+    {
+     "digest": "sha256:d9d99718ecd4112a1b5fbdf0766add7ca794dc287ea1f67656d569ac49a6f841",
+     "formula_id": "opt_hb_optimal_eta",
+     "kernels": [
+      "sqrt"
+     ],
+     "signature": "formula opt_hb_optimal_eta<u>(mu: u, l: u) -> ratio/u",
+     "source": "crates/atlas-formula/formulas/optimizer.atlas"
+    },
+    {
+     "digest": "sha256:d78d044b3df022fc5a92ac4353c863a4452e88802689564bf293aa62096f1012",
+     "formula_id": "opt_adam_effective_gain",
+     "kernels": [
+      "max"
+     ],
+     "signature": "formula opt_adam_effective_gain(\n  lambda: ratio, abs_e: ratio, eta: ratio, eps: ratio\n) -> ratio",
+     "source": "crates/atlas-formula/formulas/optimizer.atlas"
+    },
+    {
+     "digest": "sha256:4b302413eade613003eeaec32e59cd8b30a812eaa6569779a02800c16508cdf7",
+     "formula_id": "opt_adam_noise_ball",
+     "kernels": [
+      "max",
+      "sqrt"
+     ],
+     "signature": "formula opt_adam_noise_ball(eta: ratio, lambda: ratio, eps: ratio) -> ratio",
+     "source": "crates/atlas-formula/formulas/optimizer.atlas"
+    },
+    {
+     "digest": "sha256:5d50b017eb3ee1887ba29f53cfa1a149da397ffaaf4ca16dfbe16684a2ee6cdb",
+     "formula_id": "opt_adam_stability_ratio",
+     "kernels": [],
+     "signature": "formula opt_adam_stability_ratio(eta: ratio, lambda: ratio, eps: ratio) -> ratio",
+     "source": "crates/atlas-formula/formulas/optimizer.atlas"
+    },
+    {
+     "digest": "sha256:0eb6f8d6bf500de49a7ca4ee0096eb588859659cd0bf7bc94c8d8e3e014e056e",
+     "formula_id": "opt_sgd_stationary_rms",
+     "kernels": [
+      "sqrt"
+     ],
+     "signature": "formula opt_sgd_stationary_rms(lambda: ratio, eta: ratio, sigma: ratio) -> ratio",
+     "source": "crates/atlas-formula/formulas/optimizer.atlas"
+    }
+   ],
+   "operation_ids": [
+    "optimizer.precondition",
+    "optimizer.rate",
+    "optimizer.stability"
+   ],
+   "port_bindings": {
+    "critical_ceiling": "opt_hb_critical_ceiling",
+    "critical_lower": "opt_hb_critical_lower",
+    "critical_upper": "opt_hb_critical_upper",
+    "eta_window.hi": "opt_gd_eta_window_hi",
+    "eta_window.lo": "opt_gd_eta_window_lo",
+    "gain_curve": "opt_adam_effective_gain",
+    "noise_ball_radius": "opt_adam_noise_ball",
+    "optimal.beta": "opt_hb_optimal_beta",
+    "optimal.eta": [
+     "opt_gd_optimal_eta",
+     "opt_hb_optimal_eta"
+    ],
+    "optimal.rate": [
+     "opt_gd_optimal_rate",
+     "opt_hb_optimal_rate"
+    ],
+    "origin_stable": "opt_adam_stability_ratio",
+    "rate": "opt_gd_rate"
+   },
+   "product_schemas": [
+    "atlas.adam_precondition/1",
+    "atlas.convergence_rate/1",
+    "atlas.curvature_spectrum/1",
+    "atlas.update_stability/1"
+   ],
+   "request_schemas": [],
+   "source": "crates/atlas-optimizer/src/optimizer.rs",
+   "status_policy": "由事实计算：crate 自己的域校验产 missing/undetermined/needs_backend，公式失败不回退手写算式；调用方结论不被采信",
+   "unresolved": []
+  },
+  {
+   "binding_marker": "atlas_compute::eval_scalar",
+   "crate": "atlas-oracle",
+   "formulas": [
+    {
+     "digest": "sha256:fbdccb84a817d6e7c7138a28613abaf0111c8b2b9cac3a214e7cb8e3dc5cf3bd",
+     "formula_id": "oracle_nonsmooth",
+     "kernels": [
+      "log"
+     ],
+     "signature": "formula oracle_nonsmooth(epsilon: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/oracle.atlas"
+    },
+    {
+     "digest": "sha256:d2169e22714f822c0fb6ddd7211c14b3fefda0fda261e7f7a25b1579fc022210",
+     "formula_id": "oracle_smooth",
+     "kernels": [
+      "log",
+      "sqrt"
+     ],
+     "signature": "formula oracle_smooth(kappa: scalar, epsilon: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/oracle.atlas"
+    }
+   ],
+   "operation_ids": [
+    "compute.oracle_complexity"
+   ],
+   "port_bindings": {
+    "nonsmooth_lower_bound": "oracle_nonsmooth",
+    "smooth_lower_bound": "oracle_smooth"
+   },
+   "product_schemas": [
+    "atlas.oracle/1"
+   ],
+   "request_schemas": [
+    "atlas.oracle_request/2"
+   ],
+   "source": "crates/atlas-oracle/src/oracle.rs",
+   "status_policy": "由事实计算：crate 自己的域校验产 missing/undetermined/needs_backend，公式失败不回退手写算式；调用方结论不被采信",
+   "unresolved": []
+  },
+  {
+   "binding_marker": "atlas_compute::eval_scalar",
+   "crate": "atlas-parallel",
+   "formulas": [
+    {
+     "digest": "sha256:c8c15abd248d8ea6354b77a51a4e81dae4aeb5ffcc97653509f0ca12d3cbe610",
+     "formula_id": "parallel_work_span",
+     "kernels": [],
+     "signature": "formula parallel_work_span(work: scalar, span: scalar, p: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/parallel.atlas"
+    },
+    {
+     "digest": "sha256:00499413899fcafd8f4e1e75ca02a3ae22f1ee0ee9bd5cf85fff80eed755d862",
+     "formula_id": "parallel_amdahl",
+     "kernels": [],
+     "signature": "formula parallel_amdahl(f: scalar, p: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/parallel.atlas"
+    },
+    {
+     "digest": "sha256:8b521ae5c5ab85acb2e6657c93959cf3ea69d559f82f12c6514c8b091736a4fb",
+     "formula_id": "parallel_communication",
+     "kernels": [],
+     "signature": "formula parallel_communication(messages: scalar, words: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/parallel.atlas"
+    },
+    {
+     "digest": "sha256:f172c5e0f2737c09230c20c10b39a3c69343885971845b96acf344025b93b3ce",
+     "formula_id": "parallel_speedup",
+     "kernels": [],
+     "signature": "formula parallel_speedup(work: scalar, time: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/parallel.atlas"
+    }
+   ],
+   "operation_ids": [
+    "cost.parallel_complexity"
+   ],
+   "port_bindings": {
+    "amdahl_speedup": "parallel_amdahl",
+    "communication_volume": "parallel_communication",
+    "speedup": "parallel_speedup",
+    "work_span_time": "parallel_work_span"
+   },
+   "product_schemas": [
+    "atlas.parallel/1"
+   ],
+   "request_schemas": [
+    "atlas.parallel_request/2"
+   ],
+   "source": "crates/atlas-parallel/src/parallel.rs",
+   "status_policy": "由事实计算：crate 自己的域校验产 missing/undetermined/needs_backend，公式失败不回退手写算式；调用方结论不被采信",
+   "unresolved": []
+  },
+  {
+   "binding_marker": "atlas_compute::eval_scalar",
+   "crate": "atlas-pdestab",
+   "formulas": [
+    {
+     "digest": "sha256:43a00866cb2ceb67f4c7d553567db0cd4126d440d4c77b950183bd4ae492b716",
+     "formula_id": "pde_cfl",
+     "kernels": [],
+     "signature": "formula pde_cfl(wave_speed: scalar, dt: scalar, dx: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/pdestab.atlas"
+    }
+   ],
+   "operation_ids": [
+    "compute.pde_stability"
+   ],
+   "port_bindings": {
+    "cfl_number": "pde_cfl"
+   },
+   "product_schemas": [
+    "atlas.pdestab/1"
+   ],
+   "request_schemas": [
+    "atlas.pdestab_request/1"
+   ],
+   "source": "crates/atlas-pdestab/src/pdestab.rs",
+   "status_policy": "由事实计算：crate 自己的域校验产 missing/undetermined/needs_backend，公式失败不回退手写算式；调用方结论不被采信",
+   "unresolved": []
+  },
+  {
+   "binding_marker": "atlas_compute::eval_scalar",
+   "crate": "atlas-posenc",
+   "formulas": [
+    {
+     "digest": "sha256:b963d9a3ef5e4f4f4f444de6a7576a27726dda33d83cce5747799a45b06817d0",
+     "formula_id": "posenc_independent_frequencies",
+     "kernels": [],
+     "signature": "formula posenc_independent_frequencies(dimensions: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/posenc.atlas"
+    }
+   ],
+   "operation_ids": [
+    "attention.positional_algebra"
+   ],
+   "port_bindings": {
+    "independent_frequencies": "posenc_independent_frequencies"
+   },
+   "product_schemas": [
+    "atlas.posenc/1"
+   ],
+   "request_schemas": [
+    "atlas.posenc_request/2"
+   ],
+   "source": "crates/atlas-posenc/src/posenc.rs",
+   "status_policy": "由事实计算：crate 自己的域校验产 missing/undetermined/needs_backend，公式失败不回退手写算式；调用方结论不被采信",
+   "unresolved": []
+  },
+  {
+   "binding_marker": "atlas_compute::eval_scalar",
+   "crate": "atlas-qmc",
+   "formulas": [
+    {
+     "digest": "sha256:652904541e2d9406c65750a4bd0a1cde5ae9a2527612afca3505f3496c8404e2",
+     "formula_id": "qmc_sobol_discrepancy",
+     "kernels": [
+      "exp",
+      "log"
+     ],
+     "signature": "formula qmc_sobol_discrepancy(n: scalar, d: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/qmc.atlas"
+    },
+    {
+     "digest": "sha256:9d0b278b1e81ea4fdeafa9ba8dd10d65be7f996a05484b30b12351a29de978f8",
+     "formula_id": "qmc_mc_rate",
+     "kernels": [
+      "sqrt"
+     ],
+     "signature": "formula qmc_mc_rate(n: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/qmc.atlas"
+    },
+    {
+     "digest": "sha256:feaeb314bef21b3d36dd822bacddde67609bff4becd3385999ce273afc1cc3ff",
+     "formula_id": "qmc_koksma_hlawka",
+     "kernels": [],
+     "signature": "formula qmc_koksma_hlawka(variation: scalar, star_discrepancy: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/qmc.atlas"
+    },
+    {
+     "digest": "sha256:dc231bb70e19ebae88255cbf559969d455cd4c3ba719688f31e60fc6d03f3295",
+     "formula_id": "qmc_rate_ratio",
+     "kernels": [],
+     "signature": "formula qmc_rate_ratio(star_discrepancy: scalar, mc_rate: scalar) -> ratio",
+     "source": "crates/atlas-formula/formulas/qmc.atlas"
+    }
+   ],
+   "operation_ids": [
+    "uncertainty.qmc_discrepancy"
+   ],
+   "port_bindings": {
+    "koksma_hlawka_bound": "qmc_koksma_hlawka",
+    "mc_rate": "qmc_mc_rate",
+    "rate_ratio": "qmc_rate_ratio",
+    "star_discrepancy": "qmc_sobol_discrepancy"
+   },
+   "product_schemas": [
+    "atlas.qmc/1"
+   ],
+   "request_schemas": [
+    "atlas.qmc_request/1"
+   ],
+   "source": "crates/atlas-qmc/src/qmc.rs",
+   "status_policy": "由事实计算：crate 自己的域校验产 missing/undetermined/needs_backend，公式失败不回退手写算式；调用方结论不被采信",
+   "unresolved": []
+  },
+  {
+   "binding_marker": "atlas_compute::eval_scalar",
+   "crate": "atlas-qtrain",
+   "formulas": [
+    {
+     "digest": "sha256:2285a4f3cad73a78dcde354951833a822eb2fb173a59482fe817282c1ee4b69c",
+     "formula_id": "qtrain_bias",
+     "kernels": [],
+     "signature": "formula qtrain_bias(step: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/qtrain.atlas"
+    },
+    {
+     "digest": "sha256:065d47d26833511b95964f8adae63d1683af1d2035d0d2b5f3e27c96ef4bc913",
+     "formula_id": "qtrain_propagation",
+     "kernels": [],
+     "signature": "formula qtrain_propagation(variance: scalar, step: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/qtrain.atlas"
+    }
+   ],
+   "operation_ids": [
+    "attention.quantized_training"
+   ],
+   "port_bindings": {
+    "error_propagation": "qtrain_propagation",
+    "gradient_bias": "qtrain_bias"
+   },
+   "product_schemas": [
+    "atlas.qtrain/1"
+   ],
+   "request_schemas": [
+    "atlas.qtrain_request/2"
+   ],
+   "source": "crates/atlas-qtrain/src/qtrain.rs",
+   "status_policy": "由事实计算：crate 自己的域校验产 missing/undetermined/needs_backend，公式失败不回退手写算式；调用方结论不被采信",
+   "unresolved": []
+  },
+  {
+   "binding_marker": "atlas_compute::eval_scalar",
+   "crate": "atlas-quad",
+   "formulas": [
+    {
+     "digest": "sha256:ec7de7abd7aca195af41dedbc82e8106093d4cfca6ebc327237a696b8032e4d8",
+     "formula_id": "quad_spectral_error_bound",
+     "kernels": [
+      "exp",
+      "log"
+     ],
+     "signature": "formula quad_spectral_error_bound(c: scalar, rho: scalar, n: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/quad.atlas"
+    }
+   ],
+   "operation_ids": [
+    "uncertainty.quadrature_error"
+   ],
+   "port_bindings": {
+    "spectral_error_bound": "quad_spectral_error_bound"
+   },
+   "product_schemas": [
+    "atlas.quad/1"
+   ],
+   "request_schemas": [
+    "atlas.quad_request/1"
+   ],
+   "source": "crates/atlas-quad/src/quad.rs",
+   "status_policy": "由事实计算：crate 自己的域校验产 missing/undetermined/needs_backend，公式失败不回退手写算式；调用方结论不被采信",
+   "unresolved": []
+  },
+  {
+   "binding_marker": "atlas_compute::eval_scalar",
+   "crate": "atlas-query",
+   "formulas": [
+    {
+     "digest": "sha256:5990f83c9984051f23722730ba871e754e8a3b5a370368ecf6d50add1a629b8e",
+     "formula_id": "query_binary_search",
+     "kernels": [
+      "log"
+     ],
+     "signature": "formula query_binary_search(n: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/query.atlas"
+    }
+   ],
+   "operation_ids": [
+    "learning.communication_query_lower_bounds"
+   ],
+   "port_bindings": {
+    "binary_search_queries": "query_binary_search"
+   },
+   "product_schemas": [
+    "atlas.query_complexity/1"
+   ],
+   "request_schemas": [
+    "atlas.query_request/2"
+   ],
+   "source": "crates/atlas-query/src/query.rs",
+   "status_policy": "由事实计算：crate 自己的域校验产 missing/undetermined/needs_backend，公式失败不回退手写算式；调用方结论不被采信",
+   "unresolved": []
+  },
+  {
+   "binding_marker": "atlas_compute::eval_scalar",
+   "crate": "atlas-race",
+   "formulas": [
+    {
+     "digest": "sha256:023b6ded875b4762e6218b247723507c21bfbd60ede16257acb7e683dfdb30ff",
+     "formula_id": "race_detection_complexity",
+     "kernels": [],
+     "signature": "formula race_detection_complexity(events: scalar, locks: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/race.atlas"
+    }
+   ],
+   "operation_ids": [
+    "structure.data_race"
+   ],
+   "port_bindings": {
+    "detection_complexity": "race_detection_complexity"
+   },
+   "product_schemas": [
+    "atlas.race/1"
+   ],
+   "request_schemas": [
+    "atlas.race_request/2"
+   ],
+   "source": "crates/atlas-race/src/race.rs",
+   "status_policy": "由事实计算：crate 自己的域校验产 missing/undetermined/needs_backend，公式失败不回退手写算式；调用方结论不被采信",
+   "unresolved": []
+  },
+  {
+   "binding_marker": "atlas_compute::eval_scalar",
+   "crate": "atlas-randnla",
+   "formulas": [
+    {
+     "digest": "sha256:730578ce06ecdf830230b67652b20c64dc20d76309966ec6c68683d0503260d2",
+     "formula_id": "randnla_hmt_factor",
+     "kernels": [
+      "exp",
+      "sqrt"
+     ],
+     "signature": "formula randnla_hmt_factor(k: scalar, p: scalar) -> ratio",
+     "source": "crates/atlas-formula/formulas/randnla.atlas"
+    },
+    {
+     "digest": "sha256:045351daf4085c2df75b38bcd5e3cbcb1b197d76a2ab1ea63d820e34076627b9",
+     "formula_id": "randnla_power_iteration_factor",
+     "kernels": [
+      "exp",
+      "log"
+     ],
+     "signature": "formula randnla_power_iteration_factor(\n  sigma_k1: scalar, sigma_k: scalar, q: scalar\n) -> ratio",
+     "source": "crates/atlas-formula/formulas/randnla.atlas"
+    },
+    {
+     "digest": "sha256:ca2f7572bce8df19d49232838d862d1b69fc4ca75ab7bae9e45cf78107aa7b9b",
+     "formula_id": "randnla_jl_failure",
+     "kernels": [
+      "exp"
+     ],
+     "signature": "formula randnla_jl_failure(eps: scalar, m: scalar, c: scalar) -> ratio",
+     "source": "crates/atlas-formula/formulas/randnla.atlas"
+    }
+   ],
+   "operation_ids": [
+    "lowrank.randnla"
+   ],
+   "port_bindings": {
+    "hmt_bound": "randnla_hmt_factor",
+    "jl_failure_probability": "randnla_jl_failure",
+    "power_iteration_factor": "randnla_power_iteration_factor"
+   },
+   "product_schemas": [
+    "atlas.randnla_bound/1",
+    "atlas.randnla_bound_params/1"
+   ],
+   "request_schemas": [
+    "atlas.randnla_bound_request/1"
+   ],
+   "source": "crates/atlas-randnla/src/randnla.rs",
+   "status_policy": "由事实计算：crate 自己的域校验产 missing/undetermined/needs_backend，公式失败不回退手写算式；调用方结论不被采信",
+   "unresolved": []
+  },
+  {
+   "binding_marker": "atlas_compute::eval_scalar",
+   "crate": "atlas-regret",
+   "formulas": [
+    {
+     "digest": "sha256:1509d0c847482d38d66df1a28f0595285bd19c7598317c164ed686d42af148fe",
+     "formula_id": "regret_leading",
+     "kernels": [
+      "log",
+      "sqrt"
+     ],
+     "signature": "formula regret_leading(t: scalar, n_experts: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/regret.atlas"
+    }
+   ],
+   "operation_ids": [
+    "learning.regret_bound"
+   ],
+   "port_bindings": {
+    "regret_bound": "regret_leading"
+   },
+   "product_schemas": [
+    "atlas.regret/1"
+   ],
+   "request_schemas": [
+    "atlas.regret_request/2"
+   ],
+   "source": "crates/atlas-regret/src/regret.rs",
+   "status_policy": "由事实计算：crate 自己的域校验产 missing/undetermined/needs_backend，公式失败不回退手写算式；调用方结论不被采信",
+   "unresolved": []
+  },
+  {
+   "binding_marker": "atlas_compute::eval_scalar",
+   "crate": "atlas-repro",
+   "formulas": [
+    {
+     "digest": "sha256:4cfc68907de4406093b460f09ee6a4ac6ce01f04635c4abe3921ca3eeaaf9fac",
+     "formula_id": "repro_dependency_closure",
+     "kernels": [],
+     "signature": "formula repro_dependency_closure(steps: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/repro.atlas"
+    }
+   ],
+   "operation_ids": [
+    "numeric.reproducibility"
+   ],
+   "port_bindings": {
+    "dependency_closure": "repro_dependency_closure"
+   },
+   "product_schemas": [
+    "atlas.repro/1"
+   ],
+   "request_schemas": [
+    "atlas.repro_request/2"
+   ],
+   "source": "crates/atlas-repro/src/repro.rs",
+   "status_policy": "由事实计算：crate 自己的域校验产 missing/undetermined/needs_backend，公式失败不回退手写算式；调用方结论不被采信",
+   "unresolved": []
+  },
+  {
+   "binding_marker": "atlas_compute::eval_scalar",
+   "crate": "atlas-rewrite",
+   "formulas": [
+    {
+     "digest": "sha256:3c878f0476285c02119bd02cd279261f5746a6a7b7579f7d4bbc60ddd489dfcd",
+     "formula_id": "rewrite_critical_pairs",
+     "kernels": [],
+     "signature": "formula rewrite_critical_pairs(rules: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/rewrite.atlas"
+    }
+   ],
+   "operation_ids": [
+    "structure.rewriting"
+   ],
+   "port_bindings": {
+    "critical_pairs_bound": "rewrite_critical_pairs"
+   },
+   "product_schemas": [
+    "atlas.rewrite/1"
+   ],
+   "request_schemas": [
+    "atlas.rewrite_request/2"
+   ],
+   "source": "crates/atlas-rewrite/src/rewrite.rs",
+   "status_policy": "由事实计算：crate 自己的域校验产 missing/undetermined/needs_backend，公式失败不回退手写算式；调用方结论不被采信",
+   "unresolved": []
+  },
+  {
+   "binding_marker": "atlas_compute::eval_scalar",
+   "crate": "atlas-rff",
+   "formulas": [
+    {
+     "digest": "sha256:64c035725bd117c2e033709f5a2259395f0eb1206bdb800347c3b251f65987b6",
+     "formula_id": "rff_error",
+     "kernels": [
+      "sqrt"
+     ],
+     "signature": "formula rff_error(features: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/rff.atlas"
+    }
+   ],
+   "operation_ids": [
+    "attention.random_feature_attention"
+   ],
+   "port_bindings": {
+    "error_bound": "rff_error"
+   },
+   "product_schemas": [
+    "atlas.rff/1"
+   ],
+   "request_schemas": [
+    "atlas.rff_request/2"
+   ],
+   "source": "crates/atlas-rff/src/rff.rs",
+   "status_policy": "由事实计算：crate 自己的域校验产 missing/undetermined/needs_backend，公式失败不回退手写算式；调用方结论不被采信",
+   "unresolved": []
+  },
+  {
+   "binding_marker": "atlas_compute::eval_scalar",
+   "crate": "atlas-rlsample",
+   "formulas": [
+    {
+     "digest": "sha256:52747734e13a03874152b9432d1ed65a9a76d531994d841a7c7d7a341a3d1925",
+     "formula_id": "rlsample_complexity",
+     "kernels": [],
+     "signature": "formula rlsample_complexity(states: scalar, actions: scalar, horizon: scalar, epsilon: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/rlsample.atlas"
+    }
+   ],
+   "operation_ids": [
+    "learning.rl_sample_complexity"
+   ],
+   "port_bindings": {
+    "sample_complexity": "rlsample_complexity"
+   },
+   "product_schemas": [
+    "atlas.rlsample/1"
+   ],
+   "request_schemas": [
+    "atlas.rlsample_request/2"
+   ],
+   "source": "crates/atlas-rlsample/src/rlsample.rs",
+   "status_policy": "由事实计算：crate 自己的域校验产 missing/undetermined/needs_backend，公式失败不回退手写算式；调用方结论不被采信",
+   "unresolved": []
+  },
+  {
+   "binding_marker": "atlas_compute::eval_scalar",
+   "crate": "atlas-rwalk",
+   "formulas": [
+    {
+     "digest": "sha256:9da6a81480acc7d23687fa77c69e20115dcd991d5d71518d7e72d404d97bf358",
+     "formula_id": "rwalk_spectral_gap",
+     "kernels": [],
+     "signature": "formula rwalk_spectral_gap(lambda2: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/rwalk.atlas"
+    },
+    {
+     "digest": "sha256:71a729abc5f707d4975fedfe349a4ba92a63c0ae01229c6f8f3e0714f1b67d8f",
+     "formula_id": "rwalk_relaxation_time",
+     "kernels": [],
+     "signature": "formula rwalk_relaxation_time(lambda2: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/rwalk.atlas"
+    }
+   ],
+   "operation_ids": [
+    "uncertainty.random_walk_mixing"
+   ],
+   "port_bindings": {
+    "relaxation_time": "rwalk_relaxation_time",
+    "spectral_gap": "rwalk_spectral_gap"
+   },
+   "product_schemas": [
+    "atlas.rwalk/1"
+   ],
+   "request_schemas": [
+    "atlas.rwalk_request/2"
+   ],
+   "source": "crates/atlas-rwalk/src/rwalk.rs",
+   "status_policy": "由事实计算：crate 自己的域校验产 missing/undetermined/needs_backend，公式失败不回退手写算式；调用方结论不被采信",
+   "unresolved": []
+  },
+  {
+   "binding_marker": "atlas_compute::eval_scalar",
+   "crate": "atlas-sde",
+   "formulas": [
+    {
+     "digest": "sha256:cd5d4dd76b5c515450aec13fb85cdc21ccc2ce210fd9ce2c147e31d0e0e0ad10",
+     "formula_id": "sde_em_ms_factor",
+     "kernels": [],
+     "signature": "formula sde_em_ms_factor(lambda: scalar, mu: scalar, dt: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/sde.atlas"
+    }
+   ],
+   "operation_ids": [
+    "numeric.sde_convergence"
+   ],
+   "port_bindings": {
+    "mean_square_factor": "sde_em_ms_factor"
+   },
+   "product_schemas": [
+    "atlas.sde/1"
+   ],
+   "request_schemas": [
+    "atlas.sde_request/1"
+   ],
+   "source": "crates/atlas-sde/src/sde.rs",
+   "status_policy": "由事实计算：crate 自己的域校验产 missing/undetermined/needs_backend，公式失败不回退手写算式；调用方结论不被采信",
+   "unresolved": []
+  },
+  {
+   "binding_marker": "atlas_compute::eval_scalar",
+   "crate": "atlas-sparseatt",
+   "formulas": [
+    {
+     "digest": "sha256:a062920d16becf28381cdddde11ea6d5095a75fd57b11b7dd029f81caaa442f3",
+     "formula_id": "sparseatt_patterns",
+     "kernels": [
+      "exp",
+      "log"
+     ],
+     "signature": "formula sparseatt_patterns(n: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/sparseatt.atlas"
+    }
+   ],
+   "operation_ids": [
+    "attention.sparse_attention_expressivity"
+   ],
+   "port_bindings": {
+    "pattern_count_bound": "sparseatt_patterns"
+   },
+   "product_schemas": [
+    "atlas.sparseatt/1"
+   ],
+   "request_schemas": [
+    "atlas.sparseatt_request/2"
+   ],
+   "source": "crates/atlas-sparseatt/src/sparseatt.rs",
+   "status_policy": "由事实计算：crate 自己的域校验产 missing/undetermined/needs_backend，公式失败不回退手写算式；调用方结论不被采信",
+   "unresolved": []
+  },
+  {
+   "binding_marker": "atlas_compute::eval_scalar",
+   "crate": "atlas-sparsefill",
+   "formulas": [
+    {
+     "digest": "sha256:d13a0ec71286782329db1de978e1daf5a3905b1d790c872ef442ee6b562b442f",
+     "formula_id": "sparsefill_elimination_height",
+     "kernels": [
+      "log"
+     ],
+     "signature": "formula sparsefill_elimination_height(n: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/sparsefill.atlas"
+    },
+    {
+     "digest": "sha256:4b48bd760de09aa909b67b025908604f175ac22cf335e1efac358459d27e342d",
+     "formula_id": "sparsefill_grid_fill_order",
+     "kernels": [
+      "log"
+     ],
+     "signature": "formula sparsefill_grid_fill_order(n: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/sparsefill.atlas"
+    },
+    {
+     "digest": "sha256:c58291b22eaa307515e35a6bbe84990190a524f655949d73f29375dbcb527cb1",
+     "formula_id": "sparsefill_grid_flops_order",
+     "kernels": [],
+     "signature": "formula sparsefill_grid_flops_order(n: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/sparsefill.atlas"
+    },
+    {
+     "digest": "sha256:8f8dc2e3ef49cc59d0d34cd138c1718ad681d00808d246df78253a0688f7008b",
+     "formula_id": "sparsefill_grid_naive_flops_order",
+     "kernels": [],
+     "signature": "formula sparsefill_grid_naive_flops_order(n: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/sparsefill.atlas"
+    }
+   ],
+   "operation_ids": [
+    "cost.fill"
+   ],
+   "port_bindings": {
+    "elimination_height": "sparsefill_elimination_height",
+    "fill_order": "sparsefill_grid_fill_order",
+    "flops_order": "sparsefill_grid_flops_order",
+    "naive_flops_order": "sparsefill_grid_naive_flops_order"
+   },
+   "product_schemas": [
+    "atlas.sparsefill_bound/1"
+   ],
+   "request_schemas": [
+    "atlas.sparsefill_bound_request/1"
+   ],
+   "source": "crates/atlas-sparsefill/src/sparsefill.rs",
+   "status_policy": "由事实计算：crate 自己的域校验产 missing/undetermined/needs_backend，公式失败不回退手写算式；调用方结论不被采信",
+   "unresolved": []
+  },
+  {
+   "binding_marker": "atlas_compute::eval_scalar",
+   "crate": "atlas-ssa",
+   "formulas": [
+    {
+     "digest": "sha256:151af07bf023f9ccce440b41c2b477ea653d7fec98622bfe961bcaa6f7277ad6",
+     "formula_id": "ssa_dominance_complexity",
+     "kernels": [],
+     "signature": "formula ssa_dominance_complexity(blocks: scalar, edges: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/ssa.atlas"
+    }
+   ],
+   "operation_ids": [
+    "structure.ssa_form"
+   ],
+   "port_bindings": {
+    "dominance_complexity": "ssa_dominance_complexity"
+   },
+   "product_schemas": [
+    "atlas.ssa/1"
+   ],
+   "request_schemas": [
+    "atlas.ssa_request/2"
+   ],
+   "source": "crates/atlas-ssa/src/ssa.rs",
+   "status_policy": "由事实计算：crate 自己的域校验产 missing/undetermined/needs_backend，公式失败不回退手写算式；调用方结论不被采信",
+   "unresolved": []
+  },
+  {
+   "binding_marker": "atlas_compute::eval_scalar",
+   "crate": "atlas-ssm",
+   "formulas": [
+    {
+     "digest": "sha256:a2ac23611ea44925925048d1263e1c6f7be42637e8c8b07c1a539498fa32f3a3",
+     "formula_id": "ssm_state_dim",
+     "kernels": [],
+     "signature": "formula ssm_state_dim(d: scalar, k: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/ssm.atlas"
+    }
+   ],
+   "operation_ids": [
+    "attention.state_space_model"
+   ],
+   "port_bindings": {
+    "state_dim": "ssm_state_dim"
+   },
+   "product_schemas": [
+    "atlas.ssm/1"
+   ],
+   "request_schemas": [
+    "atlas.ssm_request/2"
+   ],
+   "source": "crates/atlas-ssm/src/ssm.rs",
+   "status_policy": "由事实计算：crate 自己的域校验产 missing/undetermined/needs_backend，公式失败不回退手写算式；调用方结论不被采信",
+   "unresolved": []
+  },
+  {
+   "binding_marker": "atlas_compute::eval_scalar",
+   "crate": "atlas-stationary",
+   "formulas": [
+    {
+     "digest": "sha256:c7170a704b8228b1f5c681644caecb44371fbc095bb9210af3f287efb82b975a",
+     "formula_id": "stationary_nonconvex",
+     "kernels": [],
+     "signature": "formula stationary_nonconvex(epsilon: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/stationary.atlas"
+    },
+    {
+     "digest": "sha256:26dda0e7ff147decb709f45791b87e948bb6ddb2471f8f580844893c17eaff23",
+     "formula_id": "stationary_convex",
+     "kernels": [],
+     "signature": "formula stationary_convex(epsilon: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/stationary.atlas"
+    }
+   ],
+   "operation_ids": [
+    "optimizer.stationary_point_bound"
+   ],
+   "port_bindings": {
+    "stationary_bound": [
+     "stationary_convex",
+     "stationary_nonconvex"
+    ]
+   },
+   "product_schemas": [
+    "atlas.stationary/1"
+   ],
+   "request_schemas": [
+    "atlas.stationary_request/2"
+   ],
+   "source": "crates/atlas-stationary/src/stationary.rs",
+   "status_policy": "由事实计算：crate 自己的域校验产 missing/undetermined/needs_backend，公式失败不回退手写算式；调用方结论不被采信",
+   "unresolved": []
+  },
+  {
+   "binding_marker": "atlas_compute::eval_scalar",
+   "crate": "atlas-streaming",
+   "formulas": [
+    {
+     "digest": "sha256:8a9a70fcaea26dbf0c96a1ff9268612a2453d9f51f588cbcb53cf325c88ce414",
+     "formula_id": "streaming_heavy_hitter_space",
+     "kernels": [],
+     "signature": "formula streaming_heavy_hitter_space(epsilon: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/streaming.atlas"
+    },
+    {
+     "digest": "sha256:7205ef7bcb4e36285ca1833e54179e2e7af5b4d94903e1b775eba89bd07478e6",
+     "formula_id": "streaming_competitive_ratio",
+     "kernels": [],
+     "signature": "formula streaming_competitive_ratio(alg: scalar, opt: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/streaming.atlas"
+    }
+   ],
+   "operation_ids": [
+    "compute.streaming_bound"
+   ],
+   "port_bindings": {
+    "competitive_ratio": "streaming_competitive_ratio",
+    "heavy_hitter_space": "streaming_heavy_hitter_space"
+   },
+   "product_schemas": [
+    "atlas.streaming/1"
+   ],
+   "request_schemas": [
+    "atlas.streaming_request/2"
+   ],
+   "source": "crates/atlas-streaming/src/streaming.rs",
+   "status_policy": "由事实计算：crate 自己的域校验产 missing/undetermined/needs_backend，公式失败不回退手写算式；调用方结论不被采信",
+   "unresolved": []
+  },
+  {
+   "binding_marker": "atlas_compute::eval_scalar",
+   "crate": "atlas-symexec",
+   "formulas": [
+    {
+     "digest": "sha256:c47fdfed6ef27bd321fe4e9627c8f23b96b6f8f6264f186193738ae75f420e4a",
+     "formula_id": "symexec_paths",
+     "kernels": [
+      "exp",
+      "log"
+     ],
+     "signature": "formula symexec_paths(branches: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/symexec.atlas"
+    }
+   ],
+   "operation_ids": [
+    "structure.symbolic_execution"
+   ],
+   "port_bindings": {
+    "path_count_bound": "symexec_paths"
+   },
+   "product_schemas": [
+    "atlas.symexec/1"
+   ],
+   "request_schemas": [
+    "atlas.symexec_request/2"
+   ],
+   "source": "crates/atlas-symexec/src/symexec.rs",
+   "status_policy": "由事实计算：crate 自己的域校验产 missing/undetermined/needs_backend，公式失败不回退手写算式；调用方结论不被采信",
+   "unresolved": []
+  },
+  {
+   "binding_marker": "atlas_compute::eval_scalar",
+   "crate": "atlas-synth",
+   "formulas": [
+    {
+     "digest": "sha256:4f2d14da04c9d5f91bc9640ef7de9d0a660a1253946d779d14e2ba0700ccc27d",
+     "formula_id": "synth_search_space",
+     "kernels": [
+      "exp",
+      "log"
+     ],
+     "signature": "formula synth_search_space(bits: scalar) -> scalar",
+     "source": "crates/atlas-formula/formulas/synth.atlas"
+    }
+   ],
+   "operation_ids": [
+    "structure.program_synthesis"
+   ],
+   "port_bindings": {
+    "search_space": "synth_search_space"
+   },
+   "product_schemas": [
+    "atlas.synth/1"
+   ],
+   "request_schemas": [
+    "atlas.synth_request/2"
+   ],
+   "source": "crates/atlas-synth/src/synth.rs",
+   "status_policy": "由事实计算：crate 自己的域校验产 missing/undetermined/needs_backend，公式失败不回退手写算式；调用方结论不被采信",
+   "unresolved": []
+  },
+  {
+   "binding_marker": "atlas_compute::eval_scalar",
+   "crate": "atlas-verified",
+   "formulas": [
+    {
+     "digest": "sha256:482183e40556d56ac128e265bb21a3f24d7d1c76e9508a524e21e2a231637c6b",
+     "formula_id": "verified_backward_error",
+     "kernels": [],
+     "signature": "formula verified_backward_error(\n  residual_norm: scalar, a_norm: scalar, x_norm: scalar, b_norm: scalar\n) -> scalar",
+     "source": "crates/atlas-formula/formulas/verified.atlas"
+    }
+   ],
+   "operation_ids": [
+    "numeric.verified_bound"
+   ],
+   "port_bindings": {
+    "backward_error": "verified_backward_error"
+   },
+   "product_schemas": [
+    "atlas.verified/1"
+   ],
+   "request_schemas": [
+    "atlas.verified_request/1"
+   ],
+   "source": "crates/atlas-verified/src/verified.rs",
+   "status_policy": "由事实计算：crate 自己的域校验产 missing/undetermined/needs_backend，公式失败不回退手写算式；调用方结论不被采信",
+   "unresolved": []
+  }
+ ],
+ "generator": "scripts/gen_formula_execution_manifest.py",
+ "manifest": "formula_execution",
+ "version": 1
+}

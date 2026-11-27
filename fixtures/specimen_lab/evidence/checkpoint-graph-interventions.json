@@ -1,0 +1,606 @@
+{
+  "original": {
+    "base_sha256": "sha256:4ed6435bb5028029051ad11c7b9c55a0fe5be334ae62bdb8f7c006e06dbc80dc",
+    "graph_file_sha256": "sha256:08016dc516c093e114e03790086756be4e7e9b5249ecb127a9512f8560ddc53f",
+    "resolved_sha256": "sha256:08016dc516c093e114e03790086756be4e7e9b5249ecb127a9512f8560ddc53f",
+    "graph_nodes": 772,
+    "bindings": [
+      {
+        "parameter": "transformer.h.1.mlp.c_fc.bias",
+        "initializer": "net.transformer.h.1.mlp.c_fc.bias",
+        "shape": [
+          256
+        ],
+        "stored_bytes_sha256": "sha256:c64f034e9fbe7832221f5ab62d70740e6b17fbb607444ee473fc654ce643c571"
+      }
+    ],
+    "max_effect_error": 8.487701416015625e-05,
+    "max_output_error": 7.62939453125e-05,
+    "unmodified_graph_control_error": 1.0601606369018555,
+    "effect_tolerance": 0.0003,
+    "output_tolerance": 0.0002,
+    "within_tolerances": true,
+    "native_forwards": 24,
+    "graph_forwards": 24,
+    "baseline_elements": 1608224,
+    "edits_sha256": {
+      "observed": "sha256:cb628939c7e99fc362e9bb85e6e06dc0b347294b1ddf1157bd752ef22deb6d54",
+      "opposite": "sha256:cba207fa8d71cbf272d9a77337f9d0f6c34202918bc503fa8c66409d3ecb4351"
+    }
+  },
+  "first_candidate": {
+    "base_sha256": "sha256:4ed6435bb5028029051ad11c7b9c55a0fe5be334ae62bdb8f7c006e06dbc80dc",
+    "graph_file_sha256": "sha256:08016dc516c093e114e03790086756be4e7e9b5249ecb127a9512f8560ddc53f",
+    "resolved_sha256": "sha256:08016dc516c093e114e03790086756be4e7e9b5249ecb127a9512f8560ddc53f",
+    "graph_nodes": 772,
+    "bindings": [
+      {
+        "parameter": "transformer.h.1.mlp.c_fc.bias",
+        "initializer": "net.transformer.h.1.mlp.c_fc.bias",
+        "shape": [
+          256
+        ],
+        "stored_bytes_sha256": "sha256:c64f034e9fbe7832221f5ab62d70740e6b17fbb607444ee473fc654ce643c571"
+      }
+    ],
+    "max_effect_error": 0.00012111663818359375,
+    "max_output_error": 7.82012939453125e-05,
+    "unmodified_graph_control_error": 4.139570713043213,
+    "effect_tolerance": 0.0003,
+    "output_tolerance": 0.0002,
+    "within_tolerances": true,
+    "native_forwards": 24,
+    "graph_forwards": 24,
+    "baseline_elements": 1608224,
+    "edits_sha256": {
+      "observed": "sha256:0cf0ffa95142350ffbf3ff7dd139531357b72745c4ea7ccb6d226bdc26c65fc0",
+      "opposite": "sha256:7d2fefd0bd1319ed55db70e75cf701db2f27500f3d4a6bca7eef59fc140fdb41"
+    }
+  },
+  "second_candidate": {
+    "base_sha256": "sha256:4ed6435bb5028029051ad11c7b9c55a0fe5be334ae62bdb8f7c006e06dbc80dc",
+    "graph_file_sha256": "sha256:08016dc516c093e114e03790086756be4e7e9b5249ecb127a9512f8560ddc53f",
+    "resolved_sha256": "sha256:08016dc516c093e114e03790086756be4e7e9b5249ecb127a9512f8560ddc53f",
+    "graph_nodes": 772,
+    "bindings": [
+      {
+        "initializer": "net.transformer.wte.weight",
+        "parameter": "lm_head.weight",
+        "shape": [
+          50257,
+          64
+        ],
+        "stored_bytes_sha256": "sha256:b43389bfc5085f12e6a87de454f9dddd50366d728e59138085467460f08cf469"
+      }
+    ],
+    "max_effect_error": 0.00012493133544921875,
+    "max_output_error": 8.630752563476562e-05,
+    "unmodified_graph_control_error": 1.326380729675293,
+    "effect_tolerance": 0.0003,
+    "output_tolerance": 0.0002,
+    "within_tolerances": true,
+    "native_forwards": 24,
+    "graph_forwards": 24,
+    "baseline_elements": 1608224,
+    "edits_sha256": {
+      "observed": "sha256:bd85b5c905a90fbb477b18d9d5bebadbf8abfe671eff3dff24c4e7b69cce2218",
+      "opposite": "sha256:8eadee78cbe881c8e922a5202fe10e409b61fd48981765cad801e5ec6f49e338"
+    }
+  },
+  "scope": "8 different four-token inputs, whole decoder prefill, all positions and vocabulary coordinates, finite FP32 comparisons",
+  "mask_witness": {
+    "graph_sha256": "08016dc516c093e114e03790086756be4e7e9b5249ecb127a9512f8560ddc53f",
+    "case": {
+      "id": "dcd0b3c8e9016a157b6d6dccdf4fe254cefbba17afe0b99936f44e3b9cba5c11",
+      "inputs": {
+        "input_ids": [
+          [
+            7454,
+            2402,
+            257,
+            640
+          ]
+        ]
+      }
+    },
+    "arm": "baseline",
+    "output": {
+      "shape": [
+        1,
+        4,
+        50257
+      ],
+      "finite": 201028
+    },
+    "warnings": [
+      {
+        "node": "/net/transformer/h.0/attn/attention/Add",
+        "op": "Add",
+        "input_names": [
+          "/net/transformer/h.0/attn/attention/Where_output_0",
+          "/Where_output_0"
+        ],
+        "outputs": [
+          "/net/transformer/h.0/attn/attention/Add_output_0"
+        ],
+        "messages": [
+          "overflow encountered in add"
+        ],
+        "inputs": [
+          {
+            "shape": [
+              1,
+              16,
+              4,
+              4
+            ],
+            "dtype": "float32",
+            "minimum": "-3.4028235e+38",
+            "maximum": "2.923215",
+            "finite": 256,
+            "negative_infinity": 0,
+            "nan": 0
+          },
+          {
+            "shape": [
+              1,
+              1,
+              4,
+              4
+            ],
+            "dtype": "float32",
+            "minimum": "-3.4028235e+38",
+            "maximum": "0.0",
+            "finite": 16,
+            "negative_infinity": 0,
+            "nan": 0
+          }
+        ],
+        "results": [
+          {
+            "shape": [
+              1,
+              16,
+              4,
+              4
+            ],
+            "dtype": "float32",
+            "minimum": "-inf",
+            "maximum": "2.923215",
+            "finite": 160,
+            "negative_infinity": 96,
+            "nan": 0
+          }
+        ],
+        "negative_infinity_matches_strict_upper_triangle": true
+      },
+      {
+        "node": "/net/transformer/h.1/attn/attention/Add",
+        "op": "Add",
+        "input_names": [
+          "/net/transformer/h.1/attn/attention/Where_output_0",
+          "/Where_output_0"
+        ],
+        "outputs": [
+          "/net/transformer/h.1/attn/attention/Add_output_0"
+        ],
+        "messages": [
+          "overflow encountered in add"
+        ],
+        "inputs": [
+          {
+            "shape": [
+              1,
+              16,
+              4,
+              4
+            ],
+            "dtype": "float32",
+            "minimum": "-3.4028235e+38",
+            "maximum": "1.4238745",
+            "finite": 256,
+            "negative_infinity": 0,
+            "nan": 0
+          },
+          {
+            "shape": [
+              1,
+              1,
+              4,
+              4
+            ],
+            "dtype": "float32",
+            "minimum": "-3.4028235e+38",
+            "maximum": "0.0",
+            "finite": 16,
+            "negative_infinity": 0,
+            "nan": 0
+          }
+        ],
+        "results": [
+          {
+            "shape": [
+              1,
+              16,
+              4,
+              4
+            ],
+            "dtype": "float32",
+            "minimum": "-inf",
+            "maximum": "1.4238745",
+            "finite": 160,
+            "negative_infinity": 96,
+            "nan": 0
+          }
+        ],
+        "negative_infinity_matches_strict_upper_triangle": true
+      },
+      {
+        "node": "/net/transformer/h.2/attn/attention/Add",
+        "op": "Add",
+        "input_names": [
+          "/net/transformer/h.2/attn/attention/Where_output_0",
+          "/Where_output_0"
+        ],
+        "outputs": [
+          "/net/transformer/h.2/attn/attention/Add_output_0"
+        ],
+        "messages": [
+          "overflow encountered in add"
+        ],
+        "inputs": [
+          {
+            "shape": [
+              1,
+              16,
+              4,
+              4
+            ],
+            "dtype": "float32",
+            "minimum": "-3.4028235e+38",
+            "maximum": "6.2261295",
+            "finite": 256,
+            "negative_infinity": 0,
+            "nan": 0
+          },
+          {
+            "shape": [
+              1,
+              1,
+              4,
+              4
+            ],
+            "dtype": "float32",
+            "minimum": "-3.4028235e+38",
+            "maximum": "0.0",
+            "finite": 16,
+            "negative_infinity": 0,
+            "nan": 0
+          }
+        ],
+        "results": [
+          {
+            "shape": [
+              1,
+              16,
+              4,
+              4
+            ],
+            "dtype": "float32",
+            "minimum": "-inf",
+            "maximum": "6.2261295",
+            "finite": 160,
+            "negative_infinity": 96,
+            "nan": 0
+          }
+        ],
+        "negative_infinity_matches_strict_upper_triangle": true
+      },
+      {
+        "node": "/net/transformer/h.3/attn/attention/Add",
+        "op": "Add",
+        "input_names": [
+          "/net/transformer/h.3/attn/attention/Where_output_0",
+          "/Where_output_0"
+        ],
+        "outputs": [
+          "/net/transformer/h.3/attn/attention/Add_output_0"
+        ],
+        "messages": [
+          "overflow encountered in add"
+        ],
+        "inputs": [
+          {
+            "shape": [
+              1,
+              16,
+              4,
+              4
+            ],
+            "dtype": "float32",
+            "minimum": "-3.4028235e+38",
+            "maximum": "3.4631758",
+            "finite": 256,
+            "negative_infinity": 0,
+            "nan": 0
+          },
+          {
+            "shape": [
+              1,
+              1,
+              4,
+              4
+            ],
+            "dtype": "float32",
+            "minimum": "-3.4028235e+38",
+            "maximum": "0.0",
+            "finite": 16,
+            "negative_infinity": 0,
+            "nan": 0
+          }
+        ],
+        "results": [
+          {
+            "shape": [
+              1,
+              16,
+              4,
+              4
+            ],
+            "dtype": "float32",
+            "minimum": "-inf",
+            "maximum": "3.4631758",
+            "finite": 160,
+            "negative_infinity": 96,
+            "nan": 0
+          }
+        ],
+        "negative_infinity_matches_strict_upper_triangle": true
+      },
+      {
+        "node": "/net/transformer/h.4/attn/attention/Add",
+        "op": "Add",
+        "input_names": [
+          "/net/transformer/h.4/attn/attention/Where_output_0",
+          "/Where_output_0"
+        ],
+        "outputs": [
+          "/net/transformer/h.4/attn/attention/Add_output_0"
+        ],
+        "messages": [
+          "overflow encountered in add"
+        ],
+        "inputs": [
+          {
+            "shape": [
+              1,
+              16,
+              4,
+              4
+            ],
+            "dtype": "float32",
+            "minimum": "-3.4028235e+38",
+            "maximum": "9.672605",
+            "finite": 256,
+            "negative_infinity": 0,
+            "nan": 0
+          },
+          {
+            "shape": [
+              1,
+              1,
+              4,
+              4
+            ],
+            "dtype": "float32",
+            "minimum": "-3.4028235e+38",
+            "maximum": "0.0",
+            "finite": 16,
+            "negative_infinity": 0,
+            "nan": 0
+          }
+        ],
+        "results": [
+          {
+            "shape": [
+              1,
+              16,
+              4,
+              4
+            ],
+            "dtype": "float32",
+            "minimum": "-inf",
+            "maximum": "9.672605",
+            "finite": 160,
+            "negative_infinity": 96,
+            "nan": 0
+          }
+        ],
+        "negative_infinity_matches_strict_upper_triangle": true
+      },
+      {
+        "node": "/net/transformer/h.5/attn/attention/Add",
+        "op": "Add",
+        "input_names": [
+          "/net/transformer/h.5/attn/attention/Where_output_0",
+          "/Where_output_0"
+        ],
+        "outputs": [
+          "/net/transformer/h.5/attn/attention/Add_output_0"
+        ],
+        "messages": [
+          "overflow encountered in add"
+        ],
+        "inputs": [
+          {
+            "shape": [
+              1,
+              16,
+              4,
+              4
+            ],
+            "dtype": "float32",
+            "minimum": "-3.4028235e+38",
+            "maximum": "6.1445417",
+            "finite": 256,
+            "negative_infinity": 0,
+            "nan": 0
+          },
+          {
+            "shape": [
+              1,
+              1,
+              4,
+              4
+            ],
+            "dtype": "float32",
+            "minimum": "-3.4028235e+38",
+            "maximum": "0.0",
+            "finite": 16,
+            "negative_infinity": 0,
+            "nan": 0
+          }
+        ],
+        "results": [
+          {
+            "shape": [
+              1,
+              16,
+              4,
+              4
+            ],
+            "dtype": "float32",
+            "minimum": "-inf",
+            "maximum": "6.1445417",
+            "finite": 160,
+            "negative_infinity": 96,
+            "nan": 0
+          }
+        ],
+        "negative_infinity_matches_strict_upper_triangle": true
+      },
+      {
+        "node": "/net/transformer/h.6/attn/attention/Add",
+        "op": "Add",
+        "input_names": [
+          "/net/transformer/h.6/attn/attention/Where_output_0",
+          "/Where_output_0"
+        ],
+        "outputs": [
+          "/net/transformer/h.6/attn/attention/Add_output_0"
+        ],
+        "messages": [
+          "overflow encountered in add"
+        ],
+        "inputs": [
+          {
+            "shape": [
+              1,
+              16,
+              4,
+              4
+            ],
+            "dtype": "float32",
+            "minimum": "-3.4028235e+38",
+            "maximum": "5.2015777",
+            "finite": 256,
+            "negative_infinity": 0,
+            "nan": 0
+          },
+          {
+            "shape": [
+              1,
+              1,
+              4,
+              4
+            ],
+            "dtype": "float32",
+            "minimum": "-3.4028235e+38",
+            "maximum": "0.0",
+            "finite": 16,
+            "negative_infinity": 0,
+            "nan": 0
+          }
+        ],
+        "results": [
+          {
+            "shape": [
+              1,
+              16,
+              4,
+              4
+            ],
+            "dtype": "float32",
+            "minimum": "-inf",
+            "maximum": "5.2015777",
+            "finite": 160,
+            "negative_infinity": 96,
+            "nan": 0
+          }
+        ],
+        "negative_infinity_matches_strict_upper_triangle": true
+      },
+      {
+        "node": "/net/transformer/h.7/attn/attention/Add",
+        "op": "Add",
+        "input_names": [
+          "/net/transformer/h.7/attn/attention/Where_output_0",
+          "/Where_output_0"
+        ],
+        "outputs": [
+          "/net/transformer/h.7/attn/attention/Add_output_0"
+        ],
+        "messages": [
+          "overflow encountered in add"
+        ],
+        "inputs": [
+          {
+            "shape": [
+              1,
+              16,
+              4,
+              4
+            ],
+            "dtype": "float32",
+            "minimum": "-3.4028235e+38",
+            "maximum": "1.379425",
+            "finite": 256,
+            "negative_infinity": 0,
+            "nan": 0
+          },
+          {
+            "shape": [
+              1,
+              1,
+              4,
+              4
+            ],
+            "dtype": "float32",
+            "minimum": "-3.4028235e+38",
+            "maximum": "0.0",
+            "finite": 16,
+            "negative_infinity": 0,
+            "nan": 0
+          }
+        ],
+        "results": [
+          {
+            "shape": [
+              1,
+              16,
+              4,
+              4
+            ],
+            "dtype": "float32",
+            "minimum": "-inf",
+            "maximum": "1.379425",
+            "finite": 160,
+            "negative_infinity": 96,
+            "nan": 0
+          }
+        ],
+        "negative_infinity_matches_strict_upper_triangle": true
+      }
+    ]
+  }
+}

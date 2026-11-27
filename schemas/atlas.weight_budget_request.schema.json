@@ -1,0 +1,179 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "BudgetTensor": {
+      "description": "One caller-labeled tensor and its explicit metadata.",
+      "properties": {
+        "block_shape": {
+          "default": null,
+          "description": "Optional explicit block shape used to report alignment requirements.",
+          "items": {
+            "format": "uint64",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "dtype_bytes": {
+          "default": null,
+          "description": "Optional bytes per stored element; absent means storage bytes are unknown.",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "id": {
+          "description": "Stable caller-assigned tensor identifier.",
+          "type": "string"
+        },
+        "logical_packing": {
+          "description": "Inclusive lower and upper logical element counts represented by one stored element. Use [1, 1] for unpacked data. Values are declarations, not inferred from dtype.",
+          "items": {
+            "format": "uint64",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": "array"
+        },
+        "role": {
+          "description": "Caller-defined role label; never interpreted from the tensor identifier.",
+          "type": "string"
+        },
+        "route_gated": {
+          "default": null,
+          "description": "Whether this tensor is active for the provided route histogram/top-k estimate. None means activation cannot be determined from routing evidence.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "route_key": {
+          "default": null,
+          "description": "Optional caller-defined route expert/bin key for histogram-based gating.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "shape": {
+          "description": "Shape dimensions in the caller's declared order.",
+          "items": {
+            "format": "uint64",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "logical_packing",
+        "role",
+        "shape"
+      ],
+      "type": "object"
+    },
+    "PairingRule": {
+      "description": "Explicit pairing constraint, usually for a scale tensor required by a data tensor.",
+      "properties": {
+        "paired_tensor_id": {
+          "description": "Identifier of the required paired tensor.",
+          "type": "string"
+        },
+        "tensor_id": {
+          "description": "Identifier of the tensor whose use requires the paired tensor.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "paired_tensor_id",
+        "tensor_id"
+      ],
+      "type": "object"
+    },
+    "RouteHistogram": {
+      "description": "Observed route counts for explicitly named route bins.",
+      "properties": {
+        "counts": {
+          "additionalProperties": {
+            "format": "uint64",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "description": "Route bin or expert identifier to observed selection count.",
+          "type": "object"
+        },
+        "top_k": {
+          "description": "Caller-declared maximum selected bins per decision (top-k).",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "total": {
+          "description": "Total number of observed routing decisions. Must be >= sum(counts).",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "counts",
+        "top_k",
+        "total"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "Input contract for explicit metadata budget analysis.",
+  "properties": {
+    "kind": {
+      "description": "Explicit operation kind.",
+      "type": "string"
+    },
+    "pairing_rules": {
+      "default": [],
+      "description": "Explicit closure requirements such as data-to-scale pairing.",
+      "items": {
+        "$ref": "#/definitions/PairingRule"
+      },
+      "type": "array"
+    },
+    "route_histogram": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/RouteHistogram"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Optional route evidence. Without it the route-gated upper bound is unavailable."
+    },
+    "schema": {
+      "description": "Input contract identifier.",
+      "type": "string"
+    },
+    "tensors": {
+      "description": "Caller-supplied tensor metadata.",
+      "items": {
+        "$ref": "#/definitions/BudgetTensor"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "kind",
+    "schema",
+    "tensors"
+  ],
+  "title": "BudgetRequest",
+  "type": "object"
+}

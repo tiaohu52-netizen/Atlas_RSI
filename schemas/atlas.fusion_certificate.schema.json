@@ -1,0 +1,61 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "融合合法性产物（`atlas.fusion_certificate/1`）。",
+  "properties": {
+    "boundary_tensors": {
+      "default": [],
+      "description": "边界张量。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "failed_conditions": {
+      "default": [],
+      "description": "未通过的条件（C1a/C1b/C1c/C2/C3/C4）。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "max_live_bytes": {
+      "description": "最大常驻字节。",
+      "format": "uint64",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "provenance": {
+      "description": "公式 id + 输入来源。"
+    },
+    "reason": {
+      "description": "非 ready 时的原因。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "固定为 [`crate::SCHEMA_FUSION_CERTIFICATE`]。",
+      "type": "string"
+    },
+    "status": {
+      "description": "`ready` / `missing` / `undetermined`。",
+      "type": "string"
+    },
+    "verdict": {
+      "description": "`legal` / `illegal` / `missing` / `undetermined`。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "provenance",
+    "schema",
+    "status",
+    "verdict"
+  ],
+  "title": "FusionCertificate",
+  "type": "object"
+}

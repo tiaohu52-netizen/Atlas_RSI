@@ -1,0 +1,86 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "Condition": {
+      "description": "一条可重现条件。",
+      "properties": {
+        "id": {
+          "description": "条件 id（`C1`..`C5`）。",
+          "type": "string"
+        },
+        "state": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/ConditionState"
+            }
+          ],
+          "description": "声明状态。"
+        }
+      },
+      "required": [
+        "id",
+        "state"
+      ],
+      "type": "object"
+    },
+    "ConditionState": {
+      "description": "一条可重现条件（C1..C5）的声明状态；`Unknown` 不被静默当成成立。",
+      "oneOf": [
+        {
+          "description": "条件成立。",
+          "enum": [
+            "holds"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "条件被违反。",
+          "enum": [
+            "violated"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "条件未知（缺声明或需执行侧核验）。",
+          "enum": [
+            "unknown"
+          ],
+          "type": "string"
+        }
+      ]
+    }
+  },
+  "description": "证书判定：声明条件的合取。空声明不证明任何事（`undetermined`），不是默认通过。",
+  "properties": {
+    "conditions": {
+      "description": "声明条件。",
+      "items": {
+        "$ref": "#/definitions/Condition"
+      },
+      "type": "array"
+    },
+    "reasons": {
+      "default": [],
+      "description": "非 certified 时的原因（违反/未知的条件 id）。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "description": "固定为 [`crate::SCHEMA_REPRO_CERTIFICATE`]。",
+      "type": "string"
+    },
+    "verdict": {
+      "description": "`certified` / `not_certified` / `undetermined`。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "conditions",
+    "schema",
+    "verdict"
+  ],
+  "title": "ReproCertificate",
+  "type": "object"
+}

@@ -1,0 +1,30 @@
+// 矩阵乘法的算术复杂度与快速算法公式（K14 接入）。
+//
+// 这里是**纯公式数据**：经典/Strassen 运算量级、Strassen 指数与后向误差因子写成公式，
+// 由通用求值器执行，Rust 侧没有逐项分支。
+//
+// 单位：所有参数与返回都是无量纲标量（`scalar`）。
+//
+// 与 atlas-mmcomplex 的分工：公式行是**闭式登记**；域外判定落在 `atlas-mmcomplex` 的纯函数里。
+//
+// 不在公式语言里的部分（如实登记，不冒充已登记）：
+// - `ω` 的当前最好上界 2.3728596 是 **Alman–Vassilevska Williams（2021）发表数据**，
+//   不是本库证明的结论；作为常量登记在 Rust 侧，不进公式；
+// - Strassen 后向误差的**精确常数**未登记：只登记 Leading 多项式因子 `n`（Higham 1990）；
+// - 域外分支（n < 1）：由 crate 产出 `undetermined`。
+
+/// 经典矩阵乘法乘法代价 `2n³`。
+formula mm_classical_flops(n: scalar) -> scalar = 2.0 * n * n * n
+
+/// Strassen 指数 `log₂7`。
+formula mm_strassen_exponent() -> scalar = log(7.0) / log(2.0)
+
+/// Strassen 运算量级 `n^{log₂7}`。
+formula mm_strassen_order(n: scalar) -> scalar = exp(log(7.0) / log(2.0) * log(n))
+
+/// Strassen 后向误差增长因子（leading 多项式因子 `n`）。
+formula mm_strassen_error_factor(n: scalar) -> scalar = n
+
+/// 快速/经典运算量级比 `n^{log₂7} / (2n³)`（< 1 表示快速算法量级更低）。
+formula mm_speedup_ratio(strassen_order: scalar, classical_flops: scalar) -> ratio =
+  strassen_order / classical_flops

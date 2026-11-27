@@ -1,0 +1,117 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "ArtifactDependency": {
+      "description": "一个工件对仪器面的依赖声明（**数据驱动**：面→工件的依赖由调用方声明，核不硬编码）。",
+      "properties": {
+        "id": {
+          "description": "工件 id（计划缓存 / 闭包见证 / 规律有效性记录等）。",
+          "type": "string"
+        },
+        "kind": {
+          "description": "工件种类（开放词表，由调用方命名）。",
+          "type": "string"
+        },
+        "requires": {
+          "description": "该工件有效性所依赖的仪器面（[`INSTRUMENT_FACES`] 子集，非空）。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "requires"
+      ],
+      "type": "object"
+    },
+    "InstrumentState": {
+      "description": "`atlas.instrument_state/1` 根对象：仪器的七面自述。",
+      "properties": {
+        "catalog_digest": {
+          "description": "组件 / operation / 端口面的内容哈希。",
+          "type": "string"
+        },
+        "code_version": {
+          "description": "构建版本。",
+          "type": "string"
+        },
+        "composition_digest": {
+          "description": "已批准组合面哈希。",
+          "type": "string"
+        },
+        "formula_digest": {
+          "description": "公式库内容哈希。",
+          "type": "string"
+        },
+        "kernel_version": {
+          "description": "递归核版本。",
+          "type": "string"
+        },
+        "law_registry_digest": {
+          "description": "已批准规律台账哈希。",
+          "type": "string"
+        },
+        "rule_digest": {
+          "description": "check 规则集哈希。",
+          "type": "string"
+        },
+        "schema": {
+          "description": "格式版本。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "catalog_digest",
+        "code_version",
+        "composition_digest",
+        "formula_digest",
+        "kernel_version",
+        "law_registry_digest",
+        "rule_digest",
+        "schema"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "失效级联请求。",
+  "properties": {
+    "after": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/InstrumentState"
+        }
+      ],
+      "description": "改进后仪器快照。"
+    },
+    "artifacts": {
+      "description": "工件依赖声明集。",
+      "items": {
+        "$ref": "#/definitions/ArtifactDependency"
+      },
+      "type": "array"
+    },
+    "before": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/InstrumentState"
+        }
+      ],
+      "description": "改进前仪器快照。"
+    },
+    "provenance": {
+      "description": "出处。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "after",
+    "artifacts",
+    "before",
+    "provenance"
+  ],
+  "title": "InvalidationRequest",
+  "type": "object"
+}

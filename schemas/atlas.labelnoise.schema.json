@@ -1,0 +1,42 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "读数（产物 `atlas.labelnoise/1`）。",
+  "properties": {
+    "correctable": {
+      "description": "是否可纠（η < 0.5）。",
+      "type": "boolean"
+    },
+    "noisy_risk": {
+      "description": "噪声风险。",
+      "format": "double",
+      "type": "number"
+    },
+    "provenance": {
+      "description": "输入来源与级别。"
+    },
+    "reason": {
+      "description": "非 ready 时必填。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "产物 schema 标识。",
+      "type": "string"
+    },
+    "status": {
+      "description": "`ready` / `missing` / `undetermined` / `needs_backend`。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "correctable",
+    "noisy_risk",
+    "provenance",
+    "schema",
+    "status"
+  ],
+  "title": "LabelNoise",
+  "type": "object"
+}

@@ -1,0 +1,170 @@
+{
+  "schema": "atlas.native_live_attention_goal_evidence/1",
+  "goal": "注意力缓存误差上界",
+  "device": "cpu",
+  "checkpoint": {
+    "id": "Qwen/Qwen2.5-0.5B",
+    "revision": "060db6499f32faf8b98477b0a26969ef7d8b9987",
+    "local_locator": "work/models/Qwen2.5-0.5B/060db6499f32faf8b98477b0a26969ef7d8b9987",
+    "files_sha256": "sha256:1ffad303223f8ca027a728ab5a23c5c8f0aee6145359d88fa428f448883bf327",
+    "unchanged_after_resident_edit": true
+  },
+  "native_binary_sha256": "7e09bf25f6b3769c885c17813bd6ad2c40bcb1e8b4eedde27145e160db9d6456",
+  "runtime": {
+    "torch": "2.8.0+cpu",
+    "python": "3.11.15"
+  },
+  "commands": {
+    "start": "atlas workspace --headless --port 0",
+    "choose": "atlas agent research --goal 注意力缓存误差上界 --id <task> --json",
+    "state": "atlas agent live - --json",
+    "receipt": "atlas agent result <task> <step>"
+  },
+  "selection": {
+    "ambient_open_sessions": 1,
+    "focus_file": null,
+    "caller_supplied_session": null,
+    "caller_supplied_worker": null
+  },
+  "initial_prompt_ids": [
+    40,
+    6423,
+    4442
+  ],
+  "greedy_emitted_token": 291,
+  "edit": {
+    "parameter": "model.layers.0.self_attn.v_proj.weight",
+    "op": "zero"
+  },
+  "edit_digest_receipt": {
+    "before_digest": "sha256:11f5e090bd52c9748baf4cd2990d0e074b3076c2ddea2cb9482b5c714a6c5bda",
+    "after_digest": "sha256:d2a23a7de3af6bf70d164a0ce45201371aca7624e30079d30cccab1cb6cf52e3"
+  },
+  "stale_boundary_rejected": {
+    "exit": 1,
+    "stderr": "[运行失败] 工作台 /api/live 请求失败（400）：请求中的 expected_position 或 expected_revision 已过期，可从 status 读取当前边界"
+  },
+  "observations": [
+    {
+      "task": "native-live-attention-r0",
+      "source": "live_host",
+      "state": {
+        "session": "9f8857f0ef58876d76a0f8309aa4224c76e7fe3205615688a1997098b1478f51",
+        "tokens": [
+          40,
+          6423,
+          4442,
+          291
+        ],
+        "revision": 0,
+        "position": 1,
+        "readout_revision": 0,
+        "weight_chain": "sha256:776096634daee8c20a16efc49de09d1b474a272e215e8e78e99e3fe1e8896e10",
+        "full_logits_sha256": "0c1a5a3feb424644cdc4188dcb0cae13ae22379bcdd3d71b26ff0a66b9a1ca49",
+        "emitted_tokens": 1
+      },
+      "subject_revision_sha256": "sha256:6307168f48305a888c92c776c38fc8d630764a949dd6973c84ebe469b78a76cf",
+      "frame_id": "sha256:ec744b53b3a6de196c752d570bf66f9cb3d745a98b986bcc9352f500d26420cd",
+      "worker_forward_counts": {
+        "live_attention_observe": 1,
+        "attention_cache_bound": 0,
+        "attention_cache_bound_summary": 0,
+        "derive_results": 0
+      },
+      "preserved_state_fields": {
+        "session": true,
+        "tokens": true,
+        "revision": true,
+        "position": true,
+        "readout_revision": true,
+        "weight_chain": true,
+        "full_logits_sha256": true,
+        "emitted_tokens": true
+      },
+      "prediction_reused": true,
+      "observed_kernel_calls": 24,
+      "query_rows": 1344,
+      "visible_pairs": 3360,
+      "reference_context_l2_upper": 5.040358423805322,
+      "reference_replay_context_l2": 1.7586759274621102,
+      "layer_zero": {
+        "context_l2_upper": 0.4715406735960626,
+        "replay_context_l2": 0.21449996376439665,
+        "independent_replay_context_l2": 0.21449996376439662,
+        "value_box_diameter_upper": 0.4883930847871928,
+        "max_value_error_upper": 0.002313820655936411,
+        "id": "sha256:53c47f728cf628c20a436cfa1b422be180297c62003be81d49f87b209702dd7b",
+        "heads": 14,
+        "kv_heads": 2,
+        "scale": 0.125,
+        "query_rows": 56,
+        "visible_pairs": 140,
+        "value_sha256": "sha256:d030ab1942f5361a2c8c622a2e636fd729fa65bbd71ba78461d9418143bb84f2",
+        "independent_binary64_max_context_l2_disagreement": 2.1532255145562118e-16,
+        "independent_binary64_max_tv_disagreement": 1.0473392986209973e-15,
+        "independent_excess_tolerance": 1e-14
+      }
+    },
+    {
+      "task": "native-live-attention-r1",
+      "source": "live_host",
+      "state": {
+        "session": "9f8857f0ef58876d76a0f8309aa4224c76e7fe3205615688a1997098b1478f51",
+        "tokens": [
+          40,
+          6423,
+          4442,
+          291
+        ],
+        "revision": 1,
+        "position": 1,
+        "readout_revision": 0,
+        "weight_chain": "sha256:3185767ed523b7f9363b3893976428b1657c457df498e6d7e251f05680a2b653",
+        "full_logits_sha256": "9daff949fe442b54ff47738ef641f371b4e67a105dfb1ee8f1219467ee728733",
+        "emitted_tokens": 1
+      },
+      "subject_revision_sha256": "sha256:5e89a3d75f167145b016270b9949e8e83130103a4592821a79c89907ebadb741",
+      "frame_id": "sha256:ec744b53b3a6de196c752d570bf66f9cb3d745a98b986bcc9352f500d26420cd",
+      "worker_forward_counts": {
+        "live_attention_observe": 1,
+        "attention_cache_bound": 0,
+        "attention_cache_bound_summary": 0,
+        "derive_results": 0
+      },
+      "preserved_state_fields": {
+        "session": true,
+        "tokens": true,
+        "revision": true,
+        "position": true,
+        "readout_revision": true,
+        "weight_chain": true,
+        "full_logits_sha256": true,
+        "emitted_tokens": true
+      },
+      "prediction_reused": true,
+      "observed_kernel_calls": 24,
+      "query_rows": 1344,
+      "visible_pairs": 3360,
+      "reference_context_l2_upper": 2.951634083396032,
+      "reference_replay_context_l2": 1.112162269424177,
+      "layer_zero": {
+        "context_l2_upper": 0.001875841320274995,
+        "replay_context_l2": 0.0018758413202749928,
+        "independent_replay_context_l2": 0.0018758413202749986,
+        "value_box_diameter_upper": 0.0,
+        "max_value_error_upper": 0.001875841320274995,
+        "id": "sha256:3a9bd7cdff62fd016356eb6b33ea85e173a22fbc4c83be69ebac713bd1926d7f",
+        "heads": 14,
+        "kv_heads": 2,
+        "scale": 0.125,
+        "query_rows": 56,
+        "visible_pairs": 140,
+        "value_sha256": "sha256:cd7d1fec0249ba51138419377db9b1af6ec264be6a75edebe82cb873fec417fa",
+        "independent_binary64_max_context_l2_disagreement": 5.854691731421724e-18,
+        "independent_binary64_max_tv_disagreement": 1.0473392986209973e-15,
+        "independent_excess_tolerance": 1e-14
+      }
+    }
+  ],
+  "scope": "One resident full-prefix forward per goal; 8-bit packed symmetric-grid reference replay of actual native K/V, before output projection."
+}

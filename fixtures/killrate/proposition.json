@@ -1,0 +1,91 @@
+{
+  "rule_family": "proposition",
+  "rules": [
+    "proposition.sound",
+    "proposition.reference_acceptance_sound",
+    "proposition.law_revision_sound",
+    "proposition.law_quality_order_sound",
+    "proposition.reference_evidence_sound"
+  ],
+  "covered_rules": [
+    "proposition.sound",
+    "proposition.law_revision_sound",
+    "proposition.law_quality_order_sound",
+    "proposition.reference_evidence_sound"
+  ],
+  "killrate_families": [
+    "proposition"
+  ],
+  "default_baseline": "crates/atlas-check/src/rules/proposition/tests.rs 的 proposition() / revision() / quality_order() / reference_evidence()（各自 intact_*_passes 正例）",
+  "mutations": [
+    {
+      "check": "proposition.falsifier_direction",
+      "family": "proposition",
+      "pointer": "/falsifier/direction",
+      "replacement": "sideways",
+      "mutation": "把证伪方向改成未定义的 sideways",
+      "rationale": "direction 必须是可判定的比较方向；未知方向不得放行",
+      "source_test": "crates/atlas-check/src/rules/proposition/tests.rs::bad_falsifier_direction_is_rejected",
+      "baseline": "crates/atlas-check/src/rules/proposition/tests.rs::proposition()（intact_proposition_passes）"
+    },
+    {
+      "check": "proposition.revision_retracted_empty",
+      "family": "proposition",
+      "pointer": "/retracted",
+      "replacement": [],
+      "mutation": "把应撤回的规律列表抹空",
+      "rationale": "retracted 必须由最大一致子集复算（负例基线里是 [\"law.p1\"]）",
+      "source_test": "crates/atlas-check/src/rules/proposition/tests.rs::tampered_retracted_is_rejected",
+      "baseline": "crates/atlas-check/src/rules/proposition/tests.rs::revision()（intact_revision_passes）"
+    },
+    {
+      "check": "proposition.revision_authority_escalation",
+      "family": "proposition",
+      "pointer": "/authority",
+      "replacement": "user_ratified",
+      "mutation": "修订提案自称已获用户批准",
+      "rationale": "修订属动作半环，提案不得自升级权威",
+      "source_test": "crates/atlas-check/src/rules/proposition/tests.rs::tampered_revision_authority_is_rejected",
+      "baseline": "crates/atlas-check/src/rules/proposition/tests.rs::revision()"
+    },
+    {
+      "check": "proposition.quality_front_lie",
+      "family": "proposition",
+      "pointer": "/report/front",
+      "replacement": [
+        "law.b"
+      ],
+      "mutation": "把质量前沿从 law.a 改成 law.b",
+      "rationale": "front 必须按声明轴与支撑数复算（law.a 有 2 条支撑）",
+      "source_test": "crates/atlas-check/src/rules/proposition/tests.rs::tampered_quality_front_is_rejected",
+      "baseline": "crates/atlas-check/src/rules/proposition/tests.rs::quality_order()（intact_quality_order_passes）"
+    },
+    {
+      "check": "proposition.reference_evidence_supplied_empty",
+      "family": "proposition",
+      "pointer": "/supplied",
+      "replacement": [],
+      "mutation": "把已供给的统计量列表抹空",
+      "rationale": "supplied 必须由 supplies 与证据复算",
+      "source_test": "crates/atlas-check/src/rules/proposition/tests.rs::tampered_reference_evidence_supplied_is_rejected",
+      "baseline": "crates/atlas-check/src/rules/proposition/tests.rs::reference_evidence()（intact_reference_evidence_passes）"
+    },
+    {
+      "check": "proposition.reference_evidence_assessment_lie",
+      "family": "proposition",
+      "pointer": "/assessment/status",
+      "replacement": "insufficient",
+      "mutation": "把内嵌判定状态改成 insufficient",
+      "rationale": "assessment 必须与按声明复算的结果一致（原为 answerable）",
+      "source_test": "crates/atlas-check/src/rules/proposition/tests.rs::tampered_reference_evidence_assessment_is_rejected",
+      "baseline": "crates/atlas-check/src/rules/proposition/tests.rs::reference_evidence()"
+    }
+  ],
+  "uncovered_rules": [
+    {
+      "rule": "proposition.reference_acceptance_sound",
+      "reason": "负例 tampered_accepted_flag_is_rejected 在生成产物**之前**改参照域（r.domain.axes 加 norm_kind），再把 accepted 从 false 翻成 true；干净基线 acceptance() 的 accepted 本就是 true，单点翻转是空操作。产物级篡改需要 ReferenceAcceptance 里参照域的确切指针，需调用方补充变异声明。"
+    }
+  ],
+  "notes": []
+}

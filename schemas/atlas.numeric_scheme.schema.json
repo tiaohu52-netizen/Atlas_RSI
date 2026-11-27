@@ -1,0 +1,46 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "dtype 与算术语义声明（`atlas.numeric_scheme/1`）。",
+  "properties": {
+    "fma_contraction": {
+      "description": "FMA 收缩策略（`on` / `off` / `declared_unknown`）。",
+      "type": "string"
+    },
+    "overflow_observed": {
+      "description": "是否观测到溢出（`null` = 未声明）。",
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "rounding": {
+      "description": "舍入模式（`nearest_even` / `toward_zero` / ...）。",
+      "type": "string"
+    },
+    "schema": {
+      "description": "固定为 [`crate::SCHEMA_NUMERIC_SCHEME`]。",
+      "type": "string"
+    },
+    "significand_bits": {
+      "description": "有效位数 `p`（含隐式位）；`u = 2^-p`。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "underflow_ftz": {
+      "description": "下溢/FTZ 语义声明（`null` = 未声明）。",
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "fma_contraction",
+    "rounding",
+    "schema",
+    "significand_bits"
+  ],
+  "title": "NumericScheme",
+  "type": "object"
+}

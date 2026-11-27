@@ -1,0 +1,16 @@
+/// Directional slope with perturbation ±h, assuming h is positive.
+formula central_directional_slope<u>(positive: u, negative: u, h: scalar) -> u =
+  (positive - negative) / (2.0 * h)
+
+/// Cancel the second-order term when centred differences at h and h/2 admit a smooth expansion.
+formula richardson_centered_slope<u>(coarse: u, fine: u) -> u = (4.0 * fine - coarse) / 3.0
+
+/// For a predictive mixture the cumulative log loss is at most this value for each expert.
+formula prior_code_length(prior_mass: ratio) -> nat = -log(prior_mass)
+formula prequential_expert_bound(expert_loss: nat, prior_mass: ratio) -> nat =
+  expert_loss + prior_code_length(prior_mass)
+
+/// For centered losses (loss-center)/scale and positive dimensionless tilt beta.
+/// log_partition is log E_prior exp(beta * centered_loss). radius is KL(Q || prior) in nats.
+formula kl_shift_dual_bound<u>(center: u, scale: u, log_partition: scalar, radius: scalar, beta: scalar) -> u =
+  center + scale * ((log_partition + radius) / beta)

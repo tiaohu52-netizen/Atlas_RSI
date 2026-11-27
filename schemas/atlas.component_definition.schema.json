@@ -1,0 +1,327 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "CompositionStep": {
+      "description": "A DAG composition step. Steps execute only from explicit named bindings.",
+      "properties": {
+        "id": {
+          "description": "Local step id.",
+          "type": "string"
+        },
+        "inputs": {
+          "additionalProperties": {
+            "$ref": "#/definitions/InputValue"
+          },
+          "description": "Named input sources; composition resolves these before invocation.",
+          "type": "object"
+        },
+        "operation": {
+          "description": "Operation invoked by this step.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "inputs",
+        "operation"
+      ],
+      "type": "object"
+    },
+    "InputValue": {
+      "description": "Inline or content-addressed input. Missing is not an implicit null.",
+      "oneOf": [
+        {
+          "description": "Full typed JSON value.",
+          "properties": {
+            "kind": {
+              "enum": [
+                "inline"
+              ],
+              "type": "string"
+            },
+            "value": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/TypedValue"
+                }
+              ],
+              "description": "Typed value."
+            }
+          },
+          "required": [
+            "kind",
+            "value"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Existing store object. Expected schema must be declared by the caller.",
+          "properties": {
+            "kind": {
+              "enum": [
+                "artifact"
+              ],
+              "type": "string"
+            },
+            "object": {
+              "description": "Content-addressed object id, with optional sha256 prefix.",
+              "type": "string"
+            },
+            "schema": {
+              "description": "Declared schema identity.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "object",
+            "schema"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Resolve a named global input or a previous step's typed output.",
+          "properties": {
+            "kind": {
+              "enum": [
+                "named"
+              ],
+              "type": "string"
+            },
+            "name": {
+              "description": "Global/step binding name.",
+              "type": "string"
+            },
+            "schema": {
+              "description": "Expected schema identity.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "name",
+            "schema"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Step output grouped under its operation output schema; status stays separate.",
+          "properties": {
+            "kind": {
+              "enum": [
+                "step"
+              ],
+              "type": "string"
+            },
+            "pointer": {
+              "description": "JSON Pointer inside that step's value; empty means the whole value.",
+              "type": "string"
+            },
+            "schema": {
+              "description": "Schema of the extracted value.",
+              "type": "string"
+            },
+            "step": {
+              "description": "Ready step id.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "pointer",
+            "schema",
+            "step"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Extract a JSON Pointer from another typed value/artifact.",
+          "properties": {
+            "kind": {
+              "enum": [
+                "extract"
+              ],
+              "type": "string"
+            },
+            "pointer": {
+              "description": "RFC 6901 JSON Pointer.",
+              "type": "string"
+            },
+            "schema": {
+              "description": "Extracted value's schema identity.",
+              "type": "string"
+            },
+            "source": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/InputValue"
+                }
+              ],
+              "description": "Source value binding."
+            }
+          },
+          "required": [
+            "kind",
+            "pointer",
+            "schema",
+            "source"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "An explicit unavailable value, with an unlock reason.",
+          "properties": {
+            "kind": {
+              "enum": [
+                "missing"
+              ],
+              "type": "string"
+            },
+            "reason": {
+              "description": "Why it is unavailable and how to unlock it.",
+              "type": "string"
+            },
+            "schema": {
+              "description": "Schema that would be required.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "reason",
+            "schema"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "Port": {
+      "description": "An operation input/output socket.",
+      "properties": {
+        "description": {
+          "description": "What this value means and how it may be consumed.",
+          "type": "string"
+        },
+        "name": {
+          "description": "Name used in an operation invocation.",
+          "type": "string"
+        },
+        "required": {
+          "description": "Whether the operation can return needs_input without it.",
+          "type": "boolean"
+        },
+        "schema": {
+          "description": "Required value schema id; a version is part of identity.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "description",
+        "name",
+        "required",
+        "schema"
+      ],
+      "type": "object"
+    },
+    "TypedOutput": {
+      "description": "One step whose value is the composition's typed output.",
+      "properties": {
+        "schema": {
+          "description": "Schema the invoking operation declares and returns.",
+          "type": "string"
+        },
+        "step": {
+          "description": "Step id providing the value; must also appear in `outputs`.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema",
+        "step"
+      ],
+      "type": "object"
+    },
+    "TypedValue": {
+      "description": "A named JSON evidence value with a stable schema identity.",
+      "properties": {
+        "schema": {
+          "description": "Stable schema id, including version.",
+          "type": "string"
+        },
+        "value": {
+          "description": "Actual evidence value. Missing is a separate ValueState."
+        }
+      },
+      "required": [
+        "schema",
+        "value"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "A composition promoted to a registered, versioned operation./// The definition is data: it declares the public ports, the DAG, and the operation versions it was registered against. Execution still goes through `atlas-assembly` and preserves every inner step receipt.",
+  "properties": {
+    "id": {
+      "description": "Globally stable operation id.",
+      "type": "string"
+    },
+    "inputs": {
+      "description": "Public input ports. Each port name is a global binding used by steps.",
+      "items": {
+        "$ref": "#/definitions/Port"
+      },
+      "type": "array"
+    },
+    "locked_operations": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "default": {},
+      "description": "Operation versions resolved at registration time.",
+      "type": "object"
+    },
+    "outputs": {
+      "description": "Step ids whose outputs are retained.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "description": "Schema id.",
+      "type": "string"
+    },
+    "steps": {
+      "description": "Ordered DAG steps.",
+      "items": {
+        "$ref": "#/definitions/CompositionStep"
+      },
+      "type": "array"
+    },
+    "typed_output": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/TypedOutput"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Declared typed terminal value: the composition is a **producer of that schema**, not only of the FC1 result envelope.\n\nThis is the edge that lets a crystallized path re-enter `capability plan`, `capability closure` and `capability discover`: a composition without a declared typed output produces `atlas.composition_result/1`, which no domain consumer eats. The step receipts stay in the operation provenance either way."
+    },
+    "version": {
+      "description": "Operation contract version.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "inputs",
+    "outputs",
+    "schema",
+    "steps",
+    "version"
+  ],
+  "title": "CompositionDefinition",
+  "type": "object"
+}

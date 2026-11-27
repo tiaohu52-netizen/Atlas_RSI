@@ -1,0 +1,58 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "判定面增益：已知好接受率减去已知坏误收率（Youden's J）。\n\n接受一切的裁判两项都是 1，增益 0；拒绝一切的裁判两项都是 0，增益也是 0。 只有「接受已知好、拒绝已知坏」才给出正增益，因此这个读数不是准确率的别名。",
+  "properties": {
+    "digest": {
+      "description": "摘要。",
+      "type": "string"
+    },
+    "discriminative": {
+      "description": "是否有判别力（判定差严格为正）。",
+      "type": "boolean"
+    },
+    "false_accept_rate": {
+      "description": "已知坏样本的误收率。",
+      "format": "double",
+      "type": "number"
+    },
+    "judge_version": {
+      "description": "判据版本。",
+      "type": "string"
+    },
+    "schema": {
+      "description": "契约 id。",
+      "type": "string"
+    },
+    "sealed_digest": {
+      "description": "校准绑定的封存集摘要。",
+      "type": "string"
+    },
+    "true_accept_rate": {
+      "description": "已知好样本的接受率。",
+      "format": "double",
+      "type": "number"
+    },
+    "witness": {
+      "description": "人话读数。",
+      "type": "string"
+    },
+    "youden_j": {
+      "description": "判定差：`true_accept_rate - false_accept_rate`。",
+      "format": "double",
+      "type": "number"
+    }
+  },
+  "required": [
+    "digest",
+    "discriminative",
+    "false_accept_rate",
+    "judge_version",
+    "schema",
+    "sealed_digest",
+    "true_accept_rate",
+    "witness",
+    "youden_j"
+  ],
+  "title": "RsiJudgeGain",
+  "type": "object"
+}

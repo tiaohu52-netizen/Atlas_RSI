@@ -1,0 +1,5 @@
+/// Hedge 型遗憾界（leading 阶 `√(T·log N)`）。
+formula online_hedge_bound(t: scalar, n_experts: scalar) -> scalar = sqrt(t * log(n_experts))
+
+/// 跟随正则化 leader 的 `O(√T)` 型界。
+formula online_ftrl_bound(t: scalar) -> scalar = sqrt(t)

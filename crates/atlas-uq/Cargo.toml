@@ -1,0 +1,24 @@
+[package]
+name = "atlas-uq"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "不确定性量化的数值方法：PCE 系数 / Sobol 主-总-交互指数 / Morris 基本效应；零模型、零 payload"
+
+# 依赖纪律与其余 K 系列 crate 一致：serde / serde_json / schemars。
+# 数学定义落在公式语言（crates/atlas-formula/formulas/uq.atlas）与本 crate 的纯函数里；
+# 不读任何权重 payload，不加载任何模型，不执行前向。
+[features]
+default = ["schema"]
+schema = ["dep:schemars"]
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+schemars = { workspace = true, optional = true }
+
+[dev-dependencies]
+serde_json = { workspace = true }
+# 公式一致性测试：逐条对照公式行与 Rust 求值器。
+atlas-formula = { path = "../atlas-formula" }

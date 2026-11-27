@@ -1,0 +1,91 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "RsiSplitSizes": {
+      "description": "三等分规模。",
+      "properties": {
+        "dev": {
+          "description": "开发集任务数（improver 可见，用于竞争候选）。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "sealed": {
+          "description": "封存集任务数（improver 不可见，用于封存集比较）。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "train": {
+          "description": "训练面任务数（合成 BF16 模型在这里训练；种植模型保留为公开任务面）。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "dev",
+        "sealed",
+        "train"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "一次课程实验的完整请求；课程报告只靠它复算。",
+  "properties": {
+    "candidates_per_round": {
+      "description": "每个阶段每轮候选预算。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "capture_kind": {
+      "description": "捕获来源（`sim` / `planted`）。",
+      "type": "string"
+    },
+    "difficulties": {
+      "description": "难度阶梯，必须严格递增。",
+      "items": {
+        "format": "uint32",
+        "minimum": 0.0,
+        "type": "integer"
+      },
+      "type": "array"
+    },
+    "main_policy": {
+      "description": "每个阶段的主链策略。",
+      "type": "string"
+    },
+    "rounds": {
+      "description": "每个阶段跑几轮。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "seed": {
+      "description": "捕获种子（每个难度用同一颗种子，难度不同即捕获不同）。",
+      "format": "uint64",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "split": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/RsiSplitSizes"
+        }
+      ],
+      "description": "每个难度上的三等分规模。"
+    }
+  },
+  "required": [
+    "candidates_per_round",
+    "capture_kind",
+    "difficulties",
+    "main_policy",
+    "rounds",
+    "seed",
+    "split"
+  ],
+  "title": "RsiCurriculumRequest",
+  "type": "object"
+}

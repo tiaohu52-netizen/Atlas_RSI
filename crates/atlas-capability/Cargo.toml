@@ -1,0 +1,17 @@
+[package]
+name = "atlas-capability"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "能力协商：问题/量 × 声明的访问面 × 可用 adapter/backend → answerable / partial / needs_backend / undetermined（缺哪条边点名）"
+
+[dependencies]
+# 计划结晶复用共享计划的执行收据与组合定义契约，不在这里重抄第二份结构。
+atlas-assembly-contract = { path = "../atlas-assembly-contract" }
+atlas-digest = { path = "../atlas-digest" }
+serde = { workspace = true }
+serde_json = { workspace = true }
+schemars = { workspace = true }
+sha2 = { workspace = true }
+hex = { workspace = true }

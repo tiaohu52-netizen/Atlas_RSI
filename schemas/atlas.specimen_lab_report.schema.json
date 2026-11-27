@@ -1,0 +1,4364 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "AlternativeSearch": {
+      "description": "Multi-target alternative search result.",
+      "properties": {
+        "cost": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/SearchCost"
+            }
+          ],
+          "description": "Declaration-only search effort; not model execution cost."
+        },
+        "excluded": {
+          "description": "Immutable caller-supplied hard exclusions, sorted and deduplicated.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "inputs": {
+          "description": "Caller-provided values, canonically ordered by name then schema.",
+          "items": {
+            "$ref": "#/definitions/NamedValue"
+          },
+          "type": "array"
+        },
+        "max_routes_per_target": {
+          "description": "Per-target upper bound on unique routes.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "max_solves": {
+          "description": "Request-wide upper bound on `plan_named` calls.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "routes": {
+          "description": "Routes interleaved in fair target-search order.",
+          "items": {
+            "$ref": "#/definitions/Route"
+          },
+          "type": "array"
+        },
+        "solves": {
+          "description": "Total `plan_named` calls across every target.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "targets": {
+          "description": "Per-target outcomes in first-requested order.",
+          "items": {
+            "$ref": "#/definitions/TargetSearch"
+          },
+          "type": "array"
+        },
+        "truncated": {
+          "description": "True iff at least one target has an unsearched FIFO branch.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "cost",
+        "excluded",
+        "inputs",
+        "max_routes_per_target",
+        "max_solves",
+        "routes",
+        "solves",
+        "targets",
+        "truncated"
+      ],
+      "type": "object"
+    },
+    "Answer": {
+      "oneOf": [
+        {
+          "properties": {
+            "kind": {
+              "enum": [
+                "value"
+              ],
+              "type": "string"
+            },
+            "value": {
+              "format": "double",
+              "type": "number"
+            }
+          },
+          "required": [
+            "kind",
+            "value"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "kind": {
+              "enum": [
+                "unidentifiable"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "kind": {
+              "enum": [
+                "abstain"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "ArenaConfig": {
+      "description": "Dev order is the relative order in the supplied task slice after filtering by split. Exactly `rounds * candidates_per_round` distinct dev offers are scheduled, one chosen per window. Extra inputs are charged for materialization but cannot supply feedback.",
+      "properties": {
+        "absolute_tolerance": {
+          "description": "One caller-declared absolute tolerance in the question's units, including calibration.",
+          "format": "double",
+          "type": "number"
+        },
+        "calibration_z": {
+          "description": "Caller-declared positive normal quantile for Foundry's Wilson intervals.",
+          "format": "double",
+          "type": "number"
+        },
+        "candidates_per_round": {
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "max_protocol_units_per_arm": {
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "rounds": {
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "absolute_tolerance",
+        "calibration_z",
+        "candidates_per_round",
+        "max_protocol_units_per_arm",
+        "rounds"
+      ],
+      "type": "object"
+    },
+    "ArenaReport": {
+      "properties": {
+        "arms": {
+          "items": {
+            "$ref": "#/definitions/ArmReport"
+          },
+          "type": "array"
+        },
+        "calibration": {
+          "$ref": "#/definitions/CalibrationAudit"
+        },
+        "config": {
+          "$ref": "#/definitions/ArenaConfig"
+        },
+        "contrasts": {
+          "description": "Pairwise last-vs-last contrasts on identical rows (including negative and null results).",
+          "items": {
+            "$ref": "#/definitions/ArmContrast"
+          },
+          "type": "array"
+        },
+        "cost_basis": {
+          "description": "The reported counts are logical protocol events, not model FLOPs or timings.",
+          "type": "string"
+        },
+        "dev_sealed_cohort_overlap": {
+          "description": "A nonempty overlap precludes an unseen-cohort claim. Even disjoint labels are declarations, not proof that two mechanisms or physical models are independent.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "protocol": {
+          "type": "string"
+        },
+        "shared_contrast_judgments": {
+          "description": "Post-tournament comparisons are shared analysis, not hidden work by the winning arm.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "tasks": {
+          "items": {
+            "$ref": "#/definitions/TaskCard"
+          },
+          "type": "array"
+        },
+        "tournament_commitment": {
+          "description": "Binds every arm's final panel submission before any final opening. Not a timestamp.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "arms",
+        "calibration",
+        "config",
+        "contrasts",
+        "cost_basis",
+        "dev_sealed_cohort_overlap",
+        "protocol",
+        "shared_contrast_judgments",
+        "tasks",
+        "tournament_commitment"
+      ],
+      "type": "object"
+    },
+    "Arm": {
+      "enum": [
+        "frozen",
+        "constructor_only",
+        "instrument_only",
+        "both"
+      ],
+      "type": "string"
+    },
+    "ArmContrast": {
+      "properties": {
+        "candidate_arm": {
+          "$ref": "#/definitions/Arm"
+        },
+        "comparison": {
+          "$ref": "#/definitions/Comparison"
+        },
+        "reference_arm": {
+          "$ref": "#/definitions/Arm"
+        }
+      },
+      "required": [
+        "candidate_arm",
+        "comparison",
+        "reference_arm"
+      ],
+      "type": "object"
+    },
+    "ArmReport": {
+      "properties": {
+        "arm": {
+          "$ref": "#/definitions/Arm"
+        },
+        "costs": {
+          "$ref": "#/definitions/ProtocolCost"
+        },
+        "dev": {
+          "items": {
+            "$ref": "#/definitions/DevRound"
+          },
+          "type": "array"
+        },
+        "final_commitment_digest": {
+          "type": "string"
+        },
+        "final_openings": {
+          "description": "Same ordered final panel in each arm, with a separate credit decision for each epoch.",
+          "items": {
+            "$ref": "#/definitions/Opening"
+          },
+          "type": "array"
+        },
+        "history": {
+          "items": {
+            "$ref": "#/definitions/Version"
+          },
+          "type": "array"
+        },
+        "total_protocol_units": {
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "versus_history": {
+          "description": "Each earlier checkpoint compared to the preregistered last checkpoint, not a maximum.",
+          "items": {
+            "$ref": "#/definitions/HistoryComparison"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "arm",
+        "costs",
+        "dev",
+        "final_commitment_digest",
+        "final_openings",
+        "history",
+        "total_protocol_units",
+        "versus_history"
+      ],
+      "type": "object"
+    },
+    "ArtifactRef": {
+      "description": "一次工件消费的类型化引用。\n\n`digest` 是内容寻址，`id` 是运行标识；两者一起唯一定位一次产物。",
+      "properties": {
+        "digest": {
+          "description": "内容地址；必须是 `sha256:` 前缀加 64 位小写十六进制。",
+          "type": "string"
+        },
+        "id": {
+          "description": "生成方给的对象或运行标识；去首尾空白后必须非空。",
+          "type": "string"
+        },
+        "kind": {
+          "description": "生成方自述的稳定种类名：去首尾空白后非空、无控制字符、不超过 64 个字符。",
+          "type": "string"
+        },
+        "level": {
+          "description": "证据层级；必须是 [`LEVEL_OBJECT`]、[`LEVEL_MEASUREMENT`]、 [`LEVEL_DERIVED`]、[`LEVEL_VERDICT`] 之一。",
+          "type": "string"
+        },
+        "precision": {
+          "description": "虚构模型精度合同层级；`Some` 时必须是 P0–P4 之一， `None` 表示该引用不参与精度合同。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "schema": {
+          "description": "产物契约 id；去首尾空白后必须非空。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "digest",
+        "id",
+        "kind",
+        "level",
+        "schema"
+      ],
+      "type": "object"
+    },
+    "AttentionCase": {
+      "additionalProperties": false,
+      "description": "A scalar input per token, with vector-valued linear projections and no bias, positional transform or dropout. All coordinates are zero-based.",
+      "properties": {
+        "abs_tolerance": {
+          "description": "Absolute tolerance for comparisons, not a bound on all floating-point error.",
+          "format": "double",
+          "type": "number"
+        },
+        "edit_coordinate": {
+          "description": "Coordinate of the V projection coefficient, not an activation or cache index.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "edit_delta": {
+          "description": "Add this to the stored baseline coefficient, then round to parameter_dtype.",
+          "format": "double",
+          "type": "number"
+        },
+        "edit_head": {
+          "description": "Edit the physical V coefficient used by this logical query head.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "input": {
+          "description": "Entire sequence; the causal mask at t is exactly 0..=t.",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "key": {
+          "description": "[parent KV group][key coordinate]. Groups are contiguous and equally sized.",
+          "items": {
+            "items": {
+              "format": "double",
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "type": "array"
+        },
+        "parameter_dtype": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/ParameterDtype"
+            }
+          ],
+          "description": "Requested parameter storage precision; no implicit precision or casts on input."
+        },
+        "position": {
+          "description": "Position for the edit, gradient and blind-question readouts; all rows still run.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "query": {
+          "description": "[query head][key coordinate]. Head h projects x to x * query[h].",
+          "items": {
+            "items": {
+              "format": "double",
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "type": "array"
+        },
+        "readout": {
+          "description": "[query head][value coordinate]. Dot with each head output, then sum heads.",
+          "items": {
+            "items": {
+              "format": "double",
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "type": "array"
+        },
+        "value": {
+          "description": "[parent KV group][value coordinate]. Key and value widths may differ.",
+          "items": {
+            "items": {
+              "format": "double",
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "abs_tolerance",
+        "edit_coordinate",
+        "edit_delta",
+        "edit_head",
+        "input",
+        "key",
+        "parameter_dtype",
+        "position",
+        "query",
+        "readout",
+        "value"
+      ],
+      "type": "object"
+    },
+    "AttentionReading": {
+      "description": "Researcher-side certificate. Only `Question` is passed to a blind selector.",
+      "properties": {
+        "baseline_max_abs_difference": {
+          "description": "Largest absolute baseline difference over every head coordinate and readout, all rows.",
+          "format": "double",
+          "type": "number"
+        },
+        "conditions": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/AttentionCase"
+            }
+          ],
+          "description": "Replays the weights, observation position, requested edit, precision and tolerance."
+        },
+        "edits_distinguishable": {
+          "description": "Whether that difference exceeds the request's absolute tolerance.",
+          "type": "boolean"
+        },
+        "expanded_baseline": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/ForwardTrace"
+            }
+          ],
+          "description": "Unedited expanded execution (not a clone of the shared trace)."
+        },
+        "expanded_binding": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Binding"
+            }
+          ],
+          "description": "Expanded-side map. Equal-valued slots here are independent writable copies."
+        },
+        "forecast": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/EditForecast"
+            }
+          ],
+          "description": "Independently forecast before execution; no observed activations, edits or logits as inputs."
+        },
+        "group_size": {
+          "description": "Number of query heads per parent KV group, from the attention quotient primitive.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "observed_shared_secant": {
+          "description": "Measured shared readout difference divided by the actual stored change. None for zero step.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "output_only_witness": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/OutputOnlyWitness"
+            }
+          ],
+          "description": "Constructive output-only ambiguity (or the singleton-group negative control)."
+        },
+        "shared_baseline": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/ForwardTrace"
+            }
+          ],
+          "description": "Unedited shared execution."
+        },
+        "shared_binding": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Binding"
+            }
+          ],
+          "description": "Logical head → physical slot → parent group, before and after shared-side edits."
+        },
+        "shared_edit": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/EditReading"
+            }
+          ],
+          "description": "A single physical write to the shared model."
+        },
+        "shared_minus_single_delta": {
+          "description": "Difference of the observed readout deltas at the requested position, shared minus local.",
+          "format": "double",
+          "type": "number"
+        },
+        "single_copy_edit": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/EditReading"
+            }
+          ],
+          "description": "A single physical write to the selected expanded copy."
+        },
+        "synchronized_edit": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/EditReading"
+            }
+          ],
+          "description": "A write to every expanded copy descended from the selected parent slot."
+        },
+        "synchronized_max_abs_difference": {
+          "description": "Same comparison after the shared and synchronized edits, respectively.",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "baseline_max_abs_difference",
+        "conditions",
+        "edits_distinguishable",
+        "expanded_baseline",
+        "expanded_binding",
+        "forecast",
+        "group_size",
+        "output_only_witness",
+        "shared_baseline",
+        "shared_binding",
+        "shared_edit",
+        "shared_minus_single_delta",
+        "single_copy_edit",
+        "synchronized_edit",
+        "synchronized_max_abs_difference"
+      ],
+      "type": "object"
+    },
+    "Binding": {
+      "description": "Both K and V follow this mapping. Slot IDs are local to a materialization.",
+      "properties": {
+        "head_to_slot": {
+          "description": "Logical query head → writable physical K/V slot in this specimen.",
+          "items": {
+            "format": "uint",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "slot_to_parent": {
+          "description": "Physical K/V slot → source row in the request's parent K/V projections.",
+          "items": {
+            "format": "uint",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "head_to_slot",
+        "slot_to_parent"
+      ],
+      "type": "object"
+    },
+    "CalibrationAudit": {
+      "properties": {
+        "answer_judgments": {
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "control_reveals": {
+          "description": "Shared one-time control costs, not charged four times as policy work.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "controls": {
+          "items": {
+            "$ref": "#/definitions/JudgeControl"
+          },
+          "type": "array"
+        },
+        "passed_controls": {
+          "description": "Passing the planted examples is not a population error bound (see the Wilson CIs).",
+          "type": "boolean"
+        },
+        "proposal_judgments": {
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "result": {
+          "$ref": "#/definitions/JudgeCalibration"
+        }
+      },
+      "required": [
+        "answer_judgments",
+        "control_reveals",
+        "controls",
+        "passed_controls",
+        "proposal_judgments",
+        "result"
+      ],
+      "type": "object"
+    },
+    "CalibrationCase": {
+      "description": "一个封存校准样本及其裁判判定。",
+      "properties": {
+        "case_id": {
+          "description": "样本 id（唯一）。",
+          "type": "string"
+        },
+        "evidence": {
+          "description": "证据指针（封存样本 + 裁判输出）。",
+          "type": "string"
+        },
+        "judge_verdict": {
+          "description": "裁判判定（[`JUDGE_VERDICTS`] 之一）。",
+          "type": "string"
+        },
+        "kind": {
+          "description": "样本类别（[`CASE_KINDS`] 之一）。",
+          "type": "string"
+        },
+        "rule_family": {
+          "description": "规则族（哪族规则受测）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "case_id",
+        "evidence",
+        "judge_verdict",
+        "kind",
+        "rule_family"
+      ],
+      "type": "object"
+    },
+    "CapabilityPlan": {
+      "description": "A deterministic multi-hop plan from caller-provided schemas to one target.",
+      "properties": {
+        "complete": {
+          "description": "True when every required input was resolved.",
+          "type": "boolean"
+        },
+        "id": {
+          "description": "Stable plan id.",
+          "type": "string"
+        },
+        "inputs": {
+          "description": "Caller-provided inputs.",
+          "items": {
+            "$ref": "#/definitions/PlanInput"
+          },
+          "type": "array"
+        },
+        "meta": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "Open metadata.",
+          "type": "object"
+        },
+        "missing": {
+          "default": [],
+          "description": "Unresolved schemas; empty only when `complete`.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "nodes": {
+          "description": "Operation nodes in dependency order.",
+          "items": {
+            "$ref": "#/definitions/PlanNode"
+          },
+          "type": "array"
+        },
+        "roots": {
+          "description": "Target source (`cell:<id>` or `input:<name>`).",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "schema": {
+          "description": "Schema id; must equal [`SCHEMA_CAPABILITY_PLAN`].",
+          "type": "string"
+        },
+        "target_schema": {
+          "description": "Wanted output schema.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "complete",
+        "id",
+        "inputs",
+        "nodes",
+        "roots",
+        "schema",
+        "target_schema"
+      ],
+      "type": "object"
+    },
+    "CaseCooperation": {
+      "additionalProperties": false,
+      "properties": {
+        "case_id": {
+          "type": "string"
+        },
+        "report": {
+          "$ref": "#/definitions/CooperationReport"
+        }
+      },
+      "required": [
+        "case_id",
+        "report"
+      ],
+      "type": "object"
+    },
+    "Checkpoint": {
+      "additionalProperties": false,
+      "properties": {
+        "examples_seen": {
+          "description": "Presentations in this checkpoint's own batch; excludes its ancestry and dev probes.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "parent_state_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "state_id": {
+          "type": "string"
+        },
+        "weights": {
+          "description": "[gain on matching value, gain on scaled terminal cue].",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": "array"
+        }
+      },
+      "required": [
+        "examples_seen",
+        "state_id",
+        "weights"
+      ],
+      "type": "object"
+    },
+    "Checkpoint2": {
+      "description": "Epoch zero is the common frozen opponent. One checkpoint per round is retained even if it was worse or unchanged; final evaluation never picks the best epoch after the fact.",
+      "properties": {
+        "constructor": {
+          "$ref": "#/definitions/ConstructorPolicy"
+        },
+        "instrument": {
+          "$ref": "#/definitions/InstrumentPolicy"
+        }
+      },
+      "required": [
+        "constructor",
+        "instrument"
+      ],
+      "type": "object"
+    },
+    "Comparison": {
+      "properties": {
+        "judge_accepts": {
+          "description": "Output of the tested judge, not the label of a calibration fixture.",
+          "type": "boolean"
+        },
+        "old_capability": {
+          "$ref": "#/definitions/OldCapability"
+        },
+        "regression": {
+          "$ref": "#/definitions/PairedScore"
+        },
+        "sealed": {
+          "$ref": "#/definitions/PairedScore"
+        },
+        "sealed_by_cohort": {
+          "additionalProperties": {
+            "$ref": "#/definitions/PairedScore"
+          },
+          "description": "Post-reveal breakdown only; no cohort reaches either policy.",
+          "type": "object"
+        },
+        "sealed_by_target": {
+          "additionalProperties": {
+            "$ref": "#/definitions/PairedScore"
+          },
+          "type": "object"
+        },
+        "supports_proposal": {
+          "description": "A proposal has evidence on this finite panel only, and only with a non-vacuous regression and passing independent controls. Never an instruction to promote a policy.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "judge_accepts",
+        "old_capability",
+        "regression",
+        "sealed",
+        "sealed_by_cohort",
+        "sealed_by_target",
+        "supports_proposal"
+      ],
+      "type": "object"
+    },
+    "Comparison2": {
+      "properties": {
+        "absolute_error": {
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "observed": {
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "prediction": {
+          "$ref": "#/definitions/Prediction"
+        },
+        "status": {
+          "$ref": "#/definitions/TransferStatus"
+        }
+      },
+      "required": [
+        "prediction",
+        "status"
+      ],
+      "type": "object"
+    },
+    "CompositionReading": {
+      "description": "交互项读数：逐位置非加性 + 可加性判定。",
+      "properties": {
+        "arm_descriptors": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "臂描述符（回显）。",
+          "type": "object"
+        },
+        "interaction": {
+          "description": "逐位置交互项 `y_AB − y_A − y_B + y_0`。",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "mean_abs_interaction": {
+          "description": "交互项绝对值均值（标量汇总）。",
+          "format": "double",
+          "type": "number"
+        },
+        "n_positions": {
+          "description": "臂读数长度。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "pair": {
+          "description": "臂 id 对（如 `a×b`）。",
+          "type": "string"
+        },
+        "schema": {
+          "description": "契约标识。",
+          "type": "string"
+        },
+        "subject": {
+          "description": "对象标识（回显）。",
+          "type": "string"
+        },
+        "tolerance": {
+          "description": "可加性容差（调用方声明，不写死）。",
+          "format": "double",
+          "type": "number"
+        },
+        "verdict": {
+          "description": "可加性判定：`mean_abs_interaction ≤ tolerance` ⇒ additive。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "arm_descriptors",
+        "interaction",
+        "mean_abs_interaction",
+        "n_positions",
+        "pair",
+        "schema",
+        "subject",
+        "tolerance",
+        "verdict"
+      ],
+      "type": "object"
+    },
+    "ConstructorPolicy": {
+      "description": "A one-round memory: try a fresh challenge with the target of the last *solvable* dev miss. Otherwise use the first candidate in the preregistered window. No oracle pre-scoring.",
+      "properties": {
+        "counterexample": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Counterexample"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "ControlPair": {
+      "properties": {
+        "new": {
+          "$ref": "#/definitions/Answer"
+        },
+        "old": {
+          "$ref": "#/definitions/Answer"
+        },
+        "truth": {
+          "$ref": "#/definitions/Answer"
+        }
+      },
+      "required": [
+        "new",
+        "old",
+        "truth"
+      ],
+      "type": "object"
+    },
+    "CooperationMode": {
+      "enum": [
+        "discover",
+        "evaluate"
+      ],
+      "type": "string"
+    },
+    "CooperationReport": {
+      "properties": {
+        "catalog_digest": {
+          "description": "Binds the actual catalog, including the approved definitions used by planning.",
+          "type": "string"
+        },
+        "execution": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/PlanReceipt"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "report_digest": {
+          "type": "string"
+        },
+        "request": {
+          "$ref": "#/definitions/CooperationRequest"
+        },
+        "routes": {
+          "items": {
+            "$ref": "#/definitions/RouteOutcome"
+          },
+          "type": "array"
+        },
+        "schema": {
+          "type": "string"
+        },
+        "search": {
+          "$ref": "#/definitions/AlternativeSearch"
+        }
+      },
+      "required": [
+        "catalog_digest",
+        "report_digest",
+        "request",
+        "routes",
+        "schema",
+        "search"
+      ],
+      "type": "object"
+    },
+    "CooperationRequest": {
+      "properties": {
+        "held_inputs": {
+          "additionalProperties": {
+            "$ref": "#/definitions/ArtifactRef"
+          },
+          "description": "调用方已在别处持有、本请求只按内容寻址引用的输入。\n\n规划层据此把对应 `schema` 视为已持有，不为它重复规划生产者路线； held 内容的物化由执行层按 `digest` 完成，不在本模块。",
+          "type": "object"
+        },
+        "inputs": {
+          "additionalProperties": {
+            "$ref": "#/definitions/TypedValue"
+          },
+          "description": "Values have names as well as schemas: two matrices need not denote the same object.",
+          "type": "object"
+        },
+        "max_routes": {
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "max_solves": {
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "mode": {
+          "$ref": "#/definitions/CooperationMode"
+        },
+        "omit_operations": {
+          "default": [],
+          "description": "Explicit removal experiment, not a soft preference. No underlying component is removed.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "schema": {
+          "type": "string"
+        },
+        "targets": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "inputs",
+        "max_routes",
+        "max_solves",
+        "mode",
+        "schema",
+        "targets"
+      ],
+      "type": "object"
+    },
+    "CooperativeCaseRecord": {
+      "properties": {
+        "case_id": {
+          "type": "string"
+        },
+        "catalog_digest": {
+          "type": "string"
+        },
+        "cooperation_report_digest": {
+          "type": "string"
+        },
+        "execution_receipt_digest": {
+          "description": "Canonical shared-plan receipt address (atlas_capability::receipt_digest); no route = None.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "menu_gap": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "routes": {
+          "description": "Competing forecasts of the same single observation, not independent samples.",
+          "items": {
+            "$ref": "#/definitions/CooperativeRouteRecord"
+          },
+          "type": "array"
+        },
+        "scope": {
+          "description": "This consumer's evidence boundary, also when used without a live catalog replay.",
+          "type": "string"
+        },
+        "selections": {
+          "description": "Empty for unopened dev offers; there was no committed submission on those tasks.",
+          "items": {
+            "$ref": "#/definitions/CooperativeSelectionRecord"
+          },
+          "type": "array"
+        },
+        "subject": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "case_id",
+        "catalog_digest",
+        "cooperation_report_digest",
+        "routes",
+        "scope",
+        "selections",
+        "subject"
+      ],
+      "type": "object"
+    },
+    "CooperativeConfig": {
+      "additionalProperties": false,
+      "description": "Same search limits, edge omissions and prior for all cases. No label or arbitrary global port.",
+      "properties": {
+        "max_routes": {
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "max_solves": {
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "omit_operations": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "prior": {
+          "$ref": "#/definitions/CooperativePrior"
+        }
+      },
+      "required": [
+        "max_routes",
+        "max_solves",
+        "prior"
+      ],
+      "type": "object"
+    },
+    "CooperativePanel": {
+      "additionalProperties": false,
+      "description": "One complete report per routing case, including honest empty searches and blocked roots.",
+      "properties": {
+        "cases": {
+          "items": {
+            "$ref": "#/definitions/CaseCooperation"
+          },
+          "type": "array"
+        },
+        "config": {
+          "$ref": "#/definitions/CooperativeConfig"
+        }
+      },
+      "required": [
+        "cases",
+        "config"
+      ],
+      "type": "object"
+    },
+    "CooperativePrior": {
+      "additionalProperties": false,
+      "description": "A preregistered zero-history preference. Only a *produced* value can benefit from it.",
+      "properties": {
+        "kind": {
+          "type": "string"
+        },
+        "operation": {
+          "description": "Preferred root operation, not a payable credit, a numeric constant, or a fallback.",
+          "type": "string"
+        },
+        "seed": {
+          "description": "Freeze tie order by (seed, structural route ID), never by the numbers on this case.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "operation",
+        "seed"
+      ],
+      "type": "object"
+    },
+    "CooperativeRouteRecord": {
+      "properties": {
+        "estimator": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "gap": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "operation": {
+          "type": "string"
+        },
+        "prediction": {
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "root": {
+          "description": "Local root in this case's exact merged receipt (not a theory id).",
+          "type": "string"
+        },
+        "route_id": {
+          "description": "Stable rooted DAG identity is exactly the opaque arena theory id.",
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "operation",
+        "root",
+        "route_id",
+        "status"
+      ],
+      "type": "object"
+    },
+    "CooperativeSelectionRecord": {
+      "properties": {
+        "arm": {
+          "$ref": "#/definitions/Arm"
+        },
+        "binding_digest": {
+          "type": "string"
+        },
+        "split": {
+          "$ref": "#/definitions/Split"
+        },
+        "submission": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Submission"
+            }
+          ],
+          "description": "Contains the epoch, frozen instrument, selected route/answer, dev receipt and commitment."
+        },
+        "task": {
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "arm",
+        "binding_digest",
+        "split",
+        "submission",
+        "task"
+      ],
+      "type": "object"
+    },
+    "Coordinate": {
+      "properties": {
+        "case_id": {
+          "type": "string"
+        },
+        "conditions_digest": {
+          "type": "string"
+        },
+        "model_digest": {
+          "type": "string"
+        },
+        "target": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "case_id",
+        "conditions_digest",
+        "model_digest",
+        "target"
+      ],
+      "type": "object"
+    },
+    "Counterexample": {
+      "properties": {
+        "dev_receipt": {
+          "type": "string"
+        },
+        "target": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "dev_receipt",
+        "target"
+      ],
+      "type": "object"
+    },
+    "DerivationRecord": {
+      "description": "Auditable record of one executed subsumption hit.",
+      "properties": {
+        "conditioned": {
+          "default": [],
+          "description": "Condition keys explicitly conditioned by the plan.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "gates": {
+          "additionalProperties": {
+            "type": "boolean"
+          },
+          "default": {},
+          "description": "Recomputable gate verdict (`model`/`unit`/`scope`/`condition`/`estimator`).",
+          "type": "object"
+        },
+        "l2_nodes": {
+          "default": [],
+          "description": "Derivation nodes admitted as L2 by the runner (catalog-checked).",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "normalization": {
+          "default": [],
+          "description": "Derivation node ids that normalize the estimator.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "plan": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/SharedPlan"
+            }
+          ],
+          "description": "The derivation plan that was executed."
+        },
+        "request_semantic": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/SemanticIdentity"
+            }
+          ],
+          "description": "Declared semantic identity of the request cell."
+        },
+        "source_global": {
+          "description": "Global name that received the source value.",
+          "type": "string"
+        },
+        "source_key": {
+          "description": "Exact cache key of the source artifact.",
+          "type": "string"
+        },
+        "source_schema": {
+          "description": "Schema of the source artifact.",
+          "type": "string"
+        },
+        "source_semantic": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/SemanticIdentity"
+            }
+          ],
+          "description": "Declared semantic identity of the source artifact."
+        }
+      },
+      "required": [
+        "plan",
+        "request_semantic",
+        "source_global",
+        "source_key",
+        "source_schema",
+        "source_semantic"
+      ],
+      "type": "object"
+    },
+    "DevRound": {
+      "properties": {
+        "challenge_commitment": {
+          "description": "Binds the ordered public menu, prior constructor, reason and picked task before opening.",
+          "type": "string"
+        },
+        "child": {
+          "$ref": "#/definitions/PolicyIds"
+        },
+        "constructor_matched_dev_receipt": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "dev_receipt": {
+          "type": "string"
+        },
+        "epoch": {
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "offered": {
+          "description": "Task indices into the shared public inventory. The selected task is `opening.task`.",
+          "items": {
+            "format": "uint",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "opening": {
+          "$ref": "#/definitions/Opening"
+        },
+        "parent": {
+          "$ref": "#/definitions/PolicyIds"
+        },
+        "solvable_counterexample": {
+          "type": "boolean"
+        },
+        "theory_hits": {
+          "additionalProperties": {
+            "type": "boolean"
+          },
+          "description": "Dev feedback only; the selected answer is judged separately in `opening`.",
+          "type": "object"
+        }
+      },
+      "required": [
+        "challenge_commitment",
+        "child",
+        "dev_receipt",
+        "epoch",
+        "offered",
+        "opening",
+        "parent",
+        "solvable_counterexample",
+        "theory_hits"
+      ],
+      "type": "object"
+    },
+    "EditForecast": {
+      "description": "Analytic prediction for one causal row. Gradients are with respect to the continuous *stored* V coefficients before any new storage rounding, not to a rounding operator. Scores are V-independent and the readout is linear, so a finite stored step equals the exact-real derivative times that step.",
+      "properties": {
+        "binding_transport_delta": {
+          "description": "Predicted delta if every head bound to the selected parent slot responds.",
+          "format": "double",
+          "type": "number"
+        },
+        "bound_head_delta": {
+          "description": "Predicted unprojected head-coordinate deltas for the shared or synchronized edit.",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "bound_heads": {
+          "description": "The two numerical hypotheses change one or all of these sibling copies.",
+          "items": {
+            "format": "uint",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "copy_gradient_sum": {
+          "description": "Sum over the bound siblings only; unrelated parent groups do not participate.",
+          "format": "double",
+          "type": "number"
+        },
+        "copy_gradients": {
+          "description": "d readout / d V[h,c] for each *independent* expanded head at the specified position.",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "gradient_residual": {
+          "description": "shared_gradient minus copy_gradient_sum (possibly f64 reduction-order roundoff).",
+          "format": "double",
+          "type": "number"
+        },
+        "local_head_delta": {
+          "description": "Predicted unprojected head-coordinate deltas for one expanded copy.",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "local_only_delta": {
+          "description": "Predicted delta if only the selected logical head responds.",
+          "format": "double",
+          "type": "number"
+        },
+        "probabilities": {
+          "description": "Per-head causal probabilities from the factorized Q/K form, [head][key position].",
+          "items": {
+            "items": {
+              "format": "double",
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "type": "array"
+        },
+        "shared_gradient": {
+          "description": "Parent-slot pullback, accumulated by input position from the output covector.",
+          "format": "double",
+          "type": "number"
+        },
+        "stored_step": {
+          "description": "Actual step expected after adding the requested delta to the stored coefficient.",
+          "format": "double",
+          "type": "number"
+        },
+        "weighted_inputs": {
+          "description": "mu_h = sum_i alpha_hi x_i, before any V/output projection.",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "binding_transport_delta",
+        "bound_head_delta",
+        "bound_heads",
+        "copy_gradient_sum",
+        "copy_gradients",
+        "gradient_residual",
+        "local_head_delta",
+        "local_only_delta",
+        "probabilities",
+        "shared_gradient",
+        "stored_step",
+        "weighted_inputs"
+      ],
+      "type": "object"
+    },
+    "EditReading": {
+      "description": "A fully executed child and differences from its own unedited baseline.",
+      "properties": {
+        "changed_heads": {
+          "description": "Heads whose unprojected coordinate actually moved by more than abs_tolerance.",
+          "items": {
+            "format": "uint",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "contribution_delta": {
+          "description": "Difference in each head's contribution after projection, at the selected position.",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "forward": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/ForwardTrace"
+            }
+          ],
+          "description": "The child's raw full and cached output at every position."
+        },
+        "head_delta": {
+          "description": "Unprojected per-head difference at the edited value coordinate and query position.",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "nonzero_readout": {
+          "description": "Whether |readout_delta| exceeds abs_tolerance. Cancellation is not a missing readout.",
+          "type": "boolean"
+        },
+        "readout_delta": {
+          "description": "Difference in total readout at the selected position (child − own baseline).",
+          "format": "double",
+          "type": "number"
+        },
+        "writes": {
+          "description": "Physical writes (includes rounded-away and explicitly zero edits).",
+          "items": {
+            "$ref": "#/definitions/SlotWrite"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "changed_heads",
+        "contribution_delta",
+        "forward",
+        "head_delta",
+        "nonzero_readout",
+        "readout_delta",
+        "writes"
+      ],
+      "type": "object"
+    },
+    "ForwardTrace": {
+      "description": "Both trajectories come from independent cache lifetimes; row t sees only keys/values 0 through t. Counts are live scalar KV entries, not allocator bytes.",
+      "properties": {
+        "cached_kv_elements": {
+          "description": "After each token, actual lengths of all cached K and V vectors summed.",
+          "items": {
+            "format": "uint",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "full": {
+          "description": "All causal rows with offline projection of the whole input.",
+          "items": {
+            "$ref": "#/definitions/PositionReading"
+          },
+          "type": "array"
+        },
+        "full_vs_incremental_max_abs": {
+          "description": "Maximum discrepancy including unprojected heads and projected readouts.",
+          "format": "double",
+          "type": "number"
+        },
+        "incremental": {
+          "description": "All rows from a fresh append-only physical KV cache.",
+          "items": {
+            "$ref": "#/definitions/PositionReading"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "cached_kv_elements",
+        "full",
+        "full_vs_incremental_max_abs",
+        "incremental"
+      ],
+      "type": "object"
+    },
+    "GapKind": {
+      "description": "Classification of a target branch that did not produce a route.",
+      "oneOf": [
+        {
+          "description": "No complete plan could be built under this branch's exclusions.",
+          "enum": [
+            "incomplete_plan"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "The complete plan's root dependency graph consumed no caller-provided values.",
+          "enum": [
+            "ungrounded_root"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "The planner returned a complete plan that failed structural validation.",
+          "enum": [
+            "invalid_plan"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "HistoryComparison": {
+      "properties": {
+        "comparison": {
+          "$ref": "#/definitions/Comparison"
+        },
+        "final_epoch": {
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "old_epoch": {
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "comparison",
+        "final_epoch",
+        "old_epoch"
+      ],
+      "type": "object"
+    },
+    "Hypothesis": {
+      "properties": {
+        "prediction": {
+          "$ref": "#/definitions/Answer"
+        },
+        "theory": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "prediction",
+        "theory"
+      ],
+      "type": "object"
+    },
+    "InstrumentPolicy": {
+      "description": "Accumulated signed votes: one vote for a hit, minus one for a miss. An unseen theory has a neutral prior (not a measured zero accuracy). Equal votes preserve the question's declared hypothesis order. Names are opaque evidence keys, never interpreted as answers.",
+      "properties": {
+        "by_target": {
+          "additionalProperties": {
+            "additionalProperties": {
+              "$ref": "#/definitions/TheoryRecord"
+            },
+            "type": "object"
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "by_target"
+      ],
+      "type": "object"
+    },
+    "Interventions": {
+      "properties": {
+        "intact": {
+          "$ref": "#/definitions/Response"
+        },
+        "mask_hint": {
+          "$ref": "#/definitions/Response"
+        },
+        "mask_kv": {
+          "$ref": "#/definitions/Response"
+        }
+      },
+      "required": [
+        "intact",
+        "mask_hint",
+        "mask_kv"
+      ],
+      "type": "object"
+    },
+    "JudgeCalibration": {
+      "description": "`atlas.judge_calibration/1` 根对象。",
+      "properties": {
+        "cases": {
+          "description": "逐例结果。",
+          "items": {
+            "$ref": "#/definitions/CalibrationCase"
+          },
+          "type": "array"
+        },
+        "code_version": {
+          "description": "裁判代码版本（校准仅对此版本有效）。",
+          "type": "string"
+        },
+        "false_accept": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/RateEstimate"
+            }
+          ],
+          "description": "误收率（已知坏被放行）。"
+        },
+        "false_reject": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/RateEstimate"
+            }
+          ],
+          "description": "漏收率（已知好被拒绝）。"
+        },
+        "generator": {
+          "description": "生产者脚本。",
+          "type": "string"
+        },
+        "generator_version": {
+          "description": "生产者版本。",
+          "type": "string"
+        },
+        "schema": {
+          "description": "格式版本。",
+          "type": "string"
+        },
+        "sealed_set_digest": {
+          "description": "封存集摘要（只读样本的身份）。",
+          "type": "string"
+        },
+        "z": {
+          "description": "置信区间所用正态分位数（调用方声明）。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "cases",
+        "code_version",
+        "false_accept",
+        "false_reject",
+        "generator",
+        "generator_version",
+        "schema",
+        "sealed_set_digest",
+        "z"
+      ],
+      "type": "object"
+    },
+    "JudgeControl": {
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "regression": {
+          "items": {
+            "$ref": "#/definitions/ControlPair"
+          },
+          "type": "array"
+        },
+        "sealed": {
+          "items": {
+            "$ref": "#/definitions/ControlPair"
+          },
+          "type": "array"
+        },
+        "should_accept": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "regression",
+        "sealed",
+        "should_accept"
+      ],
+      "type": "object"
+    },
+    "JudgedSubmission": {
+      "properties": {
+        "correct": {
+          "type": "boolean"
+        },
+        "submission": {
+          "$ref": "#/definitions/Submission"
+        }
+      },
+      "required": [
+        "correct",
+        "submission"
+      ],
+      "type": "object"
+    },
+    "LabRequest": {
+      "properties": {
+        "arena": {
+          "$ref": "#/definitions/ArenaConfig"
+        },
+        "cases": {
+          "items": {
+            "$ref": "#/definitions/Sample"
+          },
+          "type": "array"
+        },
+        "cooperation": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/CooperativePanel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Opt-in controlled routing experiment; absent retains the historical LabReport surface."
+        },
+        "provenance": {
+          "type": "string"
+        },
+        "schema": {
+          "type": "string"
+        },
+        "theories": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/TheoryLibrary"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "transfer": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Transfer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "arena",
+        "cases",
+        "provenance",
+        "schema"
+      ],
+      "type": "object"
+    },
+    "Measurement": {
+      "properties": {
+        "case_id": {
+          "type": "string"
+        },
+        "conditions_digest": {
+          "type": "string"
+        },
+        "model_digest": {
+          "type": "string"
+        },
+        "target": {
+          "type": "string"
+        },
+        "value": {
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "case_id",
+        "conditions_digest",
+        "model_digest",
+        "target",
+        "value"
+      ],
+      "type": "object"
+    },
+    "MedianCase": {
+      "additionalProperties": false,
+      "properties": {
+        "median_rule": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/MedianRule"
+            }
+          ],
+          "description": "No implicit convention for the middle pair."
+        },
+        "programs": {
+          "default": [],
+          "description": "Exact arena theory IDs: RSI formula names joined with `|`, or the named controls. No programs means no hypotheses; it never enables a correct program implicitly.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "rotation": {
+          "description": "Optional orthogonal Q, given by rows. A = Q diag(spectrum) Qᵀ must be non-diagonal. Without Q use the fixed orthogonal mixing construction in `construct`.",
+          "items": {
+            "items": {
+              "format": "double",
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "spectrum": {
+          "description": "Unsorted, signed eigenvalues with multiplicities, in the column order of Q.",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "median_rule",
+        "spectrum"
+      ],
+      "type": "object"
+    },
+    "MedianReading": {
+      "description": "Evidence on the matrix, independent of the requested median rule and candidate list. `matrix.data` is row-major. The planted answer lives in `Trial`, not in this reading.",
+      "properties": {
+        "matrix": {
+          "$ref": "#/definitions/RsiTensor"
+        },
+        "measured_spectrum": {
+          "description": "Ascending signed eigenvalues actually recovered by the Atlas `spectrum` formula.",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "median_lower": {
+          "$ref": "#/definitions/Answer"
+        },
+        "median_mean": {
+          "$ref": "#/definitions/Answer"
+        },
+        "median_upper": {
+          "$ref": "#/definitions/Answer"
+        },
+        "spectral_mean": {
+          "$ref": "#/definitions/Answer"
+        },
+        "spectrum_error": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "matrix",
+        "median_lower",
+        "median_mean",
+        "median_upper",
+        "spectral_mean"
+      ],
+      "type": "object"
+    },
+    "MedianRule": {
+      "enum": [
+        "median_lower",
+        "median_mean",
+        "median_upper"
+      ],
+      "type": "string"
+    },
+    "NamedValue": {
+      "description": "One caller-provided value with an explicit name (T2-13 named binding).\n\nTwo values may share a schema while staying distinct: the planner binds them by port role name or by an explicit port `value` declaration, and refuses to guess when neither disambiguates.",
+      "properties": {
+        "name": {
+          "description": "Distinct value name; becomes the plan input name.",
+          "type": "string"
+        },
+        "schema": {
+          "description": "Value schema (the type).",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "schema"
+      ],
+      "type": "object"
+    },
+    "Observation": {
+      "oneOf": [
+        {
+          "properties": {
+            "evidence": {
+              "$ref": "#/definitions/AttentionReading"
+            },
+            "family": {
+              "enum": [
+                "attention"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "evidence",
+            "family"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "evidence": {
+              "$ref": "#/definitions/RoutingReading"
+            },
+            "family": {
+              "enum": [
+                "routing"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "evidence",
+            "family"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "evidence": {
+              "$ref": "#/definitions/MedianReading"
+            },
+            "family": {
+              "enum": [
+                "median"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "evidence",
+            "family"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "evidence": {
+              "$ref": "#/definitions/RetrievalReading"
+            },
+            "family": {
+              "enum": [
+                "retrieval"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "evidence",
+            "family"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "OldCapability": {
+      "enum": [
+        "no_regression_tasks",
+        "no_positive_baseline",
+        "retained_all_old_hits",
+        "lost_old_hits"
+      ],
+      "type": "string"
+    },
+    "Opening": {
+      "properties": {
+        "by_epoch": {
+          "items": {
+            "$ref": "#/definitions/JudgedSubmission"
+          },
+          "type": "array"
+        },
+        "task": {
+          "description": "Index into ArenaReport.tasks. This is not a policy input.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "truth": {
+          "$ref": "#/definitions/Answer"
+        }
+      },
+      "required": [
+        "by_epoch",
+        "task",
+        "truth"
+      ],
+      "type": "object"
+    },
+    "OutputOnlyWitness": {
+      "description": "Sealed witness for the predicate “does the selected head share its KV slot with another head?” Hypothesis class: exactly the two baseline constructions.",
+      "properties": {
+        "answer": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Answer"
+            }
+          ],
+          "description": "Unidentifiable iff the two output-equivalent baselines disagree on the predicate."
+        },
+        "expanded_bound_heads": {
+          "description": "Heads bound to the selected physical slot in the expanded model.",
+          "items": {
+            "format": "uint",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "shared_bound_heads": {
+          "description": "Heads bound to the selected physical slot in the shared model.",
+          "items": {
+            "format": "uint",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "answer",
+        "expanded_bound_heads",
+        "shared_bound_heads"
+      ],
+      "type": "object"
+    },
+    "PairedHits": {
+      "description": "Intact-model hit counts on exactly the same subgroup. Raw masked scores are in `rows`.",
+      "properties": {
+        "examples": {
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "parent_hits": {
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "with_feedback_hits": {
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "without_feedback_hits": {
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "examples",
+        "parent_hits",
+        "with_feedback_hits",
+        "without_feedback_hits"
+      ],
+      "type": "object"
+    },
+    "PairedScore": {
+      "description": "Same-task transitions. Old hits = both_hit + lost; new hits = both_hit + gained. In particular, gaining one old-set task cannot buy back the loss of a different old hit.",
+      "properties": {
+        "both_hit": {
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "both_missed": {
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "gained": {
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "lost": {
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "both_hit",
+        "both_missed",
+        "gained",
+        "lost"
+      ],
+      "type": "object"
+    },
+    "ParameterDtype": {
+      "description": "Precision of stored Q/K/V/output projection coefficients, including edited V. Inputs, attention, reductions and differences are evaluated in binary64.",
+      "oneOf": [
+        {
+          "description": "IEEE binary64 storage.",
+          "enum": [
+            "f64"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Round to IEEE binary32 on each parameter write, then widen for arithmetic.",
+          "enum": [
+            "f32"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "PlanInput": {
+      "description": "One required caller-provided input.",
+      "properties": {
+        "name": {
+          "description": "Stable input name used by plan sources (`input:<name>`).\n\nLegacy plans use the schema id as the name. Named-value plans may use any distinct name (e.g. `before`/`after`) for the same schema.",
+          "type": "string"
+        },
+        "schema": {
+          "description": "Required schema.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "schema"
+      ],
+      "type": "object"
+    },
+    "PlanNode": {
+      "description": "One operation node in the plan.",
+      "properties": {
+        "component": {
+          "description": "Owning component.",
+          "type": "string"
+        },
+        "id": {
+          "description": "Stable local node id.",
+          "type": "string"
+        },
+        "inputs": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Operation role -> `input:<name>` or `cell:<id>`.",
+          "type": "object"
+        },
+        "operation": {
+          "description": "Catalog operation id.",
+          "type": "string"
+        },
+        "output_schema": {
+          "description": "Output schema.",
+          "type": "string"
+        },
+        "semantic_key": {
+          "description": "Content identity for the shared-plan cache.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "component",
+        "id",
+        "inputs",
+        "operation",
+        "output_schema",
+        "semantic_key"
+      ],
+      "type": "object"
+    },
+    "PlanReceipt": {
+      "description": "One execution receipt: the plan, its result, and the observed conditions.\n\nA receipt is the only honest support for a crystal: it names the plan that was actually executed, the result that was actually produced, and the conditions it was produced under. `atlas capability run --receipt` writes it; nothing here invents a run that did not happen.",
+      "properties": {
+        "conditions": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {},
+          "description": "Conditions observed for this execution (split/skeleton/alpha/seed/...).",
+          "type": "object"
+        },
+        "execution_id": {
+          "description": "Execution identity (session + monotonic seq or a caller-declared nonce; old `/1` receipts may omit it).\n\n字节相同的两次**独立**执行此前无法区分（重试与恢复重读会把同一份回执数两次）； 带上执行身份后，`crystallize` 按它去重——同一执行只计一次，两次独立执行各计一次。 `atlas capability run --receipt` 的生产端在写回执时填它。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "plan": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/SharedPlan"
+            }
+          ],
+          "description": "Executed shared plan."
+        },
+        "result": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/SharedPlanResult"
+            }
+          ],
+          "description": "Result of that execution."
+        },
+        "schema": {
+          "description": "Schema id; must equal [`SCHEMA_PLAN_RECEIPT`].",
+          "type": "string"
+        },
+        "upstream": {
+          "description": "本回执消费的外部工件引用（内容寻址、带证据层级）。\n\n老回执省略即视为空；生产方只登记这次执行真正读过的上游产物。",
+          "items": {
+            "$ref": "#/definitions/ArtifactRef"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "plan",
+        "result",
+        "schema"
+      ],
+      "type": "object"
+    },
+    "PolicyIds": {
+      "properties": {
+        "constructor": {
+          "type": "string"
+        },
+        "instrument": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "constructor",
+        "instrument"
+      ],
+      "type": "object"
+    },
+    "PositionReading": {
+      "description": "Observations before and after the output projection for one causal position.",
+      "properties": {
+        "contributions": {
+          "description": "Individual head contributions after their respective output projections.",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "heads": {
+          "description": "All unprojected weighted V coordinates, [logical head][value coordinate].",
+          "items": {
+            "items": {
+              "format": "double",
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "type": "array"
+        },
+        "readout": {
+          "description": "Sum of contributions at this position.",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "contributions",
+        "heads",
+        "readout"
+      ],
+      "type": "object"
+    },
+    "Prediction": {
+      "properties": {
+        "case_id": {
+          "type": "string"
+        },
+        "conditions_digest": {
+          "type": "string"
+        },
+        "model_digest": {
+          "type": "string"
+        },
+        "target": {
+          "type": "string"
+        },
+        "theory": {
+          "type": "string"
+        },
+        "tolerance": {
+          "format": "double",
+          "type": "number"
+        },
+        "value": {
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "case_id",
+        "conditions_digest",
+        "model_digest",
+        "target",
+        "theory",
+        "tolerance",
+        "value"
+      ],
+      "type": "object"
+    },
+    "Prompt": {
+      "additionalProperties": false,
+      "description": "Ordered writes, followed by a query and a separate terminal cue. Values/cues are ±1.",
+      "properties": {
+        "hint": {
+          "format": "int8",
+          "type": "integer"
+        },
+        "keys": {
+          "items": {
+            "format": "uint32",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "query": {
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "values": {
+          "items": {
+            "format": "int8",
+            "type": "integer"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "hint",
+        "keys",
+        "query",
+        "values"
+      ],
+      "type": "object"
+    },
+    "ProtocolCost": {
+      "properties": {
+        "answer_judgments": {
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "answer_selections": {
+          "description": "One irrevocable answer (including abstention) per instrument consultation.",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "challenge_previews": {
+          "description": "Constructor previews one public target per offered challenge.",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "challenge_selections": {
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "constructor_updates": {
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "dev_alternative_judgments": {
+          "description": "Individual alternative-theory judgments made only AFTER a selected dev truth is opened.",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "instrument_vote_updates": {
+          "description": "Number of theory vote records written; frozen arms incur no fictitious update costs.",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "proposal_judgments": {
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "supplied_predictions": {
+          "description": "One prepaid slot for every supplied hypothesis, not just the winning theory.",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "supplied_references": {
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "supplied_tasks": {
+          "description": "Input has already materialized one question and one private reference per bound trial. Charging the reference slot neither inspects it nor grants an arm permission to open it.",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "theory_previews": {
+          "description": "Number of hypotheses ranked by all instrument versions actually consulted.",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "truth_reveals": {
+          "description": "One opening per task per arm, shared across all the precommitted answers to it.",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "answer_judgments",
+        "answer_selections",
+        "challenge_previews",
+        "challenge_selections",
+        "constructor_updates",
+        "dev_alternative_judgments",
+        "instrument_vote_updates",
+        "proposal_judgments",
+        "supplied_predictions",
+        "supplied_references",
+        "supplied_tasks",
+        "theory_previews",
+        "truth_reveals"
+      ],
+      "type": "object"
+    },
+    "Question": {
+      "properties": {
+        "hypotheses": {
+          "items": {
+            "$ref": "#/definitions/Hypothesis"
+          },
+          "type": "array"
+        },
+        "target": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "hypotheses",
+        "target"
+      ],
+      "type": "object"
+    },
+    "RateEstimate": {
+      "description": "一个率的点估计 + Wilson 置信区间。",
+      "properties": {
+        "ci_high": {
+          "description": "置信区间上界。",
+          "format": "double",
+          "type": "number"
+        },
+        "ci_low": {
+          "description": "置信区间下界。",
+          "format": "double",
+          "type": "number"
+        },
+        "n": {
+          "description": "样本量。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "rate": {
+          "description": "点估计（successes / n）。",
+          "format": "double",
+          "type": "number"
+        },
+        "successes": {
+          "description": "事件发生数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "ci_high",
+        "ci_low",
+        "n",
+        "rate",
+        "successes"
+      ],
+      "type": "object"
+    },
+    "Record": {
+      "properties": {
+        "case_id": {
+          "type": "string"
+        },
+        "cooperation": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/CooperativeCaseRecord"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Present only for the opt-in controlled routing panel; omitted in legacy reports."
+        },
+        "formula_uses": {
+          "items": {
+            "$ref": "#/definitions/TheoryUse"
+          },
+          "type": "array"
+        },
+        "instance_digest": {
+          "type": "string"
+        },
+        "observation": {
+          "$ref": "#/definitions/Observation"
+        },
+        "split": {
+          "$ref": "#/definitions/Split"
+        },
+        "trials": {
+          "description": "解盲后的题面、理论的候选预报与独立答案；策略调用只接收 Question。",
+          "items": {
+            "$ref": "#/definitions/Trial"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "case_id",
+        "formula_uses",
+        "instance_digest",
+        "observation",
+        "split",
+        "trials"
+      ],
+      "type": "object"
+    },
+    "Response": {
+      "properties": {
+        "decision": {
+          "description": "-1 or +1; zero denotes an exact model tie, not an imputed task label.",
+          "format": "int8",
+          "type": "integer"
+        },
+        "score": {
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "decision",
+        "score"
+      ],
+      "type": "object"
+    },
+    "RetrievalCase": {
+      "additionalProperties": false,
+      "properties": {
+        "held_out": {
+          "items": {
+            "$ref": "#/definitions/Prompt"
+          },
+          "type": "array"
+        },
+        "hint_scale": {
+          "format": "double",
+          "type": "number"
+        },
+        "initial": {
+          "$ref": "#/definitions/Checkpoint"
+        },
+        "parent": {
+          "$ref": "#/definitions/Checkpoint"
+        },
+        "probe_index": {
+          "description": "Blind model-output questions refer to this row; all rows are measured regardless.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "training": {
+          "$ref": "#/definitions/TrainingReceipt"
+        },
+        "with_feedback": {
+          "$ref": "#/definitions/Checkpoint"
+        },
+        "without_feedback": {
+          "$ref": "#/definitions/Checkpoint"
+        }
+      },
+      "required": [
+        "held_out",
+        "hint_scale",
+        "initial",
+        "parent",
+        "probe_index",
+        "training",
+        "with_feedback",
+        "without_feedback"
+      ],
+      "type": "object"
+    },
+    "RetrievalReading": {
+      "properties": {
+        "agreement": {
+          "$ref": "#/definitions/PairedHits"
+        },
+        "candidate_examples": {
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "condition_digest": {
+          "type": "string"
+        },
+        "conflict": {
+          "$ref": "#/definitions/PairedHits"
+        },
+        "parent_dev_examples": {
+          "description": "Extra parent forwards used by the feedback selector only (not optimizer examples).",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "parent_dev_misses": {
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "parent_state_id": {
+          "type": "string"
+        },
+        "rows": {
+          "items": {
+            "$ref": "#/definitions/RetrievalRow"
+          },
+          "type": "array"
+        },
+        "training_provenance": {
+          "type": "string"
+        },
+        "warmup_examples": {
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "with_feedback_examples": {
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "with_feedback_state_id": {
+          "type": "string"
+        },
+        "without_feedback_examples": {
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "without_feedback_state_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "agreement",
+        "candidate_examples",
+        "condition_digest",
+        "conflict",
+        "parent_dev_examples",
+        "parent_dev_misses",
+        "parent_state_id",
+        "rows",
+        "training_provenance",
+        "warmup_examples",
+        "with_feedback_examples",
+        "with_feedback_state_id",
+        "without_feedback_examples",
+        "without_feedback_state_id"
+      ],
+      "type": "object"
+    },
+    "RetrievalRow": {
+      "properties": {
+        "input": {
+          "$ref": "#/definitions/Prompt"
+        },
+        "match_count": {
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "parent": {
+          "$ref": "#/definitions/Interventions"
+        },
+        "task_value": {
+          "format": "int8",
+          "type": "integer"
+        },
+        "with_feedback": {
+          "$ref": "#/definitions/Interventions"
+        },
+        "without_feedback": {
+          "$ref": "#/definitions/Interventions"
+        }
+      },
+      "required": [
+        "input",
+        "match_count",
+        "parent",
+        "task_value",
+        "with_feedback",
+        "without_feedback"
+      ],
+      "type": "object"
+    },
+    "Route": {
+      "description": "One structurally distinct route to a target.",
+      "properties": {
+        "id": {
+          "description": "Stable identity of the rooted operation graph and named input schemas.",
+          "type": "string"
+        },
+        "plan": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/CapabilityPlan"
+            }
+          ],
+          "description": "Executable declaration-only plan for this route."
+        },
+        "target": {
+          "description": "Requested target schema; distinct target schemas remain distinct routes.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "plan",
+        "target"
+      ],
+      "type": "object"
+    },
+    "RouteOutcome": {
+      "properties": {
+        "output": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/TypedValue"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "root": {
+          "description": "Root in the merged executable graph, absent when planning only.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "route_id": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "target": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "route_id",
+        "status",
+        "target"
+      ],
+      "type": "object"
+    },
+    "RoutingArms": {
+      "description": "Only the first unrolled copy may be edited in these four runs. The clamp is the second expert actually selected by the unedited, natural run, never its output.",
+      "properties": {
+        "edited_fixed": {
+          "$ref": "#/definitions/RoutingRun"
+        },
+        "edited_natural": {
+          "$ref": "#/definitions/RoutingRun"
+        },
+        "unedited_fixed": {
+          "$ref": "#/definitions/RoutingRun"
+        },
+        "unedited_natural": {
+          "$ref": "#/definitions/RoutingRun"
+        }
+      },
+      "required": [
+        "edited_fixed",
+        "edited_natural",
+        "unedited_fixed",
+        "unedited_natural"
+      ],
+      "type": "object"
+    },
+    "RoutingCase": {
+      "description": "One input and both revisions of the parameter fixture. No implicit model defaults.",
+      "properties": {
+        "base_version": {
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "edited_version": {
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "expert_weights": {
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": "array"
+        },
+        "input": {
+          "format": "double",
+          "type": "number"
+        },
+        "shared_weight": {
+          "format": "double",
+          "type": "number"
+        },
+        "threshold": {
+          "format": "double",
+          "type": "number"
+        },
+        "tolerance": {
+          "description": "Absolute tolerance for the composition verdict, not for the gate or predictions.",
+          "format": "double",
+          "type": "number"
+        },
+        "weight_delta": {
+          "description": "Additive physical edit; copied to each edited slot when unrolled.",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "base_version",
+        "edited_version",
+        "expert_weights",
+        "input",
+        "shared_weight",
+        "threshold",
+        "tolerance",
+        "weight_delta"
+      ],
+      "type": "object"
+    },
+    "RoutingReading": {
+      "description": "Measurements of this synthetic recurrence and the four-arm arithmetic on them.",
+      "properties": {
+        "arms": {
+          "$ref": "#/definitions/RoutingArms"
+        },
+        "first_copy_delta": {
+          "format": "double",
+          "type": "number"
+        },
+        "interaction": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/CompositionReading"
+            }
+          ],
+          "description": "Post-execution, signed difference-in-differences; not an input to any forecast."
+        },
+        "parent_baseline": {
+          "$ref": "#/definitions/RoutingRun"
+        },
+        "parent_edited": {
+          "$ref": "#/definitions/RoutingRun"
+        },
+        "physical_edit_delta": {
+          "description": "All three deltas are final natural-route outputs minus their own unedited baseline.",
+          "format": "double",
+          "type": "number"
+        },
+        "request": {
+          "$ref": "#/definitions/RoutingCase"
+        },
+        "scope": {
+          "description": "Scope of the evidence when the reading is detached from this module.",
+          "type": "string"
+        },
+        "synchronized_copies": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/RoutingRun"
+            }
+          ],
+          "description": "A fresh forward with the edit applied to *both* derived copies."
+        },
+        "synchronized_delta": {
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "arms",
+        "first_copy_delta",
+        "interaction",
+        "parent_baseline",
+        "parent_edited",
+        "physical_edit_delta",
+        "request",
+        "scope",
+        "synchronized_copies",
+        "synchronized_delta"
+      ],
+      "type": "object"
+    },
+    "RoutingRound": {
+      "description": "`slot` is the physical parameter index within this run. The gate witness is retained even when its decision is overridden; `output` is the executed expert's output.",
+      "properties": {
+        "executed_expert": {
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "input": {
+          "format": "double",
+          "type": "number"
+        },
+        "natural_expert": {
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "output": {
+          "format": "double",
+          "type": "number"
+        },
+        "slot": {
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "version": {
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "weight": {
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "executed_expert",
+        "input",
+        "natural_expert",
+        "output",
+        "slot",
+        "version",
+        "weight"
+      ],
+      "type": "object"
+    },
+    "RoutingRun": {
+      "properties": {
+        "fixed_second_expert": {
+          "description": "`None` means both gates are natural. A clamp only affects the second call.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "rounds": {
+          "items": {
+            "$ref": "#/definitions/RoutingRound"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": "array"
+        }
+      },
+      "required": [
+        "rounds"
+      ],
+      "type": "object"
+    },
+    "RsiTensor": {
+      "description": "模型里的一块权重矩阵（行主序）。",
+      "properties": {
+        "cols": {
+          "description": "列数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "data": {
+          "description": "行主序元素。",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "name": {
+          "description": "HF 命名：`model@<seed>.layers.<i>.<role>.weight`。",
+          "type": "string"
+        },
+        "rows": {
+          "description": "行数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "cols",
+        "data",
+        "name",
+        "rows"
+      ],
+      "type": "object"
+    },
+    "Sample": {
+      "properties": {
+        "case_id": {
+          "type": "string"
+        },
+        "cohort": {
+          "type": "string"
+        },
+        "specimen": {
+          "$ref": "#/definitions/Specimen"
+        },
+        "split": {
+          "$ref": "#/definitions/Split"
+        }
+      },
+      "required": [
+        "case_id",
+        "cohort",
+        "specimen",
+        "split"
+      ],
+      "type": "object"
+    },
+    "SearchCost": {
+      "description": "Declaration-only effort accumulated by the search.",
+      "properties": {
+        "operation_specs_submitted": {
+          "description": "Operation declarations passed to `plan_named` across all solve calls.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "route_edges": {
+          "description": "Bound input-port edges in retained, structurally unique route plans.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "route_nodes": {
+          "description": "Nodes in retained, structurally unique route plans.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "operation_specs_submitted",
+        "route_edges",
+        "route_nodes"
+      ],
+      "type": "object"
+    },
+    "SearchGap": {
+      "description": "Diagnostic evidence for one attempted target branch.",
+      "properties": {
+        "additional_exclusions": {
+          "description": "Additional operation exclusions active for this solve, excluding hard exclusions.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "diagnostics": {
+          "additionalProperties": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "description": "Planner or structural reasons, grouped by schema where available.",
+          "type": "object"
+        },
+        "kind": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/GapKind"
+            }
+          ],
+          "description": "Why the branch did not yield a new route."
+        },
+        "missing": {
+          "description": "Unresolved schemas reported by `plan_named`.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "additional_exclusions",
+        "diagnostics",
+        "kind",
+        "missing"
+      ],
+      "type": "object"
+    },
+    "Selection": {
+      "properties": {
+        "answer": {
+          "$ref": "#/definitions/Answer"
+        },
+        "matched_dev_receipt": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "theory": {
+          "description": "None means there was no hypothesis; a selected theory may itself explicitly abstain.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "answer"
+      ],
+      "type": "object"
+    },
+    "SemanticIdentity": {
+      "description": "Semantic identity of a measured or derived value.\n\nEvery field is a declaration, not an inference. An empty string or empty map means \"not declared\", and an undeclared identity never takes part in a subsumption hit: Atlas reuses a cached value only across explicitly stated identities.",
+      "properties": {
+        "condition": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {},
+          "description": "Measurement conditions: split / skeleton / alpha / seed / corpus version.",
+          "type": "object"
+        },
+        "estimator": {
+          "default": "",
+          "description": "Estimator name (mean/median/quantile/...); empty = undeclared.",
+          "type": "string"
+        },
+        "model_identity": {
+          "default": "",
+          "description": "Full model identity digest (provenance SAME/DIFFERENT/UNKNOWN口径); empty = undeclared.",
+          "type": "string"
+        },
+        "scope": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {},
+          "description": "Declared validity scope. A request scope must be explicitly contained here.",
+          "type": "object"
+        },
+        "unit": {
+          "default": "",
+          "description": "Physical unit; empty = undeclared. Units are never converted implicitly.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "SharedDerivation": {
+      "description": "One explicit derivation from a cached artifact (A) to one request cell (R).\n\nThe outer shared plan lists derivations; each one names the exact cache key it consumes and carries a legal `atlas.shared_plan/1` derivation plan whose nodes must all be L2 (pure arithmetic over catalog operations). A hit is executed through that plan, never assumed for free.",
+      "properties": {
+        "conditioned": {
+          "default": [],
+          "description": "Condition keys this derivation explicitly conditions on.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "normalization": {
+          "default": [],
+          "description": "Derivation node ids that normalize the estimator.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "plan": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/SharedPlan"
+            }
+          ],
+          "description": "Explicit derivation plan A -> R; every node must be L2."
+        },
+        "source_global": {
+          "description": "Global name in `plan` that receives A's value.",
+          "type": "string"
+        },
+        "source_key": {
+          "description": "Exact cache key of the source artifact A.",
+          "type": "string"
+        },
+        "source_schema": {
+          "description": "Schema of A, checked against the cache entry before any derivation.",
+          "type": "string"
+        },
+        "source_semantic": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/SemanticIdentity"
+            }
+          ],
+          "description": "Declared semantic identity of A."
+        },
+        "target": {
+          "description": "Outer plan node this derivation can satisfy.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "plan",
+        "source_global",
+        "source_key",
+        "source_schema",
+        "source_semantic",
+        "target"
+      ],
+      "type": "object"
+    },
+    "SharedNode": {
+      "description": "One node in a shared plan. Inputs map operation roles to `global:<name>` or `cell:<id>`.",
+      "properties": {
+        "effect": {
+          "default": "read",
+          "description": "`read` is the only auto-executable effect.",
+          "type": "string"
+        },
+        "id": {
+          "description": "Stable local node id.",
+          "type": "string"
+        },
+        "inputs": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {},
+          "description": "Operation role -> global/cell source.",
+          "type": "object"
+        },
+        "kind": {
+          "default": "catalog",
+          "description": "执行种类，白名单仅 `catalog` 与 `worker`；缺省为 `catalog`，旧计划因此保持原行为。",
+          "type": "string"
+        },
+        "operation": {
+          "description": "Catalog operation invoked by this node.",
+          "type": "string"
+        },
+        "output_schema": {
+          "description": "Expected output schema, checked against the operation result.",
+          "type": "string"
+        },
+        "semantic": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/SemanticIdentity"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Declared semantic identity; absent means no semantic reuse for this cell."
+        },
+        "semantic_key": {
+          "default": "",
+          "description": "Caller-supplied identity; empty disables caching for this node.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "operation",
+        "output_schema"
+      ],
+      "type": "object"
+    },
+    "SharedPlan": {
+      "description": "A demand graph with typed globals and roots.",
+      "properties": {
+        "derivations": {
+          "description": "Explicit derivations from cached artifacts to request cells.",
+          "items": {
+            "$ref": "#/definitions/SharedDerivation"
+          },
+          "type": "array"
+        },
+        "globals": {
+          "additionalProperties": {
+            "$ref": "#/definitions/TypedValue"
+          },
+          "default": {},
+          "description": "Typed values injected by the caller.",
+          "type": "object"
+        },
+        "id": {
+          "description": "Stable plan id.",
+          "type": "string"
+        },
+        "nodes": {
+          "description": "Operation nodes in the graph.",
+          "items": {
+            "$ref": "#/definitions/SharedNode"
+          },
+          "type": "array"
+        },
+        "roots": {
+          "description": "Requested terminal nodes.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "schema": {
+          "description": "Must be `atlas.shared_plan/1`.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "nodes",
+        "roots",
+        "schema"
+      ],
+      "type": "object"
+    },
+    "SharedPlanResult": {
+      "description": "Result of one demand invocation.",
+      "properties": {
+        "cache_hits": {
+          "description": "Ready cell hits reused from the cache.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "code_version": {
+          "description": "Build code version that produced this result, when available.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "complete": {
+          "description": "True only when all requested roots are ready/cached.",
+          "type": "boolean"
+        },
+        "evaluations": {
+          "description": "Nodes actually evaluated in this invocation.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "id": {
+          "description": "Plan id.",
+          "type": "string"
+        },
+        "input_sources": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Per-input provenance (`explicit`, `session:<schema>`, `binding:<source>`).",
+          "type": "object"
+        },
+        "root_schemas": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Root id -> expected output schema, so a failed root still names its target.",
+          "type": "object"
+        },
+        "roots": {
+          "description": "Requested roots.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "schema": {
+          "description": "Result schema id.",
+          "type": "string"
+        },
+        "source_session": {
+          "description": "Measurement session id that supplied observed inputs, when one was used.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "steps": {
+          "additionalProperties": {
+            "$ref": "#/definitions/SharedStepResult"
+          },
+          "description": "Per-node status and values.",
+          "type": "object"
+        }
+      },
+      "required": [
+        "cache_hits",
+        "complete",
+        "evaluations",
+        "id",
+        "roots",
+        "schema",
+        "steps"
+      ],
+      "type": "object"
+    },
+    "SharedStepResult": {
+      "description": "One node result. Values are present only for ready/cached cells.",
+      "properties": {
+        "derivation": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/DerivationRecord"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Present only when `hit_kind = derived`; carries the executed derivation."
+        },
+        "hit_kind": {
+          "description": "`exact`, `local`, `computed` or `derived`; absent for non-ready steps.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "key": {
+          "description": "Semantic cache key, when the node was cacheable.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "operation": {
+          "default": "",
+          "description": "Catalog operation id for this step.",
+          "type": "string"
+        },
+        "output": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/TypedValue"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Typed output, absent for non-ready results."
+        },
+        "provenance": {
+          "description": "Operation-declared provenance for a fresh result."
+        },
+        "reason": {
+          "description": "Human-readable blocking/failure reason.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "status": {
+          "description": "`ready`, `cached`, `blocked`, `nondeterministic_rejected`, or an explicit non-ready reason.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "type": "object"
+    },
+    "SlotWrite": {
+      "description": "A write to an independent child (baseline weights are never mutated).",
+      "properties": {
+        "after": {
+          "description": "Stored edited coefficient, including the requested storage rounding.",
+          "format": "double",
+          "type": "number"
+        },
+        "before": {
+          "description": "Stored baseline coefficient.",
+          "format": "double",
+          "type": "number"
+        },
+        "coordinate": {
+          "description": "Value coordinate of the edited V projection coefficient.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "slot": {
+          "description": "Physical slot in the edited model.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "after",
+        "before",
+        "coordinate",
+        "slot"
+      ],
+      "type": "object"
+    },
+    "Specimen": {
+      "description": "本轮有执行器的配方，不是 Atlas 可表达的模型类型全集。",
+      "oneOf": [
+        {
+          "properties": {
+            "family": {
+              "enum": [
+                "attention"
+              ],
+              "type": "string"
+            },
+            "parameters": {
+              "$ref": "#/definitions/AttentionCase"
+            }
+          },
+          "required": [
+            "family",
+            "parameters"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "family": {
+              "enum": [
+                "routing"
+              ],
+              "type": "string"
+            },
+            "parameters": {
+              "$ref": "#/definitions/RoutingCase"
+            }
+          },
+          "required": [
+            "family",
+            "parameters"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "family": {
+              "enum": [
+                "median"
+              ],
+              "type": "string"
+            },
+            "parameters": {
+              "$ref": "#/definitions/MedianCase"
+            }
+          },
+          "required": [
+            "family",
+            "parameters"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "family": {
+              "enum": [
+                "retrieval"
+              ],
+              "type": "string"
+            },
+            "parameters": {
+              "$ref": "#/definitions/RetrievalCase"
+            }
+          },
+          "required": [
+            "family",
+            "parameters"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "Split": {
+      "enum": [
+        "dev",
+        "regression",
+        "sealed"
+      ],
+      "type": "string"
+    },
+    "Submission": {
+      "properties": {
+        "commitment": {
+          "description": "Hash of public binding, policy version, epoch and single answer at commitment time.",
+          "type": "string"
+        },
+        "epoch": {
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "instrument_digest": {
+          "type": "string"
+        },
+        "selection": {
+          "$ref": "#/definitions/Selection"
+        }
+      },
+      "required": [
+        "commitment",
+        "epoch",
+        "instrument_digest",
+        "selection"
+      ],
+      "type": "object"
+    },
+    "TargetSearch": {
+      "description": "Search state and diagnostics for one distinct requested target.",
+      "properties": {
+        "already_held": {
+          "description": "Names of caller-held values already having this target schema. Such a target is reported as already held and is not presented as a new collaboration route.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "gaps": {
+          "description": "Failed or ungrounded branch diagnostics.",
+          "items": {
+            "$ref": "#/definitions/SearchGap"
+          },
+          "type": "array"
+        },
+        "route_count": {
+          "description": "Number of unique routes retained for this target.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "solves": {
+          "description": "`plan_named` calls spent on this target.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "target": {
+          "description": "Requested target schema.",
+          "type": "string"
+        },
+        "unsearched": {
+          "description": "FIFO branch exclusions left unsearched because of a route or solve budget.",
+          "items": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "already_held",
+        "gaps",
+        "route_count",
+        "solves",
+        "target",
+        "unsearched"
+      ],
+      "type": "object"
+    },
+    "TaskCard": {
+      "properties": {
+        "binding_digest": {
+          "description": "Binds the visible information including hypothesis order, NOT the truth.",
+          "type": "string"
+        },
+        "case_id": {
+          "type": "string"
+        },
+        "cohort": {
+          "type": "string"
+        },
+        "instance_digest": {
+          "type": "string"
+        },
+        "question": {
+          "$ref": "#/definitions/Question"
+        },
+        "split": {
+          "$ref": "#/definitions/Split"
+        }
+      },
+      "required": [
+        "binding_digest",
+        "case_id",
+        "cohort",
+        "instance_digest",
+        "question",
+        "split"
+      ],
+      "type": "object"
+    },
+    "TheoryDefinition": {
+      "properties": {
+        "arguments": {
+          "description": "输入顺序按公式签名；名字来自题面或同请求中排在前面的理论。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "formula": {
+          "type": "string"
+        },
+        "target": {
+          "type": "string"
+        },
+        "theory": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "arguments",
+        "formula",
+        "target",
+        "theory"
+      ],
+      "type": "object"
+    },
+    "TheoryLibrary": {
+      "properties": {
+        "definitions": {
+          "items": {
+            "$ref": "#/definitions/TheoryDefinition"
+          },
+          "type": "array"
+        },
+        "sources": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "definitions"
+      ],
+      "type": "object"
+    },
+    "TheoryRecord": {
+      "description": "Full-information development evidence for one (target, theory) pair. No answers are cached.",
+      "properties": {
+        "hits": {
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "last_dev_receipt": {
+          "description": "Last receipt incorporated. Earlier receipts remain in the arm's ordered development log.",
+          "type": "string"
+        },
+        "misses": {
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "hits",
+        "last_dev_receipt",
+        "misses"
+      ],
+      "type": "object"
+    },
+    "TheoryUse": {
+      "properties": {
+        "arguments": {
+          "items": {
+            "$ref": "#/definitions/Answer"
+          },
+          "type": "array"
+        },
+        "evaluated": {
+          "type": "boolean"
+        },
+        "formula": {
+          "type": "string"
+        },
+        "missing": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "prediction": {
+          "$ref": "#/definitions/Answer"
+        },
+        "target": {
+          "type": "string"
+        },
+        "theory": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "arguments",
+        "evaluated",
+        "formula",
+        "missing",
+        "prediction",
+        "target",
+        "theory"
+      ],
+      "type": "object"
+    },
+    "TrainingReceipt": {
+      "additionalProperties": false,
+      "properties": {
+        "batch_examples": {
+          "description": "Common number of training examples per sibling. Not a total-cost equivalence.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "candidates": {
+          "items": {
+            "$ref": "#/definitions/Prompt"
+          },
+          "type": "array"
+        },
+        "development": {
+          "items": {
+            "$ref": "#/definitions/Prompt"
+          },
+          "type": "array"
+        },
+        "optimizer": {
+          "type": "string"
+        },
+        "parent_dev_scores": {
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "parent_rate": {
+          "format": "double",
+          "type": "number"
+        },
+        "proposal_digest": {
+          "description": "Present only when the external trainer consumed a catalog selection proposal.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "provenance": {
+          "type": "string"
+        },
+        "seed": {
+          "description": "Generator provenance only; never used to regenerate labels, predictions or weights.",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "update_rate": {
+          "format": "double",
+          "type": "number"
+        },
+        "warmup": {
+          "items": {
+            "$ref": "#/definitions/Prompt"
+          },
+          "type": "array"
+        },
+        "with_feedback_indices": {
+          "items": {
+            "format": "uint",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "without_feedback_indices": {
+          "items": {
+            "format": "uint",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "batch_examples",
+        "candidates",
+        "development",
+        "optimizer",
+        "parent_dev_scores",
+        "parent_rate",
+        "provenance",
+        "seed",
+        "update_rate",
+        "warmup",
+        "with_feedback_indices",
+        "without_feedback_indices"
+      ],
+      "type": "object"
+    },
+    "Transfer": {
+      "properties": {
+        "condition": {
+          "type": "string"
+        },
+        "model_digest": {
+          "type": "string"
+        },
+        "observations": {
+          "items": {
+            "$ref": "#/definitions/Measurement"
+          },
+          "type": "array"
+        },
+        "predictions": {
+          "items": {
+            "$ref": "#/definitions/Prediction"
+          },
+          "type": "array"
+        },
+        "schema": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "condition",
+        "model_digest",
+        "observations",
+        "predictions",
+        "schema",
+        "source"
+      ],
+      "type": "object"
+    },
+    "TransferReport": {
+      "properties": {
+        "comparisons": {
+          "items": {
+            "$ref": "#/definitions/Comparison2"
+          },
+          "type": "array"
+        },
+        "observation_digest": {
+          "type": "string"
+        },
+        "observations_without_predictions": {
+          "items": {
+            "$ref": "#/definitions/Coordinate"
+          },
+          "type": "array"
+        },
+        "prediction_digest": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "comparisons",
+        "observation_digest",
+        "observations_without_predictions",
+        "prediction_digest"
+      ],
+      "type": "object"
+    },
+    "TransferStatus": {
+      "enum": [
+        "within_tolerance",
+        "refuted",
+        "awaiting_observation"
+      ],
+      "type": "string"
+    },
+    "Trial": {
+      "properties": {
+        "question": {
+          "$ref": "#/definitions/Question"
+        },
+        "truth": {
+          "$ref": "#/definitions/Answer"
+        }
+      },
+      "required": [
+        "question",
+        "truth"
+      ],
+      "type": "object"
+    },
+    "TypedValue": {
+      "description": "A named JSON evidence value with a stable schema identity.",
+      "properties": {
+        "schema": {
+          "description": "Stable schema id, including version.",
+          "type": "string"
+        },
+        "value": {
+          "description": "Actual evidence value. Missing is a separate ValueState."
+        }
+      },
+      "required": [
+        "schema",
+        "value"
+      ],
+      "type": "object"
+    },
+    "Version": {
+      "properties": {
+        "ids": {
+          "$ref": "#/definitions/PolicyIds"
+        },
+        "policy": {
+          "$ref": "#/definitions/Checkpoint2"
+        }
+      },
+      "required": [
+        "ids",
+        "policy"
+      ],
+      "type": "object"
+    }
+  },
+  "properties": {
+    "arena": {
+      "$ref": "#/definitions/ArenaReport"
+    },
+    "provenance": {
+      "type": "string"
+    },
+    "records": {
+      "items": {
+        "$ref": "#/definitions/Record"
+      },
+      "type": "array"
+    },
+    "report_digest": {
+      "type": "string"
+    },
+    "request": {
+      "$ref": "#/definitions/LabRequest"
+    },
+    "schema": {
+      "type": "string"
+    },
+    "transfer": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/TransferReport"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "arena",
+    "provenance",
+    "records",
+    "report_digest",
+    "request",
+    "schema"
+  ],
+  "title": "LabReport",
+  "type": "object"
+}

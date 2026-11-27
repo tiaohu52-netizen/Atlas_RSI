@@ -1,0 +1,83 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "RsiEventKind": {
+      "enum": [
+        "debts_inventoried",
+        "factors_gathered",
+        "factors_scored",
+        "virtual_edit_proposed",
+        "virtual_edit_observed",
+        "specimen_proposed",
+        "coevolution_completed",
+        "formula_discovery_completed",
+        "jump_evaluated",
+        "lab_dispatch_requested",
+        "lab_artifacts_observed",
+        "round_feedback",
+        "loop_completed"
+      ],
+      "type": "string"
+    }
+  },
+  "properties": {
+    "authority": {
+      "type": "string"
+    },
+    "kind": {
+      "$ref": "#/definitions/RsiEventKind"
+    },
+    "model_digest": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "parent_digest": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "payload_digest": {
+      "type": "string"
+    },
+    "precision": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "provenance": {
+      "type": "string"
+    },
+    "round": {
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "run_digest": {
+      "type": "string"
+    },
+    "schema": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "authority",
+    "kind",
+    "payload_digest",
+    "provenance",
+    "run_digest",
+    "schema",
+    "status"
+  ],
+  "title": "RsiEvent",
+  "type": "object"
+}

@@ -1,0 +1,71 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "逐模块 δ 地图的摘要。",
+  "properties": {
+    "additivity": {
+      "description": "`sum_delta / joint_gap`；`joint_gap = 0` 时为 `None`。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "count": {
+      "description": "参与统计的 `module_delta_nll` 条目数。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "joint_gap": {
+      "description": "联合干预的真实 gap。",
+      "format": "double",
+      "type": "number"
+    },
+    "schema": {
+      "description": "契约标识。",
+      "type": "string"
+    },
+    "sum_abs": {
+      "description": "`|δ|` 之和（top-k 覆盖的分母）。",
+      "format": "double",
+      "type": "number"
+    },
+    "sum_delta": {
+      "description": "带符号 δ 之和。",
+      "format": "double",
+      "type": "number"
+    },
+    "superadditivity": {
+      "description": "`joint_gap / sum_delta`；`sum_delta = 0` 时为 `None`。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "top_k": {
+      "description": "实际使用的 top-k（不超过条目数）。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "top_k_abs_share": {
+      "description": "|δ| 最大的 k 个占 Σ|δ| 的比例；Σ|δ| = 0 时为 `None`。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "count",
+    "joint_gap",
+    "schema",
+    "sum_abs",
+    "sum_delta",
+    "top_k"
+  ],
+  "title": "ModuleMapSummary",
+  "type": "object"
+}

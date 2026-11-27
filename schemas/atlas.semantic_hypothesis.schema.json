@@ -1,0 +1,81 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "`atlas.semantic_hypothesis/1` 根对象。",
+  "properties": {
+    "alternative_explanations": {
+      "default": [],
+      "description": "替代解释（竞争假设）。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "authority": {
+      "description": "权威：永远是 `proposal`（不得冒充新发现）。",
+      "type": "string"
+    },
+    "control": {
+      "description": "对照（控制条件）。",
+      "type": "string"
+    },
+    "counterfactual_prediction": {
+      "description": "反事实预测（干预下会怎样）。",
+      "type": "string"
+    },
+    "falsifiable_condition": {
+      "description": "可证伪条件（如何反驳）。",
+      "type": "string"
+    },
+    "id": {
+      "description": "假设 id。",
+      "type": "string"
+    },
+    "pending_l1": {
+      "default": [],
+      "description": "待补 L1 原始测量（非空 ⇒ 尚未可判）。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "phenomenon": {
+      "description": "现象（被解释的观测）。",
+      "type": "string"
+    },
+    "provenance": {
+      "description": "出处（session / 组件调用）。",
+      "type": "string"
+    },
+    "schema": {
+      "description": "格式版本。",
+      "type": "string"
+    },
+    "status": {
+      "description": "状态（[`HYPOTHESIS_STATUSES`] 之一，由结构稳定性 + 待补 L1 重算）。",
+      "type": "string"
+    },
+    "structural_basis_stable": {
+      "description": "结构提案是否稳定。",
+      "type": "boolean"
+    },
+    "structure_ref": {
+      "description": "结构提案指针（语义假设必须基于结构提案）。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "authority",
+    "control",
+    "counterfactual_prediction",
+    "falsifiable_condition",
+    "id",
+    "phenomenon",
+    "provenance",
+    "schema",
+    "status",
+    "structural_basis_stable",
+    "structure_ref"
+  ],
+  "title": "SemanticHypothesis",
+  "type": "object"
+}

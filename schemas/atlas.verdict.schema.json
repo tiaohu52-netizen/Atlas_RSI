@@ -1,0 +1,487 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "Assumptions": {
+      "description": "判定时使用的假设与阈值；必须随 verdict 一起落盘。",
+      "properties": {
+        "capacity_floor": {
+          "description": "容量下限。",
+          "format": "double",
+          "type": "number"
+        },
+        "capacity_null_gap": {
+          "description": "容量与随机 null 的最小间隔。",
+          "format": "double",
+          "type": "number"
+        },
+        "metric": {
+          "description": "度量口径；不同度量的场不可直接比较。",
+          "type": "string"
+        },
+        "path_conflict_floor": {
+          "description": "路径冲突（cos）下限；低于它就是损失与轨迹冲突。",
+          "format": "double",
+          "type": "number"
+        },
+        "rank": {
+          "description": "容量口径的秩。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "role_floor": {
+          "description": "单个未覆盖角色的占比上限。",
+          "format": "double",
+          "type": "number"
+        },
+        "rungs": {
+          "description": "已测的分辨率档位。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "struct_floor": {
+          "description": "结构覆盖下限。",
+          "format": "double",
+          "type": "number"
+        },
+        "support_floor": {
+          "description": "支撑可达下限。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "capacity_floor",
+        "capacity_null_gap",
+        "metric",
+        "path_conflict_floor",
+        "role_floor",
+        "rungs",
+        "struct_floor",
+        "support_floor"
+      ],
+      "type": "object"
+    },
+    "CapacityEstimate": {
+      "description": "秩-r 容量读数。",
+      "properties": {
+        "metric": {
+          "description": "口径名。",
+          "type": "string"
+        },
+        "null_mean": {
+          "description": "同秩随机子空间的加权均值。",
+          "format": "double",
+          "type": "number"
+        },
+        "r": {
+          "description": "实测秩。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "value": {
+          "description": "能量加权的 rank-r capture。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "metric",
+        "null_mean",
+        "r",
+        "value"
+      ],
+      "type": "object"
+    },
+    "Coverage": {
+      "description": "coverage 与其口径。",
+      "properties": {
+        "basis": {
+          "description": "`structural_only` / `support_only` / `full`。",
+          "type": "string"
+        },
+        "covered_roles": {
+          "description": "覆盖到的代数角色。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "gaps": {
+          "additionalProperties": {
+            "format": "double",
+            "type": "number"
+          },
+          "description": "未覆盖的场角色 → 能量占比。",
+          "type": "object"
+        },
+        "value": {
+          "description": "数值；口径不全时只是结构层下界。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "basis",
+        "covered_roles",
+        "gaps",
+        "value"
+      ],
+      "type": "object"
+    },
+    "Identifiability": {
+      "description": "可辨识性。",
+      "properties": {
+        "band": {
+          "description": "null band；缺测为 null。",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "status": {
+          "description": "`measured` / `not_measured`。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "type": "object"
+    },
+    "ModuleCoverage": {
+      "description": "算子 × 模块覆盖行。",
+      "properties": {
+        "covered": {
+          "description": "算子结构掩码是否覆盖。",
+          "type": "boolean"
+        },
+        "energy_share": {
+          "description": "该模块目标能量占分母的比例。",
+          "format": "double",
+          "type": "number"
+        },
+        "module": {
+          "description": "模块全名。",
+          "type": "string"
+        },
+        "role": {
+          "description": "角色短名。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "covered",
+        "energy_share",
+        "module",
+        "role"
+      ],
+      "type": "object"
+    },
+    "OperatorKind": {
+      "description": "算子类型：决定 reach 的哪一层是主口径。",
+      "oneOf": [
+        {
+          "description": "切空间低秩更新（LoRA、向量、软混合）。",
+          "enum": [
+            "tangent"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "支撑改变（n-gram 表、硬 mask、三值编辑）。",
+          "enum": [
+            "support"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "函数类扩张（adapter、第二模型、路由）。",
+          "enum": [
+            "function_class"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "ReachLayers": {
+      "description": "四层可达；缺测为 null，不用 0 冒充。",
+      "properties": {
+        "budget": {
+          "description": "预算内能达到的上述集合。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "func": {
+          "description": "能改变哪些输出分布。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "struct": {
+          "description": "算子能改哪些参数（能量占比）。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "supp": {
+          "description": "能让哪些 `(x, y)` 获得非零质量。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "VerdictConfidence": {
+      "description": "判定置信度；低置信只给范围，不给推荐。",
+      "oneOf": [
+        {
+          "description": "证据不足。",
+          "enum": [
+            "low"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "单 run 的定量读数。",
+          "enum": [
+            "medium"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "结构掩码直接排除。",
+          "enum": [
+            "high"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "VerdictStatus": {
+      "description": "判定状态；与 §16.3 一一对应。",
+      "oneOf": [
+        {
+          "description": "目标能量在算子覆盖内，容量/预算足够，且 null 已排除。",
+          "enum": [
+            "covered"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "算子结构上到不了任务区域。",
+          "enum": [
+            "structurally_excluded"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "目标 token 在预算内拿不到质量。",
+          "enum": [
+            "support_unreachable"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "覆盖够，但 rank/norm 容量不足。",
+          "enum": [
+            "capacity_limited"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "效应或容量落在 null band 内。",
+          "enum": [
+            "not_identifiable"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "证据不足，无法判定。",
+          "enum": [
+            "needs_probe"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "多目标冲突，无单一支配。",
+          "enum": [
+            "pareto"
+          ],
+          "type": "string"
+        }
+      ]
+    }
+  },
+  "description": "单个 run × 算子的判定。",
+  "properties": {
+    "assumptions": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Assumptions"
+        }
+      ],
+      "description": "假设与阈值。"
+    },
+    "capacity": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/CapacityEstimate"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "容量读数。"
+    },
+    "confidence": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/VerdictConfidence"
+        }
+      ],
+      "description": "置信度。"
+    },
+    "coverage": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Coverage"
+        }
+      ],
+      "description": "覆盖读数与口径。"
+    },
+    "created_at": {
+      "description": "创建时间（ISO 8601）。",
+      "type": "string"
+    },
+    "evidence": {
+      "description": "用了哪些读数。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "identifiability": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Identifiability"
+        }
+      ],
+      "description": "可辨识性。"
+    },
+    "kind": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/OperatorKind"
+        }
+      ],
+      "description": "算子类型。"
+    },
+    "missing_measurements": {
+      "description": "还缺什么测量。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "module_coverage": {
+      "description": "算子 × 模块覆盖矩阵（支撑算子为空）。",
+      "items": {
+        "$ref": "#/definitions/ModuleCoverage"
+      },
+      "type": "array"
+    },
+    "operator": {
+      "description": "算子 id。",
+      "type": "string"
+    },
+    "path_conflict": {
+      "description": "响应与 A/B 路径的能量加权 cos。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "reach": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ReachLayers"
+        }
+      ],
+      "description": "四层可达。"
+    },
+    "run": {
+      "description": "run 标识（通常取场目录名）。",
+      "type": "string"
+    },
+    "schema": {
+      "description": "schema 标识。",
+      "type": "string"
+    },
+    "tax": {
+      "description": "低秩截断 tax；投影场未测时为 null。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "verdict": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/VerdictStatus"
+        }
+      ],
+      "description": "判定。"
+    },
+    "why": {
+      "description": "人话理由。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "assumptions",
+    "confidence",
+    "coverage",
+    "created_at",
+    "evidence",
+    "identifiability",
+    "kind",
+    "missing_measurements",
+    "module_coverage",
+    "operator",
+    "reach",
+    "run",
+    "schema",
+    "verdict",
+    "why"
+  ],
+  "title": "Verdict",
+  "type": "object"
+}

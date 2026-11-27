@@ -1,0 +1,163 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "Postulates": {
+      "description": "AGM 公设检查。",
+      "properties": {
+        "consistency": {
+          "description": "一致：修订结果非空。",
+          "type": "boolean"
+        },
+        "extensionality": {
+          "description": "外延：等价的证据给出相同的修订结果。",
+          "type": "boolean"
+        },
+        "inclusion": {
+          "description": "包含：修订结果 ⊆ Cn(原信念 ∪ 证据)。",
+          "type": "boolean"
+        },
+        "success": {
+          "description": "成功：证据被相信（修订结果 ⊆ 证据模型）。",
+          "type": "boolean"
+        },
+        "vacuity": {
+          "description": "vacuity：若原信念与证据一致，则修订 = 原信念 ∩ 证据。",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "consistency",
+        "extensionality",
+        "inclusion",
+        "success",
+        "vacuity"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "AGM 修正读数（`atlas.revision_agm/1`）。",
+  "properties": {
+    "atoms": {
+      "description": "原子名册回显。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "belief_before_size": {
+      "description": "修订前的信念大小。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "darwiche_pearl": {
+      "description": "Darwiche–Pearl 递归检查（证据为合取时）。",
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "evidence_formula": {
+      "description": "证据公式显示。",
+      "type": "string"
+    },
+    "evidence_id": {
+      "description": "证据 id 回显。",
+      "type": "string"
+    },
+    "gaps": {
+      "default": [],
+      "description": "具名缺口。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "kept": {
+      "description": "修正后仍被相信的承诺。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "mode": {
+      "description": "选择模式回显。",
+      "type": "string"
+    },
+    "postulates": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Postulates"
+        }
+      ],
+      "description": "公设检查。"
+    },
+    "provenance": {
+      "description": "输入来源与级别。"
+    },
+    "ranking_levels": {
+      "default": [],
+      "description": "各世界的秩（0 = 最可信；长度 `2^n`）。",
+      "items": {
+        "format": "uint32",
+        "minimum": 0.0,
+        "type": "integer"
+      },
+      "type": "array"
+    },
+    "reason": {
+      "description": "非 ready 时必填。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "retracted": {
+      "description": "修正前被相信、修正后不再被相信的承诺。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "revised_belief_size": {
+      "description": "修订后的信念大小。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "revised_belief_worlds": {
+      "description": "修订后的信念世界（升序）。",
+      "items": {
+        "format": "uint",
+        "minimum": 0.0,
+        "type": "integer"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "description": "产物 schema 标识。",
+      "type": "string"
+    },
+    "status": {
+      "description": "`ready` / `undetermined` / `needs_backend`。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "atoms",
+    "belief_before_size",
+    "evidence_formula",
+    "evidence_id",
+    "kept",
+    "mode",
+    "postulates",
+    "provenance",
+    "retracted",
+    "revised_belief_size",
+    "revised_belief_worlds",
+    "schema",
+    "status"
+  ],
+  "title": "AgmReading",
+  "type": "object"
+}

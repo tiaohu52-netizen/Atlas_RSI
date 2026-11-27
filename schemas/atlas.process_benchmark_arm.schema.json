@@ -1,0 +1,71 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "BenchmarkItem": {
+      "description": "One scored benchmark item in one arm.\n\n`choice_log_probs` 是各候选答案的 log 概率，`answer_nll` 是正确选项的 NLL。",
+      "properties": {
+        "answer": {
+          "description": "Index of the correct choice.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "answer_nll": {
+          "description": "Negative log-likelihood of the correct answer, when measured.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "choice_log_probs": {
+          "description": "Log probability of each declared choice, in the same order.",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "id": {
+          "description": "Stable item identity, shared by the paired arms.",
+          "type": "string"
+        },
+        "meta": {
+          "default": null,
+          "description": "Open per-item metadata."
+        },
+        "subject": {
+          "description": "Subject (discipline) used for macro averaging.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "answer",
+        "choice_log_probs",
+        "id",
+        "subject"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "One arm of a paired benchmark comparison.",
+  "properties": {
+    "id": {
+      "description": "Arm identity (baseline, masked region, ...).",
+      "type": "string"
+    },
+    "items": {
+      "description": "Scored items; pairing is by `id`.",
+      "items": {
+        "$ref": "#/definitions/BenchmarkItem"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "id",
+    "items"
+  ],
+  "title": "BenchmarkArm",
+  "type": "object"
+}

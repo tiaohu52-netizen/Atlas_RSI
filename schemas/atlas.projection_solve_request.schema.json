@@ -1,0 +1,1728 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "ArmHidden": {
+      "description": "单个臂的逐层 hidden 漂移。",
+      "properties": {
+        "cka": {
+          "default": [],
+          "description": "逐层线性 CKA。",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "cos_drift": {
+          "default": [],
+          "description": "逐层 cosine 漂移。",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "fisher_slice": {
+          "additionalProperties": {
+            "format": "double",
+            "type": "number"
+          },
+          "default": {},
+          "description": "分片梯度范数；无梯度时为空。",
+          "type": "object"
+        },
+        "layers": {
+          "default": [],
+          "description": "层编号。",
+          "items": {
+            "format": "uint",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "mid_layers": {
+          "default": [],
+          "description": "中间深度带。",
+          "items": {
+            "format": "uint",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "n_positions": {
+          "default": 0,
+          "description": "参与对齐的 token 位置数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "rel_drift": {
+          "default": [],
+          "description": "逐层相对范数漂移 `‖H_A − H_base‖ / ‖H_base‖`。",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "signed_slice": {
+          "additionalProperties": {
+            "format": "double",
+            "type": "number"
+          },
+          "default": {},
+          "description": "分片 signed 投影；无梯度时为空。",
+          "type": "object"
+        },
+        "slice_rel_drift": {
+          "additionalProperties": {
+            "format": "double",
+            "type": "number"
+          },
+          "default": {},
+          "description": "分片中层相对漂移。",
+          "type": "object"
+        }
+      },
+      "type": "object"
+    },
+    "ArmMeasurement": {
+      "description": "单个训练臂的测量。",
+      "properties": {
+        "after": {
+          "additionalProperties": {
+            "$ref": "#/definitions/SliceEval"
+          },
+          "default": {},
+          "description": "训练后分片读数。",
+          "type": "object"
+        },
+        "before": {
+          "additionalProperties": {
+            "$ref": "#/definitions/SliceEval"
+          },
+          "default": {},
+          "description": "训练前（已挂算子、未训练）的分片读数；零初始化时等于 base。",
+          "type": "object"
+        },
+        "delta_ce": {
+          "additionalProperties": {
+            "format": "double",
+            "type": "number"
+          },
+          "default": {},
+          "description": "分片 CE 改善量；正数表示下降。",
+          "type": "object"
+        },
+        "delta_hit": {
+          "additionalProperties": {
+            "format": "double",
+            "type": "number"
+          },
+          "default": {},
+          "description": "分片 top-1 命中率改善量（after − before）；缺**测时为空表，不补 0。",
+          "type": "object"
+        },
+        "field": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/FieldMetrics"
+            }
+          ],
+          "default": {
+            "align_cos": null,
+            "capacity": null,
+            "capacity_basis": null,
+            "capacity_h": null,
+            "coverage": null,
+            "path_neg_share": null
+          },
+          "description": "场读数。"
+        },
+        "h": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/ArmHidden"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "`H` 空间逐层漂移；测量侧未开 hidden 时缺省。"
+        },
+        "loss_curve": {
+          "default": [],
+          "description": "训练 loss 曲线。",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "rho": {
+          "additionalProperties": {
+            "format": "double",
+            "type": "number"
+          },
+          "default": {},
+          "description": "分片归一化进度。",
+          "type": "object"
+        },
+        "ternary": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/SparseSupport"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "稀疏三值编辑的实际支撑；`hidden_sparse_ternary` 容量口径必须携带。"
+        }
+      },
+      "type": "object"
+    },
+    "BaseGrad": {
+      "description": "基线 CE 梯度读数；缺梯度时 signed 读数不可解释。",
+      "properties": {
+        "fisher_norm": {
+          "default": null,
+          "description": "最后一层梯度范数均值。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "BaseHidden": {
+      "description": "基线 hidden 读数；只取对齐与中层带需要的字段。",
+      "properties": {
+        "mid_layers": {
+          "default": [],
+          "description": "中间深度带。",
+          "items": {
+            "format": "uint",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "n_layers": {
+          "default": 0,
+          "description": "层数（含 embedding 输出层）。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "n_positions": {
+          "default": 0,
+          "description": "参与对齐的 token 位置数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "BaseRef": {
+      "description": "基座引用；求解时必须与投影场的模型 id 一致。",
+      "properties": {
+        "id": {
+          "description": "模型 spec，例如 `hf:/models/qwen2.5-0.5b`。",
+          "type": "string"
+        },
+        "weight_hash": {
+          "default": null,
+          "description": "权重哈希；未测时为 null。",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    },
+    "CorpusProfile": {
+      "description": "完整语料画像。",
+      "properties": {
+        "corpus_id": {
+          "description": "语料标识。",
+          "type": "string"
+        },
+        "fingerprint": {
+          "description": "画像指纹，等于 token 流文件的 sha256。",
+          "type": "string"
+        },
+        "model_id": {
+          "description": "目标模型标识。",
+          "type": "string"
+        },
+        "ngram": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/NgramProfile"
+            }
+          ],
+          "description": "n-gram 统计与零训练上限。"
+        },
+        "schema": {
+          "description": "schema 标识，固定为 [`SCHEMA_CORPUS_PROFILE`]。",
+          "type": "string"
+        },
+        "source": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/SourceInfo"
+            }
+          ],
+          "description": "语料来源信息。"
+        },
+        "split": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/SplitInfo"
+            }
+          ],
+          "description": "训练 / 留出切分计数。"
+        },
+        "structure": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/StructureStats"
+            }
+          ],
+          "description": "章节结构统计。"
+        },
+        "tokenizer": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/TokenizerInfo"
+            }
+          ],
+          "description": "分词器信息。"
+        },
+        "tokens": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/TokenStats"
+            }
+          ],
+          "description": "token 级统计。"
+        }
+      },
+      "required": [
+        "corpus_id",
+        "fingerprint",
+        "model_id",
+        "ngram",
+        "schema",
+        "source",
+        "split",
+        "structure",
+        "tokenizer",
+        "tokens"
+      ],
+      "type": "object"
+    },
+    "CoverageConstraint": {
+      "description": "全局覆盖约束。",
+      "properties": {
+        "max_cost": {
+          "default": null,
+          "description": "总成本上限；缺省表示不限制。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "max_operators": {
+          "default": null,
+          "description": "最多选几个算子；缺省表示不限制。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "DataRef": {
+      "description": "语料引用；求解时必须与投影场的语料 id 一致。",
+      "properties": {
+        "fingerprint": {
+          "default": null,
+          "description": "语料指纹；未测时为 null。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "id": {
+          "description": "语料 id 或路径。",
+          "type": "string"
+        },
+        "split": {
+          "description": "`train` / `holdout`；投影场默认是训练段。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "split"
+      ],
+      "type": "object"
+    },
+    "EvidenceLevel": {
+      "description": "证据等级；与 §9 的三级证据链一致。",
+      "oneOf": [
+        {
+          "description": "只有架构声明，没有投影场。",
+          "enum": [
+            "prior_only"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "50–200 条探针得到的局部场。",
+          "enum": [
+            "local_probe"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "完整语料的投影场。",
+          "enum": [
+            "corpus"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "FieldArtifact": {
+      "description": "投影场产物（只取判定所需字段）。",
+      "properties": {
+        "corpus": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/FieldCorpus"
+            }
+          ],
+          "description": "语料摘要。"
+        },
+        "field": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {},
+          "description": "测量口径的自由文本（`null` 里带秩）。",
+          "type": "object"
+        },
+        "model": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/FieldModel"
+            }
+          ],
+          "description": "模型摘要。"
+        },
+        "modules": {
+          "description": "逐模块读数。",
+          "items": {
+            "$ref": "#/definitions/FieldModule"
+          },
+          "type": "array"
+        },
+        "schema": {
+          "description": "schema 标识，必须等于 [`SCHEMA_FIELD_PROBE`]。",
+          "type": "string"
+        },
+        "summary": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/FieldSummary"
+            }
+          ],
+          "description": "汇总读数。"
+        }
+      },
+      "required": [
+        "corpus",
+        "model",
+        "modules",
+        "schema",
+        "summary"
+      ],
+      "type": "object"
+    },
+    "FieldCorpus": {
+      "description": "语料摘要。",
+      "properties": {
+        "id": {
+          "description": "语料 id。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    },
+    "FieldMetrics": {
+      "description": "投影场臂级读数。",
+      "properties": {
+        "align_cos": {
+          "default": null,
+          "description": "目标-响应 cosine。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "capacity": {
+          "default": null,
+          "description": "秩-r 容量。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "capacity_basis": {
+          "default": null,
+          "description": "容量口径；`hidden_constant_vector` 表示 H 空间常量向量。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "capacity_h": {
+          "default": null,
+          "description": "H 空间常量向量容量；`capacity` 不适用时使用。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "coverage": {
+          "default": null,
+          "description": "结构覆盖。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "path_neg_share": {
+          "default": null,
+          "description": "路径为负的能量占比。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "FieldModel": {
+      "description": "模型摘要。",
+      "properties": {
+        "id": {
+          "description": "模型 spec。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    },
+    "FieldModule": {
+      "description": "逐模块读数。",
+      "properties": {
+        "best_capture_r": {
+          "default": null,
+          "description": "秩-r 目标子空间能量占比（实测秩由 `field.null` 声明）。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "cos_response_path": {
+          "default": null,
+          "description": "响应方向与 A/B 路径方向的余弦。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "layer": {
+          "default": null,
+          "description": "所在层；embed 为 -1，norm/head 可能为 null。",
+          "format": "int32",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "module": {
+          "default": "",
+          "description": "模块全名；coverage 矩阵按它落盘。",
+          "type": "string"
+        },
+        "random_capture_r": {
+          "default": null,
+          "description": "同秩随机子空间能量占比（多 seed 均值）。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "reach_lora": {
+          "default": 0,
+          "description": "LoRA 结构掩码是否覆盖（`train_lora.py` 的选择）。",
+          "format": "uint8",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "response_rms_weight": {
+          "default": null,
+          "description": "响应梯度（hard-label CE）的 per-parameter RMS；旧场没有时为 None。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "role": {
+          "description": "角色短名（`attn` / `mlp` / `ssm` / `embed` / `head` / `norm` / `other`）。",
+          "type": "string"
+        },
+        "target_rms_weight": {
+          "description": "目标梯度（soft-label CE）的 per-parameter RMS。",
+          "format": "double",
+          "type": "number"
+        },
+        "weight_numel": {
+          "default": 0.0,
+          "description": "该模块的权重参数数；norm 等非 weight 模块为 0。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "role",
+        "target_rms_weight"
+      ],
+      "type": "object"
+    },
+    "FieldSummary": {
+      "description": "汇总读数；用来校验逐模块重算没有读错字段。",
+      "properties": {
+        "reachable_energy_frac": {
+          "description": "LoRA 结构掩码覆盖的能量占比。",
+          "format": "double",
+          "type": "number"
+        },
+        "target_energy_total": {
+          "description": "全部目标能量（weight 参数，排除 norm）。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "reachable_energy_frac",
+        "target_energy_total"
+      ],
+      "type": "object"
+    },
+    "FitnessMeasurement": {
+      "description": "`atlas.fitness_test/1` 测量文件。",
+      "properties": {
+        "args": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/MeasurementArgs"
+            }
+          ],
+          "default": {
+            "alpha": null,
+            "holdout_chapters": null,
+            "lr": null,
+            "rank": null,
+            "seed": null,
+            "steps": null,
+            "train_chapters": null,
+            "trainable_params": null
+          },
+          "description": "训练预算。"
+        },
+        "arms": {
+          "additionalProperties": {
+            "$ref": "#/definitions/ArmMeasurement"
+          },
+          "default": {},
+          "description": "逐臂测量。",
+          "type": "object"
+        },
+        "base": {
+          "additionalProperties": {
+            "$ref": "#/definitions/SliceEval"
+          },
+          "default": {},
+          "description": "基线分片读数。",
+          "type": "object"
+        },
+        "base_grad": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/BaseGrad"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "基线 CE 梯度读数；只有开 hidden 的测量才有。"
+        },
+        "base_h": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/BaseHidden"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "基线 `H` 读数；只有开 hidden 的测量才有。"
+        },
+        "corpus": {
+          "description": "语料路径或标识。",
+          "type": "string"
+        },
+        "model": {
+          "description": "模型标识。",
+          "type": "string"
+        },
+        "null": {
+          "additionalProperties": {
+            "$ref": "#/definitions/NullBand"
+          },
+          "default": {},
+          "description": "匹配 null band；缺省为空。",
+          "type": "object"
+        },
+        "schema": {
+          "description": "schema 标识。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "corpus",
+        "model",
+        "schema"
+      ],
+      "type": "object"
+    },
+    "MeasurementArgs": {
+      "description": "测量脚本记录的预算；缺字段写 null。",
+      "properties": {
+        "alpha": {
+          "default": null,
+          "description": "LoRA alpha。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "holdout_chapters": {
+          "default": null,
+          "description": "留出章节数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "lr": {
+          "default": null,
+          "description": "学习率。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "rank": {
+          "default": null,
+          "description": "LoRA rank。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "seed": {
+          "default": null,
+          "description": "随机种子。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "steps": {
+          "default": null,
+          "description": "步数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "train_chapters": {
+          "default": null,
+          "description": "训练章节数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "trainable_params": {
+          "default": null,
+          "description": "可训练参数量；脚本当前不写。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "NgramCeiling": {
+      "description": "零训练 n-gram 的 cross-entropy 上限。",
+      "properties": {
+        "bootstrap": {
+          "description": "对每章 NLL 做 bootstrap 得到的均值 90% 区间 `[q05, q95]`。",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": "array"
+        },
+        "bpc": {
+          "description": "每字符 bits，= nll_per_token × tokens_per_char / ln2。",
+          "format": "double",
+          "type": "number"
+        },
+        "n_tokens": {
+          "description": "参与评估的留出 token 数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "nll_per_token": {
+          "description": "留出段的微平均 NLL / token（自然对数）。",
+          "format": "double",
+          "type": "number"
+        },
+        "order": {
+          "description": "评估用的 n-gram 阶数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "smoothing": {
+          "description": "平滑口径标识，固定为 `stupid_backoff_d0.4_add0.1`。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "bootstrap",
+        "bpc",
+        "n_tokens",
+        "nll_per_token",
+        "order",
+        "smoothing"
+      ],
+      "type": "object"
+    },
+    "NgramProfile": {
+      "description": "n-gram 覆盖与重复率。",
+      "properties": {
+        "ceiling": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/NgramCeiling"
+            }
+          ],
+          "description": "零训练 cross-entropy 上限。"
+        },
+        "coverage": {
+          "additionalProperties": {
+            "format": "double",
+            "type": "number"
+          },
+          "description": "留出集 n-gram 覆盖率，key 为阶数的十进制字符串。",
+          "type": "object"
+        },
+        "holdout_per_chapter_nll": {
+          "description": "留出段每章的平均 NLL（自然对数，与 `ceiling.nll_per_token` 同口径）。",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "orders": {
+          "description": "报告覆盖/重复率的阶数，固定 1..=4。",
+          "items": {
+            "format": "uint",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "self_repeat": {
+          "additionalProperties": {
+            "format": "double",
+            "type": "number"
+          },
+          "description": "训练集 n-gram 自重复率，key 为阶数的十进制字符串。",
+          "type": "object"
+        }
+      },
+      "required": [
+        "ceiling",
+        "coverage",
+        "holdout_per_chapter_nll",
+        "orders",
+        "self_repeat"
+      ],
+      "type": "object"
+    },
+    "NullBand": {
+      "description": "单个臂的匹配 null band；测量文件里的原始读数。",
+      "properties": {
+        "mean": {
+          "description": "null 均值。",
+          "format": "double",
+          "type": "number"
+        },
+        "n": {
+          "default": 0,
+          "description": "null 样本数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "protocol": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/NullProtocol"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "匹配协议；null 表示无法确认与处理臂同源。"
+        },
+        "sd": {
+          "description": "null 标准差。",
+          "format": "double",
+          "type": "number"
+        },
+        "source": {
+          "default": "",
+          "description": "null 构造口径，例如 `random_lora_same_rank`。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "mean",
+        "sd"
+      ],
+      "type": "object"
+    },
+    "NullProtocol": {
+      "description": "匹配 null 的来源协议。",
+      "properties": {
+        "content": {
+          "description": "随机内容口径，例如 `haar_random_orthogonal`。",
+          "type": "string"
+        },
+        "corpus": {
+          "default": null,
+          "description": "band 所属语料；缺失时无法证明与处理臂同源。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "frozen_at": {
+          "description": "训练前冻结时间（ISO 8601，自报）。",
+          "type": "string"
+        },
+        "independent_of_data": {
+          "description": "内容是否独立于训练数据（自报）。",
+          "type": "boolean"
+        },
+        "lr": {
+          "description": "与处理臂相同的学习率。",
+          "format": "double",
+          "type": "number"
+        },
+        "model": {
+          "default": null,
+          "description": "band 所属模型；缺失时无法证明与处理臂同源。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "operator": {
+          "description": "band 覆盖的算子 id；组合臂用 `+` 连接。",
+          "type": "string"
+        },
+        "rank": {
+          "description": "与处理臂相同的秩预算；无秩方法为 null。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "seeds": {
+          "description": "每个 seed 的 band 读数来源。",
+          "items": {
+            "format": "uint64",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "steps": {
+          "description": "与处理臂相同的训练步数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "content",
+        "frozen_at",
+        "independent_of_data",
+        "lr",
+        "operator",
+        "seeds",
+        "steps"
+      ],
+      "type": "object"
+    },
+    "Objective": {
+      "description": "目标泛函；不同度量不可直接比较。",
+      "properties": {
+        "kind": {
+          "description": "`sft` / `rl` / `dpo` / `distill`。",
+          "type": "string"
+        },
+        "metric": {
+          "description": "`fisher` / `kl` / `preference` 等度量口径。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "metric"
+      ],
+      "type": "object"
+    },
+    "OperatorEntry": {
+      "description": "一条外部算子声明。",
+      "properties": {
+        "aliases": {
+          "default": [],
+          "description": "测量侧使用的臂名；用于把 `atlas.fitness_test/1` 的臂名解析回算子。 不得与任何算子 id 或其它别名重复，也不得含空白、逗号或加号。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "evidence": {
+          "description": "测量证据；至少一条非空字符串。",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "id": {
+          "description": "稳定 id；不得与内建 id 或任何别名重复，也不得含空白、逗号或加号。",
+          "minLength": 1,
+          "type": "string"
+        },
+        "kind": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/OperatorKind"
+            }
+          ],
+          "description": "算子类型。"
+        },
+        "measured_rank": {
+          "default": null,
+          "description": "已实测容量口径的秩；没有容量测量就省略。",
+          "format": "uint",
+          "minimum": 1.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "target_roles": {
+          "description": "结构上能改的代数角色；支撑算子可以为空。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "evidence",
+        "id",
+        "kind",
+        "target_roles"
+      ],
+      "type": "object"
+    },
+    "OperatorKind": {
+      "description": "算子类型：决定 reach 的哪一层是主口径。",
+      "oneOf": [
+        {
+          "description": "切空间低秩更新（LoRA、向量、软混合）。",
+          "enum": [
+            "tangent"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "支撑改变（n-gram 表、硬 mask、三值编辑）。",
+          "enum": [
+            "support"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "函数类扩张（adapter、第二模型、路由）。",
+          "enum": [
+            "function_class"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "OperatorRegistryFile": {
+      "description": "外部算子注册表文件。",
+      "properties": {
+        "operators": {
+          "description": "外部算子条目；不得为空。",
+          "items": {
+            "$ref": "#/definitions/OperatorEntry"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "schema": {
+          "description": "固定为 `atlas.operator_registry/1`。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "operators",
+        "schema"
+      ],
+      "type": "object"
+    },
+    "OperatorRequest": {
+      "description": "一个候选算子及其预算；算子 id 必须在编译期注册表里。",
+      "properties": {
+        "budget": {
+          "additionalProperties": {
+            "format": "double",
+            "type": "number"
+          },
+          "default": {},
+          "description": "算子自己的预算参数，例如 `rank` / `entries` / `dim`。",
+          "type": "object"
+        },
+        "cost": {
+          "description": "归一化成本；必须与其他算子同一单位，由调用方显式给出。",
+          "format": "double",
+          "type": "number"
+        },
+        "id": {
+          "description": "稳定算子 id，例如 `lora.attn_mlp`。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "cost",
+        "id"
+      ],
+      "type": "object"
+    },
+    "ProjectionProblem": {
+      "description": "`atlas.projection_problem/1`。",
+      "properties": {
+        "base": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/BaseRef"
+            }
+          ],
+          "description": "基座引用。"
+        },
+        "constraint": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/CoverageConstraint"
+            }
+          ],
+          "default": {
+            "max_cost": null,
+            "max_operators": null
+          },
+          "description": "全局预算约束。"
+        },
+        "data": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/DataRef"
+            }
+          ],
+          "description": "语料引用。"
+        },
+        "evidence_level": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/EvidenceLevel"
+            }
+          ],
+          "description": "证据等级。"
+        },
+        "objective": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Objective"
+            }
+          ],
+          "description": "目标泛函。"
+        },
+        "operators": {
+          "description": "候选算子。",
+          "items": {
+            "$ref": "#/definitions/OperatorRequest"
+          },
+          "type": "array"
+        },
+        "requirement": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Requirement"
+            }
+          ],
+          "description": "能力需求。"
+        },
+        "resolution": {
+          "description": "分辨率滤链；必须覆盖 `target_rungs`。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "schema": {
+          "description": "schema 标识，必须等于 [`SCHEMA_PROJECTION_PROBLEM`]。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "base",
+        "data",
+        "evidence_level",
+        "objective",
+        "operators",
+        "requirement",
+        "resolution",
+        "schema"
+      ],
+      "type": "object"
+    },
+    "Requirement": {
+      "description": "能力需求。",
+      "properties": {
+        "capability_vector": {
+          "description": "语义能力向量；人读，求解不猜它的含义。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "must_not_degrade": {
+          "default": [],
+          "description": "不许退化的档位；当前只能报「未测」。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "target_roles": {
+          "description": "能力向量在投影场上的可测绑定：代数角色名。\n\n必须显式给出；求解器不会把自然语言能力名猜成角色。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "target_rungs": {
+          "description": "期望改变的分辨率档位。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "capability_vector",
+        "target_roles",
+        "target_rungs"
+      ],
+      "type": "object"
+    },
+    "SliceEval": {
+      "description": "分片评测读数。",
+      "properties": {
+        "ce": {
+          "default": 0.0,
+          "description": "hard CE。",
+          "format": "double",
+          "type": "number"
+        },
+        "hit": {
+          "default": null,
+          "description": "top-1 命中率（硬准确率）；旧测量文件缺省为 null。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "n": {
+          "default": 0,
+          "description": "token 数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "SolveThresholds": {
+      "description": "求解阈值；可被调用方覆盖。",
+      "properties": {
+        "path_conflict_floor": {
+          "description": "路径冲突 cos 下限；低于它不能推荐。",
+          "format": "double",
+          "type": "number"
+        },
+        "support_floor": {
+          "description": "支撑可达下限。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "path_conflict_floor",
+        "support_floor"
+      ],
+      "type": "object"
+    },
+    "SourceInfo": {
+      "description": "语料来源信息。",
+      "properties": {
+        "fingerprint": {
+          "description": "源文件指纹（由调用方计算，通常是 sha256）。",
+          "type": "string"
+        },
+        "n_chapters_total": {
+          "description": "切分前的章节总数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "path": {
+          "description": "源文件路径（Python 侧写流时的输入）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "fingerprint",
+        "n_chapters_total",
+        "path"
+      ],
+      "type": "object"
+    },
+    "SparseSupport": {
+      "description": "稀疏三值编辑的实际支撑读数；只有 `ternary` 臂才有。",
+      "properties": {
+        "eps": {
+          "description": "每个非零坐标的编辑幅度 ε。",
+          "format": "double",
+          "type": "number"
+        },
+        "k": {
+          "description": "每层坐标预算 k。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "layers": {
+          "description": "参与编辑的层数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "n_coords": {
+          "description": "参与统计的坐标总数（层数 × hidden）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "negative": {
+          "description": "负编辑数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "nonzero": {
+          "description": "非零坐标数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "positive": {
+          "description": "正编辑数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "sparsity": {
+          "description": "零坐标占比 `1 - nonzero / n_coords`。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "eps",
+        "k",
+        "layers",
+        "n_coords",
+        "negative",
+        "nonzero",
+        "positive",
+        "sparsity"
+      ],
+      "type": "object"
+    },
+    "SplitInfo": {
+      "description": "训练 / 留出切分的计数。",
+      "properties": {
+        "holdout_chapters": {
+          "description": "留出章节数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "holdout_chars": {
+          "description": "留出段字符数（调用方提供）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "holdout_tokens": {
+          "description": "留出段 token 总数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "tokens_per_char": {
+          "description": "留出段 token/字符比，= holdout_tokens / holdout_chars。",
+          "format": "double",
+          "type": "number"
+        },
+        "train_chapters": {
+          "description": "训练章节数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "train_chars": {
+          "description": "训练段字符数（调用方提供）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "train_tokens": {
+          "description": "训练段 token 总数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "holdout_chapters",
+        "holdout_chars",
+        "holdout_tokens",
+        "tokens_per_char",
+        "train_chapters",
+        "train_chars",
+        "train_tokens"
+      ],
+      "type": "object"
+    },
+    "StructureStats": {
+      "description": "章节结构统计（训练段）。",
+      "properties": {
+        "mean_tokens": {
+          "description": "章节平均 token 数。",
+          "format": "double",
+          "type": "number"
+        },
+        "p50_tokens": {
+          "description": "章节 token 数中位数。",
+          "format": "double",
+          "type": "number"
+        },
+        "p90_tokens": {
+          "description": "章节 token 数 P90。",
+          "format": "double",
+          "type": "number"
+        },
+        "short_ratio": {
+          "description": "长度小于 64 token 的章节比例。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "mean_tokens",
+        "p50_tokens",
+        "p90_tokens",
+        "short_ratio"
+      ],
+      "type": "object"
+    },
+    "TokenCount": {
+      "description": "一个 token 的计数。",
+      "properties": {
+        "count": {
+          "description": "出现次数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "id": {
+          "description": "token id。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "count",
+        "id"
+      ],
+      "type": "object"
+    },
+    "TokenStats": {
+      "description": "token 级统计，全部在训练段上计算（`holdout_unseen_rate` 除外）。",
+      "properties": {
+        "bigram_conditional_entropy_bits": {
+          "description": "训练段 bigram 条件熵 H(next|prev)（bit）；无 bigram 时为 0。",
+          "format": "double",
+          "type": "number"
+        },
+        "hapax_ratio": {
+          "description": "只出现一次的 token 占不同 token 的比例。",
+          "format": "double",
+          "type": "number"
+        },
+        "holdout_unseen_rate": {
+          "description": "留出段不同 token 中训练段从未出现的比例。",
+          "format": "double",
+          "type": "number"
+        },
+        "n_unique": {
+          "description": "不同 token 数（type 数）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "top_tokens": {
+          "description": "训练段最高频 token，按 count 降序、id 升序，最多 [`TOP_K`] 个。",
+          "items": {
+            "$ref": "#/definitions/TokenCount"
+          },
+          "type": "array"
+        },
+        "unigram_entropy_bits": {
+          "description": "训练段 unigram 经验熵（bit）。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "bigram_conditional_entropy_bits",
+        "hapax_ratio",
+        "holdout_unseen_rate",
+        "n_unique",
+        "top_tokens",
+        "unigram_entropy_bits"
+      ],
+      "type": "object"
+    },
+    "TokenizerInfo": {
+      "description": "分词器信息。",
+      "properties": {
+        "id": {
+          "description": "分词器标识（例如 HF 仓库名或本地指纹名）。",
+          "type": "string"
+        },
+        "vocab_size": {
+          "description": "词表大小；与流头部声明一致。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "vocab_size"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "`atlas.projection_solve_request/1`：一次投影求解的完整输入。",
+  "properties": {
+    "created_at": {
+      "description": "创建时间。",
+      "type": "string"
+    },
+    "evidence": {
+      "description": "证据回执。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "field": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/FieldArtifact"
+        }
+      ],
+      "description": "投影场。"
+    },
+    "measurement": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/FitnessMeasurement"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "已测适配度；未提供时不由 Atlas 补。"
+    },
+    "problem": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ProjectionProblem"
+        }
+      ],
+      "description": "投影问题。"
+    },
+    "profile": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/CorpusProfile"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "语料画像；未提供时不由 Atlas 补。"
+    },
+    "registry": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/OperatorRegistryFile"
+        }
+      ],
+      "description": "外部算子注册表。"
+    },
+    "run": {
+      "description": "run 标识。",
+      "type": "string"
+    },
+    "thresholds": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/SolveThresholds"
+        }
+      ],
+      "description": "求解阈值。"
+    }
+  },
+  "required": [
+    "created_at",
+    "evidence",
+    "field",
+    "problem",
+    "registry",
+    "run",
+    "thresholds"
+  ],
+  "title": "ProjectionSolveRequest",
+  "type": "object"
+}

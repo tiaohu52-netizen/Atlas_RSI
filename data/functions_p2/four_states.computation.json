@@ -1,0 +1,195 @@
+{
+  "schema": "atlas.computation/2",
+  "id": "functions.four_states",
+  "meta": {
+    "purpose": "P2 函数测试集：让 ok / undetermined / needs_backend / missing 四种状态在同一包里各自可分辨",
+    "expectation": "整包 partial；四条输出分别是 ok / undetermined / needs_backend / missing，且产物门单独报 graph.reference_required",
+    "formula_sources": [
+      "declare vendor_spectral<u>(model: u) -> u @op=\"vendor.spectral_radius\" @level=L1 @effect=read"
+    ]
+  },
+  "objects": [
+    {
+      "id": "M",
+      "kind": "model",
+      "identity": {
+        "architecture": "synthetic-2d"
+      },
+      "visibility": "white"
+    }
+  ],
+  "inputs": [
+    {
+      "id": "reading",
+      "role": "value",
+      "unit": "scalar",
+      "value": [
+        3.0,
+        4.0
+      ]
+    },
+    {
+      "id": "reference.reading",
+      "role": "value",
+      "unit": "scalar",
+      "value": [
+        1.0,
+        0.0
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "id": "norm",
+      "op": "atlas.slice_norm",
+      "level": "l2",
+      "args": [
+        {
+          "port": "x",
+          "input": "reading"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "n",
+          "identity": {
+            "unit": "scalar",
+            "estimator": "atlas.slice_norm"
+          }
+        }
+      ]
+    },
+    {
+      "id": "norm.reference",
+      "op": "atlas.slice_norm",
+      "level": "l2",
+      "args": [
+        {
+          "port": "x",
+          "input": "reference.reading"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "n",
+          "identity": {
+            "unit": "scalar",
+            "estimator": "atlas.slice_norm"
+          }
+        }
+      ]
+    },
+    {
+      "id": "verdict.gain",
+      "op": "atlas.ratio",
+      "level": "l3",
+      "args": [
+        {
+          "port": "x",
+          "node": "norm",
+          "output": "n"
+        },
+        {
+          "port": "y",
+          "node": "norm.reference",
+          "output": "n"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "q",
+          "identity": {
+            "unit": "ratio",
+            "estimator": "atlas.ratio"
+          }
+        }
+      ]
+    },
+    {
+      "id": "spectral.radius",
+      "op": "vendor.spectral_radius",
+      "level": "l1",
+      "args": [
+        {
+          "port": "model",
+          "object": "M"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "rho",
+          "identity": {
+            "unit": "scalar",
+            "estimator": "vendor.spectral_radius"
+          }
+        }
+      ]
+    },
+    {
+      "id": "head.count",
+      "op": "atlas.object.facet",
+      "level": "l1",
+      "args": [
+        {
+          "port": "object",
+          "object": "M"
+        }
+      ],
+      "params": {
+        "facet": "head_count"
+      },
+      "outputs": [
+        {
+          "name": "n",
+          "identity": {
+            "unit": "count",
+            "estimator": "declared.head_count"
+          }
+        }
+      ]
+    }
+  ],
+  "outputs": [
+    {
+      "id": "o.norm",
+      "node": "norm",
+      "port": "n",
+      "quantity": "reading_norm",
+      "scope": "n/a",
+      "unit": "scalar",
+      "estimator": "atlas.slice_norm"
+    },
+    {
+      "id": "o.verdict",
+      "require_reference": true,
+      "node": "verdict.gain",
+      "port": "q",
+      "quantity": "gain_verdict",
+      "pathway": "",
+      "scope": "generalization",
+      "unit": "ratio",
+      "estimator": "atlas.ratio",
+      "model": "M"
+    },
+    {
+      "id": "o.spectral",
+      "node": "spectral.radius",
+      "port": "rho",
+      "quantity": "spectral_radius",
+      "scope": "n/a",
+      "unit": "scalar",
+      "estimator": "vendor.spectral_radius",
+      "model": "M"
+    },
+    {
+      "id": "o.head.count",
+      "node": "head.count",
+      "port": "n",
+      "quantity": "declared_head_count",
+      "scope": "n/a",
+      "unit": "count",
+      "estimator": "declared.head_count",
+      "model": "M"
+    }
+  ]
+}

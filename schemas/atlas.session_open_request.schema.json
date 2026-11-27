@@ -1,0 +1,118 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "ModelBinding": {
+      "description": "A model identity bound into a view or session.",
+      "properties": {
+        "adapter": {
+          "description": "Adapter name, when relevant.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "fingerprint": {
+          "description": "Content fingerprint, when the producer has one.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "model": {
+          "description": "Model spec or id.",
+          "type": "string"
+        },
+        "revision": {
+          "description": "Optional immutable revision.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "model"
+      ],
+      "type": "object"
+    },
+    "SessionBinding": {
+      "description": "A named model/view binding inside a session.",
+      "properties": {
+        "condition": {
+          "description": "Optional condition/context label.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "meta": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "Open metadata.",
+          "type": "object"
+        },
+        "model": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/ModelBinding"
+            }
+          ],
+          "description": "Bound model."
+        },
+        "name": {
+          "description": "Binding name used by entries.",
+          "type": "string"
+        },
+        "view": {
+          "description": "Optional view id.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "model",
+        "name"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "Request to open a session through the component route.",
+  "properties": {
+    "bindings": {
+      "default": [],
+      "description": "Initial bindings.",
+      "items": {
+        "$ref": "#/definitions/SessionBinding"
+      },
+      "type": "array"
+    },
+    "created_at": {
+      "description": "Creation timestamp.",
+      "type": "string"
+    },
+    "id": {
+      "description": "Session id.",
+      "type": "string"
+    },
+    "schema": {
+      "description": "Schema id.",
+      "type": "string"
+    },
+    "title": {
+      "description": "Optional title.",
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "created_at",
+    "id",
+    "schema"
+  ],
+  "title": "SessionOpenRequest",
+  "type": "object"
+}

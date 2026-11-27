@@ -1,0 +1,55 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "请求（输入端口 `atlas.nystrom_request/1`）。",
+  "properties": {
+    "k": {
+      "description": "秩预算 / 采样列数 `k`。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "leverage_sq_sum": {
+      "description": "杠杆值平方和 `Σ_i ℓ_i²`（缺省不报杠杆值修正项）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "n": {
+      "description": "核矩阵阶 `n`。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "rff_dim": {
+      "description": "RFF 特征维数 `D`（缺省不报 RFF 读数）。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "rff_epsilon": {
+      "description": "RFF 精度 `ε`（与 `rff_dim` 同时给出才报）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "tail_sq": {
+      "description": "谱尾平方 `‖K − K_k‖_F² = Σ_{i>k} λ_i²`。",
+      "format": "double",
+      "type": "number"
+    }
+  },
+  "required": [
+    "k",
+    "n",
+    "tail_sq"
+  ],
+  "title": "NystromRequest",
+  "type": "object"
+}

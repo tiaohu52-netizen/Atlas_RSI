@@ -1,0 +1,40 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": true,
+  "description": "Paired document- and material-level log-loss contrast between two predictors.",
+  "properties": {
+    "alternative": {
+      "default": "",
+      "description": "Alternative predictor label.",
+      "type": "string"
+    },
+    "changes": {
+      "additionalProperties": {
+        "format": "double",
+        "type": "number"
+      },
+      "default": {},
+      "description": "Per-material mean log-loss changes.",
+      "type": "object"
+    },
+    "parent": {
+      "default": "",
+      "description": "Baseline predictor label.",
+      "type": "string"
+    },
+    "schema": {
+      "description": "Contract schema ID (`atlas.material_loss_contrast/1`).",
+      "type": "string"
+    },
+    "unit": {
+      "default": "",
+      "description": "Physical unit (`\"nats\"`).",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema"
+  ],
+  "title": "MaterialLossContrast",
+  "type": "object"
+}

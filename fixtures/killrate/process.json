@@ -1,0 +1,166 @@
+{
+  "rule_family": "process",
+  "rules": [
+    "process.function_candidates_consistent",
+    "process.function_candidate_consistent",
+    "process.explanation_obligation_consistent",
+    "process.obligation_ledger_consistent",
+    "process.obligation_report_consistent",
+    "process.unit_result_consistent",
+    "process.unit_transport_consistent",
+    "process.unit_composition_consistent",
+    "process.unit_trajectory_consistent"
+  ],
+  "covered_rules": [
+    "process.function_candidates_consistent",
+    "process.function_candidate_consistent",
+    "process.explanation_obligation_consistent",
+    "process.unit_result_consistent",
+    "process.unit_transport_consistent",
+    "process.unit_composition_consistent",
+    "process.unit_trajectory_consistent"
+  ],
+  "killrate_families": [
+    "process"
+  ],
+  "default_baseline": "crates/atlas-check/src/tests/consistency_registration.rs::unit_result_json()、unit_contracts.rs::unit_transport_json()/unit_composition_json()、function_obligation.rs::trajectory_json()/candidate(\"open\")/candidates_result(\"open\",…)/obligation(\"open\")（各自 legal/is_quiet 正例）",
+  "mutations": [
+    {
+      "check": "process.unit_result_ok_without_response",
+      "family": "process",
+      "pointer": "/response",
+      "replacement": null,
+      "mutation": "ok 的单位结果抹掉 response",
+      "rationale": "status=ok 必须有恰好 1 个 response；Option 字段置 null 等价于负例的删键",
+      "source_test": "crates/atlas-check/src/tests/consistency_registration.rs::unit_result_ok_without_response_is_flagged",
+      "baseline": "crates/atlas-check/src/tests/consistency_registration.rs::unit_result_json()"
+    },
+    {
+      "check": "process.unit_transport_comparable_without_difference",
+      "family": "process",
+      "pointer": "/difference",
+      "replacement": null,
+      "mutation": "comparable 的运输抹掉差值",
+      "rationale": "comparable 必须有 1 个 difference；Option 字段置 null 等价于负例的删键",
+      "source_test": "crates/atlas-check/src/tests/unit_contracts.rs::unit_transport_comparable_without_difference_is_flagged",
+      "baseline": "crates/atlas-check/src/tests/unit_contracts.rs::unit_transport_json()"
+    },
+    {
+      "check": "process.unit_transport_proposed_mapping",
+      "family": "process",
+      "pointer": "/transport_status",
+      "replacement": "proposed",
+      "mutation": "把运输映射状态降成 proposed 却仍判 comparable",
+      "rationale": "comparable 要求 validated 映射",
+      "source_test": "crates/atlas-check/src/tests/unit_contracts.rs::unit_transport_comparable_requires_validated_mapping",
+      "baseline": "crates/atlas-check/src/tests/unit_contracts.rs::unit_transport_json()"
+    },
+    {
+      "check": "process.unit_transport_without_validation_refs",
+      "family": "process",
+      "pointer": "/validation_refs",
+      "replacement": [],
+      "mutation": "validated 映射却清空验证引用",
+      "rationale": "validated 必须有 >= 1 条 validation_refs",
+      "source_test": "crates/atlas-check/src/tests/unit_contracts.rs::unit_transport_comparable_requires_validated_mapping（第二处篡改，transport_status 已回 validated）",
+      "baseline": "crates/atlas-check/src/tests/unit_contracts.rs::unit_transport_json()"
+    },
+    {
+      "check": "process.unit_composition_value_lie",
+      "family": "process",
+      "pointer": "/value",
+      "replacement": 9.0,
+      "mutation": "组合值手改成 9.0（components 1.5+2.5、interaction 0）",
+      "rationale": "value 必须等于 sum(components)+interaction",
+      "source_test": "crates/atlas-check/src/tests/unit_contracts.rs::unit_composition_value_must_recompute_from_components",
+      "baseline": "crates/atlas-check/src/tests/unit_contracts.rs::unit_composition_json()"
+    },
+    {
+      "check": "process.unit_composition_undetermined_with_value",
+      "family": "process",
+      "pointer": "/status",
+      "replacement": "undetermined",
+      "mutation": "状态降成 undetermined 却仍携带 value",
+      "rationale": "非 composable 不得携带 value 且必须有 reason（负例同时补了 reason，本条只改 status，两处判据都会红）",
+      "source_test": "crates/atlas-check/src/tests/unit_contracts.rs::unit_composition_non_composable_must_not_carry_value",
+      "baseline": "crates/atlas-check/src/tests/unit_contracts.rs::unit_composition_json()"
+    },
+    {
+      "check": "process.unit_trajectory_partial_series",
+      "family": "process",
+      "pointer": "/series/0",
+      "replacement": {
+        "unit_id": "u1",
+        "status": "partial",
+        "points": [
+          {
+            "at": "ckpt-1",
+            "status": "partial",
+            "value": 1.0,
+            "reason": "missing"
+          }
+        ],
+        "gaps": [
+          "u1 @ ckpt-1"
+        ]
+      },
+      "mutation": "把整条单位序列换成 partial（点 partial、缺口点名）",
+      "rationale": "非 ok 序列必须与顶层状态/原因自洽；负例同时把顶层 status 改 partial 并补 reason，本条替换整个 series 子树即该负例的序列级篡改",
+      "source_test": "crates/atlas-check/src/tests/function_obligation.rs::unit_trajectory_rejects_total_score_and_non_ok_value",
+      "baseline": "crates/atlas-check/src/tests/function_obligation.rs::trajectory_json()（unit_trajectory_legal_result_is_quiet）"
+    },
+    {
+      "check": "process.function_candidates_ok_without_candidate",
+      "family": "process",
+      "pointer": "/candidates",
+      "replacement": [],
+      "mutation": "ok 的候选结果清空候选列表",
+      "rationale": "status=ok 必须至少有一个候选",
+      "source_test": "crates/atlas-check/src/tests/function_obligation.rs::function_candidates_ok_requires_a_candidate",
+      "baseline": "crates/atlas-check/src/tests/function_obligation.rs::candidates_result(\"ok\", vec![candidate(\"open\")])"
+    },
+    {
+      "check": "process.function_candidate_narrowed_without_boundary",
+      "family": "process",
+      "pointer": "/status",
+      "replacement": "narrowed",
+      "mutation": "候选自称 narrowed 却没有边界声明",
+      "rationale": "narrowed 必须给出边界；基线是同一构造器的 open 形态",
+      "source_test": "crates/atlas-check/src/tests/function_obligation.rs::function_candidate_narrowed_requires_a_boundary",
+      "baseline": "crates/atlas-check/src/tests/function_obligation.rs::candidate(\"open\")"
+    },
+    {
+      "check": "process.obligation_locally_closed_without_bindings",
+      "family": "process",
+      "pointer": "/status",
+      "replacement": "locally_closed",
+      "mutation": "义务自称 locally_closed 却没有证据绑定",
+      "rationale": "locally_closed 必须有 evidence_bindings；基线是同一构造器的 open 形态（open 允许缺证据）",
+      "source_test": "crates/atlas-check/src/tests/function_obligation.rs::obligation_locally_closed_requires_bindings",
+      "baseline": "crates/atlas-check/src/tests/function_obligation.rs::obligation(\"open\")（obligation_open_may_keep_missing_evidence）"
+    }
+  ],
+  "uncovered_rules": [
+    {
+      "rule": "process.obligation_ledger_consistent",
+      "reason": "负例 obligation_ledger_flags_cycles 的两条义务本身就是 locally_closed 缺绑定（各自已红），无法在干净基线上分离出单一的环篡改；需调用方补充变异声明。"
+    },
+    {
+      "rule": "process.obligation_report_consistent",
+      "reason": "负例 obligation_report_flags_cycle_as_ok 直接构造带自环的坏报告，atlas-check 内没有对应的干净基线正例；需调用方补充变异声明。"
+    }
+  ],
+  "unexpressible_branches": [
+    {
+      "rule": "process.unit_composition_consistent",
+      "branch": "残差字段缺失",
+      "reason": "unit_composition_requires_residual_field 的篡改是删掉 unexplained_residual 键，而规则按原始对象 contains_key 判存在（crates/atlas-check/src/rules/unit.rs:209），置 null 不等价于删键，KillrateMutation 无法表达；该规则的 value 复算分支已由本文件两条覆盖。"
+    },
+    {
+      "rule": "process.unit_trajectory_consistent",
+      "branch": "total/score 冒充总分",
+      "reason": "负例往轨迹里新增 total 字段，而注入只能替换已存在的 pointer（新增键会被判 skipped）；需调用方补充可注入的变异声明。"
+    }
+  ],
+  "notes": []
+}

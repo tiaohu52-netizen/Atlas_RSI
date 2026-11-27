@@ -1,0 +1,19 @@
+// 验证数值线性代数与后验误差界公式（K23 接入）。
+//
+// 这里是**纯公式数据**：Rump 后向误差写成公式，由通用求值器执行，Rust 侧没有逐项分支。
+//
+// 单位：所有参数与返回都是无量纲标量（`scalar`）。
+//
+// 与 atlas-verified 的分工：公式行是**闭式登记**；验证判定与域外分支落在
+// `atlas-verified` 的纯函数里。
+//
+// 不在公式语言里的部分（如实登记，不冒充已登记）：
+// - **Krawczyk 算子不动点验证与解的存在唯一性**：需要区间算术内核（M23）⇒ 本模块只登记
+//   后向误差读数，`existence_uniqueness` 恒为 `needs_interval_kernel`；
+// - 条件数的**严格区间界**：需要区间算术 ⇒ 未登记为公式；
+// - 域外分支（退化系统 / 负范数）：由 crate 产出 `undetermined`。
+
+/// 后向误差 `η = ‖r‖/(‖A‖‖x‖+‖b‖)`（Rump）。
+formula verified_backward_error(
+  residual_norm: scalar, a_norm: scalar, x_norm: scalar, b_norm: scalar
+) -> scalar = residual_norm / (a_norm * x_norm + b_norm)

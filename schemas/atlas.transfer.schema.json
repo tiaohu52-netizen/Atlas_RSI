@@ -1,0 +1,34 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "锚点迁移测量：规律在另一个锚点对象上的偏差与不确定度。",
+  "properties": {
+    "anchor": {
+      "description": "迁移锚点对象（artifact 路径 / id）。",
+      "type": "string"
+    },
+    "deviation": {
+      "description": "锚点上测得的偏差（非负有限数）。",
+      "format": "double",
+      "type": "number"
+    },
+    "schema": {
+      "description": "格式版本。",
+      "type": "string"
+    },
+    "uncertainty": {
+      "description": "偏差的不确定度半宽；缺省 = 没有界，规律不能成为参照。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "anchor",
+    "deviation",
+    "schema"
+  ],
+  "title": "Transfer",
+  "type": "object"
+}

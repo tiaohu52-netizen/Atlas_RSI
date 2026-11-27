@@ -1,0 +1,47 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": true,
+  "description": "The texts a response run scored, split by split.\n\nEvery run references this by digest, so the text list is part of the evidence, not a scratch input: `equal_weight_per_text` means the row count *is* the weight. A duplicated or blank text therefore changes the measurement without changing any number in the manifest, which is why it is rejected rather than warned about.",
+  "properties": {
+    "anchor": {
+      "description": "Where a text is scored.",
+      "type": "string"
+    },
+    "id": {
+      "description": "Prompt-set identity, e.g. `response-pilot-v1`.",
+      "type": "string"
+    },
+    "reduction": {
+      "description": "How per-text results are aggregated.",
+      "type": "string"
+    },
+    "schema": {
+      "default": "atlas.response_prompts/1",
+      "description": "Schema id.",
+      "type": "string"
+    },
+    "task": {
+      "description": "Task the texts serve.",
+      "type": "string"
+    },
+    "texts": {
+      "additionalProperties": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "description": "split → the texts scored under it, in order.",
+      "type": "object"
+    }
+  },
+  "required": [
+    "anchor",
+    "id",
+    "reduction",
+    "task",
+    "texts"
+  ],
+  "title": "ResponsePrompts",
+  "type": "object"
+}

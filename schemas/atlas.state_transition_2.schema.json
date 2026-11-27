@@ -1,0 +1,3008 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "ActionPayload": {
+      "description": "`/2` 回执携带的类型化产物：动作种类的实测结果，逐条过 owning crate 的违例核。\n\n`payload_kind` 是判别标签；回执的 `kind` 必须与变体匹配（错配即违例），使 「kind 字符串」与「产物类型」不可能静默漂移。",
+      "oneOf": [
+        {
+          "description": "cast_spec / measure_spec / extend_producer 的实测规格。",
+          "properties": {
+            "payload_kind": {
+              "enum": [
+                "spec"
+              ],
+              "type": "string"
+            },
+            "spec": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/SpecState"
+                }
+              ],
+              "description": "结果规格。"
+            }
+          },
+          "required": [
+            "payload_kind",
+            "spec"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "restore_target 的实测证据状态。",
+          "properties": {
+            "payload_kind": {
+              "enum": [
+                "target"
+              ],
+              "type": "string"
+            },
+            "target": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/TargetState"
+                }
+              ],
+              "description": "结果目标量。"
+            }
+          },
+          "required": [
+            "payload_kind",
+            "target"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "extend_capability / refresh_closure 的重算闭包。",
+          "properties": {
+            "closure": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/CapabilityClosure"
+                }
+              ],
+              "description": "重算的能力闭包。"
+            },
+            "payload_kind": {
+              "enum": [
+                "closure"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "closure",
+            "payload_kind"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "attack_proposition 的反例记录（复用 `atlas.counterexample/1`）。",
+          "properties": {
+            "counterexample": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/Counterexample"
+                }
+              ],
+              "description": "攻击产物。"
+            },
+            "payload_kind": {
+              "enum": [
+                "counterexample"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "counterexample",
+            "payload_kind"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "propose_proposition / propose_law 的新命题。",
+          "properties": {
+            "payload_kind": {
+              "enum": [
+                "proposition"
+              ],
+              "type": "string"
+            },
+            "proposition": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/Proposition"
+                }
+              ],
+              "description": "新命题。"
+            }
+          },
+          "required": [
+            "payload_kind",
+            "proposition"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "crystallize_law 的规律（新规律提案，或补充迁移测量或批准后的同 ID 更新）。",
+          "properties": {
+            "law": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/Law"
+                }
+              ],
+              "description": "规律产物。"
+            },
+            "payload_kind": {
+              "enum": [
+                "law"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "law",
+            "payload_kind"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "revise_law 的撤回提案（done ⇒ 用户已裁定撤回）。",
+          "properties": {
+            "payload_kind": {
+              "enum": [
+                "revision"
+              ],
+              "type": "string"
+            },
+            "revision": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/LawRevision"
+                }
+              ],
+              "description": "修正提案。"
+            }
+          },
+          "required": [
+            "payload_kind",
+            "revision"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "register_reference 的参照接纳记录（状态中性，留证 + 去重）。",
+          "properties": {
+            "acceptance": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/ReferenceAcceptance"
+                }
+              ],
+              "description": "接纳记录（必须 accepted=true）。"
+            },
+            "payload_kind": {
+              "enum": [
+                "acceptance"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "acceptance",
+            "payload_kind"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "order_laws 的多轴 Pareto 读数（状态中性）。",
+          "properties": {
+            "order": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/LawQualityOrder"
+                }
+              ],
+              "description": "规律质量偏序。"
+            },
+            "payload_kind": {
+              "enum": [
+                "order"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "order",
+            "payload_kind"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "refresh_measurement_basis 的重算测量基（内嵌请求使核可复算）。",
+          "properties": {
+            "basis": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/MeasurementBasis"
+                }
+              ],
+              "description": "按该请求复算的测量基。"
+            },
+            "payload_kind": {
+              "enum": [
+                "basis"
+              ],
+              "type": "string"
+            },
+            "request": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/MeasurementBasisRequest"
+                }
+              ],
+              "description": "产生这份基的请求（会成为下一轮的 measurement_basis_request）。"
+            }
+          },
+          "required": [
+            "basis",
+            "payload_kind",
+            "request"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "revalidate_instrument 的失效级联报告（状态中性）。",
+          "properties": {
+            "invalidation": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/InstrumentInvalidation"
+                }
+              ],
+              "description": "失效 / 保留工件集。"
+            },
+            "payload_kind": {
+              "enum": [
+                "invalidation"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "invalidation",
+            "payload_kind"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "improve_kernel 的八阶段回路计划（状态中性，authority 恒 proposal）。",
+          "properties": {
+            "payload_kind": {
+              "enum": [
+                "improvement_plan"
+              ],
+              "type": "string"
+            },
+            "plan": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/KernelImprovementPlan"
+                }
+              ],
+              "description": "内核改进回路计划。"
+            }
+          },
+          "required": [
+            "payload_kind",
+            "plan"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "ActionReceipt2": {
+      "description": "`/2` 的一条动作回执：外部生产者执行动作后的实测结果。",
+      "properties": {
+        "kind": {
+          "description": "动作种类（与所回执的动作相同；回执 kinds ⊆ 核重算动作 kinds，双射保证）。",
+          "type": "string"
+        },
+        "payload": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/ActionPayload"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "类型化产物（done 必填且必须与 kind 匹配；failed / skipped 必须缺席）。"
+        },
+        "reason": {
+          "description": "failed / skipped 的原因。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "result_ref": {
+          "default": "",
+          "description": "session 产物指针（provenance；done 必填）。",
+          "type": "string"
+        },
+        "status": {
+          "description": "执行状态（`done` / `failed` / `skipped`）。",
+          "type": "string"
+        },
+        "subject": {
+          "description": "动作主体（与所回执的动作相同）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "status",
+        "subject"
+      ],
+      "type": "object"
+    },
+    "Approximation": {
+      "description": "How the basis was computed and what guarantee it carries.",
+      "properties": {
+        "exact_limit": {
+          "description": "Candidate count above which exact search is skipped.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "max_cover": {
+          "description": "Largest number of wants any single candidate tap covers.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "method": {
+          "description": "`exact` or `greedy`.",
+          "type": "string"
+        },
+        "ratio_symbol": {
+          "description": "Symbolic bound; `H(max_cover)` for greedy, `1` for exact.",
+          "type": "string"
+        },
+        "ratio_value": {
+          "description": "Numeric value of the bound (harmonic number for greedy, 1.0 for exact).",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "exact_limit",
+        "max_cover",
+        "method",
+        "ratio_symbol",
+        "ratio_value"
+      ],
+      "type": "object"
+    },
+    "ArtifactDependency": {
+      "description": "一个工件对仪器面的依赖声明（**数据驱动**：面→工件的依赖由调用方声明，核不硬编码）。",
+      "properties": {
+        "id": {
+          "description": "工件 id（计划缓存 / 闭包见证 / 规律有效性记录等）。",
+          "type": "string"
+        },
+        "kind": {
+          "description": "工件种类（开放词表，由调用方命名）。",
+          "type": "string"
+        },
+        "requires": {
+          "description": "该工件有效性所依赖的仪器面（[`INSTRUMENT_FACES`] 子集，非空）。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "requires"
+      ],
+      "type": "object"
+    },
+    "AxisDecl": {
+      "description": "一条轴的声明。**没有任何默认值**：方向、量子必须逐项给出。",
+      "properties": {
+        "direction": {
+          "description": "方向：`\"max\"` / `\"min\"`。",
+          "type": "string"
+        },
+        "id": {
+          "description": "轴标识（调用方命名；内核只用于寻址与报告）。",
+          "type": "string"
+        },
+        "quantum": {
+          "description": "分辨率量子，必须有限且 `> 0`。",
+          "format": "double",
+          "type": "number"
+        },
+        "unit": {
+          "description": "单位标识（原样进报告；内核不做单位换算）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "direction",
+        "id",
+        "quantum"
+      ],
+      "type": "object"
+    },
+    "AxisState": {
+      "description": "一个声明轴的状态：声明取值、已观测取值与保真权重。",
+      "properties": {
+        "declared": {
+          "description": "调用方声明的全部取值（穷举的定义域）。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "name": {
+          "description": "轴名（与规格 `meta.axes` 的键同名）。",
+          "type": "string"
+        },
+        "observed": {
+          "description": "当前种群已经观测到的取值（必须 ⊆ declared，且由种群推出）。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "weight": {
+          "default": 1.0,
+          "description": "该轴的保真权重：覆盖增益按权重累加；非负有穷。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "declared",
+        "name",
+        "observed"
+      ],
+      "type": "object"
+    },
+    "BasisGap": {
+      "description": "One wanted schema that the basis does not cover, with the reason.",
+      "properties": {
+        "reason": {
+          "description": "`no_producer_chain`, `greedy_local_optimum` or `exact_search_limit`.",
+          "type": "string"
+        },
+        "schema": {
+          "description": "Wanted schema left uncovered.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "reason",
+        "schema"
+      ],
+      "type": "object"
+    },
+    "BudgetDecl": {
+      "description": "枚举预算（没有默认值）。",
+      "properties": {
+        "max_subsets": {
+          "description": "承诺子集数上限（`2^m`）。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "max_worlds": {
+          "description": "世界数上限（`2^n`）。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "max_subsets",
+        "max_worlds"
+      ],
+      "type": "object"
+    },
+    "BudgetUsed": {
+      "description": "实际排出的动作预算占用。",
+      "properties": {
+        "actions": {
+          "description": "排出的动作总数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "measurements": {
+          "description": "`measure_spec` 动作数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "new_specs": {
+          "description": "`cast_spec` 动作数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "actions",
+        "measurements",
+        "new_specs"
+      ],
+      "type": "object"
+    },
+    "CapabilityClosure": {
+      "description": "Capability closure result.",
+      "properties": {
+        "budget_truncated": {
+          "default": [],
+          "description": "Frontier entries cut by the depth/node budget. Raising the budget can expand them.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "evaluations": {
+          "description": "Operation-port evaluations performed.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "frontier": {
+          "description": "Schemas on the frontier (union of the two causes below, sorted; never silently dropped).",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "inputs": {
+          "description": "Schemas present before closure.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "meta": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "Open metadata.",
+          "type": "object"
+        },
+        "missing_producer": {
+          "default": [],
+          "description": "Frontier entries whose witness plan cannot be completed from the request inputs: a required producer edge is missing. Raising the budget cannot fix these.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "reachable": {
+          "description": "Reachable schemas with witness plans, sorted by schema.",
+          "items": {
+            "$ref": "#/definitions/ClosureWitness"
+          },
+          "type": "array"
+        },
+        "request": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/CapabilityClosureRequest"
+            }
+          ],
+          "description": "The exact request this result was computed from; the law replays it."
+        },
+        "schema": {
+          "description": "Schema id; must equal [`SCHEMA_CAPABILITY_CLOSURE`].",
+          "type": "string"
+        },
+        "truncated": {
+          "description": "True when the closure is incomplete: at least one declared output is on the frontier.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "evaluations",
+        "frontier",
+        "inputs",
+        "reachable",
+        "request",
+        "schema",
+        "truncated"
+      ],
+      "type": "object"
+    },
+    "CapabilityClosureRequest": {
+      "description": "A closure request: already-held schemas plus the declared operation surface.",
+      "properties": {
+        "available": {
+          "description": "Schemas already available as values.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "max_depth": {
+          "default": 8,
+          "description": "Maximum derivation depth from `available` (0 means only inputs).",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "max_nodes": {
+          "default": 1024,
+          "description": "Maximum number of reachable schemas.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "operations": {
+          "default": [],
+          "description": "Declared operations; every port is data, no implicit catalog lookup.",
+          "items": {
+            "$ref": "#/definitions/OperationSpec"
+          },
+          "type": "array"
+        },
+        "schema": {
+          "description": "Schema id; must equal [`SCHEMA_CLOSURE_REQUEST`].",
+          "type": "string"
+        }
+      },
+      "required": [
+        "available",
+        "schema"
+      ],
+      "type": "object"
+    },
+    "CapabilityPlan": {
+      "description": "A deterministic multi-hop plan from caller-provided schemas to one target.",
+      "properties": {
+        "complete": {
+          "description": "True when every required input was resolved.",
+          "type": "boolean"
+        },
+        "id": {
+          "description": "Stable plan id.",
+          "type": "string"
+        },
+        "inputs": {
+          "description": "Caller-provided inputs.",
+          "items": {
+            "$ref": "#/definitions/PlanInput"
+          },
+          "type": "array"
+        },
+        "meta": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "Open metadata.",
+          "type": "object"
+        },
+        "missing": {
+          "default": [],
+          "description": "Unresolved schemas; empty only when `complete`.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "nodes": {
+          "description": "Operation nodes in dependency order.",
+          "items": {
+            "$ref": "#/definitions/PlanNode"
+          },
+          "type": "array"
+        },
+        "roots": {
+          "description": "Target source (`cell:<id>` or `input:<name>`).",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "schema": {
+          "description": "Schema id; must equal [`SCHEMA_CAPABILITY_PLAN`].",
+          "type": "string"
+        },
+        "target_schema": {
+          "description": "Wanted output schema.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "complete",
+        "id",
+        "inputs",
+        "nodes",
+        "roots",
+        "schema",
+        "target_schema"
+      ],
+      "type": "object"
+    },
+    "CatalogAttestation": {
+      "description": "Trusted CLI snapshot that binds a recursion round to the current catalog and approved compositions.",
+      "properties": {
+        "approved_compositions": {
+          "description": "Approved composition operation ids in sorted order.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "catalog_digest": {
+          "description": "Digest of the full current catalog manifest, including operation versions.",
+          "type": "string"
+        },
+        "composition_digest": {
+          "description": "Digest of the approved composition id set.",
+          "type": "string"
+        },
+        "operations": {
+          "description": "Canonical operation projection used by closure and measurement-basis calculations.",
+          "items": {
+            "$ref": "#/definitions/OperationSpec"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "approved_compositions",
+        "catalog_digest",
+        "composition_digest",
+        "operations"
+      ],
+      "type": "object"
+    },
+    "ClosureWitness": {
+      "description": "One reachable schema and its witness plan.",
+      "properties": {
+        "plan": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/CapabilityPlan"
+            }
+          ],
+          "description": "Shortest declared derivation from the request inputs."
+        },
+        "schema": {
+          "description": "Reachable schema.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "plan",
+        "schema"
+      ],
+      "type": "object"
+    },
+    "Convergence": {
+      "description": "不动点判定。",
+      "properties": {
+        "converged": {
+          "description": "缺口为空 ⇔ 收敛。",
+          "type": "boolean"
+        },
+        "open_gaps": {
+          "description": "未闭合缺口数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "uncovered_axis_values": {
+          "description": "未被任何种群规格观测的声明轴取值数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "unmet_targets": {
+          "description": "未达到要求的目标量数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "witness": {
+          "description": "人话见证：由状态派生——收敛时列出轴值/目标量/候选/闭包的实际取值， 未收敛时列出未观测轴值、未达标目标、候选与前沿计数。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "converged",
+        "open_gaps",
+        "uncovered_axis_values",
+        "unmet_targets",
+        "witness"
+      ],
+      "type": "object"
+    },
+    "Counterexample": {
+      "description": "`atlas.counterexample/1` 根对象：一次攻击的完整可复算记录。",
+      "properties": {
+        "artifact": {
+          "description": "被攻击的对象（artifact 路径 / id）。",
+          "type": "string"
+        },
+        "artifact_digest": {
+          "description": "对象摘要（sha256；同名不证明同一）。",
+          "type": "string"
+        },
+        "expected": {
+          "description": "命题公式在该对象上预测的期望值。",
+          "format": "double",
+          "type": "number"
+        },
+        "falsifier": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Falsifier"
+            }
+          ],
+          "description": "攻击所用的 falsifier（从命题复制，使判定可独立复算）。"
+        },
+        "measurement": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Measurement"
+            }
+          ],
+          "description": "测得的量。"
+        },
+        "object_axes": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {},
+          "description": "被攻击对象在各声明轴上的取值（轴名 → 取值）。\n\n缺省 = 未声明：判定仍可复算，但 `restrict_domain` 无法定位被证伪的点， 只能保持 `undetermined`，不猜。attack 时要求轴在命题域中已声明且取值在允许集内。",
+          "type": "object"
+        },
+        "proposition": {
+          "description": "被攻击的命题 id。",
+          "type": "string"
+        },
+        "proposition_formula": {
+          "description": "被攻击命题的公式原文（同 ID 不同公式不得计为同一支撑；旧 `/1` 可缺）。",
+          "type": "string"
+        },
+        "provenance": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Provenance"
+            }
+          ],
+          "description": "出处。"
+        },
+        "schema": {
+          "description": "格式版本。",
+          "type": "string"
+        },
+        "verdict": {
+          "description": "判定（[`VERDICTS`] 之一；必须等于 [`recompute_verdict`] 的复算结果）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "artifact",
+        "artifact_digest",
+        "expected",
+        "falsifier",
+        "measurement",
+        "proposition",
+        "provenance",
+        "schema",
+        "verdict"
+      ],
+      "type": "object"
+    },
+    "DecidabilityGain": {
+      "description": "可判面增益：本轮从 undetermined 变为可判的行数（递归产出知识的读数）。",
+      "properties": {
+        "newly_decided_propositions": {
+          "description": "新判定的命题数（R1：proposed → 有判定）。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "newly_met_targets": {
+          "description": "新达标的目标量数（R0）。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "newly_observed_axis_values": {
+          "description": "新观测的轴值数（R0）。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "newly_referenceable_laws": {
+          "description": "新可参照的规律数（R2）。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "total": {
+          "description": "总增益（四项之和）。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "newly_decided_propositions",
+        "newly_met_targets",
+        "newly_observed_axis_values",
+        "newly_referenceable_laws",
+        "total"
+      ],
+      "type": "object"
+    },
+    "Domain": {
+      "description": "适用域：一个家族 + 若干声明轴（轴名 → 取值集合）。空轴 = 不限定该轴。",
+      "properties": {
+        "axes": {
+          "additionalProperties": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "default": {},
+          "description": "声明轴 → 取值集合（规范形：键由 BTreeMap 排序，值在 `define` 时排序去重）。",
+          "type": "object"
+        },
+        "family": {
+          "description": "对象家族（自由串，由命题声明，不按模型家族写分支）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "family"
+      ],
+      "type": "object"
+    },
+    "Falsifier": {
+      "description": "可证伪判据：测量哪个量、阈值多少、哪个方向为真即证伪。",
+      "properties": {
+        "direction": {
+          "description": "方向（[`DIRECTIONS`] 之一）。",
+          "type": "string"
+        },
+        "measurement": {
+          "description": "被测量的量名（攻击时 `measurement.quantity` 必须与之相同）。",
+          "type": "string"
+        },
+        "threshold": {
+          "description": "阈值（非负有限数；偏差与它比较）。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "direction",
+        "measurement",
+        "threshold"
+      ],
+      "type": "object"
+    },
+    "ImprovementProposal": {
+      "description": "`atlas.improvement_proposal/1` 根对象：一份外部 / 内核改进提案。",
+      "properties": {
+        "authority": {
+          "description": "权威：永远是 `proposal`。",
+          "type": "string"
+        },
+        "claimed_effect": {
+          "description": "声明效果（人话，提案者主张）。",
+          "type": "string"
+        },
+        "equivalence_risk": {
+          "description": "等价性风险（可能破坏什么）。",
+          "type": "string"
+        },
+        "evidence_requirements": {
+          "description": "证据需求（证据检查要收集哪些证据；非空）。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "id": {
+          "description": "提案 id。",
+          "type": "string"
+        },
+        "provenance": {
+          "description": "出处。",
+          "type": "string"
+        },
+        "schema": {
+          "description": "格式版本。",
+          "type": "string"
+        },
+        "target": {
+          "description": "改进对象（artifact / 内核组件 id）。",
+          "type": "string"
+        },
+        "target_kind": {
+          "description": "对象种类（[`TARGET_KINDS`] 之一）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "authority",
+        "claimed_effect",
+        "equivalence_risk",
+        "evidence_requirements",
+        "id",
+        "provenance",
+        "schema",
+        "target",
+        "target_kind"
+      ],
+      "type": "object"
+    },
+    "InstrumentInvalidation": {
+      "description": "`atlas.instrument_invalidation/1` 根对象：仪器变化 ⇒ 哪些工件须重验（嵌入输入供独立复算）。",
+      "properties": {
+        "after": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/InstrumentState"
+            }
+          ],
+          "description": "改进后仪器快照。"
+        },
+        "artifacts": {
+          "description": "工件依赖声明集。",
+          "items": {
+            "$ref": "#/definitions/ArtifactDependency"
+          },
+          "type": "array"
+        },
+        "before": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/InstrumentState"
+            }
+          ],
+          "description": "改进前仪器快照。"
+        },
+        "delta": {
+          "description": "变化的仪器面（必须等于 [`instrument_delta`] 复算）。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "invalidated": {
+          "description": "失效工件 id（任一依赖面变化；排序，必须等于复算）。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "provenance": {
+          "description": "出处。",
+          "type": "string"
+        },
+        "retained": {
+          "description": "保留工件 id（依赖面均未变；排序，必须等于复算）。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "schema": {
+          "description": "格式版本。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "after",
+        "artifacts",
+        "before",
+        "delta",
+        "invalidated",
+        "provenance",
+        "retained",
+        "schema"
+      ],
+      "type": "object"
+    },
+    "InstrumentState": {
+      "description": "`atlas.instrument_state/1` 根对象：仪器的七面自述。",
+      "properties": {
+        "catalog_digest": {
+          "description": "组件 / operation / 端口面的内容哈希。",
+          "type": "string"
+        },
+        "code_version": {
+          "description": "构建版本。",
+          "type": "string"
+        },
+        "composition_digest": {
+          "description": "已批准组合面哈希。",
+          "type": "string"
+        },
+        "formula_digest": {
+          "description": "公式库内容哈希。",
+          "type": "string"
+        },
+        "kernel_version": {
+          "description": "递归核版本。",
+          "type": "string"
+        },
+        "law_registry_digest": {
+          "description": "已批准规律台账哈希。",
+          "type": "string"
+        },
+        "rule_digest": {
+          "description": "check 规则集哈希。",
+          "type": "string"
+        },
+        "schema": {
+          "description": "格式版本。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "catalog_digest",
+        "code_version",
+        "composition_digest",
+        "formula_digest",
+        "kernel_version",
+        "law_registry_digest",
+        "rule_digest",
+        "schema"
+      ],
+      "type": "object"
+    },
+    "KernelImproveRequest": {
+      "description": "内核改进回路请求。",
+      "properties": {
+        "evidence": {
+          "default": [],
+          "description": "逐阶段证据（调用方供给；核不发明证据）。",
+          "items": {
+            "$ref": "#/definitions/StageEvidence"
+          },
+          "type": "array"
+        },
+        "instrument": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/InstrumentState"
+            }
+          ],
+          "description": "当前仪器自述（七面摘要 + kernel_version/code_version）。"
+        },
+        "proposal": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/ImprovementProposal"
+            }
+          ],
+          "description": "内核改进提案（target_kind 必须是 kernel）。"
+        },
+        "provenance": {
+          "description": "出处。",
+          "type": "string"
+        },
+        "ratification": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Ratification"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "用户裁定（缺 = 尚未裁定）。"
+        },
+        "schema": {
+          "description": "格式版本。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "instrument",
+        "proposal",
+        "provenance",
+        "schema"
+      ],
+      "type": "object"
+    },
+    "KernelImprovementPlan": {
+      "description": "`atlas.kernel_improvement_plan/1` 根对象：内嵌请求，使规则可独立复算。",
+      "properties": {
+        "action_boundary": {
+          "description": "外部执行：executor 不是 atlas 的阶段名。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "authority": {
+          "description": "权威：恒 `proposal`。",
+          "type": "string"
+        },
+        "complete": {
+          "description": "是否全部阶段满足（仍不是执行）。",
+          "type": "boolean"
+        },
+        "next_stage": {
+          "description": "下一个未满足的阶段；全满足时为空串。",
+          "type": "string"
+        },
+        "provenance": {
+          "description": "出处。",
+          "type": "string"
+        },
+        "request": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/KernelImproveRequest"
+            }
+          ],
+          "description": "内嵌请求（复算依据）。"
+        },
+        "schema": {
+          "description": "格式版本。",
+          "type": "string"
+        },
+        "stages": {
+          "description": "八个阶段的编排读数（按回路顺序）。",
+          "items": {
+            "$ref": "#/definitions/StageLine"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "action_boundary",
+        "authority",
+        "complete",
+        "next_stage",
+        "provenance",
+        "request",
+        "schema",
+        "stages"
+      ],
+      "type": "object"
+    },
+    "Law": {
+      "description": "`atlas.law/1` 记录由支持证据提出的规律。",
+      "properties": {
+        "authority": {
+          "description": "规律提案标为 `proposal`，只有用户批准才升 `user_ratified`。",
+          "type": "string"
+        },
+        "counterexamples": {
+          "default": [],
+          "description": "反例：证伪反例 id（`supported` 时为空，`domain_restricted` 时非空）。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "domain": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Domain"
+            }
+          ],
+          "description": "适用域（被反例收窄后的域）。"
+        },
+        "formula": {
+          "description": "公式（继承自命题）。",
+          "type": "string"
+        },
+        "id": {
+          "description": "规律 id。",
+          "type": "string"
+        },
+        "schema": {
+          "description": "格式版本。",
+          "type": "string"
+        },
+        "status": {
+          "description": "状态（[`LAW_STATUSES`] 之一）。",
+          "type": "string"
+        },
+        "support": {
+          "description": "支撑证据：支持记录 id（非空）。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "support_records": {
+          "description": "支撑证据的可复算记录（`proposition@artifact` 必须与 [`Law::support`] 同集合）。\n\n每条记录携带 falsifier / measurement / expected / verdict，[`crate::law_sound_violations`] 能脱离外部状态逐条复算；旧 `/1` 规律没有这一字段，反序列化为空。",
+          "items": {
+            "$ref": "#/definitions/Counterexample"
+          },
+          "type": "array"
+        },
+        "transfer": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Transfer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "锚点迁移测量（可选；成为参照的必要条件）。"
+        }
+      },
+      "required": [
+        "authority",
+        "domain",
+        "formula",
+        "id",
+        "schema",
+        "status",
+        "support"
+      ],
+      "type": "object"
+    },
+    "LawQualityOrder": {
+      "description": "`atlas.law_quality_order/1` 根对象：规律台账的多轴偏序结构（嵌入全部输入供独立复算）。",
+      "properties": {
+        "axes": {
+          "description": "质量轴声明（方向 / 量子 / 单位由调用方给出）。",
+          "items": {
+            "$ref": "#/definitions/AxisDecl"
+          },
+          "type": "array"
+        },
+        "check_budget": {
+          "description": "传递性检查预算。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "domain_widths": {
+          "additionalProperties": {
+            "format": "double",
+            "type": "number"
+          },
+          "description": "声明的适用域宽度读数（规律 id → 宽度；不派生）。",
+          "type": "object"
+        },
+        "laws": {
+          "description": "规律台账（候选集）。",
+          "items": {
+            "$ref": "#/definitions/Law"
+          },
+          "type": "array"
+        },
+        "max_slices": {
+          "description": "切片枚举预算。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "provenance": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Provenance"
+            }
+          ],
+          "description": "出处。"
+        },
+        "report": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/OrderReport"
+            }
+          ],
+          "description": "序报告（必须等于从内嵌输入复算的结果）。"
+        },
+        "schema": {
+          "description": "格式版本。",
+          "type": "string"
+        },
+        "view": {
+          "description": "序视图（frontier / antichain / dominance / structure）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "axes",
+        "domain_widths",
+        "laws",
+        "provenance",
+        "report",
+        "schema",
+        "view"
+      ],
+      "type": "object"
+    },
+    "LawRevision": {
+      "description": "`atlas.law_revision/1` 根对象：一次规律修正提案（嵌入全部输入供独立复算）。",
+      "properties": {
+        "authority": {
+          "description": "权威：修正永远是提案，撤回由用户裁定。",
+          "type": "string"
+        },
+        "budget": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/BudgetDecl"
+            }
+          ],
+          "description": "枚举预算（没有默认值；超限 ⇒ needs_backend）。"
+        },
+        "consistent": {
+          "description": "保留集与证据一致（AGM 一致性公设；必须等于复算）。",
+          "type": "boolean"
+        },
+        "counterexample": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Counterexample"
+            }
+          ],
+          "description": "触发修正的证伪反例（嵌入使 verdict 可复算）。"
+        },
+        "criterion": {
+          "description": "修正判据（[`CRITERION_TIER_LEXIMAX`]）。",
+          "type": "string"
+        },
+        "implicated": {
+          "description": "被反例牵连的规律 id（公式相同且域覆盖被证伪命题域；必须等于复算）。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "kept": {
+          "description": "提案保留的规律 id（必须等于复算）。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "laws": {
+          "description": "规律台账（承诺集）。",
+          "items": {
+            "$ref": "#/definitions/Law"
+          },
+          "type": "array"
+        },
+        "proposition": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Proposition"
+            }
+          ],
+          "description": "被证伪的命题（提供公式与域）。"
+        },
+        "provenance": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Provenance"
+            }
+          ],
+          "description": "出处。"
+        },
+        "retracted": {
+          "description": "提案撤回的规律 id（最大一致子集的最小撤回集；必须等于复算）。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "schema": {
+          "description": "格式版本。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "authority",
+        "budget",
+        "consistent",
+        "counterexample",
+        "criterion",
+        "implicated",
+        "kept",
+        "laws",
+        "proposition",
+        "provenance",
+        "retracted",
+        "schema"
+      ],
+      "type": "object"
+    },
+    "Measurement": {
+      "description": "一次测量：量名、值、可选不确定度界。缺界 ⇒ 判定只能 `undetermined`。",
+      "properties": {
+        "quantity": {
+          "description": "量名。",
+          "type": "string"
+        },
+        "uncertainty": {
+          "description": "不确定度半宽（非负有限数）；缺省 = 没有可声明的界。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "value": {
+          "description": "测得值（有限数）。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "quantity",
+        "value"
+      ],
+      "type": "object"
+    },
+    "MeasurementBasis": {
+      "description": "Minimal (or bounded-approximate) L1 measurement basis.",
+      "properties": {
+        "approximation": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Approximation"
+            }
+          ],
+          "description": "Computation guarantee."
+        },
+        "complete": {
+          "description": "True when every want is covered.",
+          "type": "boolean"
+        },
+        "covered_q": {
+          "description": "Wants covered from `required_l1` through L2 derivation.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "meta": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "Open metadata.",
+          "type": "object"
+        },
+        "plan": {
+          "additionalProperties": {
+            "$ref": "#/definitions/CapabilityPlan"
+          },
+          "description": "One derivation plan per covered want, from `required_l1` to that want.",
+          "type": "object"
+        },
+        "required_l1": {
+          "description": "Chosen L1 measurement schemas.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "schema": {
+          "description": "Schema id; must equal [`SCHEMA_MEASUREMENT_BASIS`].",
+          "type": "string"
+        },
+        "uncovered_q": {
+          "description": "Wants left uncovered, each with a reason.",
+          "items": {
+            "$ref": "#/definitions/BasisGap"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "approximation",
+        "complete",
+        "covered_q",
+        "plan",
+        "required_l1",
+        "schema",
+        "uncovered_q"
+      ],
+      "type": "object"
+    },
+    "MeasurementBasisRequest": {
+      "description": "A basis request: declared taps, declared wants, and the declared operation surface.\n\n`operations` is data, not a catalog lookup: the CLI injects the current catalog's read-only deterministic surface so the answer stays replayable from the artifact alone.",
+      "properties": {
+        "candidates": {
+          "description": "L1 schemas the caller is willing to measure.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "exact_limit": {
+          "description": "Candidate count above which exact subset search is skipped for greedy coverage.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "operations": {
+          "default": [],
+          "description": "Declared operation surface; empty means nothing is derivable, which is reported as gaps rather than guessed from a hidden catalog.",
+          "items": {
+            "$ref": "#/definitions/OperationSpec"
+          },
+          "type": "array"
+        },
+        "schema": {
+          "description": "Schema id; must equal [`SCHEMA_MEASUREMENT_BASIS_REQUEST`].",
+          "type": "string"
+        },
+        "targets": {
+          "description": "Wanted schemas the basis must cover.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "candidates",
+        "exact_limit",
+        "schema",
+        "targets"
+      ],
+      "type": "object"
+    },
+    "OperationConstraint": {
+      "description": "One declared cross-port constraint over operation input roles.",
+      "properties": {
+        "kind": {
+          "description": "One of `at_least_one`, `at_most_one`, `exactly_one`, `all_or_none`.",
+          "type": "string"
+        },
+        "ports": {
+          "description": "Port roles participating in the constraint.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "kind",
+        "ports"
+      ],
+      "type": "object"
+    },
+    "OperationPort": {
+      "description": "One declared operation input port.",
+      "properties": {
+        "required": {
+          "default": true,
+          "description": "Whether the operation can run when this port is absent.",
+          "type": "boolean"
+        },
+        "role": {
+          "description": "Port role.",
+          "type": "string"
+        },
+        "schema": {
+          "description": "Required schema.",
+          "type": "string"
+        },
+        "value": {
+          "description": "Explicit named-value binding (T2-13). When set, this port consumes the caller-provided value with exactly this name; the name must be declared with a matching schema. When absent, a unique value of the schema binds directly, and multiple values bind by `role == name` or fail as ambiguous.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "role",
+        "schema"
+      ],
+      "type": "object"
+    },
+    "OperationSpec": {
+      "description": "One declared operation usable by the planner.",
+      "properties": {
+        "component": {
+          "description": "Owning component.",
+          "type": "string"
+        },
+        "constraints": {
+          "default": [],
+          "description": "Cross-port constraints over input roles.",
+          "items": {
+            "$ref": "#/definitions/OperationConstraint"
+          },
+          "type": "array"
+        },
+        "deterministic": {
+          "description": "The planner only admits deterministic operations.",
+          "type": "boolean"
+        },
+        "id": {
+          "description": "Operation id.",
+          "type": "string"
+        },
+        "inputs": {
+          "description": "Required input ports.",
+          "items": {
+            "$ref": "#/definitions/OperationPort"
+          },
+          "type": "array"
+        },
+        "output_schema": {
+          "description": "Output schema.",
+          "type": "string"
+        },
+        "read_only": {
+          "description": "The planner only admits read-only operations.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "component",
+        "deterministic",
+        "id",
+        "inputs",
+        "output_schema",
+        "read_only"
+      ],
+      "type": "object"
+    },
+    "OrderReport": {
+      "description": "读数（产物 `atlas.order_report/1`）。",
+      "properties": {
+        "antichain": {
+          "default": [],
+          "description": "主切片的最大反链。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "axes": {
+          "default": [],
+          "description": "轴声明回显。",
+          "items": {
+            "$ref": "#/definitions/AxisDecl"
+          },
+          "type": "array"
+        },
+        "candidate_count": {
+          "description": "候选数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "chains": {
+          "default": [],
+          "description": "主切片的最小链分解。",
+          "items": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "type": "array"
+        },
+        "front": {
+          "default": [],
+          "description": "全局极大元（前沿；只依赖一对一比较，不需要传递性）。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "front_certain": {
+          "default": [],
+          "description": "所有关系都无真实缺口的极大元。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "gaps": {
+          "default": [],
+          "description": "具名缺口。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "global_partial_order": {
+          "description": "全局关系是否构成偏序（未检查时为 `None`）。",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "height": {
+          "description": "主切片的高度。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "isolated": {
+          "default": [],
+          "description": "因缺读数而孤立的候选。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "layers": {
+          "default": [],
+          "description": "主切片的 Mirsky 分层。",
+          "items": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "type": "array"
+        },
+        "linear_extension": {
+          "default": [],
+          "description": "主切片的线性扩展。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "pairwise": {
+          "default": [],
+          "description": "逐对关系。",
+          "items": {
+            "$ref": "#/definitions/PairReport"
+          },
+          "type": "array"
+        },
+        "provenance": {
+          "description": "输入来源与级别。"
+        },
+        "reason": {
+          "description": "非 ready 时必填。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "schema": {
+          "description": "产物 schema 标识。",
+          "type": "string"
+        },
+        "skipped_slices": {
+          "description": "因预算未枚举的轴子集数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "slices": {
+          "default": [],
+          "description": "切片报告。",
+          "items": {
+            "$ref": "#/definitions/SliceReport"
+          },
+          "type": "array"
+        },
+        "status": {
+          "description": "`ready` / `partial` / `undetermined`。",
+          "type": "string"
+        },
+        "transitivity_checked": {
+          "description": "全局传递性是否已检查。",
+          "type": "boolean"
+        },
+        "transitivity_witness": {
+          "description": "传递性反例 witness 三元组。",
+          "items": {
+            "type": "string"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "view": {
+          "description": "视图回显。",
+          "type": "string"
+        },
+        "width_including_isolated": {
+          "description": "宽度（含孤立候选；孤立点与一切不可比，可加入任何反链）。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "width_known_only": {
+          "description": "宽度（只在有序结论的子结构上；切片宽度的最大值）。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "candidate_count",
+        "provenance",
+        "schema",
+        "status",
+        "transitivity_checked",
+        "view"
+      ],
+      "type": "object"
+    },
+    "PairReport": {
+      "description": "一对候选的序关系。",
+      "properties": {
+        "conditional": {
+          "description": "是否存在真实缺口（为真时结论是条件结论）。",
+          "type": "boolean"
+        },
+        "gaps": {
+          "default": [],
+          "description": "具名缺口（非有限读数、口径不等）。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "left": {
+          "description": "左候选 id。",
+          "type": "string"
+        },
+        "left_better": {
+          "default": [],
+          "description": "左严格更优的轴。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "left_only": {
+          "default": [],
+          "description": "只在左剖面出现的轴（scope 边界，不是缺口）。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "relation": {
+          "description": "`dominates` / `dominated_by` / `tradeoff` / `indifferent` / `undetermined`。",
+          "type": "string"
+        },
+        "right": {
+          "description": "右候选 id。",
+          "type": "string"
+        },
+        "right_better": {
+          "default": [],
+          "description": "右严格更优的轴。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "right_only": {
+          "default": [],
+          "description": "只在右剖面出现的轴。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "shared_axes": {
+          "default": [],
+          "description": "参与比较的公共轴。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "conditional",
+        "left",
+        "relation",
+        "right"
+      ],
+      "type": "object"
+    },
+    "PlanInput": {
+      "description": "One required caller-provided input.",
+      "properties": {
+        "name": {
+          "description": "Stable input name used by plan sources (`input:<name>`).\n\nLegacy plans use the schema id as the name. Named-value plans may use any distinct name (e.g. `before`/`after`) for the same schema.",
+          "type": "string"
+        },
+        "schema": {
+          "description": "Required schema.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "schema"
+      ],
+      "type": "object"
+    },
+    "PlanNode": {
+      "description": "One operation node in the plan.",
+      "properties": {
+        "component": {
+          "description": "Owning component.",
+          "type": "string"
+        },
+        "id": {
+          "description": "Stable local node id.",
+          "type": "string"
+        },
+        "inputs": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Operation role -> `input:<name>` or `cell:<id>`.",
+          "type": "object"
+        },
+        "operation": {
+          "description": "Catalog operation id.",
+          "type": "string"
+        },
+        "output_schema": {
+          "description": "Output schema.",
+          "type": "string"
+        },
+        "semantic_key": {
+          "description": "Content identity for the shared-plan cache.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "component",
+        "id",
+        "inputs",
+        "operation",
+        "output_schema",
+        "semantic_key"
+      ],
+      "type": "object"
+    },
+    "Proposition": {
+      "description": "`atlas.proposition/1` 根对象。",
+      "properties": {
+        "domain": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Domain"
+            }
+          ],
+          "description": "适用域。"
+        },
+        "evidence": {
+          "default": [],
+          "description": "证据指针（反例 id / session 产物路径）。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "falsifier": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Falsifier"
+            }
+          ],
+          "description": "可证伪判据。"
+        },
+        "formula": {
+          "description": "公式（自由串，解释权在命题；Atlas 不解析它，只按 falsifier 测量判定）。",
+          "type": "string"
+        },
+        "id": {
+          "description": "命题 id（稳定、可被反例与规律引用）。",
+          "type": "string"
+        },
+        "schema": {
+          "description": "格式版本。",
+          "type": "string"
+        },
+        "statement": {
+          "description": "人话陈述。",
+          "type": "string"
+        },
+        "status": {
+          "description": "状态（[`PROPOSITION_STATUSES`] 之一）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "domain",
+        "falsifier",
+        "formula",
+        "id",
+        "schema",
+        "statement",
+        "status"
+      ],
+      "type": "object"
+    },
+    "Provenance": {
+      "description": "出处：哪个 session、哪个操作产出了这条记录。",
+      "properties": {
+        "operation": {
+          "description": "操作 id（如 `proposition.attack`）。",
+          "type": "string"
+        },
+        "session": {
+          "description": "session id。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "operation",
+        "session"
+      ],
+      "type": "object"
+    },
+    "Ratification": {
+      "description": "用户裁定（外部执行的输入，不是 Atlas 的判定）。",
+      "properties": {
+        "adjudicator": {
+          "description": "裁定者（人/角色，不得为空）。",
+          "type": "string"
+        },
+        "approved": {
+          "description": "是否批准。",
+          "type": "boolean"
+        },
+        "code_version": {
+          "description": "批准后发布的新 code_version（必须不同于当前仪器自述）。",
+          "type": "string"
+        },
+        "reference": {
+          "description": "裁定记录指针。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "adjudicator",
+        "approved",
+        "code_version",
+        "reference"
+      ],
+      "type": "object"
+    },
+    "RecursionAction": {
+      "description": "一条下一轮动作。",
+      "properties": {
+        "expected_gain": {
+          "default": 0.0,
+          "description": "预期覆盖增益（按轴权重累加；非动作类为 0）。",
+          "format": "double",
+          "type": "number"
+        },
+        "kind": {
+          "description": "动作种类；必须属于 [`ACTION_KINDS`]。",
+          "type": "string"
+        },
+        "reason": {
+          "description": "为什么排这条动作。",
+          "type": "string"
+        },
+        "remedy": {
+          "description": "怎么执行（命令或生产者改动）。",
+          "type": "string"
+        },
+        "subject": {
+          "description": "动作对象（与缺口主体同一命名空间）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "reason",
+        "remedy",
+        "subject"
+      ],
+      "type": "object"
+    },
+    "RecursionBudget": {
+      "description": "单轮动作预算。",
+      "properties": {
+        "max_actions": {
+          "description": "本轮最多排出的动作数（含全部种类）。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "max_measurements": {
+          "description": "本轮最多新测量的规格数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "max_new_specs": {
+          "description": "本轮最多新铸造的规格数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "max_actions",
+        "max_measurements",
+        "max_new_specs"
+      ],
+      "type": "object"
+    },
+    "RecursionGap": {
+      "description": "一条具名缺口。",
+      "properties": {
+        "detail": {
+          "description": "事实描述（已观测多少、缺什么）。",
+          "type": "string"
+        },
+        "kind": {
+          "description": "缺口种类；必须属于 [`GAP_KINDS`]。",
+          "type": "string"
+        },
+        "remedy": {
+          "description": "可执行修补：具体到「铸造哪个取值 / 测量哪个规格 / 声明哪个操作」。",
+          "type": "string"
+        },
+        "subject": {
+          "description": "缺口主体（`axis:<name>` / `spec:<id>` / `target:<quantity>` / `schema:<id>`）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "detail",
+        "kind",
+        "remedy",
+        "subject"
+      ],
+      "type": "object"
+    },
+    "RecursionReport2": {
+      "description": "`atlas.recursion_report/2` 根对象：跨层判定。",
+      "properties": {
+        "actions": {
+          "description": "跨层下一轮动作。",
+          "items": {
+            "$ref": "#/definitions/RecursionAction"
+          },
+          "type": "array"
+        },
+        "budget_used": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/BudgetUsed"
+            }
+          ],
+          "description": "预算占用。"
+        },
+        "convergence": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Convergence"
+            }
+          ],
+          "description": "不动点判定（在声明的全部层级上）。"
+        },
+        "decidability_gain": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/DecidabilityGain"
+            }
+          ],
+          "description": "可判面增益（prior → current）。"
+        },
+        "gaps": {
+          "description": "跨层具名缺口。",
+          "items": {
+            "$ref": "#/definitions/RecursionGap"
+          },
+          "type": "array"
+        },
+        "id": {
+          "description": "递归链 id。",
+          "type": "string"
+        },
+        "measurement_basis": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/MeasurementBasis"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "R3：从 request.measurement_basis_request 按同一算法复算的测量基。"
+        },
+        "meta": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "开放元数据。",
+          "type": "object"
+        },
+        "next_state_digest": {
+          "description": "下一状态摘要（绑定请求摘要与动作序列）。",
+          "type": "string"
+        },
+        "prior": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RecursionRequest2"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "内嵌上一轮状态（增益复算依据；第 1 轮为 None）。"
+        },
+        "report_digest": {
+          "description": "报告摘要。",
+          "type": "string"
+        },
+        "request": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/RecursionRequest2"
+            }
+          ],
+          "description": "内嵌当前状态（规则靠它复算）。"
+        },
+        "request_digest": {
+          "description": "请求摘要。",
+          "type": "string"
+        },
+        "round": {
+          "description": "轮次。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "schema": {
+          "description": "格式版本。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "actions",
+        "budget_used",
+        "convergence",
+        "decidability_gain",
+        "gaps",
+        "id",
+        "next_state_digest",
+        "report_digest",
+        "request",
+        "request_digest",
+        "round",
+        "schema"
+      ],
+      "type": "object"
+    },
+    "RecursionRequest2": {
+      "description": "`atlas.recursion_request/2` 根对象：跨层完整状态。",
+      "properties": {
+        "axes": {
+          "description": "R0：声明轴及观测状态。",
+          "items": {
+            "$ref": "#/definitions/AxisState"
+          },
+          "type": "array"
+        },
+        "budget": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/RecursionBudget"
+            }
+          ],
+          "description": "本轮预算。"
+        },
+        "candidates": {
+          "default": [],
+          "description": "R0：候选。",
+          "items": {
+            "$ref": "#/definitions/SpecState"
+          },
+          "type": "array"
+        },
+        "catalog_attestation": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/CatalogAttestation"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "R3：可信 CLI 提供的当前 Catalog/批准组合快照。"
+        },
+        "closure": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/CapabilityClosure"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "R3：能力闭包原件。"
+        },
+        "id": {
+          "description": "递归链 id。",
+          "type": "string"
+        },
+        "instrument": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/InstrumentState"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "R4：仪器自身状态对象。"
+        },
+        "laws": {
+          "default": [],
+          "description": "R2：规律台账。",
+          "items": {
+            "$ref": "#/definitions/Law"
+          },
+          "type": "array"
+        },
+        "layers": {
+          "description": "层级 scope：本轮在哪几层求不动点（[`LAYERS`] 子集，非空）。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "measurement_basis_request": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/MeasurementBasisRequest"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "R3：测量基请求；生产入口以当前 Catalog operation surface 重算。"
+        },
+        "measurement_targets": {
+          "default": [],
+          "description": "R3：该闭包与测量基要覆盖的目标 schema 集合。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "meta": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "开放元数据。",
+          "type": "object"
+        },
+        "population": {
+          "default": [],
+          "description": "R0：种群。",
+          "items": {
+            "$ref": "#/definitions/SpecState"
+          },
+          "type": "array"
+        },
+        "prior_report": {
+          "default": null,
+          "description": "上一轮报告摘要；第 1 轮为空。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "propositions": {
+          "default": [],
+          "description": "R1：命题池。",
+          "items": {
+            "$ref": "#/definitions/Proposition"
+          },
+          "type": "array"
+        },
+        "round": {
+          "description": "轮次，从 1 开始。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "schema": {
+          "description": "格式版本。",
+          "type": "string"
+        },
+        "scope": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/RecursionScope"
+            }
+          ],
+          "default": {
+            "kind": "exhaustive"
+          },
+          "description": "R0 不动点范围（axis_coverage / exhaustive）。"
+        },
+        "targets": {
+          "description": "R0：目标量及证据状态。",
+          "items": {
+            "$ref": "#/definitions/TargetState"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "axes",
+        "budget",
+        "id",
+        "layers",
+        "round",
+        "schema",
+        "targets"
+      ],
+      "type": "object"
+    },
+    "RecursionScope": {
+      "description": "不动点范围：决定「怎样才算穷尽」。",
+      "properties": {
+        "kind": {
+          "default": "exhaustive",
+          "description": "`axis_coverage` 只要求声明轴取值全部观测；`exhaustive` 还要求候选为空。",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "ReferenceAcceptance": {
+      "description": "`atlas.reference_acceptance/1` 根对象：一次参照接纳的域匹配判定。",
+      "properties": {
+        "accepted": {
+          "description": "接纳结论（必须等于 [`domain_covers`] 复算）。",
+          "type": "boolean"
+        },
+        "falsifier": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Falsifier"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "目标命题的可证伪判据（源记录）：`falsifier.measurement` 即参照所测的**量名**。\n\n参照供给必须携带同名量（见 [`crate::reference_evidence::ReferenceSupply`]）； 量名不同（如 norm_scale 的规律供 intervene.nll）不得作为该统计量的证据。\n\n旧 `/1` 记录可能没有这一字段；反序列化为 `None`。**已接纳**的记录若缺它， [`reference_acceptance_violations`] 会拒绝，不能凭缺失口径产生已判结论。"
+        },
+        "law": {
+          "description": "来源规律 id。",
+          "type": "string"
+        },
+        "law_domain": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Domain"
+            }
+          ],
+          "description": "参照域（嵌入使规则可独立复算覆盖）。"
+        },
+        "proposition": {
+          "description": "目标命题 id。",
+          "type": "string"
+        },
+        "proposition_domain": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Domain"
+            }
+          ],
+          "description": "目标命题域。"
+        },
+        "provenance": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Provenance"
+            }
+          ],
+          "description": "出处。"
+        },
+        "reason": {
+          "description": "人话理由（接纳 / 不接纳的原因）。",
+          "type": "string"
+        },
+        "schema": {
+          "description": "格式版本。",
+          "type": "string"
+        },
+        "uncertainty": {
+          "description": "参照携带的不确定度界（接纳后供下游可判记账）。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "accepted",
+        "law",
+        "law_domain",
+        "proposition",
+        "proposition_domain",
+        "provenance",
+        "reason",
+        "schema",
+        "uncertainty"
+      ],
+      "type": "object"
+    },
+    "SliceReport": {
+      "description": "一个切片（轴子集 × 口径向量）的序报告。",
+      "properties": {
+        "antichain": {
+          "description": "最大反链证书。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "axes": {
+          "description": "轴 id。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "calibers": {
+          "description": "与 `axes` 一一对应的口径摘要。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "chains": {
+          "description": "最小链分解。",
+          "items": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "type": "array"
+        },
+        "collapsed_into_one_indifference_class": {
+          "description": "是否坍缩成一个同格等价类。",
+          "type": "boolean"
+        },
+        "front": {
+          "description": "极大元（前沿）。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "height": {
+          "description": "高度 = 最长链长度。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "layers": {
+          "description": "Mirsky 分层（每层都是反链）。",
+          "items": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "type": "array"
+        },
+        "linear_extension": {
+          "description": "一个线性扩展。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "members": {
+          "description": "成员候选 id。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "width": {
+          "description": "宽度 = 最大反链 = 最小链分解数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "antichain",
+        "axes",
+        "calibers",
+        "chains",
+        "collapsed_into_one_indifference_class",
+        "front",
+        "height",
+        "layers",
+        "linear_extension",
+        "members",
+        "width"
+      ],
+      "type": "object"
+    },
+    "SpecState": {
+      "description": "一个规格在种群或候选里的状态。",
+      "properties": {
+        "axes": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {},
+          "description": "该规格的轴取值。",
+          "type": "object"
+        },
+        "spec_digest": {
+          "description": "规格文件摘要（`sha256:…`），锁住「这个 id 对应哪份声明」。",
+          "type": "string"
+        },
+        "spec_id": {
+          "description": "规格 id。",
+          "type": "string"
+        },
+        "status": {
+          "description": "生命周期状态；种群用 [`POPULATION_STATUSES`]，候选用 [`CANDIDATE_STATUS`]。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "spec_digest",
+        "spec_id",
+        "status"
+      ],
+      "type": "object"
+    },
+    "StageEvidence": {
+      "description": "调用方供给的一条阶段证据（证据检查的产物指针）。",
+      "properties": {
+        "reference": {
+          "default": "",
+          "description": "证据指针（session / artifact / 组件调用产物）；satisfied/refuted 必须非空。",
+          "type": "string"
+        },
+        "stage": {
+          "description": "阶段名（[`KERNEL_IMPROVEMENT_STAGES`] 中由 Atlas 执行的那些）。",
+          "type": "string"
+        },
+        "status": {
+          "description": "证据状态（[`EVIDENCE_STATUSES`] 之一）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "stage",
+        "status"
+      ],
+      "type": "object"
+    },
+    "StageLine": {
+      "description": "一个阶段的编排读数。",
+      "properties": {
+        "declared_status": {
+          "description": "调用方声明的状态（缺证据 = missing）。",
+          "type": "string"
+        },
+        "executor": {
+          "description": "执行者（atlas / user / external）。",
+          "type": "string"
+        },
+        "handler": {
+          "description": "处理者：真实 operation id，或 `user:` / `external:` 边界。",
+          "type": "string"
+        },
+        "reason": {
+          "description": "非 satisfied 时的具名原因；satisfied 时为空。",
+          "type": "string"
+        },
+        "reference": {
+          "description": "证据指针。",
+          "type": "string"
+        },
+        "stage": {
+          "description": "阶段名。",
+          "type": "string"
+        },
+        "status": {
+          "description": "生效状态（前序未满足 ⇒ blocked）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "declared_status",
+        "executor",
+        "handler",
+        "reason",
+        "reference",
+        "stage",
+        "status"
+      ],
+      "type": "object"
+    },
+    "TargetState": {
+      "description": "一个目标量的证据状态。",
+      "properties": {
+        "models": {
+          "default": 0,
+          "description": "支撑该状态的模型数；`recovered` 且 0 个模型视为无证据。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "observed_status": {
+          "description": "当前证据状态（由生产者的对账报告给出）。",
+          "type": "string"
+        },
+        "quantity": {
+          "description": "目标量（或证书）标识。",
+          "type": "string"
+        },
+        "required_status": {
+          "description": "调用方要求的证据状态（如 `recovered`）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "observed_status",
+        "quantity",
+        "required_status"
+      ],
+      "type": "object"
+    },
+    "Transfer": {
+      "description": "锚点迁移测量：规律在另一个锚点对象上的偏差与不确定度。",
+      "properties": {
+        "anchor": {
+          "description": "迁移锚点对象（artifact 路径 / id）。",
+          "type": "string"
+        },
+        "deviation": {
+          "description": "锚点上测得的偏差（非负有限数）。",
+          "format": "double",
+          "type": "number"
+        },
+        "schema": {
+          "description": "格式版本。",
+          "type": "string"
+        },
+        "uncertainty": {
+          "description": "偏差的不确定度半宽；缺省 = 没有界，规律不能成为参照。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "anchor",
+        "deviation",
+        "schema"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "`atlas.state_transition/2` 根对象：一轮跨层绑定的完整证据。",
+  "properties": {
+    "actions": {
+      "description": "上一轮动作 A_k（必须等于内嵌报告（或核从 prior 重算）的动作）。",
+      "items": {
+        "$ref": "#/definitions/RecursionAction"
+      },
+      "type": "array"
+    },
+    "id": {
+      "description": "递归链 id（与 prior / next 相同）。",
+      "type": "string"
+    },
+    "next": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/RecursionRequest2"
+        }
+      ],
+      "description": "下一轮状态 S_{k+1}（声明值，必须等于 apply 重算）。"
+    },
+    "prior": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/RecursionRequest2"
+        }
+      ],
+      "description": "上一轮状态 S_k。"
+    },
+    "prior_report_digest": {
+      "description": "上一轮报告摘要（绑定 prior，next.prior_report 必须等于它）。",
+      "type": "string"
+    },
+    "receipts": {
+      "description": "动作回执 R_k（与动作一一对应）。",
+      "items": {
+        "$ref": "#/definitions/ActionReceipt2"
+      },
+      "type": "array"
+    },
+    "report": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/RecursionReport2"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "本轮（第 k 轮）报告：生成动作 A_k 的那份 report/2。\n\n生成环动作（propose_proposition / revalidate_instrument / improve_kernel） 依赖**上一轮**状态，只有内嵌报告才能核验；不带报告时核只做结构性重算， 且这三类动作必须缺席。"
+    },
+    "round": {
+      "description": "本轮轮次（= prior.round + 1 = next.round）。",
+      "format": "uint64",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "schema": {
+      "description": "格式版本。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "actions",
+    "id",
+    "next",
+    "prior",
+    "prior_report_digest",
+    "receipts",
+    "round",
+    "schema"
+  ],
+  "title": "StateTransition2",
+  "type": "object"
+}

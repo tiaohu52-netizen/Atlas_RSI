@@ -1,0 +1,31 @@
+// 矩阵浓度不等式公式（K20 接入）。
+//
+// 这里是**纯公式数据**：矩阵 Bernstein 尾界与矩阵 Hoeffding 尾界写成公式，
+// 由通用求值器执行，Rust 侧没有逐项分支。
+//
+// 单位：所有参数与返回都是无量纲标量（`scalar`）。
+//
+// 与 atlas-matconc 的分工：公式行是**闭式登记**；界类型分派与域外判定都落在
+// `atlas-matconc` 的纯函数里。两者在 `atlas-matconc` 的 `matconc::tests` 里逐条对照。
+//
+// 不在公式语言里的部分（如实登记，不冒充已登记）：
+// - 界的**维数依赖** `d` 是矩阵值特有的，与标量集中（M19）的常数因子不可混；
+// - 界类型分派与域外分支（未知类型 / t ≤ 0 / σ² < 0 / R < 0 / Σ(b−a)² ≤ 0）：
+//   由 crate 产出 `undetermined` / `missing`；
+// - 「界是否空泛（≥ 1）」的判定：由 crate 标 `vacuous`。
+
+/// 矩阵 Bernstein 尾界 `d·exp(−t²/(2σ² + 2Rt/3))`（Tropp 定理 1.4 推论）。
+formula matconc_bernstein(d: scalar, t: scalar, sigma_sq: scalar, r: scalar) -> scalar =
+  d * exp(-(t * t) / (2.0 * sigma_sq + 2.0 * r * t / 3.0))
+
+/// 矩阵 Hoeffding 尾界 `d·exp(−2t²/Σ(b_i−a_i)²)`。
+formula matconc_hoeffding(d: scalar, t: scalar, sum_range_sq: scalar) -> scalar =
+  d * exp(-2.0 * t * t / sum_range_sq)
+
+/// 矩阵 Bernstein 尾界的指数 `−t²/(2σ² + 2Rt/3)`（单独登记，供读数 exponent 取值）。
+formula matconc_bernstein_exponent(t: scalar, sigma_sq: scalar, r: scalar) -> scalar =
+  -(t * t) / (2.0 * sigma_sq + 2.0 * r * t / 3.0)
+
+/// 矩阵 Hoeffding 尾界的指数 `−2t²/Σ(b_i−a_i)²`（单独登记，供读数 exponent 取值）。
+formula matconc_hoeffding_exponent(t: scalar, sum_range_sq: scalar) -> scalar =
+  -2.0 * t * t / sum_range_sq

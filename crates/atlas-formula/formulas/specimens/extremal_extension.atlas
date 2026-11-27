@@ -1,0 +1,7 @@
+/// Whitney/McShane envelope at a query. distances are nonnegative sup-norm distances in
+/// the declared coordinate units normalized to ratios; values and slope have the output unit.
+formula lipschitz_extension_lower<u>(values: u[], distances: ratio[], slope: u) -> u =
+  max(values - distances * slope)
+
+formula lipschitz_extension_upper<u>(values: u[], distances: ratio[], slope: u) -> u =
+  min(values + distances * slope)

@@ -1,0 +1,46 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "虚构模型的可复算证书。",
+  "properties": {
+    "axis": {
+      "description": "对应的安慰剂轴名称。",
+      "type": "string"
+    },
+    "kind": {
+      "description": "轴类别：V1/V2/V3。",
+      "type": "string"
+    },
+    "observed_effect": {
+      "description": "paired effect 测量值；当前 substrate 未提供该读数时为空。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "provenance": {
+      "description": "读数来源或缺失原因。",
+      "type": "string"
+    },
+    "status": {
+      "description": "measured / needs_backend。",
+      "type": "string"
+    },
+    "tolerance": {
+      "description": "V3 容差；V1/V2 不适用。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "axis",
+    "kind",
+    "provenance",
+    "status"
+  ],
+  "title": "PlaceboReading",
+  "type": "object"
+}

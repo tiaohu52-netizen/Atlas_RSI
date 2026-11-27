@@ -1,0 +1,211 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "MeasurementGroup": {
+      "description": "一组同身份测量：下游可据此判断「能不能放在一起比」。",
+      "properties": {
+        "identity": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/MeasurementIdentity"
+            }
+          ],
+          "description": "测量身份。"
+        },
+        "n": {
+          "description": "该身份下的测量条数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "n_provided": {
+          "description": "其中有真实值（`value` 或 `digest`）的条数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "identity",
+        "n",
+        "n_provided"
+      ],
+      "type": "object"
+    },
+    "MeasurementIdentity": {
+      "description": "测量身份：一条测量能被复现所需的最小信息。\n\n这是消费方判断「两个测量能不能比」的键；缺失字段用 `None` 表示未知， 不用空串冒充已知。",
+      "properties": {
+        "condition": {
+          "description": "数据条件。",
+          "type": "string"
+        },
+        "estimator": {
+          "description": "估计器。",
+          "type": "string"
+        },
+        "model": {
+          "description": "模型。",
+          "type": "string"
+        },
+        "pathway": {
+          "description": "通路。",
+          "type": "string"
+        },
+        "quantity": {
+          "description": "量。",
+          "type": "string"
+        },
+        "scope": {
+          "description": "口径作用域。",
+          "type": "string"
+        },
+        "unit": {
+          "description": "单位。",
+          "type": "string"
+        },
+        "variable": {
+          "description": "变量 `A`。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "condition",
+        "estimator",
+        "model",
+        "pathway",
+        "quantity",
+        "scope",
+        "unit",
+        "variable"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "声明巡检报告。",
+  "properties": {
+    "declaration_schema": {
+      "description": "声明自身的 schema 标识（`/3` 或 `/4`）。",
+      "type": "string"
+    },
+    "measurement_groups": {
+      "description": "按测量身份分组。",
+      "items": {
+        "$ref": "#/definitions/MeasurementGroup"
+      },
+      "type": "array"
+    },
+    "model": {
+      "description": "模型 spec。",
+      "type": "string"
+    },
+    "n_conditions": {
+      "description": "条件 `D` 引用条数。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "n_consumers": {
+      "description": "消费方条数。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "n_ideals": {
+      "description": "理想模型引用条数。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "n_measurements": {
+      "description": "测量条数。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "n_measurements_provided": {
+      "description": "有真实值的测量条数。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "n_observables": {
+      "description": "可观测量条数。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "n_pathways_declared": {
+      "description": "模型自报的通路条数。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "n_pathways_derived": {
+      "description": "由空间节点派生出的通路条数。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "n_projections": {
+      "description": "投影引用条数。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "n_proposals": {
+      "description": "提案条数。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "n_space_nodes": {
+      "description": "空间节点条数；没有 space 时为 0。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "n_trajectories": {
+      "description": "理想轨迹引用条数。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "n_variables": {
+      "description": "变量 `A` 引用条数。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "reference_violations": {
+      "description": "引用不成立 / 无真实值的全部问题（不是首条）。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "default": "atlas.declaration_inspection/1",
+      "description": "schema 标识（`atlas.declaration_inspection/1`）。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "declaration_schema",
+    "model",
+    "n_conditions",
+    "n_consumers",
+    "n_ideals",
+    "n_measurements",
+    "n_measurements_provided",
+    "n_observables",
+    "n_pathways_declared",
+    "n_pathways_derived",
+    "n_projections",
+    "n_proposals",
+    "n_space_nodes",
+    "n_trajectories",
+    "n_variables"
+  ],
+  "title": "DeclarationInspection",
+  "type": "object"
+}

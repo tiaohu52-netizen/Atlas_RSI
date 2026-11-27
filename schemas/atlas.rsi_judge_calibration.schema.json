@@ -1,0 +1,151 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "RsiJudgeCase": {
+      "description": "一个进校准的逐例判定。",
+      "properties": {
+        "accepted": {
+          "description": "裁判实际给出的判定。",
+          "type": "boolean"
+        },
+        "id": {
+          "description": "样本 id。",
+          "type": "string"
+        },
+        "kind": {
+          "description": "样本种类（[`JUDGE_CASE_KNOWN_GOOD`] / [`JUDGE_CASE_KNOWN_BAD`]）。",
+          "type": "string"
+        },
+        "should_accept": {
+          "description": "裁判应当给出的判定。",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "accepted",
+        "id",
+        "kind",
+        "should_accept"
+      ],
+      "type": "object"
+    },
+    "RsiRateInterval": {
+      "description": "一个比率的 Wilson 区间（样本为 0 时两头都是 0，表示未观测）。",
+      "properties": {
+        "high": {
+          "description": "上界。",
+          "format": "double",
+          "type": "number"
+        },
+        "low": {
+          "description": "下界。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "high",
+        "low"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "裁判校准读数：绑定裁判版本与封存集摘要。",
+  "properties": {
+    "cases": {
+      "description": "逐例判定（已知好 + 已知坏）。",
+      "items": {
+        "$ref": "#/definitions/RsiJudgeCase"
+      },
+      "type": "array"
+    },
+    "digest": {
+      "description": "校准摘要。",
+      "type": "string"
+    },
+    "false_accept": {
+      "description": "坏样本被接受的数量（误收）。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "false_accept_interval": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/RsiRateInterval"
+        }
+      ],
+      "description": "误收率的 Wilson 区间。"
+    },
+    "false_accept_rate": {
+      "description": "误收率（无坏样本时为 0，由 `vacuous` 标注未观测）。",
+      "format": "double",
+      "type": "number"
+    },
+    "false_reject": {
+      "description": "好样本被拒绝的数量（漏收）。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "false_reject_interval": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/RsiRateInterval"
+        }
+      ],
+      "description": "漏收率的 Wilson 区间。"
+    },
+    "false_reject_rate": {
+      "description": "漏收率（无好样本时为 0，由 `vacuous` 标注未观测）。",
+      "format": "double",
+      "type": "number"
+    },
+    "judge_version": {
+      "description": "裁判规则版本。",
+      "type": "string"
+    },
+    "known_bad": {
+      "description": "已知坏样本数。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "known_good": {
+      "description": "已知好样本数。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "schema": {
+      "description": "契约 id。",
+      "type": "string"
+    },
+    "sealed_digest": {
+      "description": "校准所用的封存集摘要。",
+      "type": "string"
+    },
+    "vacuous": {
+      "description": "是否空校准（缺已知好或缺已知坏样本）。",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "cases",
+    "digest",
+    "false_accept",
+    "false_accept_interval",
+    "false_accept_rate",
+    "false_reject",
+    "false_reject_interval",
+    "false_reject_rate",
+    "judge_version",
+    "known_bad",
+    "known_good",
+    "schema",
+    "sealed_digest",
+    "vacuous"
+  ],
+  "title": "RsiJudgeCalibration",
+  "type": "object"
+}

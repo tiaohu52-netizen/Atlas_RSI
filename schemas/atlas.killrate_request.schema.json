@@ -1,0 +1,81 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "KillrateMutation": {
+      "description": "一条杀伤率变异声明（调用方声明往报告哪个位置注入什么错误读数；核不硬编码变异）。",
+      "properties": {
+        "check": {
+          "description": "检查标识（`family.mutation`，在本请求内唯一）。",
+          "type": "string"
+        },
+        "family": {
+          "description": "报告族（必须等于被测报告的族：math / declare / emergent / cast）。",
+          "type": "string"
+        },
+        "mutation": {
+          "description": "变异说明（verdict=vacuous 时必须留痕）。",
+          "type": "string"
+        },
+        "pointer": {
+          "description": "注入位置（报告内的 JSON pointer，如 `/rows/0/measured`）。",
+          "type": "string"
+        },
+        "replacement": {
+          "description": "注入的错误读数（替换 pointer 处的值）。"
+        }
+      },
+      "required": [
+        "check",
+        "family",
+        "mutation",
+        "pointer",
+        "replacement"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "杀伤率测量请求：被测报告 + 调用方声明的变异集。",
+  "properties": {
+    "generator": {
+      "description": "生产者标识。",
+      "type": "string"
+    },
+    "generator_version": {
+      "description": "生产者版本。",
+      "type": "string"
+    },
+    "mutations": {
+      "description": "变异集（非空）。",
+      "items": {
+        "$ref": "#/definitions/KillrateMutation"
+      },
+      "type": "array"
+    },
+    "provenance": {
+      "description": "出处。",
+      "type": "string"
+    },
+    "report": {
+      "description": "被测的 foundry 报告（math / declare / emergent / cast 之一）。"
+    },
+    "report_id": {
+      "description": "被测报告的来源标识（调用方声明，写入 KillrateReport.reports）。",
+      "type": "string"
+    },
+    "schema": {
+      "description": "格式版本。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "generator",
+    "generator_version",
+    "mutations",
+    "provenance",
+    "report",
+    "report_id",
+    "schema"
+  ],
+  "title": "KillrateRequest",
+  "type": "object"
+}

@@ -1,0 +1,14 @@
+[package]
+name = "atlas-desktop"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Native desktop monitor of observed Atlas model dynamics"
+
+[dependencies]
+atlas-core = { path = "../atlas-core" }
+serde_json.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+winapi = { version = "0.3.9", features = ["dwmapi", "libloaderapi", "winbase", "wingdi", "winuser"] }

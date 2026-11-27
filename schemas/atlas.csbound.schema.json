@@ -1,0 +1,42 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "读数（产物 `atlas.csbound/1`）。",
+  "properties": {
+    "coherence_bound": {
+      "description": "互相干恢复界。",
+      "format": "double",
+      "type": "number"
+    },
+    "provenance": {
+      "description": "输入来源与级别。"
+    },
+    "reason": {
+      "description": "非 ready 时必填。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "recoverable": {
+      "description": "是否满足互相干条件。",
+      "type": "boolean"
+    },
+    "schema": {
+      "description": "产物 schema 标识。",
+      "type": "string"
+    },
+    "status": {
+      "description": "`ready` / `missing` / `undetermined` / `needs_backend`。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "coherence_bound",
+    "provenance",
+    "recoverable",
+    "schema",
+    "status"
+  ],
+  "title": "CsBound",
+  "type": "object"
+}

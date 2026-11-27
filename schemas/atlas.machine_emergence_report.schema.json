@@ -1,0 +1,881 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "AspectScan": {
+      "description": "一条二阶扫描声明：一轮独立的三段隔离涌现实验，只换长宽比。",
+      "properties": {
+        "aspect_ratio": {
+          "description": "该扫描声明的长宽比（覆盖请求级 `aspect_ratio`）。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "calibration_widths": {
+          "description": "该轮自己的只拟合宽度。",
+          "items": {
+            "format": "uint",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "dev_widths": {
+          "description": "该轮自己的选式宽度。",
+          "items": {
+            "format": "uint",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "sealed_widths": {
+          "description": "该轮自己的裁决宽度。",
+          "items": {
+            "format": "uint",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "seed_offset": {
+          "description": "主种子 XOR 的派生偏移；扫描之间矩阵相互独立。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "aspect_ratio",
+        "calibration_widths",
+        "dev_widths",
+        "sealed_widths",
+        "seed_offset"
+      ],
+      "type": "object"
+    },
+    "AspectScanConclusion": {
+      "description": "一条二阶扫描结论：内嵌该比的完整子报告 + 提取出的幂律指数。",
+      "properties": {
+        "aspect_ratio": {
+          "description": "该扫描的长宽比（回显声明）。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "power_law_exponents": {
+          "additionalProperties": {
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "description": "族 × 指标 → 该轮 dev 选出 power_law 时的指数 `alpha`； 选出其它形式或被拒时为 None（缺事实，不补 0）。",
+          "type": "object"
+        },
+        "report": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/EmergenceReport"
+            }
+          ],
+          "description": "该比的完整涌现报告；子请求的 `aspect_scans` 恒为空（不递归）。"
+        }
+      },
+      "required": [
+        "aspect_ratio",
+        "power_law_exponents",
+        "report"
+      ],
+      "type": "object"
+    },
+    "BaseCodec": {
+      "description": "基础编码器。",
+      "oneOf": [
+        {
+          "description": "每参数一个真实 BF16 code。",
+          "properties": {
+            "kind": {
+              "enum": [
+                "bf16"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "分组仿射整数码，BF16 scale 与 zero-point，codes 按位打包。",
+          "properties": {
+            "bits": {
+              "description": "每 code 位数，支持 2..=8。",
+              "format": "uint32",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "group_size": {
+              "description": "每组参数数。",
+              "format": "uint",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "kind": {
+              "enum": [
+                "group_affine"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "bits",
+            "group_size",
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "一维 Lloyd codebook，BF16 centroids，indices 按位打包。",
+          "properties": {
+            "clusters": {
+              "description": "质心数。",
+              "format": "uint",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "iterations": {
+              "description": "实际 Lloyd 迭代数。",
+              "format": "uint32",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "kind": {
+              "enum": [
+                "codebook"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "clusters",
+            "iterations",
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "截断 SVD 低秩近似：存 U_r/S_r/V_r 的 BF16 因子，重建 U_r·diag(S_r)·V_rᵀ。 与残差级复合可补回截断误差；秩 r 的最优性由 Eckart–Young 定理保证。",
+          "properties": {
+            "kind": {
+              "enum": [
+                "low_rank_svd"
+              ],
+              "type": "string"
+            },
+            "rank": {
+              "description": "保留秩（≥1，实际取 min(rank, min(rows,cols))）。",
+              "format": "uint",
+              "minimum": 0.0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "kind",
+            "rank"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "CompressionPlan": {
+      "description": "一个可组合的压缩计划。",
+      "properties": {
+        "base": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/BaseCodec"
+            }
+          ],
+          "description": "基础编码。"
+        },
+        "id": {
+          "description": "稳定计划 id。",
+          "type": "string"
+        },
+        "residual": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/ResidualCodec"
+            }
+          ],
+          "description": "残差编码。"
+        }
+      },
+      "required": [
+        "base",
+        "id",
+        "residual"
+      ],
+      "type": "object"
+    },
+    "EmergenceFamily": {
+      "description": "一个可控参数矩阵族。",
+      "properties": {
+        "density": {
+          "description": "sparse-sign 族的非零密度。",
+          "format": "double",
+          "type": "number"
+        },
+        "kind": {
+          "description": "`iid_gaussian` / `low_rank_plus_noise` / `sparse_sign` / `toeplitz` / `product_ab` / `block_diagonal_moe`。",
+          "type": "string"
+        },
+        "name": {
+          "description": "族 id。",
+          "type": "string"
+        },
+        "noise_scale": {
+          "description": "low-rank 族的噪声尺度。",
+          "format": "double",
+          "type": "number"
+        },
+        "planted_rank": {
+          "description": "low-rank / product_ab 的植入秩（或内维）；block_diagonal_moe 的专家数；其它族忽略但保留声明。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "density",
+        "kind",
+        "name",
+        "noise_scale",
+        "planted_rank"
+      ],
+      "type": "object"
+    },
+    "EmergenceReport": {
+      "description": "尺度统计报告。",
+      "properties": {
+        "aspect_scans": {
+          "description": "二阶扫描结论（内嵌完整子报告，可独立复算）；空 = 未声明扫描。",
+          "items": {
+            "$ref": "#/definitions/AspectScanConclusion"
+          },
+          "type": "array"
+        },
+        "compression_probes": {
+          "description": "实际压缩探针次数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "conclusions": {
+          "description": "各族各指标的公式结论。",
+          "items": {
+            "$ref": "#/definitions/ScalingConclusion"
+          },
+          "type": "array"
+        },
+        "emergence_digest": {
+          "description": "报告摘要。",
+          "type": "string"
+        },
+        "exponent_meta_laws": {
+          "description": "二阶律：幂律指数随 ln(长宽比) 的线性拟合 + 留一交叉验证； 只在 ≥3 个扫描且对应族 × 指标 ≥3 个可提取指数时给出。",
+          "items": {
+            "$ref": "#/definitions/ExponentMetaLaw"
+          },
+          "type": "array"
+        },
+        "observations": {
+          "description": "实际矩阵观测。",
+          "items": {
+            "$ref": "#/definitions/ScaleObservation"
+          },
+          "type": "array"
+        },
+        "request": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/EmergenceRequest"
+            }
+          ],
+          "description": "内嵌请求。"
+        },
+        "schema": {
+          "description": "契约 id。",
+          "type": "string"
+        },
+        "spectral_evaluations": {
+          "description": "实际谱分解次数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "compression_probes",
+        "conclusions",
+        "emergence_digest",
+        "observations",
+        "request",
+        "schema",
+        "spectral_evaluations"
+      ],
+      "type": "object"
+    },
+    "EmergenceRequest": {
+      "description": "跨尺度公式发现请求。",
+      "properties": {
+        "aspect_ratio": {
+          "description": "矩阵列为 `rows × aspect_ratio`，参数量为二者乘积。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "aspect_scans": {
+          "description": "二阶扫描声明：固定其余配置、只换长宽比的独立涌现轮（R10）。\n\n空 = 主轮只跑请求级 `aspect_ratio`（既有语义，字节不变）； 非空 = 每个扫描各自成一轮完整三段隔离实验，其幂律指数构成 「指数随长宽比变化」的二阶律数据点。`skip_serializing_if` 保住 既有产物的字节兼容（整机 digest 不漂移）。",
+          "items": {
+            "$ref": "#/definitions/AspectScan"
+          },
+          "type": "array"
+        },
+        "bootstrap_ci": {
+          "description": "是否对 sealed gain 做 bootstrap 95% 置信区间（R25）。默认 false 且序列化省略， 保住既有产物字节兼容；true 时结论附 CI 低/高界与重采样数。",
+          "type": "boolean"
+        },
+        "calibration_widths": {
+          "description": "只用于拟合的较小宽度。",
+          "items": {
+            "format": "uint",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "dev_widths": {
+          "description": "只用于选式的中间宽度。",
+          "items": {
+            "format": "uint",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "families": {
+          "description": "至少一个显式族。",
+          "items": {
+            "$ref": "#/definitions/EmergenceFamily"
+          },
+          "type": "array"
+        },
+        "min_sealed_gain": {
+          "description": "sealed 相对常数零模型的最低 RMSE 降幅。",
+          "format": "double",
+          "type": "number"
+        },
+        "probe_plan": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/CompressionPlan"
+            }
+          ],
+          "description": "量化误差目标使用的真实复合压缩计划。"
+        },
+        "replicates": {
+          "description": "每个宽度、族、split 的独立矩阵数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "schema": {
+          "description": "契约 id。",
+          "type": "string"
+        },
+        "sealed_widths": {
+          "description": "只用于最终裁决的未见过宽度。",
+          "items": {
+            "format": "uint",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "seed": {
+          "description": "主种子；三个 split 使用派生的独立种子。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "spectral_entropy_floor": {
+          "description": "平滑谱熵的概率下限。",
+          "format": "double",
+          "type": "number"
+        },
+        "spectral_relative_tolerance": {
+          "description": "谱数值秩的相对阈值。",
+          "format": "double",
+          "type": "number"
+        },
+        "spectral_top_k": {
+          "description": "谱请求的 top-k 声明。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "targets": {
+          "description": "声明的统计目标名称集合。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "aspect_ratio",
+        "calibration_widths",
+        "dev_widths",
+        "families",
+        "min_sealed_gain",
+        "probe_plan",
+        "replicates",
+        "schema",
+        "sealed_widths",
+        "seed",
+        "spectral_entropy_floor",
+        "spectral_relative_tolerance",
+        "spectral_top_k",
+        "targets"
+      ],
+      "type": "object"
+    },
+    "ExponentMetaLaw": {
+      "description": "一条二阶律结论：`alpha(r) = slope·ln(r) + intercept`。\n\n诚实边界：数据点是**各扫描 dev 选出的指数**（每个比只一个数）， 点数天然少；泛化判据用留一交叉验证（LOO）RMSE 与拟合 RMSE 并列报告， 不冒充三段隔离的 sealed——要更强的二阶 sealed 需要更多比的扫描轮。",
+      "properties": {
+        "family": {
+          "description": "族 id。",
+          "type": "string"
+        },
+        "fit_rmse": {
+          "description": "全点拟合 RMSE。",
+          "format": "double",
+          "type": "number"
+        },
+        "intercept": {
+          "description": "截距。",
+          "format": "double",
+          "type": "number"
+        },
+        "loo_rmse": {
+          "description": "留一交叉验证 RMSE（每次留出一个比的指数）。",
+          "format": "double",
+          "type": "number"
+        },
+        "points": {
+          "description": "数据点：(长宽比, alpha)。",
+          "items": {
+            "items": [
+              {
+                "format": "uint",
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "format": "double",
+                "type": "number"
+              }
+            ],
+            "maxItems": 2,
+            "minItems": 2,
+            "type": "array"
+          },
+          "type": "array"
+        },
+        "slope": {
+          "description": "斜率（alpha 对 ln(r) 的变化率）。",
+          "format": "double",
+          "type": "number"
+        },
+        "target": {
+          "description": "指标名。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "family",
+        "fit_rmse",
+        "intercept",
+        "loo_rmse",
+        "points",
+        "slope",
+        "target"
+      ],
+      "type": "object"
+    },
+    "FormulaCandidate": {
+      "description": "一个候选公式在三个 split 上的拟合与读数。",
+      "properties": {
+        "calibration_points": {
+          "description": "calibration 有效点数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "coefficients": {
+          "additionalProperties": {
+            "format": "double",
+            "type": "number"
+          },
+          "description": "拟合系数。",
+          "type": "object"
+        },
+        "dev_rmse": {
+          "description": "未参与拟合的 dev RMSE。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "id": {
+          "description": "constant/linear/log_linear/inverse_sqrt/power_law。",
+          "type": "string"
+        },
+        "invalid_reason": {
+          "description": "不适用或拟合失败的显式原因。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sealed_rmse": {
+          "description": "最终 sealed RMSE；只在报告中展示，不参与选择。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "calibration_points",
+        "coefficients",
+        "id"
+      ],
+      "type": "object"
+    },
+    "ResidualCodec": {
+      "description": "叠加在基础重构上的第二级残差编码。",
+      "oneOf": [
+        {
+          "description": "无残差级。",
+          "properties": {
+            "kind": {
+              "enum": [
+                "none"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "每组保留绝对误差最大的若干个 BF16 残差与 u16 组内索引。",
+          "properties": {
+            "group_size": {
+              "description": "每组参数数。",
+              "format": "uint",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "kind": {
+              "enum": [
+                "sparse_bf16"
+              ],
+              "type": "string"
+            },
+            "per_group": {
+              "description": "每组保留数。",
+              "format": "uint",
+              "minimum": 0.0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "group_size",
+            "kind",
+            "per_group"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "每组一个 BF16 尺度，所有残差以 2-bit 三值码保存。",
+          "properties": {
+            "group_size": {
+              "description": "每组参数数。",
+              "format": "uint",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "kind": {
+              "enum": [
+                "group_ternary"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "group_size",
+            "kind"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "ScaleObservation": {
+      "description": "一个矩阵规模观测。",
+      "properties": {
+        "cols": {
+          "description": "列数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "family": {
+          "description": "族 id。",
+          "type": "string"
+        },
+        "metrics": {
+          "additionalProperties": {
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "description": "指标值；不可定义时为 None，绝不写零。",
+          "type": "object"
+        },
+        "parameters": {
+          "description": "参数量。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "replicate": {
+          "description": "独立重复编号。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "rows": {
+          "description": "行数、列数与实际参数量。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "split": {
+          "description": "calibration/dev/sealed。",
+          "type": "string"
+        },
+        "width": {
+          "description": "短边宽度。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "cols",
+        "family",
+        "metrics",
+        "parameters",
+        "replicate",
+        "rows",
+        "split",
+        "width"
+      ],
+      "type": "object"
+    },
+    "ScalingConclusion": {
+      "description": "一个族 × 指标的完整选式结论。",
+      "properties": {
+        "bootstrap_resamples": {
+          "description": "实际 bootstrap 重采样数（None = 未启用）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "candidates": {
+          "description": "所有候选，包含未选中和无效项。",
+          "items": {
+            "$ref": "#/definitions/FormulaCandidate"
+          },
+          "type": "array"
+        },
+        "constant_sealed_rmse": {
+          "description": "同一 calibration 常数零模型的 sealed 误差。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "dev_rmse": {
+          "description": "dev 与 sealed 的选式误差。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "family": {
+          "description": "族与指标。",
+          "type": "string"
+        },
+        "formula": {
+          "description": "可读公式；N 是实际矩阵参数量。",
+          "type": "string"
+        },
+        "sealed_gain": {
+          "description": "`1 - selected/null`；零模型误差为零时为 None。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "sealed_gain_ci_high": {
+          "description": "bootstrap 95% CI 高界。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "sealed_gain_ci_low": {
+          "description": "bootstrap 95% CI 低界（仅请求 bootstrap_ci=true 时给出，否则 None 且序列化省略）。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "sealed_rmse": {
+          "description": "sealed 误差。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "selected_id": {
+          "description": "dev 选出的公式 id。",
+          "type": "string"
+        },
+        "statement": {
+          "description": "带族与尺度边界的机器可读陈述。",
+          "type": "string"
+        },
+        "status": {
+          "description": "accepted_held_out_scaling / no_nonconstant_formula / refuted / undetermined。",
+          "type": "string"
+        },
+        "target": {
+          "description": "指标名。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "candidates",
+        "family",
+        "formula",
+        "selected_id",
+        "statement",
+        "status",
+        "target"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "尺度统计报告。",
+  "properties": {
+    "aspect_scans": {
+      "description": "二阶扫描结论（内嵌完整子报告，可独立复算）；空 = 未声明扫描。",
+      "items": {
+        "$ref": "#/definitions/AspectScanConclusion"
+      },
+      "type": "array"
+    },
+    "compression_probes": {
+      "description": "实际压缩探针次数。",
+      "format": "uint64",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "conclusions": {
+      "description": "各族各指标的公式结论。",
+      "items": {
+        "$ref": "#/definitions/ScalingConclusion"
+      },
+      "type": "array"
+    },
+    "emergence_digest": {
+      "description": "报告摘要。",
+      "type": "string"
+    },
+    "exponent_meta_laws": {
+      "description": "二阶律：幂律指数随 ln(长宽比) 的线性拟合 + 留一交叉验证； 只在 ≥3 个扫描且对应族 × 指标 ≥3 个可提取指数时给出。",
+      "items": {
+        "$ref": "#/definitions/ExponentMetaLaw"
+      },
+      "type": "array"
+    },
+    "observations": {
+      "description": "实际矩阵观测。",
+      "items": {
+        "$ref": "#/definitions/ScaleObservation"
+      },
+      "type": "array"
+    },
+    "request": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/EmergenceRequest"
+        }
+      ],
+      "description": "内嵌请求。"
+    },
+    "schema": {
+      "description": "契约 id。",
+      "type": "string"
+    },
+    "spectral_evaluations": {
+      "description": "实际谱分解次数。",
+      "format": "uint64",
+      "minimum": 0.0,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "compression_probes",
+    "conclusions",
+    "emergence_digest",
+    "observations",
+    "request",
+    "schema",
+    "spectral_evaluations"
+  ],
+  "title": "EmergenceReport",
+  "type": "object"
+}

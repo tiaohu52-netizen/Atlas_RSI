@@ -1,0 +1,19 @@
+[package]
+name = "atlas-causal-effect"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "因果干预 / 机制测量：interchange 与 path patch 的闭式线性中介代数、四元组读数与 verdict、抽象忠实度与电路忠实度；零模型、零 payload"
+
+[features]
+default = ["schema"]
+schema = ["dep:schemars"]
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+schemars = { workspace = true, optional = true }
+
+[dev-dependencies]
+serde_json = { workspace = true }

@@ -1,0 +1,122 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "GateEvidence": {
+      "description": "一条证据需求的判定。",
+      "properties": {
+        "reference": {
+          "description": "证据指针（session / artifact / 组件调用）。",
+          "type": "string"
+        },
+        "requirement": {
+          "description": "对应的证据需求（须出现在提案的 evidence_requirements）。",
+          "type": "string"
+        },
+        "status": {
+          "description": "证据状态（[`EVIDENCE_STATUSES`] 之一）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "reference",
+        "requirement",
+        "status"
+      ],
+      "type": "object"
+    },
+    "ImprovementProposal": {
+      "description": "`atlas.improvement_proposal/1` 根对象：一份外部 / 内核改进提案。",
+      "properties": {
+        "authority": {
+          "description": "权威：永远是 `proposal`。",
+          "type": "string"
+        },
+        "claimed_effect": {
+          "description": "声明效果（人话，提案者主张）。",
+          "type": "string"
+        },
+        "equivalence_risk": {
+          "description": "等价性风险（可能破坏什么）。",
+          "type": "string"
+        },
+        "evidence_requirements": {
+          "description": "证据需求（证据检查要收集哪些证据；非空）。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "id": {
+          "description": "提案 id。",
+          "type": "string"
+        },
+        "provenance": {
+          "description": "出处。",
+          "type": "string"
+        },
+        "schema": {
+          "description": "格式版本。",
+          "type": "string"
+        },
+        "target": {
+          "description": "改进对象（artifact / 内核组件 id）。",
+          "type": "string"
+        },
+        "target_kind": {
+          "description": "对象种类（[`TARGET_KINDS`] 之一）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "authority",
+        "claimed_effect",
+        "equivalence_risk",
+        "evidence_requirements",
+        "id",
+        "provenance",
+        "schema",
+        "target",
+        "target_kind"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "门控请求。",
+  "properties": {
+    "evidence": {
+      "description": "逐条证据判定。",
+      "items": {
+        "$ref": "#/definitions/GateEvidence"
+      },
+      "type": "array"
+    },
+    "judge_false_accept": {
+      "default": null,
+      "description": "裁判误收率界（可选；来自 judge_calibration，原样保留）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "proposal": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ImprovementProposal"
+        }
+      ],
+      "description": "待裁定的改进提案。"
+    },
+    "provenance": {
+      "description": "出处。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "evidence",
+    "proposal",
+    "provenance"
+  ],
+  "title": "GateProposalRequest",
+  "type": "object"
+}

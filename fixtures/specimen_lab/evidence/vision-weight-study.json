@@ -1,0 +1,74 @@
+{
+  "model": "TorchScript PatchEncoder",
+  "output": {
+    "coordinates": [
+      0
+    ],
+    "kind": "coordinate_mse",
+    "path": [
+      "pooled"
+    ]
+  },
+  "load_counts": {
+    "attempts": 1,
+    "hits": 4,
+    "loads": 1
+  },
+  "root_forwards": {
+    "after": 1,
+    "before": 1,
+    "commit": 16,
+    "dry": 16,
+    "paired": 4
+  },
+  "validation_mse": [
+    0.0625,
+    0.0
+  ],
+  "group_changes": {
+    "preserved": 0.0625,
+    "raised": -0.0625
+  },
+  "group_shifts": [
+    {
+      "nominal": 0.0,
+      "radius_nats": 0.0,
+      "upper": 0.0,
+      "witness": {
+        "preserved": 0.5,
+        "raised": 0.5
+      },
+      "witness_kl_nats": 0.0,
+      "witness_mean": 0.0
+    },
+    {
+      "nominal": 0.0,
+      "radius_nats": 0.25,
+      "upper": 0.042236634731272794,
+      "witness": {
+        "preserved": 0.8378930778501823,
+        "raised": 0.1621069221498177
+      },
+      "witness_kl_nats": 0.25,
+      "witness_mean": 0.04223663473127279
+    }
+  ],
+  "parent_state_sha256": "sha256:9627183bb4641e51da473734533ddac1c52f823e9eab16c1b7220a2a5869fbd1",
+  "committed_state_sha256": "sha256:98d613a5c573e12dd7307fb86220f339b43042a8f255c284f38866e787d253f3",
+  "dry_restored": true,
+  "paired_restored": true,
+  "committed_edits": [
+    {
+      "after_digest": "sha256:9a8208635e00348ab64aac2b759e76391fd47089e9a749bbcec770d9eb5c6421",
+      "before_digest": "sha256:d99e58435243d9fef9c88273b8d553b4fba4d0baf8009d29eae74fa99e0d9f57",
+      "changed": true,
+      "dtype": "torch.float32",
+      "flat_range": [
+        0,
+        1
+      ],
+      "parameter": "stem.bias"
+    }
+  ],
+  "candidate_sha256": "sha256:a593897019012d68cf959c3cc11472129c0d768695bd0fc0d4613d02845b4020"
+}

@@ -1,0 +1,88 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "读数（产物 `atlas.sparsefill_bound/1`）。",
+  "properties": {
+    "elimination_height": {
+      "description": "消去树高度（嵌套剖分深度 `log₂ n`）。",
+      "format": "double",
+      "type": "number"
+    },
+    "fill_order": {
+      "description": "fill 量级项 `n²·log₂ n`（常数未登记）。",
+      "format": "double",
+      "type": "number"
+    },
+    "flops_order": {
+      "description": "运算量级项 `n³`。",
+      "format": "double",
+      "type": "number"
+    },
+    "grid_dim": {
+      "description": "网格维数。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "max_fill_degree_lower_bound": {
+      "description": "最大 fill 度下界（= 树宽）。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "n": {
+      "description": "网格边长。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "naive_flops_order": {
+      "description": "朴素消去运算量级项 `n⁴`。",
+      "format": "double",
+      "type": "number"
+    },
+    "ordering": {
+      "description": "排序策略。",
+      "type": "string"
+    },
+    "provenance": {
+      "description": "输入来源与级别。"
+    },
+    "reason": {
+      "description": "非 ready 时必填。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "产物 schema 标识。",
+      "type": "string"
+    },
+    "status": {
+      "description": "`ready` / `missing` / `undetermined` / `needs_backend`。",
+      "type": "string"
+    },
+    "treewidth": {
+      "description": "树宽（2 维网格 = `n`）。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "elimination_height",
+    "fill_order",
+    "flops_order",
+    "grid_dim",
+    "max_fill_degree_lower_bound",
+    "n",
+    "naive_flops_order",
+    "ordering",
+    "provenance",
+    "schema",
+    "status",
+    "treewidth"
+  ],
+  "title": "SparseFill",
+  "type": "object"
+}

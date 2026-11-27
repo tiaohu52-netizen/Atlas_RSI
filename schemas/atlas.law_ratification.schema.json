@@ -1,0 +1,79 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "Provenance": {
+      "description": "出处：哪个 session、哪个操作产出了这条记录。",
+      "properties": {
+        "operation": {
+          "description": "操作 id（如 `proposition.attack`）。",
+          "type": "string"
+        },
+        "session": {
+          "description": "session id。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "operation",
+        "session"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "`atlas.law_ratification/1` 根对象：自摘要防篡改的批准凭证。",
+  "properties": {
+    "adjudicator": {
+      "description": "裁定者。",
+      "type": "string"
+    },
+    "authority": {
+      "description": "权威：恒 `user`（这是用户动作的记录）。",
+      "type": "string"
+    },
+    "code_version": {
+      "description": "批准时的仪器构建版本。",
+      "type": "string"
+    },
+    "digest": {
+      "description": "凭证自摘要（`digest` 置空后的规范化 sha256）。",
+      "type": "string"
+    },
+    "law": {
+      "description": "被批准规律的 id。",
+      "type": "string"
+    },
+    "law_digest": {
+      "description": "被批准规律的规范化 sha256（`reference` 据此核对凭证与规律同一）。",
+      "type": "string"
+    },
+    "provenance": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Provenance"
+        }
+      ],
+      "description": "出处。"
+    },
+    "reference": {
+      "description": "裁定记录指针。",
+      "type": "string"
+    },
+    "schema": {
+      "description": "格式版本。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "adjudicator",
+    "authority",
+    "code_version",
+    "digest",
+    "law",
+    "law_digest",
+    "provenance",
+    "reference",
+    "schema"
+  ],
+  "title": "LawRatification",
+  "type": "object"
+}

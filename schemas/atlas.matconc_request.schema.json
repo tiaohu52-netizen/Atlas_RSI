@@ -1,0 +1,52 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "请求（输入端口 `atlas.matconc_request/1`）。",
+  "properties": {
+    "d": {
+      "description": "矩阵维数 `d`。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "kind": {
+      "description": "界类型（见 [`KINDS`]）。",
+      "type": "string"
+    },
+    "r": {
+      "description": "几乎必然界 `R ≥ ‖X_i‖`（Bernstein）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "sigma_sq": {
+      "description": "方差代理 `σ² = ‖Σ E[X_i²]‖`（Bernstein）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "sum_range_sq": {
+      "description": "`Σ(b_i−a_i)²`（Hoeffding）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "t": {
+      "description": "阈值 `t`。",
+      "format": "double",
+      "type": "number"
+    }
+  },
+  "required": [
+    "d",
+    "kind",
+    "t"
+  ],
+  "title": "MatConcRequest",
+  "type": "object"
+}

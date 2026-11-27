@@ -1,0 +1,50 @@
+{
+  "operation": "structure.pattern.match",
+  "id": "structure-pattern-match-fixture",
+  "inputs": {
+    "graph": {
+      "kind": "inline",
+      "value": {
+        "schema": "atlas.model_graph/1",
+        "value": {
+          "schema": "atlas.model_graph/1",
+          "model_digest": "sha256:fixture-attention",
+          "axes": [
+            { "length": 4, "uses": 6 },
+            { "length": 8, "uses": 4 }
+          ],
+          "nodes": [
+            { "id": "n0", "kind": "constant", "inputs": [], "attrs": { "role": "input" }, "shape": [2, 4, 8] },
+            { "id": "n1", "kind": "parameter", "inputs": [], "attrs": { "param": "w.first" }, "shape": [8, 8] },
+            { "id": "n2", "kind": "parameter", "inputs": [], "attrs": { "param": "w.second" }, "shape": [8, 8] },
+            { "id": "n3", "kind": "parameter", "inputs": [], "attrs": { "param": "w.carried" }, "shape": [8, 8] },
+            { "id": "n4", "kind": "contract", "inputs": ["n0", "n1"], "attrs": { "op": "matmul", "graph_name": "blk_0.s0" }, "shape": [2, 4, 8] },
+            { "id": "n5", "kind": "contract", "inputs": ["n0", "n2"], "attrs": { "op": "matmul", "graph_name": "blk_0.s1" }, "shape": [2, 4, 8] },
+            { "id": "n6", "kind": "contract", "inputs": ["n0", "n3"], "attrs": { "op": "matmul", "graph_name": "blk_0.s2" }, "shape": [2, 4, 8] },
+            { "id": "n7", "kind": "contract", "inputs": ["n4", "n5"], "attrs": { "op": "matmul", "graph_name": "blk_0.hold" }, "shape": [2, 4, 4] },
+            { "id": "n8", "kind": "softmax", "inputs": ["n7"], "attrs": { "op": "softmax", "axis": "seq" }, "shape": [2, 4, 4] },
+            { "id": "n9", "kind": "contract", "inputs": ["n8", "n6"], "attrs": { "op": "matmul", "graph_name": "blk_0.spread" }, "shape": [2, 4, 8] },
+            { "id": "n10", "kind": "reduce", "inputs": ["n9"], "attrs": { "op": "mean", "axis": "seq" }, "shape": [2, 8] }
+          ],
+          "parameters": [
+            { "name": "w.first", "shape": [8, 8], "dtype": "float32", "requires_grad": true },
+            { "name": "w.second", "shape": [8, 8], "dtype": "float32", "requires_grad": true },
+            { "name": "w.carried", "shape": [8, 8], "dtype": "float32", "requires_grad": true }
+          ],
+          "missing": []
+        }
+      }
+    },
+    "patterns": {
+      "kind": "inline",
+      "value": {
+        "schema": "atlas.pattern_set/1",
+        "value": {
+          "schema": "atlas.pattern_set/1",
+          "patterns": [],
+          "shipped": ["attention_like", "feed_forward_like", "norm_like"]
+        }
+      }
+    }
+  }
+}

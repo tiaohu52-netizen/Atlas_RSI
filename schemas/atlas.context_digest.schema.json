@@ -1,0 +1,37 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "对一份来源报告做确定性抄录与勾稽后得到的上下文摘要。",
+  "properties": {
+    "checks": {
+      "description": "勾稽行，每条形如 `字段名 等于 值`（或具名报缺的 `缺可勾稽字段：…`）。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "digest": {
+      "description": "对来源报告规范化序列化字节的内容寻址（`sha256:` 前缀）。",
+      "type": "string"
+    },
+    "schema": {
+      "description": "契约 id；必须等于 [`SCHEMA_CONTEXT_DIGEST`]。",
+      "type": "string"
+    },
+    "source": {
+      "description": "来源报告的契约 schema id。",
+      "type": "string"
+    },
+    "summary": {
+      "description": "逐字段从来源报告确定性重算的勾稽读数（数组/对象记计数，标量记原值）。"
+    }
+  },
+  "required": [
+    "checks",
+    "digest",
+    "schema",
+    "source",
+    "summary"
+  ],
+  "title": "ContextDigest",
+  "type": "object"
+}

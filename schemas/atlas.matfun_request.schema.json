@@ -1,0 +1,43 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "请求（输入端口 `atlas.matfun_request/1`）。",
+  "properties": {
+    "a_norm": {
+      "description": "矩阵范数 `‖A‖`（2-范数或 Frobenius，需一致）。",
+      "format": "double",
+      "type": "number"
+    },
+    "eigenvalue_real_parts": {
+      "description": "特征值的实部（用于 `sign(A)` Newton 收敛判定；缺省不判定）。",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "f_norm": {
+      "description": "函数值范数 `‖f(A)‖`（缺省不报条件数）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "l_norm": {
+      "description": "Fréchet 导数范数 `‖L_f(A)‖`（缺省不报条件数）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "a_norm"
+  ],
+  "title": "MatFunRequest",
+  "type": "object"
+}

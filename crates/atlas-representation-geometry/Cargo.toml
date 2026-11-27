@@ -1,0 +1,19 @@
+[package]
+name = "atlas-representation-geometry"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "表征普适性 / 几何：TwoNN 内禀维数、Platonic 种群收敛、相对表征零样本缝合；纯算术、不加载模型"
+
+[features]
+default = ["schema"]
+schema = ["dep:schemars"]
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+schemars = { workspace = true, optional = true }
+
+[dev-dependencies]
+serde_json = { workspace = true }

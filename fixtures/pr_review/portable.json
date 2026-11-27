@@ -1,0 +1,35 @@
+{
+  "cases": [
+    {
+      "id": "native-file",
+      "entrypoint": "backend",
+      "request": "line-count.json",
+      "backend": "internal-file",
+      "expect": [
+        {"pointer": "/status", "equals": "ok"},
+        {"pointer": "/identity/backend", "equals": "internal-file"},
+        {"pointer": "/value", "equals": 1},
+        {"pointer": "/unit", "equals": "count"}
+      ]
+    },
+    {
+      "id": "worker-file",
+      "entrypoint": "backend",
+      "request": "line-count.json",
+      "backend": "python-file",
+      "expect": [
+        {"pointer": "/status", "equals": "ok"},
+        {"pointer": "/identity/backend", "equals": "python-file"},
+        {"pointer": "/value", "equals": 1},
+        {"pointer": "/unit", "equals": "count"}
+      ]
+    },
+    {
+      "id": "undeclared-quantity",
+      "entrypoint": "backend",
+      "request": "undeclared.json",
+      "backend": "internal-file",
+      "expect": [{"pointer": "/status", "equals": "needs_backend"}]
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "rule_family": "model_manifest",
+  "rules": [
+    "model_manifest.roles_and_counts_consistent"
+  ],
+  "covered_rules": [
+    "model_manifest.roles_and_counts_consistent"
+  ],
+  "killrate_families": [
+    "model_manifest"
+  ],
+  "default_baseline": "crates/atlas-check/src/tests.rs::manifest_json()（legal_model_manifest_passes_every_layer：roles attn/mlp、role_params attn/mlp、structure.unmapped [] 且 n_unmapped 0）",
+  "mutations": [
+    {
+      "check": "model_manifest.role_params_missing",
+      "family": "model_manifest",
+      "pointer": "/role_params",
+      "replacement": {
+        "attn": 50000000
+      },
+      "mutation": "role_params 少了 mlp 一边",
+      "rationale": "roles 里的每个角色必须有对应 role_params 条目",
+      "source_test": "crates/atlas-check/src/tests.rs::negative_manifest_roles_without_matching_params"
+    },
+    {
+      "check": "model_manifest.unmapped_count_lie",
+      "family": "model_manifest",
+      "pointer": "/structure/unmapped",
+      "replacement": [
+        "layers.0.unknown"
+      ],
+      "mutation": "unmapped 列了 1 条却不改 n_unmapped",
+      "rationale": "未归入张量的计数必须与列表长度一致",
+      "source_test": "crates/atlas-check/src/tests.rs::negative_manifest_roles_without_matching_params（第二处篡改）"
+    }
+  ],
+  "uncovered_rules": [],
+  "notes": []
+}

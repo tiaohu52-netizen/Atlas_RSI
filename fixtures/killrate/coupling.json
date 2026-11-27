@@ -1,0 +1,63 @@
+{
+  "rule_family": "coupling",
+  "rules": [
+    "coupling.problem_semantic_contract",
+    "coupling.semantic_contract",
+    "coupling.route_semantic_contract",
+    "coupling.maps_semantic_contract"
+  ],
+  "covered_rules": [
+    "coupling.semantic_contract",
+    "coupling.route_semantic_contract",
+    "coupling.maps_semantic_contract"
+  ],
+  "killrate_families": [
+    "coupling"
+  ],
+  "default_baseline": "crates/atlas-check/tests/coupling_semantics.rs::solved() / routed(&solution)（legal_artifacts_pass_the_semantic_gates 断言四类产物安静）",
+  "mutations": [
+    {
+      "check": "coupling.solution_witness_foreign_site",
+      "family": "coupling",
+      "pointer": "/certificate/witness",
+      "replacement": {
+        "small_layer": 99,
+        "big_tap": 0,
+        "block": "same"
+      },
+      "mutation": "把解证书见证指向不存在的格点",
+      "rationale": "证书见证必须是真实解出的格点；手改见证必红",
+      "source_test": "crates/atlas-check/tests/coupling_semantics.rs::hand_edited_solution_certificate_witness_is_rejected",
+      "baseline": "crates/atlas-check/tests/coupling_semantics.rs::solved() 的 solution"
+    },
+    {
+      "check": "coupling.route_certificate_kind_lie",
+      "family": "coupling",
+      "pointer": "/certificate/kind",
+      "replacement": "no_solved_site",
+      "mutation": "主路有交换点却把证书改成「没有 solved 格点」",
+      "rationale": "route 证书必须与主路一致（负例同时把 witness 置 null）",
+      "source_test": "crates/atlas-check/tests/coupling_semantics.rs::hand_edited_route_certificate_is_rejected",
+      "baseline": "crates/atlas-check/tests/coupling_semantics.rs::routed(&solution)"
+    },
+    {
+      "check": "coupling.maps_operator_truncated",
+      "family": "coupling",
+      "pointer": "/maps/0/operator",
+      "replacement": [
+        1.0
+      ],
+      "mutation": "把算子截断成 1 个元素",
+      "rationale": "算子长度必须等于 dim_b × dim_g",
+      "source_test": "crates/atlas-check/tests/coupling_semantics.rs::truncated_operator_is_rejected_by_dimensions",
+      "baseline": "crates/atlas-check/tests/coupling_semantics.rs::solved() 的 maps"
+    }
+  ],
+  "uncovered_rules": [
+    {
+      "rule": "coupling.problem_semantic_contract",
+      "reason": "coupling_semantics.rs 只对 coupling_problem 断言正例安静，没有篡改必红负例，需调用方补充变异声明。"
+    }
+  ],
+  "notes": []
+}

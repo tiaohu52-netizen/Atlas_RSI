@@ -1,0 +1,13 @@
+/// Excess loss against a feasible competing policy, at one supplied source mixture.
+/// The caller aligns source order and supplies nonnegative proportions summing to one.
+formula mixture_paired_regret<u>(mixture: ratio[], candidate: u[], competitor: u[]) -> u =
+  dot(mixture, candidate - competitor)
+
+/// Magnitude of the attention-context change for a total-variation bound, a value
+/// diameter and a bound on the expected change of the values under the new attention.
+formula attention_context_error_envelope<u>(tv: ratio, value_diameter: u, value_error: u) -> u =
+  tv * value_diameter + value_error
+
+/// Cauchy-Schwarz before the future query is known. The inputs are nonnegative.
+formula attention_score_oscillation_bound(query_norm: scalar, key_error_diameter: scalar, abs_scale: scalar) -> scalar =
+  abs_scale * query_norm * key_error_diameter

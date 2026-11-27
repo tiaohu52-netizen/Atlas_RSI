@@ -1,0 +1,509 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "CandidateContrast": {
+      "description": "A directional relation declared within the shared candidate vocabulary.",
+      "properties": {
+        "kind": {
+          "description": "Open contrast kind.",
+          "type": "string"
+        },
+        "left": {
+          "description": "Existing candidate on the left.",
+          "type": "string"
+        },
+        "meta": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "Open vocabulary facets.",
+          "type": "object"
+        },
+        "right": {
+          "description": "Existing candidate on the right.",
+          "type": "string"
+        },
+        "shared_meaning": {
+          "description": "Optional externally assigned common meaning.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "left",
+        "right"
+      ],
+      "type": "object"
+    },
+    "Diagnostic": {
+      "description": "一个质量维度的状态与派生值。",
+      "properties": {
+        "data": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "该维度的开放细节。",
+          "type": "object"
+        },
+        "key": {
+          "description": "稳定维度键。",
+          "type": "string"
+        },
+        "missing": {
+          "default": [],
+          "description": "仍缺的证据；缺失不是零。",
+          "items": {
+            "$ref": "#/definitions/SemanticMissing"
+          },
+          "type": "array"
+        },
+        "status": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/SemanticStatus"
+            }
+          ],
+          "description": "仅这一维的证据状态。"
+        },
+        "value": {
+          "description": "该维度派生出的标量（若有）。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "key",
+        "status"
+      ],
+      "type": "object"
+    },
+    "SemanticCandidate": {
+      "description": "A candidate in an explicitly versioned human vocabulary.",
+      "properties": {
+        "meta": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "Open candidate metadata, never a closed ontology of cognition.",
+          "type": "object"
+        },
+        "name": {
+          "description": "External candidate name, retained verbatim.",
+          "type": "string"
+        },
+        "probability_mass": {
+          "description": "Optional disjoint full-vocabulary probability mass in [0, 1]. This is not derived from the score and is not a softmax invented by Rust.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "score": {
+          "description": "Finite semantic-candidate score; may be negative.",
+          "format": "double",
+          "type": "number"
+        },
+        "support_refs": {
+          "default": [],
+          "description": "Individual source measurements may intentionally overlap across candidates.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "name",
+        "score"
+      ],
+      "type": "object"
+    },
+    "SemanticMissing": {
+      "description": "缺失的结构证据；这不是零效应。",
+      "properties": {
+        "code": {
+          "description": "稳定缺陷码。",
+          "type": "string"
+        },
+        "path": {
+          "description": "JSON 风格的位置。",
+          "type": "string"
+        },
+        "unlock": {
+          "description": "解除该缺口所需的证据。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "path",
+        "unlock"
+      ],
+      "type": "object"
+    },
+    "SemanticProjection": {
+      "description": "One observation's human semantic-candidate projection.\n\nThis is not a model-token distribution, a hidden-state explanation, a causal result, an action, or a claim about consciousness.",
+      "properties": {
+        "alignment": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {},
+          "description": "Candidate name to explicit shared-vocabulary semantic id.",
+          "type": "object"
+        },
+        "basis": {
+          "description": "Measurement basis for support and uncertainty.",
+          "type": "string"
+        },
+        "candidate_count": {
+          "description": "Number of declared candidates.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "candidate_coverage": {
+          "description": "Measured fraction of full-vocabulary mass in this candidate set.",
+          "format": "double",
+          "type": "number"
+        },
+        "candidate_entropy": {
+          "description": "Entropy over candidate mass normalized to [0, 1], natural logarithm.",
+          "format": "double",
+          "type": "number"
+        },
+        "context": {
+          "description": "External prompt or corpus identity the scores were measured under.",
+          "type": "string"
+        },
+        "contrasts": {
+          "description": "Declared semantic contrasts.",
+          "items": {
+            "$ref": "#/definitions/CandidateContrast"
+          },
+          "type": "array"
+        },
+        "diagnostics": {
+          "description": "Seven quality-control dimensions.",
+          "items": {
+            "$ref": "#/definitions/Diagnostic"
+          },
+          "type": "array"
+        },
+        "direction": {
+          "description": "Ranking convention (`higher` or `lower`).",
+          "type": "string"
+        },
+        "estimator": {
+          "description": "External candidate-score estimator.",
+          "type": "string"
+        },
+        "execution_id": {
+          "description": "Materialization / replay identity that produced the source observation.",
+          "type": "string"
+        },
+        "intermediate_id": {
+          "description": "Id of the observed intermediate signal.",
+          "type": "string"
+        },
+        "intermediate_level": {
+          "description": "Level of the observed intermediate signal.",
+          "type": "string"
+        },
+        "mass_kind": {
+          "description": "Mass semantics of the source observation.",
+          "type": "string"
+        },
+        "mean_contrast": {
+          "additionalProperties": {
+            "format": "double",
+            "type": "number"
+          },
+          "description": "Mean candidate-score contrast against the candidate mean, in score units.",
+          "type": "object"
+        },
+        "mean_score": {
+          "description": "Mean of the observed candidate scores.",
+          "format": "double",
+          "type": "number"
+        },
+        "meta": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "Open source metadata and explicit interpretation limit.",
+          "type": "object"
+        },
+        "model": {
+          "description": "原实现未在会话片段中出现； 缺了它们，单条投影无法独立回答「测的是哪个模型/上下文、按什么单位与方向、 质量语义是什么、覆盖了哪些样本、用了哪些门限」。 Backend artifact identity the scores were measured from.",
+          "type": "string"
+        },
+        "normalized_mass": {
+          "additionalProperties": {
+            "format": "double",
+            "type": "number"
+          },
+          "description": "Normalized candidate mass; distinct from score and residual mass.",
+          "type": "object"
+        },
+        "observation_id": {
+          "description": "Source observation id.",
+          "type": "string"
+        },
+        "pathway": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Exact source pathway selector.",
+          "type": "object"
+        },
+        "projection": {
+          "description": "Frozen projection rule identity and version.",
+          "type": "string"
+        },
+        "residual_mass": {
+          "description": "Measured mass outside the candidate set; missing is never zero.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "run_id": {
+          "description": "Source run id.",
+          "type": "string"
+        },
+        "sample_refs": {
+          "default": [],
+          "description": "Source measurement identities retained by the backend.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "schema": {
+          "description": "`atlas.semantic_projection/1`.",
+          "type": "string"
+        },
+        "status": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/SemanticStatus"
+            }
+          ],
+          "description": "Aggregate QC state, not a semantic correctness verdict."
+        },
+        "sufficient_coverage": {
+          "description": "Requested support/coverage verdict; `None` means unknown or not requested.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "support_n": {
+          "description": "External input support count.",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "target_kind": {
+          "description": "`shared_human_label`.",
+          "type": "string"
+        },
+        "thresholds": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/SemanticThresholds"
+            }
+          ],
+          "default": {
+            "score_tolerance": 1e-12,
+            "tolerance": 1e-12
+          },
+          "description": "Effective thresholds used for this projection; omitted values were not judged."
+        },
+        "top_candidates": {
+          "description": "Deterministically ranked candidate scores under the common direction.",
+          "items": {
+            "$ref": "#/definitions/SemanticCandidate"
+          },
+          "type": "array"
+        },
+        "unit": {
+          "description": "Common unit of the candidate scores.",
+          "type": "string"
+        },
+        "variable": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Exact source subject/input selector.",
+          "type": "object"
+        },
+        "vocabulary": {
+          "description": "Versioned shared human vocabulary.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "basis",
+        "candidate_count",
+        "candidate_coverage",
+        "candidate_entropy",
+        "context",
+        "contrasts",
+        "diagnostics",
+        "direction",
+        "estimator",
+        "execution_id",
+        "intermediate_id",
+        "intermediate_level",
+        "mass_kind",
+        "mean_contrast",
+        "mean_score",
+        "model",
+        "normalized_mass",
+        "observation_id",
+        "pathway",
+        "projection",
+        "run_id",
+        "schema",
+        "status",
+        "support_n",
+        "target_kind",
+        "top_candidates",
+        "unit",
+        "variable",
+        "vocabulary"
+      ],
+      "type": "object"
+    },
+    "SemanticStatus": {
+      "description": "QC 状态，绝不是对隐藏状态的判定。",
+      "oneOf": [
+        {
+          "description": "请求的算术已完成；单项 `passed` 仍可能为 false。",
+          "enum": [
+            "ok"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "核心投影测量是部分的，例如 residual 未测。",
+          "enum": [
+            "partial"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "没有提供该维度的可选质量证据。",
+          "enum": [
+            "missing"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "需要外部执行 / 测量后才能判定。",
+          "enum": [
+            "needs_backend"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "声明的证据与 observation 不一致。",
+          "enum": [
+            "error"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "SemanticThresholds": {
+      "description": "可选门限。没有门限时只报算术，不给覆盖裁定。\n\n两个 `tolerance` 字段不是「显著性阈值」：它们是 f64 恒等比较的舍入窗口 （缺省 `1e-12`，判「和是否等于 1」「两个分数谁大」）。五个 `Option` 字段才是判定阈值， `None` 表示该维度**没有裁定**，不是默认通过。",
+      "properties": {
+        "coverage_min": {
+          "description": "候选集合解释的最小质量比例，[0, 1]。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "entropy_max": {
+          "description": "归一化候选熵上限，[0, 1]。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "required_family_coverage": {
+          "description": "最小 family 观测比例，[0, 1]。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "residual_max": {
+          "description": "外部实测 residual 质量上限，[0, 1]。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "score_tolerance": {
+          "default": 1e-12,
+          "description": "候选分数关系容差（舍入窗口，缺省 `1e-12`）。",
+          "format": "double",
+          "type": "number"
+        },
+        "support_cut": {
+          "description": "最小 support 计数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "tolerance": {
+          "default": 1e-12,
+          "description": "通用浮点容差（舍入窗口，缺省 `1e-12`）。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "type": "object"
+    }
+  },
+  "description": "`atlas.semantic_projection_set/1`: one run's candidate-only projections.",
+  "properties": {
+    "projections": {
+      "description": "Candidate-only projections in observation order.",
+      "items": {
+        "$ref": "#/definitions/SemanticProjection"
+      },
+      "type": "array"
+    },
+    "run_id": {
+      "description": "Source run identity; projections stay bound to it.",
+      "type": "string"
+    },
+    "schema": {
+      "description": "`atlas.semantic_projection_set/1`.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "projections",
+    "run_id",
+    "schema"
+  ],
+  "title": "SemanticProjectionSet",
+  "type": "object"
+}

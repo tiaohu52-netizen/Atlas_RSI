@@ -1,0 +1,394 @@
+{
+  "schema": "atlas.computation/2",
+  "id": "ir.probe.head_attention",
+  "meta": {
+    "doc_role": "spec",
+    "purpose": "probes/attention.py 与 attn_flow.py 原来在 Python 里 einsum+softmax 重算注意力并算熵 ⇒ 改写成公式 attn(q, k, scale)（分布）与 softmax_entropy（熵），由 Rust 求值。 头均值分布也已分发：`head_mean` 沿具名轴 `head` 归约 [query, key, head] 读数，回到一条 [query, key] 分布 ⇒ 原先记的「需要消费 rank≥3 的带轴归约」由嵌套具名轴归约满足。 注意力分布的熵也已分发：`attn_entropy_mean` 把 `attn` 的两步就地展开后沿 key 求熵、沿 query 取均值 ⇒ `attn_flow` 的 `entropy` 缺口不再是待补公式（复合需要轴改名，单条公式不需要）。 分布按回看距离加权与「阈值内的质量」也已分发：`attn_distance_mean` / `attn_mass_within` 以 `atlas.attn` 的**节点输出**为分布载荷（图上串两个节点，不需要把两条公式复合成一条），距离与阈值都作为带单位的输入进来。",
+    "replaces": "atlas_runtime/probes/attention.py:521-531 / attn_flow.py:404-427 / inner.py:454-485",
+    "source_design": "docs/DESIGN_IR_AND_PYTHON_STANDARD_20261101.md §3.2 PY-1 / PY-6 / §5 阶段 1 与阶段 3",
+    "l1_inputs": [
+      "readout.head_distributions",
+      "readout.k_rows",
+      "readout.key_distances",
+      "readout.logit_row",
+      "readout.q_rows"
+    ],
+    "caliber_inputs": [
+      "caliber.attn.distance_limit"
+    ],
+    "caliber_extra": {
+      "scale": 0.5,
+      "scale_source": "model_attribute_or_request"
+    },
+    "needs_formula": {
+      "causal_mask": "下三角指示载荷要按 [query,key] 双轴比较生成；mask_row 只覆盖单轴掩码 ⇒ 未分发",
+      "topk_edges": "top-k 边需要按分布排序；argmax 已是算子，排序/名次还没有具名公式"
+    },
+    "note": "算术只有一份：crates/atlas-formula/formulas/*.atlas。本文档只**点名公式**并把 L1 读数接上，不内嵌算式；数值护栏（clamp 下限 / 缩放因子）作为输入进来（PY-6），不进 Python 字面量。"
+  },
+  "objects": [
+    {
+      "id": "M",
+      "kind": "model",
+      "identity": {
+        "architecture": "unspecified"
+      },
+      "visibility": "white"
+    }
+  ],
+  "inputs": [
+    {
+      "id": "readout.q_rows",
+      "role": "readout",
+      "unit": "scalar",
+      "value": [
+        [
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          4.0
+        ]
+      ],
+      "meta": {
+        "axis": "query,head_dim",
+        "why": "两行的 q 与单位 k 的点积差不同（0.5 与 2.0）⇒ 两个 query 的分布熵不一样，这份模板才能分辨「沿 query 的均值」与「其中一行的熵」"
+      }
+    },
+    {
+      "id": "readout.k_rows",
+      "role": "readout",
+      "unit": "scalar",
+      "value": [
+        [
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0
+        ]
+      ],
+      "meta": {
+        "axis": "key,head_dim"
+      }
+    },
+    {
+      "id": "readout.logit_row",
+      "role": "readout",
+      "unit": "scalar",
+      "value": [
+        1.0,
+        2.0,
+        0.0
+      ],
+      "meta": {
+        "axis": "key",
+        "why": "单个查询位置在 key 轴上的打分（因果掩码之后的可见打分）"
+      }
+    },
+    {
+      "id": "caliber.attn.scale",
+      "role": "caliber",
+      "unit": "scalar",
+      "value": 0.5,
+      "meta": {
+        "why": "缩放因子：优先读模型自己的 scaling（attn.spec 的 scale 列）；读不到就由请求给，Python 不开方（PY-1/PY-6）"
+      }
+    },
+    {
+      "id": "readout.head_distributions",
+      "role": "readout",
+      "unit": "scalar",
+      "value": [
+        [
+          [
+            0.1,
+            0.3
+          ],
+          [
+            0.5,
+            0.7
+          ]
+        ],
+        [
+          [
+            0.2,
+            0.4
+          ],
+          [
+            0.6,
+            0.8
+          ]
+        ]
+      ],
+      "meta": {
+        "axis": "query,key,head",
+        "why": "逐头捕获的注意力分布（rank-3 L1 载荷）：头均值要沿 `head` 轴归约，不是把张量展平后求平均"
+      }
+    },
+    {
+      "id": "readout.key_distances",
+      "role": "readout",
+      "unit": "scalar",
+      "value": [
+        [
+          1.0,
+          2.0
+        ],
+        [
+          1.0,
+          2.0
+        ]
+      ],
+      "meta": {
+        "axis": "query,key",
+        "why": "每个 (query, key) 的回看距离（L1 读数，不是 Python 现算）"
+      }
+    },
+    {
+      "id": "caliber.attn.distance_limit",
+      "role": "caliber",
+      "unit": "scalar",
+      "value": 1.5,
+      "meta": {
+        "why": "局部质量的距离阈值（口径参数，显式给）"
+      }
+    }
+  ],
+  "nodes": [
+    {
+      "id": "attn.distribution",
+      "op": "atlas.attn",
+      "level": "l2",
+      "args": [
+        {
+          "port": "q",
+          "input": "readout.q_rows"
+        },
+        {
+          "port": "k",
+          "input": "readout.k_rows"
+        },
+        {
+          "port": "scale",
+          "input": "caliber.attn.scale"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "v",
+          "identity": {
+            "unit": "scalar",
+            "estimator": "atlas.attn",
+            "model": "M"
+          }
+        }
+      ]
+    },
+    {
+      "id": "attn.entropy",
+      "op": "atlas.softmax_entropy",
+      "level": "l2",
+      "args": [
+        {
+          "port": "logits",
+          "input": "readout.logit_row"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "v",
+          "identity": {
+            "unit": "nat",
+            "estimator": "atlas.softmax_entropy",
+            "model": "M"
+          }
+        }
+      ]
+    },
+    {
+      "id": "attn.head_mean",
+      "op": "atlas.head_mean",
+      "level": "l2",
+      "args": [
+        {
+          "port": "a",
+          "input": "readout.head_distributions"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "v",
+          "identity": {
+            "unit": "scalar",
+            "estimator": "atlas.head_mean",
+            "model": "M"
+          }
+        }
+      ]
+    },
+    {
+      "id": "attn.entropy_mean",
+      "op": "atlas.attn_entropy_mean",
+      "level": "l2",
+      "args": [
+        {
+          "port": "q",
+          "input": "readout.q_rows"
+        },
+        {
+          "port": "k",
+          "input": "readout.k_rows"
+        },
+        {
+          "port": "scale",
+          "input": "caliber.attn.scale"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "v",
+          "identity": {
+            "unit": "nat",
+            "estimator": "atlas.attn_entropy_mean",
+            "model": "M"
+          }
+        }
+      ]
+    },
+    {
+      "id": "attn.distance_mean",
+      "op": "atlas.attn_distance_mean",
+      "level": "l2",
+      "args": [
+        {
+          "port": "p",
+          "node": "attn.distribution",
+          "output": "v"
+        },
+        {
+          "port": "distance",
+          "input": "readout.key_distances"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "v",
+          "identity": {
+            "unit": "scalar",
+            "estimator": "atlas.attn_distance_mean",
+            "model": "M"
+          }
+        }
+      ]
+    },
+    {
+      "id": "attn.mass_within",
+      "op": "atlas.attn_mass_within",
+      "level": "l2",
+      "args": [
+        {
+          "port": "p",
+          "node": "attn.distribution",
+          "output": "v"
+        },
+        {
+          "port": "distance",
+          "input": "readout.key_distances"
+        },
+        {
+          "port": "limit",
+          "input": "caliber.attn.distance_limit"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "v",
+          "identity": {
+            "unit": "scalar",
+            "estimator": "atlas.attn_mass_within",
+            "model": "M"
+          }
+        }
+      ]
+    }
+  ],
+  "outputs": [
+    {
+      "id": "o.attn_distribution",
+      "node": "attn.distribution",
+      "port": "v",
+      "quantity": "attention_distribution",
+      "scope": "n/a",
+      "unit": "scalar",
+      "estimator": "atlas.attn",
+      "meta": {
+        "shape": "[query, key]",
+        "causal": "因果掩码要在打分上做（where + 下三角指示）；见 needs_formula"
+      }
+    },
+    {
+      "id": "o.attn_entropy_row",
+      "node": "attn.entropy",
+      "port": "v",
+      "quantity": "attention_entropy_row",
+      "scope": "n/a",
+      "unit": "nat",
+      "estimator": "atlas.softmax_entropy",
+      "meta": {
+        "note": "单行实例：一个 query 的分布熵；聚合量 `attention_entropy_mean` 由 attn_entropy_mean 产出"
+      }
+    },
+    {
+      "id": "o.attn_head_mean",
+      "node": "attn.head_mean",
+      "port": "v",
+      "quantity": "attention_head_mean",
+      "scope": "n/a",
+      "unit": "scalar",
+      "estimator": "atlas.head_mean",
+      "meta": {
+        "shape": "[query, key]",
+        "note": "沿 `head` 归约后的分布载荷（仍是矩阵，不是标量）"
+      }
+    },
+    {
+      "id": "o.attn_entropy_mean",
+      "node": "attn.entropy_mean",
+      "port": "v",
+      "quantity": "attention_entropy_mean",
+      "scope": "n/a",
+      "unit": "nat",
+      "estimator": "atlas.attn_entropy_mean",
+      "meta": {
+        "note": "注意力分布的熵：沿 key 求 -Σp·log p 再沿 query 取均值（`attn` 的两步就地展开，因为复合处轴名要对得上）"
+      }
+    },
+    {
+      "id": "o.attn_distance_mean",
+      "node": "attn.distance_mean",
+      "port": "v",
+      "quantity": "attention_distance_mean",
+      "scope": "n/a",
+      "unit": "scalar",
+      "estimator": "atlas.attn_distance_mean",
+      "meta": {
+        "note": "历史缺口名 head_reach：分布沿 key 加权求和再沿 query 取均值"
+      }
+    },
+    {
+      "id": "o.attn_mass_within",
+      "node": "attn.mass_within",
+      "port": "v",
+      "quantity": "attention_local_mass",
+      "scope": "n/a",
+      "unit": "scalar",
+      "estimator": "atlas.attn_mass_within",
+      "meta": {
+        "note": "历史缺口名 head_local_mass：只算距离 ≤ 阈值 的质量，`where` 是分发公式"
+      }
+    }
+  ]
+}

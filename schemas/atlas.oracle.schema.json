@@ -1,0 +1,45 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "读数（产物 `atlas.oracle/1`）。",
+  "properties": {
+    "nonsmooth_lower_bound": {
+      "description": "非光滑凸下界。",
+      "format": "double",
+      "type": "number"
+    },
+    "provenance": {
+      "description": "输入来源与级别。"
+    },
+    "reason": {
+      "description": "非 ready 时必填。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "产物 schema 标识。",
+      "type": "string"
+    },
+    "smooth_lower_bound": {
+      "description": "光滑强凸下界（若给 κ）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "status": {
+      "description": "`ready` / `missing` / `undetermined` / `needs_backend`。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "nonsmooth_lower_bound",
+    "provenance",
+    "schema",
+    "status"
+  ],
+  "title": "Oracle",
+  "type": "object"
+}

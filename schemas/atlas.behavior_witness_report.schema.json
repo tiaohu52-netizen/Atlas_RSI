@@ -1,0 +1,144 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "IoWitness": {
+      "description": "单条 I/O 见证（`atlas.io_witness/1`）。",
+      "properties": {
+        "assertion": {
+          "description": "断言名。",
+          "type": "string"
+        },
+        "counterexample": {
+          "description": "反例（refuted 时）。"
+        },
+        "internal_state_equality": {
+          "description": "io_only 黑盒的内部状态等变性恒为 undetermined。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "needs_backend": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/NeedsBackend"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "needs_backend 说明。"
+        },
+        "provenance": {
+          "description": "来源。"
+        },
+        "quantifier_note": {
+          "description": "量词说明。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reference": {
+          "description": "参照表达式（relation 或 predicate）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "schema": {
+          "description": "产物 schema 标识。",
+          "type": "string"
+        },
+        "status": {
+          "description": "`supported_on_probes` / `refuted` / `undetermined` / `needs_backend`。",
+          "type": "string"
+        },
+        "uncertainty": {
+          "description": "不确定度说明。",
+          "type": "string"
+        },
+        "value": {
+          "description": "见证值。"
+        }
+      },
+      "required": [
+        "assertion",
+        "provenance",
+        "schema",
+        "status",
+        "uncertainty"
+      ],
+      "type": "object"
+    },
+    "NeedsBackend": {
+      "description": "needs_backend 的三字段说明。",
+      "properties": {
+        "computed": {
+          "description": "已经离线算出什么。",
+          "type": "string"
+        },
+        "missing": {
+          "description": "缺什么。",
+          "type": "string"
+        },
+        "unlock": {
+          "description": "怎么补。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "computed",
+        "missing",
+        "unlock"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "见证报告（`atlas.behavior_witness_report/1`）。",
+  "properties": {
+    "contract": {
+      "description": "被见证的契约 id。",
+      "type": "string"
+    },
+    "id": {
+      "description": "报告 id。",
+      "type": "string"
+    },
+    "provenance": {
+      "description": "来源。"
+    },
+    "reason": {
+      "description": "非 ready 时必填。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "产物 schema 标识。",
+      "type": "string"
+    },
+    "status": {
+      "description": "整体状态。",
+      "type": "string"
+    },
+    "witnesses": {
+      "description": "逐断言见证。",
+      "items": {
+        "$ref": "#/definitions/IoWitness"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "contract",
+    "id",
+    "provenance",
+    "schema",
+    "status",
+    "witnesses"
+  ],
+  "title": "WitnessReport",
+  "type": "object"
+}

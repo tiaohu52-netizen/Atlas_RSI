@@ -1,0 +1,16 @@
+[package]
+name = "atlas-uncertainty"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "误差预算：沿推导 DAG 组合测量/采样/数值误差与不可识别项（复用 atlas-formula 的 AST 区间与导数，不重造算术）"
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+schemars = { workspace = true }
+atlas-core = { path = "../atlas-core" }
+atlas-formula = { path = "../atlas-formula" }
+atlas-compute = { path = "../atlas-compute" }
+atlas-errorbudget = { path = "../atlas-errorbudget" }

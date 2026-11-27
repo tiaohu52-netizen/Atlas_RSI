@@ -1,0 +1,33 @@
+// 不确定性量化的数值方法公式（K28 接入）。
+//
+// 这里是**纯公式数据**：PCE 方差恒等式、Sobol 份额、PCE 截断残差与 Morris 基本效应的
+// 矩写成公式，由通用求值器执行，Rust 侧没有逐项分支。
+//
+// 单位：`coeffs` / `ee` 带元素单位 `u`；方差类返回 `u*u`；Sobol 份额是 `share`。
+//
+// 与 atlas-uq 的分工：公式行是**闭式登记**；PCE 系数的张量 Gauss 求积、multi-index 枚举、
+// 支持集分组、Morris 基点采样都落在 `atlas-uq` 的纯函数里。两者在 `atlas-uq` 的
+// `uq::tests` 里逐条对照。
+//
+// 不在公式语言里的部分（如实登记，不冒充已登记）：
+// - PCE 系数 `c_α = E[f ψ_α]`：语言无 `expectation` / `quad` 原语 ⇒ 在 Rust 里做张量求积；
+// - multi-index 枚举与支持集分组：需要变秩掩码，语言不支持；
+// - Saltelli 采样与 bootstrap：需要循环与随机源 ⇒ 在 Rust 里；
+// - Chebyshev / Bessel 系数（`e^x` 参照）：需要修正 Bessel 函数内核 ⇒ 在 Rust 里；
+// - `V ≤ zero_tol` / 非均匀分布族 / 缺 PCE 的域外分支：由 crate 产出 `undetermined` / `missing`。
+
+/// PCE 方差恒等式 `V = Σ_α c_α² − c_0²`（Parseval）。
+formula pce_variance(coeffs: u[alpha], c0: u) -> u*u =
+  sum(coeffs .* coeffs, alpha) - c0 * c0
+
+/// Sobol 份额 `S_u = V_u / V`。
+formula sobol_share(v_u: u*u, v: u*u) -> share = v_u / v
+
+/// PCE 截断残差 `V − V_captured`（确定性恒等式，不是统计残差）。
+formula pce_truncation_residual(captured: u*u, total: u*u) -> u*u = total - captured
+
+/// Morris `μ* = mean|EE|`（含交互的总影响）。
+formula morris_mu_star(ee: u[]) -> u = mean(abs(ee))
+
+/// Morris `σ = std(EE)`（总体标准差，`ddof=0`），写成方差恒等式避免数组减标量的秩限制。
+formula morris_sigma(ee: u[]) -> u = sqrt(mean(ee .* ee) - mean(ee) * mean(ee))

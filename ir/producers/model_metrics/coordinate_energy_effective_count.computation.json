@@ -1,0 +1,57 @@
+{
+  "schema": "atlas.computation/2",
+  "id": "ir.model_metrics.coordinate_energy_effective_count",
+  "meta": {
+    "doc_role": "spec",
+    "purpose": "原 Python 指标 DSL 的 ``effective_rank``（历史名）改写成**按公式名引用的 IR 公式**：coordinate_energy_effective_count（坐标能量有效份数）。样例载荷 x=[[3,4]]、floor=1e-12 ⇒ 行内能量分布 p=(0.36,0.64)，exp(H(p)) ≈ 1.9225，逐行取均值（本例单行）。",
+    "note": "算术只有一份：model_math.atlas 的 `coordinate_energy_effective_count<u>(x: u[pos, vocab], floor: scalar) -> count = mean(exp(-sum(p .* log(clamp(p, floor, 1.0)), vocab)), pos)`，其中 p = (x .* x) / sum(x .* x, vocab)。改名理由记在 PROTOCOL §1.4：历史名 `effective_rank` 从来不是矩阵的奇异值有效秩，它数的是坐标能量的有效份数。`floor` 是显式口径参数（防 log(0)），必须由调用方/IR 给出，在 Python 里藏 1e-12 是 PY-6 违例。本文档不重述算术，只按名字引用。",
+    "replaces": "atlas_runtime/selfdirect.py 的原 Python 指标 DSL effective_rank 分支（已删除，PY-4）",
+    "source_design": "docs/DESIGN_IR_AND_PYTHON_STANDARD_20261101.md §3.2 PY-4"
+  },
+  "objects": [
+    {"id": "M", "kind": "model", "identity": {"architecture": "unspecified", "readout": "sample-matrix"}, "visibility": "white"}
+  ],
+  "inputs": [
+    {
+      "id": "x.sample",
+      "role": "readout",
+      "object": "M",
+      "unit": "scalar",
+      "value": [[3, 4]],
+      "meta": {"axis": "pos,vocab", "why": "样例载荷；真实载荷由后端在同一地址上替换"}
+    },
+    {
+      "id": "caliber.floor",
+      "role": "caliber",
+      "unit": "scalar",
+      "value": 1e-12,
+      "meta": {"name": "floor", "why": "clamp 下限是口径参数，写进声明、进 caliber.extra，不进实现"}
+    }
+  ],
+  "nodes": [
+    {
+      "id": "effcount.x",
+      "op": "atlas.coordinate_energy_effective_count",
+      "level": "l2",
+      "args": [
+        {"port": "x", "input": "x.sample"},
+        {"port": "floor", "input": "caliber.floor"}
+      ],
+      "outputs": [
+        {"name": "k", "identity": {"unit": "count", "estimator": "atlas.coordinate_energy_effective_count", "model": "M"}}
+      ]
+    }
+  ],
+  "outputs": [
+    {
+      "id": "o.effective_count",
+      "node": "effcount.x",
+      "port": "k",
+      "quantity": "coordinate_energy_effective_count",
+      "scope": "n/a",
+      "unit": "count",
+      "estimator": "atlas.coordinate_energy_effective_count",
+      "model": "M"
+    }
+  ]
+}

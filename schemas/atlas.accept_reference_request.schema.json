@@ -1,0 +1,222 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "Domain": {
+      "description": "适用域：一个家族 + 若干声明轴（轴名 → 取值集合）。空轴 = 不限定该轴。",
+      "properties": {
+        "axes": {
+          "additionalProperties": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "default": {},
+          "description": "声明轴 → 取值集合（规范形：键由 BTreeMap 排序，值在 `define` 时排序去重）。",
+          "type": "object"
+        },
+        "family": {
+          "description": "对象家族（自由串，由命题声明，不按模型家族写分支）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "family"
+      ],
+      "type": "object"
+    },
+    "Falsifier": {
+      "description": "可证伪判据：测量哪个量、阈值多少、哪个方向为真即证伪。",
+      "properties": {
+        "direction": {
+          "description": "方向（[`DIRECTIONS`] 之一）。",
+          "type": "string"
+        },
+        "measurement": {
+          "description": "被测量的量名（攻击时 `measurement.quantity` 必须与之相同）。",
+          "type": "string"
+        },
+        "threshold": {
+          "description": "阈值（非负有限数；偏差与它比较）。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "direction",
+        "measurement",
+        "threshold"
+      ],
+      "type": "object"
+    },
+    "LawReference": {
+      "description": "`atlas.law_reference/1` 根对象：被批准、带不确定度界的规律参照。",
+      "properties": {
+        "authority": {
+          "description": "权威：参照只在 `user_ratified` 时成立。",
+          "type": "string"
+        },
+        "deviation": {
+          "description": "锚点迁移偏差。",
+          "format": "double",
+          "type": "number"
+        },
+        "domain": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Domain"
+            }
+          ],
+          "description": "适用域。"
+        },
+        "formula": {
+          "description": "公式。",
+          "type": "string"
+        },
+        "law": {
+          "description": "来源规律 id。",
+          "type": "string"
+        },
+        "provenance": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Provenance"
+            }
+          ],
+          "description": "出处。"
+        },
+        "schema": {
+          "description": "格式版本。",
+          "type": "string"
+        },
+        "uncertainty": {
+          "description": "偏差不确定度半宽（参照必须带界）。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "authority",
+        "deviation",
+        "domain",
+        "formula",
+        "law",
+        "provenance",
+        "schema",
+        "uncertainty"
+      ],
+      "type": "object"
+    },
+    "Proposition": {
+      "description": "`atlas.proposition/1` 根对象。",
+      "properties": {
+        "domain": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Domain"
+            }
+          ],
+          "description": "适用域。"
+        },
+        "evidence": {
+          "default": [],
+          "description": "证据指针（反例 id / session 产物路径）。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "falsifier": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Falsifier"
+            }
+          ],
+          "description": "可证伪判据。"
+        },
+        "formula": {
+          "description": "公式（自由串，解释权在命题；Atlas 不解析它，只按 falsifier 测量判定）。",
+          "type": "string"
+        },
+        "id": {
+          "description": "命题 id（稳定、可被反例与规律引用）。",
+          "type": "string"
+        },
+        "schema": {
+          "description": "格式版本。",
+          "type": "string"
+        },
+        "statement": {
+          "description": "人话陈述。",
+          "type": "string"
+        },
+        "status": {
+          "description": "状态（[`PROPOSITION_STATUSES`] 之一）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "domain",
+        "falsifier",
+        "formula",
+        "id",
+        "schema",
+        "statement",
+        "status"
+      ],
+      "type": "object"
+    },
+    "Provenance": {
+      "description": "出处：哪个 session、哪个操作产出了这条记录。",
+      "properties": {
+        "operation": {
+          "description": "操作 id（如 `proposition.attack`）。",
+          "type": "string"
+        },
+        "session": {
+          "description": "session id。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "operation",
+        "session"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "参照接纳请求。",
+  "properties": {
+    "proposition": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Proposition"
+        }
+      ],
+      "description": "目标命题（提供待匹配的域）。"
+    },
+    "provenance": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Provenance"
+        }
+      ],
+      "description": "出处。"
+    },
+    "reference": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/LawReference"
+        }
+      ],
+      "description": "待接纳的规律参照（须已批准、带界）。"
+    }
+  },
+  "required": [
+    "proposition",
+    "provenance",
+    "reference"
+  ],
+  "title": "AcceptReferenceRequest",
+  "type": "object"
+}

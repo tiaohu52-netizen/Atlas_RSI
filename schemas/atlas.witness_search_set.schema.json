@@ -1,0 +1,468 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "Budget": {
+      "description": "测量预算。缺省表示该项不设上限。",
+      "properties": {
+        "max_forwards": {
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "max_memory_gib": {
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "max_seconds": {
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "Cost": {
+      "description": "测量成本。",
+      "properties": {
+        "forwards": {
+          "description": "前向次数；未知为 `None`。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "memory_gib": {
+          "description": "峰值显存（GiB）；未知为 `None`。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "seconds": {
+          "description": "预计时长（秒）；未知为 `None`。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "Evidence": {
+      "description": "候选附带的证据：四元组或明确的缺失状态。",
+      "properties": {
+        "provenance": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Provenance"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reference": {
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "status": {
+          "description": "`ready` / `missing` / `undetermined`。",
+          "type": "string"
+        },
+        "uncertainty": {
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "value": {
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "type": "object"
+    },
+    "Falsifier": {
+      "description": "失败条件：假设错时先崩在哪个数字上。",
+      "properties": {
+        "condition": {
+          "description": "可判定条件（例如 `value - reference > 0`）。",
+          "type": "string"
+        },
+        "first_break": {
+          "description": "假设错时最先崩的数字与方向说明。",
+          "type": "string"
+        },
+        "metric": {
+          "description": "先崩的观测量名。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "condition",
+        "first_break",
+        "metric"
+      ],
+      "type": "object"
+    },
+    "Intent": {
+      "description": "想改动什么。",
+      "properties": {
+        "description": {
+          "description": "改动描述。",
+          "type": "string"
+        },
+        "kind": {
+          "description": "改动类别（开放词表：precision / structure / capacity / data / …）。",
+          "type": "string"
+        },
+        "objects": {
+          "default": [],
+          "description": "声明涉及的对象（可选，用于复核候选是否落在同一改动范围内）。",
+          "items": {
+            "$ref": "#/definitions/Target"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "description",
+        "kind"
+      ],
+      "type": "object"
+    },
+    "Magnitude": {
+      "description": "预期可观测量的量级区间。",
+      "properties": {
+        "high": {
+          "description": "上界。",
+          "format": "double",
+          "type": "number"
+        },
+        "low": {
+          "description": "下界。",
+          "format": "double",
+          "type": "number"
+        },
+        "unit": {
+          "description": "单位。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "high",
+        "low",
+        "unit"
+      ],
+      "type": "object"
+    },
+    "Observable": {
+      "description": "预期可观测的量。",
+      "properties": {
+        "direction": {
+          "description": "预期方向（开放词表：increase / decrease / unchanged / any / …）。",
+          "type": "string"
+        },
+        "magnitude": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Magnitude"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "预期量级；未声明时保持 `None`（记 missing，不补 0）。"
+        },
+        "name": {
+          "description": "观测量名（开放词表）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "direction",
+        "name"
+      ],
+      "type": "object"
+    },
+    "Provenance": {
+      "description": "证据来源标识。真实 provider 必须能让一条读数被追溯到具体权重与具体前向。",
+      "properties": {
+        "device": {
+          "description": "执行设备。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "input_digest": {
+          "description": "输入摘要；真实 provider 应给出，fixture 可缺省。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "operation": {
+          "description": "provider 内部使用的操作名。",
+          "type": "string"
+        },
+        "provider": {
+          "description": "provider 标识。",
+          "type": "string"
+        },
+        "script": {
+          "description": "实际执行前向的脚本路径。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "timestamp": {
+          "description": "测量时间戳（ISO-8601）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tokens": {
+          "description": "参与前向的 token 数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "torch_version": {
+          "description": "torch 版本。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "weights_path": {
+          "description": "权重目录（真实 provider 必填）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "weights_sha256": {
+          "description": "全部权重文件的组合 sha256（真实 provider 必填；缺此字段读数不可追溯）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "operation",
+        "provider"
+      ],
+      "type": "object"
+    },
+    "Rejected": {
+      "description": "一条被排除的声明（不进入候选集合）。",
+      "properties": {
+        "code": {
+          "description": "机器可读代码。",
+          "type": "string"
+        },
+        "id": {
+          "description": "原 probe id。",
+          "type": "string"
+        },
+        "reason": {
+          "description": "原因。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "id",
+        "reason"
+      ],
+      "type": "object"
+    },
+    "Target": {
+      "description": "改动的确切对象：层 / 张量 / 域 / 样本集。",
+      "properties": {
+        "object": {
+          "description": "对象标识（层名、张量名、域或样本集 id）。",
+          "type": "string"
+        },
+        "object_kind": {
+          "description": "对象种类（开放词表：layer / tensor / domain / sample_set / …）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "object",
+        "object_kind"
+      ],
+      "type": "object"
+    },
+    "WitnessCandidate": {
+      "description": "一条通过结构检查的见证候选。",
+      "properties": {
+        "change": {
+          "description": "对目标做了什么。",
+          "type": "string"
+        },
+        "cost": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Cost"
+            }
+          ],
+          "description": "测量成本。"
+        },
+        "cost_status": {
+          "description": "`known` / `missing`。",
+          "type": "string"
+        },
+        "evidence": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Evidence"
+            }
+          ],
+          "description": "证据四元组。"
+        },
+        "falsifier": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Falsifier"
+            }
+          ],
+          "description": "失败条件。"
+        },
+        "id": {
+          "description": "probe id。",
+          "type": "string"
+        },
+        "observable": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Observable"
+            }
+          ],
+          "description": "预期观测量。"
+        },
+        "status": {
+          "description": "`ready` / `missing` / `undetermined`。",
+          "type": "string"
+        },
+        "target": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Target"
+            }
+          ],
+          "description": "改动的确切对象。"
+        }
+      },
+      "required": [
+        "change",
+        "cost",
+        "cost_status",
+        "evidence",
+        "falsifier",
+        "id",
+        "observable",
+        "status",
+        "target"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "`witness.search` 的输出。",
+  "properties": {
+    "budget": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Budget"
+        }
+      ],
+      "description": "原样回显的预算。"
+    },
+    "candidates": {
+      "default": [],
+      "description": "通过检查的候选，保持声明顺序。",
+      "items": {
+        "$ref": "#/definitions/WitnessCandidate"
+      },
+      "type": "array"
+    },
+    "intent": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Intent"
+        }
+      ],
+      "description": "原样回显的改动意图。"
+    },
+    "reasons": {
+      "default": [],
+      "description": "集合级说明。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "rejected": {
+      "default": [],
+      "description": "被排除的声明。",
+      "items": {
+        "$ref": "#/definitions/Rejected"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "description": "契约标识。",
+      "type": "string"
+    },
+    "status": {
+      "description": "`ready` / `partial` / `empty` / `needs_provider`。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "budget",
+    "intent",
+    "schema",
+    "status"
+  ],
+  "title": "WitnessSet",
+  "type": "object"
+}

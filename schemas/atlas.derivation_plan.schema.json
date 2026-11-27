@@ -1,0 +1,24 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": true,
+  "description": "Compiled derivation plan & executable task program (`atlas.derivation_plan/1`).",
+  "properties": {
+    "plan": {
+      "default": null,
+      "description": "Planner status and resolved target routes."
+    },
+    "program": {
+      "default": null,
+      "description": "Compiled `atlas.agent_task_request/1` program."
+    },
+    "schema": {
+      "description": "Contract schema ID (`atlas.derivation_plan/1`).",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema"
+  ],
+  "title": "DerivationPlan",
+  "type": "object"
+}

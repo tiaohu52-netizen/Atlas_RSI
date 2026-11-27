@@ -1,0 +1,31 @@
+// 核方法与 Nyström 近似的误差界公式（K21 接入）。
+//
+// 这里是**纯公式数据**：Nyström 基线界、含杠杆值修正的界与 RFF 失败概率写成公式，
+// 由通用求值器执行，Rust 侧没有逐项分支。
+//
+// 单位：所有参数与返回都是无量纲标量（`scalar`）。
+//
+// 与 atlas-nystrom 的分工：公式行是**闭式登记**；杠杆值/特征维数缺失判定与域外分支落在
+// `atlas-nystrom` 的纯函数里。
+//
+// 不在公式语言里的部分（如实登记，不冒充已登记）：
+// - **精确的杠杆值需要核矩阵**：未声明 ⇒ 只给基线界，杠杆值修正项为 `None`；
+// - 与精确核的逐点比较（`‖K − C W⁺ Cᵀ‖`）：需要核矩阵与伪逆 ⇒ 未登记为公式；
+// - 域外分支（k = 0 / k > n / 负谱尾 / ε ≤ 0）：由 crate 产出 `undetermined`。
+
+/// 仅谱尾的 Nyström 基线界 `(1 + n/k)·‖K − K_k‖_F²`。
+formula nystrom_baseline_bound(tail_sq: scalar, n: scalar, k: scalar) -> scalar =
+  (1.0 + n / k) * tail_sq
+
+/// 含杠杆值修正的 Nyström 误差平方界 `(1 + n/k)·‖K − K_k‖_F² + (n/k)·Σℓ_i²`。
+formula nystrom_leverage_bound(
+  tail_sq: scalar, leverage_sq_sum: scalar, n: scalar, k: scalar
+) -> scalar = (1.0 + n / k) * tail_sq + n / k * leverage_sq_sum
+
+/// RFF 失败概率 `2·exp(−D·ε²/2)`（JL 型）。
+formula nystrom_rff_failure(d: scalar, epsilon: scalar) -> scalar =
+  2.0 * exp(-d * epsilon * epsilon / 2.0)
+
+/// 杠杆值修正项 `(n/k)·Σℓ_i²`（单独登记，供读数 leverage_term 取值）。
+formula nystrom_leverage_term(n: scalar, k: scalar, leverage_sq_sum: scalar) -> scalar =
+  n / k * leverage_sq_sum

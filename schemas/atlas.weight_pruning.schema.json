@@ -1,0 +1,172 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "PruningCandidate": {
+      "description": "One entry proposed for pruning; this is a candidate, not an executed prune.",
+      "properties": {
+        "col": {
+          "description": "Column coordinate.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "group": {
+          "description": "Group identifier for the requested scope.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "index": {
+          "description": "Flat row-major index into the caller's explicit weight vector.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "row": {
+          "description": "Row coordinate.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "scores": {
+          "description": "Scores used to compare this candidate.",
+          "items": {
+            "$ref": "#/definitions/PruningScore"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "col",
+        "group",
+        "index",
+        "row",
+        "scores"
+      ],
+      "type": "object"
+    },
+    "PruningMetric": {
+      "description": "A scalar metric with explicit availability and provenance.",
+      "properties": {
+        "family": {
+          "description": "Metric family, including `storage` for weight-only statistics.",
+          "type": "string"
+        },
+        "name": {
+          "description": "Stable metric name.",
+          "type": "string"
+        },
+        "status": {
+          "description": "`ready`, `needs_backend`, `needs_activations`, or `needs_gradients`.",
+          "type": "string"
+        },
+        "value": {
+          "description": "Value, absent when required evidence is unavailable or undefined.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "family",
+        "name",
+        "status"
+      ],
+      "type": "object"
+    },
+    "PruningScore": {
+      "description": "One score for an explicitly supplied weight entry.",
+      "properties": {
+        "name": {
+          "description": "Score family/name.",
+          "type": "string"
+        },
+        "status": {
+          "description": "Availability state.",
+          "type": "string"
+        },
+        "value": {
+          "description": "Score value, absent if required evidence is not supplied.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "name",
+        "status"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "Diagnostics and proposed entries, without changing or returning modified weights.",
+  "properties": {
+    "candidates": {
+      "description": "Ranked candidate coordinates. No pruning is performed.",
+      "items": {
+        "$ref": "#/definitions/PruningCandidate"
+      },
+      "type": "array"
+    },
+    "fisher_status": {
+      "description": "Score-level availability for gradient-dependent analyses.",
+      "type": "string"
+    },
+    "kind": {
+      "description": "Output kind.",
+      "type": "string"
+    },
+    "movement_status": {
+      "description": "Score-level availability for gradient-dependent analyses.",
+      "type": "string"
+    },
+    "schema": {
+      "description": "Output contract identifier.",
+      "type": "string"
+    },
+    "shape": {
+      "description": "Input dimensions.",
+      "items": {
+        "format": "uint",
+        "minimum": 0.0,
+        "type": "integer"
+      },
+      "maxItems": 2,
+      "minItems": 2,
+      "type": "array"
+    },
+    "storage_metrics": {
+      "description": "Storage-only statistics; these are not behavioral importance measures.",
+      "items": {
+        "$ref": "#/definitions/PruningMetric"
+      },
+      "type": "array"
+    },
+    "target_sparsity": {
+      "description": "Target fraction echoed from the request.",
+      "format": "double",
+      "type": "number"
+    },
+    "wanda_status": {
+      "description": "Score-level availability for activation- and gradient-dependent analyses.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "candidates",
+    "fisher_status",
+    "kind",
+    "movement_status",
+    "schema",
+    "shape",
+    "storage_metrics",
+    "target_sparsity",
+    "wanda_status"
+  ],
+  "title": "PruningResult",
+  "type": "object"
+}

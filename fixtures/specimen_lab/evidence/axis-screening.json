@@ -1,0 +1,305 @@
+{
+  "environment": {
+    "os": "Windows",
+    "device": "cpu",
+    "python": "3.11.15"
+  },
+  "interface": "python -m examples.axis_screening_study OUTPUT.json",
+  "scope": "Callable surfaces on 16 declared binary axes whose true support is a planted junta. The study covers the axis-group screening stage and the straddling-pair probe: whether the reduced axis set contains the true support, how many real observations it costs, and where the probe's reach ends. No statement about any particular real model is made.",
+  "rows": [
+    {
+      "family": "three_mains",
+      "declared_axes": 16,
+      "support": [
+        "x1",
+        "x9",
+        "x14"
+      ],
+      "mechanism_terms": {
+        "base": 1.0,
+        "x1": 1.0,
+        "x9": 2.0,
+        "x14": 0.5
+      },
+      "kept_axes": [
+        "x1",
+        "x9",
+        "x14"
+      ],
+      "screening_queries": 20,
+      "decision_counts": {
+        "reference": 1,
+        "split": 9,
+        "pruned": 7,
+        "active": 3
+      },
+      "pair_axes": [],
+      "unresolved_axes": [],
+      "limitation": null,
+      "observation_calls": 26,
+      "exhaustive": true,
+      "forward_full": [
+        4.5
+      ],
+      "forward_reference": [
+        1.0
+      ],
+      "audit_within_tolerance": null,
+      "audit_max_abs_error": null,
+      "commit_chain_count": 10
+    },
+    {
+      "family": "main_and_pair",
+      "declared_axes": 16,
+      "support": [
+        "x3",
+        "x11"
+      ],
+      "mechanism_terms": {
+        "base": 1.0,
+        "x3": 2.0,
+        "x11": 1.5,
+        "x3_x11": 3.0
+      },
+      "kept_axes": [
+        "x3",
+        "x11"
+      ],
+      "screening_queries": 16,
+      "decision_counts": {
+        "reference": 1,
+        "split": 7,
+        "pruned": 6,
+        "active": 2
+      },
+      "pair_axes": [],
+      "unresolved_axes": [],
+      "limitation": null,
+      "observation_calls": 19,
+      "exhaustive": true,
+      "forward_full": [
+        7.5
+      ],
+      "forward_reference": [
+        1.0
+      ],
+      "audit_within_tolerance": null,
+      "audit_max_abs_error": null,
+      "commit_chain_count": 6
+    },
+    {
+      "family": "pure_pair",
+      "declared_axes": 16,
+      "support": [
+        "x3",
+        "x11"
+      ],
+      "mechanism_terms": {
+        "base": 1.0,
+        "x3_x11": 3.0
+      },
+      "kept_axes": [
+        "x3",
+        "x11"
+      ],
+      "screening_queries": 12,
+      "decision_counts": {
+        "reference": 2,
+        "pair_resolved": 1,
+        "pruned": 2,
+        "pair_probe_in": 1,
+        "pair_probe_out": 2,
+        "partner_probe_in": 1,
+        "partner_probe_out": 2,
+        "pair_residual_flat": 1
+      },
+      "pair_axes": [
+        [
+          "x3",
+          "x11"
+        ]
+      ],
+      "unresolved_axes": [],
+      "limitation": null,
+      "observation_calls": 16,
+      "exhaustive": true,
+      "forward_full": [
+        4.0
+      ],
+      "forward_reference": [
+        1.0
+      ],
+      "audit_within_tolerance": null,
+      "audit_max_abs_error": null,
+      "commit_chain_count": 6,
+      "explanation": {
+        "format": "atlas-multilinear-specimen-v1",
+        "axes": [
+          "x3",
+          "x11"
+        ],
+        "outputs": [
+          {
+            "output": 0,
+            "shapley": {
+              "x3": 1.5,
+              "x11": 1.5
+            },
+            "order_variance_share": {
+              "1": 0.6666666666666666,
+              "2": 0.3333333333333333
+            },
+            "total_variance": 1.6875,
+            "axis_roles": {
+              "x3": "interacting",
+              "x11": "interacting"
+            },
+            "sign_reversals": [
+              {
+                "axes": [
+                  "x3",
+                  "x11"
+                ],
+                "kind": "pure_interaction",
+                "singleton_effects": [
+                  0.0,
+                  0.0
+                ],
+                "joint": 3.0
+              }
+            ],
+            "counterfactuals": [
+              {
+                "changed": [
+                  "x3",
+                  "x11"
+                ],
+                "delta": 3.0,
+                "value": [
+                  4.0
+                ]
+              }
+            ]
+          }
+        ],
+        "method": "mixed finite differences; closed-form Shapley and uniform-input Sobol on the fitted object",
+        "exact_decomposition": true,
+        "decomposition_note": null,
+        "coverage_ratio": 1.0,
+        "summary_zh": "输出 0：Shapley 归因 x3=1.5，x11=1.5；交互：x3×x11(pure_interaction, 3)。"
+      }
+    },
+    {
+      "family": "two_pairs",
+      "declared_axes": 16,
+      "support": [
+        "x3",
+        "x5",
+        "x9",
+        "x11"
+      ],
+      "mechanism_terms": {
+        "base": 1.0,
+        "x3_x11": 3.0,
+        "x5_x9": 2.0
+      },
+      "kept_axes": [
+        "x3",
+        "x5",
+        "x9",
+        "x11"
+      ],
+      "screening_queries": 20,
+      "decision_counts": {
+        "reference": 3,
+        "pair_resolved": 1,
+        "pruned": 2,
+        "pair_probe_in": 2,
+        "pair_probe_out": 4,
+        "partner_probe_in": 3,
+        "partner_probe_out": 3,
+        "pair_residual_differs": 1,
+        "pair_residual_flat": 1
+      },
+      "pair_axes": [
+        [
+          "x3",
+          "x11"
+        ],
+        [
+          "x5",
+          "x9"
+        ]
+      ],
+      "unresolved_axes": [],
+      "limitation": null,
+      "observation_calls": 35,
+      "exhaustive": true,
+      "forward_full": [
+        6.0
+      ],
+      "forward_reference": [
+        1.0
+      ],
+      "audit_within_tolerance": null,
+      "audit_max_abs_error": null,
+      "commit_chain_count": 18
+    },
+    {
+      "family": "pure_triple",
+      "declared_axes": 16,
+      "support": [
+        "x3",
+        "x7",
+        "x11"
+      ],
+      "mechanism_terms": {
+        "base": 1.0,
+        "x3_x7_x11": 2.0
+      },
+      "kept_axes": [
+        "x0",
+        "x1",
+        "x2",
+        "x3"
+      ],
+      "screening_queries": 11,
+      "decision_counts": {
+        "reference": 2,
+        "split": 1,
+        "pruned": 2,
+        "pair_probe_out": 3,
+        "partner_probe_out": 3
+      },
+      "pair_axes": [],
+      "unresolved_axes": [
+        "x0",
+        "x1",
+        "x2",
+        "x3",
+        "x4",
+        "x5",
+        "x6",
+        "x7",
+        "x8",
+        "x9",
+        "x10",
+        "x11",
+        "x12",
+        "x13",
+        "x14",
+        "x15"
+      ],
+      "limitation": "the full set differs from the empty reference but no group, singleton or cross-split pair resolved the difference within budget; the mechanism needs a richer interaction model",
+      "observation_calls": 28,
+      "exhaustive": true,
+      "forward_full": null,
+      "forward_reference": [
+        1.0
+      ],
+      "audit_within_tolerance": null,
+      "audit_max_abs_error": null,
+      "commit_chain_count": 18
+    }
+  ]
+}

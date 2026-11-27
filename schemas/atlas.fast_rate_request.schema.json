@@ -1,0 +1,65 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "快速率请求（输入端口 `atlas.fast_rate_request/1`）。",
+  "properties": {
+    "beta": {
+      "description": "Bernstein 指数 `β`。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "c_beta": {
+      "description": "快速率常数 `C_β`（**输入**，不主张逐字唯一）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "delta": {
+      "description": "置信参数 `δ`。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "k": {
+      "description": "Bernstein 常数 `K`。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "n": {
+      "description": "样本量。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "pf": {
+      "description": "单个函数的 `Pf`（Bernstein 谓词用）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "pf2": {
+      "description": "单个函数的 `Pf²`（Bernstein 谓词用）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    }
+  },
+  "title": "FastRateRequest",
+  "type": "object"
+}

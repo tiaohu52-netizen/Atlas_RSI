@@ -1,0 +1,84 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "ExplanationItem": {
+      "description": "一条解释。",
+      "properties": {
+        "quantity": {
+          "description": "量名。",
+          "type": "string"
+        },
+        "status": {
+          "description": "状态。",
+          "type": "string"
+        },
+        "unlock": {
+          "description": "补什么才能改变状态。",
+          "type": "string"
+        },
+        "why": {
+          "description": "为什么是这个状态。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "quantity",
+        "status",
+        "unlock",
+        "why"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "解释产物（`atlas.capability_explanation/1`）。",
+  "properties": {
+    "blocked_declarations": {
+      "description": "汇总：被声明状态阻塞的字段路径。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "contract": {
+      "description": "被解释的契约 id。",
+      "type": "string"
+    },
+    "items": {
+      "description": "逐量解释。",
+      "items": {
+        "$ref": "#/definitions/ExplanationItem"
+      },
+      "type": "array"
+    },
+    "missing_surfaces": {
+      "description": "汇总：当前缺的访问面（去重排序）。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "note": {
+      "description": "说明本产物不新增判定。",
+      "type": "string"
+    },
+    "schema": {
+      "description": "契约标识。",
+      "type": "string"
+    },
+    "status": {
+      "description": "整体状态。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "blocked_declarations",
+    "contract",
+    "items",
+    "missing_surfaces",
+    "note",
+    "schema",
+    "status"
+  ],
+  "title": "CapabilityExplanation",
+  "type": "object"
+}

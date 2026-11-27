@@ -1,0 +1,345 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "Arm": {
+      "description": "一条实验臂（基线、干预或负对照）。",
+      "properties": {
+        "control_of": {
+          "description": "若本臂是负对照，指向它对照的实验臂 id。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "cost_forwards": {
+          "description": "该臂的前向成本；未知时保持 `None`（记 missing，不补 0）。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "description": {
+          "description": "实现说明（输入、干预目标或配对方式）。",
+          "type": "string"
+        },
+        "id": {
+          "description": "臂 id，在计划内唯一。",
+          "type": "string"
+        },
+        "kind": {
+          "description": "臂类型（开放词表：baseline / intervention / control / …）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "description",
+        "id",
+        "kind"
+      ],
+      "type": "object"
+    },
+    "ExperimentDefinition": {
+      "description": "实验定义：问题、候选解释、访问模式、切分、臂、负对照、样本与判据。",
+      "properties": {
+        "arms": {
+          "default": [],
+          "description": "实验臂。",
+          "items": {
+            "$ref": "#/definitions/Arm"
+          },
+          "type": "array"
+        },
+        "candidates": {
+          "default": [],
+          "description": "候选解释；空列表意味着没有可反驳对象。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "failure_criteria": {
+          "default": [],
+          "description": "预注册的失败判据（声明数据）。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "id": {
+          "description": "计划 id。",
+          "type": "string"
+        },
+        "model": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/ModelAccess"
+            }
+          ],
+          "description": "模型与访问模式。"
+        },
+        "negative_controls": {
+          "default": [],
+          "description": "必需的负对照臂 id（声明数据，不是 Rust 常量）。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "question": {
+          "description": "被检验的问题。",
+          "type": "string"
+        },
+        "sample": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/SamplePlan"
+            }
+          ],
+          "description": "样本量。"
+        },
+        "splits": {
+          "default": [],
+          "description": "数据切分。",
+          "items": {
+            "$ref": "#/definitions/Split"
+          },
+          "type": "array"
+        },
+        "statistics": {
+          "default": [],
+          "description": "统计量。",
+          "items": {
+            "$ref": "#/definitions/Statistic"
+          },
+          "type": "array"
+        },
+        "stopping_rule": {
+          "description": "停止规则。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "success_criteria": {
+          "default": [],
+          "description": "预注册的成功判据（声明数据）。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "target_effect": {
+          "description": "目标效应声明（由调用方给出；本组件不估计、不推断）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "model",
+        "question",
+        "sample"
+      ],
+      "type": "object"
+    },
+    "ModelAccess": {
+      "description": "模型与访问模式声明。`access` 是开放词表（weights / activations / gradients / native / state / black_box / …），本组件不按名字推断能力。",
+      "properties": {
+        "access": {
+          "default": [],
+          "description": "声明的访问模式（开放词表）。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "backend": {
+          "description": "执行后端标识；未接后端时保持缺省。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "missing_capabilities": {
+          "default": [],
+          "description": "调用方声明的缺失能力（本组件不补齐、不缩写）。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "model": {
+          "description": "模型标识；由调用方给出，Atlas 不猜。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "model"
+      ],
+      "type": "object"
+    },
+    "PlanIssue": {
+      "description": "计划中的一条问题（点名路径、原因与解锁条件）。",
+      "properties": {
+        "code": {
+          "description": "机器可读代码。",
+          "type": "string"
+        },
+        "message": {
+          "description": "说明。",
+          "type": "string"
+        },
+        "path": {
+          "description": "字段路径。",
+          "type": "string"
+        },
+        "unlock": {
+          "description": "解锁条件。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "path",
+        "unlock"
+      ],
+      "type": "object"
+    },
+    "SamplePlan": {
+      "description": "样本量声明。`basis` 是声明依据（功效分析、经验或预算），不由本组件推断。",
+      "properties": {
+        "basis": {
+          "description": "样本量依据说明；缺省即 missing。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "planned": {
+          "description": "预先声明的样本量；未知时为 `None`。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "seed": {
+          "description": "随机化种子。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "unit": {
+          "description": "样本单位（batch / prompt / pair / …，开放）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "seed",
+        "unit"
+      ],
+      "type": "object"
+    },
+    "Split": {
+      "description": "数据切分。`held_out` 是显式布尔，避免按名字（test/eval）猜用途。",
+      "properties": {
+        "held_out": {
+          "description": "是否为留出集。",
+          "type": "boolean"
+        },
+        "name": {
+          "description": "切分名（数据声明，开放）。",
+          "type": "string"
+        },
+        "note": {
+          "description": "成员或选择规则说明。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "role": {
+          "description": "角色说明（开放词表）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "held_out",
+        "name"
+      ],
+      "type": "object"
+    },
+    "Statistic": {
+      "description": "统计量声明。`role` 是开放词表；预注册复核只要求 `primary` 恰好一条。",
+      "properties": {
+        "name": {
+          "description": "统计量名。",
+          "type": "string"
+        },
+        "role": {
+          "description": "角色（primary / secondary / …）。",
+          "type": "string"
+        },
+        "unit": {
+          "description": "单位（若该统计量有单位）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "name",
+        "role"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "预注册计划。`execution` 恒为 `not_started`；本组件不执行模型。",
+  "properties": {
+    "definition": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ExperimentDefinition"
+        }
+      ],
+      "description": "原始定义（不删字段、不改词表）。"
+    },
+    "execution": {
+      "description": "执行状态，固定 `not_started`。",
+      "type": "string"
+    },
+    "issues": {
+      "default": [],
+      "description": "结构问题清单。",
+      "items": {
+        "$ref": "#/definitions/PlanIssue"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "description": "契约标识。",
+      "type": "string"
+    },
+    "status": {
+      "description": "`defined` / `needs_backend` / `invalid`。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "definition",
+    "execution",
+    "schema",
+    "status"
+  ],
+  "title": "ExperimentPlan",
+  "type": "object"
+}

@@ -1,0 +1,125 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "ALiBi 衰减读数（产物 `atlas.alibi_decay/1`）。",
+  "properties": {
+    "delta_entropy": {
+      "description": "熵位移 `H_test − H_train`。",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": "array"
+    },
+    "entropy_test": {
+      "description": "测试长度下的截断几何熵。",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": "array"
+    },
+    "entropy_train": {
+      "description": "训练长度下的截断几何熵。",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": "array"
+    },
+    "half_mass_distance": {
+      "description": "逐头半质量距离。",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": "array"
+    },
+    "heads_reaching_window": {
+      "description": "达到质量窗的头数。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "mass_within_window_test": {
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": "array"
+    },
+    "mass_within_window_train": {
+      "description": "窗内质量（训练 / 测试）。",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": "array"
+    },
+    "provenance": {
+      "description": "公式 id + 输入来源。"
+    },
+    "reason": {
+      "description": "非 ready 时必填。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "saturation_length": {
+      "description": "逐头饱和长度。",
+      "items": {
+        "format": "uint32",
+        "minimum": 0.0,
+        "type": "integer"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "description": "产物 schema 标识。",
+      "type": "string"
+    },
+    "slopes": {
+      "description": "逐头斜率 `m_h = 2^{−8h/n}`。",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": "array"
+    },
+    "status": {
+      "description": "`ready` / `missing` / `undetermined` / `needs_backend`。",
+      "type": "string"
+    },
+    "total_reach": {
+      "description": "总可达 `Σ_h Δ_{1/2}(h)`。",
+      "format": "double",
+      "type": "number"
+    },
+    "tv_shift": {
+      "description": "逐头 TV 位移。",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "delta_entropy",
+    "entropy_test",
+    "entropy_train",
+    "half_mass_distance",
+    "heads_reaching_window",
+    "mass_within_window_test",
+    "mass_within_window_train",
+    "provenance",
+    "saturation_length",
+    "schema",
+    "slopes",
+    "status",
+    "total_reach",
+    "tv_shift"
+  ],
+  "title": "AlibiDecay",
+  "type": "object"
+}

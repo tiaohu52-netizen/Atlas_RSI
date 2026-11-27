@@ -1,0 +1,614 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "Branch": {
+      "properties": {
+        "checkpoint": {
+          "type": "string"
+        },
+        "log_mass": {
+          "$ref": "#/definitions/LogMass"
+        },
+        "probe": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "checkpoint",
+        "log_mass"
+      ],
+      "type": "object"
+    },
+    "Caliber": {
+      "properties": {
+        "counterexample_weight": {
+          "format": "double",
+          "type": "number"
+        },
+        "log_mass_error_nats": {
+          "description": "Caller-declared absolute error bound of each independently measured log mass.",
+          "format": "double",
+          "type": "number"
+        },
+        "minimum_old_parent_mass": {
+          "format": "double",
+          "type": "number"
+        },
+        "retention_band_nats": {
+          "format": "double",
+          "type": "number"
+        },
+        "retention_cost": {
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "counterexample_weight",
+        "log_mass_error_nats",
+        "minimum_old_parent_mass",
+        "retention_band_nats",
+        "retention_cost"
+      ],
+      "type": "object"
+    },
+    "Candidate": {
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "layout": {
+          "type": "string"
+        },
+        "scores": {
+          "additionalProperties": {
+            "format": "double",
+            "type": "number"
+          },
+          "description": "Only estimates available before committing the round. An absent estimate is missing.",
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "layout",
+        "scores"
+      ],
+      "type": "object"
+    },
+    "Choice": {
+      "properties": {
+        "calibration_candidates": {
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "challenge": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "challenge_candidates": {
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "instrument": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "probes": {
+          "additionalProperties": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "type": "object"
+        },
+        "supplied_scores": {
+          "description": "Number of supplied scalar estimates, including those used before selecting a branch.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "calibration_candidates",
+        "challenge_candidates",
+        "probes",
+        "supplied_scores"
+      ],
+      "type": "object"
+    },
+    "Comparison": {
+      "properties": {
+        "new_gain_nats": {
+          "format": "double",
+          "type": "number"
+        },
+        "old_loss_nats": {
+          "format": "double",
+          "type": "number"
+        },
+        "utility": {
+          "description": "Absent when the parent does not resolve acquisition of the old task.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "new_gain_nats",
+        "old_loss_nats"
+      ],
+      "type": "object"
+    },
+    "Feedback": {
+      "properties": {
+        "acquired_old": {
+          "type": "boolean"
+        },
+        "baseline": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Comparison"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "counterexample_certified": {
+          "type": "boolean"
+        },
+        "needs": {
+          "items": {
+            "$ref": "#/definitions/Need"
+          },
+          "type": "array"
+        },
+        "next_checkpoint": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "next_instrument": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "next_policy": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Policy"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "repair": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Comparison"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "trials": {
+          "additionalProperties": {
+            "$ref": "#/definitions/Comparison"
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "acquired_old",
+        "counterexample_certified",
+        "needs",
+        "trials"
+      ],
+      "type": "object"
+    },
+    "LogMass": {
+      "description": "Log masses of the independently defined accepted sets.",
+      "properties": {
+        "new": {
+          "format": "double",
+          "type": "number"
+        },
+        "old": {
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "new",
+        "old"
+      ],
+      "type": "object"
+    },
+    "Need": {
+      "oneOf": [
+        {
+          "properties": {
+            "kind": {
+              "enum": [
+                "baseline"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "kind": {
+              "enum": [
+                "strategy_probe"
+              ],
+              "type": "string"
+            },
+            "strategy": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "strategy"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "kind": {
+              "enum": [
+                "trial"
+              ],
+              "type": "string"
+            },
+            "strategy": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "strategy"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "kind": {
+              "enum": [
+                "repair"
+              ],
+              "type": "string"
+            },
+            "probe": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "probe"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "Policy": {
+      "properties": {
+        "instrument_utility": {
+          "additionalProperties": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "object"
+        },
+        "layout_weights": {
+          "additionalProperties": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "instrument_utility",
+        "layout_weights"
+      ],
+      "type": "object"
+    },
+    "RoundFrame": {
+      "properties": {
+        "checkpoint": {
+          "type": "string"
+        },
+        "lineage": {
+          "type": "string"
+        },
+        "round": {
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "stage": {
+          "$ref": "#/definitions/Stage"
+        },
+        "study": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "checkpoint",
+        "lineage",
+        "round",
+        "stage",
+        "study"
+      ],
+      "type": "object"
+    },
+    "RoundObservation": {
+      "additionalProperties": false,
+      "properties": {
+        "baseline": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Branch"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "challenge": {
+          "type": "string"
+        },
+        "parent_checkpoint": {
+          "type": "string"
+        },
+        "parent_log_mass": {
+          "$ref": "#/definitions/LogMass"
+        },
+        "proposal": {
+          "type": "string"
+        },
+        "provenance": {
+          "description": "Reference to the measurements, separate from the forecast receipt.",
+          "type": "string"
+        },
+        "repair": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Branch"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "schema": {
+          "type": "string"
+        },
+        "trials": {
+          "additionalProperties": {
+            "$ref": "#/definitions/Branch"
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "challenge",
+        "parent_checkpoint",
+        "parent_log_mass",
+        "proposal",
+        "provenance",
+        "schema",
+        "trials"
+      ],
+      "type": "object"
+    },
+    "RoundRequest": {
+      "additionalProperties": false,
+      "properties": {
+        "caliber": {
+          "$ref": "#/definitions/Caliber"
+        },
+        "calibration": {
+          "$ref": "#/definitions/Window"
+        },
+        "challenge_score": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "challenges": {
+          "$ref": "#/definitions/Window"
+        },
+        "frame": {
+          "$ref": "#/definitions/RoundFrame"
+        },
+        "policy": {
+          "$ref": "#/definitions/Policy"
+        },
+        "prior_feedback": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "provenance": {
+          "description": "Receipt for the estimates supplied by the caller.",
+          "type": "string"
+        },
+        "schema": {
+          "type": "string"
+        },
+        "strategies": {
+          "description": "Order breaks utility ties. Each named strategy uses the same calibration window.",
+          "items": {
+            "$ref": "#/definitions/Strategy"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "caliber",
+        "calibration",
+        "challenges",
+        "frame",
+        "policy",
+        "provenance",
+        "schema",
+        "strategies"
+      ],
+      "type": "object"
+    },
+    "SpecimenRound": {
+      "properties": {
+        "authority": {
+          "type": "string"
+        },
+        "provenance": {
+          "type": "string"
+        },
+        "reference": {
+          "type": "string"
+        },
+        "report_digest": {
+          "type": "string"
+        },
+        "request": {
+          "$ref": "#/definitions/RoundRequest"
+        },
+        "schema": {
+          "type": "string"
+        },
+        "uncertainty": {
+          "$ref": "#/definitions/Caliber"
+        },
+        "value": {
+          "$ref": "#/definitions/Choice"
+        }
+      },
+      "required": [
+        "authority",
+        "provenance",
+        "reference",
+        "report_digest",
+        "request",
+        "schema",
+        "uncertainty",
+        "value"
+      ],
+      "type": "object"
+    },
+    "Stage": {
+      "enum": [
+        "development",
+        "frozen"
+      ],
+      "type": "string"
+    },
+    "Strategy": {
+      "description": "A missing score name selects the first candidate in the declared order.",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "score": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    },
+    "Window": {
+      "properties": {
+        "budget": {
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "candidates": {
+          "items": {
+            "$ref": "#/definitions/Candidate"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "budget",
+        "candidates"
+      ],
+      "type": "object"
+    }
+  },
+  "properties": {
+    "authority": {
+      "type": "string"
+    },
+    "observation": {
+      "$ref": "#/definitions/RoundObservation"
+    },
+    "proposal": {
+      "$ref": "#/definitions/SpecimenRound"
+    },
+    "provenance": {
+      "type": "string"
+    },
+    "reference": {
+      "type": "string"
+    },
+    "report_digest": {
+      "type": "string"
+    },
+    "schema": {
+      "type": "string"
+    },
+    "uncertainty": {
+      "description": "Absolute error bound for a difference of two measured log masses.",
+      "format": "double",
+      "type": "number"
+    },
+    "value": {
+      "$ref": "#/definitions/Feedback"
+    }
+  },
+  "required": [
+    "authority",
+    "observation",
+    "proposal",
+    "provenance",
+    "reference",
+    "report_digest",
+    "schema",
+    "uncertainty",
+    "value"
+  ],
+  "title": "RoundFeedback",
+  "type": "object"
+}

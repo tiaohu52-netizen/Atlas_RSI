@@ -1,0 +1,277 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "Counterexample": {
+      "description": "`atlas.counterexample/1` 根对象：一次攻击的完整可复算记录。",
+      "properties": {
+        "artifact": {
+          "description": "被攻击的对象（artifact 路径 / id）。",
+          "type": "string"
+        },
+        "artifact_digest": {
+          "description": "对象摘要（sha256；同名不证明同一）。",
+          "type": "string"
+        },
+        "expected": {
+          "description": "命题公式在该对象上预测的期望值。",
+          "format": "double",
+          "type": "number"
+        },
+        "falsifier": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Falsifier"
+            }
+          ],
+          "description": "攻击所用的 falsifier（从命题复制，使判定可独立复算）。"
+        },
+        "measurement": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Measurement"
+            }
+          ],
+          "description": "测得的量。"
+        },
+        "object_axes": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {},
+          "description": "被攻击对象在各声明轴上的取值（轴名 → 取值）。\n\n缺省 = 未声明：判定仍可复算，但 `restrict_domain` 无法定位被证伪的点， 只能保持 `undetermined`，不猜。attack 时要求轴在命题域中已声明且取值在允许集内。",
+          "type": "object"
+        },
+        "proposition": {
+          "description": "被攻击的命题 id。",
+          "type": "string"
+        },
+        "proposition_formula": {
+          "description": "被攻击命题的公式原文（同 ID 不同公式不得计为同一支撑；旧 `/1` 可缺）。",
+          "type": "string"
+        },
+        "provenance": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Provenance"
+            }
+          ],
+          "description": "出处。"
+        },
+        "schema": {
+          "description": "格式版本。",
+          "type": "string"
+        },
+        "verdict": {
+          "description": "判定（[`VERDICTS`] 之一；必须等于 [`recompute_verdict`] 的复算结果）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "artifact",
+        "artifact_digest",
+        "expected",
+        "falsifier",
+        "measurement",
+        "proposition",
+        "provenance",
+        "schema",
+        "verdict"
+      ],
+      "type": "object"
+    },
+    "Domain": {
+      "description": "适用域：一个家族 + 若干声明轴（轴名 → 取值集合）。空轴 = 不限定该轴。",
+      "properties": {
+        "axes": {
+          "additionalProperties": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "default": {},
+          "description": "声明轴 → 取值集合（规范形：键由 BTreeMap 排序，值在 `define` 时排序去重）。",
+          "type": "object"
+        },
+        "family": {
+          "description": "对象家族（自由串，由命题声明，不按模型家族写分支）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "family"
+      ],
+      "type": "object"
+    },
+    "Falsifier": {
+      "description": "可证伪判据：测量哪个量、阈值多少、哪个方向为真即证伪。",
+      "properties": {
+        "direction": {
+          "description": "方向（[`DIRECTIONS`] 之一）。",
+          "type": "string"
+        },
+        "measurement": {
+          "description": "被测量的量名（攻击时 `measurement.quantity` 必须与之相同）。",
+          "type": "string"
+        },
+        "threshold": {
+          "description": "阈值（非负有限数；偏差与它比较）。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "direction",
+        "measurement",
+        "threshold"
+      ],
+      "type": "object"
+    },
+    "Measurement": {
+      "description": "一次测量：量名、值、可选不确定度界。缺界 ⇒ 判定只能 `undetermined`。",
+      "properties": {
+        "quantity": {
+          "description": "量名。",
+          "type": "string"
+        },
+        "uncertainty": {
+          "description": "不确定度半宽（非负有限数）；缺省 = 没有可声明的界。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "value": {
+          "description": "测得值（有限数）。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "quantity",
+        "value"
+      ],
+      "type": "object"
+    },
+    "Proposition": {
+      "description": "`atlas.proposition/1` 根对象。",
+      "properties": {
+        "domain": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Domain"
+            }
+          ],
+          "description": "适用域。"
+        },
+        "evidence": {
+          "default": [],
+          "description": "证据指针（反例 id / session 产物路径）。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "falsifier": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Falsifier"
+            }
+          ],
+          "description": "可证伪判据。"
+        },
+        "formula": {
+          "description": "公式（自由串，解释权在命题；Atlas 不解析它，只按 falsifier 测量判定）。",
+          "type": "string"
+        },
+        "id": {
+          "description": "命题 id（稳定、可被反例与规律引用）。",
+          "type": "string"
+        },
+        "schema": {
+          "description": "格式版本。",
+          "type": "string"
+        },
+        "statement": {
+          "description": "人话陈述。",
+          "type": "string"
+        },
+        "status": {
+          "description": "状态（[`PROPOSITION_STATUSES`] 之一）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "domain",
+        "falsifier",
+        "formula",
+        "id",
+        "schema",
+        "statement",
+        "status"
+      ],
+      "type": "object"
+    },
+    "Provenance": {
+      "description": "出处：哪个 session、哪个操作产出了这条记录。",
+      "properties": {
+        "operation": {
+          "description": "操作 id（如 `proposition.attack`）。",
+          "type": "string"
+        },
+        "session": {
+          "description": "session id。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "operation",
+        "session"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "`restrict_domain` 请求：证伪反例 + 收窄后域内的支持证据。",
+  "properties": {
+    "counterexample": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Counterexample"
+        }
+      ],
+      "description": "触发缩域的证伪反例（必须 `refuted`，且带对象轴取值）。"
+    },
+    "proposition": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Proposition"
+        }
+      ],
+      "description": "被证伪的命题（提供原始域、公式与 id）。"
+    },
+    "provenance": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Provenance"
+        }
+      ],
+      "description": "出处。"
+    },
+    "support": {
+      "default": [],
+      "description": "收窄后域内的支持证据（至少一条；必须 `survived` 且落在新域内）。",
+      "items": {
+        "$ref": "#/definitions/Counterexample"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "counterexample",
+    "proposition",
+    "provenance"
+  ],
+  "title": "RestrictDomainRequest",
+  "type": "object"
+}

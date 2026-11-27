@@ -1,0 +1,46 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "description": "请求（输入端口 `atlas.tensorid_request/2`）。\n\n`/2` 删除了调用方自报的 `undetermined_flag`：状态由输入校验与 Kruskal 判据派生， 不由调用方声明。未知字段一律拒绝（旧 `/1` 载荷带 flag 会被 serde 拒）， 不给同 id 第二份形状。",
+  "properties": {
+    "cp_rank": {
+      "description": "CP 秩 `R`（Kruskal 条件的必要输入；缺省 ⇒ 可辨识性不可判）。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "dims": {
+      "description": "各模维数。",
+      "items": {
+        "format": "uint32",
+        "minimum": 0.0,
+        "type": "integer"
+      },
+      "type": "array"
+    },
+    "krank_sum": {
+      "description": "k-rank 之和 `Σ k_i`（缺省不报可辨识性）。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "n": {
+      "description": "规模参数。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "dims",
+    "n"
+  ],
+  "title": "TensorIdRequest",
+  "type": "object"
+}

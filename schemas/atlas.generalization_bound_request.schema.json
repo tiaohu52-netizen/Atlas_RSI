@@ -1,0 +1,215 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "BoundFamily": {
+      "description": "界族（数据字段，不是算子分支）。",
+      "oneOf": [
+        {
+          "description": "VC 一致收敛界。",
+          "enum": [
+            "vc"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Massart 有限类 Rademacher 上界。",
+          "enum": [
+            "massart_rademacher"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "范数 Rademacher 上界（线性类）。",
+          "enum": [
+            "norm_rademacher"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "PAC-Bayes 界。",
+          "enum": [
+            "pac_bayes"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "一致稳定性界。",
+          "enum": [
+            "stability"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Fano 极小极大下界。",
+          "enum": [
+            "fano"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Le Cam 两点下界。",
+          "enum": [
+            "le_cam"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "No-free-lunch 平均误差（精确恒等式）。",
+          "enum": [
+            "nfl"
+          ],
+          "type": "string"
+        }
+      ]
+    }
+  },
+  "description": "界请求（`atlas.generalization_bound_request/1`）。",
+  "properties": {
+    "b": {
+      "description": "线性类范数上界。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "c": {
+      "description": "函数类一致上界。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "constant": {
+      "description": "定理常数（由定理声明，是输入不是默认值）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "d_vc": {
+      "description": "VC 维（VC 族用）。",
+      "format": "uint64",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "delta": {
+      "description": "置信参数。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "family": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/BoundFamily"
+        }
+      ],
+      "description": "界族。"
+    },
+    "kl": {
+      "description": "`KL(Q‖P)`。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "l_max": {
+      "description": "损失上界。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "lambda": {
+      "description": "正则化强度（强凸参数）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "layers": {
+      "description": "层数（VC 维上界用）。",
+      "format": "uint64",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "lipschitz": {
+      "description": "损失 Lipschitz 常数。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "mutual_info": {
+      "description": "互信息（Fano 用）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "n": {
+      "description": "样本量。",
+      "format": "uint64",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "num_hypotheses": {
+      "description": "有限类大小 `N`（Massart / Fano 用）。",
+      "format": "uint64",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "total_variation": {
+      "description": "总变差（Le Cam 用）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "weights": {
+      "description": "参数量（VC 维上界用）。",
+      "format": "uint64",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "x_max": {
+      "description": "数据范数**声明上界**（不是实测）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "family"
+  ],
+  "title": "BoundRequest",
+  "type": "object"
+}

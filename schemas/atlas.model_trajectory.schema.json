@@ -1,0 +1,196 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "CaseProbability": {
+      "properties": {
+        "baseline": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/TrajectoryProbability"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "case": {
+          "$ref": "#/definitions/TrajectoryCase"
+        },
+        "observed": {
+          "$ref": "#/definitions/TrajectoryProbability"
+        }
+      },
+      "required": [
+        "case",
+        "observed"
+      ],
+      "type": "object"
+    },
+    "ContinuationProbability": {
+      "properties": {
+        "conditional_on_acceptance": {
+          "format": "double",
+          "type": "number"
+        },
+        "log_probability": {
+          "format": "double",
+          "type": "number"
+        },
+        "tokens": {
+          "items": {
+            "format": "uint",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "conditional_on_acceptance",
+        "log_probability",
+        "tokens"
+      ],
+      "type": "object"
+    },
+    "ModelRef": {
+      "properties": {
+        "digest": {
+          "description": "Digest of the model manifest in the task's content-addressed store.",
+          "type": "string"
+        },
+        "schema": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "digest",
+        "schema"
+      ],
+      "type": "object"
+    },
+    "TrajectoryCase": {
+      "properties": {
+        "accepted": {
+          "description": "Accepted continuations constitute a prefix-free set. Repetitions count once.",
+          "items": {
+            "items": {
+              "format": "uint",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "type": "array"
+        },
+        "id": {
+          "type": "string"
+        },
+        "prefix": {
+          "items": {
+            "format": "uint",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "accepted",
+        "id",
+        "prefix"
+      ],
+      "type": "object"
+    },
+    "TrajectoryProbability": {
+      "properties": {
+        "accepted_mass": {
+          "format": "double",
+          "type": "number"
+        },
+        "continuations": {
+          "items": {
+            "$ref": "#/definitions/ContinuationProbability"
+          },
+          "type": "array"
+        },
+        "log_accepted_mass": {
+          "description": "Log mass remains informative if `accepted_mass` underflows.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "accepted_mass",
+        "continuations"
+      ],
+      "type": "object"
+    },
+    "TrajectoryProvenance": {
+      "properties": {
+        "backend": {
+          "type": "string"
+        },
+        "baseline_forward_passes": {
+          "format": "uint",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "forward_passes": {
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "model": {
+          "$ref": "#/definitions/ModelRef"
+        }
+      },
+      "required": [
+        "backend",
+        "forward_passes",
+        "model"
+      ],
+      "type": "object"
+    }
+  },
+  "properties": {
+    "provenance": {
+      "$ref": "#/definitions/TrajectoryProvenance"
+    },
+    "reference": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/ModelRef"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "schema": {
+      "type": "string"
+    },
+    "uncertainty": {
+      "type": "string"
+    },
+    "value": {
+      "items": {
+        "$ref": "#/definitions/CaseProbability"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "provenance",
+    "schema",
+    "uncertainty",
+    "value"
+  ],
+  "title": "TrajectoryMeasurement",
+  "type": "object"
+}

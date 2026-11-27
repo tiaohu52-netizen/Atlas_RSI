@@ -1,0 +1,58 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "`atlas.improvement_proposal/1` 根对象：一份外部 / 内核改进提案。",
+  "properties": {
+    "authority": {
+      "description": "权威：永远是 `proposal`。",
+      "type": "string"
+    },
+    "claimed_effect": {
+      "description": "声明效果（人话，提案者主张）。",
+      "type": "string"
+    },
+    "equivalence_risk": {
+      "description": "等价性风险（可能破坏什么）。",
+      "type": "string"
+    },
+    "evidence_requirements": {
+      "description": "证据需求（证据检查要收集哪些证据；非空）。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "id": {
+      "description": "提案 id。",
+      "type": "string"
+    },
+    "provenance": {
+      "description": "出处。",
+      "type": "string"
+    },
+    "schema": {
+      "description": "格式版本。",
+      "type": "string"
+    },
+    "target": {
+      "description": "改进对象（artifact / 内核组件 id）。",
+      "type": "string"
+    },
+    "target_kind": {
+      "description": "对象种类（[`TARGET_KINDS`] 之一）。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "authority",
+    "claimed_effect",
+    "equivalence_risk",
+    "evidence_requirements",
+    "id",
+    "provenance",
+    "schema",
+    "target",
+    "target_kind"
+  ],
+  "title": "ImprovementProposal",
+  "type": "object"
+}

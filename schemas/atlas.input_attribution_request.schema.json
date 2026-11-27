@@ -1,0 +1,234 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "InputAttributionProvenance": {
+      "description": "归因请求的来源声明。",
+      "properties": {
+        "seed": {
+          "description": "随机种子。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "source": {
+          "description": "来源：`external_executor` / `synthetic_sim`。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "synthetic_only": {
+          "description": "是否仅合成（不得升级为 `real_evidence`）。",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    }
+  },
+  "description": "请求（输入端口 `atlas.input_attribution_request/1`）。\n\n一份请求承载四个 operation 的全部声明字段；每个 operation 只消费自己需要的字段，缺失时 返回 `Missing`，不补默认值。baseline / steps / coalition 预算 / 读出 unit 都是显式输入。",
+  "properties": {
+    "baseline": {
+      "description": "显式 per-position baseline（绝不用总体均值替换）。",
+      "items": {
+        "items": {
+          "format": "double",
+          "type": "number"
+        },
+        "type": "array"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "coalition_budget": {
+      "description": "exact Shapley 的 coalition 预算（缺省 [`DEFAULT_EXACT_SHAPLEY_COALITION_BUDGET`]）。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "coalition_rule": {
+      "description": "coalition 规则。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "draws": {
+      "description": "Monte Carlo draws（仅声明；本 crate 不实现 MC）。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "empty_value": {
+      "description": "空 coalition 值（加性常数，缺省 0）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "grad_method": {
+      "description": "梯度方法声明。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "gradients": {
+      "description": "声明的 per-position 梯度 witness（saliency / IG）。",
+      "items": {
+        "items": {
+          "format": "double",
+          "type": "number"
+        },
+        "type": "array"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "has_gradients": {
+      "description": "是否有梯度 witness（显式后端声明）。",
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "has_value_witness": {
+      "description": "是否有 value witness（显式后端声明）。",
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "input": {
+      "description": "输入位置序列，每个位置是 d 维坐标。",
+      "items": {
+        "items": {
+          "format": "double",
+          "type": "number"
+        },
+        "type": "array"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "margin_weights": {
+      "description": "线性 margin 读出权重（每位置 d 维）；occlusion / Shapley / IG 的 value function。",
+      "items": {
+        "items": {
+          "format": "double",
+          "type": "number"
+        },
+        "type": "array"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "model_ref": {
+      "description": "模型引用。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "provenance": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/InputAttributionProvenance"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "来源声明。"
+    },
+    "readout_kind": {
+      "description": "读出种类（如 `linear_margin` / `declared_witness`）。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "readout_target": {
+      "description": "读出目标（如类别 index）。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "readout_witness_ref": {
+      "description": "读出 witness 引用。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "seed": {
+      "description": "随机种子。",
+      "format": "uint64",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "shapley_mode": {
+      "description": "Shapley 模式：`exact` / `monte_carlo`。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "steps": {
+      "description": "IG 步数（显式输入）。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "tokenization": {
+      "description": "声明的 tokenization / 位置粒度（如 `bpe:cl100k_base`）。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "unit": {
+      "description": "单位（logit / probability / other；严格相等，不混）。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "value_function_ref": {
+      "description": "value function 引用。",
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "title": "InputAttributionRequest",
+  "type": "object"
+}

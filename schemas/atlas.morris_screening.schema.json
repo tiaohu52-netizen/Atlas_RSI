@@ -1,0 +1,82 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "SobolEntry": {
+      "description": "单个 Sobol 指数。",
+      "properties": {
+        "name": {
+          "description": "维名。",
+          "type": "string"
+        },
+        "value": {
+          "description": "指数值。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "name",
+        "value"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "Morris 基本效应（产物 `atlas.morris_screening/1`）。",
+  "properties": {
+    "mu_star": {
+      "description": "`μ* = mean|EE_i|`。",
+      "items": {
+        "$ref": "#/definitions/SobolEntry"
+      },
+      "type": "array"
+    },
+    "provenance": {
+      "description": "输入来源与级别。"
+    },
+    "reason": {
+      "description": "非 ready 时必填。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "reference": {
+      "description": "解析参照。"
+    },
+    "schema": {
+      "description": "产物 schema 标识。",
+      "type": "string"
+    },
+    "sigma": {
+      "description": "`σ = std(EE_i)`（总体标准差）。",
+      "items": {
+        "$ref": "#/definitions/SobolEntry"
+      },
+      "type": "array"
+    },
+    "standard_error": {
+      "description": "`SE(μ*) = std(|EE|)/√r`。",
+      "items": {
+        "$ref": "#/definitions/SobolEntry"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "status": {
+      "description": "`ready` / `missing` / `undetermined` / `needs_backend`。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "mu_star",
+    "provenance",
+    "reference",
+    "schema",
+    "sigma",
+    "status"
+  ],
+  "title": "MorrisScreening",
+  "type": "object"
+}

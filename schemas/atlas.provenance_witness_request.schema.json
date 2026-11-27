@@ -1,0 +1,127 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "DigestAlgorithm": {
+      "description": "一种摘要算法的**声明**（数据）。\n\n完整长度由调用方给出，源码里不保留 `sha256 → 64` 这类表；因此新增一种摘要 算法不需要改 Rust，也永远不会把短摘要误当完整身份。",
+      "properties": {
+        "hex_length": {
+          "description": "完整十六进制长度。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "name": {
+          "description": "算法名（`sha256` / 任意）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "hex_length",
+        "name"
+      ],
+      "type": "object"
+    },
+    "DigestDecl": {
+      "description": "一条摘要声明。",
+      "properties": {
+        "algorithm": {
+          "description": "算法名；缺省时按前缀推断，推不出即未知。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "complete": {
+          "description": "调用方声明「这是整份内容的摘要」；仍需与算法长度核对才升级为完整强度。",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "declared_strength": {
+          "description": "调用方自报的强度；与本组件的分级冲突时点名并降级，不自上而下放宽。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "value": {
+          "description": "摘要文本（可带 `algo:` 前缀）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "value"
+      ],
+      "type": "object"
+    },
+    "WitnessSource": {
+      "description": "一条见证来源。",
+      "properties": {
+        "content": {
+          "description": "内容（JSON 值）；本组件对它的**规范化文本**取摘要。"
+        },
+        "digest": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/DigestDecl"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "已经是摘要的声明（basis = `declared`）。"
+        }
+      },
+      "type": "object"
+    }
+  },
+  "description": "`provenance.witness` 的请求。",
+  "properties": {
+    "digest_algorithms": {
+      "default": [],
+      "description": "摘要算法表。",
+      "items": {
+        "$ref": "#/definitions/DigestAlgorithm"
+      },
+      "type": "array"
+    },
+    "evidence": {
+      "additionalProperties": true,
+      "default": {},
+      "description": "自由补充。",
+      "type": "object"
+    },
+    "locator": {
+      "description": "定位符。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "契约标识。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "sources": {
+      "default": [],
+      "description": "见证来源：文档内容（会被规范化后取摘要）或已声明的摘要。",
+      "items": {
+        "$ref": "#/definitions/WitnessSource"
+      },
+      "type": "array"
+    },
+    "subject": {
+      "description": "要出见证的 subject。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "subject"
+  ],
+  "title": "WitnessRequest",
+  "type": "object"
+}

@@ -1,0 +1,214 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": true,
+  "definitions": {
+    "ResponsePrompts": {
+      "additionalProperties": true,
+      "description": "The texts a response run scored, split by split.\n\nEvery run references this by digest, so the text list is part of the evidence, not a scratch input: `equal_weight_per_text` means the row count *is* the weight. A duplicated or blank text therefore changes the measurement without changing any number in the manifest, which is why it is rejected rather than warned about.",
+      "properties": {
+        "anchor": {
+          "description": "Where a text is scored.",
+          "type": "string"
+        },
+        "id": {
+          "description": "Prompt-set identity, e.g. `response-pilot-v1`.",
+          "type": "string"
+        },
+        "reduction": {
+          "description": "How per-text results are aggregated.",
+          "type": "string"
+        },
+        "schema": {
+          "default": "atlas.response_prompts/1",
+          "description": "Schema id.",
+          "type": "string"
+        },
+        "task": {
+          "description": "Task the texts serve.",
+          "type": "string"
+        },
+        "texts": {
+          "additionalProperties": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "description": "split → the texts scored under it, in order.",
+          "type": "object"
+        }
+      },
+      "required": [
+        "anchor",
+        "id",
+        "reduction",
+        "task",
+        "texts"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "Manifest for one response experiment.\n\nRequired fields are the common evidence spine. Fields that were absent in earlier runs remain optional so archived artifacts keep their honest status.",
+  "properties": {
+    "alphas": {
+      "description": "Intervention amplitudes.",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": "array"
+    },
+    "argv": {
+      "default": [],
+      "description": "Reproduction command, when recorded.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "created_at": {
+      "default": "",
+      "description": "Creation time when recorded.",
+      "type": "string"
+    },
+    "data": {
+      "description": "Dataset and split facts."
+    },
+    "device": {
+      "description": "Execution device.",
+      "type": "string"
+    },
+    "directions_sha256": {
+      "description": "Digest of response directions.",
+      "type": "string"
+    },
+    "dtype": {
+      "description": "Parameter dtype.",
+      "type": "string"
+    },
+    "events_sha256": {
+      "description": "Digest of per-row response events.",
+      "type": "string"
+    },
+    "finite_difference_tensors": {
+      "description": "Finite-difference tensor evidence, when recorded."
+    },
+    "forward_budget": {
+      "description": "Maximum forward budget.",
+      "format": "uint64",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "forward_count": {
+      "description": "Number of forwards actually used.",
+      "format": "uint64",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "layer_module": {
+      "description": "Module/path containing the parameter.",
+      "type": "string"
+    },
+    "model": {
+      "description": "Model source or snapshot identity.",
+      "type": "string"
+    },
+    "model_config": {
+      "additionalProperties": true,
+      "default": {},
+      "description": "Open model configuration facts.",
+      "type": "object"
+    },
+    "model_revision": {
+      "description": "Immutable model revision when available.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "numerical_semantics": {
+      "description": "Numerical semantics, when recorded."
+    },
+    "parameter": {
+      "description": "Intervened parameter or object identity.",
+      "type": "string"
+    },
+    "parameter_restored": {
+      "description": "Whether the parameter was verified as restored.",
+      "type": "boolean"
+    },
+    "parameter_sha256": {
+      "description": "Digest of the intervened parameter before execution.",
+      "type": "string"
+    },
+    "parameter_shape": {
+      "description": "Shape of the intervened parameter.",
+      "items": {
+        "format": "uint64",
+        "minimum": 0.0,
+        "type": "integer"
+      },
+      "type": "array"
+    },
+    "prompt_declaration": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/ResponsePrompts"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Declared prompt set this run scored; absent means \"not recorded\"."
+    },
+    "schema": {
+      "default": "atlas.response_run/1",
+      "description": "Schema id.",
+      "type": "string"
+    },
+    "script": {
+      "default": "",
+      "description": "Script that produced the run, when recorded.",
+      "type": "string"
+    },
+    "script_sha256": {
+      "default": "",
+      "description": "Digest of the producing script, when recorded.",
+      "type": "string"
+    },
+    "seed": {
+      "description": "Experiment seed.",
+      "format": "int64",
+      "type": "integer"
+    },
+    "status": {
+      "description": "Experiment lifecycle state, kept open.",
+      "type": "string"
+    },
+    "tokenizer_vocab_sha256": {
+      "description": "Digest of tokenizer vocabulary used by the run.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "alphas",
+    "data",
+    "device",
+    "directions_sha256",
+    "dtype",
+    "events_sha256",
+    "forward_budget",
+    "forward_count",
+    "layer_module",
+    "model",
+    "parameter",
+    "parameter_restored",
+    "parameter_sha256",
+    "parameter_shape",
+    "seed",
+    "status",
+    "tokenizer_vocab_sha256"
+  ],
+  "title": "ResponseRun",
+  "type": "object"
+}

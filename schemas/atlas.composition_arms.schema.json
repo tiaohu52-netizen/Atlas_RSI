@@ -1,0 +1,40 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "四臂读数：由 worker 的组合调度产出（L1；本 crate 不做测量）。\n\n值是 per-position 的标量读数（如 NLL per token）或 per-element 的张量值。 键是臂 id（`base` / `a` / `b` / `ab`；N>2 时扩展为组合 id）。",
+  "properties": {
+    "arm_descriptors": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "description": "每个臂的模块声明（哪个 expert / 哪个 module 路径 / 什么组合方式）。",
+      "type": "object"
+    },
+    "arms": {
+      "additionalProperties": {
+        "items": {
+          "format": "double",
+          "type": "number"
+        },
+        "type": "array"
+      },
+      "description": "臂读数：arm_id → per-position 标量向量（所有臂长度必须一致）。",
+      "type": "object"
+    },
+    "schema": {
+      "description": "契约标识。",
+      "type": "string"
+    },
+    "subject": {
+      "description": "对象（模型 / 实验）标识。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "arm_descriptors",
+    "arms",
+    "schema",
+    "subject"
+  ],
+  "title": "CompositionArms",
+  "type": "object"
+}

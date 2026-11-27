@@ -1,0 +1,5 @@
+/// 缓存无关矩阵乘法 I/O 界（leading 阶 `n³/(√M·B)`）。
+formula cacheio_matmul(n: scalar, m: scalar, b: scalar) -> scalar = n*n*n / (sqrt(m) * b)
+
+/// 扫描 I/O 次数 `N/B`。
+formula cacheio_scan(n: scalar, b: scalar) -> scalar = n / b

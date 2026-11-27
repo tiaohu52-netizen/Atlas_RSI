@@ -1,0 +1,27 @@
+[package]
+name = "atlas-weights"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "权重容器结构声明：名称模式表与层内归并规则的数据化通用匹配器（过渡组件，结构路线顶替后退役）"
+
+# 依赖纪律与 atlas-structure 一致：serde / serde_json / schemars / thiserror + regex。
+# regex 是模式表（数据）的求值器所需——模式本身在 data/ 里，不在 Rust 里。
+[features]
+default = ["schema"]
+schema = ["dep:schemars"]
+
+[dependencies]
+atlas-core = { path = "../atlas-core" }
+atlas-store = { path = "../atlas-store" }
+atlas-eig = { path = "../atlas-eig" }
+atlas-digest = { path = "../atlas-digest" }
+serde = { workspace = true }
+serde_json = { workspace = true }
+schemars = { workspace = true, optional = true }
+regex = { workspace = true }
+thiserror = { workspace = true }
+
+[dev-dependencies]
+serde_json = { workspace = true }

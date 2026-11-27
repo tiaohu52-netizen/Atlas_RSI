@@ -1,0 +1,34 @@
+{
+  "op": "specimen_operator",
+  "source": {
+    "format": "atlas-multilinear-specimen-v1",
+    "axes": ["x", "y"],
+    "terms": [
+      {"axes": [], "coefficient": [2]},
+      {"axes": ["x"], "coefficient": [1]},
+      {"axes": ["y"], "coefficient": [3]},
+      {"axes": ["x", "y"], "coefficient": [5]}
+    ],
+    "readout": {"leaves": []},
+    "reference": {"active": []}
+  },
+  "surrogate": {
+    "format": "atlas-multilinear-specimen-v1",
+    "axes": ["x", "y"],
+    "terms": [
+      {"axes": [], "coefficient": [2]},
+      {"axes": ["x"], "coefficient": [1]},
+      {"axes": ["y"], "coefficient": [4]},
+      {"axes": ["x", "y"], "coefficient": [7]}
+    ],
+    "readout": {"leaves": []},
+    "reference": {"active": []}
+  },
+  "domain": [[], ["x"]],
+  "operators": {
+    "shift": [{"add": [{"probe": {"mask": [], "output": 0}}, {"const": 1}]}],
+    "square": [{"mul": [{"probe": {"mask": [], "output": 0}}, {"probe": {"mask": [], "output": 0}}]}]
+  },
+  "steps": [{"operator": "shift", "repeat": 2}, "square"],
+  "limits": {"max_points": 16, "max_terms": 64, "max_degree": 8, "max_steps": 8}
+}

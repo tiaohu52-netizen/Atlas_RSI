@@ -1,0 +1,133 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "AddedToken": {
+      "description": "Added token 定义。",
+      "properties": {
+        "content": {
+          "description": "token 内容。",
+          "type": "string"
+        },
+        "id": {
+          "description": "token ID。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "content",
+        "id"
+      ],
+      "type": "object"
+    },
+    "ByteTokenMapping": {
+      "description": "byte-to-token 映射中的一个 byte。",
+      "properties": {
+        "byte": {
+          "description": "0 到 255 的 byte 值。",
+          "format": "uint8",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "token": {
+          "description": "映射到的 token 表示。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "byte",
+        "token"
+      ],
+      "type": "object"
+    },
+    "MergeRule": {
+      "description": "一条有序 BPE merge 规则。",
+      "properties": {
+        "left": {
+          "description": "左侧组成 token。",
+          "type": "string"
+        },
+        "result": {
+          "description": "合并后的 token。",
+          "type": "string"
+        },
+        "right": {
+          "description": "右侧组成 token。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "left",
+        "result",
+        "right"
+      ],
+      "type": "object"
+    },
+    "VocabEntry": {
+      "description": "Tokenizer vocabulary 中的一项。",
+      "properties": {
+        "id": {
+          "description": "token ID。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "token": {
+          "description": "token 的可见/序列化表示。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "token"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "Artifact census 请求；每项可独立缺省。",
+  "properties": {
+    "added_tokens": {
+      "description": "Added token definitions。",
+      "items": {
+        "$ref": "#/definitions/AddedToken"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "byte_alphabet": {
+      "description": "明确提供的 byte-to-token 映射；缺省时不报告 byte alphabet 结论。",
+      "items": {
+        "$ref": "#/definitions/ByteTokenMapping"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "merges": {
+      "description": "Merge rules。",
+      "items": {
+        "$ref": "#/definitions/MergeRule"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "vocab": {
+      "description": "Vocabulary entries。",
+      "items": {
+        "$ref": "#/definitions/VocabEntry"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    }
+  },
+  "title": "ArtifactCensusRequest",
+  "type": "object"
+}

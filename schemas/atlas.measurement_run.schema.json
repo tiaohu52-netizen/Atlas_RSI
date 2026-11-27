@@ -1,0 +1,80 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "MeasurementStepResult": {
+      "description": "One outcome of a consumer step.",
+      "properties": {
+        "operation": {
+          "default": "",
+          "description": "Catalog operation that produced this result.",
+          "type": "string"
+        },
+        "output": {
+          "description": "Output value, present only for `ready`."
+        },
+        "output_schema": {
+          "description": "Expected output schema.",
+          "type": "string"
+        },
+        "reason": {
+          "description": "Human-readable reason for a non-ready result.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "status": {
+          "description": "`ready`, or the operation's explicit non-ready status.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "output_schema",
+        "status"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "Result of running a measurement plan.",
+  "properties": {
+    "complete": {
+      "description": "True when every requested root is ready.",
+      "type": "boolean"
+    },
+    "forwards": {
+      "description": "Forwards recorded by the session. Consumer execution does not add any.",
+      "format": "uint64",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "plan": {
+      "description": "Plan id.",
+      "type": "string"
+    },
+    "schema": {
+      "description": "Schema id; must equal [`SCHEMA_MEASUREMENT_RUN`].",
+      "type": "string"
+    },
+    "session": {
+      "description": "Session id.",
+      "type": "string"
+    },
+    "steps": {
+      "additionalProperties": {
+        "$ref": "#/definitions/MeasurementStepResult"
+      },
+      "description": "Per-step status and value.",
+      "type": "object"
+    }
+  },
+  "required": [
+    "complete",
+    "forwards",
+    "plan",
+    "schema",
+    "session",
+    "steps"
+  ],
+  "title": "MeasurementRun",
+  "type": "object"
+}

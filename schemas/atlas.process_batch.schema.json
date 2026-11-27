@@ -1,0 +1,438 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "CapabilityDecl": {
+      "description": "One operation the external executor declares it can perform.",
+      "properties": {
+        "missing_reason": {
+          "description": "Why a defined measurement cannot currently be executed.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "operation": {
+          "description": "Open operation name: record, snapshot, fork, replay, intervene, restore, ...",
+          "type": "string"
+        },
+        "supported": {
+          "description": "Whether the external executor declares support.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "operation",
+        "supported"
+      ],
+      "type": "object"
+    },
+    "EventCoverage": {
+      "description": "What fraction of a declared process is actually observable.",
+      "properties": {
+        "missing": {
+          "description": "Unobserved intervals or missing records.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "observed_regions": {
+          "description": "Regions actually measured.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "sampled": {
+          "description": "Whether the trace is sampled rather than complete.",
+          "type": "boolean"
+        },
+        "unobserved_regions": {
+          "description": "Unmeasured regions; these are not absent structures.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "window": {
+          "description": "Explicit observation window.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "missing",
+        "observed_regions",
+        "sampled",
+        "unobserved_regions",
+        "window"
+      ],
+      "type": "object"
+    },
+    "EventKind": {
+      "type": "string"
+    },
+    "EvidenceStatus": {
+      "description": "How strongly an event's content is supported by evidence.",
+      "oneOf": [
+        {
+          "description": "Directly recorded within the declared observation window.",
+          "enum": [
+            "observed"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Compatible interpretation, not counterfactual proof.",
+          "enum": [
+            "inferred"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Supported in a declared domain by counterfactual or analytic evidence.",
+          "enum": [
+            "validated"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Existing evidence contradicts a previously declared claim.",
+          "enum": [
+            "contradicted"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Current evidence cannot uniquely identify the object or relation.",
+          "enum": [
+            "undetermined"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "ObservationContext": {
+      "description": "Declared observation context: what was asked, under which condition.",
+      "properties": {
+        "condition": {
+          "description": "Experimental condition, including any intervention arm.",
+          "type": "string"
+        },
+        "estimator": {
+          "description": "Estimator that turned execution into readings.",
+          "type": "string"
+        },
+        "scope": {
+          "description": "Declared observation scope.",
+          "type": "string"
+        },
+        "task": {
+          "description": "Task or question family.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "condition",
+        "estimator",
+        "scope",
+        "task"
+      ],
+      "type": "object"
+    },
+    "ProcessEvent": {
+      "description": "One recorded step of an external process.",
+      "properties": {
+        "evidence_ref": {
+          "description": "Pointer to the retained receipt, when one exists.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "evidence_status": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/EvidenceStatus"
+            }
+          ],
+          "description": "Evidence status of this event."
+        },
+        "frame": {
+          "description": "Coordinate frame of the target, when the executor can state one.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "id": {
+          "description": "Stable event id within the run.",
+          "type": "string"
+        },
+        "intervention": {
+          "description": "Intervention identity, required for [`EventKind::Intervention`].",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "kind": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/EventKind"
+            }
+          ],
+          "description": "Event kind."
+        },
+        "meta": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "Open metadata (`fresh_context`, `history_complete`, ...).",
+          "type": "object"
+        },
+        "observations": {
+          "default": [],
+          "description": "Measured quantities.",
+          "items": {
+            "$ref": "#/definitions/ValueObservation"
+          },
+          "type": "array"
+        },
+        "predecessors": {
+          "default": [],
+          "description": "Events this one depends on, by id.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "schema": {
+          "description": "Schema id; must equal [`SCHEMA_PROCESS_EVENT`].",
+          "type": "string"
+        },
+        "sequence": {
+          "description": "Execution order; strictly increasing within a run.",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "target": {
+          "description": "Observed target (module, state slot, output).",
+          "type": "string"
+        }
+      },
+      "required": [
+        "evidence_status",
+        "id",
+        "kind",
+        "schema",
+        "sequence",
+        "target"
+      ],
+      "type": "object"
+    },
+    "ProcessRun": {
+      "description": "A run of one implementation under one observation context.",
+      "properties": {
+        "capabilities": {
+          "default": [],
+          "description": "What the executor declares it can do; never an inference of what it did.",
+          "items": {
+            "$ref": "#/definitions/CapabilityDecl"
+          },
+          "type": "array"
+        },
+        "context": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/ObservationContext"
+            }
+          ],
+          "description": "Declared observation context."
+        },
+        "coverage": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/EventCoverage"
+            }
+          ],
+          "description": "Which part of the process is observable."
+        },
+        "id": {
+          "description": "Stable run identity within the external record.",
+          "type": "string"
+        },
+        "meta": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "Open run metadata (`state_reset`, `fork_of`, ...).",
+          "type": "object"
+        },
+        "provenance": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Provenance"
+            }
+          ],
+          "description": "Who produced this record."
+        },
+        "realization": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/RealizationRef"
+            }
+          ],
+          "description": "Immutable realization identity."
+        },
+        "schema": {
+          "description": "Schema id; must equal [`SCHEMA_PROCESS_RUN`].",
+          "type": "string"
+        }
+      },
+      "required": [
+        "context",
+        "coverage",
+        "id",
+        "provenance",
+        "realization",
+        "schema"
+      ],
+      "type": "object"
+    },
+    "Provenance": {
+      "description": "Who produced the evidence and how to re-check it.\n\n`extra` 承载 `{\"authority\": \"external_execution_record\"}` 这类开放字段。",
+      "properties": {
+        "command": {
+          "description": "Command or invocation that produced the record.",
+          "type": "string"
+        },
+        "evidence_digest": {
+          "description": "Digest of the raw execution record.",
+          "type": "string"
+        },
+        "extra": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "Open metadata; unknown keys survive round-trips.",
+          "type": "object"
+        },
+        "recorder": {
+          "description": "Recorder identity.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "command",
+        "evidence_digest",
+        "recorder"
+      ],
+      "type": "object"
+    },
+    "RealizationRef": {
+      "description": "Immutable realization identity: which implementation produced the process.",
+      "properties": {
+        "interface_digest": {
+          "description": "Interface digest, when the executor can state one.\n\n缺失表示执行器没有声明接口摘要，不是「没有接口差异」。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "model": {
+          "description": "Model or implementation identity.",
+          "type": "string"
+        },
+        "revision": {
+          "description": "Immutable revision identity (weights digest, commit, ...).",
+          "type": "string"
+        }
+      },
+      "required": [
+        "model",
+        "revision"
+      ],
+      "type": "object"
+    },
+    "ValueObservation": {
+      "description": "One named measurement inside an event.",
+      "properties": {
+        "quantity": {
+          "description": "Measured quantity name; unique within its event.",
+          "type": "string"
+        },
+        "uncertainty": {
+          "description": "Measurement uncertainty or bound, if actually known.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "unit": {
+          "description": "Measurement unit; comparisons require equal units.",
+          "type": "string"
+        },
+        "value": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/ValuePayload"
+            }
+          ],
+          "description": "The measured payload. Not every value supports subtraction."
+        }
+      },
+      "required": [
+        "quantity",
+        "unit",
+        "value"
+      ],
+      "type": "object"
+    },
+    "ValuePayload": {
+      "properties": {
+        "kind": {
+          "enum": [
+            "scalar",
+            "vector",
+            "structured"
+          ],
+          "type": "string"
+        },
+        "value": true
+      },
+      "required": [
+        "kind",
+        "value"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "A batch of externally recorded events belonging to one declared run.",
+  "properties": {
+    "events": {
+      "description": "Events are explicitly ordered by the producing execution record.",
+      "items": {
+        "$ref": "#/definitions/ProcessEvent"
+      },
+      "type": "array"
+    },
+    "run": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ProcessRun"
+        }
+      ],
+      "description": "Identity and coverage of the run."
+    },
+    "schema": {
+      "description": "Schema id.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "events",
+    "run",
+    "schema"
+  ],
+  "title": "ProcessBatch",
+  "type": "object"
+}

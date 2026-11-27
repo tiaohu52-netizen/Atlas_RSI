@@ -1,0 +1,42 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "读数（产物 `atlas.optlegit/1`）。",
+  "properties": {
+    "dependence_length": {
+      "description": "依赖路径长度。",
+      "format": "double",
+      "type": "number"
+    },
+    "provenance": {
+      "description": "输入来源与级别。"
+    },
+    "reason": {
+      "description": "非 ready 时必填。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "reorder_legal": {
+      "description": "重排是否合法。",
+      "type": "boolean"
+    },
+    "schema": {
+      "description": "产物 schema 标识。",
+      "type": "string"
+    },
+    "status": {
+      "description": "`ready` / `missing` / `undetermined` / `needs_backend`。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "dependence_length",
+    "provenance",
+    "reorder_legal",
+    "schema",
+    "status"
+  ],
+  "title": "OptLegit",
+  "type": "object"
+}

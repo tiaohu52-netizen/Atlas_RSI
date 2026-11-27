@@ -1,0 +1,77 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "JointCandidate": {
+      "properties": {
+        "coefficients": {
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "predicted_loss": {
+          "format": "double",
+          "type": "number"
+        },
+        "predicted_max_drift": {
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "coefficients",
+        "predicted_loss",
+        "predicted_max_drift"
+      ],
+      "type": "object"
+    }
+  },
+  "properties": {
+    "basis": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "best_single": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/JointCandidate"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "joint": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/JointCandidate"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "request_digest": {
+      "type": "string"
+    },
+    "schema": {
+      "type": "string"
+    },
+    "sweeps": {
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "basis",
+    "request_digest",
+    "schema",
+    "sweeps"
+  ],
+  "title": "JointResult",
+  "type": "object"
+}

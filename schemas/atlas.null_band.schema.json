@@ -1,0 +1,195 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "NullBand": {
+      "description": "单个臂的匹配 null band；测量文件里的原始读数。",
+      "properties": {
+        "mean": {
+          "description": "null 均值。",
+          "format": "double",
+          "type": "number"
+        },
+        "n": {
+          "default": 0,
+          "description": "null 样本数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "protocol": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/NullProtocol"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "匹配协议；null 表示无法确认与处理臂同源。"
+        },
+        "sd": {
+          "description": "null 标准差。",
+          "format": "double",
+          "type": "number"
+        },
+        "source": {
+          "default": "",
+          "description": "null 构造口径，例如 `random_lora_same_rank`。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "mean",
+        "sd"
+      ],
+      "type": "object"
+    },
+    "NullProtocol": {
+      "description": "匹配 null 的来源协议。",
+      "properties": {
+        "content": {
+          "description": "随机内容口径，例如 `haar_random_orthogonal`。",
+          "type": "string"
+        },
+        "corpus": {
+          "default": null,
+          "description": "band 所属语料；缺失时无法证明与处理臂同源。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "frozen_at": {
+          "description": "训练前冻结时间（ISO 8601，自报）。",
+          "type": "string"
+        },
+        "independent_of_data": {
+          "description": "内容是否独立于训练数据（自报）。",
+          "type": "boolean"
+        },
+        "lr": {
+          "description": "与处理臂相同的学习率。",
+          "format": "double",
+          "type": "number"
+        },
+        "model": {
+          "default": null,
+          "description": "band 所属模型；缺失时无法证明与处理臂同源。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "operator": {
+          "description": "band 覆盖的算子 id；组合臂用 `+` 连接。",
+          "type": "string"
+        },
+        "rank": {
+          "description": "与处理臂相同的秩预算；无秩方法为 null。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "seeds": {
+          "description": "每个 seed 的 band 读数来源。",
+          "items": {
+            "format": "uint64",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "steps": {
+          "description": "与处理臂相同的训练步数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "content",
+        "frozen_at",
+        "independent_of_data",
+        "lr",
+        "operator",
+        "seeds",
+        "steps"
+      ],
+      "type": "object"
+    },
+    "NullSample": {
+      "description": "一条 null 样本；保留到产物里供审计重算。",
+      "properties": {
+        "delta_ce": {
+          "description": "该 run 的留出 CE 改善量。",
+          "format": "double",
+          "type": "number"
+        },
+        "run": {
+          "description": "测量 run 标识。",
+          "type": "string"
+        },
+        "seed": {
+          "description": "该 run 的随机种子。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "delta_ce",
+        "run",
+        "seed"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "`atlas.null_band/1`：由多个匹配 null run 聚合出的冻结 band。",
+  "properties": {
+    "band": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/NullBand"
+        }
+      ],
+      "description": "聚合读数与协议。"
+    },
+    "control": {
+      "description": "band 覆盖的算子 id。",
+      "type": "string"
+    },
+    "created_at": {
+      "description": "创建时间（ISO 8601）。",
+      "type": "string"
+    },
+    "samples": {
+      "description": "参与聚合的逐 run 样本。",
+      "items": {
+        "$ref": "#/definitions/NullSample"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "description": "schema 标识。",
+      "type": "string"
+    },
+    "source": {
+      "description": "聚合口径。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "band",
+    "control",
+    "created_at",
+    "samples",
+    "schema",
+    "source"
+  ],
+  "title": "NullBandArtifact",
+  "type": "object"
+}

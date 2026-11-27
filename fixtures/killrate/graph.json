@@ -1,0 +1,122 @@
+{
+  "rule_family": "graph",
+  "rules": [
+    "graph.orphan_value",
+    "graph.no_action_semantics",
+    "graph.unit_equality",
+    "graph.reference_required",
+    "graph.level_discipline",
+    "graph.comparability",
+    "graph.identity_comparability",
+    "graph.parameter_frame_comparability",
+    "graph.vector_frame_comparability",
+    "graph.arg_ports",
+    "graph.op_declared"
+  ],
+  "covered_rules": [
+    "graph.orphan_value",
+    "graph.unit_equality",
+    "graph.comparability",
+    "graph.identity_comparability",
+    "graph.arg_ports"
+  ],
+  "killrate_families": [
+    "graph"
+  ],
+  "artifact_note": "graph 族规则判的是 atlas.computation/1|2 作业图（kind=computation）；本族名按规则 id 前缀取 graph，与 computation.*_semantic_contract 族分开。",
+  "default_baseline": "逐条 baseline 指向既有测试里已断言安静的同一构造器形态",
+  "mutations": [
+    {
+      "check": "graph.tokenizer_conflict",
+      "family": "graph",
+      "pointer": "/objects/1/identity/tokenizer",
+      "replacement": "qwen",
+      "mutation": "第二个模型对象的 tokenizer 改成 qwen（第一个是 gpt2）",
+      "rationale": "不同 tokenizer 的 nat/token 读数未经归一化不得相加；同一测试断言 gpt2/gpt2 形态安静",
+      "source_test": "crates/atlas-compute/src/graph/tests.rs::different_tokenizers_are_not_comparable_without_normalization",
+      "baseline": "该测试的 token_graph(\"gpt2\", nat/token, \"atlas.add\")（same 分支，断言无 RULE_COMPARABILITY）"
+    },
+    {
+      "check": "graph.edge_unit_mismatch",
+      "family": "graph",
+      "pointer": "/nodes/1/outputs/0/identity/unit",
+      "replacement": "ratio",
+      "mutation": "把 n1 输出端口单位改成 ratio（n0 输出是 count）",
+      "rationale": "边两端单位必须一致；同一测试把该字段改回 count 后断言无 RULE_UNIT",
+      "source_test": "crates/atlas-compute/src/graph/tests.rs::edge_units_must_match_the_port",
+      "baseline": "该测试改回 count 后的形态（nodes[1].outputs[0].identity.unit=count、outputs[0].unit=count）"
+    },
+    {
+      "check": "graph.orphan_value",
+      "family": "graph",
+      "pointer": "/nodes/1/args/0",
+      "replacement": {
+        "port": "x",
+        "input": "b"
+      },
+      "mutation": "把 n1 的操作数从「消费 n0 输出」改成直接读输入 b",
+      "rationale": "n0 的值不再被任何节点/输出消费 ⇒ 悬空值必红；两个测试只差这一处",
+      "source_test": "crates/atlas-compute/src/graph/tests.rs::dangling_value_is_an_orphan",
+      "baseline": "crates/atlas-compute/src/graph/tests.rs::consumed_value_is_not_an_orphan（n1.args[0] = {port:x, node:n0, output:y}）"
+    },
+    {
+      "check": "graph.arg_ports_prefix_violation",
+      "family": "graph",
+      "pointer": "/nodes/0/args/0/port",
+      "replacement": "y",
+      "mutation": "只给一个实参却命名成第 2 个形参 y",
+      "rationale": "部分实参必须占住声明前缀（x）；同一测试的 good 形态用 x 且断言安静",
+      "source_test": "crates/atlas-compute/src/graph/tests.rs::partial_operands_must_fill_the_declared_prefix",
+      "baseline": "该测试的 good 形态：atlas.ratio，args=[{port:x,input:a}]"
+    },
+    {
+      "check": "graph.arg_ports_duplicate",
+      "family": "graph",
+      "pointer": "/nodes/0/args/0/port",
+      "replacement": "x",
+      "mutation": "把按名排满的 [y→a, x→b] 改成 [x→a, x→b]（一个形参接两个实参）",
+      "rationale": "同一形参不得接两个实参；按名排满的书写顺序本身合法（full_permutation 测试断言安静）",
+      "source_test": "crates/atlas-compute/src/graph/tests.rs::duplicate_arg_ports_are_rejected",
+      "baseline": "crates/atlas-compute/src/graph/tests.rs::full_permutation_of_named_operands_is_accepted（args=[{port:y,input:a},{port:x,input:b}]）"
+    },
+    {
+      "check": "graph.task_identity_conflict",
+      "family": "graph",
+      "pointer": "/nodes/1/outputs/0/identity/task",
+      "replacement": "task-b",
+      "mutation": "把 b 节点输出的 task facet 改成 task-b（a 与 sum 都是 task-a）",
+      "rationale": "跨 task 的读数不得直接相加；identity_comparability 必红并点名 task",
+      "source_test": "crates/atlas-cli/tests/compute_identity.rs::compute_check_rejects_declared_task_identity_conflict",
+      "baseline": "该测试的 computation JSON，三处 identity 同为 task-a（干净形态见同文件 compute_result_echoes_declared_task_and_frame）"
+    }
+  ],
+  "uncovered_rules": [
+    {
+      "rule": "graph.level_discipline",
+      "reason": "atlas-check 内无负例；atlas-compute/atlas-cli 侧也未找到可分离出单点篡改的干净基线，需调用方补充变异声明。"
+    },
+    {
+      "rule": "graph.no_action_semantics",
+      "reason": "负例 action_ops_are_not_arithmetic 靠新增 meta.formula_sources 声明 @effect=action 触发；新增键无法用 pointer 替换表达（会被判 skipped），需调用方补充可注入的变异声明。"
+    },
+    {
+      "rule": "graph.op_declared",
+      "reason": "负例用未声明 op 的 born-bad 图触发 op_declaration_violations，没有配套的已声明干净基线，需调用方补充变异声明。"
+    },
+    {
+      "rule": "graph.parameter_frame_comparability",
+      "reason": "atlas-check 内无负例；atlas-compute/src/graph/frame_comparability.rs 侧未找到产物级单点篡改负例，需调用方补充变异声明。"
+    },
+    {
+      "rule": "graph.vector_frame_comparability",
+      "reason": "同上，需调用方补充变异声明。"
+    },
+    {
+      "rule": "graph.reference_required",
+      "reason": "负例在 atlas-cli/tests/function_p2.rs 用既有坏产物 data/functions_p2/four_states.computation.json 断言只报这一条，不是对干净基线的篡改，需调用方补充变异声明。"
+    }
+  ],
+  "notes": [
+    "本族证据来自 atlas-compute 与 atlas-cli 的既有负例（atlas-check 内没有 graph 族负例）；均为只读引用，未改动这些 crate。"
+  ]
+}

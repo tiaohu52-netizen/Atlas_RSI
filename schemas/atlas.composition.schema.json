@@ -1,0 +1,257 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "CompositionStep": {
+      "description": "A DAG composition step. Steps execute only from explicit named bindings.",
+      "properties": {
+        "id": {
+          "description": "Local step id.",
+          "type": "string"
+        },
+        "inputs": {
+          "additionalProperties": {
+            "$ref": "#/definitions/InputValue"
+          },
+          "description": "Named input sources; composition resolves these before invocation.",
+          "type": "object"
+        },
+        "operation": {
+          "description": "Operation invoked by this step.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "inputs",
+        "operation"
+      ],
+      "type": "object"
+    },
+    "InputValue": {
+      "description": "Inline or content-addressed input. Missing is not an implicit null.",
+      "oneOf": [
+        {
+          "description": "Full typed JSON value.",
+          "properties": {
+            "kind": {
+              "enum": [
+                "inline"
+              ],
+              "type": "string"
+            },
+            "value": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/TypedValue"
+                }
+              ],
+              "description": "Typed value."
+            }
+          },
+          "required": [
+            "kind",
+            "value"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Existing store object. Expected schema must be declared by the caller.",
+          "properties": {
+            "kind": {
+              "enum": [
+                "artifact"
+              ],
+              "type": "string"
+            },
+            "object": {
+              "description": "Content-addressed object id, with optional sha256 prefix.",
+              "type": "string"
+            },
+            "schema": {
+              "description": "Declared schema identity.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "object",
+            "schema"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Resolve a named global input or a previous step's typed output.",
+          "properties": {
+            "kind": {
+              "enum": [
+                "named"
+              ],
+              "type": "string"
+            },
+            "name": {
+              "description": "Global/step binding name.",
+              "type": "string"
+            },
+            "schema": {
+              "description": "Expected schema identity.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "name",
+            "schema"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Step output grouped under its operation output schema; status stays separate.",
+          "properties": {
+            "kind": {
+              "enum": [
+                "step"
+              ],
+              "type": "string"
+            },
+            "pointer": {
+              "description": "JSON Pointer inside that step's value; empty means the whole value.",
+              "type": "string"
+            },
+            "schema": {
+              "description": "Schema of the extracted value.",
+              "type": "string"
+            },
+            "step": {
+              "description": "Ready step id.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "pointer",
+            "schema",
+            "step"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Extract a JSON Pointer from another typed value/artifact.",
+          "properties": {
+            "kind": {
+              "enum": [
+                "extract"
+              ],
+              "type": "string"
+            },
+            "pointer": {
+              "description": "RFC 6901 JSON Pointer.",
+              "type": "string"
+            },
+            "schema": {
+              "description": "Extracted value's schema identity.",
+              "type": "string"
+            },
+            "source": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/InputValue"
+                }
+              ],
+              "description": "Source value binding."
+            }
+          },
+          "required": [
+            "kind",
+            "pointer",
+            "schema",
+            "source"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "An explicit unavailable value, with an unlock reason.",
+          "properties": {
+            "kind": {
+              "enum": [
+                "missing"
+              ],
+              "type": "string"
+            },
+            "reason": {
+              "description": "Why it is unavailable and how to unlock it.",
+              "type": "string"
+            },
+            "schema": {
+              "description": "Schema that would be required.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "reason",
+            "schema"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "TypedValue": {
+      "description": "A named JSON evidence value with a stable schema identity.",
+      "properties": {
+        "schema": {
+          "description": "Stable schema id, including version.",
+          "type": "string"
+        },
+        "value": {
+          "description": "Actual evidence value. Missing is a separate ValueState."
+        }
+      },
+      "required": [
+        "schema",
+        "value"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "A typed, reusable multi-step computation.",
+  "properties": {
+    "id": {
+      "description": "Stable composition id.",
+      "type": "string"
+    },
+    "inputs": {
+      "additionalProperties": {
+        "$ref": "#/definitions/InputValue"
+      },
+      "default": {},
+      "description": "Global input values keyed by name.",
+      "type": "object"
+    },
+    "outputs": {
+      "description": "Which step outputs are retained in the composition result.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "description": "Schema id.",
+      "type": "string"
+    },
+    "steps": {
+      "description": "Ordered steps. Later bindings may reference earlier outputs.",
+      "items": {
+        "$ref": "#/definitions/CompositionStep"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "id",
+    "outputs",
+    "schema",
+    "steps"
+  ],
+  "title": "Composition",
+  "type": "object"
+}

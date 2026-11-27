@@ -1,0 +1,27 @@
+// 特征值条件数、伪谱与非正规性公式（K11 接入）。
+//
+// 这里是**纯公式数据**：Wilkinson 特征值条件数、Bauer–Fike 界与离开正规性的距离写成公式，
+// 由通用求值器执行，Rust 侧没有逐项分支。
+//
+// 单位：条件数与界是无量纲比值（`ratio`）；`‖A‖_F²` 与 `Σ|λ|²` 带 `u*u`，开根后回到 `u`。
+//
+// 与 atlas-eig 的分工：公式行是**闭式登记**；矩阵求逆（Gauss-Jordan）、谱范数（单侧 Jacobi SVD）、
+// 预解范数与伪谱成员判定、幂有界性扫描都落在 `atlas-eig` 的纯函数里。两者在 `atlas-eig`
+// 的 `eig::tests` 里逐条对照。
+//
+// 不在公式语言里的部分（如实登记，不冒充已登记）：
+// - 伪谱 `Λ_ε(A)` 是**范数相关**的集合：需要 `‖(A−zI)⁻¹‖`，语言无矩阵求逆/范数原语 ⇒ 在 Rust 里；
+// - 特征向量内积 `|yᵀx|` 的矩阵乘：语言无矩阵-向量乘（只有 `matmul` 的秩 2 形式）⇒ 在 Rust 里；
+// - 幂有界性 `max_k ‖A^k‖`：需要幂次循环 ⇒ 在 Rust 里；
+// - `z` 为奇点 / 特征向量基退化 / 缺特征值列表的域外分支：由 crate 产出 `undetermined` / `missing`。
+
+/// Wilkinson 特征值条件数 `κ = 1/|yᵀx|`（右/左特征向量均已单位化）。
+formula eig_condition_number(inner: ratio) -> ratio = 1.0 / abs(inner)
+
+/// Bauer–Fike 特征值扰动界 `‖λ̂ − λ‖ ≤ κ(X)·‖E‖`。
+formula eig_bauers_fike_bound(kappa_x: ratio, e_norm: ratio) -> ratio = kappa_x * e_norm
+
+/// 离开正规性的距离（Henrici）`D_F = sqrt(‖A‖_F² − Σ_i |λ_i|²)`。
+formula eig_departure_from_normality(
+  frobenius_sq: u*u, eigenvalue_sq_sum: u*u
+) -> u = sqrt(frobenius_sq - eigenvalue_sq_sum)

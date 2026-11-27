@@ -1,0 +1,79 @@
+{
+  "rule_family": "envelope",
+  "rules": [
+    "envelope.assessment_consistency",
+    "envelope.update_consistency",
+    "envelope.witness_consistency",
+    "envelope.sensitivity_consistency"
+  ],
+  "covered_rules": [
+    "envelope.assessment_consistency",
+    "envelope.update_consistency",
+    "envelope.witness_consistency",
+    "envelope.sensitivity_consistency"
+  ],
+  "killrate_families": [
+    "envelope"
+  ],
+  "default_baseline": "crates/atlas-check/src/tests/envelope_consistency.rs 的四个 *_artifact() 构造器（判定产物 + 内嵌 request，各自正例测试已断言安静）",
+  "mutations": [
+    {
+      "check": "envelope.assessment_empty_evidence",
+      "family": "envelope",
+      "pointer": "/request/evidence/statistics",
+      "replacement": [],
+      "mutation": "清空内嵌请求的证据，记录仍声称 answerable",
+      "rationale": "复算以声明输入为准；证据清空后 status/missing 必与记录不一致",
+      "source_test": "crates/atlas-check/src/tests/envelope_consistency.rs::assessment_recorded_answerable_against_empty_evidence_is_flagged",
+      "baseline": "crates/atlas-check/src/tests/envelope_consistency.rs::assessment_artifact()"
+    },
+    {
+      "check": "envelope.assessment_without_request",
+      "family": "envelope",
+      "pointer": "/request",
+      "replacement": null,
+      "mutation": "抹掉内嵌请求",
+      "rationale": "缺声明输入不得按通过处理；原负例删键，置 null 走同一规则的「内嵌请求无法解析」分支，消息同样点名 request",
+      "source_test": "crates/atlas-check/src/tests/envelope_consistency.rs::assessment_without_embedded_request_is_flagged",
+      "baseline": "crates/atlas-check/src/tests/envelope_consistency.rs::assessment_artifact()"
+    },
+    {
+      "check": "envelope.update_lying_unaffected",
+      "family": "envelope",
+      "pointer": "/status",
+      "replacement": "unaffected",
+      "mutation": "模型内容 from≠to 且依赖旧内容，却把记录写成 unaffected",
+      "rationale": "复算必是 bounded；status 必须与复算一致",
+      "source_test": "crates/atlas-check/src/tests/envelope_consistency.rs::update_recorded_unaffected_with_reproduced_overlap_is_flagged",
+      "baseline": "crates/atlas-check/src/tests/envelope_consistency.rs::update_artifact()"
+    },
+    {
+      "check": "envelope.witness_foreign_candidate",
+      "family": "envelope",
+      "pointer": "/admissible",
+      "replacement": [
+        "f",
+        "g",
+        "h"
+      ],
+      "mutation": "把声明之外的候选 h 也列成 admissible",
+      "rationale": "admissible 必须与按声明候选类重评的结果一致",
+      "source_test": "crates/atlas-check/src/tests/envelope_consistency.rs::witness_recorded_admissible_candidate_that_is_not_reproduced_is_flagged",
+      "baseline": "crates/atlas-check/src/tests/envelope_consistency.rs::witness_artifact()"
+    },
+    {
+      "check": "envelope.sensitivity_lying_stable",
+      "family": "envelope",
+      "pointer": "/status",
+      "replacement": "stable",
+      "mutation": "alignment 维度结论标签互相翻转，却把记录写成 stable",
+      "rationale": "复算必是 sensitive；status 必须与复算一致",
+      "source_test": "crates/atlas-check/src/tests/envelope_consistency.rs::sensitivity_recorded_stable_despite_declared_flip_is_flagged",
+      "baseline": "crates/atlas-check/src/tests/envelope_consistency.rs::sensitivity_artifact()"
+    }
+  ],
+  "uncovered_rules": [],
+  "notes": [
+    "四条规则的产物 kind 分别是 evidence_assessment / update_assessment / executable_witness / method_sensitivity；本文件按规则族 envelope 归一个 killrate 族名，调用方若要按 kind 分族可自行拆份。"
+  ]
+}

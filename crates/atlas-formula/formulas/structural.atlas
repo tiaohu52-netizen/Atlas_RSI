@@ -1,0 +1,55 @@
+// 结构原语与算术算子的 **IR 声明 + 公式体**（设计 §2.2：第二张 Rust 算子表到此消失）。
+//
+// 两类记录：
+//
+// * **算术**（加 / 减 / 仿射 / 常量源）：数学就写在这里的 `formula` 体里，
+//   `atlas-compute` 的求值、区间传播与解析反演全部沿 AST 推导（`atlas-formula::interval`
+//   / `atlas-formula::ad`），Rust 里不再有一份按算子名的算术分支。
+//   变长算术（`atlas.add` 可以有一到多个操作数）由 `@fold=<二元公式>` 声明：
+//   折叠是**数据**说的，不是 Rust 说的。
+// * **声明-only 记录**（有签名、无公式体）：它们不是数值公式，而是「触及真实产物」的
+//   结构读数——读语料文件、读 L0 对象声明、数数组元素、取集合交集。它们的
+//   **类型、单位、层级、同量、family** 全部在这里声明；实现由 `@kernel=<内核名>`
+//   点名（宿主内核表只是「内核名 → 实现」的签名引用，没有算子名单，也没有单位规则）。
+//
+// `@op=` 给出算子名；`@family=` 是给 `atlas-compute` 解释的口径字符串（`corpus` / `object`
+// 走结构内核，`parameter` / `vector` 走切片内核——见 slice.atlas）；`@level=` 是层级声明；
+// `@source=` 说明某个算子的值从 `params.<名字>` 读（唯一的非按名特例，单位取端口声明的单位：
+// 常量是「以它所喂的那个量的单位写出来的数」）。
+//
+// 命名轴/单位变量：`<u>` 是单位变量，同一个公式里所有 `u` 必须由**同一个**实际单位实例化，
+// 这条身份规则就是图上的「同量边」规则（见 `atlas_formula::check::call_problems`）。
+
+// —— 纯算术（数学在体里；同量在声明里给一次，不再重复）——
+formula add<u>(x: u, y: u) -> u same_quantity @fold=add = x + y
+
+formula sub<u>(x: u, y: u) -> u same_quantity = x - y
+
+// 仿射：`a` 是**无量纲**比例，`b` 与 `x` 同一个量（`a * x + b` 要把两侧相加，
+// 从单位代数就推出 `b` 必须与 `x` 同单位——这条约束由类型给出，不在 Rust 里约定）。
+// 两者都是**显式参数**（口径），不是实现里的常数——设计 §2.1
+// 「数值稳定性写成公式或显式参数，进入口径，不藏在实现里」。节点没给这两个操作数时，
+// 求值器按名从 `node.params` 取（见 `evaluate::ops::bind_parameters`）：
+// 写进 params 的字面量以**它所喂的那个量的单位**计（端口声明），所以 `b` 与 `x` 同单位。
+formula affine<u>(x: u, a: scalar, b: u) -> u = a * x + b
+
+// 常量源：值来自 IR 文档的 `params.<名字>`（`@source=`），单位是**它所要喂的那个量的单位**
+// （端口声明）；这是「把字面量写进 IR」而不是「把字面量算出来」，所以没有公式体，
+// 是一条带来源声明的结构原语。值原样交下去，不四舍五入、不从 f64 反推数字形态。
+declare atlas_const<u>(value: u) -> u @op="atlas.const" @source="value" @kernel="params.literal" @level=L2 @effect=read
+
+// —— 张量与集合的结构读数（触达产物本体；单位与类型仍由声明给出）——
+declare atlas_length<u>(x: u[]) -> count @op="atlas.length" @kernel="array.length" @level=L2 @effect=read
+declare atlas_overlap_count<u>(left: u[], right: u[]) -> count same_quantity @op="atlas.overlap_count" @kernel="set.overlap" @level=L2 @effect=read
+
+// —— 语料读数（读文件，触达产物：L1）——
+declare corpus_line_count(text: count[]) -> count @op="corpus.line_count" @family=corpus @kernel="corpus.file" @level=L1 @effect=read
+declare corpus_utf8_bytes(text: count[]) -> count @op="corpus.utf8_bytes" @family=corpus @kernel="corpus.file" @level=L1 @effect=read
+declare corpus_utf8_chars(text: count[]) -> count @op="corpus.utf8_chars" @family=corpus @kernel="corpus.file" @level=L1 @effect=read
+declare corpus_distinct_lines(text: count[]) -> count @op="corpus.distinct_lines" @family=corpus @kernel="corpus.file" @level=L1 @effect=read
+
+// —— 对象读数（读 L0 对象声明：L1，family=object）——
+// facet 的单位由对象声明自己给出，所以签名对单位多态（`u` 在这类边上取不到实例化，
+// 调用点就不核对返回单位——「不知道」不当成「不相等」）。
+declare atlas_object_facet<u>(o: u) -> u @op="atlas.object.facet" @family=object @kernel="object.facet" @level=L1 @effect=read
+declare atlas_object_has(o: scalar) -> boolean @op="atlas.object.has" @family=object @kernel="object.has" @level=L1 @effect=read

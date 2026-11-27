@@ -1,0 +1,498 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "AppliedEdit": {
+      "properties": {
+        "after": {
+          "type": "string"
+        },
+        "before": {
+          "type": "string"
+        },
+        "delta_frobenius": {
+          "format": "double",
+          "type": "number"
+        },
+        "drift_tolerance": {
+          "format": "double",
+          "type": "number"
+        },
+        "dtype": {
+          "type": "string"
+        },
+        "input_measurement": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "program": {
+          "type": "string"
+        },
+        "projected_within_tolerance": {
+          "type": "boolean"
+        },
+        "protected_rows": {
+          "items": {
+            "$ref": "#/definitions/MeasuredDrift"
+          },
+          "type": "array"
+        },
+        "target": {
+          "type": "string"
+        },
+        "within_tolerance": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "after",
+        "before",
+        "delta_frobenius",
+        "drift_tolerance",
+        "dtype",
+        "program",
+        "projected_within_tolerance",
+        "protected_rows",
+        "target",
+        "within_tolerance"
+      ],
+      "type": "object"
+    },
+    "ArmSearchOutcome": {
+      "description": "Outcome of one arm: either receipt + fitness, or the failure as data.",
+      "properties": {
+        "arm": {
+          "type": "string"
+        },
+        "edit": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/ModelEditResult"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "error": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "trajectory": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/TrajectoryMeasurement"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "arm"
+      ],
+      "type": "object"
+    },
+    "CaseProbability": {
+      "properties": {
+        "baseline": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/TrajectoryProbability"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "case": {
+          "$ref": "#/definitions/TrajectoryCase"
+        },
+        "observed": {
+          "$ref": "#/definitions/TrajectoryProbability"
+        }
+      },
+      "required": [
+        "case",
+        "observed"
+      ],
+      "type": "object"
+    },
+    "ContinuationProbability": {
+      "properties": {
+        "conditional_on_acceptance": {
+          "format": "double",
+          "type": "number"
+        },
+        "log_probability": {
+          "format": "double",
+          "type": "number"
+        },
+        "tokens": {
+          "items": {
+            "format": "uint",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "conditional_on_acceptance",
+        "log_probability",
+        "tokens"
+      ],
+      "type": "object"
+    },
+    "MeasuredDrift": {
+      "properties": {
+        "constraint": {
+          "type": "string"
+        },
+        "value": {
+          "description": "L2 norm of the actual stored update applied to each protected input row.",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "constraint",
+        "value"
+      ],
+      "type": "object"
+    },
+    "ModelEditResult": {
+      "properties": {
+        "edit": {
+          "$ref": "#/definitions/AppliedEdit"
+        },
+        "model": {
+          "$ref": "#/definitions/ModelRef"
+        },
+        "parent": {
+          "$ref": "#/definitions/ModelRef"
+        },
+        "schema": {
+          "type": "string"
+        },
+        "target": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/ModelTensorRef"
+            }
+          ],
+          "description": "Address used to edit the parent, not the corresponding address in the child."
+        }
+      },
+      "required": [
+        "edit",
+        "model",
+        "parent",
+        "schema",
+        "target"
+      ],
+      "type": "object"
+    },
+    "ModelRef": {
+      "properties": {
+        "digest": {
+          "description": "Digest of the model manifest in the task's content-addressed store.",
+          "type": "string"
+        },
+        "schema": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "digest",
+        "schema"
+      ],
+      "type": "object"
+    },
+    "ModelTensorRef": {
+      "properties": {
+        "model": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/ModelRef"
+            }
+          ],
+          "description": "Immutable model version that owns this address."
+        },
+        "schema": {
+          "description": "Identifies a TensorRef as an address in a specific model version.",
+          "type": "string"
+        },
+        "tensor": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/TensorRef"
+            }
+          ],
+          "description": "Exact tensor metadata and content digest from the model manifest."
+        }
+      },
+      "required": [
+        "model",
+        "schema",
+        "tensor"
+      ],
+      "type": "object"
+    },
+    "SearchProvenance": {
+      "properties": {
+        "backend": {
+          "type": "string"
+        },
+        "baseline_forward_passes": {
+          "description": "Actual seed decoder calls across this search, including any failed reference measurement. Older reports charged the seed per arm and omit the aggregate count.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "seed": {
+          "$ref": "#/definitions/ModelRef"
+        }
+      },
+      "required": [
+        "backend",
+        "seed"
+      ],
+      "type": "object"
+    },
+    "TensorRef": {
+      "description": "一个张量地址；不含载荷本身。",
+      "properties": {
+        "digest": {
+          "description": "载荷摘要；没有摘要就无法证明读的是同一份数据。",
+          "type": "string"
+        },
+        "dtype": {
+          "description": "元素类型（开放词表，如 `f32` / `bf16` / `int64`）。",
+          "type": "string"
+        },
+        "frame": {
+          "description": "坐标帧身份。",
+          "type": "string"
+        },
+        "key": {
+          "description": "容器内的张量名。",
+          "type": "string"
+        },
+        "meta": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "自由补充（分片、offset、gauge 提示……）。",
+          "type": "object"
+        },
+        "shape": {
+          "description": "形状；维度语义由 `frame` 与宿主产物解释，Atlas 不猜。",
+          "items": {
+            "format": "uint64",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "source": {
+          "description": "载荷容器定位符（safetensors / blob / store key / 任意）。",
+          "type": "string"
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Unit"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "单位；与承载它的输入或端口单位一致，不做隐式换算。"
+        }
+      },
+      "required": [
+        "digest",
+        "dtype",
+        "frame",
+        "key",
+        "shape",
+        "source"
+      ],
+      "type": "object"
+    },
+    "TrajectoryCase": {
+      "properties": {
+        "accepted": {
+          "description": "Accepted continuations constitute a prefix-free set. Repetitions count once.",
+          "items": {
+            "items": {
+              "format": "uint",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "type": "array"
+        },
+        "id": {
+          "type": "string"
+        },
+        "prefix": {
+          "items": {
+            "format": "uint",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "accepted",
+        "id",
+        "prefix"
+      ],
+      "type": "object"
+    },
+    "TrajectoryMeasurement": {
+      "properties": {
+        "provenance": {
+          "$ref": "#/definitions/TrajectoryProvenance"
+        },
+        "reference": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/ModelRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "schema": {
+          "type": "string"
+        },
+        "uncertainty": {
+          "type": "string"
+        },
+        "value": {
+          "items": {
+            "$ref": "#/definitions/CaseProbability"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "provenance",
+        "schema",
+        "uncertainty",
+        "value"
+      ],
+      "type": "object"
+    },
+    "TrajectoryProbability": {
+      "properties": {
+        "accepted_mass": {
+          "format": "double",
+          "type": "number"
+        },
+        "continuations": {
+          "items": {
+            "$ref": "#/definitions/ContinuationProbability"
+          },
+          "type": "array"
+        },
+        "log_accepted_mass": {
+          "description": "Log mass remains informative if `accepted_mass` underflows.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "accepted_mass",
+        "continuations"
+      ],
+      "type": "object"
+    },
+    "TrajectoryProvenance": {
+      "properties": {
+        "backend": {
+          "type": "string"
+        },
+        "baseline_forward_passes": {
+          "format": "uint",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "forward_passes": {
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "model": {
+          "$ref": "#/definitions/ModelRef"
+        }
+      },
+      "required": [
+        "backend",
+        "forward_passes",
+        "model"
+      ],
+      "type": "object"
+    },
+    "Unit": {
+      "type": "string"
+    }
+  },
+  "properties": {
+    "provenance": {
+      "$ref": "#/definitions/SearchProvenance"
+    },
+    "reference": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ModelRef"
+        }
+      ],
+      "description": "The seed version every trajectory is referenced against."
+    },
+    "schema": {
+      "type": "string"
+    },
+    "uncertainty": {
+      "description": "Measurement limitations stated instead of hidden.",
+      "type": "string"
+    },
+    "value": {
+      "description": "One outcome per declared arm, in declared order.",
+      "items": {
+        "$ref": "#/definitions/ArmSearchOutcome"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "provenance",
+    "reference",
+    "schema",
+    "uncertainty",
+    "value"
+  ],
+  "title": "ModelSearchReport",
+  "type": "object"
+}

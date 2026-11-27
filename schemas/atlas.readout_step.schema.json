@@ -1,0 +1,573 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "definitions": {
+    "Anchor": {
+      "additionalProperties": false,
+      "description": "Old probe with a fixed reference distribution and a one-sided loss allowance.",
+      "properties": {
+        "loss_limit": {
+          "description": "Maximum increase in negative log probability, in nats.",
+          "format": "double",
+          "type": "number"
+        },
+        "probe": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Probe"
+            }
+          ],
+          "description": "Current reading for this probe."
+        },
+        "reference_logits": {
+          "description": "Logits of the same probe at the reference checkpoint.",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "loss_limit",
+        "probe",
+        "reference_logits"
+      ],
+      "type": "object"
+    },
+    "Answer": {
+      "anyOf": [
+        {
+          "description": "The original integer representation for a one-action event.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        {
+          "description": "An event with explicitly enumerated accepted actions.",
+          "items": {
+            "format": "uint",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "type": "array"
+        }
+      ],
+      "description": "An accepted action or a nonempty set of accepted actions, by index."
+    },
+    "EventSearch": {
+      "description": "Search coverage when a probe accepts more than one action.",
+      "properties": {
+        "extent": {
+          "description": "Right endpoint of the searched line interval.",
+          "format": "double",
+          "type": "number"
+        },
+        "pending_intervals": {
+          "description": "Number of retained intervals whose bounds may still improve the best assessed point.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "target_nll_lower_bound": {
+          "description": "Lower bound on attainable target NLL within that search interval.",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "extent",
+        "pending_intervals",
+        "target_nll_lower_bound"
+      ],
+      "type": "object"
+    },
+    "Forecast": {
+      "description": "Forecast at a specific line coordinate.",
+      "properties": {
+        "id": {
+          "description": "Observation identity.",
+          "type": "string"
+        },
+        "logits": {
+          "description": "Forecast logits, in action order.",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "nll": {
+          "description": "Forecast negative log probability, in nats.",
+          "format": "double",
+          "type": "number"
+        },
+        "old_loss": {
+          "description": "Forecast increase in NLL from the original old-task reference, when applicable.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "logits",
+        "nll"
+      ],
+      "type": "object"
+    },
+    "Probe": {
+      "additionalProperties": false,
+      "description": "Terminal feature row and logits measured in the same checkpoint and action order.",
+      "properties": {
+        "answer": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Answer"
+            }
+          ],
+          "description": "The action or nonempty set of actions whose combined probability is measured."
+        },
+        "features": {
+          "description": "Frozen input to the readout.",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "id": {
+          "description": "Stable observation identity, including the prompt/condition when produced by a backend.",
+          "type": "string"
+        },
+        "logits": {
+          "description": "Observed logits in the declared frame.",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "answer",
+        "features",
+        "id",
+        "logits"
+      ],
+      "type": "object"
+    },
+    "ReadoutCaliber": {
+      "additionalProperties": false,
+      "description": "Caller controls for evaluating the proposed line and comparing it to observations.",
+      "properties": {
+        "logit_tolerance": {
+          "description": "Maximum absolute logit drift at the selected step for protected rows. Also the declared tolerance for a forecast versus a measured child logit.",
+          "format": "double",
+          "type": "number"
+        },
+        "loss_error_bound": {
+          "description": "Declared absolute error bound in nats for a difference of two NLLs.",
+          "format": "double",
+          "type": "number"
+        },
+        "max_bisections": {
+          "description": "Maximum midpoint evaluations per scalar search (boundary, minimum or event intervals).",
+          "format": "uint16",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "max_step": {
+          "description": "Positive line endpoint. The search starts from zero.",
+          "format": "double",
+          "type": "number"
+        },
+        "rate": {
+          "description": "Scale for a newly constructed target score direction.",
+          "format": "double",
+          "type": "number"
+        },
+        "relative_cutoff": {
+          "description": "Relative cutoff for the row span projection.",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "logit_tolerance",
+        "loss_error_bound",
+        "max_bisections",
+        "max_step",
+        "rate",
+        "relative_cutoff"
+      ],
+      "type": "object"
+    },
+    "ReadoutStepRequest": {
+      "additionalProperties": false,
+      "description": "Pure calculation with evidence supplied for a frozen encoder and affine head.",
+      "properties": {
+        "anchors": {
+          "description": "Old probes, with per-probe limits relative to the original checkpoint.",
+          "items": {
+            "$ref": "#/definitions/Anchor"
+          },
+          "type": "array"
+        },
+        "caliber": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/ReadoutCaliber"
+            }
+          ],
+          "description": "Step limits and numerical caliber."
+        },
+        "checkpoint": {
+          "description": "Checkpoint that supplied all current logits.",
+          "type": "string"
+        },
+        "direction": {
+          "description": "Proposed weight direction, in action-by-feature order. Absent uses the current target score.",
+          "items": {
+            "items": {
+              "format": "double",
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "fixed_anchors": {
+          "description": "IDs of old probes whose features have been added to the protected span.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "frame": {
+          "description": "Frozen encoder identity and feature/action coordinate frame.",
+          "type": "string"
+        },
+        "preserve_rows": {
+          "description": "Rows whose logits should remain fixed. Can encode a relation such as `[I I]`.",
+          "items": {
+            "items": {
+              "format": "double",
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "type": "array"
+        },
+        "provenance": {
+          "description": "Origin of the supplied logits, features, and frozen-readout assumptions.",
+          "type": "string"
+        },
+        "reference_checkpoint": {
+          "description": "Checkpoint for the original old-task tolerance bands.",
+          "type": "string"
+        },
+        "run_id": {
+          "description": "Run or experiment identity.",
+          "type": "string"
+        },
+        "schema": {
+          "description": "Must equal [`SCHEMA_READOUT_STEP_REQUEST`].",
+          "type": "string"
+        },
+        "split": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/RepairSplit"
+            }
+          ],
+          "description": "Development or explicitly opened study partition."
+        },
+        "target": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Probe"
+            }
+          ],
+          "description": "Probe to improve."
+        }
+      },
+      "required": [
+        "anchors",
+        "caliber",
+        "checkpoint",
+        "fixed_anchors",
+        "frame",
+        "preserve_rows",
+        "provenance",
+        "reference_checkpoint",
+        "run_id",
+        "schema",
+        "split",
+        "target"
+      ],
+      "type": "object"
+    },
+    "RepairSplit": {
+      "description": "Partition of probes admitted to the repair calculation.",
+      "oneOf": [
+        {
+          "description": "A development panel.",
+          "enum": [
+            "dev"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "An opened panel explicitly repurposed for repair.",
+          "enum": [
+            "post_unseal"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "StepReading": {
+      "description": "Feasibility and forecast in the requested frame.",
+      "properties": {
+        "direction": {
+          "description": "Projected direction before multiplication by the step, in action-by-feature order.",
+          "items": {
+            "items": {
+              "format": "double",
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "type": "array"
+        },
+        "event_search": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/EventSearch"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Interval coverage for a set-valued search. Singleton reports keep their original layout."
+        },
+        "fixed_logit_drift": {
+          "description": "Largest absolute predicted logit drift on fixed rows at `forecast_step`.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "forecast": {
+          "description": "Target followed by old probes in request order, evaluated at `forecast_step`.",
+          "items": {
+            "$ref": "#/definitions/Forecast"
+          },
+          "type": "array"
+        },
+        "forecast_step": {
+          "description": "Best evaluated target coordinate on the feasible interval.",
+          "format": "double",
+          "type": "number"
+        },
+        "limited_by_logit_drift": {
+          "description": "Whether the excluded upper endpoint also violates the fixed-row logit tolerance.",
+          "type": "boolean"
+        },
+        "limiting_anchors": {
+          "description": "Old probes violating the band at the upper endpoint, or at zero if it is infeasible.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "line_evaluations": {
+          "description": "Actual number of tested line coordinates, including target search.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "lower": {
+          "description": "Last assessed endpoint of a connected feasible prefix, when that prefix is certified.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "predicted_gain_nats": {
+          "description": "Target gain at `forecast_step`, in nats.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "status": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/StepStatus"
+            }
+          ],
+          "description": "Whether this calculation proposes a step."
+        },
+        "step": {
+          "description": "Step proposed for external evaluation. Null if the calculation found no supported step.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "target_minimum": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/TargetMinimum"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Location of the target minimum within the evaluated feasible interval."
+        },
+        "upper": {
+          "description": "An infeasible endpoint, absent if the requested maximum is feasible.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "direction",
+        "forecast",
+        "forecast_step",
+        "limited_by_logit_drift",
+        "limiting_anchors",
+        "line_evaluations",
+        "status"
+      ],
+      "type": "object"
+    },
+    "StepStatus": {
+      "description": "Status of the bounded, single-direction calculation.",
+      "oneOf": [
+        {
+          "description": "A feasible, improving step was found on the supplied line.",
+          "enum": [
+            "proposed"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Zero is outside the declared band. No search from zero was performed.",
+          "enum": [
+            "baseline_outside_band"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "No evaluated feasible candidate improved the target beyond the declared error bound.",
+          "enum": [
+            "no_resolved_gain"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "The search did not resolve a positive step within the fixed-row logit tolerance.",
+          "enum": [
+            "protection_unresolved"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "TargetMinimum": {
+      "description": "Bracket for the minimum target NLL over the evaluated feasible interval.",
+      "properties": {
+        "lower": {
+          "description": "Lower endpoint of the minimizer bracket.",
+          "format": "double",
+          "type": "number"
+        },
+        "upper": {
+          "description": "Upper endpoint of the minimizer bracket.",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "lower",
+        "upper"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "Versioned proposal that all consumers can recompute from its inputs.",
+  "properties": {
+    "authority": {
+      "description": "Proposal authority.",
+      "type": "string"
+    },
+    "proposal_digest": {
+      "description": "Digest of the typed proposal with this field cleared.",
+      "type": "string"
+    },
+    "provenance": {
+      "description": "Source of the input measurement.",
+      "type": "string"
+    },
+    "reference": {
+      "description": "Checkpoint supplying the original reference logits.",
+      "type": "string"
+    },
+    "request": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ReadoutStepRequest"
+        }
+      ],
+      "description": "Exact arguments used to produce the proposal."
+    },
+    "schema": {
+      "description": "Must equal [`SCHEMA_READOUT_STEP`].",
+      "type": "string"
+    },
+    "uncertainty": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ReadoutCaliber"
+        }
+      ],
+      "description": "Numerical comparison caliber declared by the caller."
+    },
+    "value": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/StepReading"
+        }
+      ],
+      "description": "Finite-step reading."
+    }
+  },
+  "required": [
+    "authority",
+    "proposal_digest",
+    "provenance",
+    "reference",
+    "request",
+    "schema",
+    "uncertainty",
+    "value"
+  ],
+  "title": "ReadoutStep",
+  "type": "object"
+}

@@ -1,0 +1,191 @@
+{
+  "source": "CLI 一级命令组的生产方/消费方式登记（2026-11-06）。纪律引擎按 main.rs 的分派分支反向核对：新增命令组必须在这里登记。consumer 必须**如实**标注：cli:output = crate 直连打印；cli:unified-export = 经 commands.rs 的 consume_value/emit_consumed 统一消费；cli:worker-stream = 走 worker NDJSON 流。声明 unified-export 的组必须在源码里真有调用。 PR 入口：新增命令组 = 登记本表 + main.rs 分派分支，目录自动暴露 native.<组>（component invoke / atlas_invoke / 任务 invoke 步骤直调），纪律引擎反向核对。",
+  "routes": {
+    "schema": {
+      "producer": "crate:atlas-registry",
+      "consumer": "cli:output",
+      "agent_access": "atlas_schema 查询注册类型与定义，批量磁盘导出由 CLI 完成。"
+    },
+    "protocol": {
+      "producer": "crate:atlas-core",
+      "consumer": "cli:output",
+      "agent_access": "atlas_environment 返回本机采用的 Worker 协议。"
+    },
+    "check": {
+      "producer": "crate:atlas-check",
+      "consumer": "cli:output",
+      "agent_access": "atlas_check 复算产物。列出源码检查规则和运行源码纪律属于 CLI 入口。"
+    },
+    "component": {
+      "producer": "component:catalog",
+      "consumer": "cli:output",
+      "agent_access": "atlas_catalog、atlas_invoke 与任务 invoke 步骤共用组件目录。注册定义、组合文件和索引管理另有 CLI 命令。"
+    },
+    "agent": {
+      "producer": "crate:atlas-cli",
+      "consumer": "cli:output",
+      "agent_access": "atlas_task 使用本机任务账本，atlas_live 接入驻留会话。启动宿主属于本机进程管理。"
+    },
+    "workspace": {
+      "producer": "crate:atlas-cli",
+      "consumer": "cli:output",
+      "agent_access": "启动本地工作台服务与桌面窗口，属于宿主入口。"
+    },
+    "capability": {
+      "producer": "component:capability",
+      "consumer": "cli:output",
+      "agent_access": "研究任务调用 capability.cooperate，其他已登记计算由 capability.* 提供。CLI 还负责计划文件、环境诊断和后端执行。"
+    },
+    "session": {
+      "producer": "component:session",
+      "consumer": "cli:output",
+      "agent_access": "session.* 提供已登记的结构化计算。会话文件的创建、追加、重验与投影由 session CLI 管理。"
+    },
+    "space": {
+      "producer": "crate:atlas-space",
+      "consumer": "cli:output",
+      "agent_access": "space.diagnose 计算模型空间的声明缺口。space region 的区域文件操作有专用 CLI 入口。"
+    },
+    "backend": {
+      "producer": "crate:atlas-backend",
+      "consumer": "cli:output",
+      "agent_access": "backend.* 提供解析和结果核验。本机后端登记、进程启动和输出文件属于 backend CLI 及配置的 Worker 传输。"
+    },
+    "compute": {
+      "producer": "crate:atlas-compute",
+      "consumer": "cli:output",
+      "agent_access": "compute.* 运行已登记的计算、比较和求解。CLI 还负责输入文件物化、执行后端选择和逐项解释。"
+    },
+    "formula": {
+      "producer": "crate:atlas-formula",
+      "consumer": "cli:output",
+      "agent_access": "公式签名在本清单内，计算图通过 compute.evaluate 求值。独立源码的编译、打包与注册表校验有专用 CLI。"
+    },
+    "observe": {
+      "producer": "crate:atlas-observe",
+      "consumer": "cli:output",
+      "agent_access": "观察通过 Worker 的 observe、capture、measure 获取。观察记录的导入、说明和文件聚合有专用 CLI。"
+    },
+    "query": {
+      "producer": "crate:atlas-compute",
+      "consumer": "cli:output",
+      "agent_access": "compute.solve 根据查询中的部分绑定求解。query CLI 还校验查询文件和求解结果。"
+    },
+    "response": {
+      "producer": "crate:atlas-space",
+      "consumer": "cli:output",
+      "agent_access": "response declare-source 和 contrast 对响应文件绑定来源或计算对比，保留专用 CLI。"
+    },
+    "explore": {
+      "producer": "crate:atlas-explore",
+      "consumer": "cli:output",
+      "agent_access": "explore.* 提供已登记的读数差、相对变化及符号一致性等计算。探索描述与复算文件可由 CLI 操作。"
+    },
+    "flow": {
+      "producer": "crate:atlas-flow",
+      "consumer": "cli:output",
+      "agent_access": "flow.* 提供已登记的流计算；相应文件的 CLI 使用方式以其命令帮助为准。"
+    },
+    "store": {
+      "producer": "crate:atlas-store",
+      "consumer": "cli:output",
+      "agent_access": "任务和组件通过 typed binding 引用对象。文件导入、枚举、导出已有 store 对象属于 store CLI。"
+    },
+    "plan": {
+      "producer": "crate:atlas-cli",
+      "consumer": "cli:output",
+      "agent_access": "旧式作业规格及计划文件入口，目标导向任务使用 atlas_task.research。"
+    },
+    "prescribe": {
+      "producer": "crate:atlas-prescribe",
+      "consumer": "cli:output",
+      "agent_access": "prescribe.* 提供已登记的训练参照、耦合和判定运算。不同文件组合与 CLI 选项需查看专用入口。"
+    },
+    "selfmeasure": {
+      "producer": "crate:atlas-selfmeasure",
+      "consumer": "cli:output",
+      "agent_access": "selfmeasure.* 接受模型声明。自测规格文件与 CLI 的呈现选项另行提供。"
+    },
+    "ledger": {
+      "producer": "crate:atlas-ledger",
+      "consumer": "cli:output",
+      "agent_access": "ledger.*、role.* 提供已登记的证据计算。CLI 还负责账本文件操作。"
+    },
+    "report": {
+      "producer": "crate:atlas-cli",
+      "consumer": "cli:output",
+      "agent_access": "作业快照的报告和终端呈现由 report CLI 提供，任务结果通过 atlas_task.result 读取。"
+    },
+    "tokens": {
+      "producer": "crate:atlas-tokens",
+      "consumer": "cli:output",
+      "agent_access": "tokens.coverage 计算 token 覆盖，调用使用该操作的类型化输入。"
+    },
+    "role": {
+      "producer": "crate:atlas-role",
+      "consumer": "cli:output",
+      "agent_access": "role.* 提供已登记的角色运算。"
+    },
+    "model": {
+      "producer": "python-worker",
+      "consumer": "cli:worker-stream",
+      "agent_access": "model.* 处理版本化模型对象。model CLI 的 Python 模型命令由 Worker 的 command 操作发现和执行。"
+    },
+    "foundry": {
+      "producer": "crate:atlas-cli",
+      "consumer": "cli:output",
+      "agent_access": "foundry.* 是显式研究工具，Worker 另有 foundry_specimen。CLI 可列出和检查本地标本。"
+    },
+    "recursion": {
+      "producer": "crate:atlas-recursion",
+      "consumer": "cli:output",
+      "agent_access": "recursion.* 提供已登记的回合、证据和改进提案。调用方决定是否执行外部工作。"
+    },
+    "measurement": {
+      "producer": "python-worker",
+      "consumer": "cli:worker-stream",
+      "agent_access": "Worker 的 measurement、capture 等采集原始数据。测量会话文件的合并与导出还有专用 CLI。"
+    },
+    "worker": {
+      "producer": "python-worker",
+      "consumer": "cli:worker-stream",
+      "agent_access": "显式任务 kind=worker 运行一次 Worker 请求。驻留控制通过 atlas_live 或 kind=live。"
+    },
+    "discipline": {
+      "producer": "python-discipline-engine",
+      "consumer": "cli:unified-export",
+      "agent_access": "面向源码检出的开发检查，专用 CLI。"
+    },
+    "ir": {
+      "producer": "python-ir-guard",
+      "consumer": "cli:unified-export",
+      "agent_access": "IR 文件格式、推导与源码规则有专用 CLI。内置公式的数值求值由 compute.evaluate 提供。"
+    },
+    "tool": {
+      "producer": "python-tool-modules",
+      "consumer": "cli:output",
+      "agent_access": "源码维护工具按本地模块发布，不作为通用 shell 接口提供给 Agent。"
+    },
+    "consume": {
+      "producer": "any-component-or-worker",
+      "consumer": "cli:unified-export",
+      "agent_access": "JSON/NDJSON 文件及标准输入的终端格式化入口。"
+    },
+    "rsi": {
+      "producer": "crate:atlas-recursion",
+      "consumer": "cli:output",
+      "agent_access": "已登记的 RSI 研究实验通过 rsi.*，具体清单以 catalog.operations 为准。结构文件解析和人读报告格式由 CLI 提供。"
+    },
+    "machine": {
+      "producer": "crate:atlas-recursion",
+      "consumer": "cli:output",
+      "agent_access": "整机实验由 machine.run，单项标本实验由 recursion.specimen_lab 提供。CLI 可组装预测/观测文件。"
+    }
+  },
+  "consumer_kinds": [
+    "cli:output",
+    "cli:unified-export",
+    "cli:worker-stream"
+  ],
+  "unified_export_source": "crates/atlas-cli/src/commands.rs"
+}

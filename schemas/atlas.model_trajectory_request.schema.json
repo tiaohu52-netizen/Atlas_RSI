@@ -1,0 +1,55 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "TrajectoryCase": {
+      "properties": {
+        "accepted": {
+          "description": "Accepted continuations constitute a prefix-free set. Repetitions count once.",
+          "items": {
+            "items": {
+              "format": "uint",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "type": "array"
+        },
+        "id": {
+          "type": "string"
+        },
+        "prefix": {
+          "items": {
+            "format": "uint",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "accepted",
+        "id",
+        "prefix"
+      ],
+      "type": "object"
+    }
+  },
+  "properties": {
+    "cases": {
+      "items": {
+        "$ref": "#/definitions/TrajectoryCase"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "cases",
+    "schema"
+  ],
+  "title": "TrajectoryRequest",
+  "type": "object"
+}

@@ -1,0 +1,2 @@
+/// 后验收缩率 `n^{−α/(2α+1)}`。
+formula bayes_contraction(n: scalar, alpha: scalar) -> scalar = exp(-alpha / (2.0 * alpha + 1.0) * log(n))

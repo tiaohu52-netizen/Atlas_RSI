@@ -1,0 +1,155 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "BackendGap": {
+      "description": "一个具名缺口。",
+      "properties": {
+        "id": {
+          "description": "缺的 schema、访问面或估计器 id（开放词表）。",
+          "type": "string"
+        },
+        "kind": {
+          "description": "`schema` / `surface` / `estimator`。",
+          "type": "string"
+        },
+        "required_by": {
+          "description": "哪些 operation 需要它。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "required_by"
+      ],
+      "type": "object"
+    },
+    "BackendRouteProvenance": {
+      "description": "路线请求的版本信息；地图必须逐字段匹配才可消费。",
+      "properties": {
+        "catalog_digest": {
+          "description": "catalog 摘要（注册 operation/端口/schema 内容）。",
+          "type": "string"
+        },
+        "code_version": {
+          "description": "代码版本（地图按此失效）。",
+          "type": "string"
+        },
+        "environment": {
+          "description": "环境指纹（设备、运行时、worker 版本……由调用方定义）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "catalog_digest",
+        "code_version",
+        "environment"
+      ],
+      "type": "object"
+    },
+    "BackendUnlocks": {
+      "description": "补上缺口能走到哪。",
+      "properties": {
+        "evidence_ceiling": {
+          "default": "",
+          "description": "能提供的最高证据等级声明；空或 `none` = 不声称。",
+          "type": "string"
+        },
+        "target_schemas": {
+          "default": [],
+          "description": "补上后新增可达的 schema。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "ComputedArtifact": {
+      "description": "已经算出来的部分。",
+      "properties": {
+        "artifact": {
+          "description": "artifact 指针（路径、uri 或 digest）。",
+          "type": "string"
+        },
+        "status": {
+          "description": "`ready` / `cached` / 任意声明状态。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "artifact",
+        "status"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "`atlas.capability_backend_request/1`：把 `needs_backend` 从自由文本升级为请求对象。",
+  "properties": {
+    "blocked_plan": {
+      "description": "被阻断的计划指针。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "computed_so_far": {
+      "description": "已算出的部分；允许为空（确实什么都还没算）。",
+      "items": {
+        "$ref": "#/definitions/ComputedArtifact"
+      },
+      "type": "array"
+    },
+    "id": {
+      "description": "请求 id。",
+      "type": "string"
+    },
+    "meta": {
+      "additionalProperties": true,
+      "default": {},
+      "description": "自由补充。",
+      "type": "object"
+    },
+    "missing": {
+      "description": "具名缺口；空 = 没有后端需求，结论只能 `undetermined`。",
+      "items": {
+        "$ref": "#/definitions/BackendGap"
+      },
+      "type": "array"
+    },
+    "provenance": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/BackendRouteProvenance"
+        }
+      ],
+      "description": "版本信息；地图按它匹配。"
+    },
+    "schema": {
+      "description": "Schema id; must equal [`SCHEMA_BACKEND_ROUTE_REQUEST`].",
+      "type": "string"
+    },
+    "unlocks": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/BackendUnlocks"
+        }
+      ],
+      "description": "补上缺口能走到哪。"
+    }
+  },
+  "required": [
+    "computed_so_far",
+    "id",
+    "missing",
+    "provenance",
+    "schema",
+    "unlocks"
+  ],
+  "title": "BackendRouteRequest",
+  "type": "object"
+}

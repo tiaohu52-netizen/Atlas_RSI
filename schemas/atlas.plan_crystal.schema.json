@@ -1,0 +1,527 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "ArtifactRef": {
+      "description": "一次工件消费的类型化引用。\n\n`digest` 是内容寻址，`id` 是运行标识；两者一起唯一定位一次产物。",
+      "properties": {
+        "digest": {
+          "description": "内容地址；必须是 `sha256:` 前缀加 64 位小写十六进制。",
+          "type": "string"
+        },
+        "id": {
+          "description": "生成方给的对象或运行标识；去首尾空白后必须非空。",
+          "type": "string"
+        },
+        "kind": {
+          "description": "生成方自述的稳定种类名：去首尾空白后非空、无控制字符、不超过 64 个字符。",
+          "type": "string"
+        },
+        "level": {
+          "description": "证据层级；必须是 [`LEVEL_OBJECT`]、[`LEVEL_MEASUREMENT`]、 [`LEVEL_DERIVED`]、[`LEVEL_VERDICT`] 之一。",
+          "type": "string"
+        },
+        "precision": {
+          "description": "虚构模型精度合同层级；`Some` 时必须是 P0–P4 之一， `None` 表示该引用不参与精度合同。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "schema": {
+          "description": "产物契约 id；去首尾空白后必须非空。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "digest",
+        "id",
+        "kind",
+        "level",
+        "schema"
+      ],
+      "type": "object"
+    },
+    "CompositionDefinition": {
+      "description": "A composition promoted to a registered, versioned operation./// The definition is data: it declares the public ports, the DAG, and the operation versions it was registered against. Execution still goes through `atlas-assembly` and preserves every inner step receipt.",
+      "properties": {
+        "id": {
+          "description": "Globally stable operation id.",
+          "type": "string"
+        },
+        "inputs": {
+          "description": "Public input ports. Each port name is a global binding used by steps.",
+          "items": {
+            "$ref": "#/definitions/Port"
+          },
+          "type": "array"
+        },
+        "locked_operations": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {},
+          "description": "Operation versions resolved at registration time.",
+          "type": "object"
+        },
+        "outputs": {
+          "description": "Step ids whose outputs are retained.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "schema": {
+          "description": "Schema id.",
+          "type": "string"
+        },
+        "steps": {
+          "description": "Ordered DAG steps.",
+          "items": {
+            "$ref": "#/definitions/CompositionStep"
+          },
+          "type": "array"
+        },
+        "typed_output": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/TypedOutput"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Declared typed terminal value: the composition is a **producer of that schema**, not only of the FC1 result envelope.\n\nThis is the edge that lets a crystallized path re-enter `capability plan`, `capability closure` and `capability discover`: a composition without a declared typed output produces `atlas.composition_result/1`, which no domain consumer eats. The step receipts stay in the operation provenance either way."
+        },
+        "version": {
+          "description": "Operation contract version.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "inputs",
+        "outputs",
+        "schema",
+        "steps",
+        "version"
+      ],
+      "type": "object"
+    },
+    "CompositionStep": {
+      "description": "A DAG composition step. Steps execute only from explicit named bindings.",
+      "properties": {
+        "id": {
+          "description": "Local step id.",
+          "type": "string"
+        },
+        "inputs": {
+          "additionalProperties": {
+            "$ref": "#/definitions/InputValue"
+          },
+          "description": "Named input sources; composition resolves these before invocation.",
+          "type": "object"
+        },
+        "operation": {
+          "description": "Operation invoked by this step.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "inputs",
+        "operation"
+      ],
+      "type": "object"
+    },
+    "CrystalCandidate": {
+      "description": "One proposed composition path.",
+      "properties": {
+        "composition": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/CompositionDefinition"
+            }
+          ],
+          "description": "Proposed definition; registration still requires static checks and adjudication."
+        },
+        "conditioned": {
+          "description": "Condition keys whose value varies across lineage; must stay explicit.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "conditions": {
+          "additionalProperties": {
+            "additionalProperties": {
+              "format": "uint64",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "type": "object"
+          },
+          "description": "Condition key -> value -> occurrence count.",
+          "type": "object"
+        },
+        "count": {
+          "description": "Number of receipts supporting this path.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "digest": {
+          "description": "sha256 of `path`.",
+          "type": "string"
+        },
+        "lineage": {
+          "description": "Every contributing receipt.",
+          "items": {
+            "$ref": "#/definitions/CrystalLineage"
+          },
+          "type": "array"
+        },
+        "path": {
+          "description": "Canonical structural path (deterministic JSON, no node ids).",
+          "type": "string"
+        }
+      },
+      "required": [
+        "composition",
+        "conditioned",
+        "conditions",
+        "count",
+        "digest",
+        "lineage",
+        "path"
+      ],
+      "type": "object"
+    },
+    "CrystalLineage": {
+      "description": "One receipt contributing to a proposal.",
+      "properties": {
+        "conditions": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Conditions observed in that execution.",
+          "type": "object"
+        },
+        "execution_id": {
+          "description": "Execution identity of the contributing receipt（回执缺省时缺席）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "plan_id": {
+          "description": "Plan id of the contributing receipt.",
+          "type": "string"
+        },
+        "result_id": {
+          "description": "Result id of the contributing receipt.",
+          "type": "string"
+        },
+        "roots": {
+          "description": "Roots produced in that execution.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "support": {
+          "description": "贡献这条血缘的回执当时的 upstream 原样带入。\n\n省略即视为空；不同执行的工件版本可以不同，support 属于每条贡献记录。",
+          "items": {
+            "$ref": "#/definitions/ArtifactRef"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "conditions",
+        "plan_id",
+        "result_id",
+        "roots"
+      ],
+      "type": "object"
+    },
+    "InputValue": {
+      "description": "Inline or content-addressed input. Missing is not an implicit null.",
+      "oneOf": [
+        {
+          "description": "Full typed JSON value.",
+          "properties": {
+            "kind": {
+              "enum": [
+                "inline"
+              ],
+              "type": "string"
+            },
+            "value": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/TypedValue"
+                }
+              ],
+              "description": "Typed value."
+            }
+          },
+          "required": [
+            "kind",
+            "value"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Existing store object. Expected schema must be declared by the caller.",
+          "properties": {
+            "kind": {
+              "enum": [
+                "artifact"
+              ],
+              "type": "string"
+            },
+            "object": {
+              "description": "Content-addressed object id, with optional sha256 prefix.",
+              "type": "string"
+            },
+            "schema": {
+              "description": "Declared schema identity.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "object",
+            "schema"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Resolve a named global input or a previous step's typed output.",
+          "properties": {
+            "kind": {
+              "enum": [
+                "named"
+              ],
+              "type": "string"
+            },
+            "name": {
+              "description": "Global/step binding name.",
+              "type": "string"
+            },
+            "schema": {
+              "description": "Expected schema identity.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "name",
+            "schema"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Step output grouped under its operation output schema; status stays separate.",
+          "properties": {
+            "kind": {
+              "enum": [
+                "step"
+              ],
+              "type": "string"
+            },
+            "pointer": {
+              "description": "JSON Pointer inside that step's value; empty means the whole value.",
+              "type": "string"
+            },
+            "schema": {
+              "description": "Schema of the extracted value.",
+              "type": "string"
+            },
+            "step": {
+              "description": "Ready step id.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "pointer",
+            "schema",
+            "step"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Extract a JSON Pointer from another typed value/artifact.",
+          "properties": {
+            "kind": {
+              "enum": [
+                "extract"
+              ],
+              "type": "string"
+            },
+            "pointer": {
+              "description": "RFC 6901 JSON Pointer.",
+              "type": "string"
+            },
+            "schema": {
+              "description": "Extracted value's schema identity.",
+              "type": "string"
+            },
+            "source": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/InputValue"
+                }
+              ],
+              "description": "Source value binding."
+            }
+          },
+          "required": [
+            "kind",
+            "pointer",
+            "schema",
+            "source"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "An explicit unavailable value, with an unlock reason.",
+          "properties": {
+            "kind": {
+              "enum": [
+                "missing"
+              ],
+              "type": "string"
+            },
+            "reason": {
+              "description": "Why it is unavailable and how to unlock it.",
+              "type": "string"
+            },
+            "schema": {
+              "description": "Schema that would be required.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "reason",
+            "schema"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "Port": {
+      "description": "An operation input/output socket.",
+      "properties": {
+        "description": {
+          "description": "What this value means and how it may be consumed.",
+          "type": "string"
+        },
+        "name": {
+          "description": "Name used in an operation invocation.",
+          "type": "string"
+        },
+        "required": {
+          "description": "Whether the operation can return needs_input without it.",
+          "type": "boolean"
+        },
+        "schema": {
+          "description": "Required value schema id; a version is part of identity.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "description",
+        "name",
+        "required",
+        "schema"
+      ],
+      "type": "object"
+    },
+    "TypedOutput": {
+      "description": "One step whose value is the composition's typed output.",
+      "properties": {
+        "schema": {
+          "description": "Schema the invoking operation declares and returns.",
+          "type": "string"
+        },
+        "step": {
+          "description": "Step id providing the value; must also appear in `outputs`.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema",
+        "step"
+      ],
+      "type": "object"
+    },
+    "TypedValue": {
+      "description": "A named JSON evidence value with a stable schema identity.",
+      "properties": {
+        "schema": {
+          "description": "Stable schema id, including version.",
+          "type": "string"
+        },
+        "value": {
+          "description": "Actual evidence value. Missing is a separate ValueState."
+        }
+      },
+      "required": [
+        "schema",
+        "value"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "Crystallization result.",
+  "properties": {
+    "below_threshold": {
+      "description": "Path groups rejected for insufficient support.",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "candidates": {
+      "description": "Proposals meeting the threshold.",
+      "items": {
+        "$ref": "#/definitions/CrystalCandidate"
+      },
+      "type": "array"
+    },
+    "meta": {
+      "additionalProperties": true,
+      "default": {},
+      "description": "Open metadata.",
+      "type": "object"
+    },
+    "schema": {
+      "description": "Schema id; must equal [`SCHEMA_PLAN_CRYSTAL`].",
+      "type": "string"
+    },
+    "threshold": {
+      "description": "Support threshold used.",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "unresolved": {
+      "default": [],
+      "description": "Operation ids whose version was not supplied; such paths cannot be proposed.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "below_threshold",
+    "candidates",
+    "schema",
+    "threshold"
+  ],
+  "title": "PlanCrystal",
+  "type": "object"
+}

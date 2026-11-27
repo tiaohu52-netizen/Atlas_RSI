@@ -1,0 +1,5 @@
+/// 激活稀疏性 `1 − 激活率`。
+formula actsparsity_rate(activation_rate: scalar) -> scalar = 1.0 - activation_rate
+
+/// 死神经元期望数 `稀疏性 × 神经元数`。
+formula actsparsity_dead_neurons(sparsity: scalar, neurons: scalar) -> scalar = sparsity * neurons

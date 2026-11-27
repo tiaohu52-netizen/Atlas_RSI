@@ -1,0 +1,72 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "读数（产物 `atlas.fmm/1`）。",
+  "properties": {
+    "barnes_hut_error": {
+      "description": "Barnes–Hut opening angle 误差 `θ²`（若给 θ）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "direct_flops_order": {
+      "description": "直接求和运算量级 `N²`。",
+      "format": "double",
+      "type": "number"
+    },
+    "fmm_flops_order": {
+      "description": "FMM 运算量级 `N`。",
+      "format": "double",
+      "type": "number"
+    },
+    "n": {
+      "description": "点数。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "provenance": {
+      "description": "输入来源与级别。"
+    },
+    "reason": {
+      "description": "非 ready 时必填。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "产物 schema 标识。",
+      "type": "string"
+    },
+    "speedup_ratio": {
+      "description": "运算量比（FMM / 直接）。",
+      "format": "double",
+      "type": "number"
+    },
+    "status": {
+      "description": "`ready` / `missing` / `undetermined` / `needs_backend`。",
+      "type": "string"
+    },
+    "truncation_error": {
+      "description": "p 阶截断误差 `(a/r)^p`（若给参与尺度比）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "direct_flops_order",
+    "fmm_flops_order",
+    "n",
+    "provenance",
+    "schema",
+    "speedup_ratio",
+    "status"
+  ],
+  "title": "Fmm",
+  "type": "object"
+}

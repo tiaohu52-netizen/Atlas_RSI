@@ -1,0 +1,223 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "AppliedEdit": {
+      "properties": {
+        "after": {
+          "type": "string"
+        },
+        "before": {
+          "type": "string"
+        },
+        "delta_frobenius": {
+          "format": "double",
+          "type": "number"
+        },
+        "drift_tolerance": {
+          "format": "double",
+          "type": "number"
+        },
+        "dtype": {
+          "type": "string"
+        },
+        "input_measurement": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "program": {
+          "type": "string"
+        },
+        "projected_within_tolerance": {
+          "type": "boolean"
+        },
+        "protected_rows": {
+          "items": {
+            "$ref": "#/definitions/MeasuredDrift"
+          },
+          "type": "array"
+        },
+        "target": {
+          "type": "string"
+        },
+        "within_tolerance": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "after",
+        "before",
+        "delta_frobenius",
+        "drift_tolerance",
+        "dtype",
+        "program",
+        "projected_within_tolerance",
+        "protected_rows",
+        "target",
+        "within_tolerance"
+      ],
+      "type": "object"
+    },
+    "MeasuredDrift": {
+      "properties": {
+        "constraint": {
+          "type": "string"
+        },
+        "value": {
+          "description": "L2 norm of the actual stored update applied to each protected input row.",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "constraint",
+        "value"
+      ],
+      "type": "object"
+    },
+    "ModelRef": {
+      "properties": {
+        "digest": {
+          "description": "Digest of the model manifest in the task's content-addressed store.",
+          "type": "string"
+        },
+        "schema": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "digest",
+        "schema"
+      ],
+      "type": "object"
+    },
+    "ModelTensorRef": {
+      "properties": {
+        "model": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/ModelRef"
+            }
+          ],
+          "description": "Immutable model version that owns this address."
+        },
+        "schema": {
+          "description": "Identifies a TensorRef as an address in a specific model version.",
+          "type": "string"
+        },
+        "tensor": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/TensorRef"
+            }
+          ],
+          "description": "Exact tensor metadata and content digest from the model manifest."
+        }
+      },
+      "required": [
+        "model",
+        "schema",
+        "tensor"
+      ],
+      "type": "object"
+    },
+    "TensorRef": {
+      "description": "一个张量地址；不含载荷本身。",
+      "properties": {
+        "digest": {
+          "description": "载荷摘要；没有摘要就无法证明读的是同一份数据。",
+          "type": "string"
+        },
+        "dtype": {
+          "description": "元素类型（开放词表，如 `f32` / `bf16` / `int64`）。",
+          "type": "string"
+        },
+        "frame": {
+          "description": "坐标帧身份。",
+          "type": "string"
+        },
+        "key": {
+          "description": "容器内的张量名。",
+          "type": "string"
+        },
+        "meta": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "自由补充（分片、offset、gauge 提示……）。",
+          "type": "object"
+        },
+        "shape": {
+          "description": "形状；维度语义由 `frame` 与宿主产物解释，Atlas 不猜。",
+          "items": {
+            "format": "uint64",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "source": {
+          "description": "载荷容器定位符（safetensors / blob / store key / 任意）。",
+          "type": "string"
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Unit"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "单位；与承载它的输入或端口单位一致，不做隐式换算。"
+        }
+      },
+      "required": [
+        "digest",
+        "dtype",
+        "frame",
+        "key",
+        "shape",
+        "source"
+      ],
+      "type": "object"
+    },
+    "Unit": {
+      "type": "string"
+    }
+  },
+  "properties": {
+    "edit": {
+      "$ref": "#/definitions/AppliedEdit"
+    },
+    "model": {
+      "$ref": "#/definitions/ModelRef"
+    },
+    "parent": {
+      "$ref": "#/definitions/ModelRef"
+    },
+    "schema": {
+      "type": "string"
+    },
+    "target": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ModelTensorRef"
+        }
+      ],
+      "description": "Address used to edit the parent, not the corresponding address in the child."
+    }
+  },
+  "required": [
+    "edit",
+    "model",
+    "parent",
+    "schema",
+    "target"
+  ],
+  "title": "ModelEditResult",
+  "type": "object"
+}

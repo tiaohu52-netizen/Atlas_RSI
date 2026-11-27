@@ -1,0 +1,267 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "GeometryOperation": {
+      "description": "三个新增 operation 的判别子。",
+      "oneOf": [
+        {
+          "description": "TwoNN 内禀维数。",
+          "enum": [
+            "intrinsic_dimension"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Platonic 种群收敛。",
+          "enum": [
+            "convergence"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "相对表征零样本缝合。",
+          "enum": [
+            "stitch"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "RowAlignment": {
+      "description": "显式行对齐声明（与 J8 `representation.compare` 同口径）。",
+      "properties": {
+        "declaration": {
+          "description": "必须明确为 `same_sample_ids_same_order`。",
+          "type": "string"
+        },
+        "left_sample_ids": {
+          "description": "左侧矩阵每一行对应的样本 ID。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "right_sample_ids": {
+          "description": "右侧矩阵每一行对应的样本 ID。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "declaration",
+        "left_sample_ids",
+        "right_sample_ids"
+      ],
+      "type": "object"
+    },
+    "Split": {
+      "description": "train / test 行索引划分；索引由调用方声明，不在代码里假设比例。",
+      "properties": {
+        "test": {
+          "description": "测试行索引。",
+          "items": {
+            "format": "uint",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "train": {
+          "description": "训练行索引。",
+          "items": {
+            "format": "uint",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "test",
+        "train"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "请求端口 `atlas.representation_geometry_request/1`。\n\n三个 operation 共用一份请求结构，由 [`GeometryOperation`] 判别；未使用的字段保持 `None`。所有数值都是调用方提供的事实，本 crate 不采集、不推断。",
+  "properties": {
+    "activations": {
+      "description": "单路激活矩阵（内禀维数用），行是样本、列是特征。",
+      "items": {
+        "items": {
+          "format": "double",
+          "type": "number"
+        },
+        "type": "array"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "activations_a": {
+      "description": "模型 A 的激活矩阵（缝合用）。",
+      "items": {
+        "items": {
+          "format": "double",
+          "type": "number"
+        },
+        "type": "array"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "activations_b": {
+      "description": "模型 B 的激活矩阵（缝合用）。",
+      "items": {
+        "items": {
+          "format": "double",
+          "type": "number"
+        },
+        "type": "array"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "anchor_idx": {
+      "description": "固定 anchor 行索引（缝合用）。",
+      "items": {
+        "format": "uint",
+        "minimum": 0.0,
+        "type": "integer"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "baseline_population": {
+      "description": "s=0 独立基线种群（收敛增益的参照）。",
+      "items": {
+        "items": {
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "type": "array"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "discard": {
+      "description": "TwoNN 尾部丢弃比例，必须属于 (0,1)（内禀维数用）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "null_band": {
+      "description": "调用方声明的置换零带；**不**作为收敛增益的基线。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "operation": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/GeometryOperation"
+        }
+      ],
+      "description": "要执行的 operation。"
+    },
+    "population": {
+      "description": "激活种群（收敛用），所有矩阵行对齐。",
+      "items": {
+        "items": {
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "type": "array"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "provenance": {
+      "description": "输入来源声明；不得暗示未发生的模型采集。",
+      "type": "string"
+    },
+    "ridge_lambda": {
+      "description": "ridge 正则化系数，必须非负有限（缝合用）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "row_alignment": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/RowAlignment"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "行对齐声明（缝合用，必须声明）。"
+    },
+    "schema": {
+      "description": "schema 标识。",
+      "type": "string"
+    },
+    "split": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/Split"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "train / test 划分（缝合用）。"
+    },
+    "standard_error": {
+      "description": "收敛增益的调用方声明标准误；缺省记 `Undetermined`。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "target": {
+      "description": "readout 目标（缝合用），长度等于行数。",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "operation",
+    "provenance",
+    "schema"
+  ],
+  "title": "RepresentationGeometryRequest",
+  "type": "object"
+}

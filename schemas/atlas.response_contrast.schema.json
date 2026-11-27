@@ -1,0 +1,1250 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "ContextOrigin": {
+      "description": "观测口径（`measurement_context`）的出处。\n\n**为什么必须在类型上区分**：口径字段一致只说明「两侧写了一样的话」。 上游测量产物写下的口径是**见证**（worker 在取量当时记录的事实）； 调用方手填的口径只是**声明**——它能暴露冲突（两侧声明不同当然不可比）， 但不能证明两侧的观测条件真的相同。把声明当见证，等于让一份手写 JSON 替测量执行器作证。",
+      "oneOf": [
+        {
+          "description": "上游测量产物记录：worker bundle 的口径，或由 bundle 观测输入派生出的 计算上下文（lineage 指回具体的 bundle 来源）。",
+          "enum": [
+            "witness"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "调用方声明：手填的 `measurement_context`、没有 bundle 来源的输入声明、 或未经独立复算的外部执行口径。",
+          "enum": [
+            "declared"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "未声明出处（历史产物、或不携带观测口径的比较侧）。",
+          "enum": [
+            "unknown"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "ContrastBaseline": {
+      "description": "Baseline reference and its repeat noise.",
+      "properties": {
+        "id": {
+          "description": "Baseline id.",
+          "type": "string"
+        },
+        "nll": {
+          "description": "Mean baseline NLL.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "repeat_nll_abs_noise": {
+          "description": "Repeated-forward mean absolute NLL difference.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "split": {
+          "description": "Split name.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "split"
+      ],
+      "type": "object"
+    },
+    "ContrastInput": {
+      "description": "One side of the input evidence.",
+      "properties": {
+        "device": {
+          "description": "Execution device.",
+          "type": "string"
+        },
+        "digest": {
+          "description": "SHA-256 of the artifact bytes.",
+          "type": "string"
+        },
+        "dtype": {
+          "description": "Execution dtype.",
+          "type": "string"
+        },
+        "frame_a": {
+          "description": "Space A frame.",
+          "type": "string"
+        },
+        "frame_b": {
+          "description": "Space B frame.",
+          "type": "string"
+        },
+        "kind_a": {
+          "description": "Space A kind.",
+          "type": "string"
+        },
+        "kind_b": {
+          "description": "Space B kind.",
+          "type": "string"
+        },
+        "log_prob_dtype": {
+          "description": "Log-probability dtype.",
+          "type": "string"
+        },
+        "model_architecture": {
+          "description": "Model architecture.",
+          "type": "string"
+        },
+        "model_digest": {
+          "description": "Model digest declared by the response batch.",
+          "type": "string"
+        },
+        "model_revision": {
+          "description": "Model revision.",
+          "type": "string"
+        },
+        "negative_kl_policy": {
+          "default": "",
+          "description": "How negative KL values are treated.",
+          "type": "string"
+        },
+        "path": {
+          "description": "Artifact path as given to the CLI.",
+          "type": "string"
+        },
+        "repeat_noise_scope": {
+          "default": "",
+          "description": "Which noise the declared repeat covers.",
+          "type": "string"
+        },
+        "response_id": {
+          "description": "`atlas.response/1` batch id.",
+          "type": "string"
+        },
+        "seed": {
+          "description": "Declaration seed.",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "space_a": {
+          "description": "Space A id.",
+          "type": "string"
+        },
+        "space_b": {
+          "description": "Space B id.",
+          "type": "string"
+        },
+        "target_a": {
+          "description": "Space A target.",
+          "type": "string"
+        },
+        "target_b": {
+          "description": "Space B target.",
+          "type": "string"
+        },
+        "task_anchor": {
+          "description": "Scored anchor.",
+          "type": "string"
+        },
+        "task_objective": {
+          "description": "Task objective.",
+          "type": "string"
+        },
+        "task_output_probe": {
+          "description": "Output probe.",
+          "type": "string"
+        },
+        "task_reduction": {
+          "description": "Aggregation rule.",
+          "type": "string"
+        },
+        "unit": {
+          "description": "Metric unit.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "device",
+        "digest",
+        "dtype",
+        "frame_a",
+        "frame_b",
+        "kind_a",
+        "kind_b",
+        "log_prob_dtype",
+        "model_architecture",
+        "model_digest",
+        "model_revision",
+        "path",
+        "response_id",
+        "seed",
+        "space_a",
+        "space_b",
+        "target_a",
+        "target_b",
+        "task_anchor",
+        "task_objective",
+        "task_output_probe",
+        "task_reduction",
+        "unit"
+      ],
+      "type": "object"
+    },
+    "ContrastObservation": {
+      "description": "报告记录的观测口径及其出处。\n\n`conditions` 原样从批次声明里读出（缺失保持缺失），`origin` 由产出路径判定：\n\n- 批次写了至少一个观测字段 ⇒ `declared`：能暴露冲突，不能证明相同； - 批次没有观测块（含空块）⇒ `unknown`：连声明都没有； - 有上游测量记录 ⇒ `witness`（生产者：`atlas response declare-source`，2026-11-16 接通）。",
+      "properties": {
+        "batch_identity": {
+          "description": "Algorithm used to compute each sample's batch digest.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "cache_position": {
+          "description": "KV-cache position of this reading, when a cache was used.",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "device": {
+          "description": "Execution device the reading was produced on.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "dtype": {
+          "description": "Numerical dtype the reading was produced in (worker `source_dtype`).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "eval_pos": {
+          "description": "Output positions that were scored.",
+          "items": {
+            "format": "uint64",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "invocation": {
+          "description": "Call index for a repeated invocation at the same position.",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "origin": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/ContextOrigin"
+            }
+          ],
+          "default": "unknown",
+          "description": "口径出处。"
+        },
+        "phase": {
+          "description": "Generation phase this reading belongs to (`prefill` / `decode`).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "samples": {
+          "description": "Rows that actually entered the reading.",
+          "items": {
+            "$ref": "#/definitions/ResponseSample"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "witness": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/ObservationWitness"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "上游测量记录；`origin = witness` 时必须存在。"
+        }
+      },
+      "type": "object"
+    },
+    "ContrastOutcome": {
+      "type": "string"
+    },
+    "ContrastPair": {
+      "description": "One matched contrast between two spaces.",
+      "properties": {
+        "direction_a": {
+          "description": "Direction A id.",
+          "type": "string"
+        },
+        "direction_b": {
+          "description": "Direction B id.",
+          "type": "string"
+        },
+        "domain": {
+          "description": "Alphas present on both sides.",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "kind": {
+          "description": "Direction kind shared by both sides.",
+          "type": "string"
+        },
+        "max_relative_residual": {
+          "description": "Max absolute residual divided by max |b|.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "per_text_sign_agreement": {
+          "description": "Share of per-text NLL changes with the same sign on both sides.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "points": {
+          "description": "Matched points.",
+          "items": {
+            "$ref": "#/definitions/ContrastPoint"
+          },
+          "type": "array"
+        },
+        "r2": {
+          "description": "Centered R² of `b` around the fitted line; absent when `b` is constant.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "reason": {
+          "description": "Why the outcome is not `approximate_within_tolerance`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "relation_outcome": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/ContrastOutcome"
+            }
+          ],
+          "description": "Relation outcome under the declared tolerance."
+        },
+        "scale": {
+          "description": "Through-origin scale `s` in `b ≈ s × a`.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "sign": {
+          "description": "Step sign.",
+          "format": "int8",
+          "type": "integer"
+        },
+        "space_a": {
+          "description": "Space A id.",
+          "type": "string"
+        },
+        "space_b": {
+          "description": "Space B id.",
+          "type": "string"
+        },
+        "split": {
+          "description": "Split name.",
+          "type": "string"
+        },
+        "text_sd_a": {
+          "description": "Mean sample SD across texts, space A.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "text_sd_b": {
+          "description": "Mean sample SD across texts, space B.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "direction_a",
+        "direction_b",
+        "domain",
+        "kind",
+        "points",
+        "relation_outcome",
+        "sign",
+        "space_a",
+        "space_b",
+        "split"
+      ],
+      "type": "object"
+    },
+    "ContrastPoint": {
+      "description": "One matched point of a contrast.",
+      "properties": {
+        "a": {
+          "description": "Space A NLL change.",
+          "format": "double",
+          "type": "number"
+        },
+        "alpha": {
+          "description": "Relative amplitude.",
+          "format": "double",
+          "type": "number"
+        },
+        "b": {
+          "description": "Space B NLL change.",
+          "format": "double",
+          "type": "number"
+        },
+        "ratio": {
+          "description": "B / A; absent when A is zero.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "residual": {
+          "description": "B − scale × A; absent when no finite scale was fitted.\n\n没有 scale 就没有残差：把缺失的 scale 当 0 会把 B 本身发布成残差。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "a",
+        "alpha",
+        "b"
+      ],
+      "type": "object"
+    },
+    "ContrastProvenance": {
+      "description": "Reproducibility evidence for the contrast report.",
+      "properties": {
+        "argv": {
+          "default": [],
+          "description": "Complete argument vector.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "generated_at_unix": {
+          "description": "Creation time as Unix seconds.",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "generator": {
+          "description": "Entry point.",
+          "type": "string"
+        },
+        "recipe_digest": {
+          "description": "Digest binding the input and options.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "generated_at_unix",
+        "generator",
+        "recipe_digest"
+      ],
+      "type": "object"
+    },
+    "ContrastReadout": {
+      "description": "One derived scalar this report hands to other contracts.\n\nA contrast answer (`scale`) is an L2 derivation of registered measurements, so it is addressable with a full [`ValueIdentity`]: a consumer can compare two reports' readouts through `atlas.comparison/1` without re-deriving anything. `identity` uses the locators the input batch already declares globally (model digest, corpus token digest, task objective), so two different models do not collide on a package-local name.\n\nThe readout also carries the **observation caliber** it was fitted from (`measurement_context`) and where that caliber came from (`context_origin`). Both are needed: identity says what was measured, caliber says under which observation conditions, and origin says whether that caliber is a witness or a declaration.",
+      "properties": {
+        "context_origin": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/ContextOrigin"
+            }
+          ],
+          "default": "unknown",
+          "description": "Where `measurement_context` comes from. A batch that only *declares* its observation facets reaches `declared`; without an observation block it stays `unknown`. `witness` additionally requires an upstream measurement record, which no producer writes yet."
+        },
+        "field": {
+          "description": "Which contrast field this value is; `scale` is the fitted amplitude ratio.",
+          "type": "string"
+        },
+        "id": {
+          "description": "Addressable id, e.g. `scale.task.calibration.p1`.",
+          "type": "string"
+        },
+        "identity": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/ValueIdentity"
+            }
+          ],
+          "description": "Full identity of this readout; comparability is decided on it."
+        },
+        "kind": {
+          "description": "Direction kind of the source contrast.",
+          "type": "string"
+        },
+        "measurement_context": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "Observation facets this reading was fitted from, in the same key naming as the worker / bundle caliber. Missing facets stay `null` — absent is not \"the same as the other side\", it is \"not provided\".",
+          "type": "object"
+        },
+        "sign": {
+          "description": "Step sign of the source contrast.",
+          "format": "int8",
+          "type": "integer"
+        },
+        "split": {
+          "description": "Split of the source contrast.",
+          "type": "string"
+        },
+        "value": {
+          "description": "The derived value.",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "field",
+        "id",
+        "identity",
+        "kind",
+        "sign",
+        "split",
+        "value"
+      ],
+      "type": "object"
+    },
+    "ContrastReference": {
+      "description": "Magnitude of a declared control direction for context.",
+      "properties": {
+        "kind": {
+          "description": "Reference direction kind.",
+          "type": "string"
+        },
+        "magnitude_a": {
+          "description": "Max abs NLL change in space A.",
+          "format": "double",
+          "type": "number"
+        },
+        "magnitude_b": {
+          "description": "Max abs NLL change in space B.",
+          "format": "double",
+          "type": "number"
+        },
+        "sign": {
+          "description": "Step sign.",
+          "format": "int8",
+          "type": "integer"
+        },
+        "split": {
+          "description": "Split name.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "magnitude_a",
+        "magnitude_b",
+        "sign",
+        "split"
+      ],
+      "type": "object"
+    },
+    "IncomparableItem": {
+      "description": "An input that could not be matched or compared.",
+      "properties": {
+        "reason": {
+          "description": "Why.",
+          "type": "string"
+        },
+        "subject": {
+          "description": "What is incomparable.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "reason",
+        "subject"
+      ],
+      "type": "object"
+    },
+    "LinearizedDeviation": {
+      "description": "Deviation between measured NLL change and the imported linearized estimate.",
+      "properties": {
+        "max_ratio": {
+          "description": "Largest signed measured / linearized ratio.",
+          "format": "double",
+          "type": "number"
+        },
+        "min_ratio": {
+          "description": "Smallest signed measured / linearized ratio.",
+          "format": "double",
+          "type": "number"
+        },
+        "n": {
+          "description": "Number of points used.",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "sign_agreement": {
+          "description": "Share of points whose signs agree.",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "max_ratio",
+        "min_ratio",
+        "n",
+        "sign_agreement"
+      ],
+      "type": "object"
+    },
+    "ObservationWitness": {
+      "description": "观测口径的上游测量记录。\n\n**为什么需要单独记录**：口径字段一致只说明「两侧写了一样的话」。要让一句 「两侧观测条件相同」站得住，口径必须能指回一份在取量当时写下的产物 （worker bundle 的 `caliber.extra`）。这里只记录**指向**哪份产物； 产物本身是否真实执行过，仍需独立核对（与 bundle 的比较口径一致）。",
+      "properties": {
+        "artifact": {
+          "description": "上游产物路径，由产出方给出。",
+          "type": "string"
+        },
+        "digest": {
+          "description": "该产物字节的 SHA-256。",
+          "type": "string"
+        },
+        "schema": {
+          "description": "上游产物的 schema，例如 `atlas.bundle/2`。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "artifact",
+        "digest",
+        "schema"
+      ],
+      "type": "object"
+    },
+    "PowerLaw": {
+      "description": "Power-law fit of response magnitude against alpha.",
+      "properties": {
+        "exponent": {
+          "description": "Magnitude growth exponent.",
+          "format": "double",
+          "type": "number"
+        },
+        "n": {
+          "description": "Number of points used.",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "r2": {
+          "description": "Fit quality; absent when the magnitude is constant.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "exponent",
+        "n"
+      ],
+      "type": "object"
+    },
+    "RankCheck": {
+      "description": "Direction-order check at one alpha.",
+      "properties": {
+        "agrees": {
+          "description": "Whether both orders are identical.",
+          "type": "boolean"
+        },
+        "alpha": {
+          "description": "Relative amplitude.",
+          "format": "double",
+          "type": "number"
+        },
+        "order_a": {
+          "description": "Direction kinds ordered by NLL change, space A.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "order_b": {
+          "description": "Direction kinds ordered by NLL change, space B.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "sign": {
+          "description": "Step sign.",
+          "format": "int8",
+          "type": "integer"
+        },
+        "split": {
+          "description": "Split name.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "agrees",
+        "alpha",
+        "order_a",
+        "order_b",
+        "sign",
+        "split"
+      ],
+      "type": "object"
+    },
+    "ResponseSample": {
+      "description": "One row that actually entered an observation.\n\nSame source caliber as the worker's `caliber.extra.samples_per_pathway`: the row index plus a digest of the exact token ids. A digest is a one-sided declaration, not a proof of the corpus identity.",
+      "properties": {
+        "batch_sha256": {
+          "description": "Digest of the actual input, targets, position mask and segment data.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "index": {
+          "description": "Zero-based row index inside the declared corpus.",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "token_sha256": {
+          "description": "Digest of the token ids that entered this reading, when recorded.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "index"
+      ],
+      "type": "object"
+    },
+    "ResponseSeries": {
+      "description": "One response series: space × direction × split × sign, ordered by alpha.",
+      "properties": {
+        "direction": {
+          "description": "Direction id.",
+          "type": "string"
+        },
+        "growth": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/PowerLaw"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Magnitude growth fit."
+        },
+        "kind": {
+          "description": "Direction kind used for matching.",
+          "type": "string"
+        },
+        "linearized": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/LinearizedDeviation"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Linearized-estimate deviation summary."
+        },
+        "negative_kl_texts": {
+          "default": 0,
+          "description": "Texts with a negative KL diagnostic.",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "nonfinite": {
+          "default": false,
+          "description": "Whether any non-finite value was reported.",
+          "type": "boolean"
+        },
+        "points": {
+          "description": "Measured points ordered by alpha.",
+          "items": {
+            "$ref": "#/definitions/SeriesPoint"
+          },
+          "type": "array"
+        },
+        "sign": {
+          "description": "Step sign.",
+          "format": "int8",
+          "type": "integer"
+        },
+        "space": {
+          "description": "Space id.",
+          "type": "string"
+        },
+        "split": {
+          "description": "Split name.",
+          "type": "string"
+        },
+        "status": {
+          "description": "`ready` or `partial`.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "direction",
+        "kind",
+        "points",
+        "sign",
+        "space",
+        "split",
+        "status"
+      ],
+      "type": "object"
+    },
+    "Scope": {
+      "type": "string"
+    },
+    "SeriesPoint": {
+      "description": "One measured point of a response series.",
+      "properties": {
+        "alpha": {
+          "description": "Relative amplitude.",
+          "format": "double",
+          "type": "number"
+        },
+        "delta_logprob_l2": {
+          "description": "L2 norm of the log-probability change.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "delta_nll": {
+          "description": "NLL change against the baseline.",
+          "format": "double",
+          "type": "number"
+        },
+        "forward_kl": {
+          "description": "Forward KL.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "linearized": {
+          "description": "Imported L2 linearized estimate.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "per_text": {
+          "default": [],
+          "description": "Per-text NLL changes.",
+          "items": {
+            "$ref": "#/definitions/TextDelta"
+          },
+          "type": "array"
+        },
+        "reverse_kl": {
+          "description": "Reverse KL.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "alpha",
+        "delta_nll"
+      ],
+      "type": "object"
+    },
+    "SplitTransfer": {
+      "description": "Fit on one split, test on another.",
+      "properties": {
+        "fit_n": {
+          "description": "Number of points the scale was fitted on.",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "fit_split": {
+          "description": "Split used to fit the scale.",
+          "type": "string"
+        },
+        "kind": {
+          "description": "Direction kind.",
+          "type": "string"
+        },
+        "max_relative_residual": {
+          "description": "Max absolute test residual divided by max |b|.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "points": {
+          "description": "Test points.",
+          "items": {
+            "$ref": "#/definitions/ContrastPoint"
+          },
+          "type": "array"
+        },
+        "reason": {
+          "description": "Why the outcome is not `approximate_within_tolerance`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "relation_outcome": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/ContrastOutcome"
+            }
+          ],
+          "description": "Relation outcome on the test split."
+        },
+        "scale": {
+          "description": "Scale fitted on the fit split.",
+          "format": "double",
+          "type": "number"
+        },
+        "sign": {
+          "description": "Step sign.",
+          "format": "int8",
+          "type": "integer"
+        },
+        "test_split": {
+          "description": "Split used to test it.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "fit_n",
+        "fit_split",
+        "kind",
+        "points",
+        "relation_outcome",
+        "scale",
+        "sign",
+        "test_split"
+      ],
+      "type": "object"
+    },
+    "TextDelta": {
+      "description": "Per-text NLL change.",
+      "properties": {
+        "delta_nll": {
+          "description": "NLL change against the baseline.",
+          "format": "double",
+          "type": "number"
+        },
+        "index": {
+          "description": "Text index.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "delta_nll",
+        "index"
+      ],
+      "type": "object"
+    },
+    "Unit": {
+      "type": "string"
+    },
+    "ValueIdentity": {
+      "description": "值的身份八元组；`quantity` 可在端口上留空，由终端输出命名。",
+      "properties": {
+        "condition": {
+          "description": "条件对象 id（C）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "corpus": {
+          "description": "语料对象 id（D）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "estimator": {
+          "description": "估计器 / 口径名；必须能指向可复跑的实现。\n\n设计 §2.3 的身份规则：这个字段可以写成**定义摘要**（`sha256:…`，由 IR 定义规范化算出）， 也可以只是一个名字。前者身份强度 `defined`，可以按摘要判定可比；后者是 `name_only`， 同名比较最多 `undetermined`——「同名不同义」不能当成可比。 [`ValueIdentity::estimator_identity`] 负责把这两种写法分开。",
+          "type": "string"
+        },
+        "frame": {
+          "description": "坐标帧 id；未知时不参与拒绝。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "model": {
+          "description": "模型对象 id（M）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "pathway": {
+          "default": "",
+          "description": "通路；空 = 模型级 / 与通路无关。",
+          "type": "string"
+        },
+        "quantity": {
+          "description": "量名；端口上可为空（由输出登记），输出身份上必须非空。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "scope": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Scope"
+            }
+          ],
+          "default": "n/a",
+          "description": "作用域。"
+        },
+        "task": {
+          "description": "任务对象 id（T）；未知时不参与拒绝。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "unit": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Unit"
+            }
+          ],
+          "description": "单位。"
+        },
+        "variable": {
+          "description": "变量对象 id（A）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "estimator",
+        "unit"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "Cross-space response contrast report.",
+  "properties": {
+    "baselines": {
+      "default": [],
+      "description": "Baseline references.",
+      "items": {
+        "$ref": "#/definitions/ContrastBaseline"
+      },
+      "type": "array"
+    },
+    "contrasts": {
+      "default": [],
+      "description": "Matched contrasts.",
+      "items": {
+        "$ref": "#/definitions/ContrastPair"
+      },
+      "type": "array"
+    },
+    "frame_relation": {
+      "description": "`distinct_by_design` or `shared_frame`.",
+      "type": "string"
+    },
+    "id": {
+      "description": "Content-derived report id.",
+      "type": "string"
+    },
+    "incomparable": {
+      "default": [],
+      "description": "Inputs that could not be matched.",
+      "items": {
+        "$ref": "#/definitions/IncomparableItem"
+      },
+      "type": "array"
+    },
+    "input": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ContrastInput"
+        }
+      ],
+      "description": "Input evidence identity."
+    },
+    "missing": {
+      "default": [],
+      "description": "Evidence that this report does not contain.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "observation": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/ContrastObservation"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Observation caliber this report's readouts were fitted from.\n\nAbsent for old artifacts; a reader must treat absence as `unknown`, never as \"the same conditions as the other side\"."
+    },
+    "provenance": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ContrastProvenance"
+        }
+      ],
+      "description": "Reproducibility."
+    },
+    "rank_checks": {
+      "default": [],
+      "description": "Direction-rank checks.",
+      "items": {
+        "$ref": "#/definitions/RankCheck"
+      },
+      "type": "array"
+    },
+    "readout_observations": {
+      "additionalProperties": {
+        "$ref": "#/definitions/ContrastObservation"
+      },
+      "description": "Per-readout observation declarations derived from contributing records.",
+      "type": "object"
+    },
+    "readouts": {
+      "description": "Derived scalars this report publishes for other contracts.",
+      "items": {
+        "$ref": "#/definitions/ContrastReadout"
+      },
+      "type": "array"
+    },
+    "reference": {
+      "default": [],
+      "description": "Declared control magnitudes.",
+      "items": {
+        "$ref": "#/definitions/ContrastReference"
+      },
+      "type": "array"
+    },
+    "relation": {
+      "description": "Declared relation; currently `positive_amplitude_scale_zero_intercept`.",
+      "type": "string"
+    },
+    "schema": {
+      "description": "Schema id.",
+      "type": "string"
+    },
+    "series": {
+      "default": [],
+      "description": "Per-space response series.",
+      "items": {
+        "$ref": "#/definitions/ResponseSeries"
+      },
+      "type": "array"
+    },
+    "tolerance": {
+      "description": "Relative-residual tolerance in `[0, 1)`.",
+      "format": "double",
+      "type": "number"
+    },
+    "transfers": {
+      "default": [],
+      "description": "Cross-split scale transfers.",
+      "items": {
+        "$ref": "#/definitions/SplitTransfer"
+      },
+      "type": "array"
+    },
+    "uncertainty_scope": {
+      "default": [],
+      "description": "What the reported numbers do and do not estimate.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "frame_relation",
+    "id",
+    "input",
+    "provenance",
+    "relation",
+    "schema",
+    "tolerance"
+  ],
+  "title": "ResponseContrastReport",
+  "type": "object"
+}

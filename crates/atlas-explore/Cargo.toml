@@ -1,0 +1,31 @@
+[package]
+name = "atlas-explore"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Atlas 中的实验候选、调度、比较与结果记录"
+
+# 算术**只消费** atlas-formula：`mean` / `sub` / `scaled_ratio` 不在这个 crate 里
+# 再写一份。加它不是放宽依赖面，而是消除「同一算术两份实现」——公式库是算术的
+# 唯一来源，探索层只负责把读数接上去（与 CLI 消费 `atlas compute` 同一个道理）。
+#
+# 不引 rand：调度器的随机性只用 crate 内置的 SplitMix64，
+# 这样「同 seed ⇒ 同序列」不依赖任何外部 PRNG 的实现细节。
+#
+# `schema` 是唯一多出来的依赖，而且是 optional、非 default 的：只有契约注册表
+# （atlas-registry）导出差分算子端口的 JSON Schema 时才启用，常规构建的依赖面
+# 与上面那句话仍然一致。
+[features]
+default = []
+schema = ["dep:schemars"]
+
+[dependencies]
+atlas-core = { path = "../atlas-core" }
+atlas-formula = { path = "../atlas-formula" }
+atlas-space = { path = "../atlas-space" }
+atlas-store = { path = "../atlas-store" }
+serde = { workspace = true }
+serde_json = { workspace = true }
+schemars = { workspace = true, optional = true }
+thiserror = { workspace = true }

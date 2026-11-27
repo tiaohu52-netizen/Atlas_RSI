@@ -1,0 +1,208 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "Calibration": {
+      "description": "空模型标定：`null_ks` / `null_m2` / `spike` 分别是空模型下的 KS 距离、 二阶矩 z 与 BBP 孤点统计量样本；每个统计量只读自己的标定，不互相代用。",
+      "properties": {
+        "null_ks": {
+          "default": [],
+          "description": "空模型 KS 距离样本（Monte Carlo 分位数用）。",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "null_m2": {
+          "default": [],
+          "description": "空模型二阶矩 z 样本。",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "spike": {
+          "default": [],
+          "description": "空模型 BBP 孤点统计量样本（`Spike` 专用；缺失 ⇒ 该统计量不可判）。",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "SpectralReference": {
+      "description": "解析参照产物（`atlas.spectral_reference/1`）。",
+      "properties": {
+        "atom_at_zero": {
+          "description": "`0` 处原子质量 `max(0, 1 - 1/gamma)`；`gamma <= 1` 时为 0。",
+          "format": "double",
+          "type": "number"
+        },
+        "family": {
+          "description": "参照族；本轮只有 `marchenko_pastur`（Silverstein 不动点待补）。",
+          "type": "string"
+        },
+        "gamma": {
+          "description": "维度比 `gamma = p/n`。",
+          "format": "double",
+          "type": "number"
+        },
+        "moment0": {
+          "description": "零阶矩（总质量，恒为 1）。",
+          "format": "double",
+          "type": "number"
+        },
+        "moment1": {
+          "description": "一阶矩 `int x rho = sigma^2`。",
+          "format": "double",
+          "type": "number"
+        },
+        "moment2": {
+          "description": "二阶矩 `int x^2 rho = sigma^4 (1 + gamma)`。",
+          "format": "double",
+          "type": "number"
+        },
+        "provenance": {
+          "description": "公式 id + 输入来源（声明/推导），不写\"来自模型测量\"。"
+        },
+        "reason": {
+          "description": "非 ready 时的原因。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "schema": {
+          "description": "固定为 [`schema::SCHEMA_SPECTRAL_REFERENCE`]。",
+          "type": "string"
+        },
+        "sigma2": {
+          "description": "条目方差 `sigma^2`。",
+          "format": "double",
+          "type": "number"
+        },
+        "status": {
+          "description": "`ready` 或 `undetermined`（参照本身可算，但矩条件不成立）。",
+          "type": "string"
+        },
+        "support_a": {
+          "description": "支撑下端 `a = sigma^2 (1 - sqrt(gamma))^2`。",
+          "format": "double",
+          "type": "number"
+        },
+        "support_b": {
+          "description": "支撑上端 `b = sigma^2 (1 + sqrt(gamma))^2`。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "atom_at_zero",
+        "family",
+        "gamma",
+        "moment0",
+        "moment1",
+        "moment2",
+        "provenance",
+        "schema",
+        "sigma2",
+        "status",
+        "support_a",
+        "support_b"
+      ],
+      "type": "object"
+    },
+    "Statistic": {
+      "description": "偏离统计量种类（声明轴，不是代码分支默认）。",
+      "oneOf": [
+        {
+          "description": "KS 距离 `sup_x |F_emp(x) - F_ref(x)|`（原子感知）。",
+          "enum": [
+            "ks"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "二阶矩 z 分数（需 `null_calibration.m2`）。",
+          "enum": [
+            "moment_z"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "BBP 孤点判据（需 `null_calibration.spike`）。",
+          "enum": [
+            "spike"
+          ],
+          "type": "string"
+        }
+      ]
+    }
+  },
+  "description": "偏离判定请求（`atlas.spectral_deviation_request/1`）。",
+  "properties": {
+    "alpha": {
+      "default": null,
+      "description": "显著性阈值 α（声明值；缺失 ⇒ `undetermined`，不默认 0.05）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "null_calibration": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/Calibration"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "空模型标定（缺失 ⇒ `undetermined(no_null_calibration)`）。"
+    },
+    "observation": {
+      "default": null,
+      "description": "观测谱（升序或降序；缺失 ⇒ `missing`，不猜）。",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "reference": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/SpectralReference"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "解析参照（必填；缺失 ⇒ `missing`）。"
+    },
+    "statistic": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/Statistic"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "统计量种类（缺省按 `ks`，但显式声明优先）。"
+    }
+  },
+  "title": "DeviationRequest",
+  "type": "object"
+}

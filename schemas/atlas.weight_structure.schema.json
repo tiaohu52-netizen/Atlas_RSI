@@ -1,0 +1,210 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "StructureBlock": {
+      "description": "一个角色块。",
+      "properties": {
+        "n_tensors": {
+          "description": "张量数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "params": {
+          "description": "参数量。",
+          "format": "int64",
+          "type": "integer"
+        },
+        "role": {
+          "description": "角色。",
+          "type": "string"
+        },
+        "tensors": {
+          "description": "张量名（归并前顺序）。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "n_tensors",
+        "params",
+        "role",
+        "tensors"
+      ],
+      "type": "object"
+    },
+    "StructureLayer": {
+      "description": "一层：块集合 + 归并参数。",
+      "properties": {
+        "blocks": {
+          "additionalProperties": {
+            "$ref": "#/definitions/StructureBlock"
+          },
+          "description": "角色块（`moe-expert#N` 按专家号分键）。",
+          "type": "object"
+        },
+        "index": {
+          "description": "层号。",
+          "format": "int64",
+          "type": "integer"
+        },
+        "n_blocks": {
+          "description": "块数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "params": {
+          "description": "本层参数量。",
+          "format": "int64",
+          "type": "integer"
+        },
+        "role_kinds": {
+          "description": "本层出现的角色（去重排序）。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "blocks",
+        "index",
+        "n_blocks",
+        "params",
+        "role_kinds"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "输出：结构声明（`atlas.weight_structure/1`）。",
+  "properties": {
+    "architecture": {
+      "description": "架构名（元数据 `general.architecture` / `architecture`，缺 = `?`）。",
+      "type": "string"
+    },
+    "context_length": {
+      "description": "上下文长度（元数据；缺 = 0）。",
+      "format": "int64",
+      "type": "integer"
+    },
+    "heads": {
+      "description": "注意力头数（元数据；缺 = 0）。",
+      "format": "int64",
+      "type": "integer"
+    },
+    "is_moe": {
+      "description": "是否 MoE（有编号专家块或元数据自报专家数）。",
+      "type": "boolean"
+    },
+    "kind": {
+      "description": "容器类型（原样回传）。",
+      "type": "string"
+    },
+    "kv_heads": {
+      "description": "KV 头数（元数据；缺 = 0）。",
+      "format": "int64",
+      "type": "integer"
+    },
+    "layer_kinds": {
+      "additionalProperties": {
+        "format": "int64",
+        "type": "integer"
+      },
+      "description": "层类型分布：角色组合 → 层数。",
+      "type": "object"
+    },
+    "layers": {
+      "description": "逐层结构（按层号升序）。",
+      "items": {
+        "$ref": "#/definitions/StructureLayer"
+      },
+      "type": "array"
+    },
+    "meta": {
+      "additionalProperties": true,
+      "description": "标量元数据回片（前 60 条，与 Python 一致）。",
+      "type": "object"
+    },
+    "n_experts": {
+      "description": "专家数（编号专家块的最大值优先，否则元数据）。",
+      "format": "int64",
+      "type": "integer"
+    },
+    "n_layers": {
+      "description": "层数（最大层号 + 1；无层 = 0）。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "n_params": {
+      "description": "参数量（**全部**张量，含未认领的）。",
+      "format": "int64",
+      "type": "integer"
+    },
+    "n_unmapped": {
+      "description": "未认领张量总数。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "origin": {
+      "description": "来源（原样回传）。",
+      "type": "string"
+    },
+    "root_blocks": {
+      "additionalProperties": {
+        "format": "int64",
+        "type": "integer"
+      },
+      "description": "根级块（embed/lm_head/norm 等无层号张量按角色聚合）。",
+      "type": "object"
+    },
+    "schema": {
+      "description": "固定为 [`crate::schema::SCHEMA_WEIGHT_STRUCTURE`]。",
+      "type": "string"
+    },
+    "unmapped": {
+      "description": "未认领张量名（截断到 64 条，与 Python 一致）。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "vocab_size": {
+      "description": "词表大小（元数据优先，否则从 embedding/head 张量形状推）。",
+      "format": "int64",
+      "type": "integer"
+    },
+    "width": {
+      "description": "宽度（元数据优先，否则形状推断）。",
+      "format": "int64",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "architecture",
+    "context_length",
+    "heads",
+    "is_moe",
+    "kind",
+    "kv_heads",
+    "layer_kinds",
+    "layers",
+    "meta",
+    "n_experts",
+    "n_layers",
+    "n_params",
+    "n_unmapped",
+    "origin",
+    "root_blocks",
+    "schema",
+    "unmapped",
+    "vocab_size",
+    "width"
+  ],
+  "title": "WeightStructure",
+  "type": "object"
+}

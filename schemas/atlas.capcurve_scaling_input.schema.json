@@ -1,0 +1,135 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "ScalingModel": {
+      "description": "拟合形式。",
+      "oneOf": [
+        {
+          "description": "单轴幂律：`ln(y) = intercept + exponent * ln(x)`。",
+          "enum": [
+            "single_axis_power"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "多轴线性化幂律：`ln(y) = intercept + sum(exponent_i * ln(x_i))`。",
+          "enum": [
+            "multi_axis_power"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "ScalingObservation": {
+      "description": "一次显式测量；缺响应或缺尺度不得补零。",
+      "properties": {
+        "scales": {
+          "description": "各资源轴的观测尺度，None 表示缺测。",
+          "items": {
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "type": "array"
+        },
+        "source": {
+          "description": "可选出处。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "value": {
+          "description": "指标观测，None 表示缺测。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "weight": {
+          "description": "观测权重；必须为正有限值。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "scales",
+        "weight"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "J5 scaling estimator 的显式参数化输入；数值只代表调用方提供的测量。",
+  "properties": {
+    "axes": {
+      "description": "轴名称；对数线性化前要求观测与目标均为正。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "budget": {
+      "description": "调用方给定的资源预算；只作为输出条件，不由 estimator 推断。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "confidence_z": {
+      "description": "正态近似置信倍数；None 表示不计算置信区间。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "model": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ScalingModel"
+        }
+      ],
+      "description": "拟合模型名称，仅描述形式，不代表真实 scaling law。"
+    },
+    "observations": {
+      "description": "输入观测；响应或任一尺度缺失时不参与拟合。",
+      "items": {
+        "$ref": "#/definitions/ScalingObservation"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "description": "契约标识。",
+      "type": "string"
+    },
+    "target_scales": {
+      "description": "预测时每个轴的目标尺度，顺序与 `axes` 一致。",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": "array"
+    },
+    "threshold": {
+      "description": "响应阈值，用于显式报告预测是否达到目标。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "axes",
+    "model",
+    "observations",
+    "schema",
+    "target_scales"
+  ],
+  "title": "ScalingInput",
+  "type": "object"
+}

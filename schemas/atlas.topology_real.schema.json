@@ -1,0 +1,911 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "ArchReadout": {
+      "description": "一条架构结构读数：闭式精确值 + 公式来源。",
+      "properties": {
+        "formula": {
+          "description": "闭式公式（人话）。",
+          "type": "string"
+        },
+        "quantity": {
+          "description": "量名。",
+          "type": "string"
+        },
+        "value": {
+          "description": "闭式值（从拓扑整数精确算出）。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "formula",
+        "quantity",
+        "value"
+      ],
+      "type": "object"
+    },
+    "Architecture": {
+      "description": "模型级架构声明。",
+      "properties": {
+        "blocks": {
+          "description": "逐 block 声明（顺序即深度）。",
+          "items": {
+            "$ref": "#/definitions/BlockSpec"
+          },
+          "type": "array"
+        },
+        "ctx_len": {
+          "description": "上下文长度。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "lm_head_bias": {
+          "description": "输出头是否带偏置。",
+          "type": "boolean"
+        },
+        "tie_embeddings": {
+          "description": "是否共享词嵌入与输出头权重。",
+          "type": "boolean"
+        },
+        "vocab_size": {
+          "description": "词表大小。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "blocks",
+        "ctx_len",
+        "lm_head_bias",
+        "tie_embeddings",
+        "vocab_size"
+      ],
+      "type": "object"
+    },
+    "BlockSpec": {
+      "description": "单个 block 的架构声明。",
+      "properties": {
+        "activation": {
+          "description": "激活函数。",
+          "type": "string"
+        },
+        "attention_kind": {
+          "description": "注意力种类（mha / gqa / mqa / linear / none）。",
+          "type": "string"
+        },
+        "d_model": {
+          "description": "隐藏维。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "heads": {
+          "description": "查询头数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "kind": {
+          "description": "模块种类（dense / moe / ssm / recurrent …）。",
+          "type": "string"
+        },
+        "kv_heads": {
+          "description": "KV 头数（GQA / MQA；缺省 = heads）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "mlp_ratio": {
+          "description": "MLP 扩张比。",
+          "format": "double",
+          "type": "number"
+        },
+        "moe": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/MoeSpec"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "MoE 声明（kind = moe 时必需）。"
+        },
+        "norm_kind": {
+          "description": "归一化种类。",
+          "type": "string"
+        },
+        "norm_placement": {
+          "description": "归一化位置（pre / post / sandwich）。",
+          "type": "string"
+        },
+        "ssm": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/SsmSpec"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "状态空间声明（kind = ssm 时必需）。"
+        }
+      },
+      "required": [
+        "activation",
+        "attention_kind",
+        "d_model",
+        "heads",
+        "kind",
+        "mlp_ratio",
+        "norm_kind",
+        "norm_placement"
+      ],
+      "type": "object"
+    },
+    "MoeSpec": {
+      "description": "MoE 轴。",
+      "properties": {
+        "experts": {
+          "description": "专家数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "route_bias": {
+          "description": "是否带路由偏置。",
+          "type": "boolean"
+        },
+        "top_k": {
+          "description": "每 token 路由数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "experts",
+        "route_bias",
+        "top_k"
+      ],
+      "type": "object"
+    },
+    "PlantedWeight": {
+      "description": "一个种植权重张量：形状 + 构造真值 + 数据摘要（不存全量数据）。",
+      "properties": {
+        "cols": {
+          "description": "列数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "data_digest": {
+          "description": "种植数据摘要。",
+          "type": "string"
+        },
+        "mean_abs_truth": {
+          "description": "`mean_abs` 构造真值（行幅度均值）。",
+          "format": "double",
+          "type": "number"
+        },
+        "name": {
+          "description": "HF 张量名。",
+          "type": "string"
+        },
+        "rows": {
+          "description": "行数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "cols",
+        "data_digest",
+        "mean_abs_truth",
+        "name",
+        "rows"
+      ],
+      "type": "object"
+    },
+    "SsmSpec": {
+      "description": "状态空间轴。",
+      "properties": {
+        "conv": {
+          "description": "卷积核宽。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "d_state": {
+          "description": "状态维。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "dt_rank": {
+          "description": "步长秩。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "conv",
+        "d_state",
+        "dt_rank"
+      ],
+      "type": "object"
+    },
+    "TopologyMeta": {
+      "description": "拓扑派生元数据（不在 model_spec 里、但结构读数需要的轴）。",
+      "properties": {
+        "attn_output_gate": {
+          "default": false,
+          "description": "全注意力输出门（`attn_output_gate`，Qwen3.5 门控注意力：q_proj 含 q+gate 双份 + QK-norm）。",
+          "type": "boolean"
+        },
+        "bytes_per_element": {
+          "description": "每元素字节。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "cla_share_factor": {
+          "default": 0,
+          "description": "跨层注意力共享因子（Hunyuan `cla_share_factor`>1 → KV 跨层共享；未建模）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "dsa_indexer_modeled": {
+          "default": false,
+          "description": "DSA 索引器已建模（DeepSeek-V3.2 权威 safetensors 形状验证：wq_b 从 q_lora 潜向量、 wk/weights_proj 从 hidden、k_norm；仅 deepseek_v32 签名，GLM/QSA 异构实现仍未建模）。",
+          "type": "boolean"
+        },
+        "first_k_dense_replace": {
+          "default": 0,
+          "description": "前 K 层为 dense FFN，其余为 MoE（`first_k_dense_replace`；缺省 0）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "full_attention_kind": {
+          "default": "gqa",
+          "description": "全注意力层的注意力种类（\"mla\" / \"gqa\" / \"mha\" / \"mqa\"）。",
+          "type": "string"
+        },
+        "has_attn_gate_scalar": {
+          "default": false,
+          "description": "每头标量注意力门（Spark `gate_attn_act_mode`，g_proj=heads×hidden，已建模）。",
+          "type": "boolean"
+        },
+        "has_dspark": {
+          "default": false,
+          "description": "DSpark 副专家集（DeepSeek-V4 `dspark_n_routed_experts`；未建模）。",
+          "type": "boolean"
+        },
+        "has_engram": {
+          "default": false,
+          "description": "Engram n-gram 记忆模块（DeepSeek-V4 `engram_vocab_size`；未建模）。",
+          "type": "boolean"
+        },
+        "has_head_wise_gate": {
+          "default": false,
+          "description": "头级注意力门（Step `use_head_wise_attn_gate`，g_proj=heads×hidden，已建模）。",
+          "type": "boolean"
+        },
+        "has_hyper_connections": {
+          "default": false,
+          "description": "Hyper-Connections（DeepSeek-V4 `hc_eps` 等；跨子层混合/注入权重，未建模 → 缺口）。",
+          "type": "boolean"
+        },
+        "has_mamba": {
+          "default": false,
+          "description": "Mamba/SSM 混合层（Nemotron-H `hybrid_override_pattern` / Jamba `mamba_d_conv`）。",
+          "type": "boolean"
+        },
+        "has_ngram": {
+          "default": false,
+          "description": "N-gram 模块（Qwen3.8-Flash `ngram_vocab_size_base`；未建模）。",
+          "type": "boolean"
+        },
+        "has_ple": {
+          "default": false,
+          "description": "PLE 逐层嵌入（Qwen3.8-Flash `ple_conv_kernel_size`；未建模）。",
+          "type": "boolean"
+        },
+        "head_dim": {
+          "description": "头维（显式 head_dim 或 hidden / heads）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "hybrid_attn_layers": {
+          "default": 0,
+          "description": "hybrid_override_pattern 中 attention 层数（'*'）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "hybrid_mamba_layers": {
+          "default": 0,
+          "description": "hybrid_override_pattern 中 Mamba 层数（'M'）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "hybrid_mixer_modeled": {
+          "default": false,
+          "description": "Mamba-2 已建模（Nemotron-H mixer 块：24 Mamba / 4 attention / 24 MLP，权威 shard 形状验证）。",
+          "type": "boolean"
+        },
+        "hybrid_mlp_layers": {
+          "default": 0,
+          "description": "hybrid_override_pattern 中 MLP-only 层数（'-'）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "index_head_dim": {
+          "description": "索引器头维（`index_head_dim` / `indexer_head_dim`）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "index_n_heads": {
+          "description": "稀疏注意力索引器（DSA `index_n_heads` / QSA `indexer_n_heads`；未建模 → total undetermined）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "index_topk": {
+          "description": "索引器 top-k（`index_topk` / `indexer_budget`）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "indexer_modeled": {
+          "default": false,
+          "description": "索引器已建模（DSA 或 sparse_gqa）；未建模的异构索引器 total 标 undetermined。",
+          "type": "boolean"
+        },
+        "indexer_provider_groups": {
+          "description": "索引器 ssmax_s 分组数（Step-5 `sparse_config.num_provider_groups`，ssmax_s=nh*groups）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "intermediate_size": {
+          "description": "dense / 共享 FFN 中间维（`intermediate_size`）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "kda_full_rank_gate": {
+          "default": false,
+          "description": "KDA 全秩门（`linear_attn_config.use_full_rank_gate`，Kimi-K3；改变门投影结构）。",
+          "type": "boolean"
+        },
+        "kda_head_dim": {
+          "description": "KDA 头维（`linear_attn_config.head_dim`，亦低秩门秩）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "kda_num_heads": {
+          "description": "KDA 头数（`linear_attn_config.num_heads`；Kimi Delta Attention）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "kv_lora_rank": {
+          "description": "MLA 潜压缩 KV 秩（`kv_lora_rank`；Some → 多头潜注意力，KV cache 走潜向量）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "linear_attention_modeled": {
+          "default": false,
+          "description": "线性注意力层参数是否已建模（false → total_params 标 undetermined，不编造）。",
+          "type": "boolean"
+        },
+        "linear_conv_kernel_dim": {
+          "description": "线性注意力短卷积核宽（`linear_conv_kernel_dim` / `short_conv_kernel_size`）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "linear_key_head_dim": {
+          "description": "线性注意力 key 头维（`linear_key_head_dim`）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "linear_num_key_heads": {
+          "description": "线性注意力 key 头数（`linear_num_key_heads`）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "linear_num_value_heads": {
+          "description": "线性注意力 value 头数（`linear_num_value_heads`）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "linear_value_head_dim": {
+          "description": "线性注意力 value 头维（`linear_value_head_dim`）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "mamba_d_conv": {
+          "description": "Mamba-2 卷积核宽（`mamba_d_conv`）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "mamba_d_state": {
+          "description": "Mamba-2 状态维（`ssm_state_size`）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "mamba_head_dim": {
+          "description": "Mamba-2 头维（`mamba_head_dim`）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "mamba_n_groups": {
+          "description": "Mamba-2 B/C 分组数（`n_groups`；conv_dim=d_inner+2*ngroups*d_state）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "mamba_num_heads": {
+          "description": "Mamba-2 头数（`mamba_num_heads`；d_inner = mamba_num_heads * mamba_head_dim）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "moe_intermediate_size": {
+          "description": "MoE 路由专家 FFN 中间维（`moe_intermediate_size`；None → 用 intermediate_size）。 新模型（Qwen3-MoE / GLM / DeepSeek / Kimi）专家宽度 ≠ dense intermediate_size。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "moe_layer_indices": {
+          "description": "显式 MoE 层索引集（`moe_layers_enum` / `moe_layer_list`；None → 用 first_k_dense_replace）。",
+          "items": {
+            "format": "uint64",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "mtp_layers": {
+          "default": 0,
+          "description": "MTP 多 token 预测层数（独立模块，不计入语言模型 total，单列读数）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "n_full_attention_layers": {
+          "default": 0,
+          "description": "全注意力层数（softmax full / MLA；混合模型里非线性、非滑窗的那些层）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "n_linear_attention_layers": {
+          "default": 0,
+          "description": "线性注意力层数（Gated DeltaNet / KDA；2026 混合架构新轴）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "n_shared_experts": {
+          "default": 0,
+          "description": "共享专家数（`n_shared_experts`，恒激活；缺省 0）。共享 FFN 宽 = 专家宽 × 共享数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "n_sliding_attention_layers": {
+          "default": 0,
+          "description": "滑窗 softmax 层数（独立计数；头数可与 full 不同，见 sliding_num_heads）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "q_lora_rank": {
+          "description": "MLA 潜压缩 Q 秩（`q_lora_rank`；None → q_proj 直投，无 q_a/q_b 分解）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "qk_nope_head_dim": {
+          "description": "MLA 每头非旋转 QK 维（`qk_nope_head_dim`）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "qk_rope_head_dim": {
+          "description": "MLA 每头旋转 QK 维（`qk_rope_head_dim`，解耦 RoPE 键）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "rope_theta": {
+          "description": "RoPE 基（缺省 None）。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "router_bias": {
+          "default": false,
+          "description": "路由器偏置（`e_score_correction_bias`，sigmoid / noaux_tc 路由有；缺省 false）。",
+          "type": "boolean"
+        },
+        "shared_expert_width": {
+          "description": "共享专家 FFN 宽（`share_expert_dim` / `shared_expert_intermediate_size`；None → 专家宽×共享数）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "sliding_num_heads": {
+          "description": "滑窗层注意力头数（Step `attention_other_setting.num_attention_heads`；异构头数， 权威形状证实 Step-3.5 full=64 / sliding=96）。缺省 None → 滑窗头数同 full。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "sliding_window": {
+          "description": "滑窗宽度（`sliding_window`；缺省 None）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "sparse_gqa_indexer_modeled": {
+          "default": false,
+          "description": "Step-5 sparse_gqa 索引器已建模（sparse_config 权威形状验证：q/k/z/w+q_norm/k_norm+ssmax_s）。",
+          "type": "boolean"
+        },
+        "use_qk_norm": {
+          "default": false,
+          "description": "QK-norm（`use_qk_norm`，每头 q/k RMSNorm，加 2*head_dim/层）。",
+          "type": "boolean"
+        },
+        "v_head_dim": {
+          "description": "MLA 每头 V 维（`v_head_dim`）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "bytes_per_element",
+        "head_dim",
+        "intermediate_size"
+      ],
+      "type": "object"
+    },
+    "TopologyRealCertificate": {
+      "description": "拓扑真实证书：界定哪些轴真实、哪些虚构、哪些声明有效。",
+      "properties": {
+        "excluded_claims": {
+          "description": "排除的声明（越界即缺陷）。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "fictional_axes": {
+          "description": "虚构的轴。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "loss_relevance": {
+          "description": "loss 相关性（恒 [`LOSS_RELEVANCE_NONE`]）。",
+          "type": "string"
+        },
+        "params_mode": {
+          "description": "参数模式：[`PARAMS_FICTIONAL`]（config 拓扑 + 虚构种植）或 [`PARAMS_REAL_OBSERVED`]（`--weights`：结构总量来自真实容器形状观测，权重值仍虚构）。",
+          "type": "string"
+        },
+        "real_axes": {
+          "description": "取自真实的架构轴。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "schema": {
+          "description": "契约 id。",
+          "type": "string"
+        },
+        "topology_digest": {
+          "description": "拓扑摘要（架构 + 元数据）。",
+          "type": "string"
+        },
+        "topology_source": {
+          "description": "拓扑来源。",
+          "type": "string"
+        },
+        "valid_claims": {
+          "description": "有效声明范围。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "excluded_claims",
+        "fictional_axes",
+        "loss_relevance",
+        "params_mode",
+        "real_axes",
+        "schema",
+        "topology_digest",
+        "topology_source",
+        "valid_claims"
+      ],
+      "type": "object"
+    },
+    "TopologyRealRequest": {
+      "description": "拓扑真实导入请求：HF 风格 config（只读架构元数据，不读权重 payload）。",
+      "properties": {
+        "bytes_per_element": {
+          "default": 2,
+          "description": "每元素存储字节（缺省 2 = BF16）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "config": {
+          "additionalProperties": true,
+          "description": "HF config 字段（hidden_size / num_attention_heads / …）。",
+          "type": "object"
+        },
+        "seed": {
+          "description": "虚构参数种植种子。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "source": {
+          "description": "拓扑来源标识（模型名 / config 路径 / 摘要）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "config",
+        "seed",
+        "source"
+      ],
+      "type": "object"
+    },
+    "TruthRow": {
+      "description": "一条种植真值。",
+      "properties": {
+        "derivation": {
+          "description": "推导说明（人话，可选）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "expected_value": {
+          "description": "期望值。",
+          "format": "double",
+          "type": "number"
+        },
+        "location": {
+          "description": "位置（张量名 / 模块名 / `layer0.head0`）。",
+          "type": "string"
+        },
+        "quantity": {
+          "description": "量的名字（如 `head0_output_norm`、`function_vector_norm`、`top_singular_value`）。",
+          "type": "string"
+        },
+        "tolerance": {
+          "description": "容差（必须 > 0；0 表示没有可声明来源，按未定义处理）。",
+          "format": "double",
+          "type": "number"
+        },
+        "tolerance_source": {
+          "description": "容差来源（公式名 / 浮点界 / 声明字段路径）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "expected_value",
+        "location",
+        "quantity",
+        "tolerance",
+        "tolerance_source"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "一份可复算的拓扑真实报告。",
+  "properties": {
+    "architecture": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Architecture"
+        }
+      ],
+      "description": "导入的架构拓扑（model_spec）。"
+    },
+    "certificate": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/TopologyRealCertificate"
+        }
+      ],
+      "description": "拓扑真实证书。"
+    },
+    "meta": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/TopologyMeta"
+        }
+      ],
+      "description": "拓扑派生元数据。"
+    },
+    "planted_weights": {
+      "description": "种植权重（layer-0 注意力 / MLP；embedding 不取）。",
+      "items": {
+        "$ref": "#/definitions/PlantedWeight"
+      },
+      "type": "array"
+    },
+    "planting_note": {
+      "description": "种植披露：layer-0 张量总数 / 实际种植数 / 内存界（大张量跳过，结构读数不受影响）。",
+      "type": "string"
+    },
+    "readouts": {
+      "description": "架构结构读数（闭式）。",
+      "items": {
+        "$ref": "#/definitions/ArchReadout"
+      },
+      "type": "array"
+    },
+    "request": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/TopologyRealRequest"
+        }
+      ],
+      "description": "内嵌请求。"
+    },
+    "schema": {
+      "description": "契约 id。",
+      "type": "string"
+    },
+    "topology_real_digest": {
+      "description": "报告摘要。",
+      "type": "string"
+    },
+    "truth_rows": {
+      "description": "构造真值行。",
+      "items": {
+        "$ref": "#/definitions/TruthRow"
+      },
+      "type": "array"
+    },
+    "undetermined": {
+      "default": [],
+      "description": "未确定量（缺事实/缺后端/数学不可识别）：混合线性架构的 total_params 等在此列出， 不补 0、不猜测（Atlas 三态纪律）。空 = 全部结构读数已闭式确定。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "architecture",
+    "certificate",
+    "meta",
+    "planted_weights",
+    "planting_note",
+    "readouts",
+    "request",
+    "schema",
+    "topology_real_digest",
+    "truth_rows"
+  ],
+  "title": "TopologyReal",
+  "type": "object"
+}

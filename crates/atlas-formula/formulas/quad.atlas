@@ -1,0 +1,18 @@
+// 数值积分与高斯求积的误差理论公式（K26 接入）。
+//
+// 这里是**纯公式数据**：Gauss 精确度与谱精度误差界写成公式，由通用求值器执行，
+// Rust 侧没有逐项分支。
+//
+// 单位：所有参数与返回都是无量纲标量（`scalar`）。
+//
+// 不在公式语言里的部分（如实登记，不冒充已登记）：
+// - **Peano 核余项与 Euler–Maclaurin 系数**：依赖被积函数导数 ⇒ 未登记；
+// - Bernstein 椭圆参数 `ρ` 的**求解**（需要解析延拓分析）⇒ 只接受显式声明；
+// - 域外分支（ρ ≤ 1 / n < 1）：由 crate 产出 `undetermined`。
+
+/// Gauss 求积精确度 `2n−1`（对 2n−1 次多项式精确）。
+formula quad_gauss_exactness(n: scalar) -> scalar = 2.0 * n - 1.0
+
+/// 谱精度误差界 `C·ρ^{−2n}`。
+formula quad_spectral_error_bound(c: scalar, rho: scalar, n: scalar) -> scalar =
+  c * exp(-2.0 * n * log(rho))

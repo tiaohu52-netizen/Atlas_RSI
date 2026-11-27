@@ -1,0 +1,36 @@
+{
+  "schema": "atlas.model_adapter_provenance/1",
+  "adapter_module": "atlas_runtime.adapters.open_families",
+  "claim_boundary": "synthetic execution fixture only; not evidence about real model quality",
+  "families": [
+    {
+      "adapter": "blackbox",
+      "access_mode": "black-box",
+      "spec_examples": ["blackbox:deterministic", "nontorch:small"],
+      "surfaces": ["forward", "readout"],
+      "framework": "python-stdlib",
+      "state": "stateless",
+      "replay": "same integer seed, spec and token ids"
+    },
+    {
+      "adapter": "stateful",
+      "access_mode": "stateful",
+      "spec_examples": ["stateful:counter", "synthetic-stateful:small"],
+      "surfaces": ["forward", "readout", "reset"],
+      "framework": "python-stdlib",
+      "state": "explicit counter; reset restores zero",
+      "replay": "same seed and input after reset"
+    }
+  ],
+  "resource_bound": {
+    "device": "cpu",
+    "max_declared_bytes": 1073741824,
+    "checkpoint": false,
+    "large_model_load": false
+  },
+  "verification": {
+    "test": "atlas_runtime/tests/test_open_model_families.py",
+    "command": "PYTHONPATH=. python3 -m pytest atlas_runtime/tests/test_open_model_families.py -q",
+    "result": "3 passed"
+  }
+}

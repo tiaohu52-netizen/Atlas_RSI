@@ -1,0 +1,22 @@
+// 有限元方法的数学基础公式（K31 接入）。
+//
+// 这里是**纯公式数据**：Céa 界、Lagrange 插值阶与刚度矩阵条件数写成公式，
+// 由通用求值器执行，Rust 侧没有逐项分支。
+//
+// 单位：所有参数与返回都是无量纲标量（`scalar`）。
+//
+// 不在公式语言里的部分（如实登记，不冒充已登记）：
+// - **后验估计子的可靠性/效率常数**：依赖具体估计子 ⇒ 未登记；
+// - 最佳逼近误差 `inf‖u−v_h‖` 的**计算**（需要网格与函数）⇒ 只接受显式声明；
+// - 域外分支（h ≤ 0 / C ≤ 0）：由 crate 产出 `undetermined`。
+
+/// Céa 引理 `‖u−u_h‖ ≤ C·inf‖u−v_h‖`。
+formula fem_cea(cea_constant: scalar, best_approximation: scalar) -> scalar =
+  cea_constant * best_approximation
+
+/// Lagrange 插值误差量级 `h^{k+1}`。
+formula fem_interpolation_order(h: scalar, k: scalar) -> scalar =
+  exp((k + 1.0) * log(h))
+
+/// 刚度矩阵条件数 `O(h^{−2})`。
+formula fem_stiffness_condition(h: scalar) -> scalar = exp(-2.0 * log(h))

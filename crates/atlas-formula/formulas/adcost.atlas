@@ -1,0 +1,38 @@
+// 自动微分的算术与复杂度公式（K29 接入）。
+//
+// 这里是**纯公式数据**：Griewank 反向模式代价界、完整 Jacobian 的前向/反向模式代价、
+// 以及 Griewank–Walther 最优 checkpointing 内存律写成公式，由通用求值器执行，
+// Rust 侧没有逐项分支。
+//
+// 单位：所有参数与返回都是无量纲标量（`scalar`）。
+//
+// 与 atlas-adcost 的分工：公式行是**闭式登记**；模式选择（需要比较两个代价）、
+// 逐算子代价求和（需要切片/累加）、域外判定都落在 `atlas-adcost` 的纯函数里。
+// 两者在 `atlas-adcost` 的 `adcost::tests` 里逐条对照。
+//
+// 不在公式语言里的部分（如实登记，不冒充已登记）：
+// - 具体 checkpoint 调度（Revolve 等）：本库只登记内存律 `2√n` 与时间因子 2，不实现调度；
+// - 模式选择（前向 vs 反向）：需要比较 `4·n_outputs` 与 `n_inputs`，在 Rust 里；
+// - 逐算子代价求和：需要数组累加 ⇒ 在 Rust 里（`Σ op_costs`）；
+// - 域外分支（空图 / 代价长度不符 / 未知策略 / 负代价）：由 crate 产出 `undetermined`。
+
+/// 反向模式乘法代价上界 `4×` 前向代价（Griewank 界）。
+formula ad_reverse_flops_bound(forward_flops: scalar) -> scalar = 4.0 * forward_flops
+
+/// 完整 Jacobian 的前向模式代价 `n_inputs × forward_flops`。
+formula ad_full_jacobian_forward(n_inputs: scalar, forward_flops: scalar) -> scalar =
+  n_inputs * forward_flops
+
+/// 完整 Jacobian 的反向模式代价上界 `4 × n_outputs × forward_flops`。
+formula ad_full_jacobian_reverse(n_outputs: scalar, forward_flops: scalar) -> scalar =
+  4.0 * n_outputs * forward_flops
+
+/// 最优 checkpointing 的内存律 `2√n_levels`（Griewank–Walther，字数）。
+formula ad_checkpoint_memory(n_levels: scalar) -> scalar = 2.0 * sqrt(n_levels)
+
+/// 反向模式 tape 的 I/O 字数下界 `2·n_ops`（每中间量写一次、读一次）。
+formula ad_tape_io_words(n_ops: scalar) -> scalar = 2.0 * n_ops
+
+/// 反向模式 tape 的 I/O 字节下界 `tape_words × word_size`。
+formula ad_tape_io_bytes(tape_words: scalar, word_size: scalar) -> scalar =
+  tape_words * word_size

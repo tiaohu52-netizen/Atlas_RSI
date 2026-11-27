@@ -1,0 +1,21 @@
+[package]
+name = "atlas-layerwise-prediction"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "中间层预测解码：logit lens、affine tuned lens、逐层收敛；零模型、零 payload"
+
+# 依赖纪律与 atlas-adcost / atlas-lowrank / atlas-predictive-uncertainty 一致：
+# serde / serde_json / schemars。不读任何模型 payload，不执行前向，不训练权重。
+[features]
+default = ["schema"]
+schema = ["dep:schemars"]
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+schemars = { workspace = true, optional = true }
+
+[dev-dependencies]
+serde_json = { workspace = true }

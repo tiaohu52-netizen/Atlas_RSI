@@ -1,0 +1,45 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "读数（产物 `atlas.query_complexity/1`）。",
+  "properties": {
+    "binary_search_queries": {
+      "description": "二元搜索查询复杂度。",
+      "format": "double",
+      "type": "number"
+    },
+    "communication_lower_bound": {
+      "description": "通信下界（若给 ε）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "provenance": {
+      "description": "输入来源与级别。"
+    },
+    "reason": {
+      "description": "非 ready 时必填。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "产物 schema 标识。",
+      "type": "string"
+    },
+    "status": {
+      "description": "`ready` / `missing` / `undetermined` / `needs_backend`。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "binary_search_queries",
+    "provenance",
+    "schema",
+    "status"
+  ],
+  "title": "Query",
+  "type": "object"
+}

@@ -1,0 +1,242 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "Payload": {
+      "description": "读数载荷。",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "description": "标量。",
+          "properties": {
+            "Scalar": {
+              "format": "double",
+              "type": "number"
+            }
+          },
+          "required": [
+            "Scalar"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "向量。",
+          "properties": {
+            "Vector": {
+              "items": {
+                "format": "double",
+                "type": "number"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "Vector"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "定位裁决（`supported` / `redundant_or_distributed` / `undetermined`）。",
+          "properties": {
+            "Verdict": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "Verdict"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "Reference": {
+      "description": "参照：闭式精确值或缺失（缺失不补 0）。",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "description": "闭式参照值。",
+          "properties": {
+            "ClosedForm": {
+              "format": "double",
+              "type": "number"
+            }
+          },
+          "required": [
+            "ClosedForm"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "参照不可算（如精确 LOO 需要重训）。",
+          "enum": [
+            "Missing"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "Status": {
+      "description": "读数状态。",
+      "oneOf": [
+        {
+          "description": "四元组前提齐。",
+          "enum": [
+            "Ready"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "事实缺失。",
+          "enum": [
+            "Missing"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "数学不可识别 / 缺界 / 非驻点。",
+          "enum": [
+            "Undetermined"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "estimator / scope / condition / unit 不可比。",
+          "enum": [
+            "Incomparable"
+          ],
+          "type": "string"
+        },
+        {
+          "additionalProperties": false,
+          "description": "需要后端；携带缺什么 / 到哪 / 已算。",
+          "properties": {
+            "NeedsBackend": {
+              "properties": {
+                "already_computed": {
+                  "description": "已经算出什么。",
+                  "type": "string"
+                },
+                "missing": {
+                  "description": "缺什么。",
+                  "type": "string"
+                },
+                "would_reach": {
+                  "description": "补齐后能到哪。",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "already_computed",
+                "missing",
+                "would_reach"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "NeedsBackend"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "Uncertainty": {
+      "description": "不确定度：精确 / 携带 CG 残差 / 未确定。",
+      "oneOf": [
+        {
+          "description": "算术精确（给定输入）。",
+          "enum": [
+            "Exact"
+          ],
+          "type": "string"
+        },
+        {
+          "additionalProperties": false,
+          "description": "携带 CG 残差 `‖(H+λI)s − g‖`。",
+          "properties": {
+            "CgResidual": {
+              "format": "double",
+              "type": "number"
+            }
+          },
+          "required": [
+            "CgResidual"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "缺界（残差 / 谱隙 / CI 未声明）⇒ 未确定。",
+          "enum": [
+            "Undetermined"
+          ],
+          "type": "string"
+        }
+      ]
+    }
+  },
+  "description": "读数（产物 `atlas.attribution/1`）。",
+  "properties": {
+    "provenance": {
+      "description": "输入来源与级别。"
+    },
+    "quantity": {
+      "description": "读数名称（`influence_up` / `self_influence_up` / `integrated_gradients` / `localization_verdict`）。",
+      "type": "string"
+    },
+    "reference": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Reference"
+        }
+      ],
+      "description": "参照（闭式或缺失）。"
+    },
+    "schema": {
+      "description": "产物 schema 标识。",
+      "type": "string"
+    },
+    "status": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Status"
+        }
+      ],
+      "description": "状态。"
+    },
+    "uncertainty": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Uncertainty"
+        }
+      ],
+      "description": "不确定度。"
+    },
+    "unit": {
+      "description": "单位。",
+      "type": "string"
+    },
+    "value": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/Payload"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "数值 / 向量 / 裁决；缺失为 `None`。"
+    }
+  },
+  "required": [
+    "provenance",
+    "quantity",
+    "reference",
+    "schema",
+    "status",
+    "uncertainty",
+    "unit"
+  ],
+  "title": "AttributionReading",
+  "type": "object"
+}

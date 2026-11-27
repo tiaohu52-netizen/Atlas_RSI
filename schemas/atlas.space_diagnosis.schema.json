@@ -1,0 +1,149 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "SpaceGap": {
+      "description": "一条缺口：实体 id、实体种类、状态、原因。",
+      "properties": {
+        "entity": {
+          "description": "实体种类（`node` / `parameter` / `vector` / ...）。",
+          "type": "string"
+        },
+        "id": {
+          "description": "实体 id。",
+          "type": "string"
+        },
+        "reason": {
+          "description": "原因（缺什么、需要什么）。",
+          "type": "string"
+        },
+        "status": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/SpaceStatus"
+            }
+          ],
+          "description": "状态：`missing` 或 `needs_backend`。"
+        }
+      },
+      "required": [
+        "entity",
+        "id",
+        "reason",
+        "status"
+      ],
+      "type": "object"
+    },
+    "SpaceStatus": {
+      "type": "string"
+    }
+  },
+  "description": "空间诊断产物（`atlas.space_diagnosis/1`）。",
+  "properties": {
+    "entities": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "description": "实体 id → 种类（供下游寻址）。",
+      "type": "object"
+    },
+    "gaps": {
+      "description": "缺口。",
+      "items": {
+        "$ref": "#/definitions/SpaceGap"
+      },
+      "type": "array"
+    },
+    "model": {
+      "description": "模型 id。",
+      "type": "string"
+    },
+    "n_conditions": {
+      "description": "条件数。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "n_ideals": {
+      "description": "理想 / 轨迹 / 投影数。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "n_nodes": {
+      "description": "节点数。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "n_parameters": {
+      "description": "参数切片数。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "n_projections": {
+      "description": "投影数。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "n_trajectories": {
+      "description": "理想轨迹数。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "n_units": {
+      "default": 0,
+      "description": "局部单位数。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "n_variables": {
+      "description": "变量数。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "n_vectors": {
+      "description": "向量数。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "ok": {
+      "description": "grounded 引用是否全部成立（缺口不影响 ok；违规才影响）。",
+      "type": "boolean"
+    },
+    "schema": {
+      "default": "atlas.space_diagnosis/1",
+      "description": "schema 标识。",
+      "type": "string"
+    },
+    "violations": {
+      "description": "引用违规；每条含实体与修法。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "entities",
+    "gaps",
+    "model",
+    "n_conditions",
+    "n_ideals",
+    "n_nodes",
+    "n_parameters",
+    "n_projections",
+    "n_trajectories",
+    "n_variables",
+    "n_vectors",
+    "ok",
+    "violations"
+  ],
+  "title": "SpaceDiagnosis",
+  "type": "object"
+}

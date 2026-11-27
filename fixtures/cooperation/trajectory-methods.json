@@ -1,0 +1,608 @@
+{
+  "schema": "atlas.math_method_manifest/1",
+  "formula_sources": [
+    "formula trajectory_event_mass(p: scalar[trace]) -> scalar = sum(p, trace)",
+    "formula trajectory_event_condition(p: scalar[trace], z: scalar) -> scalar[trace] = p / z",
+    "// All gradients are for log probability divided by the common horizon.\nformula trajectory_curvature_margin(n: scalar[parameter], c: scalar[parameter], scale: scalar) -> scalar =\n  scale * max(dot(n, n), dot(c, c))\n\nformula trajectory_weight_for_margin(start: scalar, finish: scalar, margin: scalar) -> scalar =\n  (margin - start) / (finish - start)\n\nformula trajectory_weight_lower(n: scalar[parameter], c: scalar[parameter], o: scalar[parameter], margin: scalar) -> scalar =\n  max(0.0, max(trajectory_weight_for_margin(dot(o, n), dot(o, c), margin),\n               trajectory_weight_for_margin(dot(c, n), dot(c, c), margin)))\n\nformula trajectory_weight_upper(n: scalar[parameter], c: scalar[parameter], margin: scalar) -> scalar =\n  min(1.0, trajectory_weight_for_margin(dot(n, n), dot(n, c), margin))\n\nformula trajectory_weighted_update(n: scalar[parameter], c: scalar[parameter], w: scalar) -> scalar[parameter] =\n  n * (1.0 - w) + c * w\n",
+    "// First-order interval overlap and a finite-step direction after the subgroup becomes a separate objective.\nformula trajectory_group_overlap(n: scalar[parameter], c: scalar[parameter], o: scalar[parameter], r: scalar[parameter]) -> scalar =\n  trajectory_weight_for_margin(dot(r,n), dot(r,c), 0.0) - trajectory_weight_for_margin(dot(o,n), dot(o,c), 0.0)\n\nformula trajectory_group_margin(n: scalar[parameter], c: scalar[parameter], r: scalar[parameter], scale: scalar) -> scalar =\n  scale * max(dot(n,n), max(dot(c,c), dot(r,r)))\n\nformula trajectory_two_constraint_first(a: scalar, b: scalar, c: scalar, d: scalar, x: scalar, y: scalar) -> scalar =\n  (x*d - b*y)/(a*d - b*c)\nformula trajectory_two_constraint_second(a: scalar, b: scalar, c: scalar, d: scalar, x: scalar, y: scalar) -> scalar =\n  (a*y - x*c)/(a*d - b*c)\n\nformula trajectory_group_combine(n: scalar[parameter], e: scalar[parameter], u: scalar[parameter], o: scalar[parameter], r: scalar[parameter], m: scalar) -> scalar[parameter] =\n  n + e * trajectory_two_constraint_first(dot(o,e), dot(o,u), dot(r,e), dot(r,u), m-dot(o,n), m-dot(r,n))\n    + u * trajectory_two_constraint_second(dot(o,e), dot(o,u), dot(r,e), dot(r,u), m-dot(o,n), m-dot(r,n))\n\nformula trajectory_group_direction(n: scalar[parameter], c: scalar[parameter], o: scalar[parameter], r: scalar[parameter], m: scalar) -> scalar[parameter] =\n  trajectory_group_combine(n, c-n, r-n, o, r, m)\n"
+  ],
+  "methods": [
+    {
+      "id": "math.trajectory_event_mass",
+      "formula": "trajectory_event_mass",
+      "ports": {
+        "weights": {
+          "schema": "research.trajectory_event_probabilities/1",
+          "subject_pointer": "/subject",
+          "context_pointers": {
+            "event": "/event"
+          }
+        }
+      },
+      "args": [
+        {
+          "port": "weights",
+          "pointer": "/probabilities",
+          "role": "probabilities",
+          "quantity": "trajectory_probability",
+          "estimator": "bigram_fixed_horizon",
+          "unit": "scalar",
+          "rank": 1,
+          "axes": [
+            "trace"
+          ]
+        }
+      ],
+      "output": {
+        "schema": "research.trajectory_event_mass/1",
+        "quantity": "trajectory_event_probability",
+        "estimator": "trajectory_event_mass",
+        "unit": "scalar",
+        "rank": 0,
+        "axes": []
+      }
+    },
+    {
+      "id": "math.trajectory_event_condition",
+      "formula": "trajectory_event_condition",
+      "ports": {
+        "weights": {
+          "schema": "research.trajectory_event_probabilities/1",
+          "subject_pointer": "/subject",
+          "context_pointers": {
+            "event": "/event"
+          }
+        },
+        "mass": {
+          "schema": "research.trajectory_event_mass/1",
+          "subject_pointer": "/subject",
+          "context_pointers": {
+            "event": "/context/event"
+          },
+          "source_digests": {
+            "weights": "/lineage/inputs/weights/digest"
+          }
+        }
+      },
+      "args": [
+        {
+          "port": "weights",
+          "pointer": "/probabilities",
+          "role": "probabilities",
+          "quantity": "trajectory_probability",
+          "estimator": "bigram_fixed_horizon",
+          "unit": "scalar",
+          "rank": 1,
+          "axes": [
+            "trace"
+          ]
+        },
+        {
+          "port": "mass",
+          "pointer": "/value",
+          "role": "normalizer",
+          "quantity": "trajectory_event_probability",
+          "estimator": "trajectory_event_mass",
+          "unit": "scalar",
+          "rank": 0,
+          "axes": []
+        }
+      ],
+      "output": {
+        "schema": "research.trajectory_conditioned_law/1",
+        "quantity": "conditioned_trajectory_probability",
+        "estimator": "trajectory_event_condition",
+        "unit": "scalar",
+        "rank": 1,
+        "axes": [
+          "trace"
+        ]
+      }
+    },
+    {
+      "id": "math.trajectory_curvature_margin",
+      "formula": "trajectory_curvature_margin",
+      "ports": {
+        "geometry": {
+          "schema": "research.trajectory_update_gradients/1",
+          "subject_pointer": "/subject",
+          "context_pointers": {
+            "event": "/event"
+          }
+        }
+      },
+      "args": [
+        {
+          "port": "geometry",
+          "pointer": "/newTrace",
+          "role": "newTrace",
+          "quantity": "mean_log_probability_gradient",
+          "estimator": "single_trace_score",
+          "unit": "scalar",
+          "rank": 1,
+          "axes": [
+            "parameter"
+          ]
+        },
+        {
+          "port": "geometry",
+          "pointer": "/eventGradient",
+          "role": "eventGradient",
+          "quantity": "mean_log_probability_gradient",
+          "estimator": "conditioned_expected_score",
+          "unit": "scalar",
+          "rank": 1,
+          "axes": [
+            "parameter"
+          ]
+        },
+        {
+          "port": "geometry",
+          "pointer": "/curvatureScale",
+          "role": "curvature_scale",
+          "quantity": "curvature_scale",
+          "estimator": "categorical_curvature_step_scale",
+          "unit": "scalar",
+          "rank": 0,
+          "axes": []
+        }
+      ],
+      "output": {
+        "schema": "research.trajectory_update_margin/1",
+        "quantity": "directional_score_margin",
+        "estimator": "trajectory_curvature_margin",
+        "unit": "scalar",
+        "rank": 0,
+        "axes": []
+      }
+    },
+    {
+      "id": "math.trajectory_weight_lower",
+      "formula": "trajectory_weight_lower",
+      "ports": {
+        "geometry": {
+          "schema": "research.trajectory_update_gradients/1",
+          "subject_pointer": "/subject",
+          "context_pointers": {
+            "event": "/event"
+          }
+        },
+        "margin": {
+          "schema": "research.trajectory_update_margin/1",
+          "subject_pointer": "/subject",
+          "context_pointers": {
+            "event": "/context/event"
+          },
+          "source_digests": {
+            "geometry": "/lineage/inputs/geometry/digest"
+          }
+        }
+      },
+      "args": [
+        {
+          "port": "geometry",
+          "pointer": "/newTrace",
+          "role": "newTrace",
+          "quantity": "mean_log_probability_gradient",
+          "estimator": "single_trace_score",
+          "unit": "scalar",
+          "rank": 1,
+          "axes": [
+            "parameter"
+          ]
+        },
+        {
+          "port": "geometry",
+          "pointer": "/eventGradient",
+          "role": "eventGradient",
+          "quantity": "mean_log_probability_gradient",
+          "estimator": "conditioned_expected_score",
+          "unit": "scalar",
+          "rank": 1,
+          "axes": [
+            "parameter"
+          ]
+        },
+        {
+          "port": "geometry",
+          "pointer": "/oldTrace",
+          "role": "oldTrace",
+          "quantity": "mean_log_probability_gradient",
+          "estimator": "single_trace_score",
+          "unit": "scalar",
+          "rank": 1,
+          "axes": [
+            "parameter"
+          ]
+        },
+        {
+          "port": "margin",
+          "pointer": "/value",
+          "role": "margin",
+          "quantity": "directional_score_margin",
+          "estimator": "trajectory_curvature_margin",
+          "unit": "scalar",
+          "rank": 0,
+          "axes": []
+        }
+      ],
+      "output": {
+        "schema": "research.trajectory_update_lower/1",
+        "quantity": "lower_mixture_weight",
+        "estimator": "trajectory_weight_lower",
+        "unit": "scalar",
+        "rank": 0,
+        "axes": []
+      }
+    },
+    {
+      "id": "math.trajectory_weight_upper",
+      "formula": "trajectory_weight_upper",
+      "ports": {
+        "geometry": {
+          "schema": "research.trajectory_update_gradients/1",
+          "subject_pointer": "/subject",
+          "context_pointers": {
+            "event": "/event"
+          }
+        },
+        "margin": {
+          "schema": "research.trajectory_update_margin/1",
+          "subject_pointer": "/subject",
+          "context_pointers": {
+            "event": "/context/event"
+          },
+          "source_digests": {
+            "geometry": "/lineage/inputs/geometry/digest"
+          }
+        }
+      },
+      "args": [
+        {
+          "port": "geometry",
+          "pointer": "/newTrace",
+          "role": "newTrace",
+          "quantity": "mean_log_probability_gradient",
+          "estimator": "single_trace_score",
+          "unit": "scalar",
+          "rank": 1,
+          "axes": [
+            "parameter"
+          ]
+        },
+        {
+          "port": "geometry",
+          "pointer": "/eventGradient",
+          "role": "eventGradient",
+          "quantity": "mean_log_probability_gradient",
+          "estimator": "conditioned_expected_score",
+          "unit": "scalar",
+          "rank": 1,
+          "axes": [
+            "parameter"
+          ]
+        },
+        {
+          "port": "margin",
+          "pointer": "/value",
+          "role": "margin",
+          "quantity": "directional_score_margin",
+          "estimator": "trajectory_curvature_margin",
+          "unit": "scalar",
+          "rank": 0,
+          "axes": []
+        }
+      ],
+      "output": {
+        "schema": "research.trajectory_update_upper/1",
+        "quantity": "upper_mixture_weight",
+        "estimator": "trajectory_weight_upper",
+        "unit": "scalar",
+        "rank": 0,
+        "axes": []
+      }
+    },
+    {
+      "id": "math.trajectory_weighted_update",
+      "formula": "trajectory_weighted_update",
+      "ports": {
+        "geometry": {
+          "schema": "research.trajectory_update_gradients/1",
+          "subject_pointer": "/subject",
+          "context_pointers": {
+            "event": "/event"
+          }
+        },
+        "lower": {
+          "schema": "research.trajectory_update_lower/1",
+          "subject_pointer": "/subject",
+          "context_pointers": {
+            "event": "/context/event"
+          },
+          "source_digests": {
+            "geometry": "/lineage/inputs/geometry/digest"
+          }
+        }
+      },
+      "args": [
+        {
+          "port": "geometry",
+          "pointer": "/newTrace",
+          "role": "newTrace",
+          "quantity": "mean_log_probability_gradient",
+          "estimator": "single_trace_score",
+          "unit": "scalar",
+          "rank": 1,
+          "axes": [
+            "parameter"
+          ]
+        },
+        {
+          "port": "geometry",
+          "pointer": "/eventGradient",
+          "role": "eventGradient",
+          "quantity": "mean_log_probability_gradient",
+          "estimator": "conditioned_expected_score",
+          "unit": "scalar",
+          "rank": 1,
+          "axes": [
+            "parameter"
+          ]
+        },
+        {
+          "port": "lower",
+          "pointer": "/value",
+          "role": "lower",
+          "quantity": "lower_mixture_weight",
+          "estimator": "trajectory_weight_lower",
+          "unit": "scalar",
+          "rank": 0,
+          "axes": []
+        }
+      ],
+      "output": {
+        "schema": "research.trajectory_update_direction/1",
+        "quantity": "mean_log_probability_update_direction",
+        "estimator": "trajectory_weighted_update",
+        "unit": "scalar",
+        "rank": 1,
+        "axes": [
+          "parameter"
+        ]
+      }
+    },
+    {
+      "id": "math.trajectory_group_overlap",
+      "formula": "trajectory_group_overlap",
+      "ports": {
+        "geometry": {
+          "schema": "research.trajectory_update_gradients/1",
+          "subject_pointer": "/subject",
+          "context_pointers": {
+            "event": "/event"
+          }
+        }
+      },
+      "args": [
+        {
+          "port": "geometry",
+          "pointer": "/newTrace",
+          "role": "newTrace",
+          "quantity": "mean_log_probability_gradient",
+          "estimator": "single_trace_score",
+          "unit": "scalar",
+          "rank": 1,
+          "axes": [
+            "parameter"
+          ]
+        },
+        {
+          "port": "geometry",
+          "pointer": "/eventGradient",
+          "role": "eventGradient",
+          "quantity": "mean_log_probability_gradient",
+          "estimator": "conditioned_expected_score",
+          "unit": "scalar",
+          "rank": 1,
+          "axes": [
+            "parameter"
+          ]
+        },
+        {
+          "port": "geometry",
+          "pointer": "/oldTrace",
+          "role": "oldTrace",
+          "quantity": "mean_log_probability_gradient",
+          "estimator": "single_trace_score",
+          "unit": "scalar",
+          "rank": 1,
+          "axes": [
+            "parameter"
+          ]
+        },
+        {
+          "port": "geometry",
+          "pointer": "/uncoveredGradient",
+          "role": "uncoveredGradient",
+          "quantity": "mean_log_probability_gradient",
+          "estimator": "conditioned_expected_score",
+          "unit": "scalar",
+          "rank": 1,
+          "axes": [
+            "parameter"
+          ]
+        }
+      ],
+      "output": {
+        "schema": "research.trajectory_group_overlap/1",
+        "quantity": "first_order_mixture_interval_width",
+        "estimator": "trajectory_group_overlap",
+        "unit": "scalar",
+        "rank": 0,
+        "axes": []
+      }
+    },
+    {
+      "id": "math.trajectory_group_margin",
+      "formula": "trajectory_group_margin",
+      "ports": {
+        "geometry": {
+          "schema": "research.trajectory_update_gradients/1",
+          "subject_pointer": "/subject",
+          "context_pointers": {
+            "event": "/event"
+          }
+        }
+      },
+      "args": [
+        {
+          "port": "geometry",
+          "pointer": "/newTrace",
+          "role": "newTrace",
+          "quantity": "mean_log_probability_gradient",
+          "estimator": "single_trace_score",
+          "unit": "scalar",
+          "rank": 1,
+          "axes": [
+            "parameter"
+          ]
+        },
+        {
+          "port": "geometry",
+          "pointer": "/eventGradient",
+          "role": "eventGradient",
+          "quantity": "mean_log_probability_gradient",
+          "estimator": "conditioned_expected_score",
+          "unit": "scalar",
+          "rank": 1,
+          "axes": [
+            "parameter"
+          ]
+        },
+        {
+          "port": "geometry",
+          "pointer": "/uncoveredGradient",
+          "role": "uncoveredGradient",
+          "quantity": "mean_log_probability_gradient",
+          "estimator": "conditioned_expected_score",
+          "unit": "scalar",
+          "rank": 1,
+          "axes": [
+            "parameter"
+          ]
+        },
+        {
+          "port": "geometry",
+          "pointer": "/curvatureScale",
+          "role": "curvature_scale",
+          "quantity": "curvature_scale",
+          "estimator": "categorical_curvature_step_scale",
+          "unit": "scalar",
+          "rank": 0,
+          "axes": []
+        }
+      ],
+      "output": {
+        "schema": "research.trajectory_group_margin/1",
+        "quantity": "directional_score_margin",
+        "estimator": "trajectory_group_margin",
+        "unit": "scalar",
+        "rank": 0,
+        "axes": []
+      }
+    },
+    {
+      "id": "math.trajectory_group_direction",
+      "formula": "trajectory_group_direction",
+      "ports": {
+        "geometry": {
+          "schema": "research.trajectory_update_gradients/1",
+          "subject_pointer": "/subject",
+          "context_pointers": {
+            "event": "/event"
+          }
+        },
+        "margin": {
+          "schema": "research.trajectory_group_margin/1",
+          "subject_pointer": "/subject",
+          "context_pointers": {
+            "event": "/context/event"
+          },
+          "source_digests": {
+            "geometry": "/lineage/inputs/geometry/digest"
+          }
+        }
+      },
+      "args": [
+        {
+          "port": "geometry",
+          "pointer": "/newTrace",
+          "role": "newTrace",
+          "quantity": "mean_log_probability_gradient",
+          "estimator": "single_trace_score",
+          "unit": "scalar",
+          "rank": 1,
+          "axes": [
+            "parameter"
+          ]
+        },
+        {
+          "port": "geometry",
+          "pointer": "/eventGradient",
+          "role": "eventGradient",
+          "quantity": "mean_log_probability_gradient",
+          "estimator": "conditioned_expected_score",
+          "unit": "scalar",
+          "rank": 1,
+          "axes": [
+            "parameter"
+          ]
+        },
+        {
+          "port": "geometry",
+          "pointer": "/oldTrace",
+          "role": "oldTrace",
+          "quantity": "mean_log_probability_gradient",
+          "estimator": "single_trace_score",
+          "unit": "scalar",
+          "rank": 1,
+          "axes": [
+            "parameter"
+          ]
+        },
+        {
+          "port": "geometry",
+          "pointer": "/uncoveredGradient",
+          "role": "uncoveredGradient",
+          "quantity": "mean_log_probability_gradient",
+          "estimator": "conditioned_expected_score",
+          "unit": "scalar",
+          "rank": 1,
+          "axes": [
+            "parameter"
+          ]
+        },
+        {
+          "port": "margin",
+          "pointer": "/value",
+          "role": "margin",
+          "quantity": "directional_score_margin",
+          "estimator": "trajectory_group_margin",
+          "unit": "scalar",
+          "rank": 0,
+          "axes": []
+        }
+      ],
+      "output": {
+        "schema": "research.trajectory_group_direction/1",
+        "quantity": "mean_log_probability_update_direction",
+        "estimator": "trajectory_group_direction",
+        "unit": "scalar",
+        "rank": 1,
+        "axes": [
+          "parameter"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "一次留出集评估的结果；`atlas.ngram_evaluation/1`。",
+  "properties": {
+    "n_tokens": {
+      "description": "参与评估的 token 总数。",
+      "format": "uint64",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "nll_per_token": {
+      "description": "*微平均**每 token NLL：总 NLL / 总 token 数（自然对数）。",
+      "format": "double",
+      "type": "number"
+    },
+    "per_chapter_nll": {
+      "description": "每章的 token 平均 NLL（自然对数）；空章节记 0。",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "n_tokens",
+    "nll_per_token",
+    "per_chapter_nll"
+  ],
+  "title": "NgramEval",
+  "type": "object"
+}

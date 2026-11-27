@@ -1,0 +1,48 @@
+{
+  "rule_family": "composition_result",
+  "rules": [
+    "composition_result.complete_matches_steps"
+  ],
+  "covered_rules": [
+    "composition_result.complete_matches_steps"
+  ],
+  "killrate_families": [
+    "composition_result"
+  ],
+  "default_baseline": "crates/atlas-check/src/rules/producer/tests.rs::valid_producer_documents_pass 里的合法组合 {complete:true, outputs:{eval:{value:1}}, steps:[{id:eval,result:{status:ready}}]}",
+  "mutations": [
+    {
+      "check": "composition_result.failed_and_duplicate_steps",
+      "family": "composition_result",
+      "pointer": "/steps",
+      "replacement": [
+        {
+          "id": "a",
+          "result": {
+            "status": "error"
+          }
+        },
+        {
+          "id": "a",
+          "result": {
+            "status": "ready"
+          }
+        }
+      ],
+      "mutation": "把步骤表换成「重复 id + 一步 error」",
+      "rationale": "complete=true 不得有非 ready 步骤，且步骤 id 必须唯一；整表替换即该负例的篡改",
+      "source_test": "crates/atlas-check/src/rules/producer/tests.rs::contradictions_are_reported_not_folded"
+    },
+    {
+      "check": "composition_result.complete_without_outputs",
+      "family": "composition_result",
+      "pointer": "/outputs",
+      "replacement": [],
+      "mutation": "complete=true 却清空 outputs",
+      "rationale": "complete=true 且 outputs 为空必红（负例的 outputs 就是空表）",
+      "source_test": "crates/atlas-check/src/rules/producer/tests.rs::contradictions_are_reported_not_folded"
+    }
+  ],
+  "uncovered_rules": [],
+  "notes": []
+}

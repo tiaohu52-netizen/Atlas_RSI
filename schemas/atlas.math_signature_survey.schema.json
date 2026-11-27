@@ -1,0 +1,190 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "CompatibleSignature": {
+      "description": "A formula with an instantiated signature. It is not a registered semantic operation.",
+      "properties": {
+        "declared_return": {
+          "description": "Original result type including polymorphic units and named axes.",
+          "type": "string"
+        },
+        "formula": {
+          "description": "`Library::names()` entry.",
+          "type": "string"
+        },
+        "parameters": {
+          "description": "Formal names and types from the compiled signature, in declaration order.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "return_axes": {
+          "description": "Known return axis labels; an empty label is anonymous, not a guessed physical axis.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "return_rank": {
+          "description": "Instantiated result rank (including elementwise lifting).",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "return_unit": {
+          "description": "Concrete return unit for this call.",
+          "type": "string"
+        },
+        "same_quantity": {
+          "description": "Whether the formula requires a common input quantity and estimator.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "declared_return",
+        "formula",
+        "parameters",
+        "return_axes",
+        "return_rank",
+        "return_unit",
+        "same_quantity"
+      ],
+      "type": "object"
+    },
+    "MathSignatureInput": {
+      "additionalProperties": false,
+      "description": "Ordered signature operand. Roles distinguish uses (e.g. edited/base); `quantity` and `estimator` name the underlying quantity and its convention (e.g. expert weight/direct).",
+      "properties": {
+        "axes": {
+          "description": "Physical axis names in payload order; empty list for a scalar.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "estimator": {
+          "description": "Exact estimator/convention; same-shaped estimators are not interchangeable.",
+          "type": "string"
+        },
+        "quantity": {
+          "description": "Measured or defined quantity.",
+          "type": "string"
+        },
+        "rank": {
+          "description": "Actual operand rank: 0 scalar, 1 vector, 2 matrix, etc.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "role": {
+          "description": "Conceptual use of this operand, not necessarily the formula's formal parameter name.",
+          "type": "string"
+        },
+        "unit": {
+          "description": "Concrete element unit, without implicit conversion.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "axes",
+        "estimator",
+        "quantity",
+        "rank",
+        "role",
+        "unit"
+      ],
+      "type": "object"
+    },
+    "SignatureExclusion": {
+      "description": "A named exclusion with the actual reason an attempted signature failed.",
+      "properties": {
+        "formula": {
+          "description": "Examined formula name.",
+          "type": "string"
+        },
+        "reason": {
+          "description": "Diagnostic (arity, unit, rank, axis, same-quantity obligation, etc.).",
+          "type": "string"
+        }
+      },
+      "required": [
+        "formula",
+        "reason"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "Exact partition of the library names for one non-executing survey.",
+  "properties": {
+    "budget": {
+      "description": "Requested maximum number of signatures to inspect; None examines all.",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "checked": {
+      "description": "Number actually checked, successful and unsuccessful combined.",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "compatible": {
+      "description": "Signature matches only. Numeric domains and estimator equivalence are not certified.",
+      "items": {
+        "$ref": "#/definitions/CompatibleSignature"
+      },
+      "type": "array"
+    },
+    "deferred": {
+      "description": "Names deferred solely by budget, not claimed to be incompatible.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "excluded": {
+      "description": "Named checked exclusions.",
+      "items": {
+        "$ref": "#/definitions/SignatureExclusion"
+      },
+      "type": "array"
+    },
+    "inputs": {
+      "description": "Input in call order, including physical role, quantity and estimator.",
+      "items": {
+        "$ref": "#/definitions/MathSignatureInput"
+      },
+      "type": "array"
+    },
+    "interpretation": {
+      "description": "Explicit boundary for consumers that render or export the report.",
+      "type": "string"
+    },
+    "schema": {
+      "description": "[`SCHEMA_MATH_SIGNATURE_SURVEY`].",
+      "type": "string"
+    },
+    "total": {
+      "description": "Total number of distinct formula definitions (never fabricated schema types).",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "checked",
+    "compatible",
+    "deferred",
+    "excluded",
+    "inputs",
+    "interpretation",
+    "schema",
+    "total"
+  ],
+  "title": "SignatureSurvey",
+  "type": "object"
+}

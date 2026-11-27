@@ -1,0 +1,25 @@
+// 线性规划的复杂度与条件数公式（K16 接入）。
+//
+// 这里是**纯公式数据**：Klee–Minty 最坏情形、内点法多项式界与对偶间隙写成公式，
+// 由通用求值器执行，Rust 侧没有逐项分支。
+//
+// 单位：所有参数与返回都是无量纲标量（`scalar`）。
+//
+// 与 atlas-lpcomplex 的分工：公式行是**闭式登记**；条件数判定与域外分支落在
+// `atlas-lpcomplex` 的纯函数里。
+//
+// 不在公式语言里的部分（如实登记，不冒充已登记）：
+// - Renegar 条件数：需要 LP 数据与其到 ill-posedness 的距离，**未登记为可算公式**，
+//   只接受调用方显式声明；`cond > 1/u` ⇒ `undetermined(ill_conditioned)`；
+// - 平滑分析（Spielman–Teng）是**概率结论**，本库只登记其存在性、不构造扰动分布；
+// - 域外分支（n = 0 / L < 0 / 负条件数）：由 crate 产出 `undetermined`。
+
+/// Klee–Minty 最坏情形迭代数 `2^n`。
+formula lp_klee_minty(n: scalar) -> scalar = exp(n * log(2.0))
+
+/// 内点法复杂度 `√n·L`（Karmarkar 型多项式界）。
+formula lp_interior_point(n: scalar, l_bits: scalar) -> scalar = sqrt(n) * l_bits
+
+/// 对偶间隙 `c^T x − b^T y`。
+formula lp_duality_gap(primal_objective: scalar, dual_objective: scalar) -> scalar =
+  primal_objective - dual_objective

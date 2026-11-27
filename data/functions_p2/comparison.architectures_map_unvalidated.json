@@ -1,0 +1,109 @@
+{
+  "schema": "atlas.comparison/1",
+  "id": "comparison.6e5a9c7c84434959",
+  "attempted_operation": "atlas.compare.equal_within_tolerance",
+  "left": {
+    "artifact": "work/functions_p2/architecture_broad.result.json",
+    "output": "o.out.norm",
+    "identity": {
+      "quantity": "readout_norm",
+      "pathway": "",
+      "scope": "n/a",
+      "unit": "scalar",
+      "estimator": "atlas.slice_norm",
+      "model": "M",
+      "corpus": "D"
+    },
+    "witnesses": {
+      "corpus": "sha256:f8ea94b84c82c4121ae255fac7d2fd9eb15c956e49ad083f92587f3b24fc3a78",
+      "model": "dense-2d-identity-readout#rank=2"
+    },
+    "value": 5.0
+  },
+  "right": {
+    "artifact": "work/functions_p2/architecture_narrow.result.json",
+    "output": "o.out.norm",
+    "identity": {
+      "quantity": "readout_norm",
+      "pathway": "",
+      "scope": "n/a",
+      "unit": "scalar",
+      "estimator": "atlas.slice_norm",
+      "model": "M",
+      "corpus": "D"
+    },
+    "witnesses": {
+      "corpus": "sha256:f8ea94b84c82c4121ae255fac7d2fd9eb15c956e49ad083f92587f3b24fc3a78",
+      "model": "rank-1-projection-readout#d=(1,0)"
+    },
+    "value": 3.0
+  },
+  "relation": {
+    "relation": "equal_within_tolerance",
+    "domain": "跨架构读出范数的候选映射",
+    "tolerance": 0.05,
+    "meta": {}
+  },
+  "execution_status": "ok",
+  "payload_kind": "point",
+  "relation_outcome": "incomparable",
+  "transport_candidate": "orthogonal_map",
+  "transport_validation": "unvalidated",
+  "reason": "绝对差 2.000000000000 超过声明容差 0.050000000000",
+  "unexplained": [
+    "候选正交映射没有 held-out 响应验证；不把 proposed 升级成 validated",
+    "model 两侧都写作 `M`，但身份见证不同（左 `dense-2d-identity-readout#rank=2` / 右 `rank-1-projection-readout#d=(1,0)`）"
+  ],
+  "provenance": {
+    "produced_by": "atlas compute compare",
+    "argv": [
+      "work/functions_p2/architecture_broad.result.json",
+      "--left-output",
+      "o.out.norm",
+      "work/functions_p2/architecture_narrow.result.json",
+      "--right-output",
+      "o.out.norm",
+      "--relation",
+      "equal_within_tolerance",
+      "--tolerance",
+      "0.05",
+      "--domain",
+      "跨架构读出范数的候选映射",
+      "--left-witness",
+      "{\"model\":\"dense-2d-identity-readout#rank=2\",\"corpus\":\"sha256:f8ea94b84c82c4121ae255fac7d2fd9eb15c956e49ad083f92587f3b24fc3a78\"}",
+      "--right-witness",
+      "{\"model\":\"rank-1-projection-readout#d=(1,0)\",\"corpus\":\"sha256:f8ea94b84c82c4121ae255fac7d2fd9eb15c956e49ad083f92587f3b24fc3a78\"}",
+      "--transport-candidate",
+      "orthogonal_map",
+      "--transport-validation",
+      "unvalidated",
+      "--unexplained",
+      "[\"候选正交映射没有 held-out 响应验证；不把 proposed 升级成 validated\"]"
+    ],
+    "generated_at_unix": 1793206201,
+    "meta": {
+      "derivation": {
+        "method": "atlas.compute.compare",
+        "left": {
+          "artifact": "work/functions_p2/architecture_broad.result.json",
+          "output": "o.out.norm",
+          "value": 5.0
+        },
+        "right": {
+          "artifact": "work/functions_p2/architecture_narrow.result.json",
+          "output": "o.out.norm",
+          "value": 3.0
+        },
+        "relation": "equal_within_tolerance",
+        "tolerance": 0.05,
+        "domain": "跨架构读出范数的候选映射"
+      },
+      "claim_boundary": {
+        "level": "l3",
+        "statement": "比较只覆盖两侧已登记读数在声明的关系与领域内的结论；不重新测量，也不把差值外推到其他 scope/estimator",
+        "domain": "跨架构读出范数的候选映射"
+      }
+    }
+  },
+  "meta": {}
+}

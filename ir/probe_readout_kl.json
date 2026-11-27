@@ -1,0 +1,117 @@
+{
+  "schema": "atlas.computation/2",
+  "id": "ir.probe.readout_kl",
+  "meta": {
+    "doc_role": "spec",
+    "purpose": "两个分布之间的 KL（条件对照、消融前后）原来是 Python 里的 p*(log p - log q) ⇒ 改写成公式 kl(p, q, floor)。",
+    "replaces": "atlas_runtime/probes/readout.py 的对照读数与旧 Python KL 写法",
+    "source_design": "docs/DESIGN_IR_AND_PYTHON_STANDARD_20261101.md §3.2 PY-1 / PY-6 / §5 阶段 1 与阶段 3",
+    "l1_inputs": [
+      "readout.p_row",
+      "readout.q_row"
+    ],
+    "caliber_inputs": [
+      "caliber.kl.clamp_floor"
+    ],
+    "caliber_extra": {
+      "clamp_floor": 1e-12,
+      "direction": "p‖q"
+    },
+    "needs_formula": {},
+    "note": "算术只有一份：crates/atlas-formula/formulas/*.atlas。本文档只**点名公式**并把 L1 读数接上，不内嵌算式；数值护栏（clamp 下限 / 缩放因子）作为输入进来（PY-6），不进 Python 字面量。"
+  },
+  "objects": [
+    {
+      "id": "M",
+      "kind": "model",
+      "identity": {
+        "architecture": "unspecified"
+      },
+      "visibility": "white"
+    }
+  ],
+  "inputs": [
+    {
+      "id": "readout.p_row",
+      "role": "readout",
+      "unit": "scalar",
+      "value": [
+        0.5,
+        0.25,
+        0.25
+      ],
+      "meta": {
+        "axis": "vocab"
+      }
+    },
+    {
+      "id": "readout.q_row",
+      "role": "readout",
+      "unit": "scalar",
+      "value": [
+        0.2,
+        0.3,
+        0.5
+      ],
+      "meta": {
+        "axis": "vocab"
+      }
+    },
+    {
+      "id": "caliber.kl.clamp_floor",
+      "role": "caliber",
+      "unit": "scalar",
+      "value": 1e-12,
+      "meta": {
+        "why": "比值两端的下限都是口径参数（PY-6），不是实现里的字面量"
+      }
+    }
+  ],
+  "nodes": [
+    {
+      "id": "kl.pq",
+      "op": "atlas.kl",
+      "level": "l2",
+      "args": [
+        {
+          "port": "p",
+          "input": "readout.p_row"
+        },
+        {
+          "port": "q",
+          "input": "readout.q_row"
+        },
+        {
+          "port": "floor",
+          "input": "caliber.kl.clamp_floor"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "v",
+          "identity": {
+            "unit": "scalar",
+            "estimator": "atlas.kl",
+            "model": "M"
+          }
+        }
+      ]
+    }
+  ],
+  "outputs": [
+    {
+      "id": "o.kl",
+      "node": "kl.pq",
+      "port": "v",
+      "quantity": "kl_divergence",
+      "scope": "n/a",
+      "unit": "scalar",
+      "estimator": "atlas.kl",
+      "meta": {
+        "caliber_extra": {
+          "floor": "caliber.kl.clamp_floor"
+        }
+      }
+    }
+  ]
+}

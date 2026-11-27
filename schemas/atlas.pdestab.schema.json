@@ -1,0 +1,64 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "读数（产物 `atlas.pdestab/1`）。",
+  "properties": {
+    "amplification_max": {
+      "description": "最大放大因子模。",
+      "format": "double",
+      "type": "number"
+    },
+    "cfl_number": {
+      "description": "CFL 数 `c·Δt/Δx`（若给参数）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "cfl_satisfied": {
+      "description": "CFL 条件是否满足。",
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "convergent": {
+      "description": "Lax 等价定理：是否收敛（需相容声明）。",
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "provenance": {
+      "description": "输入来源与级别。"
+    },
+    "reason": {
+      "description": "非 ready 时必填。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "产物 schema 标识。",
+      "type": "string"
+    },
+    "status": {
+      "description": "`ready` / `missing` / `undetermined` / `needs_backend`。",
+      "type": "string"
+    },
+    "von_neumann_stable": {
+      "description": "von Neumann 稳定判据是否成立。",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "amplification_max",
+    "provenance",
+    "schema",
+    "status",
+    "von_neumann_stable"
+  ],
+  "title": "PdeStab",
+  "type": "object"
+}

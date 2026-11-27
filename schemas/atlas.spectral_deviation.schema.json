@@ -1,0 +1,55 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "偏离判定产物（`atlas.spectral_deviation/1`）。",
+  "properties": {
+    "calibration_n": {
+      "description": "标定样本数。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "p_value": {
+      "description": "空模型标定下的 p 值。",
+      "format": "double",
+      "type": "number"
+    },
+    "provenance": {
+      "description": "公式 id + 输入来源；统计量是实测，标定是 L2。"
+    },
+    "reason": {
+      "description": "非 consistent/deviates 时的原因。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "固定为 [`schema::SCHEMA_SPECTRAL_DEVIATION`]。",
+      "type": "string"
+    },
+    "statistic": {
+      "description": "统计量名字（`spectral_ks` / `lss_z` / `bbp_outlier`）。",
+      "type": "string"
+    },
+    "statistic_value": {
+      "description": "统计量数值。",
+      "format": "double",
+      "type": "number"
+    },
+    "verdict": {
+      "description": "`consistent` / `deviates` / `undetermined` / `missing`。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "calibration_n",
+    "p_value",
+    "provenance",
+    "schema",
+    "statistic",
+    "statistic_value",
+    "verdict"
+  ],
+  "title": "SpectralDeviation",
+  "type": "object"
+}

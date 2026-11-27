@@ -1,0 +1,51 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "condition 清单（声明对象，L0）。",
+  "properties": {
+    "backend": {
+      "description": "后端。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "compile_flags": {
+      "default": [],
+      "description": "编译标志。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "dtype": {
+      "description": "dtype。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "reduction_order": {
+      "description": "归约顺序。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "固定为 [`crate::SCHEMA_CONDITION_MANIFEST`]。",
+      "type": "string"
+    },
+    "version": {
+      "description": "版本。",
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "schema"
+  ],
+  "title": "ConditionManifest",
+  "type": "object"
+}

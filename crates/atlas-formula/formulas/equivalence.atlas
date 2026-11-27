@@ -1,0 +1,26 @@
+// 实现等价性公式（K6 接入）。
+//
+// 这里是**纯公式数据**：前向分歧、前向误差与覆盖比写成公式，由通用求值器执行，
+// Rust 侧没有逐算子分支。
+//
+// 单位：`xp` / `xq` / `xhat` / `xstar` 带向量单位 `u`；`fd` / `fe` / 覆盖比无量纲（`ratio`）。
+//
+// 不在公式语言里的部分（如实登记，不冒充已登记）：
+// - 后向误差残差 `‖A·xhat−b‖/(‖A‖_F‖xhat‖+‖b‖)`：需要矩阵 Frobenius 范数与矩阵向量乘，
+//   语言无矩阵范数内核 ⇒ 落在 `atlas-equivalence` 的纯函数里；
+// - 归因规则（阈值比较）、bootstrap CI（需重抽样循环）、精确符号检验（需二项 CDF 求和）：
+//   都是条件判定 / 循环，不是闭式数值公式；
+// - `zero_scale` / `zero_denominator` / `M=0` / `total−missing=0` 的域外分支：
+//   由 crate 产出 `undetermined`，公式只表达定义域内的数学。
+
+/// 前向分歧 `fd = 2‖xp − xq‖/(‖xp‖ + ‖xq‖)`。
+formula equiv_forward_divergence<u>(xp: u[], xq: u[]) -> ratio =
+  2.0 * slice_norm(xp - xq) / (slice_norm(xp) + slice_norm(xq))
+
+/// 前向误差 `‖xhat − xstar‖/‖xstar‖`。
+formula equiv_forward_error<u>(xhat: u[], xstar: u[]) -> ratio =
+  slice_norm(xhat - xstar) / slice_norm(xstar)
+
+/// 覆盖比 `covered/(total − missing)`（`missing` 不计入分母）。
+formula equiv_coverage(covered: scalar, total: scalar, missing: scalar) -> ratio =
+  covered / (total - missing)

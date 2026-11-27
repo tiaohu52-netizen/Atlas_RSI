@@ -1,0 +1,5 @@
+/// 线性组合 `k·ε`。
+formula dp_basic_composition(steps: scalar, epsilon: scalar) -> scalar = steps * epsilon
+
+/// 高级组合（leading 阶 `√(k·log(1/δ))·ε`）。
+formula dp_advanced_composition(steps: scalar, epsilon: scalar, delta: scalar) -> scalar = sqrt(steps * log(1.0 / delta)) * epsilon

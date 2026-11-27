@@ -1,0 +1,57 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "变形覆盖请求（`atlas.metamorphic_coverage_request/1`）。",
+  "properties": {
+    "covered": {
+      "description": "覆盖的 (区域, 关系) 对数。",
+      "format": "uint64",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "missing_region_pairs": {
+      "description": "无测试用例的区域对数。",
+      "format": "uint64",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "regions": {
+      "description": "声明的输入划分。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "relation_deviations": {
+      "default": [],
+      "description": "逐条关系的偏差。",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": "array"
+    },
+    "relations": {
+      "description": "声明的关系集。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "tol": {
+      "description": "变形关系容差。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "covered",
+    "missing_region_pairs",
+    "regions",
+    "relations"
+  ],
+  "title": "CoverageRequest",
+  "type": "object"
+}

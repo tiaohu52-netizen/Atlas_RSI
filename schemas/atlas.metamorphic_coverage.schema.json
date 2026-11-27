@@ -1,0 +1,86 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "变形覆盖产物（`atlas.metamorphic_coverage/1`）。",
+  "properties": {
+    "coverage_ratio": {
+      "description": "覆盖比 `covered/(total−missing)`。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "covered": {
+      "description": "覆盖的 (区域, 关系) 对数。",
+      "format": "uint64",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "missing_region_pairs": {
+      "description": "无测试用例的区域对数。",
+      "format": "uint64",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "provenance": {
+      "description": "公式 id + 输入来源。"
+    },
+    "reasons": {
+      "default": [],
+      "description": "非 ready 时的原因。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "regions": {
+      "default": [],
+      "description": "声明的输入划分。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "relation_deviations": {
+      "default": [],
+      "description": "逐条关系的偏差。",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": "array"
+    },
+    "relations": {
+      "default": [],
+      "description": "声明的关系集。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "description": "固定为 [`crate::SCHEMA_METAMORPHIC_COVERAGE`]。",
+      "type": "string"
+    },
+    "status": {
+      "description": "`ready` / `missing` / `undetermined`。",
+      "type": "string"
+    },
+    "total": {
+      "description": "总对数。",
+      "format": "uint64",
+      "minimum": 0.0,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "covered",
+    "missing_region_pairs",
+    "provenance",
+    "schema",
+    "status",
+    "total"
+  ],
+  "title": "MetamorphicCoverage",
+  "type": "object"
+}

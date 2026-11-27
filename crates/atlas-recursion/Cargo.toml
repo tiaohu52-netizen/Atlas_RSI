@@ -1,0 +1,38 @@
+[package]
+name = "atlas-recursion"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "递归范式：当前种群与证据状态 → 具名缺口 → 下一轮可执行动作 → 不动点判定；消费能力闭包，不执行模型"
+
+[features]
+default = ["schema"]
+schema = ["dep:schemars"]
+
+[dependencies]
+atlas-capability = { path = "../atlas-capability" }
+atlas-attention = { path = "../atlas-attention" }
+atlas-attribution = { path = "../atlas-attribution" }
+atlas-composition = { path = "../atlas-composition" }
+atlas-core = { path = "../atlas-core" }
+atlas-digest = { path = "../atlas-digest" }
+# 门控证据收集生产者消费三类上游产物的判定核（单一实现，不在 recursion 里抄第二份判据）：
+# foundry 单轴孪生指纹、equivalence 前向分歧、envelope 声明级可答性。
+atlas-envelope = { path = "../atlas-envelope" }
+atlas-equivalence = { path = "../atlas-equivalence", features = ["schema"] }
+atlas-foundry = { path = "../atlas-foundry", features = ["schema"] }
+# 通用形状驱动结构引擎：从张量形状精确算参数量/active/角色分解（拓扑读数用它算精确值）。
+atlas-weights = { path = "../atlas-weights" }
+atlas-store = { path = "../atlas-store" }
+# 零依赖数值内核：低秩 SVD 压缩 codec 消费含向量的 svd_vectors（与谱分析同一份 Jacobi）。
+atlas-nla-core = { path = "../atlas-nla-core" }
+# RSI 的候选程序来自公式库的算子声明，求值走同一套通用求值器：
+# 候选空间是「Atlas 本身能算的东西」，不是 RSI 自己维护的算子表。
+atlas-formula = { path = "../atlas-formula" }
+atlas-proposition = { path = "../atlas-proposition" }
+serde = { workspace = true }
+serde_json = { workspace = true }
+schemars = { workspace = true, optional = true }
+sha2 = { workspace = true }
+hex = { workspace = true }

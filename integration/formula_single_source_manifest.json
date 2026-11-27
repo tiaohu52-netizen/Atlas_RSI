@@ -1,0 +1,1229 @@
+[
+  {
+    "crate": "atlas-actsparsity",
+    "source": "crates/atlas-actsparsity/src/actsparsity.rs",
+    "formula_ids": [
+      "actsparsity_rate",
+      "actsparsity_dead_neurons"
+    ],
+    "binding_marker": "atlas_compute::eval_scalar",
+    "shadow_patterns": [
+      "1.0 - activation_rate",
+      "1.0 - rate",
+      "sp * request.neurons",
+      "sp * neurons"
+    ]
+  },
+  {
+    "crate": "atlas-adcost",
+    "source": "crates/atlas-adcost/src/adcost.rs",
+    "formula_ids": [
+      "ad_reverse_flops_bound",
+      "ad_full_jacobian_forward",
+      "ad_full_jacobian_reverse",
+      "ad_checkpoint_memory",
+      "ad_tape_io_words",
+      "ad_tape_io_bytes"
+    ],
+    "binding_marker": "atlas_compute::eval_scalar",
+    "shadow_patterns": [
+      "GRIEWANK_REVERSE_FACTOR * forward_flops(op_costs)",
+      "n_inputs as f64 * forward_flops(op_costs)",
+      "GRIEWANK_REVERSE_FACTOR * n_outputs as f64 * forward_flops(op_costs)",
+      "CHECKPOINT_TIME_FACTOR * (n_levels as f64).sqrt()",
+      "2.0 * request.n_ops as f64",
+      "tape_words * word_size"
+    ]
+  },
+  {
+    "crate": "atlas-allocator",
+    "source": "crates/atlas-allocator/src/allocator.rs",
+    "formula_ids": [
+      "allocator_fragmentation"
+    ],
+    "binding_marker": "atlas_compute::eval_scalar",
+    "shadow_patterns": [
+      "(max_block / min_block - 1.0) * heap",
+      "max_block / min_block - 1.0"
+    ]
+  },
+  {
+    "crate": "atlas-amortized",
+    "source": "crates/atlas-amortized/src/amortized.rs",
+    "formula_ids": [
+      "amortized_aggregate"
+    ],
+    "binding_marker": "atlas_compute::eval_scalar",
+    "shadow_patterns": [
+      "costs_sum / n as f64",
+      "costs_sum / n"
+    ]
+  },
+  {
+    "crate": "atlas-analysis",
+    "source": "crates/atlas-analysis/src/analysis.rs",
+    "formula_ids": [
+      "analysis_fixpoint_bound"
+    ],
+    "binding_marker": "atlas_compute::eval_scalar",
+    "shadow_patterns": [
+      "states as f64 * transitions as f64"
+    ]
+  },
+  {
+    "crate": "atlas-appcount",
+    "source": "crates/atlas-appcount/src/appcount.rs",
+    "formula_ids": [
+      "appcount_sample_size"
+    ],
+    "binding_marker": "atlas_compute::eval_scalar",
+    "shadow_patterns": [
+      "1.0 / (epsilon * epsilon * delta)",
+      "epsilon * epsilon * delta"
+    ]
+  },
+  {
+    "crate": "atlas-approxratio",
+    "source": "crates/atlas-approxratio/src/approxratio.rs",
+    "formula_ids": [
+      "approxratio_ratio",
+      "approxratio_integrality_gap"
+    ],
+    "binding_marker": "atlas_compute::eval_scalar",
+    "shadow_patterns": [
+      "approx / opt",
+      "ip_opt / lp_opt"
+    ]
+  },
+  {
+    "crate": "atlas-attention",
+    "source": "crates/atlas-attention/src/archmech.rs",
+    "formula_ids": [
+      "arch_logit_variance_scaled",
+      "arch_logit_variance_unscaled",
+      "arch_saturation_threshold",
+      "arch_entropy_lower_bound",
+      "arch_linear_attention_rank_bound",
+      "arch_linear_attention_duality_sqrt",
+      "arch_linear_attention_state_dim",
+      "arch_gqa_kv_cache_bytes",
+      "arch_gqa_mha_cache_bytes",
+      "arch_gqa_compression_ratio",
+      "arch_p_max_bound",
+      "arch_cycles_period"
+    ],
+    "binding_marker": "atlas_compute::eval_scalar",
+    "shadow_patterns": [
+      "Ok(2.0 * PI * yarn_factor)",
+      "Ok(sigma2 * sigma2)",
+      "Ok(d as f64 * sigma2 * sigma2)",
+      "Ok(((n as f64 - 1.0) * (1.0 - delta) / delta).ln())",
+      "if n == 1 {",
+      "Ok((1.0 + (n as f64 - 1.0) * (-range).exp()).ln())",
+      "d_feat.min(d_v)",
+      "Ok((d_feat as f64 * d_v as f64).sqrt())",
+      "Ok(2u64 * n_kv as u64 * head_dim as u64 * bytes_per_element as u64)",
+      "let p_max_bound = 1.0 / (1.0 + (params.n as f64 - 1.0) * (-r_sat).exp());",
+      "quotient.compression_ratio = Some(g as f64);",
+      "linear.num_key_heads as u64 * (linear.key_head_dim as u64 * linear.value_head_dim as u64"
+    ]
+  },
+  {
+    "crate": "atlas-bayes",
+    "source": "crates/atlas-bayes/src/bayes.rs",
+    "formula_ids": [
+      "bayes_contraction"
+    ],
+    "binding_marker": "atlas_compute::eval_scalar",
+    "shadow_patterns": [
+      "(-alpha / (2.0 * alpha + 1.0) * (samples as f64).ln()).exp()",
+      "(samples as f64).ln()).exp()"
+    ]
+  },
+  {
+    "crate": "atlas-bisim",
+    "source": "crates/atlas-bisim/src/bisim.rs",
+    "formula_ids": [
+      "bisim_refinement"
+    ],
+    "binding_marker": "atlas_compute::eval_scalar",
+    "shadow_patterns": [
+      "transitions as f64 * (states as f64).ln()",
+      "(states as f64).ln()"
+    ]
+  },
+  {
+    "crate": "atlas-cacheio",
+    "source": "crates/atlas-cacheio/src/cacheio.rs",
+    "formula_ids": [
+      "cacheio_matmul",
+      "cacheio_scan"
+    ],
+    "binding_marker": "atlas_compute::eval_scalar",
+    "shadow_patterns": [
+      "nf * nf * nf / (m.sqrt() * b)",
+      "m.sqrt() * b",
+      "n as f64 / b"
+    ]
+  },
+  {
+    "crate": "atlas-causal",
+    "source": "crates/atlas-causal/src/causal.rs",
+    "formula_ids": [
+      "causal_adjustment_terms"
+    ],
+    "binding_marker": "atlas_compute::eval_scalar",
+    "shadow_patterns": [
+      "{ parents as f64 }"
+    ]
+  },
+  {
+    "crate": "atlas-circuit",
+    "source": "crates/atlas-circuit/src/circuit.rs",
+    "formula_ids": [
+      "circuit_size"
+    ],
+    "binding_marker": "atlas_compute::eval_scalar",
+    "shadow_patterns": [
+      "depth as f64 * (width as f64) * (width as f64) * heads as f64"
+    ]
+  },
+  {
+    "crate": "atlas-cost",
+    "source": "crates/atlas-cost/src/cost.rs",
+    "formula_ids": [
+      "cost_machine_balance",
+      "cost_arithmetic_intensity",
+      "cost_attainable_flops",
+      "io_hk_bound",
+      "io_gap_ratio",
+      "ckpt_k_star",
+      "ckpt_memory",
+      "ckpt_memory_recursive",
+      "ckpt_recompute_flops"
+    ],
+    "binding_marker": "atlas_compute::eval_scalar",
+    "shadow_patterns": [
+      "Ok(hardware.p_peak / hardware.b_fast)",
+      "Ok(flops as f64 / bytes as f64)",
+      "Ok(hardware.p_peak.min(ai * hardware.b_fast))",
+      "Ok(nf * nf * nf / sf.sqrt())",
+      "Ok((per_layer_bytes * layers / per_ckpt_bytes).sqrt())",
+      "Ok(per_layer_bytes * layers / k + per_ckpt_bytes * k)",
+      "Ok(k * layers.ln() / (k + 1.0).ln())",
+      "q_upper / q_min",
+      "Some(params.layers * flops)"
+    ]
+  },
+  {
+    "crate": "atlas-covshrink",
+    "source": "crates/atlas-covshrink/src/covshrink.rs",
+    "formula_ids": [
+      "covshrink_lw_intensity",
+      "covshrink_mp_edge"
+    ],
+    "binding_marker": "atlas_compute::eval_scalar",
+    "shadow_patterns": [
+      "(variance_sum / diff_sq_sum).min(1.0)",
+      "let ratio = (p as f64 / n as f64).sqrt();",
+      "(1.0 + ratio) * (1.0 + ratio)"
+    ]
+  },
+  {
+    "crate": "atlas-csbound",
+    "source": "crates/atlas-csbound/src/csbound.rs",
+    "formula_ids": [
+      "csbound_coherence"
+    ],
+    "binding_marker": "atlas_compute::eval_scalar",
+    "shadow_patterns": [
+      "(1.0 + 1.0 / mu) / 2.0",
+      "1.0 / mu"
+    ]
+  },
+  {
+    "crate": "atlas-csrec",
+    "source": "crates/atlas-csrec/src/csrec.rs",
+    "formula_ids": [
+      "csrec_l0_uniqueness_bound",
+      "csrec_rip_l1_threshold"
+    ],
+    "binding_marker": "atlas_compute::eval_scalar",
+    "shadow_patterns": [
+      "2.0f64.sqrt() - 1.0",
+      "Ok((1.0 + 1.0 / mutual_coherence) / 2.0)",
+      "let bound = l0_uniqueness_bound(mu).ok();"
+    ]
+  },
+  {
+    "crate": "atlas-depthsep",
+    "source": "crates/atlas-depthsep/src/depthsep.rs",
+    "formula_ids": [
+      "depthsep_advantage"
+    ],
+    "binding_marker": "atlas_compute::eval_scalar",
+    "shadow_patterns": [
+      "(depth as f64).exp()",
+      ".exp()"
+    ]
+  },
+  {
+    "crate": "atlas-difftest",
+    "source": "crates/atlas-difftest/src/difftest.rs",
+    "formula_ids": [
+      "difftest_samples"
+    ],
+    "binding_marker": "atlas_compute::eval_scalar",
+    "shadow_patterns": [
+      "(1.0 / delta).ln() / p"
+    ]
+  },
+  {
+    "crate": "atlas-distill",
+    "source": "crates/atlas-distill/src/distill.rs",
+    "formula_ids": [
+      "distill_error",
+      "distill_temperature_scaling"
+    ],
+    "binding_marker": "atlas_compute::eval_scalar",
+    "shadow_patterns": [
+      "teacher_error + student_error",
+      "request.temperature.map(|t| 1.0 / t)"
+    ]
+  },
+  {
+    "crate": "atlas-dp",
+    "source": "crates/atlas-dp/src/dp.rs",
+    "formula_ids": [
+      "dp_basic_composition",
+      "dp_advanced_composition"
+    ],
+    "binding_marker": "atlas_compute::eval_scalar",
+    "shadow_patterns": [
+      "steps as f64 * epsilon",
+      "(steps as f64 * (1.0 / delta).ln()).sqrt() * epsilon"
+    ]
+  },
+  {
+    "crate": "atlas-eig",
+    "source": "crates/atlas-eig/src/eig.rs",
+    "formula_ids": [
+      "eig_condition_number",
+      "eig_bauers_fike_bound",
+      "eig_departure_from_normality"
+    ],
+    "binding_marker": "atlas_compute::eval_scalar",
+    "shadow_patterns": [
+      "out.push(1.0 / inner.abs());",
+      "Ok(kappa_x * e_norm)",
+      "            return Ok(0.0);",
+      "Ok(inner.sqrt())"
+    ],
+    "note": "shadow 模式按被删构造的原文收窄：departure_from_normality 容差分支里的 12 空格缩进 `return Ok(0.0);` 是被删的影子兜底；spectral_norm 的 8 空格 `return Ok(0.0);` 是空矩阵谱范数恒等式（n=0 ⇒ 0），不是影子算式。"
+  },
+  {
+    "crate": "atlas-extrap",
+    "source": "crates/atlas-extrap/src/extrap.rs",
+    "formula_ids": [
+      "length_null_entropy",
+      "length_null_mass",
+      "length_tv_null",
+      "length_geo_mean_stretch_pi",
+      "length_geo_mean_stretch_ntk",
+      "arch_logit_variance_unscaled"
+    ],
+    "binding_marker": "atlas_compute::eval_scalar",
+    "shadow_patterns": [
+      "Ok(l.ln())",
+      "Ok((d + 1.0) / l)",
+      "Ok(2.0 * (1.0 - l_train / l_test))",
+      "Ok(d * sigma2 * sigma2)",
+      "ExtrapolationMethod::Pi => Some(scale),",
+      "ExtrapolationMethod::Ntk => Some(scale.sqrt()),"
+    ]
+  },
+  {
+    "crate": "atlas-fem",
+    "source": "crates/atlas-fem/src/fem.rs",
+    "formula_ids": [
+      "fem_interpolation_order",
+      "fem_stiffness_condition",
+      "fem_cea"
+    ],
+    "binding_marker": "atlas_compute::eval_scalar",
+    "shadow_patterns": [
+      "Ok(((k + 1) as f64 * h.ln()).exp())",
+      "Ok((-2.0 * h.ln()).exp())",
+      "Ok(cea_constant * best_approximation)"
+    ]
+  },
+  {
+    "crate": "atlas-fft",
+    "source": "crates/atlas-fft/src/fft.rs",
+    "formula_ids": [
+      "fft_flops",
+      "fft_spectral_error",
+      "fft_dealiasing_modes"
+    ],
+    "binding_marker": "atlas_compute::eval_scalar",
+    "shadow_patterns": [
+      "Ok(n as f64 / 2.0 * (n as f64).ln() / 2.0f64.ln())",
+      "Ok((-(n as f64) * rate_constant).exp())",
+      "2.0 * request.n as f64 / 3.0"
+    ]
+  },
+  {
+    "crate": "atlas-fmm",
+    "source": "crates/atlas-fmm/src/fmm.rs",
+    "formula_ids": [
+      "fmm_direct_flops",
+      "fmm_flops",
+      "fmm_speedup_ratio",
+      "fmm_truncation_factor",
+      "fmm_barnes_hut_error"
+    ],
+    "binding_marker": "atlas_compute::eval_scalar",
+    "shadow_patterns": [
+      "nf * nf",
+      "scale_ratio.powf(expansion_order as f64)",
+      "opening_angle * opening_angle",
+      "fmm / direct"
+    ]
+  },
+  {
+    "crate": "atlas-game",
+    "source": "crates/atlas-game/src/game.rs",
+    "formula_ids": [
+      "game_matrix_size"
+    ],
+    "binding_marker": "atlas_compute::eval_scalar",
+    "shadow_patterns": [
+      "m as f64 * n as f64"
+    ]
+  },
+  {
+    "crate": "atlas-gnn",
+    "source": "crates/atlas-gnn/src/gnn.rs",
+    "formula_ids": [
+      "gnn_wl_rounds"
+    ],
+    "binding_marker": "atlas_compute::eval_scalar",
+    "shadow_patterns": [
+      "Ok(nodes as f64 - 1.0)"
+    ]
+  },
+  {
+    "crate": "atlas-init",
+    "source": "crates/atlas-init/src/init.rs",
+    "formula_ids": [
+      "init_xavier_variance"
+    ],
+    "binding_marker": "atlas_compute::eval_scalar",
+    "shadow_patterns": [
+      "2.0 / (fan_in as f64 + fan_out as f64)"
+    ]
+  },
+  {
+    "crate": "atlas-invreg",
+    "source": "crates/atlas-invreg/src/invreg.rs",
+    "formula_ids": [
+      "inv_tikhonov_bias",
+      "inv_tikhonov_bias_sq",
+      "inv_tikhonov_error"
+    ],
+    "binding_marker": "atlas_compute::eval_scalar",
+    "shadow_patterns": [
+      "(source_exponent * lambda.ln()).exp()",
+      "bias_sq + variance",
+      "b * b"
+    ]
+  },
+  {
+    "crate": "atlas-iterconv",
+    "source": "crates/atlas-iterconv/src/iterconv.rs",
+    "formula_ids": [
+      "iter_conv_stationary_rate",
+      "iter_conv_sor_optimal_omega",
+      "iter_conv_cg_rate",
+      "iter_conv_cg_error_bound"
+    ],
+    "binding_marker": "atlas_compute::eval_scalar",
+    "shadow_patterns": [
+      "2.0 / (1.0 + (1.0 - rho_jacobi * rho_jacobi).sqrt())",
+      "(root - 1.0) / (root + 1.0)",
+      "let root = kappa.sqrt();",
+      "2.0 * (iterations as f64 * rate.ln()).exp() * e0"
+    ]
+  },
+  {
+    "crate": "atlas-jacspec",
+    "source": "crates/atlas-jacspec/src/jacspec.rs",
+    "formula_ids": [
+      "jacspec_deviation"
+    ],
+    "binding_marker": "atlas_compute::eval_scalar",
+    "shadow_patterns": [
+      "(sigma_max - 1.0).abs()"
+    ]
+  },
+  {
+    "crate": "atlas-labelnoise",
+    "source": "crates/atlas-labelnoise/src/labelnoise.rs",
+    "formula_ids": [
+      "labelnoise_risk"
+    ],
+    "binding_marker": "atlas_compute::eval_scalar",
+    "shadow_patterns": [
+      "(1.0 - eta) * risk + eta * (1.0 - risk)",
+      "eta * (1.0 - risk)"
+    ]
+  },
+  {
+    "crate": "atlas-learning",
+    "source": "crates/atlas-learning/src/learning.rs",
+    "formula_ids": [
+      "learn_vc_bound",
+      "learn_massart_rademacher_bound",
+      "learn_norm_rademacher_bound",
+      "learn_kl_gaussian",
+      "learn_pac_bayes_bound",
+      "learn_stability_beta",
+      "learn_stability_bound",
+      "learn_fano_lower_bound",
+      "learn_le_cam_lower_bound",
+      "learn_vc_dimension_upper_bound",
+      "learn_generalization_gap"
+    ],
+    "binding_marker": "atlas_compute::eval_scalar",
+    "shadow_patterns": [
+      "let inner = df * ((2.0 * nf / df).ln() + 1.0) + (4.0 / delta).ln();",
+      "Ok((8.0 / nf * inner).sqrt())",
+      "Ok(c * (2.0 * (2.0 * num_hypotheses as f64).ln() / nf).sqrt())",
+      "Ok(b * x_max / nf.sqrt())",
+      "Ok((sigma2 + diff * diff) / (2.0 * sigma0_2) - 0.5 + (sigma0_2 / sigma2).sqrt().ln())",
+      "Ok(((kl + (2.0 * nf / delta).ln()) / (2.0 * nf)).sqrt())",
+      "Ok(lipschitz * lipschitz / (lambda * nf))",
+      "Ok(2.0 * beta + (4.0 * nf * beta + l_max) * ((1.0 / delta).ln() / (2.0 * nf)).sqrt())",
+      "Ok(1.0 - (mutual_info + 1.0) / (num_hypotheses as f64).ln())",
+      "Ok((1.0 - total_variation) / 2.0)",
+      "Ok(constant * wl * wl.ln())",
+      "let gap = bound_value - measured_gap;"
+    ]
+  },
+  {
+    "crate": "atlas-lipschitz",
+    "source": "crates/atlas-lipschitz/src/lipschitz.rs",
+    "formula_ids": [
+      "lipschitz_product"
+    ],
+    "binding_marker": "atlas_compute::eval_scalar",
+    "shadow_patterns": [
+      "Ok(layer_norms)"
+    ]
+  },
+  {
+    "crate": "atlas-lll",
+    "source": "crates/atlas-lll/src/lll.rs",
+    "formula_ids": [
+      "lll_approximation_factor",
+      "lll_orthogonality_defect"
+    ],
+    "binding_marker": "atlas_compute::eval_scalar",
+    "shadow_patterns": [
+      "((n - 1) as f64 / 2.0 * 2.0f64.ln()).exp()",
+      "(n as f64 * (n - 1) as f64 / 4.0 * 2.0f64.ln()).exp()"
+    ]
+  },
+  {
+    "crate": "atlas-localrad",
+    "source": "crates/atlas-localrad/src/localrad.rs",
+    "formula_ids": [
+      "learn_local_massart_bound",
+      "learn_khintchine_bound",
+      "learn_dudley_entropy_integral_l2_ball",
+      "learn_local_global_gap",
+      "learn_subroot_fixed_point",
+      "learn_mcdiarmid_bound",
+      "learn_talagrand_bound",
+      "learn_fast_rate_exponent"
+    ],
+    "binding_marker": "atlas_compute::eval_scalar",
+    "shadow_patterns": [
+      "Ok(c * (2.0 * (2.0 * local_set_size as f64).ln() / n as f64).sqrt())",
+      "Ok(b * x_max / (n as f64).sqrt())",
+      "let gamma = upper_incomplete_gamma_3_2(3.0f64.ln())?;",
+      "Ok((c_d / (n as f64).sqrt()) * 3.0 * b * x_max * (d as f64).sqrt() * gamma)",
+      "let global = (2.0 * n_total as f64).ln().sqrt();",
+      "Ok(c * (2.0 / n as f64).sqrt() * (global - local))",
+      "Ok(c * c * k * (1.0 / delta).ln() / n as f64)",
+      "Ok(2.0 * (-(t * t) / (2.0 * n as f64 * c * c)).exp())",
+      "Ok((-(t * t) / (2.0 * (v + c_t * t))).exp())",
+      "let exponent = 1.0 / (2.0 - beta);"
+    ]
+  },
+  {
+    "crate": "atlas-lowrank",
+    "source": "crates/atlas-lowrank/src/lowrank.rs",
+    "formula_ids": [
+      "lowrank_subspace_bound"
+    ],
+    "binding_marker": "atlas_compute::eval_scalar",
+    "shadow_patterns": [
+      "Ok(eta / (gap - eta))"
+    ]
+  },
+  {
+    "crate": "atlas-lpcomplex",
+    "source": "crates/atlas-lpcomplex/src/lpcomplex.rs",
+    "formula_ids": [
+      "lp_klee_minty",
+      "lp_interior_point",
+      "lp_duality_gap"
+    ],
+    "binding_marker": "atlas_compute::eval_scalar",
+    "shadow_patterns": [
+      "(n as f64 * 2.0f64.ln()).exp()",
+      "(n as f64).sqrt() * l_bits",
+      "primal_objective - dual_objective"
+    ]
+  },
+  {
+    "crate": "atlas-matconc",
+    "source": "crates/atlas-matconc/src/matconc.rs",
+    "formula_ids": [
+      "matconc_bernstein",
+      "matconc_hoeffding",
+      "matconc_bernstein_exponent",
+      "matconc_hoeffding_exponent"
+    ],
+    "binding_marker": "atlas_compute::eval_scalar",
+    "shadow_patterns": [
+      "let denominator = 2.0 * sigma_sq + 2.0 * r * t / 3.0;",
+      "Ok(d as f64 * (-(t * t) / denominator).exp())",
+      "Ok(d as f64 * (-2.0 * t * t / sum_range_sq).exp())",
+      "-(request.t * request.t) / denominator",
+      "-2.0 * request.t * request.t / sum_range_sq"
+    ]
+  },
+  {
+    "crate": "atlas-matfun",
+    "source": "crates/atlas-matfun/src/matfun.rs",
+    "formula_ids": [
+      "matfun_exp_norm_bound",
+      "matfun_condition_number"
+    ],
+    "binding_marker": "atlas_compute::eval_scalar",
+    "shadow_patterns": [
+      "Ok(a_norm.exp())",
+      "Ok(l_norm * a_norm / f_norm)"
+    ]
+  },
+  {
+    "crate": "atlas-mg",
+    "source": "crates/atlas-mg/src/mg.rs",
+    "formula_ids": [
+      "mg_two_grid_factor",
+      "mg_v_cycle_order",
+      "mg_w_cycle_order"
+    ],
+    "binding_marker": "atlas_compute::eval_scalar",
+    "shadow_patterns": [
+      "Ok(1.0 - 1.0 / product)",
+      "n as f64 * (n as f64).ln()"
+    ]
+  },
+  {
+    "crate": "atlas-mi",
+    "source": "crates/atlas-mi/src/mi.rs",
+    "formula_ids": [
+      "mi_miller_madow"
+    ],
+    "binding_marker": "atlas_compute::eval_scalar",
+    "shadow_patterns": [
+      "x_bins as f64 * y_bins as f64 / samples as f64",
+      "y_bins as f64 / samples as f64"
+    ]
+  },
+  {
+    "crate": "atlas-mixing",
+    "source": "crates/atlas-mixing/src/mixing.rs",
+    "formula_ids": [
+      "mc_spectral_gap",
+      "mc_cheeger_bound",
+      "mc_conductance_lower"
+    ],
+    "binding_marker": "atlas_compute::eval_scalar",
+    "shadow_patterns": [
+      "Ok(1.0 - lambda2)",
+      "Ok((1.0 / (conductance * conductance)) * (1.0 / pi_min).ln())",
+      "gamma / 2.0",
+      "conductance_lower_bound: gamma.map(conductance_lower_bound),",
+      "pub fn conductance_lower_bound(gamma: f64) -> f64"
+    ]
+  },
+  {
+    "crate": "atlas-mixprec",
+    "source": "crates/atlas-mixprec/src/mixprec.rs",
+    "formula_ids": [
+      "mixprec_convergence_factor",
+      "mixprec_fixed_point",
+      "mixprec_required_precision",
+      "mixprec_iteration_count"
+    ],
+    "binding_marker": "atlas_compute::eval_scalar",
+    "shadow_patterns": [
+      "kappa * u_lu",
+      "Ok(kappa * u_r / (1.0 - rho))",
+      "Ok(target_rho / kappa)",
+      "Ok(((tol - e_star) / (e0 - e_star)).ln() / rho.ln())",
+      ".filter(|&u| convergence_factor(kappa, u) < target_rho)",
+      "pub fn convergence_factor(kappa: f64, u_lu: f64) -> f64"
+    ]
+  },
+  {
+    "crate": "atlas-moe",
+    "source": "crates/atlas-moe/src/moe.rs",
+    "formula_ids": [
+      "moe_load_share",
+      "moe_entropy_nats",
+      "moe_entropy_norm",
+      "moe_effective_experts",
+      "moe_dead_experts",
+      "moe_dead_fraction",
+      "moe_load_cv_clamped",
+      "moe_max_share",
+      "moe_min_share",
+      "moe_max_load_ratio",
+      "moe_min_zero_drop_capacity",
+      "moe_capacity_per_expert",
+      "moe_dropped_assignments",
+      "moe_drop_rate_total",
+      "moe_null_cv",
+      "moe_null_dead_expectation",
+      "moe_null_drop_expectation",
+      "moe_aux_uniform_reference"
+    ],
+    "binding_marker": "atlas_compute::eval_scalar",
+    "shadow_patterns": [
+      "let shares: Vec<f64> = loads.iter().map(|value| value / total_assignments).collect();",
+      "entropy -= q * q.ln();",
+      "entropy / ln_e",
+      "effective_experts: entropy.exp(),",
+      "load_cv: (e * sum_sq - 1.0).max(0.0).sqrt(),",
+      "loads.iter().map(|value| (value - capacity).max(0.0)).sum()",
+      "dropped_assignments(loads, capacity) / (n_tokens * top_k)",
+      "n_experts * max_load / (n_tokens * top_k)",
+      "Ok(n_experts * (n_tokens * (1.0 - p).ln()).exp())",
+      "Ok((n_experts / (n_tokens as f64 * top_k)) * excess)"
+    ]
+  },
+  {
+    "crate": "atlas-mmcomplex",
+    "source": "crates/atlas-mmcomplex/src/mmcomplex.rs",
+    "formula_ids": [
+      "mm_classical_flops",
+      "mm_strassen_exponent",
+      "mm_strassen_order",
+      "mm_strassen_error_factor",
+      "mm_speedup_ratio"
+    ],
+    "binding_marker": "atlas_compute::eval_scalar",
+    "shadow_patterns": [
+      "2.0 * nf * nf * nf",
+      "7.0f64.ln() / 2.0f64.ln()",
+      "(strassen_exponent() * (n as f64).ln()).exp()",
+      "speedup_ratio: strassen / classical,",
+      "pub fn classical_flops(n: u32) -> f64",
+      "pub fn strassen_exponent() -> f64",
+      "pub fn strassen_order(n: u32) -> f64",
+      "pub fn strassen_error_factor(n: u32) -> f64"
+    ]
+  },
+  {
+    "crate": "atlas-modelcheck",
+    "source": "crates/atlas-modelcheck/src/modelcheck.rs",
+    "formula_ids": [
+      "modelcheck_ctl"
+    ],
+    "binding_marker": "atlas_compute::eval_scalar",
+    "shadow_patterns": [
+      "states as f64 * formula_len as f64",
+      "pub fn ctl_complexity(states: u32, formula_len: u32) -> f64"
+    ]
+  },
+  {
+    "crate": "atlas-netflow",
+    "source": "crates/atlas-netflow/src/netflow.rs",
+    "formula_ids": [
+      "netflow_duality_gap"
+    ],
+    "binding_marker": "atlas_compute::eval_scalar",
+    "shadow_patterns": [
+      "maxflow - mincut"
+    ]
+  },
+  {
+    "crate": "atlas-normdyn",
+    "source": "crates/atlas-normdyn/src/normdyn.rs",
+    "formula_ids": [
+      "norm_snr_pre",
+      "norm_snr_post",
+      "norm_scale_deviation_bound",
+      "norm_relative_increment",
+      "norm_final_snr"
+    ],
+    "binding_marker": "atlas_compute::eval_scalar",
+    "shadow_patterns": [
+      "Ok(l + v0 / c2f2)",
+      "Ok(1.0 / c2f2)",
+      "recurrence.relative_increment = Some((v - v0) / v0);",
+      "recurrence.snr = Some(v / (v - c2f2));",
+      "(1.0 - ((s2 + declaration.epsilon) / (gamma * gamma * s2 + declaration.epsilon)).sqrt())"
+    ]
+  },
+  {
+    "crate": "atlas-ntk",
+    "source": "crates/atlas-ntk/src/ntk.rs",
+    "formula_ids": [
+      "ntk_convergence"
+    ],
+    "binding_marker": "atlas_compute::eval_scalar",
+    "shadow_patterns": [
+      "Ok((-(lambda_min * t)).exp())"
+    ]
+  },
+  {
+    "crate": "atlas-numeric",
+    "source": "crates/atlas-numeric/src/numeric.rs",
+    "formula_ids": [
+      "numeric_gamma",
+      "numeric_depth_serial",
+      "numeric_sum_abs_bound",
+      "numeric_sum_condition",
+      "numeric_bad_bound",
+      "numeric_measured_ratio"
+    ],
+    "binding_marker": "atlas_compute::eval_scalar",
+    "shadow_patterns": [
+      "Ok(ku / (1.0 - ku))",
+      "Ok(n - 1)",
+      "Ok(gamma(k, u)? * sum_abs)",
+      "Ok(sum_abs / abs_sum)",
+      "Ok((ga + gb) * kappa)",
+      "bound.measured_ratio = Some(measured / b);",
+      "\"numeric_unit_roundoff\", \"numeric_gamma\", \"numeric_reduction_depth\","
+    ]
+  },
+  {
+    "crate": "atlas-nystrom",
+    "source": "crates/atlas-nystrom/src/nystrom.rs",
+    "formula_ids": [
+      "nystrom_baseline_bound",
+      "nystrom_leverage_bound",
+      "nystrom_leverage_term",
+      "nystrom_rff_failure"
+    ],
+    "binding_marker": "atlas_compute::eval_scalar",
+    "shadow_patterns": [
+      "(1.0 + n as f64 / k as f64) * tail_sq",
+      "2.0 * (-(rff_dim as f64) * epsilon * epsilon / 2.0).exp()",
+      "(request.n as f64 / request.k as f64) * sum"
+    ]
+  },
+  {
+    "crate": "atlas-odestab",
+    "source": "crates/atlas-odestab/src/odestab.rs",
+    "formula_ids": [
+      "ode_stiffness_ratio",
+      "ode_explicit_step_limit"
+    ],
+    "binding_marker": "atlas_compute::eval_scalar",
+    "shadow_patterns": [
+      "Ok(lambda_fast.abs() / lambda_slow.abs())",
+      "Ok(step_constant / lambda_max)"
+    ]
+  },
+  {
+    "crate": "atlas-online",
+    "source": "crates/atlas-online/src/online.rs",
+    "formula_ids": [
+      "online_hedge_bound",
+      "online_ftrl_bound"
+    ],
+    "binding_marker": "atlas_compute::eval_scalar",
+    "shadow_patterns": [
+      "(t as f64 * (n_experts as f64).ln()).sqrt()",
+      "(t as f64).sqrt()"
+    ]
+  },
+  {
+    "crate": "atlas-onlineSoftmax",
+    "source": "crates/atlas-onlineSoftmax/src/onlinesoftmax.rs",
+    "formula_ids": [
+      "onlinesoftmax_roundoff"
+    ],
+    "binding_marker": "atlas_compute::eval_scalar",
+    "shadow_patterns": [
+      "Ok(updates as f64 * unit_roundoff)"
+    ]
+  },
+  {
+    "crate": "atlas-optimizer",
+    "source": "crates/atlas-optimizer/src/optimizer.rs",
+    "formula_ids": [
+      "opt_gd_rate",
+      "opt_gd_optimal_rate",
+      "opt_gd_optimal_eta",
+      "opt_gd_eta_window_lo",
+      "opt_gd_eta_window_hi",
+      "opt_hb_critical_lower",
+      "opt_hb_critical_upper",
+      "opt_hb_critical_ceiling",
+      "opt_hb_optimal_rate",
+      "opt_hb_optimal_beta",
+      "opt_hb_optimal_eta",
+      "opt_adam_effective_gain",
+      "opt_adam_noise_ball",
+      "opt_adam_stability_ratio",
+      "opt_sgd_stationary_rms"
+    ],
+    "binding_marker": "atlas_compute::eval_scalar",
+    "shadow_patterns": [
+      "Ok((2.0 / (mu + l), (l - mu) / (l + mu)))",
+      "let lo = (1.0 - r) / mu;",
+      "let hi = (1.0 + r) / l;",
+      ".map(|&l| (1.0 - eta * l).abs())",
+      "let sb = (sk - 1.0) / (sk + 1.0);",
+      "let beta_star = sb * sb;",
+      "let eta_star = 4.0 / ((l.sqrt() + mu.sqrt()) * (l.sqrt() + mu.sqrt()));",
+      "(1.0 - sb) * (1.0 - sb),",
+      "s > 0.0 && s < 2.0 * (1.0 + beta) && beta < 1.0",
+      "Ok(eta * lambda / denom)",
+      "let r = (eta * lambda - 2.0 * eps) / (2.0 * lambda);",
+      "Ok(eta * lambda / eps < 2.0)",
+      "Ok(sigma * (eta / (lambda * denom)).sqrt())",
+      "Some((1.0 - eta * bounds.mu).abs().max((1.0 - eta * bounds.l).abs()))"
+    ]
+  },
+  {
+    "crate": "atlas-oracle",
+    "source": "crates/atlas-oracle/src/oracle.rs",
+    "formula_ids": [
+      "oracle_nonsmooth",
+      "oracle_smooth"
+    ],
+    "binding_marker": "atlas_compute::eval_scalar",
+    "shadow_patterns": [
+      "1.0 / (epsilon * epsilon)",
+      "kappa.sqrt() * (1.0 / epsilon).ln()"
+    ]
+  },
+  {
+    "crate": "atlas-parallel",
+    "source": "crates/atlas-parallel/src/parallel.rs",
+    "formula_ids": [
+      "parallel_work_span",
+      "parallel_amdahl",
+      "parallel_communication",
+      "parallel_speedup"
+    ],
+    "binding_marker": "atlas_compute::eval_scalar",
+    "shadow_patterns": [
+      "Ok(work / p as f64 + span)",
+      "Ok(1.0 / (serial_fraction + (1.0 - serial_fraction) / p as f64))",
+      "Ok(messages * words)",
+      "speedup: request.work / time,"
+    ]
+  },
+  {
+    "crate": "atlas-pdestab",
+    "source": "crates/atlas-pdestab/src/pdestab.rs",
+    "formula_ids": [
+      "pde_cfl"
+    ],
+    "binding_marker": "atlas_compute::eval_scalar",
+    "shadow_patterns": [
+      "Ok(wave_speed * dt / dx)"
+    ]
+  },
+  {
+    "crate": "atlas-posenc",
+    "source": "crates/atlas-posenc/src/posenc.rs",
+    "formula_ids": [
+      "posenc_independent_frequencies"
+    ],
+    "binding_marker": "atlas_compute::eval_scalar",
+    "shadow_patterns": [
+      "{ dimensions as f64 }"
+    ]
+  },
+  {
+    "crate": "atlas-qmc",
+    "source": "crates/atlas-qmc/src/qmc.rs",
+    "formula_ids": [
+      "qmc_sobol_discrepancy",
+      "qmc_mc_rate",
+      "qmc_koksma_hlawka",
+      "qmc_rate_ratio"
+    ],
+    "binding_marker": "atlas_compute::eval_scalar",
+    "shadow_patterns": [
+      "let log_n = (n as f64).ln();",
+      "Ok((d as f64 * log_n.ln()).exp() / n as f64)",
+      "Ok(1.0 / (n as f64).sqrt())",
+      "Ok(variation * star_discrepancy)",
+      "rate_ratio: discrepancy / mc,"
+    ]
+  },
+  {
+    "crate": "atlas-qtrain",
+    "source": "crates/atlas-qtrain/src/qtrain.rs",
+    "formula_ids": [
+      "qtrain_bias",
+      "qtrain_propagation"
+    ],
+    "binding_marker": "atlas_compute::eval_scalar",
+    "shadow_patterns": [
+      "Ok(step * step)",
+      "Ok(variance * step * step)"
+    ]
+  },
+  {
+    "crate": "atlas-quad",
+    "source": "crates/atlas-quad/src/quad.rs",
+    "formula_ids": [
+      "quad_spectral_error_bound"
+    ],
+    "binding_marker": "atlas_compute::eval_scalar",
+    "shadow_patterns": [
+      "Ok(constant * (-(2.0 * n as f64) * rho.ln()).exp())"
+    ]
+  },
+  {
+    "crate": "atlas-query",
+    "source": "crates/atlas-query/src/query.rs",
+    "formula_ids": [
+      "query_binary_search"
+    ],
+    "binding_marker": "atlas_compute::eval_scalar",
+    "shadow_patterns": [
+      "Ok((n as f64).ln() / 2.0f64.ln())"
+    ]
+  },
+  {
+    "crate": "atlas-race",
+    "source": "crates/atlas-race/src/race.rs",
+    "formula_ids": [
+      "race_detection_complexity"
+    ],
+    "binding_marker": "atlas_compute::eval_scalar",
+    "shadow_patterns": [
+      "events as f64 * locks as f64"
+    ]
+  },
+  {
+    "crate": "atlas-randnla",
+    "source": "crates/atlas-randnla/src/randnla.rs",
+    "formula_ids": [
+      "randnla_hmt_factor",
+      "randnla_power_iteration_factor",
+      "randnla_jl_failure"
+    ],
+    "binding_marker": "atlas_compute::eval_scalar",
+    "shadow_patterns": [
+      "let factor = (1.0 + k as f64 / (oversampling as f64 - 1.0)).sqrt();",
+      "Ok((sigma_k1 / sigma_k).powi(2 * q as i32))",
+      "Ok(2.0 * (-c * eps * eps * m as f64).exp())"
+    ]
+  },
+  {
+    "crate": "atlas-regret",
+    "source": "crates/atlas-regret/src/regret.rs",
+    "formula_ids": [
+      "regret_leading"
+    ],
+    "binding_marker": "atlas_compute::eval_scalar",
+    "shadow_patterns": [
+      "(t as f64 * (n_experts as f64).ln()).sqrt()",
+      "(n_experts as f64).ln()).sqrt()"
+    ]
+  },
+  {
+    "crate": "atlas-repro",
+    "source": "crates/atlas-repro/src/repro.rs",
+    "formula_ids": [
+      "repro_dependency_closure"
+    ],
+    "binding_marker": "atlas_compute::eval_scalar",
+    "shadow_patterns": [
+      "{ steps as f64 }"
+    ]
+  },
+  {
+    "crate": "atlas-rewrite",
+    "source": "crates/atlas-rewrite/src/rewrite.rs",
+    "formula_ids": [
+      "rewrite_critical_pairs"
+    ],
+    "binding_marker": "atlas_compute::eval_scalar",
+    "shadow_patterns": [
+      "(rules as f64) * (rules as f64)"
+    ]
+  },
+  {
+    "crate": "atlas-rff",
+    "source": "crates/atlas-rff/src/rff.rs",
+    "formula_ids": [
+      "rff_error"
+    ],
+    "binding_marker": "atlas_compute::eval_scalar",
+    "shadow_patterns": [
+      "1.0 / (features as f64).sqrt()"
+    ]
+  },
+  {
+    "crate": "atlas-rlsample",
+    "source": "crates/atlas-rlsample/src/rlsample.rs",
+    "formula_ids": [
+      "rlsample_complexity"
+    ],
+    "binding_marker": "atlas_compute::eval_scalar",
+    "shadow_patterns": [
+      "states as f64 * actions as f64 * horizon as f64 / (epsilon * epsilon)"
+    ]
+  },
+  {
+    "crate": "atlas-rwalk",
+    "source": "crates/atlas-rwalk/src/rwalk.rs",
+    "formula_ids": [
+      "rwalk_spectral_gap",
+      "rwalk_relaxation_time"
+    ],
+    "binding_marker": "atlas_compute::eval_scalar",
+    "shadow_patterns": [
+      "Ok(1.0 - lambda2)",
+      "relaxation_time: 1.0 / gap"
+    ]
+  },
+  {
+    "crate": "atlas-sde",
+    "source": "crates/atlas-sde/src/sde.rs",
+    "formula_ids": [
+      "sde_em_ms_factor"
+    ],
+    "binding_marker": "atlas_compute::eval_scalar",
+    "shadow_patterns": [
+      "let one_plus = 1.0 + lambda * dt;",
+      "Ok(one_plus * one_plus + mu * mu * dt)"
+    ]
+  },
+  {
+    "crate": "atlas-sparseatt",
+    "source": "crates/atlas-sparseatt/src/sparseatt.rs",
+    "formula_ids": [
+      "sparseatt_patterns"
+    ],
+    "binding_marker": "atlas_compute::eval_scalar",
+    "shadow_patterns": [
+      "(n as f64 * 2.0f64.ln()).exp()"
+    ]
+  },
+  {
+    "crate": "atlas-sparsefill",
+    "source": "crates/atlas-sparsefill/src/sparsefill.rs",
+    "formula_ids": [
+      "sparsefill_elimination_height",
+      "sparsefill_grid_fill_order",
+      "sparsefill_grid_flops_order",
+      "sparsefill_grid_naive_flops_order"
+    ],
+    "binding_marker": "atlas_compute::eval_scalar",
+    "shadow_patterns": [
+      "(n as f64).ln() / 2.0f64.ln()",
+      "nf * nf * elimination_height(n)",
+      "nf * nf * nf",
+      "nf * nf * nf * nf"
+    ]
+  },
+  {
+    "crate": "atlas-ssa",
+    "source": "crates/atlas-ssa/src/ssa.rs",
+    "formula_ids": [
+      "ssa_dominance_complexity"
+    ],
+    "binding_marker": "atlas_compute::eval_scalar",
+    "shadow_patterns": [
+      "blocks as f64 * edges as f64"
+    ]
+  },
+  {
+    "crate": "atlas-ssm",
+    "source": "crates/atlas-ssm/src/ssm.rs",
+    "formula_ids": [
+      "ssm_state_dim"
+    ],
+    "binding_marker": "atlas_compute::eval_scalar",
+    "shadow_patterns": [
+      "d as f64 * k as f64"
+    ]
+  },
+  {
+    "crate": "atlas-stationary",
+    "source": "crates/atlas-stationary/src/stationary.rs",
+    "formula_ids": [
+      "stationary_nonconvex",
+      "stationary_convex"
+    ],
+    "binding_marker": "atlas_compute::eval_scalar",
+    "shadow_patterns": [
+      "if convex { 1.0 / epsilon } else { 1.0 / (epsilon * epsilon) }",
+      "1.0 / (epsilon * epsilon)"
+    ]
+  },
+  {
+    "crate": "atlas-streaming",
+    "source": "crates/atlas-streaming/src/streaming.rs",
+    "formula_ids": [
+      "streaming_heavy_hitter_space",
+      "streaming_competitive_ratio"
+    ],
+    "binding_marker": "atlas_compute::eval_scalar",
+    "shadow_patterns": [
+      "Ok(1.0 / epsilon)",
+      "Ok(alg / opt)"
+    ]
+  },
+  {
+    "crate": "atlas-symexec",
+    "source": "crates/atlas-symexec/src/symexec.rs",
+    "formula_ids": [
+      "symexec_paths"
+    ],
+    "binding_marker": "atlas_compute::eval_scalar",
+    "shadow_patterns": [
+      "(branches as f64 * 2.0f64.ln()).exp()"
+    ]
+  },
+  {
+    "crate": "atlas-synth",
+    "source": "crates/atlas-synth/src/synth.rs",
+    "formula_ids": [
+      "synth_search_space"
+    ],
+    "binding_marker": "atlas_compute::eval_scalar",
+    "shadow_patterns": [
+      "(bits as f64 * 2.0f64.ln()).exp()"
+    ]
+  },
+  {
+    "crate": "atlas-verified",
+    "source": "crates/atlas-verified/src/verified.rs",
+    "formula_ids": [
+      "verified_backward_error"
+    ],
+    "binding_marker": "atlas_compute::eval_scalar",
+    "shadow_patterns": [
+      "Ok(residual_norm / denominator)"
+    ]
+  }
+]

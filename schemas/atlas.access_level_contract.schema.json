@@ -1,0 +1,154 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "AccessLevelDecl": {
+      "description": "一个访问层级的声明（全部是数据，开放词表）。",
+      "properties": {
+        "cost": {
+          "additionalProperties": {
+            "format": "double",
+            "type": "number"
+          },
+          "default": {},
+          "description": "成本声明；未知不补 0。",
+          "type": "object"
+        },
+        "evidence_grades": {
+          "default": [],
+          "description": "该层级能支持的证据等级名单。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "implies": {
+          "default": [],
+          "description": "该层级隐含的更低层级（数据驱动，开放）；如 L3 隐含 L0/L1/L2。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "level": {
+          "description": "开放层级名（`L0`..`L5` 约定，任何声明值都接受）。",
+          "type": "string"
+        },
+        "origin": {
+          "description": "声明者（adapter/backend id）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "producible_schemas": {
+          "default": [],
+          "description": "该层级可产的 schema kind 清单（开放；由调用方声明）。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "status": {
+          "description": "开放状态；`available` / `ready` / `ok` 算可用，其余不可用。",
+          "type": "string"
+        },
+        "surface": {
+          "description": "开放 capability 面名（declaration / weights / activations / io_generation / gradients / training / state / native_interface / any）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "level",
+        "status",
+        "surface"
+      ],
+      "type": "object"
+    },
+    "AccessLevelTarget": {
+      "description": "一个目标量：问题要求 Atlas 能回答的量。",
+      "properties": {
+        "identifiability": {
+          "description": "identifiable / unidentifiable / unknown；unidentifiable ⇒ undetermined。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "quantity": {
+          "description": "开放量名。",
+          "type": "string"
+        },
+        "required_level": {
+          "description": "需要的最低访问层级。",
+          "type": "string"
+        },
+        "required_schemas": {
+          "default": [],
+          "description": "该量需要的 schema kind 清单；空 = 未声明 schema 需求。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "requires_model_access": {
+          "description": "是否需要触达模型；`None` = 未声明。",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "quantity",
+        "required_level"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "访问层级声明请求（`atlas.access_level_contract/1`）。",
+  "properties": {
+    "id": {
+      "description": "请求 id。",
+      "type": "string"
+    },
+    "levels": {
+      "default": [],
+      "description": "声明的访问层级清单。",
+      "items": {
+        "$ref": "#/definitions/AccessLevelDecl"
+      },
+      "type": "array"
+    },
+    "meta": {
+      "additionalProperties": true,
+      "default": {},
+      "description": "自由补充。",
+      "type": "object"
+    },
+    "required_evidence": {
+      "description": "默认要求证据等级。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "产物 schema 标识。",
+      "type": "string"
+    },
+    "targets": {
+      "default": [],
+      "description": "目标量清单。",
+      "items": {
+        "$ref": "#/definitions/AccessLevelTarget"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "id",
+    "schema"
+  ],
+  "title": "AccessLevelRequest",
+  "type": "object"
+}

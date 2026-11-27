@@ -1,0 +1,102 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "EnsembleMember": {
+      "description": "One consumer result included in an explicit fan-in record.",
+      "properties": {
+        "operation": {
+          "description": "Catalog operation that produced it.",
+          "type": "string"
+        },
+        "output_schema": {
+          "description": "Output schema.",
+          "type": "string"
+        },
+        "status": {
+          "description": "Operation status (`ready` or an explicit non-ready status).",
+          "type": "string"
+        },
+        "step": {
+          "description": "Step id in the source measurement run.",
+          "type": "string"
+        },
+        "value": {
+          "description": "Output value, present only for ready members."
+        }
+      },
+      "required": [
+        "operation",
+        "output_schema",
+        "status",
+        "step"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "Explicit record of multiple same-schema consumer results.\n\nNo hidden weighting or averaging: `record` keeps every member, `select` names exactly one step. Any aggregate must be a separate declared operation.",
+  "properties": {
+    "complete": {
+      "description": "True when every member is ready.",
+      "type": "boolean"
+    },
+    "id": {
+      "description": "Stable ensemble id.",
+      "type": "string"
+    },
+    "members": {
+      "description": "Every member, including non-ready ones.",
+      "items": {
+        "$ref": "#/definitions/EnsembleMember"
+      },
+      "type": "array"
+    },
+    "meta": {
+      "additionalProperties": true,
+      "default": {},
+      "description": "Open metadata.",
+      "type": "object"
+    },
+    "output_schema": {
+      "description": "Common output schema of all members.",
+      "type": "string"
+    },
+    "plan": {
+      "description": "Source measurement plan id.",
+      "type": "string"
+    },
+    "policy": {
+      "description": "`record` or `select`.",
+      "type": "string"
+    },
+    "schema": {
+      "description": "Schema id; must equal [`SCHEMA_MEASUREMENT_ENSEMBLE`].",
+      "type": "string"
+    },
+    "selected": {
+      "description": "Selected step id, only for `select`.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "session": {
+      "description": "Session id.",
+      "type": "string"
+    },
+    "value": {
+      "description": "Selected value, only for `select`."
+    }
+  },
+  "required": [
+    "complete",
+    "id",
+    "members",
+    "output_schema",
+    "plan",
+    "policy",
+    "schema",
+    "session"
+  ],
+  "title": "MeasurementEnsemble",
+  "type": "object"
+}

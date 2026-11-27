@@ -1,0 +1,523 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "ConvergenceReading": {
+      "description": "种群收敛明细。",
+      "properties": {
+        "baseline_mean_pairwise_cka": {
+          "description": "s=0 基线种群的平均成对 CKA。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "convergence_gain": {
+          "description": "收敛增益 `mean - baseline_mean`；缺基线时为 `None`。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "expected_pairs": {
+          "description": "期望对数 `K*(K-1)/2`。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "mean_pairwise_cka": {
+          "description": "种群平均成对 CKA。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "n_models": {
+          "description": "种群模型数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "n_pairs": {
+          "description": "实际参与的平均对数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "note": {
+          "description": "诚实备注（例如 JL confound）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "null_band": {
+          "description": "调用方声明的置换零带（仅登记，不作为增益基线）。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "pairwise_cka": {
+          "description": "逐对 CKA 值。",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "population_std": {
+          "description": "逐对 CKA 的样本标准差。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "reference_kind": {
+          "description": "参照种类：`baseline` / `null_band` / `missing`。",
+          "type": "string"
+        },
+        "unit": {
+          "description": "单位。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "expected_pairs",
+        "n_models",
+        "n_pairs",
+        "pairwise_cka",
+        "reference_kind",
+        "unit"
+      ],
+      "type": "object"
+    },
+    "GeometryOperation": {
+      "description": "三个新增 operation 的判别子。",
+      "oneOf": [
+        {
+          "description": "TwoNN 内禀维数。",
+          "enum": [
+            "intrinsic_dimension"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Platonic 种群收敛。",
+          "enum": [
+            "convergence"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "相对表征零样本缝合。",
+          "enum": [
+            "stitch"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "GeometryReference": {
+      "description": "比较参照；缺参照如实记 `Missing`。",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "description": "闭式参照（例如 within-A 的 R²）。",
+          "properties": {
+            "closed_form": {
+              "format": "double",
+              "type": "number"
+            }
+          },
+          "required": [
+            "closed_form"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "置换零带；**不能**作为种群收敛增益的基线（JL confound）。",
+          "properties": {
+            "null_band": {
+              "format": "double",
+              "type": "number"
+            }
+          },
+          "required": [
+            "null_band"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "s=0 独立基线；收敛增益的唯一合法参照。",
+          "properties": {
+            "baseline": {
+              "format": "double",
+              "type": "number"
+            }
+          },
+          "required": [
+            "baseline"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "无参照。",
+          "enum": [
+            "missing"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "GeometryStatus": {
+      "description": "诚实执行状态；`NeedsBackend` 是延迟状态，不是拒绝。",
+      "oneOf": [
+        {
+          "description": "契约 / 公式骨架已定义、未接 backend。",
+          "enum": [
+            "defined"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "激活存在（前向产出或调用方注入）且行对齐声明成立、参数合法。",
+          "enum": [
+            "ready"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "缺精度界、缺参照进入比较，或数学不可识别。",
+          "enum": [
+            "undetermined"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "声明的输入缺失（激活 / anchor / 对齐声明）。",
+          "enum": [
+            "missing"
+          ],
+          "type": "string"
+        },
+        {
+          "additionalProperties": false,
+          "description": "缺 L2 激活生成边（无前向后端）。",
+          "properties": {
+            "needs_backend": {
+              "properties": {
+                "already_computed": {
+                  "description": "已经算出什么。",
+                  "type": "string"
+                },
+                "missing": {
+                  "description": "缺什么。",
+                  "type": "string"
+                },
+                "would_reach": {
+                  "description": "补上能走到哪。",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "already_computed",
+                "missing",
+                "would_reach"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "needs_backend"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "GeometryUncertainty": {
+      "description": "精度声明；缺界如实记 `Undetermined`，绝不补 0。",
+      "oneOf": [
+        {
+          "description": "闭式精确（仅用于闭式对照）。",
+          "enum": [
+            "exact"
+          ],
+          "type": "string"
+        },
+        {
+          "additionalProperties": false,
+          "description": "调用方声明的标准误。",
+          "properties": {
+            "standard_error": {
+              "format": "double",
+              "type": "number"
+            }
+          },
+          "required": [
+            "standard_error"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "无精度界。",
+          "enum": [
+            "undetermined"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "IntrinsicDimensionReading": {
+      "description": "内禀维数明细。",
+      "properties": {
+        "discard": {
+          "description": "实际使用的尾部丢弃比例。",
+          "format": "double",
+          "type": "number"
+        },
+        "estimate": {
+          "description": "TwoNN 过原点最小二乘估计。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "mle": {
+          "description": "TwoNN MLE 交叉校验。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "n_input_points": {
+          "description": "输入点数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "n_points": {
+          "description": "参与拟合的 mu 点数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "unit": {
+          "description": "单位。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "discard",
+        "n_input_points",
+        "n_points",
+        "unit"
+      ],
+      "type": "object"
+    },
+    "StitchReading": {
+      "description": "相对表征零样本缝合明细。",
+      "properties": {
+        "isometry_required": {
+          "description": "缝合成功是否以等距为前提（恒为 true）。",
+          "type": "boolean"
+        },
+        "max_prediction_gap": {
+          "description": "within 与 stitch 预测的最大绝对差。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "n_anchors": {
+          "description": "anchor 数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "n_test": {
+          "description": "测试行数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "n_train": {
+          "description": "训练行数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "prediction_gap": {
+          "description": "within 与 stitch 预测的平均绝对差。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "r2_stitch": {
+          "description": "A→B 零样本缝合 R²（可能为负，如实报）。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "r2_within": {
+          "description": "A 自测 R²（within）。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "relative_distortion": {
+          "description": "测试行上相对表征的最大绝对失真。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "ridge_lambda": {
+          "description": "实际使用的 ridge 正则化系数。",
+          "format": "double",
+          "type": "number"
+        },
+        "unit": {
+          "description": "单位。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "isometry_required",
+        "n_anchors",
+        "n_test",
+        "n_train",
+        "ridge_lambda",
+        "unit"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "产物 `atlas.representation_geometry/1`：四元组 + 状态 + 操作明细。\n\n`value` 在未定义时为 `None`，绝不以 0 替代；`reference` / `uncertainty` 分别如实 记录参照与精度界。",
+  "properties": {
+    "convergence": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/ConvergenceReading"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "种群收敛明细。"
+    },
+    "intrinsic_dimension": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/IntrinsicDimensionReading"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "内禀维数明细。"
+    },
+    "operation": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/GeometryOperation"
+        }
+      ],
+      "description": "产生本读数的 operation。"
+    },
+    "provenance": {
+      "description": "输入来源与 estimator 声明。",
+      "type": "string"
+    },
+    "quantity": {
+      "description": "量名。",
+      "type": "string"
+    },
+    "reason": {
+      "description": "非 ready 时的状态说明。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "reference": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/GeometryReference"
+        }
+      ],
+      "description": "比较参照。"
+    },
+    "schema": {
+      "description": "产物 schema 标识。",
+      "type": "string"
+    },
+    "status": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/GeometryStatus"
+        }
+      ],
+      "description": "执行状态。"
+    },
+    "stitch": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/StitchReading"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "缝合明细。"
+    },
+    "uncertainty": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/GeometryUncertainty"
+        }
+      ],
+      "description": "精度声明。"
+    },
+    "unit": {
+      "description": "单位。",
+      "type": "string"
+    },
+    "value": {
+      "description": "读数值；未定义时为 `None`。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "operation",
+    "provenance",
+    "quantity",
+    "reference",
+    "schema",
+    "status",
+    "uncertainty",
+    "unit"
+  ],
+  "title": "Reading",
+  "type": "object"
+}

@@ -1,0 +1,479 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "CorrelationDecl": {
+      "description": "成对相关系数声明。",
+      "properties": {
+        "basis": {
+          "description": "依据（协方差来源、共享样本、同一后端……）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "coefficient": {
+          "description": "相关系数（必须在 `[-1, 1]`）。",
+          "format": "double",
+          "type": "number"
+        },
+        "left": {
+          "description": "左名字。",
+          "type": "string"
+        },
+        "right": {
+          "description": "右名字。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "coefficient",
+        "left",
+        "right"
+      ],
+      "type": "object"
+    },
+    "DerivationNode": {
+      "description": "推导 DAG 的一个节点。",
+      "properties": {
+        "depends": {
+          "default": [],
+          "description": "依赖的名字（输入名或其它节点 id）；只用于定序与检查。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "formula": {
+          "description": "公式源：`formula id(a: scalar, b: scalar) -> scalar = …`。\n\n区间与导数都由 `atlas-formula` 沿这棵 AST 推出；本 crate 不按算子名分支。",
+          "type": "string"
+        },
+        "id": {
+          "description": "节点 id（也是公式名）。",
+          "type": "string"
+        },
+        "unit": {
+          "description": "输出单位。",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "formula",
+        "id"
+      ],
+      "type": "object"
+    },
+    "DistributionDecl": {
+      "description": "分布声明（数据）。",
+      "properties": {
+        "basis": {
+          "description": "该倍数的依据。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "family": {
+          "description": "分布族（`normal` / `bootstrap` / `empirical` / 任意声明值）。",
+          "type": "string"
+        },
+        "multiplier": {
+          "description": "覆盖倍数：区间 = 值 ± multiplier × 标准差。未声明就不许从 sd 推区间。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "family",
+        "multiplier"
+      ],
+      "type": "object"
+    },
+    "ErrorComponent": {
+      "description": "调用方声明的一条误差分量。",
+      "properties": {
+        "applies_to": {
+          "default": [],
+          "description": "该分量作用于哪些名字（输入名或推导节点输出名）。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "assumptions": {
+          "default": [],
+          "description": "假设声明（线性化范围、近似条件等）。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "combinable": {
+          "description": "该分量能否进数值组合。`Some(false)` = 不可组合（如不可识别的语义缺口、 外部不确定性），它进 `excluded` / `unidentifiable`，不许被折进区间。 未声明 = 有数值声明就可组合。",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "distribution": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/DistributionDecl"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "分布声明：只有声明了分布族与覆盖倍数，才允许把标准差换成区间。"
+        },
+        "kind": {
+          "description": "分量种类；开放词表（`measurement` / `sampling` / `numerical` / `model_randomness` / `unidentifiable` / `missing` / 任意）。",
+          "type": "string"
+        },
+        "name": {
+          "description": "分量名（在预算内唯一）。",
+          "type": "string"
+        },
+        "provenance": {
+          "description": "溯源（哪个测量/哪次采样/哪个数值配置）。"
+        },
+        "qualitative": {
+          "description": "定性等级（来自调用方声明的 `qualitative_scale`；没有分布时用它）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "quantile_bounds": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/QuantileBounds"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "分位数边界：声明用哪两个分位当区间端点（不声明就不取）。"
+        },
+        "uncertainty": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Uncertainty"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "定量声明；缺省 = 没有可传播的数值不确定性（不编造）。"
+        }
+      },
+      "required": [
+        "kind",
+        "name"
+      ],
+      "type": "object"
+    },
+    "InputDecl": {
+      "description": "一个输入：值 + 单位 + 挂在它身上的分量。",
+      "properties": {
+        "components": {
+          "default": [],
+          "description": "作用于该输入的分量名。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "name": {
+          "description": "输入名（在预算内唯一，也是公式形参名）。",
+          "type": "string"
+        },
+        "unit": {
+          "description": "单位标签（`atlas-core` 的开放单位）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "value": {
+          "description": "值；缺失不补 0。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "type": "object"
+    },
+    "QuantileBounds": {
+      "description": "分位数边界声明（数据）。",
+      "properties": {
+        "high": {
+          "description": "作上界的分位键。",
+          "type": "string"
+        },
+        "low": {
+          "description": "作下界的分位键。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "high",
+        "low"
+      ],
+      "type": "object"
+    },
+    "Uncertainty": {
+      "description": "不确定性的估计口径。",
+      "oneOf": [
+        {
+          "description": "标准差。",
+          "properties": {
+            "kind": {
+              "enum": [
+                "sd"
+              ],
+              "type": "string"
+            },
+            "method": {
+              "description": "估计方法。",
+              "type": "string"
+            },
+            "n": {
+              "description": "样本数。",
+              "format": "uint64",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "unit": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/Unit"
+                }
+              ],
+              "description": "单位；必须等于值单位。"
+            },
+            "value": {
+              "description": "标准差。",
+              "format": "double",
+              "type": "number"
+            }
+          },
+          "required": [
+            "kind",
+            "method",
+            "n",
+            "unit",
+            "value"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "区间。",
+          "properties": {
+            "high": {
+              "description": "上界。",
+              "format": "double",
+              "type": "number"
+            },
+            "kind": {
+              "enum": [
+                "interval"
+              ],
+              "type": "string"
+            },
+            "level": {
+              "description": "置信水平（0–1）。",
+              "format": "double",
+              "type": "number"
+            },
+            "low": {
+              "description": "下界。",
+              "format": "double",
+              "type": "number"
+            },
+            "method": {
+              "description": "估计方法。",
+              "type": "string"
+            },
+            "unit": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/Unit"
+                }
+              ],
+              "description": "单位。"
+            }
+          },
+          "required": [
+            "high",
+            "kind",
+            "level",
+            "low",
+            "method",
+            "unit"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "分位点。",
+          "properties": {
+            "kind": {
+              "enum": [
+                "quantiles"
+              ],
+              "type": "string"
+            },
+            "method": {
+              "description": "估计方法。",
+              "type": "string"
+            },
+            "unit": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/Unit"
+                }
+              ],
+              "description": "单位。"
+            },
+            "values": {
+              "additionalProperties": {
+                "format": "double",
+                "type": "number"
+              },
+              "description": "分位名（如 `p05`）→ 值。",
+              "type": "object"
+            }
+          },
+          "required": [
+            "kind",
+            "method",
+            "unit",
+            "values"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "外部不确定性：结构不归 Atlas 解释，但不丢。",
+          "properties": {
+            "kind": {
+              "enum": [
+                "external"
+              ],
+              "type": "string"
+            },
+            "meta": {
+              "additionalProperties": true,
+              "default": {},
+              "description": "自由补充。",
+              "type": "object"
+            },
+            "source": {
+              "description": "来源 / 定位符。",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "source"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "Unit": {
+      "type": "string"
+    }
+  },
+  "description": "请求（`atlas.error_budget_request/1`）：`uncertainty.declare` 与 `uncertainty.propagate` 共用。",
+  "properties": {
+    "applicability": {
+      "description": "适用域。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "components": {
+      "default": [],
+      "description": "误差分量。",
+      "items": {
+        "$ref": "#/definitions/ErrorComponent"
+      },
+      "type": "array"
+    },
+    "correlations": {
+      "default": [],
+      "description": "相关性声明（未声明即不假设独立）。",
+      "items": {
+        "$ref": "#/definitions/CorrelationDecl"
+      },
+      "type": "array"
+    },
+    "derivation": {
+      "default": [],
+      "description": "推导 DAG。",
+      "items": {
+        "$ref": "#/definitions/DerivationNode"
+      },
+      "type": "array"
+    },
+    "formula_sources": {
+      "default": [],
+      "description": "额外公式源（被节点调用的辅助定义；数据）。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "id": {
+      "description": "预算 id。",
+      "type": "string"
+    },
+    "inputs": {
+      "default": [],
+      "description": "输入声明。",
+      "items": {
+        "$ref": "#/definitions/InputDecl"
+      },
+      "type": "array"
+    },
+    "meta": {
+      "additionalProperties": true,
+      "default": {},
+      "description": "自由补充。",
+      "type": "object"
+    },
+    "qualitative_scale": {
+      "default": [],
+      "description": "定性等级刻度（有序，由调用方声明；本组件不自带「高/中/低」表）。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "description": "契约标识。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "target": {
+      "description": "目标量名（通常是某个推导节点的输出）。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "target"
+  ],
+  "title": "ErrorBudgetRequest",
+  "type": "object"
+}

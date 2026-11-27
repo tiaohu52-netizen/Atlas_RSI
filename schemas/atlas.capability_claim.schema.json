@@ -1,0 +1,89 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "Port": {
+      "description": "An operation input/output socket.",
+      "properties": {
+        "description": {
+          "description": "What this value means and how it may be consumed.",
+          "type": "string"
+        },
+        "name": {
+          "description": "Name used in an operation invocation.",
+          "type": "string"
+        },
+        "required": {
+          "description": "Whether the operation can return needs_input without it.",
+          "type": "boolean"
+        },
+        "schema": {
+          "description": "Required value schema id; a version is part of identity.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "description",
+        "name",
+        "required",
+        "schema"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "A claim about a component capability and its evidence boundary.",
+  "properties": {
+    "authority": {
+      "description": "Authority boundary stated by the component.",
+      "type": "string"
+    },
+    "component": {
+      "description": "Component making the claim.",
+      "type": "string"
+    },
+    "evidence": {
+      "default": [],
+      "description": "Evidence receipt ids supporting this claim.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "id": {
+      "description": "Stable claim identity.",
+      "type": "string"
+    },
+    "inputs": {
+      "default": [],
+      "description": "Declared input ports.",
+      "items": {
+        "$ref": "#/definitions/Port"
+      },
+      "type": "array"
+    },
+    "operation": {
+      "description": "Claimed operation, if scoped to one operation.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "output": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/Port"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Declared output port."
+    }
+  },
+  "required": [
+    "authority",
+    "component",
+    "id"
+  ],
+  "title": "CapabilityClaim",
+  "type": "object"
+}

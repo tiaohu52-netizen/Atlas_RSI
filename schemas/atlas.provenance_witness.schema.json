@@ -1,0 +1,94 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "DigestDecl": {
+      "description": "一条摘要声明。",
+      "properties": {
+        "algorithm": {
+          "description": "算法名；缺省时按前缀推断，推不出即未知。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "complete": {
+          "description": "调用方声明「这是整份内容的摘要」；仍需与算法长度核对才升级为完整强度。",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "declared_strength": {
+          "description": "调用方自报的强度；与本组件的分级冲突时点名并降级，不自上而下放宽。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "value": {
+          "description": "摘要文本（可带 `algo:` 前缀）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "value"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "一条可复算见证。",
+  "properties": {
+    "basis": {
+      "description": "依据：`computed`（本组件算出）/ `declared`（调用方声明）/ `observed`（实测）。",
+      "type": "string"
+    },
+    "digest": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/DigestDecl"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "见证给出的摘要（若有）。"
+    },
+    "evidence": {
+      "additionalProperties": true,
+      "default": {},
+      "description": "自由补充（命令、版本、设备……）。",
+      "type": "object"
+    },
+    "locator": {
+      "description": "定位符（文件、URI、产物 id）。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "契约标识。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "strength": {
+      "description": "见证自身的强度分级。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "subject": {
+      "description": "该见证指向的 subject。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "basis",
+    "subject"
+  ],
+  "title": "Witness",
+  "type": "object"
+}

@@ -1,0 +1,20 @@
+[package]
+name = "atlas-observe"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Atlas 观测契约：atlas.observation_graph/1 观测计划与 atlas.observation/1 观测记录（含旁路 sink 与流式状态）"
+
+# 只做契约、校验与纯 Rust 状态机：不访问模型、不碰后端进程。
+# 依赖全部继承 workspace（不在本 crate 另定版本），并复用 core / compute / backend 的既有类型。
+[dependencies]
+atlas-core = { path = "../atlas-core" }
+atlas-compute = { path = "../atlas-compute" }
+atlas-backend = { path = "../atlas-backend" }
+serde = { workspace = true }
+serde_json = { workspace = true }
+schemars = { workspace = true }
+sha2 = { workspace = true }
+hex = { workspace = true }
+thiserror = { workspace = true }

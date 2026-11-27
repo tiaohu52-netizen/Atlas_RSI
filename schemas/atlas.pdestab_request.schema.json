@@ -1,0 +1,55 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "请求（输入端口 `atlas.pdestab_request/1`）。",
+  "properties": {
+    "amplification_max": {
+      "description": "最大放大因子模 `max_θ |g(θ)|`。",
+      "format": "double",
+      "type": "number"
+    },
+    "cfl_limit": {
+      "description": "CFL 上限 `C`（缺省 1）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "consistent": {
+      "description": "格式是否相容（Lax 等价定理用，缺省不判收敛）。",
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "dt": {
+      "description": "时间步 `Δt`。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "dx": {
+      "description": "空间步 `Δx`。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "wave_speed": {
+      "description": "波速 `c`（CFL 用）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "amplification_max"
+  ],
+  "title": "PdeStabRequest",
+  "type": "object"
+}

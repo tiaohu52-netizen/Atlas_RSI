@@ -1,0 +1,26 @@
+{
+  "rule_family": "snapshot",
+  "rules": [
+    "snapshot.n_bundles_matches_map"
+  ],
+  "covered_rules": [
+    "snapshot.n_bundles_matches_map"
+  ],
+  "killrate_families": [
+    "snapshot"
+  ],
+  "default_baseline": "crates/atlas-check/src/tests.rs::sample_snapshot()（legal_snapshot_passes_every_layer：bundles 1 条、n_bundles 1）",
+  "mutations": [
+    {
+      "check": "snapshot.n_bundles_lie",
+      "family": "snapshot",
+      "pointer": "/n_bundles",
+      "replacement": 2,
+      "mutation": "把 bundle 计数改成 2（映射里只有 1 条）",
+      "rationale": "n_bundles 必须等于 bundles 映射条数",
+      "source_test": "crates/atlas-check/src/tests.rs::negative_snapshot_n_bundles_mismatch"
+    }
+  ],
+  "uncovered_rules": [],
+  "notes": []
+}

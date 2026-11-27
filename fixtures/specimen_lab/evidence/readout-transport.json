@@ -1,0 +1,2087 @@
+{
+  "anchor_sha256": "sha256:cb1abf0b317110f6d8542dc39e6679a800f187bd6ca49446e4ff3b616cd1613b",
+  "source_model_sha256": "sha256:4ed6435bb5028029051ad11c7b9c55a0fe5be334ae62bdb8f7c006e06dbc80dc",
+  "source_edit_sha256": "sha256:bd85b5c905a90fbb477b18d9d5bebadbf8abfe671eff3dff24c4e7b69cce2218",
+  "protocol": {
+    "anchors_sha256": "sha256:cb1abf0b317110f6d8542dc39e6679a800f187bd6ca49446e4ff3b616cd1613b",
+    "earlier_fit": "d14e6e330ac3695c25564886ef524e33a73235684648ecba45054212fa2a8cec",
+    "earlier_selection": "30d9d5b0a1a266fa6c436e8859da55c7483cc65eb0a92e6cb7b3a2c44024e3e4",
+    "fingerprint_chunk_bytes": 1048576,
+    "material": "two disjoint groups of previously registered development stories. Each chosen input is a decoded raw prefix only.",
+    "max_control_error": 0.01,
+    "min_fit_anchors": 24,
+    "proposal": "always transport the ridge-fitted response; keep radial, shuffled and zero controls separate",
+    "ridge_fraction": 0.04,
+    "shuffle_seed": 719133,
+    "source_edit_file_sha256": "69203c37ce19c8933cf9e6f6b0dcbfdabd68cd1646f799144531c37826ee4178",
+    "tile_elements": 4096
+  },
+  "source_binding": {
+    "head": "lm_head.weight",
+    "aliases": [
+      "transformer.wte.weight",
+      "lm_head.weight"
+    ],
+    "hidden_width": 64,
+    "vocabulary": 50257,
+    "control_errors": [
+      0.0,
+      0.0
+    ],
+    "affine_declaration": {
+      "backbone": "transformer",
+      "hidden": [
+        "last_hidden_state"
+      ],
+      "head": "lm_head",
+      "input_style": "positional",
+      "body_options": {
+        "past_key_values": null,
+        "attention_mask": null,
+        "token_type_ids": null,
+        "position_ids": null,
+        "inputs_embeds": null,
+        "use_cache": false,
+        "output_attentions": null,
+        "output_hidden_states": null,
+        "return_dict": true
+      }
+    },
+    "extra_root_controls": 2
+  },
+  "targets": {
+    "pythia": {
+      "edit_sha256": "sha256:053baa1651b2b0438483d6c6e63f17e5c1487b54a0fb8845ece858e2e1821ee6",
+      "target_parent": "sha256:4e6ec4bc2ef0083ae6c59fd65a683467320e390b3bfbfbfb133e13635ba6fc95",
+      "target_binding": {
+        "head": "embed_out.weight",
+        "aliases": [
+          "embed_out.weight"
+        ],
+        "hidden_width": 128,
+        "vocabulary": 50304,
+        "control_errors": [
+          0.0,
+          0.0
+        ],
+        "affine_declaration": {
+          "backbone": "gpt_neox",
+          "hidden": [
+            "last_hidden_state"
+          ],
+          "head": "embed_out",
+          "input_style": "positional",
+          "body_options": {
+            "attention_mask": null,
+            "position_ids": null,
+            "inputs_embeds": null,
+            "past_key_values": null,
+            "use_cache": false
+          }
+        },
+        "extra_root_controls": 2
+      },
+      "readouts": {
+        "constant_per_token": {
+          "fit": {
+            "cells": 36585,
+            "rmse": 0.036685615248592526,
+            "expected_rms": 0.056917914312370005,
+            "squared_error_over_zero": 0.4154259855828555,
+            "cosine": 0.764574400838234
+          },
+          "holdout": {
+            "cells": 9184,
+            "rmse": 0.03457392050366439,
+            "expected_rms": 0.05585270209369369,
+            "squared_error_over_zero": 0.3831853359985071,
+            "cosine": 0.7853991075937761
+          }
+        },
+        "learned": {
+          "fit": {
+            "cells": 36585,
+            "rmse": 0.016443590376395673,
+            "expected_rms": 0.056917914312370005,
+            "squared_error_over_zero": 0.08346326006246621,
+            "cosine": 0.9574584861369955
+          },
+          "holdout": {
+            "cells": 9184,
+            "rmse": 0.021685416490907473,
+            "expected_rms": 0.05585270209369369,
+            "squared_error_over_zero": 0.1507464723662586,
+            "cosine": 0.9216899643771043
+          },
+          "holdout_relative_to_lexical_mean": {
+            "cells": 9184,
+            "rmse": 0.021685416490907473,
+            "expected_rms": 0.03457392050366439,
+            "squared_error_over_zero": 0.39340355228741297,
+            "cosine": 0.7829640853489521
+          },
+          "stored_displacement_norm": 0.03272651248289177,
+          "source_vs_target_total_holdout": {
+            "cells": 9184,
+            "rmse": 0.1336859436165323,
+            "expected_rms": 0.14512912808334355,
+            "squared_error_over_zero": 0.8485204615602862,
+            "cosine": 0.3903133649503598
+          },
+          "target_direct_vs_total_holdout": {
+            "cells": 9184,
+            "rmse": 0.0,
+            "expected_rms": 0.05237750106670154,
+            "squared_error_over_zero": 0.0,
+            "cosine": 1.0
+          }
+        },
+        "shuffled": {
+          "fit": {
+            "cells": 36585,
+            "rmse": 0.040827506244872705,
+            "expected_rms": 0.056917914312370005,
+            "squared_error_over_zero": 0.5145265063531751,
+            "cosine": 0.7048420496472554
+          },
+          "holdout": {
+            "cells": 9184,
+            "rmse": 0.03890404424171803,
+            "expected_rms": 0.05585270209369369,
+            "squared_error_over_zero": 0.48517802641898344,
+            "cosine": 0.7213574222283722
+          },
+          "holdout_relative_to_lexical_mean": {
+            "cells": 9184,
+            "rmse": 0.03890404424171803,
+            "expected_rms": 0.03457392050366439,
+            "squared_error_over_zero": 1.266170651219476,
+            "cosine": -0.018957495054041942
+          },
+          "stored_displacement_norm": 0.042107719110995
+        },
+        "radial": {
+          "fit": {
+            "cells": 36585,
+            "rmse": 0.04523864038926411,
+            "expected_rms": 0.056917914312370005,
+            "squared_error_over_zero": 0.631714918322598,
+            "cosine": 0.6543964767953452
+          },
+          "holdout": {
+            "cells": 9184,
+            "rmse": 0.044495036607580266,
+            "expected_rms": 0.05585270209369369,
+            "squared_error_over_zero": 0.6346506943157378,
+            "cosine": 0.6436307868551308
+          },
+          "holdout_relative_to_lexical_mean": {
+            "cells": 9184,
+            "rmse": 0.044495036607580266,
+            "expected_rms": 0.03457392050366439,
+            "squared_error_over_zero": 1.6562499518984997,
+            "cosine": 0.06209090161120064
+          },
+          "stored_displacement_norm": 0.011833175609381557
+        }
+      },
+      "gauge_invariant_replay": {
+        "edit_sha256": "sha256:053baa1651b2b0438483d6c6e63f17e5c1487b54a0fb8845ece858e2e1821ee6",
+        "anchor_sha256": "sha256:cb1abf0b317110f6d8542dc39e6679a800f187bd6ca49446e4ff3b616cd1613b",
+        "direct_relative_log_odds": {
+          "cells": 9184,
+          "rmse": 0.02161837801296255,
+          "expected_rms": 0.05572605449685596,
+          "squared_error_over_zero": 0.15049761668452985,
+          "cosine": 0.9218267358815495
+        },
+        "total_relative_log_odds": {
+          "cells": 9184,
+          "rmse": 0.1306740221382298,
+          "expected_rms": 0.14216599713358158,
+          "squared_error_over_zero": 0.8448644702780801,
+          "cosine": 0.3948051936273489
+        },
+        "upstream_plus_interaction_relative_log_odds": {
+          "cells": 9184,
+          "rmse": 0.12893046369975172,
+          "expected_rms": 0.12893046369975172,
+          "squared_error_over_zero": 1.0,
+          "cosine": null
+        },
+        "target_area_rms": {
+          "direct_readout": 0.05237750106670154,
+          "upstream": 0.0,
+          "interaction": 0.0,
+          "full": 0.05237750106670154
+        },
+        "max_additive_residual": 0.0,
+        "backbone_calls": 192,
+        "dense_control_calls": 4,
+        "target_restored": true,
+        "model_load_counts": {
+          "attempts": 1,
+          "loads": 1,
+          "hits": 0
+        },
+        "root_forwards": 6,
+        "physical_calls": 198
+      },
+      "fit_anchors": 384,
+      "holdout_anchors": 96,
+      "fit_documents": 192,
+      "holdout_documents": 48,
+      "root_forwards": 6,
+      "physical_calls": 582,
+      "load_counts": {
+        "attempts": 1,
+        "loads": 1,
+        "hits": 0
+      },
+      "frozen_edit_file_sha256": "2f8adae2ce550fbf06688428c6e6f118d2f755c188af90d084f17cc9f5af2bf8",
+      "mapped_rows": 96,
+      "matched_numeric_ids": 1,
+      "correspondence": [
+        {
+          "surface": ".",
+          "source": 13,
+          "target": 15,
+          "fit_witnesses": 338,
+          "holdout_witnesses": 88
+        },
+        {
+          "surface": " a",
+          "source": 257,
+          "target": 247,
+          "fit_witnesses": 383,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": ",",
+          "source": 11,
+          "target": 13,
+          "fit_witnesses": 338,
+          "holdout_witnesses": 88
+        },
+        {
+          "surface": " to",
+          "source": 284,
+          "target": 281,
+          "fit_witnesses": 383,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " the",
+          "source": 262,
+          "target": 253,
+          "fit_witnesses": 383,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " and",
+          "source": 290,
+          "target": 285,
+          "fit_witnesses": 383,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " was",
+          "source": 373,
+          "target": 369,
+          "fit_witnesses": 383,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " day",
+          "source": 1110,
+          "target": 1388,
+          "fit_witnesses": 383,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": "\n",
+          "source": 198,
+          "target": 187,
+          "fit_witnesses": 380,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " in",
+          "source": 287,
+          "target": 275,
+          "fit_witnesses": 383,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " He",
+          "source": 679,
+          "target": 754,
+          "fit_witnesses": 383,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " named",
+          "source": 3706,
+          "target": 4907,
+          "fit_witnesses": 383,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " big",
+          "source": 1263,
+          "target": 1943,
+          "fit_witnesses": 383,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " there",
+          "source": 612,
+          "target": 627,
+          "fit_witnesses": 383,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " with",
+          "source": 351,
+          "target": 342,
+          "fit_witnesses": 383,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " Tim",
+          "source": 5045,
+          "target": 8969,
+          "fit_witnesses": 383,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " time",
+          "source": 640,
+          "target": 673,
+          "fit_witnesses": 383,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " upon",
+          "source": 2402,
+          "target": 2220,
+          "fit_witnesses": 383,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " little",
+          "source": 1310,
+          "target": 1652,
+          "fit_witnesses": 383,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " his",
+          "source": 465,
+          "target": 521,
+          "fit_witnesses": 383,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " The",
+          "source": 383,
+          "target": 380,
+          "fit_witnesses": 383,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " it",
+          "source": 340,
+          "target": 352,
+          "fit_witnesses": 383,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " her",
+          "source": 607,
+          "target": 617,
+          "fit_witnesses": 383,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " play",
+          "source": 711,
+          "target": 1132,
+          "fit_witnesses": 383,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " saw",
+          "source": 2497,
+          "target": 3047,
+          "fit_witnesses": 383,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " She",
+          "source": 1375,
+          "target": 1500,
+          "fit_witnesses": 383,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " \"",
+          "source": 366,
+          "target": 346,
+          "fit_witnesses": 383,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " he",
+          "source": 339,
+          "target": 344,
+          "fit_witnesses": 383,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " They",
+          "source": 1119,
+          "target": 1583,
+          "fit_witnesses": 383,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " wanted",
+          "source": 2227,
+          "target": 3078,
+          "fit_witnesses": 383,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " said",
+          "source": 531,
+          "target": 753,
+          "fit_witnesses": 383,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " had",
+          "source": 550,
+          "target": 574,
+          "fit_witnesses": 383,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " very",
+          "source": 845,
+          "target": 1077,
+          "fit_witnesses": 383,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " went",
+          "source": 1816,
+          "target": 2427,
+          "fit_witnesses": 383,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " boy",
+          "source": 2933,
+          "target": 5006,
+          "fit_witnesses": 383,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " One",
+          "source": 1881,
+          "target": 2596,
+          "fit_witnesses": 383,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " loved",
+          "source": 6151,
+          "target": 7636,
+          "fit_witnesses": 383,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " on",
+          "source": 319,
+          "target": 327,
+          "fit_witnesses": 383,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": "One",
+          "source": 3198,
+          "target": 4041,
+          "fit_witnesses": 383,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " girl",
+          "source": 2576,
+          "target": 3226,
+          "fit_witnesses": 383,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " mom",
+          "source": 1995,
+          "target": 2243,
+          "fit_witnesses": 383,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " Lily",
+          "source": 20037,
+          "target": 32817,
+          "fit_witnesses": 383,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " park",
+          "source": 3952,
+          "target": 5603,
+          "fit_witnesses": 383,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " friends",
+          "source": 2460,
+          "target": 3858,
+          "fit_witnesses": 383,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " liked",
+          "source": 8288,
+          "target": 10490,
+          "fit_witnesses": 383,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " of",
+          "source": 286,
+          "target": 273,
+          "fit_witnesses": 383,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " she",
+          "source": 673,
+          "target": 703,
+          "fit_witnesses": 383,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " Tom",
+          "source": 4186,
+          "target": 6270,
+          "fit_witnesses": 383,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": "'s",
+          "source": 338,
+          "target": 434,
+          "fit_witnesses": 337,
+          "holdout_witnesses": 88
+        },
+        {
+          "surface": " cat",
+          "source": 3797,
+          "target": 5798,
+          "fit_witnesses": 383,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " were",
+          "source": 547,
+          "target": 497,
+          "fit_witnesses": 383,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " for",
+          "source": 329,
+          "target": 323,
+          "fit_witnesses": 383,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " they",
+          "source": 484,
+          "target": 597,
+          "fit_witnesses": 383,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " small",
+          "source": 1402,
+          "target": 1355,
+          "fit_witnesses": 383,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " It",
+          "source": 632,
+          "target": 733,
+          "fit_witnesses": 383,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " dog",
+          "source": 3290,
+          "target": 4370,
+          "fit_witnesses": 383,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " tree",
+          "source": 5509,
+          "target": 5202,
+          "fit_witnesses": 383,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " bird",
+          "source": 6512,
+          "target": 12621,
+          "fit_witnesses": 383,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " Sue",
+          "source": 26089,
+          "target": 34876,
+          "fit_witnesses": 383,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " but",
+          "source": 475,
+          "target": 533,
+          "fit_witnesses": 383,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " playing",
+          "source": 2712,
+          "target": 4882,
+          "fit_witnesses": 383,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " friend",
+          "source": 1545,
+          "target": 3331,
+          "fit_witnesses": 383,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " that",
+          "source": 326,
+          "target": 326,
+          "fit_witnesses": 383,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " would",
+          "source": 561,
+          "target": 651,
+          "fit_witnesses": 383,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " lived",
+          "source": 5615,
+          "target": 6940,
+          "fit_witnesses": 383,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " all",
+          "source": 477,
+          "target": 512,
+          "fit_witnesses": 383,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " not",
+          "source": 407,
+          "target": 417,
+          "fit_witnesses": 383,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " house",
+          "source": 2156,
+          "target": 2419,
+          "fit_witnesses": 383,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " ball",
+          "source": 2613,
+          "target": 4023,
+          "fit_witnesses": 383,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " happy",
+          "source": 3772,
+          "target": 5211,
+          "fit_witnesses": 383,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " Spot",
+          "source": 15899,
+          "target": 28238,
+          "fit_witnesses": 383,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " found",
+          "source": 1043,
+          "target": 1119,
+          "fit_witnesses": 383,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " so",
+          "source": 523,
+          "target": 594,
+          "fit_witnesses": 383,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " go",
+          "source": 467,
+          "target": 564,
+          "fit_witnesses": 383,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " toy",
+          "source": 13373,
+          "target": 20953,
+          "fit_witnesses": 383,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": "\"",
+          "source": 1,
+          "target": 3,
+          "fit_witnesses": 340,
+          "holdout_witnesses": 88
+        },
+        {
+          "surface": " red",
+          "source": 2266,
+          "target": 2502,
+          "fit_witnesses": 383,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " who",
+          "source": 508,
+          "target": 665,
+          "fit_witnesses": 383,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": "!\"",
+          "source": 2474,
+          "target": 1476,
+          "fit_witnesses": 383,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " you",
+          "source": 345,
+          "target": 368,
+          "fit_witnesses": 383,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " up",
+          "source": 510,
+          "target": 598,
+          "fit_witnesses": 383,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " help",
+          "source": 1037,
+          "target": 1361,
+          "fit_witnesses": 383,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " Sam",
+          "source": 3409,
+          "target": 5769,
+          "fit_witnesses": 383,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " is",
+          "source": 318,
+          "target": 310,
+          "fit_witnesses": 383,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " like",
+          "source": 588,
+          "target": 751,
+          "fit_witnesses": 383,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " asked",
+          "source": 1965,
+          "target": 2546,
+          "fit_witnesses": 383,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " at",
+          "source": 379,
+          "target": 387,
+          "fit_witnesses": 383,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " outside",
+          "source": 2354,
+          "target": 3345,
+          "fit_witnesses": 383,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " Max",
+          "source": 5436,
+          "target": 7903,
+          "fit_witnesses": 383,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": "!",
+          "source": 0,
+          "target": 2,
+          "fit_witnesses": 382,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " fun",
+          "source": 1257,
+          "target": 794,
+          "fit_witnesses": 383,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " I",
+          "source": 314,
+          "target": 309,
+          "fit_witnesses": 383,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " looked",
+          "source": 3114,
+          "target": 3261,
+          "fit_witnesses": 383,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " sad",
+          "source": 6507,
+          "target": 8872,
+          "fit_witnesses": 383,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " an",
+          "source": 281,
+          "target": 271,
+          "fit_witnesses": 383,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " see",
+          "source": 766,
+          "target": 923,
+          "fit_witnesses": 383,
+          "holdout_witnesses": 96
+        }
+      ],
+      "excluded": []
+    },
+    "smollm": {
+      "edit_sha256": "sha256:cca35122f5bf9c7d242bb362f8ce783f50a139aebad1694e8e4737ae46f396ef",
+      "target_parent": "sha256:1d98db2907b284f3781d018a41cd053e9a526083679c80ea375ed86a1123e8d6",
+      "target_binding": {
+        "head": "lm_head.weight",
+        "aliases": [
+          "model.embed_tokens.weight",
+          "lm_head.weight"
+        ],
+        "hidden_width": 576,
+        "vocabulary": 49152,
+        "control_errors": [
+          0.0,
+          0.0
+        ],
+        "affine_declaration": {
+          "backbone": "model",
+          "hidden": [
+            "last_hidden_state"
+          ],
+          "head": "lm_head",
+          "input_style": "named",
+          "body_options": {
+            "attention_mask": null,
+            "position_ids": null,
+            "past_key_values": null,
+            "inputs_embeds": null,
+            "use_cache": false
+          }
+        },
+        "extra_root_controls": 2
+      },
+      "readouts": {
+        "constant_per_token": {
+          "fit": {
+            "cells": 36669,
+            "rmse": 0.036696944454583,
+            "expected_rms": 0.05687298319517347,
+            "squared_error_over_zero": 0.4163396671860128,
+            "cosine": 0.7639766572441773
+          },
+          "holdout": {
+            "cells": 9184,
+            "rmse": 0.034574588130614314,
+            "expected_rms": 0.05585270209369369,
+            "squared_error_over_zero": 0.38320013485981114,
+            "cosine": 0.7854002259684426
+          }
+        },
+        "learned": {
+          "fit": {
+            "cells": 36669,
+            "rmse": 0.011592318799212513,
+            "expected_rms": 0.05687298319517347,
+            "squared_error_over_zero": 0.0415459423254419,
+            "cosine": 0.9790066691320677
+          },
+          "holdout": {
+            "cells": 9184,
+            "rmse": 0.021698986091734984,
+            "expected_rms": 0.05585270209369369,
+            "squared_error_over_zero": 0.15093518992787686,
+            "cosine": 0.9223638022148567
+          },
+          "holdout_relative_to_lexical_mean": {
+            "cells": 9184,
+            "rmse": 0.021698986091734984,
+            "expected_rms": 0.034574588130614314,
+            "squared_error_over_zero": 0.3938808371847118,
+            "cosine": 0.7904881968579744
+          },
+          "stored_displacement_norm": 0.16430674002423853,
+          "source_vs_target_total_holdout": {
+            "cells": 9184,
+            "rmse": 0.19771207048409453,
+            "expected_rms": 0.14512912808334355,
+            "squared_error_over_zero": 1.8559112149677124,
+            "cosine": 0.11377196973921878
+          },
+          "target_direct_vs_total_holdout": {
+            "cells": 9184,
+            "rmse": 0.14212325479394336,
+            "expected_rms": 0.15178997986108375,
+            "squared_error_over_zero": 0.8766860235010863,
+            "cosine": 0.35117682010066875
+          }
+        },
+        "shuffled": {
+          "fit": {
+            "cells": 36669,
+            "rmse": 0.04489919419387167,
+            "expected_rms": 0.05687298319517347,
+            "squared_error_over_zero": 0.6232540010962115,
+            "cosine": 0.6500827434609976
+          },
+          "holdout": {
+            "cells": 9184,
+            "rmse": 0.04596003243202145,
+            "expected_rms": 0.05585270209369369,
+            "squared_error_over_zero": 0.6771303432540703,
+            "cosine": 0.6247684453108482
+          },
+          "holdout_relative_to_lexical_mean": {
+            "cells": 9184,
+            "rmse": 0.04596003243202145,
+            "expected_rms": 0.034574588130614314,
+            "squared_error_over_zero": 1.7670409836932595,
+            "cosine": -0.06632892589955802
+          },
+          "stored_displacement_norm": 0.2831170781402212
+        },
+        "radial": {
+          "fit": {
+            "cells": 36669,
+            "rmse": 0.04945243762681904,
+            "expected_rms": 0.05687298319517347,
+            "squared_error_over_zero": 0.7560724081521134,
+            "cosine": 0.5025317538259697
+          },
+          "holdout": {
+            "cells": 9184,
+            "rmse": 0.048730292094473764,
+            "expected_rms": 0.05585270209369369,
+            "squared_error_over_zero": 0.7612190563439106,
+            "cosine": 0.5026194694419032
+          },
+          "holdout_relative_to_lexical_mean": {
+            "cells": 9184,
+            "rmse": 0.048730292094473764,
+            "expected_rms": 0.034574588130614314,
+            "squared_error_over_zero": 1.986479093026397,
+            "cosine": 0.13167901974271715
+          },
+          "stored_displacement_norm": 0.08012799165680541
+        }
+      },
+      "gauge_invariant_replay": {
+        "edit_sha256": "sha256:cca35122f5bf9c7d242bb362f8ce783f50a139aebad1694e8e4737ae46f396ef",
+        "anchor_sha256": "sha256:cb1abf0b317110f6d8542dc39e6679a800f187bd6ca49446e4ff3b616cd1613b",
+        "direct_relative_log_odds": {
+          "cells": 9184,
+          "rmse": 0.02163428897298876,
+          "expected_rms": 0.05572605449685596,
+          "squared_error_over_zero": 0.15071922838464188,
+          "cosine": 0.9224680488098151
+        },
+        "total_relative_log_odds": {
+          "cells": 9184,
+          "rmse": 0.14466077544829634,
+          "expected_rms": 0.14216599713358158,
+          "squared_error_over_zero": 1.0354046394188245,
+          "cosine": 0.23698009347995597
+        },
+        "upstream_plus_interaction_relative_log_odds": {
+          "cells": 9184,
+          "rmse": 0.1426650530582156,
+          "expected_rms": 0.12893046369975172,
+          "squared_error_over_zero": 1.2244022394932066,
+          "cosine": -0.05549225707067023
+        },
+        "target_area_rms": {
+          "direct_readout": 0.05381271134588232,
+          "upstream": 0.1421188866824272,
+          "interaction": 0.0005752371786609129,
+          "full": 0.15178997986108375
+        },
+        "max_additive_residual": 0.0,
+        "backbone_calls": 192,
+        "dense_control_calls": 4,
+        "target_restored": true,
+        "model_load_counts": {
+          "attempts": 1,
+          "loads": 1,
+          "hits": 0
+        },
+        "root_forwards": 6,
+        "physical_calls": 198
+      },
+      "fit_anchors": 384,
+      "holdout_anchors": 96,
+      "fit_documents": 192,
+      "holdout_documents": 48,
+      "root_forwards": 6,
+      "physical_calls": 582,
+      "load_counts": {
+        "attempts": 1,
+        "loads": 1,
+        "hits": 0
+      },
+      "frozen_edit_file_sha256": "7693ddad60a609e5d4618384a4f2724fd82c89923e86a5aa94e2510e88ff89f2",
+      "mapped_rows": 96,
+      "matched_numeric_ids": 2,
+      "correspondence": [
+        {
+          "surface": ".",
+          "source": 13,
+          "target": 30,
+          "fit_witnesses": 338,
+          "holdout_witnesses": 88
+        },
+        {
+          "surface": " a",
+          "source": 257,
+          "target": 253,
+          "fit_witnesses": 384,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": ",",
+          "source": 11,
+          "target": 28,
+          "fit_witnesses": 337,
+          "holdout_witnesses": 88
+        },
+        {
+          "surface": " to",
+          "source": 284,
+          "target": 288,
+          "fit_witnesses": 384,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " the",
+          "source": 262,
+          "target": 260,
+          "fit_witnesses": 384,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " and",
+          "source": 290,
+          "target": 284,
+          "fit_witnesses": 384,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " was",
+          "source": 373,
+          "target": 436,
+          "fit_witnesses": 384,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " day",
+          "source": 1110,
+          "target": 1194,
+          "fit_witnesses": 384,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": "\n",
+          "source": 198,
+          "target": 198,
+          "fit_witnesses": 380,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " in",
+          "source": 287,
+          "target": 281,
+          "fit_witnesses": 384,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " He",
+          "source": 679,
+          "target": 909,
+          "fit_witnesses": 384,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " named",
+          "source": 3706,
+          "target": 3365,
+          "fit_witnesses": 384,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " big",
+          "source": 1263,
+          "target": 2066,
+          "fit_witnesses": 384,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " there",
+          "source": 612,
+          "target": 665,
+          "fit_witnesses": 384,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " with",
+          "source": 351,
+          "target": 351,
+          "fit_witnesses": 384,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " Tim",
+          "source": 5045,
+          "target": 6362,
+          "fit_witnesses": 384,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " time",
+          "source": 640,
+          "target": 655,
+          "fit_witnesses": 384,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " upon",
+          "source": 2402,
+          "target": 1980,
+          "fit_witnesses": 384,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " little",
+          "source": 1310,
+          "target": 1838,
+          "fit_witnesses": 384,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " his",
+          "source": 465,
+          "target": 650,
+          "fit_witnesses": 384,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " The",
+          "source": 383,
+          "target": 378,
+          "fit_witnesses": 384,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " it",
+          "source": 340,
+          "target": 357,
+          "fit_witnesses": 384,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " her",
+          "source": 607,
+          "target": 874,
+          "fit_witnesses": 384,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " play",
+          "source": 711,
+          "target": 1238,
+          "fit_witnesses": 384,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " saw",
+          "source": 2497,
+          "target": 3680,
+          "fit_witnesses": 384,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " She",
+          "source": 1375,
+          "target": 2306,
+          "fit_witnesses": 384,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " \"",
+          "source": 366,
+          "target": 476,
+          "fit_witnesses": 384,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " he",
+          "source": 339,
+          "target": 384,
+          "fit_witnesses": 384,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " They",
+          "source": 1119,
+          "target": 1069,
+          "fit_witnesses": 384,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " wanted",
+          "source": 2227,
+          "target": 4146,
+          "fit_witnesses": 384,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " said",
+          "source": 531,
+          "target": 1137,
+          "fit_witnesses": 384,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " had",
+          "source": 550,
+          "target": 761,
+          "fit_witnesses": 384,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " very",
+          "source": 845,
+          "target": 1035,
+          "fit_witnesses": 384,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " went",
+          "source": 1816,
+          "target": 3514,
+          "fit_witnesses": 384,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " boy",
+          "source": 2933,
+          "target": 7706,
+          "fit_witnesses": 384,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " One",
+          "source": 1881,
+          "target": 1963,
+          "fit_witnesses": 384,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " loved",
+          "source": 6151,
+          "target": 5732,
+          "fit_witnesses": 384,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " on",
+          "source": 319,
+          "target": 335,
+          "fit_witnesses": 384,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": "One",
+          "source": 3198,
+          "target": 2705,
+          "fit_witnesses": 383,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " girl",
+          "source": 2576,
+          "target": 8180,
+          "fit_witnesses": 384,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " mom",
+          "source": 1995,
+          "target": 2910,
+          "fit_witnesses": 384,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " Lily",
+          "source": 20037,
+          "target": 14176,
+          "fit_witnesses": 384,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " park",
+          "source": 3952,
+          "target": 5949,
+          "fit_witnesses": 384,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " friends",
+          "source": 2460,
+          "target": 2428,
+          "fit_witnesses": 384,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " liked",
+          "source": 8288,
+          "target": 16686,
+          "fit_witnesses": 384,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " of",
+          "source": 286,
+          "target": 282,
+          "fit_witnesses": 384,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " she",
+          "source": 673,
+          "target": 1041,
+          "fit_witnesses": 384,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " Tom",
+          "source": 4186,
+          "target": 8581,
+          "fit_witnesses": 384,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": "'s",
+          "source": 338,
+          "target": 506,
+          "fit_witnesses": 337,
+          "holdout_witnesses": 88
+        },
+        {
+          "surface": " cat",
+          "source": 3797,
+          "target": 2644,
+          "fit_witnesses": 384,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " were",
+          "source": 547,
+          "target": 592,
+          "fit_witnesses": 384,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " for",
+          "source": 329,
+          "target": 327,
+          "fit_witnesses": 384,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " they",
+          "source": 484,
+          "target": 502,
+          "fit_witnesses": 384,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " small",
+          "source": 1402,
+          "target": 1165,
+          "fit_witnesses": 384,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " It",
+          "source": 632,
+          "target": 657,
+          "fit_witnesses": 384,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " dog",
+          "source": 3290,
+          "target": 2767,
+          "fit_witnesses": 384,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " tree",
+          "source": 5509,
+          "target": 3187,
+          "fit_witnesses": 384,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " bird",
+          "source": 6512,
+          "target": 5615,
+          "fit_witnesses": 384,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " Sue",
+          "source": 26089,
+          "target": 34494,
+          "fit_witnesses": 384,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " but",
+          "source": 475,
+          "target": 564,
+          "fit_witnesses": 384,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " playing",
+          "source": 2712,
+          "target": 4464,
+          "fit_witnesses": 384,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " friend",
+          "source": 1545,
+          "target": 3289,
+          "fit_witnesses": 384,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " that",
+          "source": 326,
+          "target": 338,
+          "fit_witnesses": 384,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " would",
+          "source": 561,
+          "target": 736,
+          "fit_witnesses": 384,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " lived",
+          "source": 5615,
+          "target": 4161,
+          "fit_witnesses": 384,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " all",
+          "source": 477,
+          "target": 511,
+          "fit_witnesses": 384,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " not",
+          "source": 407,
+          "target": 441,
+          "fit_witnesses": 384,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " house",
+          "source": 2156,
+          "target": 2291,
+          "fit_witnesses": 384,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " ball",
+          "source": 2613,
+          "target": 4405,
+          "fit_witnesses": 384,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " happy",
+          "source": 3772,
+          "target": 5587,
+          "fit_witnesses": 384,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " Spot",
+          "source": 15899,
+          "target": 23204,
+          "fit_witnesses": 384,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " found",
+          "source": 1043,
+          "target": 983,
+          "fit_witnesses": 384,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " so",
+          "source": 523,
+          "target": 588,
+          "fit_witnesses": 384,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " go",
+          "source": 467,
+          "target": 685,
+          "fit_witnesses": 384,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " toy",
+          "source": 13373,
+          "target": 10976,
+          "fit_witnesses": 384,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": "\"",
+          "source": 1,
+          "target": 18,
+          "fit_witnesses": 337,
+          "holdout_witnesses": 88
+        },
+        {
+          "surface": " red",
+          "source": 2266,
+          "target": 2382,
+          "fit_witnesses": 384,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " who",
+          "source": 508,
+          "target": 617,
+          "fit_witnesses": 384,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": "!\"",
+          "source": 2474,
+          "target": 6653,
+          "fit_witnesses": 383,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " you",
+          "source": 345,
+          "target": 346,
+          "fit_witnesses": 384,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " up",
+          "source": 510,
+          "target": 614,
+          "fit_witnesses": 384,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " help",
+          "source": 1037,
+          "target": 724,
+          "fit_witnesses": 384,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " Sam",
+          "source": 3409,
+          "target": 5457,
+          "fit_witnesses": 384,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " is",
+          "source": 318,
+          "target": 314,
+          "fit_witnesses": 384,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " like",
+          "source": 588,
+          "target": 702,
+          "fit_witnesses": 384,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " asked",
+          "source": 1965,
+          "target": 3413,
+          "fit_witnesses": 384,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " at",
+          "source": 379,
+          "target": 418,
+          "fit_witnesses": 384,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " outside",
+          "source": 2354,
+          "target": 2856,
+          "fit_witnesses": 384,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " Max",
+          "source": 5436,
+          "target": 7625,
+          "fit_witnesses": 384,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": "!",
+          "source": 0,
+          "target": 17,
+          "fit_witnesses": 382,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " fun",
+          "source": 1257,
+          "target": 1037,
+          "fit_witnesses": 384,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " I",
+          "source": 314,
+          "target": 339,
+          "fit_witnesses": 384,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " looked",
+          "source": 3114,
+          "target": 5328,
+          "fit_witnesses": 384,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " sad",
+          "source": 6507,
+          "target": 8177,
+          "fit_witnesses": 384,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " an",
+          "source": 281,
+          "target": 354,
+          "fit_witnesses": 384,
+          "holdout_witnesses": 96
+        },
+        {
+          "surface": " see",
+          "source": 766,
+          "target": 963,
+          "fit_witnesses": 384,
+          "holdout_witnesses": 96
+        }
+      ],
+      "excluded": []
+    }
+  },
+  "independent_input_role": {
+    "parent": "sha256:4e6ec4bc2ef0083ae6c59fd65a683467320e390b3bfbfbfb133e13635ba6fc95",
+    "source_edit": "sha256:bd85b5c905a90fbb477b18d9d5bebadbf8abfe671eff3dff24c4e7b69cce2218",
+    "target_output_edit": "sha256:053baa1651b2b0438483d6c6e63f17e5c1487b54a0fb8845ece858e2e1821ee6",
+    "anchor_sha256": "sha256:cb1abf0b317110f6d8542dc39e6679a800f187bd6ca49446e4ff3b616cd1613b",
+    "input_parameter": "gpt_neox.embed_in.weight",
+    "output_parameter": "embed_out.weight",
+    "geometry": {
+      "aligned": {
+        "cells": 3072,
+        "rmse": 0.03586188538501764,
+        "expected_rms": 0.027507077033367265,
+        "squared_error_over_zero": 1.6997198607066222,
+        "cosine": 0.21951888590794863
+      },
+      "shuffled": {
+        "cells": 3072,
+        "rmse": 0.0406600127123586,
+        "expected_rms": 0.027507077033367265,
+        "squared_error_over_zero": 2.184973292227202,
+        "cosine": 0.03320044034634938
+      },
+      "fitted_source_ids": [
+        607,
+        1375,
+        257,
+        351,
+        3290,
+        467,
+        561,
+        1119,
+        15899,
+        475,
+        340,
+        673,
+        26089,
+        2474,
+        531,
+        2156,
+        1043,
+        679,
+        1263,
+        510,
+        588,
+        2227,
+        11,
+        286,
+        338,
+        1881,
+        550,
+        290,
+        6151,
+        326,
+        1545,
+        1,
+        284,
+        477,
+        845,
+        13373,
+        5436,
+        5045,
+        484,
+        8288,
+        5509,
+        3198,
+        2613,
+        339,
+        314,
+        6507,
+        281,
+        1037,
+        3114,
+        379,
+        640,
+        198,
+        1310,
+        383,
+        4186,
+        1995,
+        262,
+        612,
+        508,
+        2712,
+        711,
+        766,
+        1965,
+        287,
+        318,
+        1402,
+        2402,
+        1110,
+        3952,
+        547,
+        3772,
+        20037
+      ],
+      "held_source_ids": [
+        329,
+        373,
+        465,
+        1257,
+        13,
+        523,
+        2354,
+        366,
+        3797,
+        0,
+        2576,
+        2933,
+        3409,
+        5615,
+        1816,
+        2460,
+        6512,
+        632,
+        407,
+        2266,
+        2497,
+        345,
+        3706,
+        319
+      ]
+    },
+    "fit_selected_input_level": 0.0,
+    "physical_joint_holdout": {
+      "cells": 9184,
+      "rmse": 0.1336859436165323,
+      "expected_rms": 0.14512912808334355,
+      "squared_error_over_zero": 0.8485204615602862,
+      "cosine": 0.3903133649503598
+    },
+    "physical_joint_sha256": "sha256:f947fb55690f604e68ecec23020f25f6f8604033a3e7e85d4fe8bd58e6ac7627",
+    "physical_joint_relative_log_odds": {
+      "cells": 9184,
+      "rmse": 0.1306740221382298,
+      "expected_rms": 0.14216599713358158,
+      "squared_error_over_zero": 0.8448644702780801,
+      "cosine": 0.3948051936273489
+    },
+    "output_only_relative_log_odds": {
+      "cells": 9184,
+      "rmse": 0.1306740221382298,
+      "expected_rms": 0.14216599713358158,
+      "squared_error_over_zero": 0.8448644702780801,
+      "cosine": 0.3948051936273489
+    },
+    "joint_max_abs_control_error": 0.0,
+    "stored_input_displacement_norm": 0.0,
+    "output_only_holdout": {
+      "cells": 9184,
+      "rmse": 0.1336859436165323,
+      "expected_rms": 0.14512912808334355,
+      "squared_error_over_zero": 0.8485204615602862,
+      "cosine": 0.3903133649503598
+    },
+    "input_levels": [
+      {
+        "level": -1.0,
+        "input_sha256": "sha256:2555551c53a1bd68ae19061c581a93f60e4ba60591fb68c01f42d4b7a9f0c922",
+        "fit_joint": {
+          "cells": 36585,
+          "rmse": 0.18575288831044354,
+          "expected_rms": 0.1647495604059469,
+          "squared_error_over_zero": 1.2712255759813382,
+          "cosine": 0.15030667826017086
+        },
+        "holdout_joint": {
+          "cells": 9184,
+          "rmse": 0.16083140656910053,
+          "expected_rms": 0.14512912808334355,
+          "squared_error_over_zero": 1.228096653944408,
+          "cosine": 0.18497929631726237
+        },
+        "holdout_input_only": {
+          "cells": 9184,
+          "rmse": 0.1708122488965898,
+          "expected_rms": 0.14512912808334355,
+          "squared_error_over_zero": 1.3852522014948352,
+          "cosine": -0.020407611012090092
+        },
+        "holdout_interaction_rms": 0.001528259353440459
+      },
+      {
+        "level": -0.5,
+        "input_sha256": "sha256:2ed79ece979bae41fcb1fb8bf7d307926c77dd2b9d27c98aec0821f60daa3722",
+        "fit_joint": {
+          "cells": 36585,
+          "rmse": 0.17451249703315394,
+          "expected_rms": 0.1647495604059469,
+          "squared_error_over_zero": 1.1220301746521635,
+          "cosine": 0.17947661167536053
+        },
+        "holdout_joint": {
+          "cells": 9184,
+          "rmse": 0.15350155423789888,
+          "expected_rms": 0.14512912808334355,
+          "squared_error_over_zero": 1.1187070684985518,
+          "cosine": 0.21710987676346405
+        },
+        "holdout_input_only": {
+          "cells": 9184,
+          "rmse": 0.16394068383438,
+          "expected_rms": 0.14512912808334355,
+          "squared_error_over_zero": 1.2760400705267907,
+          "cosine": -0.010389436752751384
+        },
+        "holdout_interaction_rms": 0.001283907570244363
+      },
+      {
+        "level": 0.0,
+        "input_sha256": "sha256:74bf4f73d0843b4fb10dd6bf0507e256903885ab0f2ccfce41bbc34acbcd7b59",
+        "fit_joint": {
+          "cells": 36585,
+          "rmse": 0.15502560170546248,
+          "expected_rms": 0.1647495604059469,
+          "squared_error_over_zero": 0.8854383382697962,
+          "cosine": 0.3387072196482825
+        },
+        "holdout_joint": {
+          "cells": 9184,
+          "rmse": 0.1336859436165323,
+          "expected_rms": 0.14512912808334355,
+          "squared_error_over_zero": 0.8485204615602862,
+          "cosine": 0.3903133649503598
+        },
+        "holdout_input_only": {
+          "cells": 9184,
+          "rmse": 0.14512912808334355,
+          "expected_rms": 0.14512912808334355,
+          "squared_error_over_zero": 1.0,
+          "cosine": null
+        },
+        "holdout_interaction_rms": 0.0
+      },
+      {
+        "level": 0.5,
+        "input_sha256": "sha256:4a78a48ac3b6499f7d76cbb240e184d16b867dac56e408cb9af43d2c2d947821",
+        "fit_joint": {
+          "cells": 36585,
+          "rmse": 0.1766539343992505,
+          "expected_rms": 0.1647495604059469,
+          "squared_error_over_zero": 1.149735920233697,
+          "cosine": 0.1881566458823232
+        },
+        "holdout_joint": {
+          "cells": 9184,
+          "rmse": 0.15406957164674312,
+          "expected_rms": 0.14512912808334355,
+          "squared_error_over_zero": 1.1270017179502019,
+          "cosine": 0.22402664922172028
+        },
+        "holdout_input_only": {
+          "cells": 9184,
+          "rmse": 0.16471247009936604,
+          "expected_rms": 0.14512912808334355,
+          "squared_error_over_zero": 1.2880828207168635,
+          "cosine": 0.0073703531459592955
+        },
+        "holdout_interaction_rms": 0.0012065550165800028
+      },
+      {
+        "level": 1.0,
+        "input_sha256": "sha256:98530b5aaf8a2e70628ad6befcdb2f949dbe506efa24226ef31ebacb0c762d8c",
+        "fit_joint": {
+          "cells": 36585,
+          "rmse": 0.18396572596203078,
+          "expected_rms": 0.1647495604059469,
+          "squared_error_over_zero": 1.246881864401951,
+          "cosine": 0.1730326455754183
+        },
+        "holdout_joint": {
+          "cells": 9184,
+          "rmse": 0.1629396555414402,
+          "expected_rms": 0.14512912808334355,
+          "squared_error_over_zero": 1.2605045438692808,
+          "cosine": 0.1828452834231951
+        },
+        "holdout_input_only": {
+          "cells": 9184,
+          "rmse": 0.1729726279780717,
+          "expected_rms": 0.14512912808334355,
+          "squared_error_over_zero": 1.4205142516965292,
+          "cosine": -0.01274621596495215
+        },
+        "holdout_interaction_rms": 0.0013831080679346252
+      }
+    ],
+    "backbone_calls": 2496,
+    "dense_control_calls": 13,
+    "scope": "separate target input/output interventions, fit amplitude on text-response anchors, score withheld anchors; no edit adopted",
+    "model_load_counts": {
+      "attempts": 1,
+      "loads": 1,
+      "hits": 0
+    },
+    "root_forwards": 19,
+    "physical_calls": 2515
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "比较结果。`status`：`same` / `different` / `incomparable` / `undetermined`。",
+  "properties": {
+    "left": {
+      "description": "左侧规范答案集合。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "reason": {
+      "description": "原因（`incomparable` / `undetermined` 时必填）。",
+      "type": "string"
+    },
+    "right": {
+      "description": "右侧规范答案集合。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "description": "契约标识。",
+      "type": "string"
+    },
+    "shared": {
+      "description": "两侧共有项。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "status": {
+      "description": "比较状态。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "left",
+    "reason",
+    "right",
+    "schema",
+    "shared",
+    "status"
+  ],
+  "title": "TaskComparison",
+  "type": "object"
+}

@@ -1,0 +1,5 @@
+/// φ 函数数上界（`O(边数)`）。
+formula ssa_phi_bound(edges: scalar) -> scalar = edges
+
+/// 支配边界计算复杂度（leading 阶 `块数·边数`）。
+formula ssa_dominance_complexity(blocks: scalar, edges: scalar) -> scalar = blocks * edges

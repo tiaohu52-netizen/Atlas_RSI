@@ -1,0 +1,148 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "OperationConstraint": {
+      "description": "One declared cross-port constraint over operation input roles.",
+      "properties": {
+        "kind": {
+          "description": "One of `at_least_one`, `at_most_one`, `exactly_one`, `all_or_none`.",
+          "type": "string"
+        },
+        "ports": {
+          "description": "Port roles participating in the constraint.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "kind",
+        "ports"
+      ],
+      "type": "object"
+    },
+    "OperationPort": {
+      "description": "One declared operation input port.",
+      "properties": {
+        "required": {
+          "default": true,
+          "description": "Whether the operation can run when this port is absent.",
+          "type": "boolean"
+        },
+        "role": {
+          "description": "Port role.",
+          "type": "string"
+        },
+        "schema": {
+          "description": "Required schema.",
+          "type": "string"
+        },
+        "value": {
+          "description": "Explicit named-value binding (T2-13). When set, this port consumes the caller-provided value with exactly this name; the name must be declared with a matching schema. When absent, a unique value of the schema binds directly, and multiple values bind by `role == name` or fail as ambiguous.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "role",
+        "schema"
+      ],
+      "type": "object"
+    },
+    "OperationSpec": {
+      "description": "One declared operation usable by the planner.",
+      "properties": {
+        "component": {
+          "description": "Owning component.",
+          "type": "string"
+        },
+        "constraints": {
+          "default": [],
+          "description": "Cross-port constraints over input roles.",
+          "items": {
+            "$ref": "#/definitions/OperationConstraint"
+          },
+          "type": "array"
+        },
+        "deterministic": {
+          "description": "The planner only admits deterministic operations.",
+          "type": "boolean"
+        },
+        "id": {
+          "description": "Operation id.",
+          "type": "string"
+        },
+        "inputs": {
+          "description": "Required input ports.",
+          "items": {
+            "$ref": "#/definitions/OperationPort"
+          },
+          "type": "array"
+        },
+        "output_schema": {
+          "description": "Output schema.",
+          "type": "string"
+        },
+        "read_only": {
+          "description": "The planner only admits read-only operations.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "component",
+        "deterministic",
+        "id",
+        "inputs",
+        "output_schema",
+        "read_only"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "A basis request: declared taps, declared wants, and the declared operation surface.\n\n`operations` is data, not a catalog lookup: the CLI injects the current catalog's read-only deterministic surface so the answer stays replayable from the artifact alone.",
+  "properties": {
+    "candidates": {
+      "description": "L1 schemas the caller is willing to measure.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "exact_limit": {
+      "description": "Candidate count above which exact subset search is skipped for greedy coverage.",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "operations": {
+      "default": [],
+      "description": "Declared operation surface; empty means nothing is derivable, which is reported as gaps rather than guessed from a hidden catalog.",
+      "items": {
+        "$ref": "#/definitions/OperationSpec"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "description": "Schema id; must equal [`SCHEMA_MEASUREMENT_BASIS_REQUEST`].",
+      "type": "string"
+    },
+    "targets": {
+      "description": "Wanted schemas the basis must cover.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "candidates",
+    "exact_limit",
+    "schema",
+    "targets"
+  ],
+  "title": "MeasurementBasisRequest",
+  "type": "object"
+}

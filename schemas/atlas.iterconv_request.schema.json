@@ -1,0 +1,56 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "请求（输入端口 `atlas.iterconv_request/1`）。",
+  "properties": {
+    "e0": {
+      "description": "初始误差 `‖e_0‖_A`（CG 误差界用）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "iterations": {
+      "description": "迭代次数（CG 误差界用）。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "kappa": {
+      "description": "SPD 条件数 `κ`（CG / Chebyshev 用）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "method": {
+      "description": "迭代法名（见 [`METHODS`]）。",
+      "type": "string"
+    },
+    "rho_jacobi": {
+      "description": "Jacobi 谱半径 `ρ(J)`（SOR 最优松弛用）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "spectral_radius": {
+      "description": "定常迭代的谱半径 `ρ(M⁻¹N)`。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "method"
+  ],
+  "title": "IterConvRequest",
+  "type": "object"
+}

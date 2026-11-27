@@ -1,0 +1,326 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "ExhaustiveReceipt": {
+      "description": "实测回执：最快路径与零加载的证据（不参与复算摘要相等）。",
+      "properties": {
+        "elapsed_ms": {
+          "description": "批量求值挂钟耗时（毫秒）。",
+          "format": "uint128",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "evaluations": {
+          "description": "实际求值次数（程序数 × 任务数）。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "evaluations_per_sec": {
+          "description": "每秒求值数。",
+          "format": "double",
+          "type": "number"
+        },
+        "model_loads": {
+          "description": "模型加载次数（恒 0：捕获已在手）。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "elapsed_ms",
+        "evaluations",
+        "evaluations_per_sec",
+        "model_loads"
+      ],
+      "type": "object"
+    },
+    "RsiCapture": {
+      "description": "一次取数：整条 RSI 回路的唯一数据来源。\n\n捕获之后，train / dev / sealed 的任务与种植真值都在这份对象里； 后续所有轮次只读它，不再生成、不再加载任何东西。报告内嵌这份捕获， 复算核因此不需要重跑生成器，也不需要任何外部后端。",
+      "properties": {
+        "dev": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/RsiTaskFamily"
+            }
+          ],
+          "description": "improver 可见的开发集。"
+        },
+        "difficulty": {
+          "description": "捕获时的难度旋钮。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "sealed": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/RsiTaskFamily"
+            }
+          ],
+          "description": "封存集：张量名不与 train/dev 重叠，只有聚合分数对外。"
+        },
+        "seed": {
+          "description": "捕获种子（只作来源记录，不参与后续迭代）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "train": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/RsiTaskFamily"
+            }
+          ],
+          "description": "公开训练面（合成 BF16 模型在这里训练；种植模型保留为公开任务查询）。"
+        }
+      },
+      "required": [
+        "dev",
+        "difficulty",
+        "sealed",
+        "seed",
+        "train"
+      ],
+      "type": "object"
+    },
+    "RsiExhaustiveRequest": {
+      "description": "一次穷尽计算的请求：只需一份捕获。",
+      "properties": {
+        "capture": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/RsiCapture"
+            }
+          ],
+          "description": "一次捕获（train / dev / sealed 全部任务）。"
+        }
+      },
+      "required": [
+        "capture"
+      ],
+      "type": "object"
+    },
+    "RsiModelSpec": {
+      "description": "虚构模型的架构声明。",
+      "properties": {
+        "d_model": {
+          "description": "隐藏维（每块权重是 `d_model × d_model`）。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "layers": {
+          "description": "block 数（每个 block 声明一个权重张量）。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "seed": {
+          "description": "权重生成种子。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "d_model",
+        "layers",
+        "seed"
+      ],
+      "type": "object"
+    },
+    "RsiTask": {
+      "description": "一条测量任务：对模型的某块权重求一个量。",
+      "properties": {
+        "id": {
+          "description": "任务 id（`<kind>@<tensor>`）。",
+          "type": "string"
+        },
+        "kind": {
+          "description": "被测量的量（`mean_abs` / `top_eigen` / `bottom_eigen` / `median_eigen` / `spectral_gap` / `trace` / `quadratic_response` / `polarization` / `harmonic_gap`）。",
+          "type": "string"
+        },
+        "tensor": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/RsiTensor"
+            }
+          ],
+          "description": "权重张量本体（模型的一部分）。"
+        },
+        "truth": {
+          "description": "构造时写下的真值。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "tensor",
+        "truth"
+      ],
+      "type": "object"
+    },
+    "RsiTaskFamily": {
+      "description": "一个任务族（train / dev / sealed 之一）。",
+      "properties": {
+        "difficulty": {
+          "description": "难度旋钮。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "model": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/RsiModelSpec"
+            }
+          ],
+          "description": "覆盖到的模型规格。"
+        },
+        "seed": {
+          "description": "生成种子。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "tasks": {
+          "description": "任务。",
+          "items": {
+            "$ref": "#/definitions/RsiTask"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "difficulty",
+        "model",
+        "seed",
+        "tasks"
+      ],
+      "type": "object"
+    },
+    "RsiTensor": {
+      "description": "模型里的一块权重矩阵（行主序）。",
+      "properties": {
+        "cols": {
+          "description": "列数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "data": {
+          "description": "行主序元素。",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "name": {
+          "description": "HF 命名：`model@<seed>.layers.<i>.<role>.weight`。",
+          "type": "string"
+        },
+        "rows": {
+          "description": "行数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "cols",
+        "data",
+        "name",
+        "rows"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "一份可复算的穷尽计算报告。",
+  "properties": {
+    "evaluations": {
+      "description": "求值次数。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "exhaustive_digest": {
+      "description": "确定性内容摘要（不含 receipt）。",
+      "type": "string"
+    },
+    "programs": {
+      "description": "候选程序数。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "receipt": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ExhaustiveReceipt"
+        }
+      ],
+      "description": "实测回执。"
+    },
+    "request": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/RsiExhaustiveRequest"
+        }
+      ],
+      "description": "内嵌请求。"
+    },
+    "schema": {
+      "description": "契约 id。",
+      "type": "string"
+    },
+    "solvable": {
+      "description": "可穷尽面：至少一条程序解出的任务 id（排序）。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "solved_by": {
+      "additionalProperties": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "description": "任务 → 解出它的程序名（排序）。",
+      "type": "object"
+    },
+    "tasks_total": {
+      "description": "任务总数（train + dev + sealed）。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "unsolvable": {
+      "description": "债务：无程序可解的任务 id（排序）——公式发现的靶子。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "evaluations",
+    "exhaustive_digest",
+    "programs",
+    "receipt",
+    "request",
+    "schema",
+    "solvable",
+    "solved_by",
+    "tasks_total",
+    "unsolvable"
+  ],
+  "title": "RsiExhaustive",
+  "type": "object"
+}

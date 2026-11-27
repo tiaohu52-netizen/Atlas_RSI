@@ -1,0 +1,79 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "注意力饱和产物（`atlas.attention_saturation/1`）。",
+  "properties": {
+    "entropy_lower_bound": {
+      "description": "熵下界。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "logit_variance_scaled": {
+      "description": "缩放 logit 方差 `σ⁴`。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "logit_variance_unscaled": {
+      "description": "未缩放 logit 方差 `d·σ⁴`。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "p_max_bound": {
+      "description": "`p_max` 界。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "provenance": {
+      "description": "公式 id + 输入来源。"
+    },
+    "r_sat": {
+      "description": "饱和阈值 `R_sat`。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "reason": {
+      "description": "非 ready 时的原因。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "固定为 [`crate::SCHEMA_ATTENTION_SATURATION`]。",
+      "type": "string"
+    },
+    "status": {
+      "description": "`ready` / `undetermined` / `missing`。",
+      "type": "string"
+    },
+    "temperature_t": {
+      "description": "温度参数（声明时）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "provenance",
+    "schema",
+    "status"
+  ],
+  "title": "AttentionSaturation",
+  "type": "object"
+}

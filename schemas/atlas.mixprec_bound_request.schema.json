@@ -1,0 +1,71 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "请求（输入端口 `atlas.mixprec_bound_request/1`）。",
+  "properties": {
+    "available_precisions": {
+      "description": "可用精度集合（用于「所需最低精度」选择）。",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "e0": {
+      "description": "初始相对误差 `e0`。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "kappa": {
+      "description": "条件数 `κ`（2-范数，矩阵或 LU 因子）。",
+      "format": "double",
+      "type": "number"
+    },
+    "target_rho": {
+      "description": "目标收缩因子 `ρ`（默认 0.5）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "tolerance": {
+      "description": "目标相对误差 `tol`。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "u_lu": {
+      "description": "LU 因子精度对应的单位舍入 `u_lu`。",
+      "format": "double",
+      "type": "number"
+    },
+    "u_r": {
+      "description": "残差计算精度对应的单位舍入 `u_r`。",
+      "format": "double",
+      "type": "number"
+    },
+    "u_x": {
+      "description": "解更新精度对应的单位舍入 `u_x`（三精度变体；缺省按 `u_lu` 处理）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "kappa",
+    "u_lu",
+    "u_r"
+  ],
+  "title": "MixprecRequest",
+  "type": "object"
+}

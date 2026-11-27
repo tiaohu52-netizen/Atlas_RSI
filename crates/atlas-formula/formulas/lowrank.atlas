@@ -1,0 +1,29 @@
+// 低秩近似与扰动理论最优性界公式（K2 接入）。
+//
+// 这里是**纯公式数据**：谱范数尾部、τ-数值秩区间两端与 Davis–Kahan sinΘ 上界
+// 写成公式，由通用求值器执行，Rust 侧没有逐算子分支。
+//
+// 单位：`sigma` 带特征值单位 `u`；`tau` / `eta` 同单位；`gap` / `eta` 在子空间界里
+// 取无量纲比值（η/gap 是比值，与特征值单位无关）。
+//
+// 不在公式语言里的部分（如实登记，不冒充已登记）：
+// - Frobenius / 核范数尾部：需要「从第 r 项到末尾的求和」，语言无切片/区间内核；
+// - 最小所需秩 r_min(ε)：需要逐 rank 扫描，语言无循环；
+// - 结构约束下的最优值：一般 NP-hard（Gillis–Vavasis），只输出无约束下界参照。
+// 这三类落在 `atlas-lowrank` crate 的纯函数里。
+//
+// 契约：谱必须**降序**（未降序是契约违例，由 `atlas-lowrank` 报错，不重排兜底）。
+
+/// 谱范数最优截断误差 `E_2(r) = σ_r`（`r = p` 时 `atlas-lowrank` 给 0）。
+formula lowrank_tail_spectral<u>(sigma: u[spec], r: index) -> u = gather(sigma, r, spec)
+
+/// τ-数值秩区间上端 `#{σ_i > τ + η}`（Weyl 直接推论）。
+formula lowrank_rank_interval_hi<u>(sigma: u[spec], tau: u, eta: u) -> count =
+  count_true(sigma > tau + eta)
+
+/// τ-数值秩区间下端 `#{σ_i > τ − η}`。
+formula lowrank_rank_interval_lo<u>(sigma: u[spec], tau: u, eta: u) -> count =
+  count_true(sigma > tau - eta)
+
+/// Davis–Kahan `sinΘ` 上界 `η / (gap − η)`；`gap ≤ η` 时 `atlas-lowrank` 产出 `undetermined`。
+formula lowrank_subspace_bound(gap: ratio, eta: ratio) -> ratio = eta / (gap - eta)

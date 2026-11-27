@@ -1,0 +1,26 @@
+[package]
+name = "atlas-localrad"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "局部 Rademacher 复杂度与快速率：精确枚举 / 局部 Massart / Dudley 熵积分 / Bernstein 谓词 / 快速率界 / 集中不等式；零模型、零 payload"
+
+# 依赖纪律与其余 K 系列 crate 一致：serde / serde_json / schemars。
+# 数学定义落在公式语言（crates/atlas-formula/formulas/localrad.atlas）与本 crate 的纯函数里；
+# 不读任何权重 payload，不加载任何模型，不训练。
+[features]
+default = ["schema"]
+schema = ["dep:schemars"]
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+schemars = { workspace = true, optional = true }
+atlas-formula = { path = "../atlas-formula" }
+atlas-compute = { path = "../atlas-compute" }
+
+[dev-dependencies]
+serde_json = { workspace = true }
+# 公式一致性测试：逐条对照公式行与 Rust 求值器。
+atlas-formula = { path = "../atlas-formula" }

@@ -1,0 +1,268 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "EvidenceCounts": {
+      "description": "证据分区计数（必须与 `evidence` 一致且守恒）。",
+      "properties": {
+        "missing": {
+          "description": "缺失的需求数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "refuted": {
+          "description": "被反驳的需求数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "requirements": {
+          "description": "需求条数（等于提案的 `evidence_requirements` 长度）。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "satisfied": {
+          "description": "满足的需求数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "missing",
+        "refuted",
+        "requirements",
+        "satisfied"
+      ],
+      "type": "object"
+    },
+    "EvidenceSource": {
+      "description": "一条上游证据：为哪条需求作证、哪类产物、指针、以及**产物本体**。\n\n`artifact` 内嵌上游产物原文（不是路径），使规则能脱离外部文件独立复算； `axis` 只在 `kind = foundry.axis_twins` 时被消费（声明这份孪生报告为哪个轴作证）。",
+      "properties": {
+        "artifact": {
+          "description": "上游产物本体（按 kind 反序列化后跑该 crate 自己的判定核）。"
+        },
+        "axis": {
+          "description": "孪生报告为哪个轴作证；`kind = foundry.axis_twins` 时必须非空。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "kind": {
+          "description": "产物种类（[`EVIDENCE_SOURCE_KINDS`] 之一）。",
+          "type": "string"
+        },
+        "reference": {
+          "description": "证据指针（session / artifact / 组件调用），非空。",
+          "type": "string"
+        },
+        "requirement": {
+          "description": "对应的证据需求（必须出现在提案的 `evidence_requirements` 里）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "artifact",
+        "kind",
+        "reference",
+        "requirement"
+      ],
+      "type": "object"
+    },
+    "GateEvidence": {
+      "description": "一条证据需求的判定。",
+      "properties": {
+        "reference": {
+          "description": "证据指针（session / artifact / 组件调用）。",
+          "type": "string"
+        },
+        "requirement": {
+          "description": "对应的证据需求（须出现在提案的 evidence_requirements）。",
+          "type": "string"
+        },
+        "status": {
+          "description": "证据状态（[`EVIDENCE_STATUSES`] 之一）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "reference",
+        "requirement",
+        "status"
+      ],
+      "type": "object"
+    },
+    "GateEvidenceRequest": {
+      "description": "`atlas.gate_evidence_request/1` 根对象：提案 + 逐条上游产物。",
+      "properties": {
+        "proposal": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/ImprovementProposal"
+            }
+          ],
+          "description": "待收集证据的改进提案（提供需求清单与顺序）。"
+        },
+        "provenance": {
+          "description": "出处。",
+          "type": "string"
+        },
+        "schema": {
+          "description": "格式版本。",
+          "type": "string"
+        },
+        "sources": {
+          "default": [],
+          "description": "上游证据（同一需求可以有多条；聚合规则见 [`collect_gate_evidence`]）。",
+          "items": {
+            "$ref": "#/definitions/EvidenceSource"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "proposal",
+        "provenance",
+        "schema"
+      ],
+      "type": "object"
+    },
+    "ImprovementProposal": {
+      "description": "`atlas.improvement_proposal/1` 根对象：一份外部 / 内核改进提案。",
+      "properties": {
+        "authority": {
+          "description": "权威：永远是 `proposal`。",
+          "type": "string"
+        },
+        "claimed_effect": {
+          "description": "声明效果（人话，提案者主张）。",
+          "type": "string"
+        },
+        "equivalence_risk": {
+          "description": "等价性风险（可能破坏什么）。",
+          "type": "string"
+        },
+        "evidence_requirements": {
+          "description": "证据需求（证据检查要收集哪些证据；非空）。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "id": {
+          "description": "提案 id。",
+          "type": "string"
+        },
+        "provenance": {
+          "description": "出处。",
+          "type": "string"
+        },
+        "schema": {
+          "description": "格式版本。",
+          "type": "string"
+        },
+        "target": {
+          "description": "改进对象（artifact / 内核组件 id）。",
+          "type": "string"
+        },
+        "target_kind": {
+          "description": "对象种类（[`TARGET_KINDS`] 之一）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "authority",
+        "claimed_effect",
+        "equivalence_risk",
+        "evidence_requirements",
+        "id",
+        "provenance",
+        "schema",
+        "target",
+        "target_kind"
+      ],
+      "type": "object"
+    },
+    "UncollectedRequirement": {
+      "description": "一条未收集到满足证据的需求（非 satisfied 逐条具名）。",
+      "properties": {
+        "reason": {
+          "description": "为什么不是 satisfied（上游不自证 / 缺上游证据 / 被反驳 / 未判定）。",
+          "type": "string"
+        },
+        "requirement": {
+          "description": "需求名。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "reason",
+        "requirement"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "`atlas.gate_evidence_collection/1` 根对象：内嵌请求，使规则可独立复算。",
+  "properties": {
+    "authority": {
+      "description": "权威：恒 `proposal`（收集证据不是执行、不是批准）。",
+      "type": "string"
+    },
+    "counts": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/EvidenceCounts"
+        }
+      ],
+      "description": "分区计数（与 evidence 一致且守恒）。"
+    },
+    "evidence": {
+      "description": "逐需求判定（按提案 `evidence_requirements` 的顺序，一条需求一条）。",
+      "items": {
+        "$ref": "#/definitions/GateEvidence"
+      },
+      "type": "array"
+    },
+    "provenance": {
+      "description": "出处（等于内嵌请求的出处）。",
+      "type": "string"
+    },
+    "request": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/GateEvidenceRequest"
+        }
+      ],
+      "description": "内嵌请求（复算依据，含每条 source 的产物本体）。"
+    },
+    "schema": {
+      "description": "格式版本。",
+      "type": "string"
+    },
+    "uncollected": {
+      "description": "所有非 satisfied 的需求与原因（按提案顺序）。",
+      "items": {
+        "$ref": "#/definitions/UncollectedRequirement"
+      },
+      "type": "array"
+    },
+    "verdict_preview": {
+      "description": "裁定预览：由 [`crate::recompute_verdict_value`] 复算（不是裁定本身）。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "authority",
+    "counts",
+    "evidence",
+    "provenance",
+    "request",
+    "schema",
+    "uncollected",
+    "verdict_preview"
+  ],
+  "title": "GateEvidenceCollection",
+  "type": "object"
+}

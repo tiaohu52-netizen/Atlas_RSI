@@ -1,0 +1,307 @@
+{
+  "schema": "atlas.computation/2",
+  "id": "ir.criteria.attn_bloat",
+  "meta": {
+    "doc_role": "spec",
+    "purpose": "虚胖判据把两条件命中率均值的差、覆盖率比与百分点换算全部交给 Rust 公式；Python 只接 L1 读数与声明口径。",
+    "replaces": "atlas_runtime/criteria/builtins.py:109-134（_c_attn_bloat 的 mean / 减法 / 除法 / *100 / abs；含 cov<=0 时返回 NaN 的兜底）",
+    "source_design": "docs/DESIGN_IR_AND_PYTHON_STANDARD_20261101.md §3.2 PY-1 / PY-6；formula scaled_ratio 注释「scale 声明进来，Python 里没有 * 100.0」",
+    "l1_inputs": [
+      "hit_a",
+      "hit_c",
+      "cov"
+    ],
+    "caliber_inputs": [
+      "factor"
+    ],
+    "caliber_extra": {
+      "percentage_points_factor": "atlas_runtime/data/caliber.json（调用方声明，100 ⇒ pp）"
+    },
+    "needs_formula": {},
+    "formula_sources_note": "使用的公式均已分发在 crates/atlas-formula/formulas/{estimator,structural,model_math}.atlas：estimator_mean / sub / scaled_ratio / scaled_value / scaled_abs。其中 scaled_value 与 scaled_abs 是 2026-11-04 为消除 Python 里 *100.0 与 abs() 手写算术新增的两行公式数据（已重编译编入二进制）。运行时由 criteria/builtins.py 按这份形状动态生成 computation 文档。",
+    "claim_boundary": "coverage<=0 ⇒ 分母这个事实缺失，不建 scaled_ratio 节点，hit_per_pp 记 None 并在 derivation.missing 点名原因；不产 NaN、不补 0、不把不可识别写成 0。synthetic fixture 只验求值链，不构成 real_evidence。",
+    "note": "算术只有一份；本文档只点名公式并接上 L1 读数，不内嵌算式、不写阈值。"
+  },
+  "objects": [
+    {
+      "id": "M",
+      "kind": "model",
+      "identity": {
+        "architecture": "unspecified"
+      },
+      "visibility": "white"
+    }
+  ],
+  "inputs": [
+    {
+      "id": "hit_a",
+      "role": "measurement",
+      "unit": "scalar",
+      "value": [0.4, 0.5, 0.6],
+      "meta": {
+        "level": "l1",
+        "why": "条件 A_orig 的逐位置命中率读数（示例值用于 compute check）"
+      }
+    },
+    {
+      "id": "hit_c",
+      "role": "measurement",
+      "unit": "scalar",
+      "value": [0.2, 0.3, 0.4],
+      "meta": {
+        "level": "l1",
+        "why": "条件 C_empty（置空 system）的逐位置命中率读数"
+      }
+    },
+    {
+      "id": "cov",
+      "role": "measurement",
+      "unit": "scalar",
+      "value": 0.25,
+      "meta": {
+        "level": "l1",
+        "why": "system 段的注意力覆盖率"
+      }
+    },
+    {
+      "id": "factor",
+      "role": "caliber",
+      "unit": "scalar",
+      "value": 100,
+      "meta": {
+        "why": "百分点缩放因子，声明在 atlas_runtime/data/caliber.json"
+      }
+    }
+  ],
+  "nodes": [
+    {
+      "id": "mean_a",
+      "op": "atlas.estimator_mean",
+      "level": "l2",
+      "args": [
+        {
+          "port": "x",
+          "input": "hit_a"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "v",
+          "identity": {
+            "unit": "scalar",
+            "estimator": "atlas.estimator_mean",
+            "model": "M"
+          }
+        }
+      ]
+    },
+    {
+      "id": "mean_c",
+      "op": "atlas.estimator_mean",
+      "level": "l2",
+      "args": [
+        {
+          "port": "x",
+          "input": "hit_c"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "v",
+          "identity": {
+            "unit": "scalar",
+            "estimator": "atlas.estimator_mean",
+            "model": "M"
+          }
+        }
+      ]
+    },
+    {
+      "id": "d_hit",
+      "op": "atlas.sub",
+      "level": "l2",
+      "args": [
+        {
+          "port": "x",
+          "node": "mean_a"
+        },
+        {
+          "port": "y",
+          "node": "mean_c"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "v",
+          "identity": {
+            "unit": "scalar",
+            "estimator": "atlas.sub",
+            "model": "M"
+          }
+        }
+      ]
+    },
+    {
+      "id": "per_pp",
+      "op": "atlas.scaled_ratio",
+      "level": "l2",
+      "args": [
+        {
+          "port": "x",
+          "node": "d_hit"
+        },
+        {
+          "port": "y",
+          "input": "cov"
+        },
+        {
+          "port": "scale",
+          "input": "factor"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "v",
+          "identity": {
+            "unit": "scalar",
+            "estimator": "atlas.scaled_ratio",
+            "model": "M"
+          }
+        }
+      ]
+    },
+    {
+      "id": "d_hit_pp",
+      "op": "atlas.scaled_value",
+      "level": "l2",
+      "args": [
+        {
+          "port": "x",
+          "node": "d_hit"
+        },
+        {
+          "port": "factor",
+          "input": "factor"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "v",
+          "identity": {
+            "unit": "scalar",
+            "estimator": "atlas.scaled_value",
+            "model": "M"
+          }
+        }
+      ]
+    },
+    {
+      "id": "d_hit_pp_abs",
+      "op": "atlas.scaled_abs",
+      "level": "l2",
+      "args": [
+        {
+          "port": "x",
+          "node": "d_hit"
+        },
+        {
+          "port": "factor",
+          "input": "factor"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "v",
+          "identity": {
+            "unit": "scalar",
+            "estimator": "atlas.scaled_abs",
+            "model": "M"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cov_pp",
+      "op": "atlas.scaled_value",
+      "level": "l2",
+      "args": [
+        {
+          "port": "x",
+          "input": "cov"
+        },
+        {
+          "port": "factor",
+          "input": "factor"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "v",
+          "identity": {
+            "unit": "scalar",
+            "estimator": "atlas.scaled_value",
+            "model": "M"
+          }
+        }
+      ]
+    }
+  ],
+  "outputs": [
+    {
+      "id": "o.mean_a",
+      "node": "mean_a",
+      "port": "v",
+      "quantity": "mean_a",
+      "unit": "scalar",
+      "estimator": "atlas.estimator_mean"
+    },
+    {
+      "id": "o.mean_c",
+      "node": "mean_c",
+      "port": "v",
+      "quantity": "mean_c",
+      "unit": "scalar",
+      "estimator": "atlas.estimator_mean"
+    },
+    {
+      "id": "o.d_hit",
+      "node": "d_hit",
+      "port": "v",
+      "quantity": "d_hit",
+      "unit": "scalar",
+      "estimator": "atlas.sub"
+    },
+    {
+      "id": "o.per_pp",
+      "node": "per_pp",
+      "port": "v",
+      "quantity": "hit_per_pp",
+      "unit": "scalar",
+      "estimator": "atlas.scaled_ratio"
+    },
+    {
+      "id": "o.d_hit_pp",
+      "node": "d_hit_pp",
+      "port": "v",
+      "quantity": "d_hit_pp",
+      "unit": "scalar",
+      "estimator": "atlas.scaled_value"
+    },
+    {
+      "id": "o.d_hit_pp_abs",
+      "node": "d_hit_pp_abs",
+      "port": "v",
+      "quantity": "d_hit_pp_abs",
+      "unit": "scalar",
+      "estimator": "atlas.scaled_abs"
+    },
+    {
+      "id": "o.cov_pp",
+      "node": "cov_pp",
+      "port": "v",
+      "quantity": "coverage_pp",
+      "unit": "scalar",
+      "estimator": "atlas.scaled_value"
+    }
+  ]
+}

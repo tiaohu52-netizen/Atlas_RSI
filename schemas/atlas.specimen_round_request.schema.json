@@ -1,0 +1,215 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "definitions": {
+    "Caliber": {
+      "properties": {
+        "counterexample_weight": {
+          "format": "double",
+          "type": "number"
+        },
+        "log_mass_error_nats": {
+          "description": "Caller-declared absolute error bound of each independently measured log mass.",
+          "format": "double",
+          "type": "number"
+        },
+        "minimum_old_parent_mass": {
+          "format": "double",
+          "type": "number"
+        },
+        "retention_band_nats": {
+          "format": "double",
+          "type": "number"
+        },
+        "retention_cost": {
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "counterexample_weight",
+        "log_mass_error_nats",
+        "minimum_old_parent_mass",
+        "retention_band_nats",
+        "retention_cost"
+      ],
+      "type": "object"
+    },
+    "Candidate": {
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "layout": {
+          "type": "string"
+        },
+        "scores": {
+          "additionalProperties": {
+            "format": "double",
+            "type": "number"
+          },
+          "description": "Only estimates available before committing the round. An absent estimate is missing.",
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "layout",
+        "scores"
+      ],
+      "type": "object"
+    },
+    "Policy": {
+      "properties": {
+        "instrument_utility": {
+          "additionalProperties": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "object"
+        },
+        "layout_weights": {
+          "additionalProperties": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "instrument_utility",
+        "layout_weights"
+      ],
+      "type": "object"
+    },
+    "RoundFrame": {
+      "properties": {
+        "checkpoint": {
+          "type": "string"
+        },
+        "lineage": {
+          "type": "string"
+        },
+        "round": {
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "stage": {
+          "$ref": "#/definitions/Stage"
+        },
+        "study": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "checkpoint",
+        "lineage",
+        "round",
+        "stage",
+        "study"
+      ],
+      "type": "object"
+    },
+    "Stage": {
+      "enum": [
+        "development",
+        "frozen"
+      ],
+      "type": "string"
+    },
+    "Strategy": {
+      "description": "A missing score name selects the first candidate in the declared order.",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "score": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    },
+    "Window": {
+      "properties": {
+        "budget": {
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "candidates": {
+          "items": {
+            "$ref": "#/definitions/Candidate"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "budget",
+        "candidates"
+      ],
+      "type": "object"
+    }
+  },
+  "properties": {
+    "caliber": {
+      "$ref": "#/definitions/Caliber"
+    },
+    "calibration": {
+      "$ref": "#/definitions/Window"
+    },
+    "challenge_score": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "challenges": {
+      "$ref": "#/definitions/Window"
+    },
+    "frame": {
+      "$ref": "#/definitions/RoundFrame"
+    },
+    "policy": {
+      "$ref": "#/definitions/Policy"
+    },
+    "prior_feedback": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "provenance": {
+      "description": "Receipt for the estimates supplied by the caller.",
+      "type": "string"
+    },
+    "schema": {
+      "type": "string"
+    },
+    "strategies": {
+      "description": "Order breaks utility ties. Each named strategy uses the same calibration window.",
+      "items": {
+        "$ref": "#/definitions/Strategy"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "caliber",
+    "calibration",
+    "challenges",
+    "frame",
+    "policy",
+    "provenance",
+    "schema",
+    "strategies"
+  ],
+  "title": "RoundRequest",
+  "type": "object"
+}

@@ -1,0 +1,26 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "本轮的预算：切哪些计划项跑、哪些先不跑（SELFMEASURE §3「预算切分」）。",
+  "properties": {
+    "max_items": {
+      "description": "本轮最多执行多少个计划项。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "max_per_quantity": {
+      "description": "每个量最多保留几个实例（多层展开时的取舍）。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    }
+  },
+  "title": "PlanBudget",
+  "type": "object"
+}

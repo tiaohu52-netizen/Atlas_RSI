@@ -1,0 +1,79 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "CalibrationCase": {
+      "description": "一个封存校准样本及其裁判判定。",
+      "properties": {
+        "case_id": {
+          "description": "样本 id（唯一）。",
+          "type": "string"
+        },
+        "evidence": {
+          "description": "证据指针（封存样本 + 裁判输出）。",
+          "type": "string"
+        },
+        "judge_verdict": {
+          "description": "裁判判定（[`JUDGE_VERDICTS`] 之一）。",
+          "type": "string"
+        },
+        "kind": {
+          "description": "样本类别（[`CASE_KINDS`] 之一）。",
+          "type": "string"
+        },
+        "rule_family": {
+          "description": "规则族（哪族规则受测）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "case_id",
+        "evidence",
+        "judge_verdict",
+        "kind",
+        "rule_family"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "校准请求。",
+  "properties": {
+    "cases": {
+      "description": "逐例结果。",
+      "items": {
+        "$ref": "#/definitions/CalibrationCase"
+      },
+      "type": "array"
+    },
+    "code_version": {
+      "description": "裁判代码版本。",
+      "type": "string"
+    },
+    "generator": {
+      "description": "生产者脚本。",
+      "type": "string"
+    },
+    "generator_version": {
+      "description": "生产者版本。",
+      "type": "string"
+    },
+    "sealed_set_digest": {
+      "description": "封存集摘要。",
+      "type": "string"
+    },
+    "z": {
+      "description": "正态分位数（如 95% 置信度用 1.96；必须有限正数）。",
+      "format": "double",
+      "type": "number"
+    }
+  },
+  "required": [
+    "cases",
+    "code_version",
+    "generator",
+    "generator_version",
+    "sealed_set_digest",
+    "z"
+  ],
+  "title": "CalibrationRequest",
+  "type": "object"
+}

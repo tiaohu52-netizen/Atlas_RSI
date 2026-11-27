@@ -1,0 +1,63 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "快速率界读数（产物 `atlas.fast_rate_bound/1`）。",
+  "properties": {
+    "bernstein_holds": {
+      "description": "Bernstein 条件是否成立。",
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "bound_value": {
+      "description": "界值。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "conditions": {
+      "description": "成立条件合取。"
+    },
+    "exponent": {
+      "description": "指数 `1/(2−β)`。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "provenance": {
+      "description": "表行 id + 文献 + 输入来源。"
+    },
+    "reason": {
+      "description": "非 ready 时必填。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "产物 schema 标识。",
+      "type": "string"
+    },
+    "status": {
+      "description": "`ready` / `missing` / `undetermined` / `needs_backend`。",
+      "type": "string"
+    },
+    "vacuous": {
+      "description": "空泛标记。",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "conditions",
+    "provenance",
+    "schema",
+    "status",
+    "vacuous"
+  ],
+  "title": "FastRateBound",
+  "type": "object"
+}

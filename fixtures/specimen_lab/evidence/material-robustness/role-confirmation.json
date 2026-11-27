@@ -1,0 +1,1177 @@
+{
+  "independently_recalculated_max_abs_doc_error": 1.734723475976807e-18,
+  "measurement": {
+    "adopt": false,
+    "bootstrap": {
+      "draws": 8192,
+      "level": 0.95,
+      "seed": 82813
+    },
+    "discovery_forwards": 1,
+    "load_counts": {
+      "attempts": 1,
+      "hits": 0,
+      "loads": 1
+    },
+    "parent_state_features_equal": true,
+    "parent_zero_dose_equal": true,
+    "physical_receipts_equal": true,
+    "policies": {
+      "mean_only": {
+        "contrasts": {
+          "readout_vs_parent": {
+            "materials": {
+              "networkx": {
+                "interval": [
+                  -0.00046100280110012755,
+                  0.00019624872829646298
+                ],
+                "mean": -0.00013868494546435248
+              },
+              "numpy": {
+                "interval": [
+                  -0.00012923529916473805,
+                  0.00041570834864561817
+                ],
+                "mean": 9.866330665708903e-05
+              }
+            },
+            "pooled": {
+              "interval": [
+                -0.0002228783316845622,
+                0.00021262787288438273
+              ],
+              "mean": -2.0010819403631725e-05
+            }
+          },
+          "readout_vs_tied": {
+            "materials": {
+              "networkx": {
+                "interval": [
+                  -0.001342297256903964,
+                  0.00022207611958852393
+                ],
+                "mean": -0.0006363266862221737
+              },
+              "numpy": {
+                "interval": [
+                  -0.0017504735013929432,
+                  0.0010600851475269233
+                ],
+                "mean": -0.0004187752454814661
+              }
+            },
+            "pooled": {
+              "interval": [
+                -0.0013168951747062388,
+                0.00030985142410354437
+              ],
+              "mean": -0.0005275509658518199
+            }
+          },
+          "tied_vs_parent": {
+            "materials": {
+              "networkx": {
+                "interval": [
+                  -0.00012670670789363922,
+                  0.001012133868651471
+                ],
+                "mean": 0.0004976417407578209
+              },
+              "numpy": {
+                "interval": [
+                  -0.0009321874245892841,
+                  0.0018440118763924814
+                ],
+                "mean": 0.0005174385521385555
+              }
+            },
+            "pooled": {
+              "interval": [
+                -0.0002689220470873709,
+                0.001250222971583865
+              ],
+              "mean": 0.0005075401464481882
+            }
+          }
+        },
+        "docs": {
+          "259cb76bc004c3cc4aae2ec9cbdac635b567acda84f4f7b8ea6a6c17521e95a8": {
+            "doses": {
+              "0.0": 88,
+              "0.25": 2,
+              "0.5": 0,
+              "1.0": 639
+            },
+            "readout_vs_parent": -9.599321833656592e-05,
+            "readout_vs_tied": 0.0005973418339493285,
+            "targets": 729,
+            "tied_vs_parent": -0.0006933350522858944
+          },
+          "319bcfc628763c837b7dca28c7df4778fa38e6cb1503c43eb76fd62c6852f0e5": {
+            "doses": {
+              "0.0": 27,
+              "0.25": 0,
+              "0.5": 0,
+              "1.0": 80
+            },
+            "readout_vs_parent": -0.0002849285150496238,
+            "readout_vs_tied": -0.00198422304919467,
+            "targets": 107,
+            "tied_vs_parent": 0.0016992945341450462
+          },
+          "38a32aaedaf9539e70c634d6a2d421ccc2f0a5021de413528caf66c0e13f3c91": {
+            "doses": {
+              "0.0": 165,
+              "0.25": 10,
+              "0.5": 0,
+              "1.0": 563
+            },
+            "readout_vs_parent": 0.0010623508756715677,
+            "readout_vs_tied": 0.0029350793696961246,
+            "targets": 738,
+            "tied_vs_parent": -0.001872728494024557
+          },
+          "5bca7147c8062dd8b3320e8a27f84088d8e1c23e24b56b79e5a7f6cd7cf7b9c5": {
+            "doses": {
+              "0.0": 161,
+              "0.25": 7,
+              "0.5": 0,
+              "1.0": 799
+            },
+            "readout_vs_parent": 0.0005974459407768502,
+            "readout_vs_tied": 0.00029000596324422735,
+            "targets": 967,
+            "tied_vs_parent": 0.0003074399775326229
+          },
+          "5fdf91440ca5eb773f3ab212a6a37dd1f92f105fdf2c26d02d644e74c8d3bea0": {
+            "doses": {
+              "0.0": 53,
+              "0.25": 4,
+              "0.5": 0,
+              "1.0": 227
+            },
+            "readout_vs_parent": 0.0016332532049376128,
+            "readout_vs_tied": -0.0002605336525220443,
+            "targets": 284,
+            "tied_vs_parent": 0.001893786857459657
+          },
+          "6a5745ae38e4025a74434a92f9fd5e74c3672db60d63ea50fadf6224c55ec0a2": {
+            "doses": {
+              "0.0": 123,
+              "0.25": 4,
+              "0.5": 0,
+              "1.0": 701
+            },
+            "readout_vs_parent": -0.00024534268500647647,
+            "readout_vs_tied": -0.0017630764856993645,
+            "targets": 828,
+            "tied_vs_parent": 0.0015177338006928881
+          },
+          "735dd63432bd54422f7d2de185a9701d9de84c81049c86d095f8969ef5f8c3de": {
+            "doses": {
+              "0.0": 131,
+              "0.25": 5,
+              "0.5": 0,
+              "1.0": 1038
+            },
+            "readout_vs_parent": 4.003627204060357e-05,
+            "readout_vs_tied": -0.0014429709366429353,
+            "targets": 1174,
+            "tied_vs_parent": 0.001483007208683539
+          },
+          "7bf1c339efd708403ba63f1f2e9d5fa07ffbdfdb22fffa411edcafe360b586d1": {
+            "doses": {
+              "0.0": 204,
+              "0.25": 7,
+              "0.5": 0,
+              "1.0": 748
+            },
+            "readout_vs_parent": -0.000938075338556167,
+            "readout_vs_tied": -0.0019680173499622895,
+            "targets": 959,
+            "tied_vs_parent": 0.0010299420114061226
+          },
+          "9303cc4885eee2782462a93ecc84d7aa0da8e37bd477196b429394a639d1e37d": {
+            "doses": {
+              "0.0": 35,
+              "0.25": 2,
+              "0.5": 0,
+              "1.0": 230
+            },
+            "readout_vs_parent": -3.31942602884621e-05,
+            "readout_vs_tied": -0.003961095327360755,
+            "targets": 267,
+            "tied_vs_parent": 0.003927901067072293
+          },
+          "a0441fb33596555646d07dcf66bd1d694a1a6601efdcff1c720da5a136a53ef0": {
+            "doses": {
+              "0.0": 184,
+              "0.25": 9,
+              "0.5": 0,
+              "1.0": 766
+            },
+            "readout_vs_parent": -4.362842403624769e-05,
+            "readout_vs_tied": 0.0006297425546223939,
+            "targets": 959,
+            "tied_vs_parent": -0.0006733709786586416
+          },
+          "a8e58e583cb014f7b08dddb2398e188ae917ba1634eda42173d36189dbcc417f": {
+            "doses": {
+              "0.0": 191,
+              "0.25": 8,
+              "0.5": 0,
+              "1.0": 581
+            },
+            "readout_vs_parent": -0.00024224064247763995,
+            "readout_vs_tied": -0.0006027740644440713,
+            "targets": 780,
+            "tied_vs_parent": 0.00036053342196643137
+          },
+          "a96934c03e4d4a6a8d71cd159c7e4de7935fa7825129cdecaa4def3924a071c2": {
+            "doses": {
+              "0.0": 183,
+              "0.25": 5,
+              "0.5": 0,
+              "1.0": 669
+            },
+            "readout_vs_parent": -0.000228365799060469,
+            "readout_vs_tied": -0.001517478757454879,
+            "targets": 857,
+            "tied_vs_parent": 0.00128911295839441
+          },
+          "bbc995795d3d1b441c38ece90df2143be520d36bb5341a070514eaf221443dee": {
+            "doses": {
+              "0.0": 204,
+              "0.25": 3,
+              "0.5": 0,
+              "1.0": 963
+            },
+            "readout_vs_parent": 0.00015437160923976667,
+            "readout_vs_tied": -0.0026117011925543957,
+            "targets": 1170,
+            "tied_vs_parent": 0.0027660728017941624
+          },
+          "c09335474c2cb47b9478a5fe9c80c2c215c32f09b8c7239c3abbc6be985cda4c": {
+            "doses": {
+              "0.0": 156,
+              "0.25": 1,
+              "0.5": 0,
+              "1.0": 516
+            },
+            "readout_vs_parent": 0.00024480756627380166,
+            "readout_vs_tied": -0.0009007041835639566,
+            "targets": 673,
+            "tied_vs_parent": 0.0011455117498377582
+          },
+          "c0f5c69a2ae82d050549bf823a66ce0e126b6a12fedfdec5893abe9de28af629": {
+            "doses": {
+              "0.0": 175,
+              "0.25": 4,
+              "0.5": 0,
+              "1.0": 532
+            },
+            "readout_vs_parent": -0.0009225624105837673,
+            "readout_vs_tied": -0.000533527213396924,
+            "targets": 711,
+            "tied_vs_parent": -0.00038903519718684333
+          },
+          "c9d9928592530ef861178bce898b2cd7c7298b3fc248b7515f0294f115f3e9c2": {
+            "doses": {
+              "0.0": 94,
+              "0.25": 0,
+              "0.5": 0,
+              "1.0": 262
+            },
+            "readout_vs_parent": 0.00019209616814513123,
+            "readout_vs_tied": 0.005062998159306453,
+            "targets": 356,
+            "tied_vs_parent": -0.004870901991161322
+          },
+          "cf992cfe9a754a0a8b3c2221e40e2e0fd905cd5292d1acb39102c670d69c8ec6": {
+            "doses": {
+              "0.0": 89,
+              "0.25": 1,
+              "0.5": 0,
+              "1.0": 593
+            },
+            "readout_vs_parent": 0.0001491767088000539,
+            "readout_vs_tied": -0.000771174500958918,
+            "targets": 683,
+            "tied_vs_parent": 0.0009203512097589719
+          },
+          "d2a99ed8874c2362c79cd962789d33c34bd45efd0c4bf7a7a4bd202bfa99f541": {
+            "doses": {
+              "0.0": 31,
+              "0.25": 2,
+              "0.5": 0,
+              "1.0": 270
+            },
+            "readout_vs_parent": -0.00022861791186298144,
+            "readout_vs_tied": -0.0033036960025237447,
+            "targets": 303,
+            "tied_vs_parent": 0.0030750780906607634
+          },
+          "daba1b2252b9886b473045e3700c15d3774945100306324665ab6033eb329006": {
+            "doses": {
+              "0.0": 85,
+              "0.25": 1,
+              "0.5": 0,
+              "1.0": 820
+            },
+            "readout_vs_parent": 7.872964691345129e-05,
+            "readout_vs_tied": 0.0030768100544227486,
+            "targets": 906,
+            "tied_vs_parent": -0.0029980804075092973
+          },
+          "db42f32dc53c61f1e7926f2cb43a91ab0f6e52f3d10a1aa9ee5bc97d9db03015": {
+            "doses": {
+              "0.0": 122,
+              "0.25": 4,
+              "0.5": 0,
+              "1.0": 388
+            },
+            "readout_vs_parent": -0.0002026802969456397,
+            "readout_vs_tied": -0.0008953003708254895,
+            "targets": 514,
+            "tied_vs_parent": 0.0006926200738798497
+          },
+          "dcc7f467d32409648b31a49e2db1c836f851b48baa3e0a972addf449017acc51": {
+            "doses": {
+              "0.0": 87,
+              "0.25": 0,
+              "0.5": 0,
+              "1.0": 668
+            },
+            "readout_vs_parent": 2.6242012216988794e-05,
+            "readout_vs_tied": -0.0006881530868849629,
+            "targets": 755,
+            "tied_vs_parent": 0.0007143950991019517
+          },
+          "e3a369c72012cd663d0139251f429b9d1bd466fa85f224f05e554c11c652e261": {
+            "doses": {
+              "0.0": 140,
+              "0.25": 10,
+              "0.5": 0,
+              "1.0": 511
+            },
+            "readout_vs_parent": 0.0001891134086938401,
+            "readout_vs_tied": -0.0008315093031034137,
+            "targets": 661,
+            "tied_vs_parent": 0.0010206227117972538
+          },
+          "fb7f67166657622ac9f37d2b172b615b2e098d1d9353f2eae69516d92d8bd745": {
+            "doses": {
+              "0.0": 118,
+              "0.25": 2,
+              "0.5": 0,
+              "1.0": 459
+            },
+            "readout_vs_parent": -0.0009350415403218821,
+            "readout_vs_tied": -0.0024783603937784406,
+            "targets": 579,
+            "tied_vs_parent": 0.0015433188534565584
+          },
+          "fc586296624d801278c56bbd6ea0f5c5367eb5b3d37e5fd9d23e0227cf4a9810": {
+            "doses": {
+              "0.0": 157,
+              "0.25": 6,
+              "0.5": 0,
+              "1.0": 878
+            },
+            "readout_vs_parent": -0.0004472120368709065,
+            "readout_vs_tied": 0.0012610947551863,
+            "targets": 1041,
+            "tied_vs_parent": -0.0017083067920572064
+          }
+        },
+        "passes_both": false,
+        "policy_sha256": "sha256:414eccc28b54e503ac81cf87c07995290b448a7b5fbb975d839849bf1686e91d"
+      },
+      "policy": {
+        "contrasts": {
+          "readout_vs_parent": {
+            "materials": {
+              "networkx": {
+                "interval": [
+                  -1.099314197700294e-05,
+                  0.00013009738690855427
+                ],
+                "mean": 5.857839524016712e-05
+              },
+              "numpy": {
+                "interval": [
+                  -5.6990266730358505e-05,
+                  5.5441534776344e-05
+                ],
+                "mean": -9.871836118876444e-06
+              }
+            },
+            "pooled": {
+              "interval": [
+                -1.830162438641395e-05,
+                7.259920566611432e-05
+              ],
+              "mean": 2.435327956064534e-05
+            }
+          },
+          "readout_vs_tied": {
+            "materials": {
+              "networkx": {
+                "interval": [
+                  -0.0004581029356230327,
+                  0.00039898203564334584
+                ],
+                "mean": -3.377945779890431e-06
+              },
+              "numpy": {
+                "interval": [
+                  -0.0011138125879215836,
+                  0.0005264072174991725
+                ],
+                "mean": -0.0002761375474313919
+              }
+            },
+            "pooled": {
+              "interval": [
+                -0.0006129202989481932,
+                0.0003151642290468383
+              ],
+              "mean": -0.00013975774660564117
+            }
+          },
+          "tied_vs_parent": {
+            "materials": {
+              "networkx": {
+                "interval": [
+                  -0.00035183180497795526,
+                  0.0004963423823618806
+                ],
+                "mean": 6.195634102005757e-05
+              },
+              "numpy": {
+                "interval": [
+                  -0.0005293347658925111,
+                  0.0010923343252818142
+                ],
+                "mean": 0.0002662657113125155
+              }
+            },
+            "pooled": {
+              "interval": [
+                -0.00028512962497455243,
+                0.0006297985746179633
+              ],
+              "mean": 0.00016411102616628655
+            }
+          }
+        },
+        "docs": {
+          "259cb76bc004c3cc4aae2ec9cbdac635b567acda84f4f7b8ea6a6c17521e95a8": {
+            "doses": {
+              "0.0": 572,
+              "0.25": 0,
+              "0.5": 0,
+              "1.0": 157
+            },
+            "readout_vs_parent": 7.185540397859201e-06,
+            "readout_vs_tied": -0.0002594038457197763,
+            "targets": 729,
+            "tied_vs_parent": 0.0002665893861176355
+          },
+          "319bcfc628763c837b7dca28c7df4778fa38e6cb1503c43eb76fd62c6852f0e5": {
+            "doses": {
+              "0.0": 82,
+              "0.25": 0,
+              "0.5": 0,
+              "1.0": 25
+            },
+            "readout_vs_parent": -0.00013524872605922327,
+            "readout_vs_tied": 0.0019096070755266928,
+            "targets": 107,
+            "tied_vs_parent": -0.002044855801585916
+          },
+          "38a32aaedaf9539e70c634d6a2d421ccc2f0a5021de413528caf66c0e13f3c91": {
+            "doses": {
+              "0.0": 559,
+              "0.25": 0,
+              "0.5": 0,
+              "1.0": 179
+            },
+            "readout_vs_parent": -1.961584918791312e-05,
+            "readout_vs_tied": 0.0011225885847840301,
+            "targets": 738,
+            "tied_vs_parent": -0.0011422044339719432
+          },
+          "5bca7147c8062dd8b3320e8a27f84088d8e1c23e24b56b79e5a7f6cd7cf7b9c5": {
+            "doses": {
+              "0.0": 737,
+              "0.25": 0,
+              "0.5": 0,
+              "1.0": 230
+            },
+            "readout_vs_parent": 1.998726252974758e-05,
+            "readout_vs_tied": 3.672042934708474e-05,
+            "targets": 967,
+            "tied_vs_parent": -1.6733166817337166e-05
+          },
+          "5fdf91440ca5eb773f3ab212a6a37dd1f92f105fdf2c26d02d644e74c8d3bea0": {
+            "doses": {
+              "0.0": 196,
+              "0.25": 0,
+              "0.5": 0,
+              "1.0": 88
+            },
+            "readout_vs_parent": 0.0003063758884020036,
+            "readout_vs_tied": 0.001161577284605421,
+            "targets": 284,
+            "tied_vs_parent": -0.0008552013962034174
+          },
+          "6a5745ae38e4025a74434a92f9fd5e74c3672db60d63ea50fadf6224c55ec0a2": {
+            "doses": {
+              "0.0": 583,
+              "0.25": 0,
+              "0.5": 0,
+              "1.0": 245
+            },
+            "readout_vs_parent": 0.00015391776763501805,
+            "readout_vs_tied": 0.00014338903323848448,
+            "targets": 828,
+            "tied_vs_parent": 1.0528734396533576e-05
+          },
+          "735dd63432bd54422f7d2de185a9701d9de84c81049c86d095f8969ef5f8c3de": {
+            "doses": {
+              "0.0": 784,
+              "0.25": 0,
+              "0.5": 0,
+              "1.0": 390
+            },
+            "readout_vs_parent": -3.836827583307653e-05,
+            "readout_vs_tied": -0.002066085850210569,
+            "targets": 1174,
+            "tied_vs_parent": 0.0020277175743774927
+          },
+          "7bf1c339efd708403ba63f1f2e9d5fa07ffbdfdb22fffa411edcafe360b586d1": {
+            "doses": {
+              "0.0": 713,
+              "0.25": 0,
+              "0.5": 0,
+              "1.0": 246
+            },
+            "readout_vs_parent": 0.00017761345296414001,
+            "readout_vs_tied": 0.00040333874019199455,
+            "targets": 959,
+            "tied_vs_parent": -0.00022572528722785454
+          },
+          "9303cc4885eee2782462a93ecc84d7aa0da8e37bd477196b429394a639d1e37d": {
+            "doses": {
+              "0.0": 227,
+              "0.25": 0,
+              "0.5": 0,
+              "1.0": 40
+            },
+            "readout_vs_parent": -3.798651060272454e-05,
+            "readout_vs_tied": -0.0029893175959530543,
+            "targets": 267,
+            "tied_vs_parent": 0.00295133108535033
+          },
+          "a0441fb33596555646d07dcf66bd1d694a1a6601efdcff1c720da5a136a53ef0": {
+            "doses": {
+              "0.0": 817,
+              "0.25": 0,
+              "0.5": 0,
+              "1.0": 142
+            },
+            "readout_vs_parent": -8.004700106321644e-05,
+            "readout_vs_tied": 0.0008724391787346222,
+            "targets": 959,
+            "tied_vs_parent": -0.0009524861797978386
+          },
+          "a8e58e583cb014f7b08dddb2398e188ae917ba1634eda42173d36189dbcc417f": {
+            "doses": {
+              "0.0": 614,
+              "0.25": 0,
+              "0.5": 0,
+              "1.0": 166
+            },
+            "readout_vs_parent": 8.500361282975328e-06,
+            "readout_vs_tied": 0.00027827533573178545,
+            "targets": 780,
+            "tied_vs_parent": -0.00026977497444881013
+          },
+          "a96934c03e4d4a6a8d71cd159c7e4de7935fa7825129cdecaa4def3924a071c2": {
+            "doses": {
+              "0.0": 643,
+              "0.25": 0,
+              "0.5": 0,
+              "1.0": 214
+            },
+            "readout_vs_parent": -0.00015829250714495448,
+            "readout_vs_tied": -0.0014653663392444978,
+            "targets": 857,
+            "tied_vs_parent": 0.0013070738320995433
+          },
+          "bbc995795d3d1b441c38ece90df2143be520d36bb5341a070514eaf221443dee": {
+            "doses": {
+              "0.0": 941,
+              "0.25": 0,
+              "0.5": 0,
+              "1.0": 229
+            },
+            "readout_vs_parent": -4.824727303490304e-05,
+            "readout_vs_tied": 0.00035807824732579706,
+            "targets": 1170,
+            "tied_vs_parent": -0.0004063255203607001
+          },
+          "c09335474c2cb47b9478a5fe9c80c2c215c32f09b8c7239c3abbc6be985cda4c": {
+            "doses": {
+              "0.0": 528,
+              "0.25": 0,
+              "0.5": 0,
+              "1.0": 145
+            },
+            "readout_vs_parent": -3.0295769050885475e-05,
+            "readout_vs_tied": -0.0013224820973625523,
+            "targets": 673,
+            "tied_vs_parent": 0.0012921863283116668
+          },
+          "c0f5c69a2ae82d050549bf823a66ce0e126b6a12fedfdec5893abe9de28af629": {
+            "doses": {
+              "0.0": 493,
+              "0.25": 0,
+              "0.5": 0,
+              "1.0": 218
+            },
+            "readout_vs_parent": -8.442831559580055e-06,
+            "readout_vs_tied": 0.0005144549132059252,
+            "targets": 711,
+            "tied_vs_parent": -0.0005228977447655053
+          },
+          "c9d9928592530ef861178bce898b2cd7c7298b3fc248b7515f0294f115f3e9c2": {
+            "doses": {
+              "0.0": 264,
+              "0.25": 0,
+              "0.5": 0,
+              "1.0": 92
+            },
+            "readout_vs_parent": -7.652664208174374e-05,
+            "readout_vs_tied": -0.0010906961407035243,
+            "targets": 356,
+            "tied_vs_parent": 0.0010141694986217805
+          },
+          "cf992cfe9a754a0a8b3c2221e40e2e0fd905cd5292d1acb39102c670d69c8ec6": {
+            "doses": {
+              "0.0": 527,
+              "0.25": 0,
+              "0.5": 0,
+              "1.0": 156
+            },
+            "readout_vs_parent": 1.9848343080001024e-05,
+            "readout_vs_tied": -0.0005730820288388524,
+            "targets": 683,
+            "tied_vs_parent": 0.0005929303719188533
+          },
+          "d2a99ed8874c2362c79cd962789d33c34bd45efd0c4bf7a7a4bd202bfa99f541": {
+            "doses": {
+              "0.0": 267,
+              "0.25": 0,
+              "0.5": 0,
+              "1.0": 36
+            },
+            "readout_vs_parent": -1.2850303858559454e-05,
+            "readout_vs_tied": -0.0013838654087125193,
+            "targets": 303,
+            "tied_vs_parent": 0.0013710151048539599
+          },
+          "daba1b2252b9886b473045e3700c15d3774945100306324665ab6033eb329006": {
+            "doses": {
+              "0.0": 675,
+              "0.25": 0,
+              "0.5": 0,
+              "1.0": 231
+            },
+            "readout_vs_parent": -1.4959270519986729e-05,
+            "readout_vs_tied": 0.0016898652169395397,
+            "targets": 906,
+            "tied_vs_parent": -0.0017048244874595265
+          },
+          "db42f32dc53c61f1e7926f2cb43a91ab0f6e52f3d10a1aa9ee5bc97d9db03015": {
+            "doses": {
+              "0.0": 372,
+              "0.25": 0,
+              "0.5": 0,
+              "1.0": 142
+            },
+            "readout_vs_parent": 0.00021897597867442784,
+            "readout_vs_tied": -0.0006504773813413326,
+            "targets": 514,
+            "tied_vs_parent": 0.0008694533600157605
+          },
+          "dcc7f467d32409648b31a49e2db1c836f851b48baa3e0a972addf449017acc51": {
+            "doses": {
+              "0.0": 579,
+              "0.25": 0,
+              "0.5": 0,
+              "1.0": 176
+            },
+            "readout_vs_parent": -2.9495377230783728e-05,
+            "readout_vs_tied": 0.000884640829731097,
+            "targets": 755,
+            "tied_vs_parent": -0.0009141362069618808
+          },
+          "e3a369c72012cd663d0139251f429b9d1bd466fa85f224f05e554c11c652e261": {
+            "doses": {
+              "0.0": 496,
+              "0.25": 0,
+              "0.5": 0,
+              "1.0": 165
+            },
+            "readout_vs_parent": 0.00017338801631171154,
+            "readout_vs_tied": -0.00016740785664315995,
+            "targets": 661,
+            "tied_vs_parent": 0.0003407958729548715
+          },
+          "fb7f67166657622ac9f37d2b172b615b2e098d1d9353f2eae69516d92d8bd745": {
+            "doses": {
+              "0.0": 450,
+              "0.25": 0,
+              "0.5": 0,
+              "1.0": 129
+            },
+            "readout_vs_parent": 0.0002472518614905347,
+            "readout_vs_tied": 0.0001939921099989308,
+            "targets": 579,
+            "tied_vs_parent": 5.325975149160392e-05
+          },
+          "fc586296624d801278c56bbd6ea0f5c5367eb5b3d37e5fd9d23e0227cf4a9810": {
+            "doses": {
+              "0.0": 814,
+              "0.25": 0,
+              "0.5": 0,
+              "1.0": 227
+            },
+            "readout_vs_parent": -5.8189426085380176e-05,
+            "readout_vs_tied": -0.000954968353166955,
+            "targets": 1041,
+            "tied_vs_parent": 0.0008967789270815749
+          }
+        },
+        "passes_both": false,
+        "policy_sha256": "sha256:6e477a113cb72e7a4632fcd5497be7b1c45c5af4d826b1da33df17383b9eae50"
+      }
+    },
+    "primary": "mean_only",
+    "protocol_sha256": "f7af690d2ff98dd4896f90e79d547aa7f1137368ab599b690e2bfa024b40a322",
+    "readout_only": {
+      "bank": {
+        "path": "archive/material-robustness-20261122\\reversal\\role-confirmation\\readout-only.npz",
+        "sha256": "0228b4353827146d3af545bb4634971a237d51e0166966ceb3d1b702e5385268"
+      },
+      "controls": [
+        {
+          "amplitude": 0.0,
+          "max_abs_nll_error": 1.7763568394002505e-15,
+          "original_variable_shape_nll_difference": 0.07546417962272045,
+          "prefix_feature_error": 0.0,
+          "replaced_future_max_logit_error": 0.0,
+          "shape_mode": "fixed_blocks"
+        },
+        {
+          "amplitude": 0.0,
+          "max_abs_nll_error": 0.0,
+          "original_variable_shape_nll_difference": 0.040652809505967724,
+          "prefix_feature_error": 5.960464477539063e-08,
+          "replaced_future_max_logit_error": 0.0,
+          "shape_mode": "fixed_blocks"
+        },
+        {
+          "amplitude": 0.0,
+          "max_abs_nll_error": 8.881784197001252e-16,
+          "original_variable_shape_nll_difference": 2.842170943040401e-14,
+          "prefix_feature_error": 0.0,
+          "replaced_future_max_logit_error": 0.0,
+          "shape_mode": "fixed_blocks"
+        },
+        {
+          "amplitude": 0.25,
+          "max_abs_nll_error": 0.0,
+          "original_variable_shape_nll_difference": 0.07542001226110173,
+          "replaced_future_max_logit_error": 0.0,
+          "shape_mode": "fixed_blocks"
+        },
+        {
+          "amplitude": 0.25,
+          "max_abs_nll_error": 8.881784197001252e-16,
+          "original_variable_shape_nll_difference": 0.040653478622381556,
+          "replaced_future_max_logit_error": 0.0,
+          "shape_mode": "fixed_blocks"
+        },
+        {
+          "amplitude": 0.25,
+          "max_abs_nll_error": 3.552713678800501e-15,
+          "original_variable_shape_nll_difference": 3.197442310920451e-14,
+          "replaced_future_max_logit_error": 0.0,
+          "shape_mode": "fixed_blocks"
+        },
+        {
+          "amplitude": 0.5,
+          "max_abs_nll_error": 0.0,
+          "original_variable_shape_nll_difference": 0.07545888056436922,
+          "replaced_future_max_logit_error": 0.0,
+          "shape_mode": "fixed_blocks"
+        },
+        {
+          "amplitude": 0.5,
+          "max_abs_nll_error": 8.881784197001252e-16,
+          "original_variable_shape_nll_difference": 0.04065080165486279,
+          "replaced_future_max_logit_error": 0.0,
+          "shape_mode": "fixed_blocks"
+        },
+        {
+          "amplitude": 0.5,
+          "max_abs_nll_error": 3.552713678800501e-15,
+          "original_variable_shape_nll_difference": 3.197442310920451e-14,
+          "replaced_future_max_logit_error": 0.0,
+          "shape_mode": "fixed_blocks"
+        },
+        {
+          "amplitude": 1.0,
+          "max_abs_nll_error": 0.0,
+          "original_variable_shape_nll_difference": 0.07473335118018909,
+          "replaced_future_max_logit_error": 0.0,
+          "shape_mode": "fixed_blocks"
+        },
+        {
+          "amplitude": 1.0,
+          "max_abs_nll_error": 1.7763568394002505e-15,
+          "original_variable_shape_nll_difference": 0.03787813655362271,
+          "replaced_future_max_logit_error": 0.0,
+          "shape_mode": "fixed_blocks"
+        },
+        {
+          "amplitude": 1.0,
+          "max_abs_nll_error": 8.881784197001252e-16,
+          "original_variable_shape_nll_difference": 2.842170943040401e-14,
+          "replaced_future_max_logit_error": 0.0,
+          "shape_mode": "fixed_blocks"
+        }
+      ],
+      "direction_sha256": "sha256:cca35122f5bf9c7d242bb362f8ce783f50a139aebad1694e8e4737ae46f396ef",
+      "documents": 24,
+      "feature_names": [
+        "hidden.l1_over_rms",
+        "hidden.max_over_norm",
+        "hidden.direction_cosine",
+        "output.entropy_fraction",
+        "output.top_probability",
+        "output.probability_margin",
+        "parameter.edited_probability_mass",
+        "parameter.expected_logit_shift",
+        "parameter.shift_standard_deviation",
+        "parameter.top_token_advantage",
+        "parameter.output_only_kl",
+        "trajectory.hidden_cosine_distance",
+        "trajectory.hidden_log_norm_change",
+        "trajectory.entropy_change",
+        "trajectory.confidence_change",
+        "trajectory.direction_cosine_distance",
+        "trajectory.last_observed_surprisal",
+        "trajectory.last_observed_direction_advantage"
+      ],
+      "linear_readout": {
+        "backbone": "model",
+        "body_options": {
+          "attention_mask": null,
+          "inputs_embeds": null,
+          "past_key_values": null,
+          "position_ids": null,
+          "use_cache": false
+        },
+        "head": "lm_head",
+        "hidden": [
+          "last_hidden_state"
+        ],
+        "input_style": "named"
+      },
+      "parent_restored": true,
+      "parent_sha256": "sha256:64f39517ca059e6dbf6410a15f547dd43db536bc22a60b4a18d8feb92df70f9b",
+      "physical_digests": {
+        "0.0": "sha256:f444c5e4e83050d152fc019ca9fe040c6d26676d00fa66541871e9987fcb2fde",
+        "0.25": "sha256:761d46c6a91326ae2763e73b725f58e62390e454215b8b7f63d8c2ca24b5bb4b",
+        "0.5": "sha256:a19b7bde8d20eb2e14f6e34586bb4c185af235044cea9e65378ef32cb397c964",
+        "1.0": "sha256:cca35122f5bf9c7d242bb362f8ce783f50a139aebad1694e8e4737ae46f396ef"
+      },
+      "prefix_shape": "fixed_blocks",
+      "resources": {
+        "backbone_forwards": 771,
+        "discovery_forwards": 1,
+        "emitted_tokens": 0,
+        "measurement_seconds": 1351.6399999999849,
+        "native_control_forwards": 172,
+        "peak_hidden_values": 676224,
+        "peak_projected_score_values": 393216
+      },
+      "targets": 17001
+    },
+    "retied_parent_verified": true,
+    "role": {
+      "additional_parameter_bytes": 56623104,
+      "independent_parent": "sha256:64f39517ca059e6dbf6410a15f547dd43db536bc22a60b4a18d8feb92df70f9b",
+      "input_preserved": true,
+      "live_topology": "independent copy of affine readout Parameter with identical starting values; original Parameter rebound when done",
+      "parameter": "lm_head.weight",
+      "tied_parent": "sha256:1d98db2907b284f3781d018a41cd053e9a526083679c80ea375ed86a1123e8d6"
+    },
+    "tied": {
+      "bank": {
+        "path": "archive/material-robustness-20261122\\reversal\\role-confirmation\\tied.npz",
+        "sha256": "44c16f9ed1dcbdc5dcd6e03300b0a9ef141d11903adf9ff2c47bf3aac4c61962"
+      },
+      "controls": [
+        {
+          "amplitude": 0.0,
+          "max_abs_nll_error": 1.7763568394002505e-15,
+          "original_variable_shape_nll_difference": 0.07546417962272045,
+          "prefix_feature_error": 0.0,
+          "replaced_future_max_logit_error": 0.0,
+          "shape_mode": "fixed_blocks"
+        },
+        {
+          "amplitude": 0.0,
+          "max_abs_nll_error": 0.0,
+          "original_variable_shape_nll_difference": 0.040652809505967724,
+          "prefix_feature_error": 5.960464477539063e-08,
+          "replaced_future_max_logit_error": 0.0,
+          "shape_mode": "fixed_blocks"
+        },
+        {
+          "amplitude": 0.0,
+          "max_abs_nll_error": 8.881784197001252e-16,
+          "original_variable_shape_nll_difference": 2.842170943040401e-14,
+          "prefix_feature_error": 0.0,
+          "replaced_future_max_logit_error": 0.0,
+          "shape_mode": "fixed_blocks"
+        },
+        {
+          "amplitude": 0.25,
+          "max_abs_nll_error": 0.0,
+          "original_variable_shape_nll_difference": 0.07542001226110173,
+          "replaced_future_max_logit_error": 0.0,
+          "shape_mode": "fixed_blocks"
+        },
+        {
+          "amplitude": 0.25,
+          "max_abs_nll_error": 8.881784197001252e-16,
+          "original_variable_shape_nll_difference": 0.040653478622381556,
+          "replaced_future_max_logit_error": 0.0,
+          "shape_mode": "fixed_blocks"
+        },
+        {
+          "amplitude": 0.25,
+          "max_abs_nll_error": 3.552713678800501e-15,
+          "original_variable_shape_nll_difference": 2.842170943040401e-14,
+          "replaced_future_max_logit_error": 0.0,
+          "shape_mode": "fixed_blocks"
+        },
+        {
+          "amplitude": 0.5,
+          "max_abs_nll_error": 0.0,
+          "original_variable_shape_nll_difference": 0.07545888056436922,
+          "replaced_future_max_logit_error": 0.0,
+          "shape_mode": "fixed_blocks"
+        },
+        {
+          "amplitude": 0.5,
+          "max_abs_nll_error": 8.881784197001252e-16,
+          "original_variable_shape_nll_difference": 0.04065080165486279,
+          "replaced_future_max_logit_error": 0.0,
+          "shape_mode": "fixed_blocks"
+        },
+        {
+          "amplitude": 0.5,
+          "max_abs_nll_error": 0.0,
+          "original_variable_shape_nll_difference": 2.842170943040401e-14,
+          "replaced_future_max_logit_error": 0.0,
+          "shape_mode": "fixed_blocks"
+        },
+        {
+          "amplitude": 1.0,
+          "max_abs_nll_error": 0.0,
+          "original_variable_shape_nll_difference": 0.07473335118018909,
+          "replaced_future_max_logit_error": 0.0,
+          "shape_mode": "fixed_blocks"
+        },
+        {
+          "amplitude": 1.0,
+          "max_abs_nll_error": 1.7763568394002505e-15,
+          "original_variable_shape_nll_difference": 0.03787813655362271,
+          "replaced_future_max_logit_error": 0.0,
+          "shape_mode": "fixed_blocks"
+        },
+        {
+          "amplitude": 1.0,
+          "max_abs_nll_error": 1.7763568394002505e-15,
+          "original_variable_shape_nll_difference": 3.019806626980426e-14,
+          "replaced_future_max_logit_error": 0.0,
+          "shape_mode": "fixed_blocks"
+        }
+      ],
+      "direction_sha256": "sha256:cca35122f5bf9c7d242bb362f8ce783f50a139aebad1694e8e4737ae46f396ef",
+      "documents": 24,
+      "feature_names": [
+        "hidden.l1_over_rms",
+        "hidden.max_over_norm",
+        "hidden.direction_cosine",
+        "output.entropy_fraction",
+        "output.top_probability",
+        "output.probability_margin",
+        "parameter.edited_probability_mass",
+        "parameter.expected_logit_shift",
+        "parameter.shift_standard_deviation",
+        "parameter.top_token_advantage",
+        "parameter.output_only_kl",
+        "trajectory.hidden_cosine_distance",
+        "trajectory.hidden_log_norm_change",
+        "trajectory.entropy_change",
+        "trajectory.confidence_change",
+        "trajectory.direction_cosine_distance",
+        "trajectory.last_observed_surprisal",
+        "trajectory.last_observed_direction_advantage"
+      ],
+      "linear_readout": {
+        "backbone": "model",
+        "body_options": {
+          "attention_mask": null,
+          "inputs_embeds": null,
+          "past_key_values": null,
+          "position_ids": null,
+          "use_cache": false
+        },
+        "head": "lm_head",
+        "hidden": [
+          "last_hidden_state"
+        ],
+        "input_style": "named"
+      },
+      "parent_restored": true,
+      "parent_sha256": "sha256:1d98db2907b284f3781d018a41cd053e9a526083679c80ea375ed86a1123e8d6",
+      "physical_digests": {
+        "0.0": "sha256:f444c5e4e83050d152fc019ca9fe040c6d26676d00fa66541871e9987fcb2fde",
+        "0.25": "sha256:761d46c6a91326ae2763e73b725f58e62390e454215b8b7f63d8c2ca24b5bb4b",
+        "0.5": "sha256:a19b7bde8d20eb2e14f6e34586bb4c185af235044cea9e65378ef32cb397c964",
+        "1.0": "sha256:cca35122f5bf9c7d242bb362f8ce783f50a139aebad1694e8e4737ae46f396ef"
+      },
+      "prefix_shape": "fixed_blocks",
+      "resources": {
+        "backbone_forwards": 771,
+        "discovery_forwards": 1,
+        "emitted_tokens": 0,
+        "measurement_seconds": 1683.3129999999946,
+        "native_control_forwards": 172,
+        "peak_hidden_values": 676224,
+        "peak_projected_score_values": 393216
+      },
+      "targets": 17001
+    }
+  },
+  "native_report_sha256": "a36fd3674c4cee153558758153043bc7828a1fb4891a5a4d0113fbf99d5716cd",
+  "native_request_sha256": "92558b4699edacc758c8257b0e6cbce5d56b8c25d98865d3dc6b0ecb2ebacd77",
+  "protocol": {
+    "adoption": "adopt for this declared mixture only if both paired upper 95% bounds are below zero; report both source strata and document signs",
+    "bootstrap": {
+      "draws": 8192,
+      "level": 0.95,
+      "seed": 82813
+    },
+    "controls": [
+      "all-token exact zero-dose parent and parent-state identity",
+      "retied full parent digest",
+      "every realized amplitude matches original policy on labelled-excluded parent state",
+      "dense causal and future replacement checks on each role topology and individual physical dose"
+    ],
+    "datasets": {
+      "networkx": {
+        "population": 48,
+        "version": "3.6.1"
+      },
+      "numpy": {
+        "population": 18,
+        "version": "2.4.6"
+      }
+    },
+    "intervention": "replace only the live native affine output module's weight Parameter with independent equal-valued storage, freeze input weight, replay the same sparse dose schedule; restore original Parameter object and aliases afterwards",
+    "materials": {
+      "networkx": [
+        "e3a369c72012cd663d0139251f429b9d1bd466fa85f224f05e554c11c652e261",
+        "6a5745ae38e4025a74434a92f9fd5e74c3672db60d63ea50fadf6224c55ec0a2",
+        "c09335474c2cb47b9478a5fe9c80c2c215c32f09b8c7239c3abbc6be985cda4c",
+        "a8e58e583cb014f7b08dddb2398e188ae917ba1634eda42173d36189dbcc417f",
+        "a96934c03e4d4a6a8d71cd159c7e4de7935fa7825129cdecaa4def3924a071c2",
+        "fb7f67166657622ac9f37d2b172b615b2e098d1d9353f2eae69516d92d8bd745",
+        "7bf1c339efd708403ba63f1f2e9d5fa07ffbdfdb22fffa411edcafe360b586d1",
+        "db42f32dc53c61f1e7926f2cb43a91ab0f6e52f3d10a1aa9ee5bc97d9db03015",
+        "c0f5c69a2ae82d050549bf823a66ce0e126b6a12fedfdec5893abe9de28af629",
+        "5bca7147c8062dd8b3320e8a27f84088d8e1c23e24b56b79e5a7f6cd7cf7b9c5",
+        "a0441fb33596555646d07dcf66bd1d694a1a6601efdcff1c720da5a136a53ef0",
+        "38a32aaedaf9539e70c634d6a2d421ccc2f0a5021de413528caf66c0e13f3c91"
+      ],
+      "numpy": [
+        "fc586296624d801278c56bbd6ea0f5c5367eb5b3d37e5fd9d23e0227cf4a9810",
+        "319bcfc628763c837b7dca28c7df4778fa38e6cb1503c43eb76fd62c6852f0e5",
+        "daba1b2252b9886b473045e3700c15d3774945100306324665ab6033eb329006",
+        "735dd63432bd54422f7d2de185a9701d9de84c81049c86d095f8969ef5f8c3de",
+        "bbc995795d3d1b441c38ece90df2143be520d36bb5341a070514eaf221443dee",
+        "dcc7f467d32409648b31a49e2db1c836f851b48baa3e0a972addf449017acc51",
+        "9303cc4885eee2782462a93ecc84d7aa0da8e37bd477196b429394a639d1e37d",
+        "d2a99ed8874c2362c79cd962789d33c34bd45efd0c4bf7a7a4bd202bfa99f541",
+        "259cb76bc004c3cc4aae2ec9cbdac635b567acda84f4f7b8ea6a6c17521e95a8",
+        "cf992cfe9a754a0a8b3c2221e40e2e0fd905cd5292d1acb39102c670d69c8ec6",
+        "5fdf91440ca5eb773f3ab212a6a37dd1f92f105fdf2c26d02d644e74c8d3bea0",
+        "c9d9928592530ef861178bce898b2cd7c7298b3fc248b7515f0294f115f3e9c2"
+      ]
+    },
+    "parent_state_tolerance": 0.0,
+    "policies_sha256": "be024bc1c0e640be32c6f6b50281385bc53f63f4db26f7513dc8b9c8daa61237",
+    "primary_contrasts": [
+      "readout-only minus verified original parent",
+      "readout-only minus matched-dose tied edit"
+    ],
+    "primary_policy": "mean_only",
+    "scope": "SmolLM2; equal two source packages and equal complete files within package; external next-token mean NLL",
+    "secondary_policy": "policy",
+    "selection_salt": "role-confirmatory-60181",
+    "source_sha256": "5033c60d1b13eaa0c2c3a8d26675b6959d9f042906baf577503f65bfbca7ceee",
+    "source_size_bytes": [
+      350,
+      4000
+    ],
+    "tokens_sha256": "6caed86b5f5e1707ee37ee68eabb90496ad00e899c0eeaa0c525fdfd2cd19fe5"
+  },
+  "scope": "one model and the registered equal mixture of these source collections; observed external NLL, fixed numerical shape",
+  "sources": {
+    "259cb76bc004c3cc4aae2ec9cbdac635b567acda84f4f7b8ea6a6c17521e95a8": "https://github.com/numpy/numpy/blob/v2.4.6/numpy/lib/introspect.py",
+    "319bcfc628763c837b7dca28c7df4778fa38e6cb1503c43eb76fd62c6852f0e5": "https://github.com/numpy/numpy/blob/v2.4.6/numpy/_core/cversions.py",
+    "38a32aaedaf9539e70c634d6a2d421ccc2f0a5021de413528caf66c0e13f3c91": "https://github.com/networkx/networkx/blob/networkx-3.6.1/networkx/algorithms/perfect_graph.py",
+    "5bca7147c8062dd8b3320e8a27f84088d8e1c23e24b56b79e5a7f6cd7cf7b9c5": "https://github.com/networkx/networkx/blob/networkx-3.6.1/networkx/algorithms/connectivity/utils.py",
+    "5fdf91440ca5eb773f3ab212a6a37dd1f92f105fdf2c26d02d644e74c8d3bea0": "https://github.com/numpy/numpy/blob/v2.4.6/numpy/_core/printoptions.py",
+    "6a5745ae38e4025a74434a92f9fd5e74c3672db60d63ea50fadf6224c55ec0a2": "https://github.com/networkx/networkx/blob/networkx-3.6.1/networkx/generators/triads.py",
+    "735dd63432bd54422f7d2de185a9701d9de84c81049c86d095f8969ef5f8c3de": "https://github.com/numpy/numpy/blob/v2.4.6/numpy/_expired_attrs_2_0.py",
+    "7bf1c339efd708403ba63f1f2e9d5fa07ffbdfdb22fffa411edcafe360b586d1": "https://github.com/networkx/networkx/blob/networkx-3.6.1/networkx/readwrite/p2g.py",
+    "9303cc4885eee2782462a93ecc84d7aa0da8e37bd477196b429394a639d1e37d": "https://github.com/numpy/numpy/blob/v2.4.6/numpy/_configtool.py",
+    "a0441fb33596555646d07dcf66bd1d694a1a6601efdcff1c720da5a136a53ef0": "https://github.com/networkx/networkx/blob/networkx-3.6.1/networkx/readwrite/json_graph/tree.py",
+    "a8e58e583cb014f7b08dddb2398e188ae917ba1634eda42173d36189dbcc417f": "https://github.com/networkx/networkx/blob/networkx-3.6.1/networkx/utils/union_find.py",
+    "a96934c03e4d4a6a8d71cd159c7e4de7935fa7825129cdecaa4def3924a071c2": "https://github.com/networkx/networkx/blob/networkx-3.6.1/networkx/algorithms/voronoi.py",
+    "bbc995795d3d1b441c38ece90df2143be520d36bb5341a070514eaf221443dee": "https://github.com/numpy/numpy/blob/v2.4.6/numpy/_core/_type_aliases.py",
+    "c09335474c2cb47b9478a5fe9c80c2c215c32f09b8c7239c3abbc6be985cda4c": "https://github.com/networkx/networkx/blob/networkx-3.6.1/networkx/generators/time_series.py",
+    "c0f5c69a2ae82d050549bf823a66ce0e126b6a12fedfdec5893abe9de28af629": "https://github.com/networkx/networkx/blob/networkx-3.6.1/networkx/algorithms/approximation/vertex_cover.py",
+    "c9d9928592530ef861178bce898b2cd7c7298b3fc248b7515f0294f115f3e9c2": "https://github.com/numpy/numpy/blob/v2.4.6/numpy/dtypes.py",
+    "cf992cfe9a754a0a8b3c2221e40e2e0fd905cd5292d1acb39102c670d69c8ec6": "https://github.com/numpy/numpy/blob/v2.4.6/numpy/random/_pickle.py",
+    "d2a99ed8874c2362c79cd962789d33c34bd45efd0c4bf7a7a4bd202bfa99f541": "https://github.com/numpy/numpy/blob/v2.4.6/numpy/f2py/_backends/_backend.py",
+    "daba1b2252b9886b473045e3700c15d3774945100306324665ab6033eb329006": "https://github.com/numpy/numpy/blob/v2.4.6/numpy/f2py/_isocbind.py",
+    "db42f32dc53c61f1e7926f2cb43a91ab0f6e52f3d10a1aa9ee5bc97d9db03015": "https://github.com/networkx/networkx/blob/networkx-3.6.1/networkx/generators/stochastic.py",
+    "dcc7f467d32409648b31a49e2db1c836f851b48baa3e0a972addf449017acc51": "https://github.com/numpy/numpy/blob/v2.4.6/numpy/_core/umath.py",
+    "e3a369c72012cd663d0139251f429b9d1bd466fa85f224f05e554c11c652e261": "https://github.com/networkx/networkx/blob/networkx-3.6.1/networkx/algorithms/walks.py",
+    "fb7f67166657622ac9f37d2b172b615b2e098d1d9353f2eae69516d92d8bd745": "https://github.com/networkx/networkx/blob/networkx-3.6.1/networkx/algorithms/approximation/clustering_coefficient.py",
+    "fc586296624d801278c56bbd6ea0f5c5367eb5b3d37e5fd9d23e0227cf4a9810": "https://github.com/numpy/numpy/blob/v2.4.6/numpy/_core/_dtype_ctypes.py"
+  }
+}

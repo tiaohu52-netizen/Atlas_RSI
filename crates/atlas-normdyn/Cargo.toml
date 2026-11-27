@@ -1,0 +1,24 @@
+[package]
+name = "atlas-normdyn"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "归一化与残差流动力学：Pre-Norm 方差递推、失稳阈值与尺度不变性；零模型、零 payload"
+
+# 依赖纪律与 atlas-spectral / atlas-numeric / atlas-lowrank 一致：serde / serde_json / schemars。
+# 数学定义落在公式语言（crates/atlas-formula/formulas/normdyn.atlas）与本 crate 的纯函数里；
+# 不读任何矩阵 payload，不加载任何模型。
+[features]
+default = ["schema"]
+schema = ["dep:schemars"]
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+schemars = { workspace = true, optional = true }
+atlas-formula = { path = "../atlas-formula" }
+atlas-compute = { path = "../atlas-compute" }
+
+[dev-dependencies]
+serde_json = { workspace = true }

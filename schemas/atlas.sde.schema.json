@@ -1,0 +1,64 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "读数（产物 `atlas.sde/1`）。",
+  "properties": {
+    "em_strong_order": {
+      "description": "Euler–Maruyama 强阶。",
+      "format": "double",
+      "type": "number"
+    },
+    "em_weak_order": {
+      "description": "Euler–Maruyama 弱阶。",
+      "format": "double",
+      "type": "number"
+    },
+    "mean_square_factor": {
+      "description": "均方稳定因子 `|1+λΔt|² + μ²Δt`（若给系数与步长）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "mean_square_stable": {
+      "description": "均方稳定判据是否成立。",
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "milstein_strong_order": {
+      "description": "Milstein 强阶。",
+      "format": "double",
+      "type": "number"
+    },
+    "provenance": {
+      "description": "输入来源与级别。"
+    },
+    "reason": {
+      "description": "非 ready 时必填。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "产物 schema 标识。",
+      "type": "string"
+    },
+    "status": {
+      "description": "`ready` / `missing` / `undetermined` / `needs_backend`。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "em_strong_order",
+    "em_weak_order",
+    "milstein_strong_order",
+    "provenance",
+    "schema",
+    "status"
+  ],
+  "title": "Sde",
+  "type": "object"
+}

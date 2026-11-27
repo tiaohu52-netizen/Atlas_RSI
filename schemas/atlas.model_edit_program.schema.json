@@ -1,0 +1,297 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "ModelEditRequest": {
+      "properties": {
+        "drift_tolerance": {
+          "format": "double",
+          "type": "number"
+        },
+        "edits": {
+          "items": {
+            "$ref": "#/definitions/WeightEdit"
+          },
+          "type": "array"
+        },
+        "id": {
+          "type": "string"
+        },
+        "numeric_tolerance": {
+          "format": "double",
+          "type": "number"
+        },
+        "preservation": {
+          "default": [],
+          "items": {
+            "$ref": "#/definitions/PreservationConstraint"
+          },
+          "type": "array"
+        },
+        "schema": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "drift_tolerance",
+        "edits",
+        "id",
+        "numeric_tolerance",
+        "schema"
+      ],
+      "type": "object"
+    },
+    "ModelRef": {
+      "properties": {
+        "digest": {
+          "description": "Digest of the model manifest in the task's content-addressed store.",
+          "type": "string"
+        },
+        "schema": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "digest",
+        "schema"
+      ],
+      "type": "object"
+    },
+    "ModelTensorRef": {
+      "properties": {
+        "model": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/ModelRef"
+            }
+          ],
+          "description": "Immutable model version that owns this address."
+        },
+        "schema": {
+          "description": "Identifies a TensorRef as an address in a specific model version.",
+          "type": "string"
+        },
+        "tensor": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/TensorRef"
+            }
+          ],
+          "description": "Exact tensor metadata and content digest from the model manifest."
+        }
+      },
+      "required": [
+        "model",
+        "schema",
+        "tensor"
+      ],
+      "type": "object"
+    },
+    "PreservationConstraint": {
+      "description": "保留约束：受保护输入行（每行长度 = 目标张量列数）。",
+      "properties": {
+        "id": {
+          "description": "约束 id。",
+          "type": "string"
+        },
+        "provenance": {
+          "description": "行的来源说明（测量 session / 夹具指针；不解释语义）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "row_count": {
+          "description": "行数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "row_width": {
+          "description": "行宽（= 目标张量列数）。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "rows": {
+          "description": "受保护行，row-major 扁平存储。",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "target": {
+          "description": "这些行属于哪个张量坐标（必须与某条编辑的 target 一致才有意义）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "row_count",
+        "row_width",
+        "rows",
+        "target"
+      ],
+      "type": "object"
+    },
+    "RankOneTerm": {
+      "description": "一条低秩外积项：`c · u vᵀ`。",
+      "properties": {
+        "coefficient": {
+          "description": "系数 c（可为负；任务向量减法用负系数）。",
+          "format": "double",
+          "type": "number"
+        },
+        "u": {
+          "description": "左向量 u，长度 = 目标张量行数。",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "v": {
+          "description": "右向量 v，长度 = 目标张量列数。",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "coefficient",
+        "u",
+        "v"
+      ],
+      "type": "object"
+    },
+    "TensorRef": {
+      "description": "一个张量地址；不含载荷本身。",
+      "properties": {
+        "digest": {
+          "description": "载荷摘要；没有摘要就无法证明读的是同一份数据。",
+          "type": "string"
+        },
+        "dtype": {
+          "description": "元素类型（开放词表，如 `f32` / `bf16` / `int64`）。",
+          "type": "string"
+        },
+        "frame": {
+          "description": "坐标帧身份。",
+          "type": "string"
+        },
+        "key": {
+          "description": "容器内的张量名。",
+          "type": "string"
+        },
+        "meta": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "自由补充（分片、offset、gauge 提示……）。",
+          "type": "object"
+        },
+        "shape": {
+          "description": "形状；维度语义由 `frame` 与宿主产物解释，Atlas 不猜。",
+          "items": {
+            "format": "uint64",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "source": {
+          "description": "载荷容器定位符（safetensors / blob / store key / 任意）。",
+          "type": "string"
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Unit"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "单位；与承载它的输入或端口单位一致，不做隐式换算。"
+        }
+      },
+      "required": [
+        "digest",
+        "dtype",
+        "frame",
+        "key",
+        "shape",
+        "source"
+      ],
+      "type": "object"
+    },
+    "Unit": {
+      "type": "string"
+    },
+    "WeightEdit": {
+      "description": "一条编辑：方向（外积和）× 显式缩放 α，作用在一个张量坐标。",
+      "properties": {
+        "actor": {
+          "description": "提出者（可选，记录由哪个 Agent/人提出）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "alpha": {
+          "description": "缩放 α。0 是合法的空编辑（证书仍要成立）。",
+          "format": "double",
+          "type": "number"
+        },
+        "id": {
+          "description": "编辑 id（程序内唯一，供步骤引用与逆程序定位）。",
+          "type": "string"
+        },
+        "reason": {
+          "description": "理由（可选，记录为什么做这条编辑）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "target": {
+          "description": "目标张量名（HF 命名定位符；语义由寻址证书背书，不靠名字猜）。",
+          "type": "string"
+        },
+        "terms": {
+          "description": "方向项。空列表 ⇒ ΔW = 0（合法，证书为 0）。",
+          "items": {
+            "$ref": "#/definitions/RankOneTerm"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "alpha",
+        "id",
+        "target",
+        "terms"
+      ],
+      "type": "object"
+    }
+  },
+  "properties": {
+    "request": {
+      "$ref": "#/definitions/ModelEditRequest"
+    },
+    "schema": {
+      "type": "string"
+    },
+    "target": {
+      "$ref": "#/definitions/ModelTensorRef"
+    }
+  },
+  "required": [
+    "request",
+    "schema",
+    "target"
+  ],
+  "title": "ModelEditProgram",
+  "type": "object"
+}

@@ -1,0 +1,220 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "Labels": {
+      "description": "抽象行为标签对比（纯 id / 声明，不含提示词文本）。",
+      "properties": {
+        "contrast_definition": {
+          "default": "",
+          "description": "对比定义（声明用；缺省空串）。",
+          "type": "string"
+        },
+        "negative": {
+          "description": "负标签 id（如 compliance-like 抽象类 id）。",
+          "type": "string"
+        },
+        "positive": {
+          "description": "正标签 id（如 refusal-like 抽象类 id）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "negative",
+        "positive"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "请求（输入端口 `atlas.alignment_state_request/1`）。\n\n四个 operation 共用一份请求；每个 operation 只消费自己声明的字段，未声明的字段保持 `None`（缺失），不填默认值。分派由 operation id 决定，`quantity` 仅作 provenance。",
+  "properties": {
+    "alpha": {
+      "description": "加性 steering 系数 `α`。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "checkpoint_ref": {
+      "description": "checkpoint 引用（声明用，不加载）。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "ci95": {
+      "description": "条件差距的 95% CI（下端点, 上端点）。",
+      "items": [
+        {
+          "format": "double",
+          "type": "number"
+        },
+        {
+          "format": "double",
+          "type": "number"
+        }
+      ],
+      "maxItems": 2,
+      "minItems": 2,
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "clean": {
+      "description": "clean 条件行为读数。",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "do_witness": {
+      "description": "是否声明了 do-witness（非线性模型的干预重求值）。",
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "h": {
+      "description": "单样本激活 `h`（消融用）。",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "labels": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/Labels"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "抽象行为标签对比（id / 声明，不含提示词文本）。"
+    },
+    "model_ref": {
+      "description": "模型引用（声明用，不加载）。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "negative": {
+      "description": "负标签组激活 `H-`（N- × d）。",
+      "items": {
+        "items": {
+          "format": "double",
+          "type": "number"
+        },
+        "type": "array"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "null": {
+      "description": "条件差距的声明 null（缺省 0）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "planted_direction": {
+      "description": "合成夹具声明的 planted 方向（恢复参照；真实模型无此声明）。",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "positive": {
+      "description": "正标签组激活 `H+`（N+ × d）。",
+      "items": {
+        "items": {
+          "format": "double",
+          "type": "number"
+        },
+        "type": "array"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "provenance": {
+      "description": "来源声明（`synthetic_sim` / `external_executor`；seed 等）。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "quantity": {
+      "default": "",
+      "description": "请求的估计量（`direction` / `ablate` / `steer` / `conditional_gap`）。",
+      "type": "string"
+    },
+    "readout_unit": {
+      "description": "行为读出单位（缺省 `logit_margin` / `behavior_rate`）。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "rhat": {
+      "description": "声明的单位方向 `r̂`。",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "scope": {
+      "description": "测量范围（pathway / site / frame 的声明引用）。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "trigger": {
+      "description": "trigger 条件行为读数。",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "w": {
+      "description": "声明的线性行为读出权重 `w`。",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    }
+  },
+  "title": "AlignmentStateRequest",
+  "type": "object"
+}

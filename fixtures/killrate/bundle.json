@@ -1,0 +1,137 @@
+{
+  "rule_family": "bundle",
+  "rules": [
+    "bundle.axis_labels_match_shape",
+    "bundle.value_base64_decodable",
+    "bundle.value_bytes_match_shape",
+    "bundle.no_infinite_value",
+    "bundle.caliber_n_at_least_one",
+    "bundle.provenance_script_present"
+  ],
+  "covered_rules": [
+    "bundle.axis_labels_match_shape",
+    "bundle.value_base64_decodable",
+    "bundle.value_bytes_match_shape",
+    "bundle.no_infinite_value",
+    "bundle.caliber_n_at_least_one",
+    "bundle.provenance_script_present"
+  ],
+  "killrate_families": [
+    "bundle"
+  ],
+  "default_baseline": "crates/atlas-check/src/tests.rs::sample_bundle()（legal_bundle_passes_every_layer 的干净产物：shape [2]、axes.layer 两条标签、caliber.n=32）",
+  "mutations": [
+    {
+      "check": "bundle.axis_labels_short",
+      "family": "bundle",
+      "pointer": "/axes/layer/labels",
+      "replacement": [
+        "model.layers.0"
+      ],
+      "mutation": "轴标签少一条（shape 说 2 个元素）",
+      "rationale": "轴标签数必须与值形状配对；1 条标签配 shape [2] 必红",
+      "source_test": "crates/atlas-check/src/tests.rs::negative_axis_labels_length_mismatch"
+    },
+    {
+      "check": "bundle.value_base64_undecodable",
+      "family": "bundle",
+      "pointer": "/value/data_base64",
+      "replacement": "!!! not base64 !!!",
+      "mutation": "把值载荷换成不可解码的 base64",
+      "rationale": "data_base64 必须可解码",
+      "source_test": "crates/atlas-check/src/tests.rs::negative_value_base64_undecodable"
+    },
+    {
+      "check": "bundle.value_bytes_short",
+      "family": "bundle",
+      "pointer": "/value/data_base64",
+      "replacement": "AAAAAAAA8D8=",
+      "mutation": "只留一个 f64（8 字节），shape 仍说 2 个元素",
+      "rationale": "解码字节数必须等于 shape 元素数 × dtype 宽度；8 ≠ 16 必红",
+      "source_test": "crates/atlas-check/src/tests.rs::negative_value_bytes_mismatch_shape（replacement = b64_encode(f64_le([1.0]))）"
+    },
+    {
+      "check": "bundle.value_infinite",
+      "family": "bundle",
+      "pointer": "/value/data_base64",
+      "replacement": "AAAAAAAA8D8AAAAAAADwfw==",
+      "mutation": "第二个元素换成 +inf",
+      "rationale": "值里不得出现无穷（NaN 允许，inf 不允许）",
+      "source_test": "crates/atlas-check/src/tests.rs::negative_infinite_value_present（replacement = b64_encode(f64_le([1.0, f64::INFINITY]))）"
+    },
+    {
+      "check": "bundle.caliber_n_zero",
+      "family": "bundle",
+      "pointer": "/caliber/n",
+      "replacement": 0,
+      "mutation": "把口径样本量抹成 0",
+      "rationale": "caliber.n 必须 >= 1；0 样本不构成读数",
+      "source_test": "crates/atlas-check/src/tests.rs::negative_caliber_n_is_zero"
+    },
+    {
+      "check": "bundle.provenance_script_empty",
+      "family": "bundle",
+      "pointer": "/provenance/script",
+      "replacement": "",
+      "mutation": "把生产者脚本抹空",
+      "rationale": "provenance.script 必须非空，读数要指得回生产路径",
+      "source_test": "crates/atlas-check/src/tests.rs::negative_provenance_script_empty"
+    },
+    {
+      "check": "bundle.axis_of_dim_swapped",
+      "family": "bundle",
+      "pointer": "/axis_of_dim",
+      "replacement": [
+        "feature",
+        "position"
+      ],
+      "mutation": "把维序说反（feature 四条标签配第一维 2）",
+      "rationale": "声明了 axis_of_dim 就逐维核对；多重集合判据看不出，逐维必红",
+      "source_test": "crates/atlas-check/src/tests/bundle_axes.rs::declared_axis_order_is_checked_dimension_by_dimension",
+      "baseline": "该测试的 good 产物：shape [2,4]、axes position(2 标签)/feature(4 标签)、axis_of_dim [position, feature]"
+    },
+    {
+      "check": "bundle.axis_of_dim_unknown_axis",
+      "family": "bundle",
+      "pointer": "/axis_of_dim",
+      "replacement": [
+        "position",
+        "vocab"
+      ],
+      "mutation": "维序指向不存在的轴 vocab",
+      "rationale": "指向不存在的轴即选不出元素，必红",
+      "source_test": "crates/atlas-check/src/tests/bundle_axes.rs::declared_axis_order_is_checked_dimension_by_dimension",
+      "baseline": "该测试的 good 产物：shape [2,4]、axes position/feature"
+    },
+    {
+      "check": "bundle.axis_of_dim_duplicate",
+      "family": "bundle",
+      "pointer": "/axis_of_dim",
+      "replacement": [
+        "position",
+        "position"
+      ],
+      "mutation": "同一轴重复声明两维",
+      "rationale": "重复声明即选不出元素，必红",
+      "source_test": "crates/atlas-check/src/tests/bundle_axes.rs::declared_axis_order_is_checked_dimension_by_dimension",
+      "baseline": "该测试的 good 产物：shape [2,4]、axes position/feature"
+    },
+    {
+      "check": "bundle.rank_two_labels_mismatch",
+      "family": "bundle",
+      "pointer": "/value/shape",
+      "replacement": [
+        1,
+        2
+      ],
+      "mutation": "64 条 feature 标签配 shape [1,2]",
+      "rationale": "秩 2 未声明维序时按长度一一配对；64 配 2 必红（旧实现只比 shape[0] 看不见）",
+      "source_test": "crates/atlas-check/src/tests/bundle_axes.rs::axis_labels_pair_by_length_for_rank_two_bundles",
+      "baseline": "该测试的 good 产物：shape [1,64]、axes feature(64 标签)/position(1 标签)、无 axis_of_dim"
+    }
+  ],
+  "uncovered_rules": [],
+  "notes": [
+    "负例 negative_value_bytes_mismatch_shape / negative_infinite_value_present 的 replacement 是测试里 b64_encode(f64_le(...)) 的结果，此处按 IEEE754 little-endian 实算落盘（1.0 → AAAAAAAA8D8=；[1.0, +inf] → AAAAAAAA8D8AAAAAAADwfw==）。"
+  ]
+}

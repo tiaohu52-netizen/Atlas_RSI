@@ -1,0 +1,57 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "组装处方的**目标与预算**参数（`atlas.screen_request/1`）。\n\n只装「用户阈值与预算」这一层：probe / profile / calibration / projection / ideal / ideal_traj 都是别的步骤的产物，所以留成 operation 的独立端口，让组合能把它们 用 step 输出绑进来（而不是塞进一个必须整体内联的请求包，那样中间产物就接不上了）。\n\n阈值与预算必须显式给出，不预设默认值。",
+  "properties": {
+    "created_at": {
+      "description": "创建时间（ISO 8601）。",
+      "type": "string"
+    },
+    "minutes": {
+      "description": "时间预算（分钟）；正的有限数。",
+      "format": "double",
+      "type": "number"
+    },
+    "must_not_degrade": {
+      "default": [],
+      "description": "不许退化的档位；可以为空。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "reachability_floor": {
+      "description": "任务区域可达率下限；[0,1]。",
+      "format": "double",
+      "type": "number"
+    },
+    "receipts": {
+      "default": [],
+      "description": "输入回执；组合里可留空，来源由 step 绑定提供。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "target_rungs": {
+      "description": "目标档位；必须非空（用户阈值，不预设）。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "vram_gib": {
+      "description": "显存预算（GiB）；正的有限数。",
+      "format": "double",
+      "type": "number"
+    }
+  },
+  "required": [
+    "created_at",
+    "minutes",
+    "reachability_floor",
+    "target_rungs",
+    "vram_gib"
+  ],
+  "title": "ScreenRequest",
+  "type": "object"
+}

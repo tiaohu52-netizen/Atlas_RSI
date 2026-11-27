@@ -1,0 +1,28 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "对两个 tokenizer token 集合做 overlap 比较的请求。",
+  "properties": {
+    "left": {
+      "description": "左侧 token 集合；重复内容会先去重。",
+      "items": {
+        "type": "string"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "right": {
+      "description": "右侧 token 集合；重复内容会先去重。",
+      "items": {
+        "type": "string"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    }
+  },
+  "title": "ArtifactOverlapRequest",
+  "type": "object"
+}

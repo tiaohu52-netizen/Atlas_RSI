@@ -1,0 +1,296 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "CandidateContrast": {
+      "description": "A directional relation declared within the shared candidate vocabulary.",
+      "properties": {
+        "kind": {
+          "description": "Open contrast kind.",
+          "type": "string"
+        },
+        "left": {
+          "description": "Existing candidate on the left.",
+          "type": "string"
+        },
+        "meta": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "Open vocabulary facets.",
+          "type": "object"
+        },
+        "right": {
+          "description": "Existing candidate on the right.",
+          "type": "string"
+        },
+        "shared_meaning": {
+          "description": "Optional externally assigned common meaning.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "left",
+        "right"
+      ],
+      "type": "object"
+    },
+    "SemanticCandidate": {
+      "description": "A candidate in an explicitly versioned human vocabulary.",
+      "properties": {
+        "meta": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "Open candidate metadata, never a closed ontology of cognition.",
+          "type": "object"
+        },
+        "name": {
+          "description": "External candidate name, retained verbatim.",
+          "type": "string"
+        },
+        "probability_mass": {
+          "description": "Optional disjoint full-vocabulary probability mass in [0, 1]. This is not derived from the score and is not a softmax invented by Rust.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "score": {
+          "description": "Finite semantic-candidate score; may be negative.",
+          "format": "double",
+          "type": "number"
+        },
+        "support_refs": {
+          "default": [],
+          "description": "Individual source measurements may intentionally overlap across candidates.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "name",
+        "score"
+      ],
+      "type": "object"
+    },
+    "SemanticObservation": {
+      "description": "Candidate scores aligned to one intermediate signal, input and support rule.",
+      "properties": {
+        "alignment": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {},
+          "description": "Explicit cross-candidate identity mapping; names alone are not alignment.",
+          "type": "object"
+        },
+        "basis": {
+          "description": "The measurement basis for support and uncertainty.",
+          "type": "string"
+        },
+        "candidates": {
+          "description": "Candidates observed under the same support rule.",
+          "items": {
+            "$ref": "#/definitions/SemanticCandidate"
+          },
+          "type": "array"
+        },
+        "contrasts": {
+          "default": [],
+          "description": "Directional contrasts declared under that rule.",
+          "items": {
+            "$ref": "#/definitions/CandidateContrast"
+          },
+          "type": "array"
+        },
+        "direction": {
+          "description": "Common ranking convention for candidate scores (`higher` or `lower`).",
+          "type": "string"
+        },
+        "estimator": {
+          "description": "External score estimator identity.",
+          "type": "string"
+        },
+        "id": {
+          "description": "External execution event / measurement id.",
+          "type": "string"
+        },
+        "intermediate_id": {
+          "description": "Intermediate signal source within the declared pathway.",
+          "type": "string"
+        },
+        "intermediate_level": {
+          "description": "Explicit L0/L1/L2/L3 coordinate for the intermediate signal.",
+          "type": "string"
+        },
+        "mass_kind": {
+          "description": "Mass semantics. P0 arithmetic recognizes `exclusive_full_vocabulary`.",
+          "type": "string"
+        },
+        "meta": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "Open observation metadata.",
+          "type": "object"
+        },
+        "pathway": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Full or partial external path selector.",
+          "type": "object"
+        },
+        "provenance": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/SemanticProvenance"
+            }
+          ],
+          "description": "External measurement provenance."
+        },
+        "sample_refs": {
+          "default": [],
+          "description": "Source measurement identities, if retained by the backend.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "support_n": {
+          "description": "External support sample count.",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "target_kind": {
+          "description": "Must be `shared_human_label` for this P0.",
+          "type": "string"
+        },
+        "unit": {
+          "description": "Common unit for candidate scores.",
+          "type": "string"
+        },
+        "variable": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Subject/input coordinate.",
+          "type": "object"
+        }
+      },
+      "required": [
+        "basis",
+        "candidates",
+        "direction",
+        "estimator",
+        "id",
+        "intermediate_id",
+        "intermediate_level",
+        "mass_kind",
+        "pathway",
+        "provenance",
+        "support_n",
+        "target_kind",
+        "unit",
+        "variable"
+      ],
+      "type": "object"
+    },
+    "SemanticProvenance": {
+      "description": "External source identity for a deterministic fixture or a real replay.",
+      "properties": {
+        "context": {
+          "description": "External prompt or corpus identity.",
+          "type": "string"
+        },
+        "event_ref": {
+          "description": "Original external event/step reference; no Rust ordering is inferred.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "execution_id": {
+          "description": "Materialization or replay identity.",
+          "type": "string"
+        },
+        "meta": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "Additional open provenance.",
+          "type": "object"
+        },
+        "model": {
+          "description": "Backend artifact identity, not an inferred model identity.",
+          "type": "string"
+        },
+        "projection": {
+          "description": "Frozen projection rule identity and version.",
+          "type": "string"
+        },
+        "recorder": {
+          "description": "Backend implementation identity.",
+          "type": "string"
+        },
+        "vocabulary": {
+          "description": "Human vocabulary identity and version.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "context",
+        "execution_id",
+        "model",
+        "projection",
+        "recorder",
+        "vocabulary"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "Input observations, deliberately independent from process execution authority.",
+  "properties": {
+    "meta": {
+      "additionalProperties": true,
+      "default": {},
+      "description": "Open run metadata.",
+      "type": "object"
+    },
+    "observations": {
+      "description": "Deterministic observation order.",
+      "items": {
+        "$ref": "#/definitions/SemanticObservation"
+      },
+      "type": "array"
+    },
+    "projection": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/SemanticProvenance"
+        }
+      ],
+      "description": "Projection declaration, not an Atlas registry entry."
+    },
+    "run_id": {
+      "description": "External run id.",
+      "type": "string"
+    },
+    "schema": {
+      "description": "Contract version.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "observations",
+    "projection",
+    "run_id",
+    "schema"
+  ],
+  "title": "SemanticRun",
+  "type": "object"
+}

@@ -1,0 +1,143 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "EnsembleMember": {
+      "description": "一个 ensemble 成员：类别概率 + 权重。",
+      "properties": {
+        "probs": {
+          "description": "成员预测分布 `p_k(y)`。",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "weight": {
+          "description": "成员权重 `w_k`（应和为 1）。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "probs",
+        "weight"
+      ],
+      "type": "object"
+    },
+    "Sample": {
+      "description": "一个采样生成：近似概率 + 蕴含聚类 id。",
+      "properties": {
+        "cluster_id": {
+          "description": "双向蕴含聚类 id；`None` = 聚类 backend 缺失（本组件不聚类）。",
+          "format": "int64",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "prob": {
+          "description": "采样概率 `p(s_i)`。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "prob"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "请求（输入端口 `atlas.predictive_uncertainty_request/1`）。\n\n四个 operation 共用一份请求；每个 operation 只消费自己需要的字段，缺字段按三态 语义处理（见各 `evaluate_*`）。",
+  "properties": {
+    "alpha": {
+      "description": "`conformal` 输入：水平 `alpha`（缺省 0.1）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "bins": {
+      "description": "`calibration` 输入：bin 数（缺省 10）。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "conf": {
+      "description": "`calibration` 输入：confidence（max softmax 概率）。",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "correct": {
+      "description": "`calibration` 输入：正确性 0/1（标签，是 reference；缺则不产 ECE）。",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "ensemble": {
+      "description": "`decompose` 输入：ensemble 成员概率 + 权重。",
+      "items": {
+        "$ref": "#/definitions/EnsembleMember"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "query_probs": {
+      "description": "`conformal` 输入：查询分布 `p(y)`（可选，给齐则产预测集）。",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "samples": {
+      "description": "`semantic_entropy` 输入：采样概率 + 蕴含聚类 id。",
+      "items": {
+        "$ref": "#/definitions/Sample"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "契约标识（可选，回显用）。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "scores": {
+      "description": "`conformal` 输入：校准集非一致性分数。",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    }
+  },
+  "title": "PredictiveUncertaintyRequest",
+  "type": "object"
+}

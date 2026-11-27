@@ -1,0 +1,174 @@
+{
+  "schema": "atlas.math_method_manifest/1",
+  "formula_sources": [],
+  "methods": [
+    {
+      "id": "math.additive_null",
+      "formula": "routing_additive_null_formula",
+      "ports": {
+        "factors": {
+          "schema": "atlas.routing_factors/1",
+          "subject_pointer": "/subject"
+        }
+      },
+      "args": [
+        {"port":"factors","pointer":"/edited_state","role":"edited_state","quantity":"routing_state","estimator":"direct_routing_state","unit":"scalar","rank":0,"axes":[]}
+      ],
+      "output": {
+        "schema": "atlas.routing_reroute_forecast/1",
+        "quantity": "reroute_contribution",
+        "estimator": "additive_zero_theory",
+        "unit": "scalar",
+        "rank": 0,
+        "axes": []
+      }
+    },
+    {
+      "id": "math.gate_difference",
+      "formula": "sub",
+      "ports": {
+        "factors": {
+          "schema": "atlas.routing_factors/1",
+          "subject_pointer": "/subject"
+        }
+      },
+      "args": [
+        {"port":"factors","pointer":"/edited_expert_weight","role":"edited_expert_weight","quantity":"expert_weight","estimator":"direct_routing_expert_weight","unit":"scalar","rank":0,"axes":[]},
+        {"port":"factors","pointer":"/base_expert_weight","role":"base_expert_weight","quantity":"expert_weight","estimator":"direct_routing_expert_weight","unit":"scalar","rank":0,"axes":[]}
+      ],
+      "output": {
+        "schema": "atlas.routing_expert_gap/1",
+        "quantity": "expert_weight_gap",
+        "estimator": "edited_minus_base_expert_weight",
+        "unit": "scalar",
+        "rank": 0,
+        "axes": []
+      }
+    },
+    {
+      "id": "math.gate_transport",
+      "formula": "scaled_value",
+      "ports": {
+        "factors": {
+          "schema": "atlas.routing_factors/1",
+          "subject_pointer": "/subject"
+        },
+        "gap": {
+          "schema": "atlas.routing_expert_gap/1",
+          "subject_pointer": "/subject",
+          "source_digests": {
+            "factors": "/lineage/inputs/factors/digest"
+          }
+        }
+      },
+      "args": [
+        {"port":"factors","pointer":"/edited_state","role":"edited_state","quantity":"routing_state","estimator":"direct_routing_state","unit":"scalar","rank":0,"axes":[]},
+        {"port":"gap","pointer":"/value","role":"expert_weight_gap","quantity":"expert_weight_gap","estimator":"edited_minus_base_expert_weight","unit":"scalar","rank":0,"axes":[]}
+      ],
+      "output": {
+        "schema": "atlas.routing_reroute_forecast/1",
+        "quantity": "reroute_contribution",
+        "estimator": "gate_transport",
+        "unit": "scalar",
+        "rank": 0,
+        "axes": []
+      }
+    },
+    {
+      "id": "math.partition_mean_tv",
+      "formula": "estimator_mean",
+      "ports": {
+        "response": {
+          "schema": "atlas.partition_response/1",
+          "subject_pointer": "/subject"
+        }
+      },
+      "args": [
+        {
+          "port": "response",
+          "pointer": "/tv",
+          "role": "rows",
+          "quantity": "tv",
+          "estimator": "exact_partition_tilt",
+          "unit": "ratio",
+          "rank": 1,
+          "axes": [
+            "row"
+          ]
+        }
+      ],
+      "output": {
+        "schema": "atlas.partition_mean_tv/1",
+        "quantity": "mean_tv",
+        "estimator": "estimator_mean",
+        "unit": "ratio",
+        "rank": 0,
+        "axes": []
+      }
+    },
+    {
+      "id": "math.partition_max_tv",
+      "formula": "estimator_max",
+      "ports": {
+        "response": {
+          "schema": "atlas.partition_response/1",
+          "subject_pointer": "/subject"
+        }
+      },
+      "args": [
+        {
+          "port": "response",
+          "pointer": "/tv",
+          "role": "rows",
+          "quantity": "tv",
+          "estimator": "exact_partition_tilt",
+          "unit": "ratio",
+          "rank": 1,
+          "axes": [
+            "row"
+          ]
+        }
+      ],
+      "output": {
+        "schema": "atlas.partition_max_tv/1",
+        "quantity": "max_tv",
+        "estimator": "estimator_max",
+        "unit": "ratio",
+        "rank": 0,
+        "axes": []
+      }
+    },
+    {
+      "id": "math.partition_mean_kl",
+      "formula": "estimator_mean",
+      "ports": {
+        "response": {
+          "schema": "atlas.partition_response/1",
+          "subject_pointer": "/subject"
+        }
+      },
+      "args": [
+        {
+          "port": "response",
+          "pointer": "/kl_edited_to_parent",
+          "role": "rows",
+          "quantity": "kl_edited_to_parent",
+          "estimator": "exact_partition_tilt",
+          "unit": "nat",
+          "rank": 1,
+          "axes": [
+            "row"
+          ]
+        }
+      ],
+      "output": {
+        "schema": "atlas.partition_mean_kl/1",
+        "quantity": "mean_kl",
+        "estimator": "estimator_mean",
+        "unit": "nat",
+        "rank": 0,
+        "axes": []
+      }
+    }
+  ]
+}

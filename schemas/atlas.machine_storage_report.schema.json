@@ -1,0 +1,529 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "BaseCodec": {
+      "description": "基础编码器。",
+      "oneOf": [
+        {
+          "description": "每参数一个真实 BF16 code。",
+          "properties": {
+            "kind": {
+              "enum": [
+                "bf16"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "分组仿射整数码，BF16 scale 与 zero-point，codes 按位打包。",
+          "properties": {
+            "bits": {
+              "description": "每 code 位数，支持 2..=8。",
+              "format": "uint32",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "group_size": {
+              "description": "每组参数数。",
+              "format": "uint",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "kind": {
+              "enum": [
+                "group_affine"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "bits",
+            "group_size",
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "一维 Lloyd codebook，BF16 centroids，indices 按位打包。",
+          "properties": {
+            "clusters": {
+              "description": "质心数。",
+              "format": "uint",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "iterations": {
+              "description": "实际 Lloyd 迭代数。",
+              "format": "uint32",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "kind": {
+              "enum": [
+                "codebook"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "clusters",
+            "iterations",
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "截断 SVD 低秩近似：存 U_r/S_r/V_r 的 BF16 因子，重建 U_r·diag(S_r)·V_rᵀ。 与残差级复合可补回截断误差；秩 r 的最优性由 Eckart–Young 定理保证。",
+          "properties": {
+            "kind": {
+              "enum": [
+                "low_rank_svd"
+              ],
+              "type": "string"
+            },
+            "rank": {
+              "description": "保留秩（≥1，实际取 min(rank, min(rows,cols))）。",
+              "format": "uint",
+              "minimum": 0.0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "kind",
+            "rank"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "ByteLedger": {
+      "description": "自描述载荷的分项字节账。",
+      "properties": {
+        "centroids": {
+          "description": "codebook centroids。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "codes": {
+          "description": "主 codes / codebook indices / ternary codes。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "indices": {
+          "description": "稀疏残差索引。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "low_rank_factors": {
+          "description": "低秩 SVD 的 U_r/V_r 因子 BF16 字节；非 SVD 编码为 0，序列化省略以保持旧报告字节兼容。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "low_rank_singular_values": {
+          "description": "低秩 SVD 的奇异值 S_r BF16 字节；同上省略。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "metadata": {
+          "description": "压缩计划 canonical JSON 字节。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "residual_values": {
+          "description": "稀疏 BF16 残差值。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "scales": {
+          "description": "分组 scales。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "shape": {
+          "description": "两个 u64 形状字段。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "zero_points": {
+          "description": "仿射 zero-points。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "centroids",
+        "codes",
+        "indices",
+        "metadata",
+        "residual_values",
+        "scales",
+        "shape",
+        "zero_points"
+      ],
+      "type": "object"
+    },
+    "CompressionMeasurement": {
+      "description": "一个计划在一张张量上的实际重构读数。",
+      "properties": {
+        "bits_per_parameter": {
+          "description": "实际总 bits / 原参数数（包含全部元数据）。",
+          "format": "double",
+          "type": "number"
+        },
+        "byte_ratio_vs_bf16": {
+          "description": "相对同尺寸 BF16 载荷的字节比；不是理论压缩率。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "encode_value_visits": {
+          "description": "编码器实际访问 value 的次数（不是 FLOPs）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "exact_elements": {
+          "description": "f64 位级完全相同的元素数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "ledger": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/ByteLedger"
+            }
+          ],
+          "description": "分项字节账。"
+        },
+        "max_abs_error": {
+          "description": "最大绝对重构误差。",
+          "format": "double",
+          "type": "number"
+        },
+        "original_energy": {
+          "description": "原值平方和，供跨张量聚合。",
+          "format": "double",
+          "type": "number"
+        },
+        "payload_sha256": {
+          "description": "实际载荷 SHA-256。",
+          "type": "string"
+        },
+        "plan_id": {
+          "description": "计划 id。",
+          "type": "string"
+        },
+        "reconstructed_digest": {
+          "description": "实际重构向量的内容摘要。",
+          "type": "string"
+        },
+        "relative_frobenius_error": {
+          "description": "`||重构-原值||_F / ||原值||_F`；零能量原值时为 None。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "rmse": {
+          "description": "重构 RMSE。",
+          "format": "double",
+          "type": "number"
+        },
+        "squared_error": {
+          "description": "平方误差和，供跨张量聚合。",
+          "format": "double",
+          "type": "number"
+        },
+        "total_bytes": {
+          "description": "实际载荷字节数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "bits_per_parameter",
+        "encode_value_visits",
+        "exact_elements",
+        "ledger",
+        "max_abs_error",
+        "original_energy",
+        "payload_sha256",
+        "plan_id",
+        "reconstructed_digest",
+        "rmse",
+        "squared_error",
+        "total_bytes"
+      ],
+      "type": "object"
+    },
+    "CompressionPlan": {
+      "description": "一个可组合的压缩计划。",
+      "properties": {
+        "base": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/BaseCodec"
+            }
+          ],
+          "description": "基础编码。"
+        },
+        "id": {
+          "description": "稳定计划 id。",
+          "type": "string"
+        },
+        "residual": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/ResidualCodec"
+            }
+          ],
+          "description": "残差编码。"
+        }
+      },
+      "required": [
+        "base",
+        "id",
+        "residual"
+      ],
+      "type": "object"
+    },
+    "ResidualCodec": {
+      "description": "叠加在基础重构上的第二级残差编码。",
+      "oneOf": [
+        {
+          "description": "无残差级。",
+          "properties": {
+            "kind": {
+              "enum": [
+                "none"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "每组保留绝对误差最大的若干个 BF16 残差与 u16 组内索引。",
+          "properties": {
+            "group_size": {
+              "description": "每组参数数。",
+              "format": "uint",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "kind": {
+              "enum": [
+                "sparse_bf16"
+              ],
+              "type": "string"
+            },
+            "per_group": {
+              "description": "每组保留数。",
+              "format": "uint",
+              "minimum": 0.0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "group_size",
+            "kind",
+            "per_group"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "每组一个 BF16 尺度，所有残差以 2-bit 三值码保存。",
+          "properties": {
+            "group_size": {
+              "description": "每组参数数。",
+              "format": "uint",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "kind": {
+              "enum": [
+                "group_ternary"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "group_size",
+            "kind"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "StorageRequest": {
+      "description": "存储请求。",
+      "properties": {
+        "plans": {
+          "description": "候选计划；同一批张量上逐一真实执行。",
+          "items": {
+            "$ref": "#/definitions/CompressionPlan"
+          },
+          "type": "array"
+        },
+        "schema": {
+          "description": "契约 id。",
+          "type": "string"
+        },
+        "tensors": {
+          "description": "显式张量。",
+          "items": {
+            "$ref": "#/definitions/StorageTensor"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "plans",
+        "schema",
+        "tensors"
+      ],
+      "type": "object"
+    },
+    "StorageTensor": {
+      "description": "一个显式矩阵张量。split/family 供整机做 dev 选择与 sealed 验证。",
+      "properties": {
+        "cols": {
+          "description": "列数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "family": {
+          "description": "可迁移的结构族，不按具体 tensor id 选择方案。",
+          "type": "string"
+        },
+        "id": {
+          "description": "张量定位 id。",
+          "type": "string"
+        },
+        "rows": {
+          "description": "行数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "split": {
+          "description": "`dev` / `sealed` / 调用方扩展的其它 split。",
+          "type": "string"
+        },
+        "values": {
+          "description": "行主序有限数值。",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "cols",
+        "family",
+        "id",
+        "rows",
+        "split",
+        "values"
+      ],
+      "type": "object"
+    },
+    "TensorStorageReport": {
+      "description": "一张张量上的全部候选计划。",
+      "properties": {
+        "family": {
+          "description": "族与 split 回显。",
+          "type": "string"
+        },
+        "measurements": {
+          "description": "实际候选读数。",
+          "items": {
+            "$ref": "#/definitions/CompressionMeasurement"
+          },
+          "type": "array"
+        },
+        "parameters": {
+          "description": "参数个数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "split": {
+          "description": "数据划分。",
+          "type": "string"
+        },
+        "tensor_id": {
+          "description": "张量 id。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "family",
+        "measurements",
+        "parameters",
+        "split",
+        "tensor_id"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "存储实验报告。",
+  "properties": {
+    "request": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/StorageRequest"
+        }
+      ],
+      "description": "内嵌请求。"
+    },
+    "schema": {
+      "description": "契约 id。",
+      "type": "string"
+    },
+    "storage_digest": {
+      "description": "报告摘要。",
+      "type": "string"
+    },
+    "tensors": {
+      "description": "逐张量报告。",
+      "items": {
+        "$ref": "#/definitions/TensorStorageReport"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "request",
+    "schema",
+    "storage_digest",
+    "tensors"
+  ],
+  "title": "StorageReport",
+  "type": "object"
+}

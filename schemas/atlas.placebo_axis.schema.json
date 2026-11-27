@@ -1,0 +1,28 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "F3 安慰剂维度：构造期锁死真值为零。",
+  "properties": {
+    "kind": {
+      "description": "V1 结构零、V2 零权重通路或 V3 容差效应。",
+      "type": "string"
+    },
+    "name": {
+      "description": "人读名称。",
+      "type": "string"
+    },
+    "tolerance": {
+      "description": "V3 允许的绝对效应容差；V1/V2 不使用。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "kind",
+    "name"
+  ],
+  "title": "PlaceboAxis",
+  "type": "object"
+}

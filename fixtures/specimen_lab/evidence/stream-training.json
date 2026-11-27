@@ -1,0 +1,496 @@
+{
+  "checkpoint_state_sha256": "sha256:4ed6435bb5028029051ad11c7b9c55a0fe5be334ae62bdb8f7c006e06dbc80dc",
+  "sources": {
+    "train": {
+      "sequences": 16,
+      "path": "train.jsonl",
+      "sha256": "1e594823bf6d2f895b388604d9964e2b84066cfcc8030fd9321af6c82f3b1672",
+      "source_panel_sha256": "46a34c96854d4aef0db1294be947fbd141369b9b31c337a03588cb33a6d3c158"
+    },
+    "validation": {
+      "sequences": 24,
+      "path": "validation.jsonl",
+      "sha256": "88556f0a475b6d03e94779d795f49116be2c35d81519bb1ebbf0cf793eb47451",
+      "source_panel_sha256": "24bd707d36dd04e0949a3e9eb810baa04a4899996058b7b8e0182f8bce4a9527"
+    },
+    "audit": {
+      "sequences": 24,
+      "path": "audit.jsonl",
+      "sha256": "669256c97027c137a8bb367a64a18ad94cb9f3e49bd1374632c9ddaacbc3cdfe",
+      "source_panel_sha256": "012ac101486b73eb89123a8d4ed012c0d44680357962b5ad38fe9cbdffcf0171"
+    }
+  },
+  "dense": {
+    "method": "dense",
+    "update": {
+      "committed": true,
+      "chosen_step": 1.0,
+      "train_loss": 2.896784582315013,
+      "train_mass": 50.0,
+      "gradient_norm": 0.09335482403749192,
+      "gradient_scale": 1.0,
+      "edits": [
+        {
+          "parameter": "transformer.ln_f.bias",
+          "aliases": [
+            "transformer.ln_f.bias"
+          ],
+          "shape": [
+            64
+          ],
+          "dtype": "torch.float32",
+          "numel": 64,
+          "before_digest": "sha256:74a8ac0f4fa83b73dee63c2b79f25a2cbb547536c5c2018213fb5d8e4ea3788b",
+          "after_digest": "sha256:cf3792f0750e768a73087000322e02cc7bb6642f32a5647ec0fefb9408a36004",
+          "changed": true
+        }
+      ],
+      "validation_directional_derivative": null,
+      "validation_before": 2.2860965812571035,
+      "validation_after": 2.283669939598379,
+      "candidate_validation_loss": 2.283669939598379,
+      "validation_baseline": {
+        "loss": 2.2860965812571035,
+        "mass": 75.0,
+        "batches": 24,
+        "panel_digest": "37259c336d11afb76b94409261d0e848c304c75e1371c1d758cf85aad512e311",
+        "by_source": {
+          "continuation": 1.7474697759918247,
+          "prefix_echo": 4.440603802318219
+        }
+      },
+      "trials": [
+        {
+          "step": 100.0,
+          "valid": true,
+          "validation": {
+            "loss": 2.3887921278721964,
+            "mass": 75.0,
+            "batches": 24,
+            "panel_digest": "37259c336d11afb76b94409261d0e848c304c75e1371c1d758cf85aad512e311",
+            "by_source": {
+              "continuation": 2.1640837377296216,
+              "prefix_echo": 3.287625688442495
+            }
+          }
+        },
+        {
+          "step": 1.0,
+          "valid": true,
+          "validation": {
+            "loss": 2.283669939598379,
+            "mass": 75.0,
+            "batches": 24,
+            "panel_digest": "37259c336d11afb76b94409261d0e848c304c75e1371c1d758cf85aad512e311",
+            "by_source": {
+              "continuation": 1.7484127330671375,
+              "prefix_echo": 4.424698765723345
+            }
+          }
+        },
+        {
+          "step": 0.1,
+          "valid": true,
+          "validation": {
+            "loss": 2.2858504306913043,
+            "mass": 75.0,
+            "batches": 24,
+            "panel_digest": "37259c336d11afb76b94409261d0e848c304c75e1371c1d758cf85aad512e311",
+            "by_source": {
+              "continuation": 1.747560747192862,
+              "prefix_echo": 4.439009164685073
+            }
+          }
+        },
+        {
+          "step": 0.01,
+          "valid": true,
+          "validation": {
+            "loss": 2.2860719717193083,
+            "mass": 75.0,
+            "batches": 24,
+            "panel_digest": "37259c336d11afb76b94409261d0e848c304c75e1371c1d758cf85aad512e311",
+            "by_source": {
+              "continuation": 1.7474788657777631,
+              "prefix_echo": 4.440444395485489
+            }
+          }
+        }
+      ],
+      "resources": {
+        "objective_calls": 121,
+        "forward_calls": 121,
+        "backward_calls": 1,
+        "validation_backward_calls": 0,
+        "train_microbatches": 1,
+        "peak_saved_tensor_logical_bytes": 45188932,
+        "peak_nonparameter_saved_storage_bytes": 16240388,
+        "activation_offload_bytes": 0,
+        "peak_microbatch_gradient_bytes": 256,
+        "snapshot_bytes": 256,
+        "forward_scope": "model root",
+        "gradient_collection": "release_after_leaf",
+        "gradient_accumulator_bytes": 256,
+        "selected_parameter_bytes": 256
+      },
+      "unconnected_parameters": [],
+      "scope": "weighted SGD on the deterministic evaluation forward; parameter-only transaction"
+    },
+    "audit_before": {
+      "continuation": 2.2925750158727167,
+      "prefix_echo": 4.993902755839129
+    },
+    "audit_after": {
+      "continuation": 2.292817744084944,
+      "prefix_echo": 4.978046328939187
+    },
+    "final_state": "sha256:cc8e900e1d7b78d1a60a8f675860bf9fdf44115cce5437f2fd67a339da1c3a6d",
+    "model_loads": 1,
+    "rss_before_step": {
+      "process_peak_rss_bytes": 420249600
+    },
+    "rss_after_step": {
+      "process_peak_rss_bytes": 915587072
+    },
+    "peak_process_rss_bytes": 915587072,
+    "audit_forwards": 48,
+    "device": "cpu",
+    "torch": "2.8.0+cpu"
+  },
+  "stream": {
+    "method": "stream",
+    "update": {
+      "committed": true,
+      "chosen_step": 1.0,
+      "train_loss": 2.896791790867011,
+      "train_mass": 50.0,
+      "gradient_norm": 0.09335484376188531,
+      "gradient_scale": 1.0,
+      "edits": [
+        {
+          "parameter": "transformer.ln_f.bias",
+          "aliases": [
+            "transformer.ln_f.bias"
+          ],
+          "shape": [
+            64
+          ],
+          "dtype": "torch.float32",
+          "numel": 64,
+          "before_digest": "sha256:74a8ac0f4fa83b73dee63c2b79f25a2cbb547536c5c2018213fb5d8e4ea3788b",
+          "after_digest": "sha256:8d1d40fdd48b5be90d17f6265fe3a190c32fafd919a76b553183d40a79796992",
+          "changed": true
+        }
+      ],
+      "validation_directional_derivative": null,
+      "validation_before": 2.2861029003422386,
+      "validation_after": 2.2836762510301156,
+      "candidate_validation_loss": 2.2836762510301156,
+      "validation_baseline": {
+        "loss": 2.2861029003422386,
+        "mass": 75.0,
+        "batches": 24,
+        "panel_digest": "37259c336d11afb76b94409261d0e848c304c75e1371c1d758cf85aad512e311",
+        "by_source": {
+          "continuation": 1.7474760292460223,
+          "prefix_echo": 4.440610384727106
+        }
+      },
+      "trials": [
+        {
+          "step": 100.0,
+          "valid": true,
+          "validation": {
+            "loss": 2.3888058999907145,
+            "mass": 75.0,
+            "batches": 24,
+            "panel_digest": "37259c336d11afb76b94409261d0e848c304c75e1371c1d758cf85aad512e311",
+            "by_source": {
+              "continuation": 2.1640971814792165,
+              "prefix_echo": 3.2876407740367073
+            }
+          }
+        },
+        {
+          "step": 1.0,
+          "valid": true,
+          "validation": {
+            "loss": 2.2836762510301156,
+            "mass": 75.0,
+            "batches": 24,
+            "panel_digest": "37259c336d11afb76b94409261d0e848c304c75e1371c1d758cf85aad512e311",
+            "by_source": {
+              "continuation": 1.7484189131130283,
+              "prefix_echo": 4.424705602698463
+            }
+          }
+        },
+        {
+          "step": 0.1,
+          "valid": true,
+          "validation": {
+            "loss": 2.2858567882168828,
+            "mass": 75.0,
+            "batches": 24,
+            "panel_digest": "37259c336d11afb76b94409261d0e848c304c75e1371c1d758cf85aad512e311",
+            "by_source": {
+              "continuation": 1.7475670337312625,
+              "prefix_echo": 4.439015806159366
+            }
+          }
+        },
+        {
+          "step": 0.01,
+          "valid": true,
+          "validation": {
+            "loss": 2.28607826474669,
+            "mass": 75.0,
+            "batches": 24,
+            "panel_digest": "37259c336d11afb76b94409261d0e848c304c75e1371c1d758cf85aad512e311",
+            "by_source": {
+              "continuation": 1.7474850938104391,
+              "prefix_echo": 4.440450948491695
+            }
+          }
+        }
+      ],
+      "resources": {
+        "objective_calls": 136,
+        "forward_calls": 138,
+        "backward_calls": 16,
+        "validation_backward_calls": 0,
+        "train_microbatches": 16,
+        "peak_saved_tensor_logical_bytes": 12877508,
+        "peak_nonparameter_saved_storage_bytes": 11204,
+        "activation_offload_bytes": 0,
+        "peak_microbatch_gradient_bytes": 256,
+        "snapshot_bytes": 256,
+        "forward_scope": "declared objective backbone",
+        "gradient_collection": "release_after_leaf",
+        "gradient_accumulator_bytes": 256,
+        "selected_parameter_bytes": 256,
+        "vocabulary_tiles": {
+          "peak_logit_tile_bytes": 10240,
+          "peak_dense_logit_equivalent_bytes": 1005140,
+          "forward_tiles": 13464,
+          "backward_recomputed_tiles": 1584
+        }
+      },
+      "unconnected_parameters": [],
+      "scope": "weighted SGD on the deterministic evaluation forward; parameter-only transaction",
+      "readout_control": {
+        "status": "matched",
+        "max_abs_error": 0.0,
+        "positions": 4,
+        "vocabulary": 50257,
+        "native_control_logit_bytes": 804112,
+        "scope": "supplied control inputs"
+      }
+    },
+    "audit_before": {
+      "continuation": 2.2925750158727167,
+      "prefix_echo": 4.993902755839129
+    },
+    "audit_after": {
+      "continuation": 2.292817745699237,
+      "prefix_echo": 4.978046540659852
+    },
+    "final_state": "sha256:2a6e8a1fb66b5e5ed0a2319542d62a2f6f0066a04b0f53910621e2a6c6298c0b",
+    "model_loads": 1,
+    "rss_before_step": {
+      "process_peak_rss_bytes": 420163584
+    },
+    "rss_after_step": {
+      "process_peak_rss_bytes": 420306944
+    },
+    "peak_process_rss_bytes": 420306944,
+    "audit_forwards": 48,
+    "device": "cpu",
+    "torch": "2.8.0+cpu"
+  },
+  "comparison": {
+    "selected_parameter_max_abs": 6.556510925292969e-07,
+    "training_loss_abs": 7.208551997983648e-06,
+    "gradient_norm_abs": 1.9724393396369777e-08,
+    "same_selected_step": true,
+    "peak_rss_difference_bytes": 495280128
+  },
+  "scope": "CPU weighted teacher-forced SGD, one model load per isolated arm; process peak includes interpreter, model and backend; saved-tensor bytes are measured separately",
+  "native_backtrack": {
+    "committed": true,
+    "chosen_step": 10.0,
+    "train_loss": 2.896791790867011,
+    "train_mass": 50.0,
+    "gradient_norm": 0.09335484376188531,
+    "gradient_scale": 1.0,
+    "edits": [
+      {
+        "parameter": "transformer.ln_f.bias",
+        "aliases": [
+          "transformer.ln_f.bias"
+        ],
+        "shape": [
+          64
+        ],
+        "dtype": "torch.float32",
+        "numel": 64,
+        "before_digest": "sha256:74a8ac0f4fa83b73dee63c2b79f25a2cbb547536c5c2018213fb5d8e4ea3788b",
+        "after_digest": "sha256:f6f926f8f2ae616b2f2c2eb008fb3088ffd15f4e833cc36fca5cd811340ba33a",
+        "changed": true
+      }
+    ],
+    "validation_directional_derivative": -0.0024617184198849175,
+    "validation_before": 2.2861029003422386,
+    "validation_after": 2.2649579975964964,
+    "candidate_validation_loss": 2.2649579975964964,
+    "validation_baseline": {
+      "loss": 2.2861029003422386,
+      "mass": 75.0,
+      "batches": 24,
+      "panel_digest": "37259c336d11afb76b94409261d0e848c304c75e1371c1d758cf85aad512e311",
+      "by_source": {
+        "continuation": 1.7474760292460223,
+        "prefix_echo": 4.440610384727106
+      }
+    },
+    "trials": [
+      {
+        "step": 100.0,
+        "valid": false,
+        "validation": {
+          "loss": 2.3888058999907145,
+          "mass": 75.0,
+          "batches": 24,
+          "panel_digest": "37259c336d11afb76b94409261d0e848c304c75e1371c1d758cf85aad512e311",
+          "by_source": {
+            "continuation": 2.1640971814792165,
+            "prefix_echo": 3.2876407740367073
+          }
+        },
+        "linearized_validation_loss": 2.039931058353747,
+        "validation_taylor_residual": 0.3488748416369676
+      },
+      {
+        "step": 10.0,
+        "valid": true,
+        "validation": {
+          "loss": 2.2649579975964964,
+          "mass": 75.0,
+          "batches": 24,
+          "panel_digest": "37259c336d11afb76b94409261d0e848c304c75e1371c1d758cf85aad512e311",
+          "by_source": {
+            "continuation": 1.759788339869297,
+            "prefix_echo": 4.285636628505293
+          }
+        },
+        "linearized_validation_loss": 2.2614857161433894,
+        "validation_taylor_residual": 0.0034722814531069623
+      }
+    ],
+    "resources": {
+      "objective_calls": 88,
+      "forward_calls": 91,
+      "backward_calls": 40,
+      "validation_backward_calls": 24,
+      "train_microbatches": 16,
+      "peak_saved_tensor_logical_bytes": 12877508,
+      "peak_nonparameter_saved_storage_bytes": 11204,
+      "activation_offload_bytes": 0,
+      "peak_microbatch_gradient_bytes": 256,
+      "snapshot_bytes": 256,
+      "forward_scope": "declared objective backbone and native discovery control",
+      "gradient_collection": "release_after_leaf",
+      "gradient_accumulator_bytes": 256,
+      "selected_parameter_bytes": 256,
+      "vocabulary_tiles": {
+        "peak_logit_tile_bytes": 10240,
+        "peak_dense_logit_equivalent_bytes": 1005140,
+        "forward_tiles": 8712,
+        "backward_recomputed_tiles": 3960
+      },
+      "discovery_control_calls": 1
+    },
+    "unconnected_parameters": [],
+    "scope": "weighted SGD on the deterministic evaluation forward; parameter-only transaction",
+    "readout_control": {
+      "status": "matched",
+      "max_abs_error": 0.0,
+      "positions": 4,
+      "vocabulary": 50257,
+      "native_control_logit_bytes": 804112,
+      "scope": "supplied control inputs"
+    },
+    "readout_discovery": {
+      "output_path": [
+        "logits"
+      ],
+      "shape": [
+        1,
+        4,
+        50257
+      ],
+      "dtype": "torch.float32",
+      "matching_visits": [
+        {
+          "module": "lm_head",
+          "visit": 1
+        }
+      ],
+      "criterion": "same tensor object as returned scores on this forward",
+      "n_forward": 1,
+      "training": false,
+      "matching_affine_paths": [
+        {
+          "backbone": "transformer",
+          "hidden": [
+            "last_hidden_state"
+          ],
+          "head": "lm_head",
+          "input_style": "positional",
+          "body_options": {
+            "past_key_values": null,
+            "attention_mask": null,
+            "token_type_ids": null,
+            "position_ids": null,
+            "inputs_embeds": null,
+            "use_cache": false,
+            "output_attentions": null,
+            "output_hidden_states": null,
+            "return_dict": true
+          }
+        }
+      ],
+      "affine_paths": [
+        {
+          "backbone": "transformer",
+          "hidden": [
+            "last_hidden_state"
+          ],
+          "head": "lm_head",
+          "input_style": "positional",
+          "body_options": {
+            "past_key_values": null,
+            "attention_mask": null,
+            "token_type_ids": null,
+            "position_ids": null,
+            "inputs_embeds": null,
+            "use_cache": false,
+            "output_attentions": null,
+            "output_hidden_states": null,
+            "return_dict": true
+          }
+        }
+      ],
+      "route": "tiled affine"
+    },
+    "resident_scope": "current Worker process",
+    "native_observation_events": 19
+  },
+  "reference": {
+    "checkpoint": "roneneldan/TinyStories-1M",
+    "revision": "77f1b168e219585646439073245fe87e56b3023e",
+    "corpus": "roneneldan/TinyStories, TinyStoriesV2-GPT4-valid.txt, revision f54c09fd23315a6f9c86f9dc80f725de7d8f9c64, first 131072 bytes; earlier future-query research panels reused without a quality-generalization claim",
+    "parameter": "transformer.ln_f.bias",
+    "method": "Full-vocabulary weighted SGD; affine readout log-sum-exp across vocabulary tiles with recomputation on backward; heldout measured tangent and Armijo correction"
+  }
+}

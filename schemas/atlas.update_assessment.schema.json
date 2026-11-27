@@ -1,0 +1,388 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "ConclusionRecord": {
+      "description": "一条已成立的结论。\n\n`margin` 是结论方自己声明的容许偏移；没有它就没有「有界复用」可谈。 `dependencies_complete` 是结论方对「依赖清单是否声明完整」的自我声明， Atlas 不替它推断。",
+      "properties": {
+        "dependencies": {
+          "default": [],
+          "description": "结论声明依赖的 facet 清单。",
+          "items": {
+            "$ref": "#/definitions/DependencyFacet"
+          },
+          "type": "array"
+        },
+        "dependencies_complete": {
+          "description": "依赖清单是否声明完整；`false` 时不能主张「与变更无交集」。",
+          "type": "boolean"
+        },
+        "evidence": {
+          "default": [],
+          "description": "支撑这条结论的产物引用。",
+          "items": {
+            "$ref": "#/definitions/EvidenceRef"
+          },
+          "type": "array"
+        },
+        "id": {
+          "description": "结论 id。",
+          "type": "string"
+        },
+        "level": {
+          "description": "结论级别（`observation` / `mechanism` / 任意自报名）。",
+          "type": "string"
+        },
+        "margin": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/NumberRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "结论方声明的容许偏移。"
+        },
+        "schema": {
+          "description": "契约 id；必须是 `atlas.conclusion_record/1`。",
+          "type": "string"
+        },
+        "statement": {
+          "description": "结论陈述；只登记，不由 Atlas 解析。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "dependencies_complete",
+        "id",
+        "level",
+        "schema",
+        "statement"
+      ],
+      "type": "object"
+    },
+    "ContentRef": {
+      "description": "外部输入的内容身份：`kind` 是自报的摘要种类，`value` 是摘要本身。\n\n两者都来自声明方。Atlas 从不伪造摘要，也从不因为缺少摘要就假设内容不变； 读不到内容时把 `value` 声明成 [`ContentRef::UNKNOWN`]。",
+      "properties": {
+        "kind": {
+          "description": "内容身份的种类（`weights_sha256` / `state_dict_sha256` / 任意自报名）。",
+          "type": "string"
+        },
+        "value": {
+          "description": "内容身份的值；未知时写 [`ContentRef::UNKNOWN`]，不得留空冒充已知。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "value"
+      ],
+      "type": "object"
+    },
+    "DependencyFacet": {
+      "description": "一个依赖面：某个 facet 指向某个对象，并带它声明时的内容身份。\n\n结论的依赖记录与变更的 `changed` 名单共用这个类型，「相交」判定因此只写一遍， 两侧不会各抄一份字段。",
+      "properties": {
+        "content": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/ContentRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "依赖方声明的内容身份；缺失表示「不知道变没变」，按变化处理。"
+        },
+        "id": {
+          "description": "被依赖对象的 id。",
+          "type": "string"
+        },
+        "kind": {
+          "description": "facet 种类（`model` / `corpus` / `condition` / 任意自报名）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "kind"
+      ],
+      "type": "object"
+    },
+    "EvidenceRef": {
+      "description": "一份外部产物的引用：谁产的、按什么契约、摘要是什么。",
+      "properties": {
+        "digest": {
+          "description": "产物内容摘要；缺失表示这条引用不可核对。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "id": {
+          "description": "产物定位符（路径 / id / uri）。",
+          "type": "string"
+        },
+        "schema": {
+          "description": "产物契约 id（`atlas.backend_result/1` 等）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "schema"
+      ],
+      "type": "object"
+    },
+    "ModelChange": {
+      "description": "一次声明出来的模型变化。",
+      "properties": {
+        "change_kind": {
+          "description": "变更种类（`parameter_update` / `corpus_swap` / 任意自报名）。",
+          "type": "string"
+        },
+        "changed": {
+          "default": [],
+          "description": "变更方声明的 changed facets；其 `content` 是变更**后**的身份。",
+          "items": {
+            "$ref": "#/definitions/DependencyFacet"
+          },
+          "type": "array"
+        },
+        "declared_bound": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/NumberRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "变更方声明的变化上界；缺它就只能重测。"
+        },
+        "from": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/ContentRef"
+            }
+          ],
+          "description": "变更前的模型内容身份。"
+        },
+        "id": {
+          "description": "变更 id。",
+          "type": "string"
+        },
+        "schema": {
+          "description": "契约 id；必须是 `atlas.model_change/1`。",
+          "type": "string"
+        },
+        "to": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/ContentRef"
+            }
+          ],
+          "description": "变更后的模型内容身份。"
+        }
+      },
+      "required": [
+        "change_kind",
+        "from",
+        "id",
+        "schema",
+        "to"
+      ],
+      "type": "object"
+    },
+    "NumberRef": {
+      "description": "调用方声明的一个数：值 + 单位 + 出处。\n\n界、margin、精度要求都用它。Atlas 不推断数值界，所以每个数都要带上是谁声明的 （`declared_by`）和从哪儿来的（`reference`），否则它只是一个裸数字。",
+      "properties": {
+        "declared_by": {
+          "description": "谁声明的（人 / 脚本 / 上游组件）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reference": {
+          "description": "这个数从哪份产物 / 哪个引用读来。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "unit": {
+          "description": "单位标签；无量纲时省略。两侧单位可比才允许比较。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "value": {
+          "description": "声明的数值。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "value"
+      ],
+      "type": "object"
+    },
+    "RevalidationRequest": {
+      "description": "`envelope.revalidate` 的请求。",
+      "properties": {
+        "change": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/ModelChange"
+            }
+          ],
+          "description": "声明出来的变更。"
+        },
+        "conclusion": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/ConclusionRecord"
+            }
+          ],
+          "description": "待复核的结论。"
+        },
+        "id": {
+          "description": "请求 id。",
+          "type": "string"
+        },
+        "schema": {
+          "description": "契约 id；必须是 `atlas.revalidation_request/1`。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "change",
+        "conclusion",
+        "id",
+        "schema"
+      ],
+      "type": "object"
+    },
+    "ValidityStatus": {
+      "description": "`envelope.revalidate` 的判定。",
+      "oneOf": [
+        {
+          "description": "依赖声明完整，且与变更无交集。",
+          "enum": [
+            "unaffected"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "有交集，但声明界不超过声明 margin。",
+          "enum": [
+            "bounded"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "必须重测：依赖不完整、缺界 / 缺 margin，或界超过 margin。",
+          "enum": [
+            "must_remeasure"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "声明自相矛盾（值为负）、内容未知、没有可判定的变更或单位不可比。",
+          "enum": [
+            "undetermined"
+          ],
+          "type": "string"
+        }
+      ]
+    }
+  },
+  "description": "`envelope.revalidate` 的产物。",
+  "properties": {
+    "bound": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/NumberRef"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "参与比较的声明界。"
+    },
+    "caveat": {
+      "description": "这份产物不主张的东西。",
+      "type": "string"
+    },
+    "conclusion": {
+      "description": "被复核的结论 id。",
+      "type": "string"
+    },
+    "id": {
+      "description": "产物 id。",
+      "type": "string"
+    },
+    "margin": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/NumberRef"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "参与比较的声明 margin。"
+    },
+    "overlap": {
+      "default": [],
+      "description": "与变更相交的依赖，写成 `kind:id`。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "provenance": {
+      "description": "判定消费了哪些声明。"
+    },
+    "reasons": {
+      "default": [],
+      "description": "判定原因；每条判定都必须可读出为什么。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "request": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/RevalidationRequest"
+        }
+      ],
+      "description": "复算依据：结论记录与变更声明原文。"
+    },
+    "schema": {
+      "description": "契约 id；必须是 `atlas.update_assessment/1`。",
+      "type": "string"
+    },
+    "status": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ValidityStatus"
+        }
+      ],
+      "description": "判定。"
+    }
+  },
+  "required": [
+    "caveat",
+    "conclusion",
+    "id",
+    "provenance",
+    "request",
+    "schema",
+    "status"
+  ],
+  "title": "UpdateAssessment",
+  "type": "object"
+}

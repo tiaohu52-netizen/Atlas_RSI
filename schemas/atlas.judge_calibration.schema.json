@@ -1,0 +1,142 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "CalibrationCase": {
+      "description": "一个封存校准样本及其裁判判定。",
+      "properties": {
+        "case_id": {
+          "description": "样本 id（唯一）。",
+          "type": "string"
+        },
+        "evidence": {
+          "description": "证据指针（封存样本 + 裁判输出）。",
+          "type": "string"
+        },
+        "judge_verdict": {
+          "description": "裁判判定（[`JUDGE_VERDICTS`] 之一）。",
+          "type": "string"
+        },
+        "kind": {
+          "description": "样本类别（[`CASE_KINDS`] 之一）。",
+          "type": "string"
+        },
+        "rule_family": {
+          "description": "规则族（哪族规则受测）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "case_id",
+        "evidence",
+        "judge_verdict",
+        "kind",
+        "rule_family"
+      ],
+      "type": "object"
+    },
+    "RateEstimate": {
+      "description": "一个率的点估计 + Wilson 置信区间。",
+      "properties": {
+        "ci_high": {
+          "description": "置信区间上界。",
+          "format": "double",
+          "type": "number"
+        },
+        "ci_low": {
+          "description": "置信区间下界。",
+          "format": "double",
+          "type": "number"
+        },
+        "n": {
+          "description": "样本量。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "rate": {
+          "description": "点估计（successes / n）。",
+          "format": "double",
+          "type": "number"
+        },
+        "successes": {
+          "description": "事件发生数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "ci_high",
+        "ci_low",
+        "n",
+        "rate",
+        "successes"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "`atlas.judge_calibration/1` 根对象。",
+  "properties": {
+    "cases": {
+      "description": "逐例结果。",
+      "items": {
+        "$ref": "#/definitions/CalibrationCase"
+      },
+      "type": "array"
+    },
+    "code_version": {
+      "description": "裁判代码版本（校准仅对此版本有效）。",
+      "type": "string"
+    },
+    "false_accept": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/RateEstimate"
+        }
+      ],
+      "description": "误收率（已知坏被放行）。"
+    },
+    "false_reject": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/RateEstimate"
+        }
+      ],
+      "description": "漏收率（已知好被拒绝）。"
+    },
+    "generator": {
+      "description": "生产者脚本。",
+      "type": "string"
+    },
+    "generator_version": {
+      "description": "生产者版本。",
+      "type": "string"
+    },
+    "schema": {
+      "description": "格式版本。",
+      "type": "string"
+    },
+    "sealed_set_digest": {
+      "description": "封存集摘要（只读样本的身份）。",
+      "type": "string"
+    },
+    "z": {
+      "description": "置信区间所用正态分位数（调用方声明）。",
+      "format": "double",
+      "type": "number"
+    }
+  },
+  "required": [
+    "cases",
+    "code_version",
+    "false_accept",
+    "false_reject",
+    "generator",
+    "generator_version",
+    "schema",
+    "sealed_set_digest",
+    "z"
+  ],
+  "title": "JudgeCalibration",
+  "type": "object"
+}

@@ -1,0 +1,141 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "AxisDecl": {
+      "description": "一条轴的声明。**没有任何默认值**：方向、量子必须逐项给出。",
+      "properties": {
+        "direction": {
+          "description": "方向：`\"max\"` / `\"min\"`。",
+          "type": "string"
+        },
+        "id": {
+          "description": "轴标识（调用方命名；内核只用于寻址与报告）。",
+          "type": "string"
+        },
+        "quantum": {
+          "description": "分辨率量子，必须有限且 `> 0`。",
+          "format": "double",
+          "type": "number"
+        },
+        "unit": {
+          "description": "单位标识（原样进报告；内核不做单位换算）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "direction",
+        "id",
+        "quantum"
+      ],
+      "type": "object"
+    },
+    "CandidateDecl": {
+      "description": "一个候选。",
+      "properties": {
+        "id": {
+          "description": "候选 id。",
+          "type": "string"
+        },
+        "readings": {
+          "default": [],
+          "description": "逐轴读数（缺项 = 该轴不在该候选的剖面里，是 scope 边界，不是缺口）。",
+          "items": {
+            "$ref": "#/definitions/ReadingDecl"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    },
+    "ReadingDecl": {
+      "description": "一条轴读数。",
+      "properties": {
+        "axis": {
+          "description": "轴标识。",
+          "type": "string"
+        },
+        "caliber": {
+          "description": "口径摘要（上游算好的 digest；内核只判字符串相等）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "value": {
+          "description": "读数值。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "axis",
+        "value"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "请求（输入端口 `atlas.order_request/1`）。",
+  "properties": {
+    "axes": {
+      "description": "轴声明（非空、id 唯一）。",
+      "items": {
+        "$ref": "#/definitions/AxisDecl"
+      },
+      "type": "array"
+    },
+    "candidates": {
+      "default": [],
+      "description": "候选集。",
+      "items": {
+        "$ref": "#/definitions/CandidateDecl"
+      },
+      "type": "array"
+    },
+    "check_budget": {
+      "description": "全局传递性三元组检查预算（`n^3` 上限）。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "id": {
+      "description": "预算 id。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "max_slices": {
+      "description": "切片枚举预算（轴子集 × 口径分组的总数上限）。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "reference": {
+      "description": "可选参照（原样进 provenance）。"
+    },
+    "schema": {
+      "description": "契约标识。",
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "axes"
+  ],
+  "title": "OrderRequest",
+  "type": "object"
+}

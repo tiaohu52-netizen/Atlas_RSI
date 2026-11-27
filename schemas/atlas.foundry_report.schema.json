@@ -1,0 +1,333 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "CaseAssessment": {
+      "description": "用例级判定：由既有 `envelope.assess` 对「回收 margin ≤ 容差」谓词求值。",
+      "properties": {
+        "blocked": {
+          "default": [],
+          "description": "存在但不满足的 requirement id。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "envelope": {
+          "description": "envelope id。",
+          "type": "string"
+        },
+        "id": {
+          "description": "判定产物 id。",
+          "type": "string"
+        },
+        "missing": {
+          "default": [],
+          "description": "缺失的 requirement id。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "request_id": {
+          "description": "`envelope.assess` 请求 id。",
+          "type": "string"
+        },
+        "satisfied": {
+          "default": [],
+          "description": "满足的 requirement id。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "status": {
+          "description": "`answerable` / `insufficient` / `undetermined` / `invalid`。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "envelope",
+        "id",
+        "request_id",
+        "status"
+      ],
+      "type": "object"
+    },
+    "FoundryCase": {
+      "description": "一个回收用例。",
+      "properties": {
+        "assessment": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/CaseAssessment"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "用例级 `envelope.assess` 判定（种植用例必需；null 对照没有回收断言）。"
+        },
+        "case_id": {
+          "description": "用例 id（causal_head / task_vector / known_spectrum / merge …）。",
+          "type": "string"
+        },
+        "mode": {
+          "description": "`planted` 或 `null`。",
+          "type": "string"
+        },
+        "null_of": {
+          "description": "null 对照对应的种植用例 id。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "relationship": {
+          "description": "被检验的关系（自由串，如 `ablation_zero` / `function_vector_norm`）。",
+          "type": "string"
+        },
+        "rows": {
+          "description": "逐量回收行。",
+          "items": {
+            "$ref": "#/definitions/RecoveryRow"
+          },
+          "type": "array"
+        },
+        "sessions": {
+          "default": [],
+          "description": "参与该用例的 session / 工件指针。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "case_id",
+        "mode",
+        "relationship",
+        "rows"
+      ],
+      "type": "object"
+    },
+    "RecoveryRow": {
+      "description": "一条回收行。",
+      "properties": {
+        "evidence_surface": {
+          "description": "读数来自哪个证据面，由生产者声明（词表开放：`worker_capture` 表示一次真实前向， `static_tensor` 表示静态张量分量，`declared_index` 表示容器索引面……）。 规则不能验声明是否说谎（那是 provenance 的责任），但要求声明存在、 且与 session 指针一致：**带 session 的读数才来自一次真实执行**。",
+          "type": "string"
+        },
+        "expected": {
+          "description": "种植真值（缺 = 真值没有声明这个量）。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "location": {
+          "description": "位置（与真值行一致）。",
+          "type": "string"
+        },
+        "measured": {
+          "description": "Atlas 测量值（缺 = 没测到）。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "provenance": {
+          "description": "测量出处（session id / artifact 路径 / 组件调用）。",
+          "type": "string"
+        },
+        "quantity": {
+          "description": "量的名字（与真值行一致）。",
+          "type": "string"
+        },
+        "session": {
+          "description": "测量所用的 session（可选）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "status": {
+          "description": "判定状态。",
+          "type": "string"
+        },
+        "tolerance": {
+          "description": "容差（缺 = 没有可声明来源）。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "tolerance_source": {
+          "description": "容差来源。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "truth_ref": {
+          "description": "真值 artifact 指针（`<path>#/<row>`）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "evidence_surface",
+        "location",
+        "provenance",
+        "quantity",
+        "status"
+      ],
+      "type": "object"
+    },
+    "ReportCounts": {
+      "description": "报告计数（必须与逐行重算一致）。",
+      "properties": {
+        "mismatch": {
+          "description": "`mismatch` 行数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "needs_backend": {
+          "description": "`needs_backend` 行数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "no_session_rows": {
+          "description": "不带 session 的行数：静态张量面或声明面的读数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "null_cases": {
+          "description": "null 对照用例数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "planted_cases": {
+          "description": "种植用例数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "recovered": {
+          "description": "`recovered` 行数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "refuted": {
+          "description": "`refuted` 行数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "rows": {
+          "description": "总行数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "session_backed_rows": {
+          "description": "带执行 session 的行数：读数来自一次真实执行（前向 / 抽头）。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "undetermined": {
+          "description": "`undetermined` 行数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "mismatch",
+        "needs_backend",
+        "no_session_rows",
+        "null_cases",
+        "planted_cases",
+        "recovered",
+        "refuted",
+        "rows",
+        "session_backed_rows",
+        "undetermined"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "`atlas.foundry_report/1` 根对象。",
+  "properties": {
+    "cases": {
+      "description": "用例列表。",
+      "items": {
+        "$ref": "#/definitions/FoundryCase"
+      },
+      "type": "array"
+    },
+    "counts": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ReportCounts"
+        }
+      ],
+      "description": "计数。"
+    },
+    "created_at": {
+      "description": "生成时间（可选，仅作记录）。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "generator": {
+      "description": "生产者名。",
+      "type": "string"
+    },
+    "generator_version": {
+      "description": "生产者版本。",
+      "type": "string"
+    },
+    "note": {
+      "description": "说明（可选）。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "格式版本。",
+      "type": "string"
+    },
+    "spec_digest": {
+      "description": "规格文件摘要。",
+      "type": "string"
+    },
+    "truth_digest": {
+      "description": "真值文件摘要。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "cases",
+    "counts",
+    "generator",
+    "generator_version",
+    "schema",
+    "spec_digest",
+    "truth_digest"
+  ],
+  "title": "FoundryReport",
+  "type": "object"
+}

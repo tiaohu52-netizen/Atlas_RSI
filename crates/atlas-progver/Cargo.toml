@@ -1,0 +1,20 @@
+[package]
+name = "atlas-progver"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "程序验证与程序逻辑（Hoare/分离逻辑/WP）；零模型、零 payload"
+
+[features]
+default = ["schema"]
+schema = ["dep:schemars"]
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+schemars = { workspace = true, optional = true }
+
+[dev-dependencies]
+serde_json = { workspace = true }
+atlas-formula = { path = "../atlas-formula" }

@@ -1,0 +1,105 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "AxisTwin": {
+      "description": "一对单轴孪生：除 `axis` 外规格相同，各自的前向指纹。",
+      "properties": {
+        "axis": {
+          "description": "被检验的轴名（`norm_kind` / `norm_placement` / `activation` / `attention_kind`）。",
+          "type": "string"
+        },
+        "left_fingerprint": {
+          "description": "左侧前向指纹（`sha256:...`）。",
+          "type": "string"
+        },
+        "left_spec": {
+          "description": "左侧规格 id。",
+          "type": "string"
+        },
+        "left_value": {
+          "description": "左侧轴取值。",
+          "type": "string"
+        },
+        "realized": {
+          "description": "两侧指纹不同即该轴进入计算图。",
+          "type": "boolean"
+        },
+        "right_fingerprint": {
+          "description": "右侧前向指纹（`sha256:...`）。",
+          "type": "string"
+        },
+        "right_spec": {
+          "description": "右侧规格 id。",
+          "type": "string"
+        },
+        "right_value": {
+          "description": "右侧轴取值。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "axis",
+        "left_fingerprint",
+        "left_spec",
+        "left_value",
+        "realized",
+        "right_fingerprint",
+        "right_spec",
+        "right_value"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "`atlas.foundry_axis_twins/1` 根对象。",
+  "properties": {
+    "axes": {
+      "description": "声明要检验的轴集合；每个轴至少要有一对孪生。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "generator": {
+      "description": "产者脚本。",
+      "type": "string"
+    },
+    "generator_version": {
+      "description": "产者版本。",
+      "type": "string"
+    },
+    "input_ids": {
+      "description": "指纹用的输入 token。",
+      "items": {
+        "format": "int64",
+        "type": "integer"
+      },
+      "type": "array"
+    },
+    "pairs": {
+      "description": "逐对指纹。",
+      "items": {
+        "$ref": "#/definitions/AxisTwin"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "description": "格式版本。",
+      "type": "string"
+    },
+    "spec_digest": {
+      "description": "参与检验的规格摘要（锁定输入）。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "axes",
+    "generator",
+    "generator_version",
+    "input_ids",
+    "pairs",
+    "schema",
+    "spec_digest"
+  ],
+  "title": "AxisTwins",
+  "type": "object"
+}

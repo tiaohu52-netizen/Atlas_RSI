@@ -1,0 +1,367 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "CaptureRunRef": {
+      "description": "Identity of the execution a declaration is bound to.",
+      "properties": {
+        "context_digest": {
+          "description": "Digest of the observation context. Both fields are required when present.",
+          "type": "string"
+        },
+        "realization": {
+          "description": "Immutable realization identity.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "context_digest",
+        "realization"
+      ],
+      "type": "object"
+    },
+    "HardwareTap": {
+      "description": "One hardware counter bound to the same execution.",
+      "properties": {
+        "aggregation": {
+          "description": "Aggregation across repetitions (`sum`, `max`, ...).",
+          "type": "string"
+        },
+        "counter": {
+          "description": "Open counter name (`device.kernel_time_us`, ...).",
+          "type": "string"
+        },
+        "device": {
+          "description": "Device identity; cross-device comparison needs it.",
+          "type": "string"
+        },
+        "scope": {
+          "description": "What the counter is scoped to (`run`, `op:<node>`, ...).",
+          "type": "string"
+        }
+      },
+      "required": [
+        "aggregation",
+        "counter",
+        "device",
+        "scope"
+      ],
+      "type": "object"
+    },
+    "InterventionSpec": {
+      "description": "One serializable intervention, composed by explicit order.",
+      "properties": {
+        "id": {
+          "description": "Stable intervention id.",
+          "type": "string"
+        },
+        "kind": {
+          "description": "Open operation name (`zero`, `replace`, `scale`, ...).",
+          "type": "string"
+        },
+        "meta": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "Open parameters for the executor; Atlas never interprets them.",
+          "type": "object"
+        },
+        "order": {
+          "description": "Explicit application order; lower runs first.",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "parallel_group": {
+          "description": "Interventions sharing a group are applied together.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "target": {
+          "description": "Tap id this intervention applies to.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "order",
+        "target"
+      ],
+      "type": "object"
+    },
+    "PayloadMode": {
+      "description": "Payload retention mode.",
+      "oneOf": [
+        {
+          "description": "Only summary statistics are returned.",
+          "enum": [
+            "summary"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "An addressed slice is retained.",
+          "enum": [
+            "slice"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "The addressed tensor is retained in full.",
+          "enum": [
+            "full"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "TapIndex": {
+      "description": "Index or inclusive range. `All` is deliberately not expressible.",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "description": "One position (negative indices count from the end).",
+          "properties": {
+            "at": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "at"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Inclusive `start..=end` range.",
+          "properties": {
+            "range": {
+              "properties": {
+                "end": {
+                  "description": "Last index, inclusive.",
+                  "format": "int64",
+                  "type": "integer"
+                },
+                "start": {
+                  "description": "First index.",
+                  "format": "int64",
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "end",
+                "start"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "range"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "TapPayload": {
+      "description": "Declared payload budget.",
+      "properties": {
+        "max_bytes": {
+          "description": "Byte budget for retained payloads; zero only for `summary`.",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "mode": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/PayloadMode"
+            }
+          ],
+          "description": "What the executor is allowed to retain."
+        }
+      },
+      "required": [
+        "max_bytes",
+        "mode"
+      ],
+      "type": "object"
+    },
+    "TapPhase": {
+      "description": "Phase of an event a tap observes.",
+      "oneOf": [
+        {
+          "description": "Before any intervention is applied.",
+          "enum": [
+            "before"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "After the declared intervention was applied.",
+          "enum": [
+            "after_intervention"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "TapSelector": {
+      "description": "One axis selector: an axis name plus an explicit index or range.",
+      "properties": {
+        "axis": {
+          "description": "Axis name in the tensor's declared frame.",
+          "type": "string"
+        },
+        "index": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/TapIndex"
+            }
+          ],
+          "description": "Index or inclusive range on that axis."
+        }
+      },
+      "required": [
+        "axis",
+        "index"
+      ],
+      "type": "object"
+    },
+    "TapSpec": {
+      "description": "One addressed tensor tap.\n\n地址用 `tensor` + 可选 `frame` + 显式 `selectors`：`selectors` 为空即 「整张量」，本模块一律拒绝。",
+      "properties": {
+        "frame": {
+          "description": "Coordinate frame of the tensor address, when the executor can state one.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "id": {
+          "description": "Stable tap id, unique within the declaration.",
+          "type": "string"
+        },
+        "meta": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "Open per-tap metadata.",
+          "type": "object"
+        },
+        "payload": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/TapPayload"
+            }
+          ],
+          "description": "How much payload may be retained."
+        },
+        "selectors": {
+          "description": "Explicit axis selectors; at least one is required.",
+          "items": {
+            "$ref": "#/definitions/TapSelector"
+          },
+          "type": "array"
+        },
+        "summary": {
+          "default": [],
+          "description": "Summary statistics the executor must compute on device.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "tensor": {
+          "description": "Tensor address (never a value).",
+          "type": "string"
+        },
+        "when": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/TapWhen"
+            }
+          ],
+          "description": "Execution point the tap is bound to."
+        }
+      },
+      "required": [
+        "id",
+        "payload",
+        "selectors",
+        "tensor",
+        "when"
+      ],
+      "type": "object"
+    },
+    "TapWhen": {
+      "description": "Execution point a tap is bound to.",
+      "properties": {
+        "event": {
+          "description": "Event id this tap is attached to.",
+          "type": "string"
+        },
+        "phase": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/TapPhase"
+            }
+          ],
+          "description": "Phase within that event."
+        }
+      },
+      "required": [
+        "event",
+        "phase"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "A capture plan, declared before execution and checked without running it.",
+  "properties": {
+    "hardware": {
+      "default": [],
+      "description": "Hardware counters bound to the same execution; never activation values.",
+      "items": {
+        "$ref": "#/definitions/HardwareTap"
+      },
+      "type": "array"
+    },
+    "interventions": {
+      "default": [],
+      "description": "Interventions composed by explicit order and optional parallel group.",
+      "items": {
+        "$ref": "#/definitions/InterventionSpec"
+      },
+      "type": "array"
+    },
+    "run_ref": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/CaptureRunRef"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Execution identity, when the declaration is bound to one."
+    },
+    "schema": {
+      "description": "Schema id; must equal [`SCHEMA_CAPTURE_TAPS`].",
+      "type": "string"
+    },
+    "taps": {
+      "description": "Addressed tensor taps. The executor must not add or drop entries silently.",
+      "items": {
+        "$ref": "#/definitions/TapSpec"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema",
+    "taps"
+  ],
+  "title": "CaptureDeclaration",
+  "type": "object"
+}

@@ -1,0 +1,442 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "BackendGap": {
+      "description": "一个具名缺口。",
+      "properties": {
+        "id": {
+          "description": "缺的 schema、访问面或估计器 id（开放词表）。",
+          "type": "string"
+        },
+        "kind": {
+          "description": "`schema` / `surface` / `estimator`。",
+          "type": "string"
+        },
+        "required_by": {
+          "description": "哪些 operation 需要它。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "required_by"
+      ],
+      "type": "object"
+    },
+    "BackendProposal": {
+      "description": "一条由地图行导出的后端提案；它不是执行结果。",
+      "properties": {
+        "approval": {
+          "description": "执行前必须由用户批准；本组件不会把它改成 approved。",
+          "type": "string"
+        },
+        "cost": {
+          "additionalProperties": {
+            "format": "double",
+            "type": "number"
+          },
+          "default": {},
+          "description": "成本声明。",
+          "type": "object"
+        },
+        "covers": {
+          "description": "该行覆盖的缺口 id（`schema:` / `surface:` / `estimator:` 前缀）。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "evidence": {
+          "description": "回收据指针。",
+          "type": "string"
+        },
+        "evidence_grade": {
+          "default": "",
+          "description": "证据等级。",
+          "type": "string"
+        },
+        "executed": {
+          "description": "恒为 false：解析不执行后端。",
+          "type": "boolean"
+        },
+        "id": {
+          "description": "稳定 id：provider|operation|evidence。",
+          "type": "string"
+        },
+        "operation": {
+          "description": "operation id。",
+          "type": "string"
+        },
+        "provider": {
+          "description": "provider id。",
+          "type": "string"
+        },
+        "status": {
+          "description": "观测状态。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "approval",
+        "covers",
+        "evidence",
+        "executed",
+        "id",
+        "operation",
+        "provider",
+        "status"
+      ],
+      "type": "object"
+    },
+    "BackendRouteProvenance": {
+      "description": "路线请求的版本信息；地图必须逐字段匹配才可消费。",
+      "properties": {
+        "catalog_digest": {
+          "description": "catalog 摘要（注册 operation/端口/schema 内容）。",
+          "type": "string"
+        },
+        "code_version": {
+          "description": "代码版本（地图按此失效）。",
+          "type": "string"
+        },
+        "environment": {
+          "description": "环境指纹（设备、运行时、worker 版本……由调用方定义）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "catalog_digest",
+        "code_version",
+        "environment"
+      ],
+      "type": "object"
+    },
+    "BackendRouteRequest": {
+      "description": "`atlas.capability_backend_request/1`：把 `needs_backend` 从自由文本升级为请求对象。",
+      "properties": {
+        "blocked_plan": {
+          "description": "被阻断的计划指针。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "computed_so_far": {
+          "description": "已算出的部分；允许为空（确实什么都还没算）。",
+          "items": {
+            "$ref": "#/definitions/ComputedArtifact"
+          },
+          "type": "array"
+        },
+        "id": {
+          "description": "请求 id。",
+          "type": "string"
+        },
+        "meta": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "自由补充。",
+          "type": "object"
+        },
+        "missing": {
+          "description": "具名缺口；空 = 没有后端需求，结论只能 `undetermined`。",
+          "items": {
+            "$ref": "#/definitions/BackendGap"
+          },
+          "type": "array"
+        },
+        "provenance": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/BackendRouteProvenance"
+            }
+          ],
+          "description": "版本信息；地图按它匹配。"
+        },
+        "schema": {
+          "description": "Schema id; must equal [`SCHEMA_BACKEND_ROUTE_REQUEST`].",
+          "type": "string"
+        },
+        "unlocks": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/BackendUnlocks"
+            }
+          ],
+          "description": "补上缺口能走到哪。"
+        }
+      },
+      "required": [
+        "computed_so_far",
+        "id",
+        "missing",
+        "provenance",
+        "schema",
+        "unlocks"
+      ],
+      "type": "object"
+    },
+    "BackendUnlocks": {
+      "description": "补上缺口能走到哪。",
+      "properties": {
+        "evidence_ceiling": {
+          "default": "",
+          "description": "能提供的最高证据等级声明；空或 `none` = 不声称。",
+          "type": "string"
+        },
+        "target_schemas": {
+          "default": [],
+          "description": "补上后新增可达的 schema。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "ComputedArtifact": {
+      "description": "已经算出来的部分。",
+      "properties": {
+        "artifact": {
+          "description": "artifact 指针（路径、uri 或 digest）。",
+          "type": "string"
+        },
+        "status": {
+          "description": "`ready` / `cached` / 任意声明状态。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "artifact",
+        "status"
+      ],
+      "type": "object"
+    },
+    "ExecutabilityMap": {
+      "description": "`atlas.executability_map/1`：版本化的可执行性事实。",
+      "properties": {
+        "meta": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "自由补充。",
+          "type": "object"
+        },
+        "rows": {
+          "default": [],
+          "description": "行；空 = 没有任何实测。",
+          "items": {
+            "$ref": "#/definitions/ExecutabilityRow"
+          },
+          "type": "array"
+        },
+        "schema": {
+          "description": "Schema id; must equal [`SCHEMA_EXECUTABILITY_MAP`].",
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema"
+      ],
+      "type": "object"
+    },
+    "ExecutabilityRow": {
+      "description": "地图的一行：一次真实协商/执行留下的可执行性事实。",
+      "properties": {
+        "catalog_digest": {
+          "description": "catalog 摘要。",
+          "type": "string"
+        },
+        "code_version": {
+          "description": "代码版本。",
+          "type": "string"
+        },
+        "cost": {
+          "additionalProperties": {
+            "format": "double",
+            "type": "number"
+          },
+          "default": {},
+          "description": "成本声明（开放维度）。",
+          "type": "object"
+        },
+        "environment": {
+          "description": "环境指纹。",
+          "type": "string"
+        },
+        "estimators": {
+          "default": [],
+          "description": "该路线能提供的估计器。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "evidence": {
+          "description": "回收据指针；每行必须指向一次真实协商/执行。",
+          "type": "string"
+        },
+        "evidence_grade": {
+          "default": "",
+          "description": "观测到的证据等级；空 = 未声明。",
+          "type": "string"
+        },
+        "meta": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "自由补充。",
+          "type": "object"
+        },
+        "operation": {
+          "description": "实际（准备）执行的 operation id。",
+          "type": "string"
+        },
+        "produces": {
+          "default": [],
+          "description": "该路线能产出的 schema。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "provider": {
+          "description": "provider id。",
+          "type": "string"
+        },
+        "status": {
+          "description": "观测状态：`answerable` / `partial` / `needs_backend` / `undetermined`。",
+          "type": "string"
+        },
+        "surfaces": {
+          "default": [],
+          "description": "该路线需要的访问面。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "catalog_digest",
+        "code_version",
+        "environment",
+        "evidence",
+        "operation",
+        "provider",
+        "status"
+      ],
+      "type": "object"
+    },
+    "ResolutionGap": {
+      "description": "一条路线缺口。",
+      "properties": {
+        "detail": {
+          "description": "说明。",
+          "type": "string"
+        },
+        "edge": {
+          "description": "位置。",
+          "type": "string"
+        },
+        "kind": {
+          "description": "`no_route` / `missing_evidence` / `evidence_below_requirement` / `no_backend_need` / `version_mismatch`。",
+          "type": "string"
+        },
+        "unlock": {
+          "description": "解锁条件。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "detail",
+        "edge",
+        "kind",
+        "unlock"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "`atlas.backend_resolution/1`：四态 + 提案列表 + 缺口；从不执行。",
+  "properties": {
+    "approval_required": {
+      "description": "只要存在提案就为 true。",
+      "type": "boolean"
+    },
+    "evidence_ceiling": {
+      "description": "命中行声明的证据等级（排序去重，逗号连接；无则 `none`）。",
+      "type": "string"
+    },
+    "executed": {
+      "description": "恒为 false。",
+      "type": "boolean"
+    },
+    "gaps": {
+      "description": "具名缺口与解锁条件。",
+      "items": {
+        "$ref": "#/definitions/ResolutionGap"
+      },
+      "type": "array"
+    },
+    "map": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ExecutabilityMap"
+        }
+      ],
+      "description": "被消费的地图；规则按它重放并核对每行回收据。"
+    },
+    "note": {
+      "description": "口径说明。",
+      "type": "string"
+    },
+    "proposals": {
+      "description": "候选路线，按可核对事实排序（状态、provider、operation、证据）。",
+      "items": {
+        "$ref": "#/definitions/BackendProposal"
+      },
+      "type": "array"
+    },
+    "request": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/BackendRouteRequest"
+        }
+      ],
+      "description": "被解析的请求；规则按它重放。"
+    },
+    "schema": {
+      "description": "Schema id; must equal [`SCHEMA_BACKEND_RESOLUTION`].",
+      "type": "string"
+    },
+    "status": {
+      "description": "`answerable` / `partial` / `needs_backend` / `undetermined`。",
+      "type": "string"
+    },
+    "uncovered": {
+      "description": "没有任何匹配行覆盖的缺口 id。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "approval_required",
+    "evidence_ceiling",
+    "executed",
+    "gaps",
+    "map",
+    "note",
+    "proposals",
+    "request",
+    "schema",
+    "status",
+    "uncovered"
+  ],
+  "title": "BackendResolution",
+  "type": "object"
+}

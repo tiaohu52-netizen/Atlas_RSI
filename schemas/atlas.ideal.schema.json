@@ -1,0 +1,823 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "AbsoluteCeiling": {
+      "description": "n-gram 绝对上限（经验条件分布）。",
+      "properties": {
+        "approx": {
+          "description": "近似标签，固定为 `empirical_ngram`。",
+          "type": "string"
+        },
+        "baseline_nll": {
+          "description": "基座 t=0 的 macro NLL；没有 probe 时为 null。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "bootstrap": {
+          "description": "对每章 NLL 做 bootstrap 的 90% 区间（nats/token）。",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": "array"
+        },
+        "bound_gap_nll": {
+          "description": "`baseline − nll`（nats/token）；为负说明构造比基座更差，不是上限。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "bpc": {
+          "description": "每 token bits；没有 `tokens_per_char` 时为 null。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "construction": {
+          "description": "构造方式，固定为 `empirical_ngram`。",
+          "type": "string"
+        },
+        "is_upper_bound": {
+          "description": "该构造是否真的低于基座（是才配叫上限）；无 probe 时 null。",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "macro_nll_per_token": {
+          "description": "留出段按章再平均 NLL / token（nats）；与 probe 的 macro 口径对齐。",
+          "format": "double",
+          "type": "number"
+        },
+        "n_tokens": {
+          "description": "参与评估的留出 token 数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "nll_per_token": {
+          "description": "留出段微平均 NLL / token（nats）。",
+          "format": "double",
+          "type": "number"
+        },
+        "note": {
+          "description": "口径说明。",
+          "type": "string"
+        },
+        "order": {
+          "description": "n-gram 阶数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "per_chapter_nll": {
+          "description": "逐章平均 NLL（nats/token）。",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "per_chapter_tokens": {
+          "description": "逐章目标 token 数。",
+          "items": {
+            "format": "uint64",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "smoothing": {
+          "description": "平滑口径。",
+          "type": "string"
+        },
+        "status": {
+          "description": "`available` / `coverage_gap`。",
+          "type": "string"
+        },
+        "top1_hit": {
+          "description": "在见词表上归一化后的 top-1 命中率（近似）。",
+          "format": "double",
+          "type": "number"
+        },
+        "top5_hit": {
+          "description": "在见词表上归一化后的 top-5 命中率（近似）。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "approx",
+        "bootstrap",
+        "construction",
+        "macro_nll_per_token",
+        "n_tokens",
+        "nll_per_token",
+        "note",
+        "order",
+        "per_chapter_nll",
+        "per_chapter_tokens",
+        "smoothing",
+        "status",
+        "top1_hit",
+        "top5_hit"
+      ],
+      "type": "object"
+    },
+    "ClassCeiling": {
+      "description": "类内上限（线性化算子子空间近似）。",
+      "properties": {
+        "approx": {
+          "description": "近似标签；缺失时为 `none`。",
+          "type": "string"
+        },
+        "baseline_bpc": {
+          "description": "基座 t=0 的 bits/char。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "baseline_nll": {
+          "description": "基座 t=0 的 macro NLL / token（nats）。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "class_bpc": {
+          "description": "类内上限 bits/char。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "class_nll": {
+          "description": "类内上限 NLL / token（nats）。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "construction": {
+          "description": "构造方式；缺失时为 `missing`。",
+          "type": "string"
+        },
+        "linearized_gain_nll": {
+          "description": "线性化可降 loss（nats/token）。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "measured_check": {
+          "description": "θ* 的实测校验；未测量时为 null。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "note": {
+          "description": "口径与缺失原因。",
+          "type": "string"
+        },
+        "rank": {
+          "description": "线性化用的秩；全梯度时为 null。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "second_order_residual": {
+          "description": "二阶残差；未测量时为 null。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "status": {
+          "description": "`available` / `coverage_gap`。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "approx",
+        "construction",
+        "note",
+        "status"
+      ],
+      "type": "object"
+    },
+    "ConstructionRecord": {
+      "description": "按照 TRAINING_PLAN §3.2 记录的零训练构造状态。",
+      "properties": {
+        "id": {
+          "description": "构造 id。",
+          "type": "string"
+        },
+        "note": {
+          "description": "说明。",
+          "type": "string"
+        },
+        "status": {
+          "description": "`built` / `missing`。",
+          "type": "string"
+        },
+        "zero_training": {
+          "description": "是否零训练。",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "note",
+        "status",
+        "zero_training"
+      ],
+      "type": "object"
+    },
+    "Deviance": {
+      "description": "偏差与归一化分母。",
+      "properties": {
+        "d_class_nll": {
+          "description": "`L0 − L*_class`（nats/token）；类内可学余量。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "d_model_nll": {
+          "description": "`L0 − L*_abs`（nats/token）；绝对容量缺口。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "headroom_class_bpc": {
+          "description": "类内可学余量（bits/char）。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "model_nll": {
+          "description": "基座 t=0 NLL；没有 probe 时为 null。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "normalizer": {
+          "description": "归一化分母来源：`class` / `absolute_fallback` / `missing`。",
+          "type": "string"
+        },
+        "normalizer_bpc": {
+          "description": "归一化分母的 bits/char。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "normalizer_nll": {
+          "description": "归一化分母的 NLL（nats/token）。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "note": {
+          "description": "口径说明。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "normalizer",
+        "note"
+      ],
+      "type": "object"
+    },
+    "FrozenRef": {
+      "description": "冻结声明。",
+      "properties": {
+        "frozen_at_t0": {
+          "description": "参照在 t=0 构造。",
+          "type": "boolean"
+        },
+        "manifest_digest": {
+          "description": "冻结 manifest 的 sha256（不含创建时间与 digest）。",
+          "type": "string"
+        },
+        "read_only": {
+          "description": "只读；后续训练不得回写。",
+          "type": "boolean"
+        },
+        "used_in_loss": {
+          "description": "是否进入训练 loss；理想参照必须为 false。",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "frozen_at_t0",
+        "manifest_digest",
+        "read_only",
+        "used_in_loss"
+      ],
+      "type": "object"
+    },
+    "IdealBase": {
+      "description": "基座引用。",
+      "properties": {
+        "declaration_hash": {
+          "description": "声明产物哈希。",
+          "type": "string"
+        },
+        "model_id": {
+          "description": "模型标识。",
+          "type": "string"
+        },
+        "weight_hash": {
+          "description": "t=0 权重指纹。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "declaration_hash",
+        "model_id",
+        "weight_hash"
+      ],
+      "type": "object"
+    },
+    "IdealCorpus": {
+      "description": "语料与流引用。",
+      "properties": {
+        "fingerprint": {
+          "description": "原始语料指纹。",
+          "type": "string"
+        },
+        "holdout_chapters": {
+          "description": "留出章数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "holdout_tokens": {
+          "description": "留出段 token 总数（逐目标 token 数）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "id": {
+          "description": "语料标识。",
+          "type": "string"
+        },
+        "n_chapters": {
+          "description": "流里的章节总数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "path": {
+          "description": "原始章级文本路径。",
+          "type": "string"
+        },
+        "stream_sha256": {
+          "description": "token 流文件字节的 sha256。",
+          "type": "string"
+        },
+        "tokenizer_id": {
+          "description": "tokenizer 标识。",
+          "type": "string"
+        },
+        "tokens_per_char": {
+          "description": "留出段 tokens / chars；缺失时无法换算 bpc。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "train_chapters": {
+          "description": "训练章数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "train_tokens": {
+          "description": "训练段 token 总数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "vocab_size": {
+          "description": "词表大小。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "fingerprint",
+        "holdout_chapters",
+        "holdout_tokens",
+        "id",
+        "n_chapters",
+        "path",
+        "stream_sha256",
+        "tokenizer_id",
+        "train_chapters",
+        "train_tokens",
+        "vocab_size"
+      ],
+      "type": "object"
+    },
+    "IdealManifest": {
+      "description": "冻结 manifest。",
+      "properties": {
+        "add_smoothing": {
+          "description": "unigram 加性平滑。",
+          "format": "double",
+          "type": "number"
+        },
+        "bootstrap_resamples": {
+          "description": "bootstrap 重采样次数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "bootstrap_seed": {
+          "description": "bootstrap 固定 seed。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "discount": {
+          "description": "stupid backoff 折扣。",
+          "format": "double",
+          "type": "number"
+        },
+        "holdout_chapters": {
+          "description": "留出章数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "order": {
+          "description": "n-gram 阶数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "recomputable": {
+          "description": "同输入可复算。",
+          "type": "boolean"
+        },
+        "smoothing": {
+          "description": "平滑口径。",
+          "type": "string"
+        },
+        "stream_sha256": {
+          "description": "流哈希。",
+          "type": "string"
+        },
+        "train_chapters": {
+          "description": "训练章数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "add_smoothing",
+        "bootstrap_resamples",
+        "bootstrap_seed",
+        "discount",
+        "holdout_chapters",
+        "order",
+        "recomputable",
+        "smoothing",
+        "stream_sha256",
+        "train_chapters"
+      ],
+      "type": "object"
+    },
+    "IdealMeta": {
+      "description": "产物元信息。",
+      "properties": {
+        "atlas_version": {
+          "description": "Atlas 版本。",
+          "type": "string"
+        },
+        "construction": {
+          "description": "构造方式；零训练构造固定为 `zero_training`。",
+          "type": "string"
+        },
+        "created_at": {
+          "description": "创建时间（ISO 8601）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "atlas_version",
+        "construction",
+        "created_at"
+      ],
+      "type": "object"
+    },
+    "ReachabilityReport": {
+      "description": "可达性与覆盖报告。",
+      "properties": {
+        "by_entropy_quartile": {
+          "description": "按预测熵四分位分层（见词表归一化的近似熵）。",
+          "items": {
+            "$ref": "#/definitions/Stratum"
+          },
+          "type": "array"
+        },
+        "by_frequency": {
+          "description": "按目标 token 训练频次分层。",
+          "items": {
+            "$ref": "#/definitions/Stratum"
+          },
+          "type": "array"
+        },
+        "by_segment": {
+          "description": "按章内位置分层：`recent64` / `body`。",
+          "items": {
+            "$ref": "#/definitions/Stratum"
+          },
+          "type": "array"
+        },
+        "context_coverage": {
+          "additionalProperties": {
+            "format": "double",
+            "type": "number"
+          },
+          "description": "1..=4 阶留出 n-gram 覆盖率，key 为阶数字符串。",
+          "type": "object"
+        },
+        "listed_unreachable_cap": {
+          "description": "清单上限。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "low_context_rate": {
+          "description": "目标 token 见过、但 bigram 未见的位置比例。",
+          "format": "double",
+          "type": "number"
+        },
+        "n_positions": {
+          "description": "参与统计的目标 token 数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "note": {
+          "description": "口径说明。",
+          "type": "string"
+        },
+        "target_seen_rate": {
+          "description": "目标 token 在训练集出现过的比例。",
+          "format": "double",
+          "type": "number"
+        },
+        "unreachable_count": {
+          "description": "不可达位置数（目标 token 未在训练集出现）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "unreachable_positions": {
+          "description": "不可达位置清单（最多 [`LISTED_UNREACHABLE_CAP`] 条）。",
+          "items": {
+            "$ref": "#/definitions/UnreachablePosition"
+          },
+          "type": "array"
+        },
+        "unreachable_rate": {
+          "description": "不可达率。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "by_entropy_quartile",
+        "by_frequency",
+        "by_segment",
+        "context_coverage",
+        "listed_unreachable_cap",
+        "low_context_rate",
+        "n_positions",
+        "note",
+        "target_seen_rate",
+        "unreachable_count",
+        "unreachable_positions",
+        "unreachable_rate"
+      ],
+      "type": "object"
+    },
+    "Stratum": {
+      "description": "一个分层读数。",
+      "properties": {
+        "coverage4": {
+          "description": "4-gram 覆盖率（只在有足够左上下文的位置上计）。",
+          "format": "double",
+          "type": "number"
+        },
+        "n_positions": {
+          "description": "位置数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "name": {
+          "description": "分层名。",
+          "type": "string"
+        },
+        "nll_per_token": {
+          "description": "平均 NLL（nats/token）。",
+          "format": "double",
+          "type": "number"
+        },
+        "target_seen_rate": {
+          "description": "目标 token 在训练集出现过的比例。",
+          "format": "double",
+          "type": "number"
+        },
+        "top1_hit": {
+          "description": "top-1 命中率。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "coverage4",
+        "n_positions",
+        "name",
+        "nll_per_token",
+        "target_seen_rate",
+        "top1_hit"
+      ],
+      "type": "object"
+    },
+    "UnreachablePosition": {
+      "description": "不可达位置。",
+      "properties": {
+        "chapter": {
+          "description": "章号（留出段内从 0 起）。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "position": {
+          "description": "章内位置。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "token_id": {
+          "description": "目标 token id。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "chapter",
+        "position",
+        "token_id"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "完整理想模型产物。",
+  "properties": {
+    "absolute": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/AbsoluteCeiling"
+        }
+      ],
+      "description": "绝对上限。"
+    },
+    "base": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/IdealBase"
+        }
+      ],
+      "description": "基座引用。"
+    },
+    "class": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ClassCeiling"
+        }
+      ],
+      "description": "类内上限。"
+    },
+    "constructions": {
+      "description": "构造清单。",
+      "items": {
+        "$ref": "#/definitions/ConstructionRecord"
+      },
+      "type": "array"
+    },
+    "corpus": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/IdealCorpus"
+        }
+      ],
+      "description": "语料引用。"
+    },
+    "deviance": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Deviance"
+        }
+      ],
+      "description": "偏差与归一化分母。"
+    },
+    "digest": {
+      "description": "内容摘要；忽略 `meta.created_at` 与本字段，同输入可复算。",
+      "type": "string"
+    },
+    "frozen": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/FrozenRef"
+        }
+      ],
+      "description": "冻结声明。"
+    },
+    "manifest": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/IdealManifest"
+        }
+      ],
+      "description": "冻结 manifest。"
+    },
+    "meta": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/IdealMeta"
+        }
+      ],
+      "description": "元信息。"
+    },
+    "reachability": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ReachabilityReport"
+        }
+      ],
+      "description": "可达性。"
+    },
+    "schema": {
+      "description": "schema 标识。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "absolute",
+    "base",
+    "class",
+    "constructions",
+    "corpus",
+    "deviance",
+    "digest",
+    "frozen",
+    "manifest",
+    "meta",
+    "reachability",
+    "schema"
+  ],
+  "title": "IdealArtifact",
+  "type": "object"
+}

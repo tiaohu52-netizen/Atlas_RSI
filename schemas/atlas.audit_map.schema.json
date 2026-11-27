@@ -1,0 +1,845 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": {
+    "$ref": "#/definitions/AuditArtifact"
+  },
+  "definitions": {
+    "AuditArtifact": {
+      "description": "完整审计产物。",
+      "properties": {
+        "bindings": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/AuditBindings"
+            }
+          ],
+          "description": "输入绑定。"
+        },
+        "digest": {
+          "description": "内容摘要；忽略 `meta.created_at` 与 `digest`。",
+          "type": "string"
+        },
+        "fork": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/AuditFork"
+            }
+          ],
+          "description": "分叉事件。"
+        },
+        "honesty": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/AuditHonesty"
+            }
+          ],
+          "description": "诚实性声明。"
+        },
+        "layers": {
+          "description": "分层读数。",
+          "items": {
+            "$ref": "#/definitions/LayerSeries"
+          },
+          "type": "array"
+        },
+        "manifest": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/AuditManifest"
+            }
+          ],
+          "description": "manifest。"
+        },
+        "meta": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/AuditMeta"
+            }
+          ],
+          "description": "元信息。"
+        },
+        "normalizer": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/AuditNormalizer"
+            }
+          ],
+          "description": "归一化分母。"
+        },
+        "region_shift": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/AuditRegionShift"
+            }
+          ],
+          "description": "区域漂移。"
+        },
+        "rungs": {
+          "description": "档位状态。",
+          "items": {
+            "$ref": "#/definitions/AuditRung"
+          },
+          "type": "array"
+        },
+        "saturation": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/AuditSaturation"
+            }
+          ],
+          "description": "饱和顺序。"
+        },
+        "schema": {
+          "description": "schema 标识。",
+          "type": "string"
+        },
+        "steps": {
+          "description": "逐 step 读数。",
+          "items": {
+            "$ref": "#/definitions/AuditStep"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "bindings",
+        "digest",
+        "fork",
+        "honesty",
+        "layers",
+        "manifest",
+        "meta",
+        "normalizer",
+        "region_shift",
+        "rungs",
+        "saturation",
+        "schema",
+        "steps"
+      ],
+      "type": "object"
+    },
+    "AuditBindings": {
+      "description": "审计的输入绑定。",
+      "properties": {
+        "corpus_id": {
+          "description": "语料标识。",
+          "type": "string"
+        },
+        "holdout_chapters": {
+          "description": "留出章数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "ideal_digest": {
+          "description": "`atlas.ideal/1` 的内容摘要；未提供时为 null。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "ideal_traj_digest": {
+          "description": "`atlas.ideal_traj/1` 的内容摘要。",
+          "type": "string"
+        },
+        "model_id": {
+          "description": "模型标识。",
+          "type": "string"
+        },
+        "n_positions": {
+          "description": "目标位置数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "probe_digest": {
+          "description": "probe 文件字节的 sha256。",
+          "type": "string"
+        },
+        "stream_sha256": {
+          "description": "token 流文件字节的 sha256。",
+          "type": "string"
+        },
+        "trace_digest": {
+          "description": "轨迹测量内容摘要（由审计侧计算，锁定被审计的字节）。",
+          "type": "string"
+        },
+        "weight_hash": {
+          "description": "t=0 权重指纹。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "corpus_id",
+        "holdout_chapters",
+        "ideal_traj_digest",
+        "model_id",
+        "n_positions",
+        "probe_digest",
+        "stream_sha256",
+        "trace_digest",
+        "weight_hash"
+      ],
+      "type": "object"
+    },
+    "AuditFork": {
+      "description": "首次混合符号事件。",
+      "properties": {
+        "detected": {
+          "description": "是否检测到分叉。",
+          "type": "boolean"
+        },
+        "negative": {
+          "description": "该 step 远离理想轨迹的档位。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "note": {
+          "description": "口径说明。",
+          "type": "string"
+        },
+        "positive": {
+          "description": "该 step 靠近理想轨迹的档位。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "step": {
+          "description": "首次混合符号的 step。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "detected",
+        "negative",
+        "note",
+        "positive"
+      ],
+      "type": "object"
+    },
+    "AuditHonesty": {
+      "description": "诚实性声明。",
+      "properties": {
+        "assumptions": {
+          "description": "依赖的假设。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "evidence_level": {
+          "description": "证据级别。",
+          "type": "string"
+        },
+        "limitations": {
+          "description": "限制。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "missing_measurements": {
+          "description": "缺失的测量。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "assumptions",
+        "evidence_level",
+        "limitations",
+        "missing_measurements"
+      ],
+      "type": "object"
+    },
+    "AuditManifest": {
+      "description": "审计 manifest。",
+      "properties": {
+        "base_gap_tolerance": {
+          "description": "t=0 档位读数与参照的允许偏差。",
+          "format": "double",
+          "type": "number"
+        },
+        "bootstrap_resamples": {
+          "description": "读数 bootstrap 重采样次数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "bootstrap_seed": {
+          "description": "bootstrap 固定 seed。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "missing_rungs": {
+          "description": "缺失档位。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "nll_tolerance": {
+          "description": "t=0 NLL 与 probe 基线的允许偏差。",
+          "format": "double",
+          "type": "number"
+        },
+        "recomputable": {
+          "description": "同输入可复算。",
+          "type": "boolean"
+        },
+        "rungs_in_dynamics": {
+          "description": "进入动力学的档位。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "static_rungs": {
+          "description": "静态档位。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "trace_steps": {
+          "description": "测量 step 数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "base_gap_tolerance",
+        "bootstrap_resamples",
+        "bootstrap_seed",
+        "missing_rungs",
+        "nll_tolerance",
+        "recomputable",
+        "rungs_in_dynamics",
+        "static_rungs",
+        "trace_steps"
+      ],
+      "type": "object"
+    },
+    "AuditMeta": {
+      "description": "审计元信息。",
+      "properties": {
+        "atlas_version": {
+          "description": "Atlas 版本。",
+          "type": "string"
+        },
+        "construction": {
+          "description": "构造方式；固定为 `read_only_audit`。",
+          "type": "string"
+        },
+        "created_at": {
+          "description": "创建时间（ISO 8601）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "atlas_version",
+        "construction",
+        "created_at"
+      ],
+      "type": "object"
+    },
+    "AuditNormalizer": {
+      "description": "模型侧归一化分母。",
+      "properties": {
+        "denominator": {
+          "description": "`L0 − L*`；非正或缺失时为 null。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "first_exceeded_step": {
+          "description": "首次 `ρ_model > 1` 的 step（L* 被训练超越）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "l0_nll": {
+          "description": "t=0 的模型 NLL（来自被审计轨迹）。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "l_star_nll": {
+          "description": "类/绝对上限的 NLL。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "max_rho_model": {
+          "description": "轨迹上的最大 `ρ_model`。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "note": {
+          "description": "口径与限制。",
+          "type": "string"
+        },
+        "source": {
+          "description": "`class` / `absolute` / `missing`。",
+          "type": "string"
+        },
+        "status": {
+          "description": "`usable` / `exceeded` / `missing`。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "note",
+        "source",
+        "status"
+      ],
+      "type": "object"
+    },
+    "AuditRegionShift": {
+      "description": "t=0 决策区域与最终区域的漂移。",
+      "properties": {
+        "final_high_entropy_positions": {
+          "description": "最终 step 最高熵四分位的位置数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "fixed_high_entropy_positions": {
+          "description": "t=0 最高熵四分位的位置数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "jaccard": {
+          "description": "重合 / 并集；空集时为 null。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "note": {
+          "description": "口径说明。",
+          "type": "string"
+        },
+        "overlap": {
+          "description": "两个区域的重合位置数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "final_high_entropy_positions",
+        "fixed_high_entropy_positions",
+        "note",
+        "overlap"
+      ],
+      "type": "object"
+    },
+    "AuditRung": {
+      "description": "档位在审计中的状态。",
+      "properties": {
+        "axis": {
+          "description": "档位轴。",
+          "type": "string"
+        },
+        "base_at_t0": {
+          "description": "轨迹 t=0 读数；静态档为流侧读数。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "base_gap": {
+          "description": "`base_at_t0 − reference_base`；用于证明测量与参照同源。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "missing_measurements": {
+          "description": "缺失的测量项。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "note": {
+          "description": "口径说明。",
+          "type": "string"
+        },
+        "reading_source": {
+          "description": "读数来源：`trace_holdout_hits` / `static` / `independent` / `none`。",
+          "type": "string"
+        },
+        "reference_base": {
+          "description": "`atlas.ideal_traj/1` 的 t=0 参照。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "reference_status": {
+          "description": "来自 `atlas.ideal_traj/1` 的状态：`measured` / `proxy` / `dropped` / `missing`。",
+          "type": "string"
+        },
+        "rung": {
+          "description": "档位 id。",
+          "type": "string"
+        },
+        "statistic": {
+          "description": "统计量名。",
+          "type": "string"
+        },
+        "used_in_dynamics": {
+          "description": "是否进入 `ρ/κ/符号/分叉` 动力学。",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "axis",
+        "missing_measurements",
+        "note",
+        "reading_source",
+        "reference_status",
+        "rung",
+        "statistic",
+        "used_in_dynamics"
+      ],
+      "type": "object"
+    },
+    "AuditSaturation": {
+      "description": "饱和顺序判定。",
+      "properties": {
+        "by_rung": {
+          "description": "逐档饱和读数。",
+          "items": {
+            "$ref": "#/definitions/RungSaturation"
+          },
+          "type": "array"
+        },
+        "note": {
+          "description": "口径说明。",
+          "type": "string"
+        },
+        "order": {
+          "description": "`coarse_to_fine` / `fine_to_coarse` / `simultaneous` / `insufficient`。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "by_rung",
+        "note",
+        "order"
+      ],
+      "type": "object"
+    },
+    "AuditStep": {
+      "description": "一个 step 的审计读数。",
+      "properties": {
+        "delta_distance": {
+          "additionalProperties": {
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "description": "`ΔD_r = D_t − D_{t−1}`；step 0 为 null。",
+          "type": "object"
+        },
+        "hit": {
+          "description": "按章宏平均 top-1 命中率。",
+          "format": "double",
+          "type": "number"
+        },
+        "kappa": {
+          "additionalProperties": {
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "description": "`Δρ_traj,r / Δρ_model`；分母缺失或过小时为 null。",
+          "type": "object"
+        },
+        "mixed_sign": {
+          "description": "本 step 是否同时出现正负符号（部分档偏离、部分档贴合）。",
+          "type": "boolean"
+        },
+        "nll": {
+          "description": "按章宏平均 NLL。",
+          "format": "double",
+          "type": "number"
+        },
+        "rho_model": {
+          "description": "模型侧进度；归一化分母缺失时为 null。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "rungs": {
+          "description": "各档读数与距离。",
+          "items": {
+            "$ref": "#/definitions/StepRung"
+          },
+          "type": "array"
+        },
+        "sign": {
+          "additionalProperties": {
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "description": "`sign(ΔD_r)`：−1 靠近、+1 远离、0 不动；step 0 为 null。",
+          "type": "object"
+        },
+        "step": {
+          "description": "训练步数；0 是训练前。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "delta_distance",
+        "hit",
+        "kappa",
+        "mixed_sign",
+        "nll",
+        "rungs",
+        "sign",
+        "step"
+      ],
+      "type": "object"
+    },
+    "LayerBin": {
+      "description": "分层内单个 bin 的读数。",
+      "properties": {
+        "bin": {
+          "description": "bin 名。",
+          "type": "string"
+        },
+        "n_positions": {
+          "description": "位置数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "nll": {
+          "description": "该 bin 的位置平均 NLL；空 bin 为 null。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "top1_hit": {
+          "description": "该 bin 的位置平均 top-1 命中率；空 bin 为 null。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "bin",
+        "n_positions"
+      ],
+      "type": "object"
+    },
+    "LayerSeries": {
+      "description": "一条分层序列。",
+      "properties": {
+        "aggregation": {
+          "description": "聚合口径。",
+          "type": "string"
+        },
+        "bins": {
+          "description": "bin 顺序与名字。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "membership": {
+          "description": "`fixed_t0` / `current_per_step` / `static`。",
+          "type": "string"
+        },
+        "steps": {
+          "description": "逐 step 读数。",
+          "items": {
+            "$ref": "#/definitions/LayerStep"
+          },
+          "type": "array"
+        },
+        "stratum": {
+          "description": "分层轴：`entropy_quartile` / `frequency` / `position`。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "aggregation",
+        "bins",
+        "membership",
+        "steps",
+        "stratum"
+      ],
+      "type": "object"
+    },
+    "LayerStep": {
+      "description": "一个 step 的分层读数。",
+      "properties": {
+        "bins": {
+          "description": "各 bin 读数。",
+          "items": {
+            "$ref": "#/definitions/LayerBin"
+          },
+          "type": "array"
+        },
+        "step": {
+          "description": "训练步数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "bins",
+        "step"
+      ],
+      "type": "object"
+    },
+    "RungSaturation": {
+      "description": "单档饱和读数。",
+      "properties": {
+        "final_rho": {
+          "description": "最后一个 step 的 `ρ_traj,r`。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "half_step": {
+          "description": "`ρ_traj,r` 首次 ≥ 0.5 的 step。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "monotonic_fraction": {
+          "description": "相邻 step `ΔD ≤ 0`（距离不增）的比例。",
+          "format": "double",
+          "type": "number"
+        },
+        "ninety_step": {
+          "description": "`ρ_traj,r` 首次 ≥ 0.9 的 step。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "rung": {
+          "description": "档位 id。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "monotonic_fraction",
+        "rung"
+      ],
+      "type": "object"
+    },
+    "StepRung": {
+      "description": "某档位在某 step 的读数。",
+      "properties": {
+        "bootstrap": {
+          "description": "该 step 读数的章节 bootstrap 90% 区间。",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "distance": {
+          "description": "`1 − reading`：到理想轨迹的归一化距离。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "reading": {
+          "description": "该 step 的读数；缺失时为 null。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "rho": {
+          "description": "`(D0 − Dt) / D0`；`D0 = 0` 或缺失时为 null。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "rung": {
+          "description": "档位 id。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "rung"
+      ],
+      "type": "object"
+    }
+  },
+  "title": "Map_of_AuditArtifact",
+  "type": "object"
+}

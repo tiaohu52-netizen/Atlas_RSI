@@ -1,0 +1,178 @@
+{
+  "schema": "atlas.computation/2",
+  "id": "ir.open_family_readout",
+  "meta": {
+    "doc_role": "spec",
+    "purpose": "open_families 的 readout 从 L1 logits 求 hit / nll / entropy。原先在 Python 里手写 exp / log / 除法与均值，现全部点名 Rust 公式，由 atlas compute run 求值。",
+    "replaces": "atlas_runtime/adapters/open_families.py:66-84（_readout_from_logits 的 hit / nll / entropy 手写数学）",
+    "source_design": "docs/DESIGN_IR_AND_PYTHON_STANDARD_20261101.md §3.2 PY-1 / §5 阶段 3；research/atlas_research/python_organization_standard.md §6.5",
+    "l1_inputs": [
+      "readout.logits",
+      "readout.target"
+    ],
+    "caliber_inputs": [],
+    "caliber_extra": {
+      "aggregation": "mean_over_positions",
+      "entropy_base": "natural log (nats)"
+    },
+    "needs_formula": {},
+    "formula_sources_note": "不需要新增公式：atlas.top1_hit / atlas.nll_mean / atlas.softmax_entropy_rows / atlas.estimator_mean 均已在 crates/atlas-formula/formulas/*.atlas 分发并编入二进制。运行时由 atlas_runtime/ir_eval.py 按本登记动态生成 computation 文档；entropy 的标量均值是第二次 IR 求值（estimator_mean 消费 softmax_entropy_rows 的逐位置输出），Python 只传值不算数。",
+    "claim_boundary": "synthetic-only：本夹具的 logits 由 sha256 计数器生成，不来自真实模型、不构成 real_evidence；读数只用于协议与求值链验收。",
+    "note": "算术只有一份，在 Rust 公式数据里；本 IR 文档只点名公式并接上 L1 读数，不内嵌算式、不写阈值、不折叠缺失。"
+  },
+  "objects": [
+    {
+      "id": "M",
+      "kind": "model",
+      "identity": {
+        "architecture": "unspecified"
+      },
+      "visibility": "black-box"
+    }
+  ],
+  "inputs": [
+    {
+      "id": "readout.logits",
+      "role": "readout",
+      "unit": "scalar",
+      "value": [
+        [
+          2.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          2.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          2.0
+        ]
+      ],
+      "meta": {
+        "axis": "pos,vocab",
+        "level": "l1",
+        "why": "合成夹具 forward 直接给出的 logits 面；示例值仅用于 compute check，运行时由调用方替换"
+      }
+    },
+    {
+      "id": "readout.target",
+      "role": "readout",
+      "unit": "index",
+      "value": [
+        0,
+        1,
+        2
+      ],
+      "meta": {
+        "axis": "pos",
+        "level": "l1"
+      }
+    }
+  ],
+  "nodes": [
+    {
+      "id": "readout.hit",
+      "op": "atlas.top1_hit",
+      "level": "l2",
+      "args": [
+        {
+          "port": "logits",
+          "input": "readout.logits"
+        },
+        {
+          "port": "target",
+          "input": "readout.target"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "v",
+          "identity": {
+            "unit": "probability",
+            "estimator": "atlas.top1_hit",
+            "model": "M"
+          }
+        }
+      ]
+    },
+    {
+      "id": "readout.nll",
+      "op": "atlas.nll_mean",
+      "level": "l2",
+      "args": [
+        {
+          "port": "logits",
+          "input": "readout.logits"
+        },
+        {
+          "port": "target",
+          "input": "readout.target"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "v",
+          "identity": {
+            "unit": "nll",
+            "estimator": "atlas.nll_mean",
+            "model": "M"
+          }
+        }
+      ]
+    },
+    {
+      "id": "readout.entropy_rows",
+      "op": "atlas.softmax_entropy_rows",
+      "level": "l2",
+      "args": [
+        {
+          "port": "logits",
+          "input": "readout.logits"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "v",
+          "identity": {
+            "unit": "scalar",
+            "estimator": "atlas.softmax_entropy_rows",
+            "model": "M"
+          }
+        }
+      ]
+    }
+  ],
+  "outputs": [
+    {
+      "id": "o.hit",
+      "node": "readout.hit",
+      "port": "v",
+      "quantity": "hit",
+      "scope": "n/a",
+      "unit": "probability",
+      "estimator": "atlas.top1_hit"
+    },
+    {
+      "id": "o.nll",
+      "node": "readout.nll",
+      "port": "v",
+      "quantity": "nll",
+      "scope": "n/a",
+      "unit": "nll",
+      "estimator": "atlas.nll_mean"
+    },
+    {
+      "id": "o.entropy_rows",
+      "node": "readout.entropy_rows",
+      "port": "v",
+      "quantity": "entropy_row",
+      "scope": "n/a",
+      "unit": "scalar",
+      "estimator": "atlas.softmax_entropy_rows"
+    }
+  ]
+}

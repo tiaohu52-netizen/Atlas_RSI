@@ -1,0 +1,85 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "Fano 读数（`atlas.sufficiency_fano/1`）。",
+  "properties": {
+    "alphabet_size": {
+      "description": "结论字母表大小 `|𝒴|`。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "bayes_error": {
+      "description": "贝叶斯误差 / 最优判决代价。",
+      "format": "double",
+      "type": "number"
+    },
+    "conditional_entropy": {
+      "description": "`H(Y|X)`（nats）。",
+      "format": "double",
+      "type": "number"
+    },
+    "entropy_y": {
+      "description": "`H(Y)`（nats）。",
+      "format": "double",
+      "type": "number"
+    },
+    "fano_lower_bound": {
+      "description": "Fano 下界 `(H(Y) − I(Y;X) − ln2) / ln|𝒴|`。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "fano_vacuous": {
+      "description": "下界是否平凡（≤ 0）。",
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "gaps": {
+      "default": [],
+      "description": "具名缺口。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "mutual_information": {
+      "description": "互信息 `I(Y;X)`（nats）。",
+      "format": "double",
+      "type": "number"
+    },
+    "provenance": {
+      "description": "输入来源与级别。"
+    },
+    "reason": {
+      "description": "非 ready 时必填。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "产物 schema 标识。",
+      "type": "string"
+    },
+    "status": {
+      "description": "`ready` / `undetermined` / `needs_backend`。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "alphabet_size",
+    "bayes_error",
+    "conditional_entropy",
+    "entropy_y",
+    "mutual_information",
+    "provenance",
+    "schema",
+    "status"
+  ],
+  "title": "FanoReading",
+  "type": "object"
+}

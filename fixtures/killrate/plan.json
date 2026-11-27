@@ -1,0 +1,64 @@
+{
+  "rule_family": "plan",
+  "rules": [
+    "plan.basis_coverage"
+  ],
+  "covered_rules": [
+    "plan.basis_coverage"
+  ],
+  "killrate_families": [
+    "plan"
+  ],
+  "default_baseline": "crates/atlas-check/src/rules/capability/tests.rs::basis_value()（sound_basis_passes）",
+  "mutations": [
+    {
+      "check": "plan.basis_input_outside_required_l1",
+      "family": "plan",
+      "pointer": "/plan/q1/inputs/0/schema",
+      "replacement": "l1.b",
+      "mutation": "计划输入用了 required_l1 之外的 schema",
+      "rationale": "基座计划的输入必须落在声明的 required_l1 内",
+      "source_test": "crates/atlas-check/src/rules/capability/tests.rs::basis_rejects_plan_inputs_outside_required_l1"
+    },
+    {
+      "check": "plan.basis_complete_lie",
+      "family": "plan",
+      "pointer": "/complete",
+      "replacement": false,
+      "mutation": "把 complete 改成 false 却不列 uncovered_q",
+      "rationale": "complete 必须与 uncovered_q / 近似比复算一致（负例同时清空 uncovered_q 并把近似改成 greedy）",
+      "source_test": "crates/atlas-check/src/rules/capability/tests.rs::basis_rejects_inconsistent_completeness_and_ratio"
+    },
+    {
+      "check": "plan.basis_gap_without_reason",
+      "family": "plan",
+      "pointer": "/uncovered_q",
+      "replacement": [
+        {
+          "schema": "q9",
+          "reason": ""
+        }
+      ],
+      "mutation": "列了缺口却不给原因",
+      "rationale": "每个缺口必须有原因（负例同时把 complete 改成 false）",
+      "source_test": "crates/atlas-check/src/rules/capability/tests.rs::basis_requires_a_reason_for_every_gap"
+    },
+    {
+      "check": "plan.basis_approximation_lie",
+      "family": "plan",
+      "pointer": "/approximation",
+      "replacement": {
+        "method": "greedy",
+        "max_cover": 2,
+        "ratio_symbol": "1",
+        "ratio_value": 1.0,
+        "exact_limit": 12
+      },
+      "mutation": "把精确覆盖改成 greedy 近似却仍报 ratio 1.0",
+      "rationale": "近似方法与 max_cover / ratio 必须自洽（greedy 近似比不得冒充 1）",
+      "source_test": "crates/atlas-check/src/rules/capability/tests.rs::basis_rejects_inconsistent_completeness_and_ratio"
+    }
+  ],
+  "uncovered_rules": [],
+  "notes": []
+}

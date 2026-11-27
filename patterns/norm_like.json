@@ -1,0 +1,18 @@
+{
+  "schema": "atlas.pattern_set/1",
+  "patterns": [
+    {
+      "id": "norm_like",
+      "role": "norm_like",
+      "notes": "一个沿轴统计并缩放的节点，后面可选地接一个逐元素合成（把缩放/偏移参数并进来）。归一化类**只声明原语类别**：均值中心还是均方根缩放、有没有偏移项，都不在判据里——那是 `attrs` 的事实，由渲染层原样写出。要求声明形状（needs_shape），因为「沿哪些轴归一」就是这个对象的结构；前端导不出形状时输出的是 missing，而不是猜一个角色。",
+      "output": "stat",
+      "nodes": [
+        { "var": "stat", "kinds": ["normalize"], "needs_shape": true },
+        { "var": "combined", "kinds": ["element_wise"], "optional": true }
+      ],
+      "edges": [
+        { "from": "stat", "to": "combined" }
+      ]
+    }
+  ]
+}

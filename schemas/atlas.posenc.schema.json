@@ -1,0 +1,42 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "读数（产物 `atlas.posenc/1`）。",
+  "properties": {
+    "aliasing_free": {
+      "description": "是否无混叠。",
+      "type": "boolean"
+    },
+    "independent_frequencies": {
+      "description": "独立频率数。",
+      "format": "double",
+      "type": "number"
+    },
+    "provenance": {
+      "description": "输入来源与级别。"
+    },
+    "reason": {
+      "description": "非 ready 时必填。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "产物 schema 标识。",
+      "type": "string"
+    },
+    "status": {
+      "description": "`ready` / `missing` / `undetermined` / `needs_backend`。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "aliasing_free",
+    "independent_frequencies",
+    "provenance",
+    "schema",
+    "status"
+  ],
+  "title": "PosEnc",
+  "type": "object"
+}

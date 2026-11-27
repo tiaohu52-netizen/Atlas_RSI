@@ -1,0 +1,169 @@
+{
+  "prior": {
+    "parent": 0.1,
+    "reduced": 0.2,
+    "state": 0.7
+  },
+  "experts": [
+    "parent",
+    "reduced",
+    "state"
+  ],
+  "reduced_rule": "largest measured amplitude at or below half the source state dose",
+  "selection": {
+    "mean": -0.002942512034050383,
+    "se": 0.0005933072633840098,
+    "upper": -0.001779629797817724,
+    "doses": {
+      "0.0": 8962,
+      "0.25": 112,
+      "0.5": 293,
+      "1.0": 2921
+    },
+    "counts": {
+      "below_prior_dose": 269,
+      "above_prior_dose": 0,
+      "evidence_suppression": 0,
+      "evidence_withdrawal": 0,
+      "evidence_reactivation": 0,
+      "posterior_change_at_unchanged_state_dose": 19
+    }
+  },
+  "fit_trials": [
+    {
+      "prior": {
+        "parent": 0.7,
+        "reduced": 0.2,
+        "state": 0.1
+      },
+      "fit": {
+        "mean": -0.00041252755585664667,
+        "se": 6.972262480674047e-05,
+        "upper": -0.00027587121123543535,
+        "doses": {
+          "0.0": 38410,
+          "0.25": 40,
+          "0.5": 2510,
+          "1.0": 0
+        },
+        "counts": {
+          "below_prior_dose": 0,
+          "above_prior_dose": 2550,
+          "evidence_suppression": 0,
+          "evidence_withdrawal": 0,
+          "evidence_reactivation": 2001,
+          "posterior_change_at_unchanged_state_dose": 68
+        }
+      }
+    },
+    {
+      "prior": {
+        "parent": 0.4,
+        "reduced": 0.4,
+        "state": 0.2
+      },
+      "fit": {
+        "mean": -0.002551034156717099,
+        "se": 0.00015426195494307152,
+        "upper": -0.002248680725028679,
+        "doses": {
+          "0.0": 30317,
+          "0.25": 127,
+          "0.5": 10516,
+          "1.0": 0
+        },
+        "counts": {
+          "below_prior_dose": 6,
+          "above_prior_dose": 1,
+          "evidence_suppression": 6,
+          "evidence_withdrawal": 1,
+          "evidence_reactivation": 1,
+          "posterior_change_at_unchanged_state_dose": 1
+        }
+      }
+    },
+    {
+      "prior": {
+        "parent": 0.25,
+        "reduced": 0.5,
+        "state": 0.25
+      },
+      "fit": {
+        "mean": -0.0025599386192147284,
+        "se": 0.00015265778100166186,
+        "upper": -0.002260729368451471,
+        "doses": {
+          "0.0": 30310,
+          "0.25": 128,
+          "0.5": 10518,
+          "1.0": 4
+        },
+        "counts": {
+          "below_prior_dose": 0,
+          "above_prior_dose": 6,
+          "evidence_suppression": 0,
+          "evidence_withdrawal": 0,
+          "evidence_reactivation": 6,
+          "posterior_change_at_unchanged_state_dose": 0
+        }
+      }
+    },
+    {
+      "prior": {
+        "parent": 0.2,
+        "reduced": 0.4,
+        "state": 0.4
+      },
+      "fit": {
+        "mean": -0.0025567787041440556,
+        "se": 0.00015660145457519373,
+        "upper": -0.002249839853176676,
+        "doses": {
+          "0.0": 30252,
+          "0.25": 179,
+          "0.5": 10326,
+          "1.0": 203
+        },
+        "counts": {
+          "below_prior_dose": 0,
+          "above_prior_dose": 270,
+          "evidence_suppression": 0,
+          "evidence_withdrawal": 0,
+          "evidence_reactivation": 190,
+          "posterior_change_at_unchanged_state_dose": 16
+        }
+      }
+    },
+    {
+      "prior": {
+        "parent": 0.1,
+        "reduced": 0.2,
+        "state": 0.7
+      },
+      "fit": {
+        "mean": -0.004224932316955711,
+        "se": 0.00030048308101592947,
+        "upper": -0.003635985478164489,
+        "doses": {
+          "0.0": 29940,
+          "0.25": 377,
+          "0.5": 593,
+          "1.0": 10050
+        },
+        "counts": {
+          "below_prior_dose": 477,
+          "above_prior_dose": 0,
+          "evidence_suppression": 0,
+          "evidence_withdrawal": 0,
+          "evidence_reactivation": 0,
+          "posterior_change_at_unchanged_state_dose": 39
+        }
+      }
+    }
+  ],
+  "state_policy_digest": "sha256:a4d3d3028c81be7b1eab003d4dca14a77fde86911206b1c9be3b0dfb07b28812",
+  "fit_bank_sha256": "babee33dd97c276f5176f3bf1f7f36eba2eb8c034788397a350ea88aabe0c47d",
+  "selection_bank_sha256": "5fefa3f3e0d24638ca2e6845f416e9ef7e45d95689e8c67b9c4da451a6633cf8",
+  "readout": "choose nearest expert physical dose to posterior mean, tie toward zero; Bayes log probability update after each observed outcome",
+  "reset": "new document"
+}

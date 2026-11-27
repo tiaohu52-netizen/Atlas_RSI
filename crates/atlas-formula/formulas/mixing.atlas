@@ -1,0 +1,21 @@
+// 马尔可夫链混合时间与谱隙公式（K34 接入）。
+//
+// 这里是**纯公式数据**：谱隙、Cheeger 混合时间上界与 conductance 下界写成公式，
+// 由通用求值器执行，Rust 侧没有逐项分支。
+//
+// 单位：所有参数与返回都是无量纲标量（`scalar`）。
+//
+// 不在公式语言里的部分（如实登记，不冒充已登记）：
+// - **精确混合时间**：需要转移矩阵的完整谱 ⇒ 只接受显式声明；
+// - Dirichlet 型与可逆链的谱分解 ⇒ 未登记为公式；
+// - 域外分支（Φ ≤ 0 / π_min ≤ 0 / |λ₂| < 0）：由 crate 产出 `undetermined`。
+
+/// 谱隙 `γ = 1 − |λ₂|`。
+formula mc_spectral_gap(lambda2: scalar) -> scalar = 1.0 - lambda2
+
+/// Cheeger 混合时间上界 `(1/Φ²)·ln(1/π_min)`。
+formula mc_cheeger_bound(conductance: scalar, pi_min: scalar) -> scalar =
+  log(1.0 / pi_min) / (conductance * conductance)
+
+/// conductance 下界 `γ/2`（Cheeger 双向界的一侧）。
+formula mc_conductance_lower(gamma: scalar) -> scalar = gamma / 2.0

@@ -1,0 +1,258 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://atlas.local/schemas/atlas.plan.schema.json",
+  "title": "Atlas computation plan v1",
+  "description": "A typed DAG of measurement / intervention / comparison / decision nodes. Unknown fields are rejected. The Rust validator in crates/atlas-flow is the authority; this schema is the shared contract for producers and tooling.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "meta", "nodes"],
+  "properties": {
+    "schema": { "const": "atlas.plan/1" },
+    "meta": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "model", "corpus", "seed", "budget"],
+      "properties": {
+        "title": { "type": "string", "minLength": 1 },
+        "description": { "type": "string" },
+        "model": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "weight_hash"],
+          "properties": {
+            "id": { "type": "string", "minLength": 1 },
+            "weight_hash": { "type": "string", "pattern": "^[0-9a-f]{8,64}$" }
+          }
+        },
+        "corpus": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "fingerprint"],
+          "properties": {
+            "id": { "type": "string", "minLength": 1 },
+            "fingerprint": { "type": "string", "pattern": "^[0-9a-f]{8,64}$" }
+          }
+        },
+        "seed": { "type": "integer" },
+        "budget": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["max_forward"],
+          "properties": {
+            "max_forward": { "type": "integer", "minimum": 0 },
+            "max_seconds": { "type": "integer", "minimum": 0 }
+          }
+        }
+      }
+    },
+    "nodes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "op", "params", "inputs", "outputs", "cost", "status"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,63}$" },
+          "op": {
+            "enum": ["load_batches", "measure_metric", "intervene", "compare", "decide", "ngram_stats"]
+          },
+          "params": { "type": "object" },
+          "inputs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["node", "port"],
+              "properties": {
+                "node": { "type": "string" },
+                "port": { "type": "string" }
+              }
+            }
+          },
+          "outputs": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["port", "type"],
+              "properties": {
+                "port": { "type": "string" },
+                "type": { "enum": ["Dataset", "MetricSeries", "Delta", "Decision", "Coverage"] }
+              }
+            }
+          },
+          "cost": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["forward"],
+            "properties": {
+              "forward": { "type": "integer", "minimum": 0 }
+            }
+          },
+          "status": { "enum": ["ready", "missing", "blocked"] },
+          "reason": { "type": "string" }
+        },
+        "allOf": [
+          {
+            "if": { "properties": { "op": { "const": "load_batches" } } },
+            "then": {
+              "properties": {
+                "params": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["n_train", "n_holdout", "batch", "seq_len"],
+                  "properties": {
+                    "n_train": { "type": "integer", "minimum": 1 },
+                    "n_holdout": { "type": "integer", "minimum": 0 },
+                    "batch": { "type": "integer", "minimum": 1 },
+                    "seq_len": { "type": "integer", "minimum": 16 },
+                    "n_eval_batches": { "type": "integer", "minimum": 1, "maximum": 64 }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": { "properties": { "op": { "const": "measure_metric" } } },
+            "then": {
+              "properties": {
+                "params": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["expr"],
+                  "properties": { "expr": { "$ref": "#/$defs/expr" } }
+                }
+              }
+            }
+          },
+          {
+            "if": { "properties": { "op": { "const": "intervene" } } },
+            "then": {
+              "properties": {
+                "params": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["module", "where", "slice", "primitive"],
+                  "properties": {
+                    "module": { "type": "string", "minLength": 1 },
+                    "where": { "enum": ["input", "output"] },
+                    "slice": {
+                      "type": "array",
+                      "items": { "type": "integer", "minimum": 0 },
+                      "minItems": 2,
+                      "maxItems": 2
+                    },
+                    "primitive": {
+                      "enum": ["ablate", "scale", "mean_ablate", "shuffle", "project_out"]
+                    },
+                    "scale": { "type": "number" }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": { "properties": { "op": { "const": "compare" } } },
+            "then": {
+              "properties": {
+                "params": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["method", "bootstrap", "alpha"],
+                  "properties": {
+                    "method": { "const": "paired_t" },
+                    "bootstrap": { "type": "integer", "minimum": 200, "maximum": 100000 },
+                    "alpha": { "type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1 }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": { "properties": { "op": { "const": "decide" } } },
+            "then": {
+              "properties": {
+                "params": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["rule", "min_abs_delta"],
+                  "properties": {
+                    "rule": { "enum": ["p_lt_alpha_and_abs_delta_ge", "coverage_unseen_ge"] },
+                    "min_abs_delta": { "type": "number", "minimum": 0 }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": { "properties": { "op": { "const": "ngram_stats" } } },
+            "then": {
+              "properties": {
+                "params": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["n"],
+                  "properties": {
+                    "n": { "type": "integer", "minimum": 1, "maximum": 5 },
+                    "max_vocab": { "type": "integer", "minimum": 1 }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "$defs": {
+    "expr": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["atom", "module"],
+          "properties": {
+            "atom": { "enum": ["act", "param", "grad", "update"] },
+            "module": { "type": "string", "minLength": 1 },
+            "slice": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["dim"],
+              "properties": {
+                "dim": {
+                  "type": "array",
+                  "items": { "type": "integer", "minimum": 0 },
+                  "minItems": 2,
+                  "maxItems": 2
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["op", "arg"],
+          "properties": {
+            "op": {
+              "enum": ["rms", "l2", "mean_abs", "entropy", "effective_rank", "spectral_gap"]
+            },
+            "arg": { "$ref": "#/$defs/expr" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["op", "a", "b"],
+          "properties": {
+            "op": { "enum": ["cos", "ratio"] },
+            "a": { "$ref": "#/$defs/expr" },
+            "b": { "$ref": "#/$defs/expr" }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,1244 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "ArtifactRef": {
+      "description": "产物引用。",
+      "properties": {
+        "artifact": {
+          "description": "schema 标识。",
+          "type": "string"
+        },
+        "ceiling_approx": {
+          "description": "类上限近似方式。",
+          "type": "string"
+        },
+        "note": {
+          "description": "缺失原因（仅 coverage_gap）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "status": {
+          "description": "`available` / `coverage_gap`。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "artifact",
+        "ceiling_approx",
+        "status"
+      ],
+      "type": "object"
+    },
+    "BaseRef": {
+      "description": "基座引用。",
+      "properties": {
+        "declaration": {
+          "description": "声明产物哈希。",
+          "type": "string"
+        },
+        "id": {
+          "description": "模型 spec。",
+          "type": "string"
+        },
+        "weight_hash": {
+          "description": "权重指纹。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "declaration",
+        "id",
+        "weight_hash"
+      ],
+      "type": "object"
+    },
+    "Budget": {
+      "description": "预算。",
+      "properties": {
+        "minutes": {
+          "description": "墙钟分钟。",
+          "format": "double",
+          "type": "number"
+        },
+        "vram_gib": {
+          "description": "显存 GiB。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "minutes",
+        "vram_gib"
+      ],
+      "type": "object"
+    },
+    "Candidate": {
+      "description": "一个候选方法。",
+      "properties": {
+        "budget": {
+          "description": "预算（方法特定，自由字段）。"
+        },
+        "confidence": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Confidence"
+            }
+          ],
+          "description": "置信度。"
+        },
+        "headroom": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/HeadroomEstimate"
+            }
+          ],
+          "description": "可学余量。"
+        },
+        "hyperparameters": {
+          "additionalProperties": {
+            "$ref": "#/definitions/Hyperparameter"
+          },
+          "description": "超参范围。",
+          "type": "object"
+        },
+        "method": {
+          "description": "方法名。",
+          "type": "string"
+        },
+        "null": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/NullBand"
+            }
+          ],
+          "description": "零假设带。"
+        },
+        "operator": {
+          "description": "算子类。",
+          "type": "string"
+        },
+        "profile": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/ProfileEstimate"
+            }
+          ],
+          "description": "分档需求。"
+        },
+        "reachability": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Reachability"
+            }
+          ],
+          "description": "可达性。"
+        },
+        "risks": {
+          "description": "风险。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "selection_gain": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/SelectionGain"
+            }
+          ],
+          "description": "选择增益。"
+        },
+        "status": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/CandidateStatus"
+            }
+          ],
+          "description": "状态。"
+        },
+        "stop": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/StopRules"
+            }
+          ],
+          "description": "停机规则。"
+        },
+        "tax": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/TaxEstimate"
+            }
+          ],
+          "description": "类上限损失。"
+        }
+      },
+      "required": [
+        "budget",
+        "confidence",
+        "headroom",
+        "hyperparameters",
+        "method",
+        "null",
+        "operator",
+        "profile",
+        "reachability",
+        "risks",
+        "selection_gain",
+        "status",
+        "stop",
+        "tax"
+      ],
+      "type": "object"
+    },
+    "CandidateStatus": {
+      "description": "候选状态。",
+      "oneOf": [
+        {
+          "description": "通过硬筛，可进入比较。",
+          "enum": [
+            "eligible"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "硬失败，不进入后续比较。",
+          "enum": [
+            "rejected"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "Confidence": {
+      "description": "候选置信度（TRAINING_PLAN §7）。",
+      "oneOf": [
+        {
+          "description": "效应显著且区间不跨 0。",
+          "enum": [
+            "identifiable"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "效应落在零假设带内。",
+          "enum": [
+            "not_identifiable"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "两方法组合存在交互，不能按单方法排序。",
+          "enum": [
+            "joint_required"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "关键测量缺失，无法判断。",
+          "enum": [
+            "coverage_gap"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "硬失败（通常是不可达）。",
+          "enum": [
+            "rejected"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "CorpusRef": {
+      "description": "语料引用。",
+      "properties": {
+        "chapters": {
+          "description": "流里的章节数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "fingerprint": {
+          "description": "原始语料指纹。",
+          "type": "string"
+        },
+        "id": {
+          "description": "语料名。",
+          "type": "string"
+        },
+        "profile": {
+          "description": "画像 schema。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "chapters",
+        "fingerprint",
+        "id",
+        "profile"
+      ],
+      "type": "object"
+    },
+    "CoverStatus": {
+      "description": "求解状态；肯定性状态也只在结构层成立。",
+      "oneOf": [
+        {
+          "description": "目标角色能量在候选集合覆盖内；多算子时还要求实测 `ΔΔ`。",
+          "enum": [
+            "structurally_covered"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "候选集合只能覆盖部分目标能量。",
+          "enum": [
+            "insufficient_coverage"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "没有任何注册算子能碰到目标角色。",
+          "enum": [
+            "structurally_excluded"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "选中算子与 A/B 路径冲突，不能推荐。",
+          "enum": [
+            "path_conflict"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "结构覆盖够，但组合缺实测 `ΔΔ`。",
+          "enum": [
+            "needs_interaction_measurement"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "多个覆盖/成本组合互不支配，需要用户裁定。",
+          "enum": [
+            "pareto"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "Diagnostic": {
+      "description": "一条诊断。",
+      "properties": {
+        "kind": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/DiagnosticKind"
+            }
+          ],
+          "description": "诊断类型。"
+        },
+        "message": {
+          "description": "人话说明。",
+          "type": "string"
+        },
+        "subject": {
+          "description": "诊断对象：角色、算子或组合。",
+          "type": "string"
+        },
+        "value": {
+          "description": "关联数值；没有就写 null。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "message",
+        "subject"
+      ],
+      "type": "object"
+    },
+    "DiagnosticKind": {
+      "description": "诊断类型。",
+      "oneOf": [
+        {
+          "description": "有注册算子能覆盖该角色，但没被选中。",
+          "enum": [
+            "uncovered_role"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "没有任何注册算子能覆盖该角色。",
+          "enum": [
+            "unreachable_role"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "选中算子与路径冲突。",
+          "enum": [
+            "path_conflict"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "组合低于可加预期。",
+          "enum": [
+            "subadditive_combination"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "多算子组合缺实测 `ΔΔ`。",
+          "enum": [
+            "missing_interaction"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "目标档位未测。",
+          "enum": [
+            "unmeasured_rung"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "不许退化的档位未测。",
+          "enum": [
+            "guard_unmeasured"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "支撑算子覆盖率不足。",
+          "enum": [
+            "support_unreachable"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "预算约束排除了可覆盖的算子。",
+          "enum": [
+            "budget_excluded"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "选中算子的容量未测。",
+          "enum": [
+            "capacity_unmeasured"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "EvidenceLevel": {
+      "description": "证据等级（TRAINING_PLAN §9.2）。",
+      "oneOf": [
+        {
+          "description": "只有架构声明。",
+          "enum": [
+            "prior_only"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "有 50–200 条本地探针。",
+          "enum": [
+            "local_probe"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "有完整训练集测量。",
+          "enum": [
+            "corpus"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "HeadroomEstimate": {
+      "description": "可学余量。",
+      "properties": {
+        "basis": {
+          "description": "估计依据。",
+          "type": "string"
+        },
+        "interval": {
+          "description": "90% 区间。",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": "array"
+        },
+        "value": {
+          "description": "bits/char。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "basis",
+        "interval",
+        "value"
+      ],
+      "type": "object"
+    },
+    "Honesty": {
+      "description": "诚实字段。",
+      "properties": {
+        "coverage_gap": {
+          "description": "目标档位中未测比例（0–1）。",
+          "format": "double",
+          "type": "number"
+        },
+        "limitations": {
+          "description": "方法学限制。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "missing_measurements": {
+          "description": "缺失测量。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "coverage_gap",
+        "limitations",
+        "missing_measurements"
+      ],
+      "type": "object"
+    },
+    "Hyperparameter": {
+      "description": "超参范围。",
+      "properties": {
+        "confidence": {
+          "description": "`low` / `medium` / `high`。",
+          "type": "string"
+        },
+        "range": {
+          "description": "范围（下界、上界）。",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": "array"
+        },
+        "source": {
+          "description": "来源探针；缺失时写 `coverage_gap`。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "confidence",
+        "range",
+        "source"
+      ],
+      "type": "object"
+    },
+    "NullBand": {
+      "description": "零假设带。",
+      "properties": {
+        "band_width": {
+          "description": "带宽（含 seed 噪声）。",
+          "format": "double",
+          "type": "number"
+        },
+        "family": {
+          "description": "匹配 null 家族。",
+          "type": "string"
+        },
+        "q05": {
+          "description": "5% 分位（bits/char）。",
+          "format": "double",
+          "type": "number"
+        },
+        "q50": {
+          "description": "中心点（设计口径为 q50；M1 用 seeds 均值近似）。",
+          "format": "double",
+          "type": "number"
+        },
+        "q95": {
+          "description": "95% 分位。",
+          "format": "double",
+          "type": "number"
+        },
+        "seeds": {
+          "description": "seed / realization 数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "sources": {
+          "description": "带宽来源。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "band_width",
+        "family",
+        "q05",
+        "q50",
+        "q95",
+        "seeds",
+        "sources"
+      ],
+      "type": "object"
+    },
+    "Objective": {
+      "description": "用户目标。",
+      "properties": {
+        "budget": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Budget"
+            }
+          ],
+          "description": "预算。"
+        },
+        "constraints": {
+          "description": "其他约束（自由字段，但必须原样保留）。"
+        },
+        "must_not_degrade": {
+          "description": "不许退化的档位。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "reachability_floor": {
+          "description": "任务区域可达率下限（用户阈值，默认 1.0）；低于它即硬拒绝。",
+          "format": "double",
+          "type": "number"
+        },
+        "target_rungs": {
+          "description": "目标档位。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "budget",
+        "constraints",
+        "must_not_degrade",
+        "reachability_floor",
+        "target_rungs"
+      ],
+      "type": "object"
+    },
+    "PlanAuthority": {
+      "description": "处方的裁定权归属。`requires` 为空 = 未说明，产物不合格。",
+      "properties": {
+        "proposer": {
+          "description": "谁提出。",
+          "type": "string"
+        },
+        "requires": {
+          "description": "需要谁裁定；空 = 未说明。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "proposer",
+        "requires"
+      ],
+      "type": "object"
+    },
+    "PlanMeta": {
+      "description": "处方元信息。",
+      "properties": {
+        "atlas_version": {
+          "description": "Atlas 版本。",
+          "type": "string"
+        },
+        "created_at": {
+          "description": "创建时间。",
+          "type": "string"
+        },
+        "evidence_level": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/EvidenceLevel"
+            }
+          ],
+          "description": "证据等级。"
+        }
+      },
+      "required": [
+        "atlas_version",
+        "created_at",
+        "evidence_level"
+      ],
+      "type": "object"
+    },
+    "ProfileEstimate": {
+      "description": "分档剖面。",
+      "properties": {
+        "alignment": {
+          "description": "目标档位上的需求向量与目标向量的余弦（仅在已测交集上）。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "basis": {
+          "description": "依据（M1 固定为 `task_need_prior`）。",
+          "type": "string"
+        },
+        "measured": {
+          "description": "已测档位。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "rungs": {
+          "additionalProperties": {
+            "format": "double",
+            "type": "number"
+          },
+          "description": "各档的**任务需求**（0–1），不是方法预测的 Δ。",
+          "type": "object"
+        },
+        "target": {
+          "description": "用户目标档位。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "unmeasured": {
+          "description": "未测档位。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "basis",
+        "measured",
+        "rungs",
+        "target",
+        "unmeasured"
+      ],
+      "type": "object"
+    },
+    "ProjectionAssessment": {
+      "description": "投影解在处方里的摘要；只保留决策字段，不复制完整候选读数。",
+      "properties": {
+        "basis": {
+          "description": "覆盖口径；当前固定为 `structural_only`。",
+          "type": "string"
+        },
+        "cost": {
+          "description": "选中集合的归一化成本。",
+          "format": "double",
+          "type": "number"
+        },
+        "coverage": {
+          "description": "目标角色能量覆盖率。",
+          "format": "double",
+          "type": "number"
+        },
+        "diagnostics": {
+          "description": "投影诊断；保留类型与数值，不退化成字符串。",
+          "items": {
+            "$ref": "#/definitions/Diagnostic"
+          },
+          "type": "array"
+        },
+        "evidence_level": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/EvidenceLevel"
+            }
+          ],
+          "description": "投影解的证据等级。"
+        },
+        "fully_covered": {
+          "description": "是否覆盖全部目标角色能量。",
+          "type": "boolean"
+        },
+        "missing_measurements": {
+          "description": "投影解声明的缺失测量。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "pareto_alternatives": {
+          "description": "投影解给出的 Pareto 算子集合；单点或不可行时为空。",
+          "items": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "type": "array"
+        },
+        "run": {
+          "description": "投影解的 run 标识。",
+          "type": "string"
+        },
+        "selected_operators": {
+          "description": "选中算子 id，按字典序。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "status": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/CoverStatus"
+            }
+          ],
+          "description": "结构判定状态。"
+        },
+        "target_roles": {
+          "description": "投影场上的目标角色。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "basis",
+        "cost",
+        "coverage",
+        "diagnostics",
+        "evidence_level",
+        "fully_covered",
+        "missing_measurements",
+        "pareto_alternatives",
+        "run",
+        "selected_operators",
+        "status",
+        "target_roles"
+      ],
+      "type": "object"
+    },
+    "Provenance": {
+      "description": "溯源。",
+      "properties": {
+        "digest": {
+          "description": "决定内容的 sha256；忽略 `meta.created_at` 与本字段，同输入可复算。",
+          "type": "string"
+        },
+        "probe_batches": {
+          "description": "参与梯度的 batch 数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "receipts": {
+          "description": "输入产物回执。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "seeds": {
+          "description": "参与 null 的 seed 数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "digest",
+        "probe_batches",
+        "receipts",
+        "seeds"
+      ],
+      "type": "object"
+    },
+    "Reachability": {
+      "description": "可达性。",
+      "properties": {
+        "basis": {
+          "description": "估计依据。",
+          "type": "string"
+        },
+        "by_rung": {
+          "additionalProperties": {
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "description": "分档可达率；缺失档为 null。",
+          "type": "object"
+        },
+        "gaps": {
+          "additionalProperties": {
+            "format": "double",
+            "type": "number"
+          },
+          "description": "算子到不了的角色 → 该角色线性参数占比（结构代理，不是 target 能量）。",
+          "type": "object"
+        },
+        "interval": {
+          "description": "90% 区间。",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": "array"
+        },
+        "task_region": {
+          "description": "任务区域可达率（0–1）。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "basis",
+        "by_rung",
+        "gaps",
+        "interval",
+        "task_region"
+      ],
+      "type": "object"
+    },
+    "Recommendation": {
+      "description": "推荐结果。",
+      "properties": {
+        "alternatives": {
+          "description": "备选。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "method": {
+          "description": "主推荐；`no_recommendation` 时为 null。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "missing_measurements": {
+          "description": "为了给出推荐还缺什么测量。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "not_identifiable": {
+          "description": "不可辨识的方法。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "pareto": {
+          "description": "是否落在 Pareto 前沿。",
+          "type": "boolean"
+        },
+        "why": {
+          "description": "推荐理由。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "alternatives",
+        "missing_measurements",
+        "not_identifiable",
+        "pareto",
+        "why"
+      ],
+      "type": "object"
+    },
+    "References": {
+      "description": "参照集合。M1 没有完整 ideal_model / ideal_traj，必须显式标 gap。",
+      "properties": {
+        "ideal_model": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/ArtifactRef"
+            }
+          ],
+          "description": "理想模型。"
+        },
+        "ideal_traj": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/ArtifactRef"
+            }
+          ],
+          "description": "理想轨迹。"
+        },
+        "manifest": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/ArtifactRef"
+            }
+          ],
+          "description": "冻结 manifest。"
+        }
+      },
+      "required": [
+        "ideal_model",
+        "ideal_traj",
+        "manifest"
+      ],
+      "type": "object"
+    },
+    "SelectionGain": {
+      "description": "选择增益与可辨识性。",
+      "properties": {
+        "effect": {
+          "description": "`预测增益 − null 中位数`。",
+          "format": "double",
+          "type": "number"
+        },
+        "identifiable": {
+          "description": "是否可辨识。",
+          "type": "boolean"
+        },
+        "interval": {
+          "description": "效应区间。",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": "array"
+        },
+        "note": {
+          "description": "说明。",
+          "type": "string"
+        },
+        "value": {
+          "description": "预测增益（bits/char）。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "effect",
+        "identifiable",
+        "interval",
+        "note",
+        "value"
+      ],
+      "type": "object"
+    },
+    "StopRules": {
+      "description": "停机 / 护栏规则。",
+      "properties": {
+        "kappa_flip": {
+          "description": "是否启用 κ 翻转停机（需要后续轨迹审计）。",
+          "type": "boolean"
+        },
+        "reachability_floor": {
+          "description": "可达率下限。",
+          "format": "double",
+          "type": "number"
+        },
+        "rung_guard": {
+          "description": "护栏档位。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "status": {
+          "description": "`declared` / `declared_not_measured`。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kappa_flip",
+        "reachability_floor",
+        "rung_guard",
+        "status"
+      ],
+      "type": "object"
+    },
+    "TaxEstimate": {
+      "description": "类上限损失估计。",
+      "properties": {
+        "approx": {
+          "description": "近似方式。",
+          "type": "string"
+        },
+        "interval": {
+          "description": "90% 区间。",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": "array"
+        },
+        "note": {
+          "description": "说明。",
+          "type": "string"
+        },
+        "value": {
+          "description": "bits/char。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "approx",
+        "interval",
+        "note",
+        "value"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "完整训练处方。",
+  "properties": {
+    "authority": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/PlanAuthority"
+        }
+      ],
+      "default": {
+        "proposer": "atlas.prescribe",
+        "requires": "user"
+      },
+      "description": "裁定权归属：推荐只是提案，**必须**由用户 / 外部执行器裁定后才落地。"
+    },
+    "base": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/BaseRef"
+        }
+      ],
+      "description": "基座。"
+    },
+    "candidates": {
+      "description": "候选。",
+      "items": {
+        "$ref": "#/definitions/Candidate"
+      },
+      "type": "array"
+    },
+    "corpus": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/CorpusRef"
+        }
+      ],
+      "description": "语料。"
+    },
+    "honesty": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Honesty"
+        }
+      ],
+      "description": "诚实字段。"
+    },
+    "meta": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/PlanMeta"
+        }
+      ],
+      "description": "元信息。"
+    },
+    "objective": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Objective"
+        }
+      ],
+      "description": "目标。"
+    },
+    "projection": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/ProjectionAssessment"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "投影解结构前置门；未提供时为 null。"
+    },
+    "provenance": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Provenance"
+        }
+      ],
+      "description": "溯源。"
+    },
+    "recommendation": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Recommendation"
+        }
+      ],
+      "description": "推荐。"
+    },
+    "references": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/References"
+        }
+      ],
+      "description": "参照。"
+    },
+    "schema": {
+      "description": "schema 标识。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "base",
+    "candidates",
+    "corpus",
+    "honesty",
+    "meta",
+    "objective",
+    "provenance",
+    "recommendation",
+    "references",
+    "schema"
+  ],
+  "title": "TrainingPlan",
+  "type": "object"
+}

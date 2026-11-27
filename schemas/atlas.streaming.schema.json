@@ -1,0 +1,45 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "读数（产物 `atlas.streaming/1`）。",
+  "properties": {
+    "competitive_ratio": {
+      "description": "竞争比（若两者都给）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "heavy_hitter_space": {
+      "description": "heavy hitter 空间下界（leading 阶）。",
+      "format": "double",
+      "type": "number"
+    },
+    "provenance": {
+      "description": "输入来源与级别。"
+    },
+    "reason": {
+      "description": "非 ready 时必填。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "产物 schema 标识。",
+      "type": "string"
+    },
+    "status": {
+      "description": "`ready` / `missing` / `undetermined` / `needs_backend`。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "heavy_hitter_space",
+    "provenance",
+    "schema",
+    "status"
+  ],
+  "title": "Streaming",
+  "type": "object"
+}

@@ -1,0 +1,50 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "`atlas.instrument_state/1` 根对象：仪器的七面自述。",
+  "properties": {
+    "catalog_digest": {
+      "description": "组件 / operation / 端口面的内容哈希。",
+      "type": "string"
+    },
+    "code_version": {
+      "description": "构建版本。",
+      "type": "string"
+    },
+    "composition_digest": {
+      "description": "已批准组合面哈希。",
+      "type": "string"
+    },
+    "formula_digest": {
+      "description": "公式库内容哈希。",
+      "type": "string"
+    },
+    "kernel_version": {
+      "description": "递归核版本。",
+      "type": "string"
+    },
+    "law_registry_digest": {
+      "description": "已批准规律台账哈希。",
+      "type": "string"
+    },
+    "rule_digest": {
+      "description": "check 规则集哈希。",
+      "type": "string"
+    },
+    "schema": {
+      "description": "格式版本。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "catalog_digest",
+    "code_version",
+    "composition_digest",
+    "formula_digest",
+    "kernel_version",
+    "law_registry_digest",
+    "rule_digest",
+    "schema"
+  ],
+  "title": "InstrumentState",
+  "type": "object"
+}

@@ -1,0 +1,43 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "输入：容器索引（`atlas.weight_index/1`）。",
+  "properties": {
+    "kind": {
+      "default": "",
+      "description": "容器类型：`gguf` / `safetensors`（只影响词表形状回退时取哪个维度）。",
+      "type": "string"
+    },
+    "metadata": {
+      "additionalProperties": true,
+      "default": {},
+      "description": "扁平元数据（GGUF KV / safetensors 的 `__metadata__`）。",
+      "type": "object"
+    },
+    "origin": {
+      "default": "",
+      "description": "工件来源（路径 / 目录）。",
+      "type": "string"
+    },
+    "schema": {
+      "description": "固定为 [`crate::schema::SCHEMA_WEIGHT_INDEX`]。",
+      "type": "string"
+    },
+    "tensors": {
+      "additionalProperties": {
+        "items": {
+          "format": "int64",
+          "type": "integer"
+        },
+        "type": "array"
+      },
+      "default": {},
+      "description": "张量名 → 形状（ggml ne 维度或 HF [out, in] 维度，原样）。",
+      "type": "object"
+    }
+  },
+  "required": [
+    "schema"
+  ],
+  "title": "WeightIndex",
+  "type": "object"
+}

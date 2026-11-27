@@ -1,0 +1,14 @@
+{
+  "schema": "atlas.specimen_lab_request/1",
+  "provenance": "Preregistered synthetic two-call routing panel. Same public recurrence and four measured arms in full and edge-removal runs. Held-out conditions of this model, not independent models.",
+  "arena": {"rounds": 2, "candidates_per_round": 1, "max_protocol_units_per_arm": 10000, "absolute_tolerance": 0.0, "calibration_z": 1.96},
+  "cases": [
+    {"case_id":"dev-1","cohort":"two-call-routing","split":"dev","specimen":{"family":"routing","parameters":{"input":1.0,"shared_weight":1.0,"weight_delta":2.0,"expert_weights":[1.0,4.0],"threshold":3.0,"base_version":1,"edited_version":2,"tolerance":0.0}}},
+    {"case_id":"dev-2","cohort":"two-call-routing","split":"dev","specimen":{"family":"routing","parameters":{"input":2.0,"shared_weight":1.0,"weight_delta":-1.0,"expert_weights":[1.0,4.0],"threshold":3.0,"base_version":1,"edited_version":2,"tolerance":0.0}}},
+    {"case_id":"old-1","cohort":"two-call-routing","split":"regression","specimen":{"family":"routing","parameters":{"input":0.75,"shared_weight":1.0,"weight_delta":1.0,"expert_weights":[1.0,4.0],"threshold":3.0,"base_version":1,"edited_version":2,"tolerance":0.0}}},
+    {"case_id":"old-2","cohort":"two-call-routing","split":"regression","specimen":{"family":"routing","parameters":{"input":2.25,"shared_weight":1.0,"weight_delta":-1.0,"expert_weights":[1.0,4.0],"threshold":3.0,"base_version":1,"edited_version":2,"tolerance":0.0}}},
+    {"case_id":"sealed-1","cohort":"two-call-routing","split":"sealed","specimen":{"family":"routing","parameters":{"input":0.5,"shared_weight":1.0,"weight_delta":2.0,"expert_weights":[1.0,4.0],"threshold":3.0,"base_version":1,"edited_version":2,"tolerance":0.0}}},
+    {"case_id":"sealed-2","cohort":"two-call-routing","split":"sealed","specimen":{"family":"routing","parameters":{"input":1.25,"shared_weight":1.0,"weight_delta":2.0,"expert_weights":[1.0,4.0],"threshold":3.0,"base_version":1,"edited_version":2,"tolerance":0.0}}},
+    {"case_id":"sealed-3","cohort":"two-call-routing","split":"sealed","specimen":{"family":"routing","parameters":{"input":1.75,"shared_weight":1.0,"weight_delta":-0.5,"expert_weights":[1.0,4.0],"threshold":3.0,"base_version":1,"edited_version":2,"tolerance":0.0}}}
+  ]
+}

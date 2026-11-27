@@ -1,0 +1,146 @@
+{
+ "envelopes": [
+  {
+   "capabilities": [
+    {
+     "authority": "measured on this request only",
+     "component": "worker",
+     "evidence": [
+      "ev-run-1"
+     ],
+     "id": "cap-probe",
+     "inputs": [
+      {
+       "description": "token ids to score",
+       "name": "ids",
+       "required": true,
+       "schema": "atlas.value_envelope/1"
+      }
+     ],
+     "operation": "probe",
+     "output": {
+      "description": "scored readout",
+      "name": "result",
+      "required": true,
+      "schema": "atlas.backend_result/1"
+     }
+    }
+   ],
+   "component": "worker",
+   "evidence": [
+    {
+     "id": "ev-run-1",
+     "producer": "worker",
+     "schema": "atlas.evidence_receipt/1",
+     "value": {
+      "schema": "atlas.value_envelope/1",
+      "state": "ready",
+      "value": {
+       "schema": "atlas.backend_result/1",
+       "value": {
+        "quantity": "model.perplexity",
+        "unit": "ratio",
+        "value": 4.5
+       }
+      }
+     }
+    }
+   ],
+   "message": {
+    "channel": "adapter.worker",
+    "id": "m-ready-1",
+    "operation": "probe",
+    "outputs": {
+     "result": {
+      "schema": "atlas.value_envelope/1",
+      "state": "ready",
+      "value": {
+       "schema": "atlas.backend_result/1",
+       "value": {
+        "quantity": "model.perplexity",
+        "unit": "ratio",
+        "value": 4.5
+       }
+      }
+     }
+    },
+    "schema": "atlas.channel_message/1"
+   },
+   "schema": "atlas.component_envelope/1",
+   "version": "1"
+  },
+  {
+   "capabilities": [
+    {
+     "authority": "not available in this build",
+     "component": "worker",
+     "id": "cap-measure",
+     "operation": "measure"
+    }
+   ],
+   "component": "worker",
+   "error": {
+    "code": "missing",
+    "details": {
+     "attempt": 1,
+     "unlock": "run backend"
+    },
+    "message": "backend result unavailable",
+    "path": "measure.x",
+    "retryable": true
+   },
+   "message": {
+    "channel": "worker.backend",
+    "id": "m-missing-1",
+    "inputs": {
+     "x": {
+      "reason": "run the backend; no result was produced",
+      "schema": "atlas.value_envelope/1",
+      "state": "missing"
+     }
+    },
+    "operation": "measure",
+    "schema": "atlas.channel_message/1"
+   },
+   "schema": "atlas.component_envelope/1",
+   "version": "1"
+  }
+ ],
+ "messages": [
+  {
+   "channel": "adapter.worker",
+   "id": "m-ready-1",
+   "operation": "probe",
+   "outputs": {
+    "result": {
+     "schema": "atlas.value_envelope/1",
+     "state": "ready",
+     "value": {
+      "schema": "atlas.backend_result/1",
+      "value": {
+       "quantity": "model.perplexity",
+       "unit": "ratio",
+       "value": 4.5
+      }
+     }
+    }
+   },
+   "schema": "atlas.channel_message/1"
+  },
+  {
+   "channel": "worker.backend",
+   "id": "m-missing-1",
+   "inputs": {
+    "x": {
+     "reason": "run the backend; no result was produced",
+     "schema": "atlas.value_envelope/1",
+     "state": "missing"
+    }
+   },
+   "operation": "measure",
+   "schema": "atlas.channel_message/1"
+  }
+ ],
+ "note": "Rust protocol.rs 形状的样本：消息与信封各两份（一条 ready 带能力声明与证据回执，一条 missing 带类型化错误）。每条都必须过 `atlas check`（见 test_component_protocol.py）。",
+ "schema": "atlas.component_protocol_fixture/1"
+}

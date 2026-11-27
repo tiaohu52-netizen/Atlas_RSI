@@ -1,0 +1,63 @@
+// 局部 Rademacher 复杂度与快速率公式（K83 接入）。
+//
+// 这里是**纯公式数据**：局部 Massart（两尾形式）、Khintchine–Kahane、McDiarmid、
+// Talagrand 型、局部 vs 全局差距、sub-root 不动点与 ℓ2 球 Dudley 闭式写成公式，
+// 由通用求值器执行，Rust 侧没有逐项分支。
+//
+// 单位：所有参数与返回都是无量纲标量（`scalar` / `ratio`）。
+//
+// 与 atlas-localrad 的分工：公式行是**闭式登记**；精确枚举（2^n 符号模式）、
+// 上不完全 Γ 函数的级数、Bernstein 谓词与快速率的变量指数都落在 `atlas-localrad`
+// 的纯函数里。两者在 `atlas-localrad` 的 `localrad::tests` 里逐条对照。
+//
+// 不在公式语言里的部分（如实登记，不冒充已登记）：
+// - 快速率界 `C_β·K^{1/(2−β)}·(log(1/δ)/n)^{1/(2−β)}`：`pow` 的指数必须是数字字面量，
+//   变量指数 `1/(2−β)` 无法表达 ⇒ 只保留 `β=1` 的 sub-root 端点（`learn_subroot_fixed_point`）；
+// - Bernstein 谓词 `Pf² ≤ K·Pf^{2−β}`：同样含变量指数 ⇒ 在 Rust 里做谓词判定；
+// - 幂律覆盖的熵积分：需要 `Γ(3/2, ln(ε0/diam))`，语言无不完全 Γ 内核 ⇒ 在 Rust 里；
+// - 精确 Rademacher 枚举：需要 `2^n` 个符号模式的循环 ⇒ 在 Rust 里（n ≤ 16）；
+// - `n > 16` / 局部集为空 / `β ∉ (0,1]` / `δ ∉ (0,1)` / `K ≤ 0` / `c_D ≤ 0` 的域外分支：
+//   由 crate 产出 `missing` / `undetermined`。
+
+/// 上不完全 Γ 函数 `Γ(3/2, ln 3)`（K83 §7：级数 0.471911628053264 与 Simpson 独立互证到 2.16e-13）。
+formula learn_gamma_3_2_log3() -> scalar = 0.471911628053264
+
+/// 局部 Massart 界 `c·sqrt(2 ln(2N_r)/n)`（两尾联合界形式）。
+///
+/// **修正记录（2026-11-08，K83 接入时发现）**：K8 原登记为 `c·sqrt(2 ln N/n)`，
+/// 对一般有限类不是上界（`N=2, n=2`、`F={(1,1),(1,-1)}` 的精确值 1.0 >
+/// `sqrt(2 ln 2/2) = 0.8326`）。两尾联合界要求 `ln(2N_r)`。
+formula learn_local_massart_bound(c: scalar, n: scalar, local_set_size: scalar) -> ratio =
+  c * sqrt(2.0 * log(2.0 * local_set_size) / n)
+
+/// Khintchine–Kahane 范数 Rademacher 界 `B·X_max/sqrt(n)`（前提 `‖x_i‖₂ ≤ X_max`）。
+formula learn_khintchine_bound(b: scalar, x_max: scalar, n: scalar) -> ratio =
+  b * x_max / sqrt(n)
+
+/// McDiarmid 集中界 `2·exp(−t²/(2nc²))`；小 `t` 下会空泛（>1），由 crate 标 `vacuous`。
+formula learn_mcdiarmid_bound(n: scalar, c: scalar, t: scalar) -> ratio =
+  2.0 * exp(-t * t / (2.0 * n * c * c))
+
+/// Talagrand 型集中界 `exp(−t²/(2(v + c_T·t)))`。
+formula learn_talagrand_bound(t: scalar, v: scalar, c_t: scalar) -> ratio =
+  exp(-t * t / (2.0 * (v + c_t * t)))
+
+/// 局部 vs 全局差距 `c·sqrt(2/n)·(sqrt(ln(2N)) − sqrt(ln(2N_r)))`（L3 派生量）。
+formula learn_local_global_gap(c: scalar, n: scalar, n_total: scalar, n_local: scalar) -> ratio =
+  c * sqrt(2.0 / n) * (sqrt(log(2.0 * n_total)) - sqrt(log(2.0 * n_local)))
+
+/// `β=1` sub-root 不动点 `r* = c²·K·ln(1/δ)/n`（快速率界在 `β=1` 的端点）。
+formula learn_subroot_fixed_point(c: scalar, k: scalar, n: scalar, delta: scalar) -> ratio =
+  c * c * k * log(1.0 / delta) / n
+
+/// Dudley 熵积分 `ℓ2` 球闭式 `(C_D/√n)·3·B·X_max·√d·Γ(3/2, ln 3)`。
+formula learn_dudley_entropy_integral_l2_ball(
+  c_d: scalar, b: scalar, x_max: scalar, d: scalar, n: scalar
+) -> ratio = c_d / sqrt(n) * 3.0 * b * x_max * sqrt(d) * learn_gamma_3_2_log3()
+
+/// 快速率界的指数 `1/(2−β)`（单独登记，供读数 `exponent` 取值）。
+///
+/// 这里**没有变量指数**：它只是一个有理式，因此可登记；快速率界本身
+/// `C_β·K^{1/(2−β)}·(ln(1/δ)/n)^{1/(2−β)}` 含变量指数，仍未登记（见文件头与
+/// `atlas-formula/tests/localrad.rs` 的负例）。
+formula learn_fast_rate_exponent(beta: scalar) -> ratio = 1.0 / (2.0 - beta)

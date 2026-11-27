@@ -1,0 +1,115 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "ModelMutationDirective": {
+      "description": "One declared transformation of a single edit inside a stored program.",
+      "properties": {
+        "alpha_scale": {
+          "description": "Multiplier applied to the edit's alpha; default 1 (unchanged).",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "edit_id": {
+          "description": "Edit id inside the stored program; must exist.",
+          "type": "string"
+        },
+        "term_additions": {
+          "default": [],
+          "description": "Additional rank-one terms appended to the edit's direction.",
+          "items": {
+            "$ref": "#/definitions/RankOneTerm"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "edit_id"
+      ],
+      "type": "object"
+    },
+    "ModelRef": {
+      "properties": {
+        "digest": {
+          "description": "Digest of the model manifest in the task's content-addressed store.",
+          "type": "string"
+        },
+        "schema": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "digest",
+        "schema"
+      ],
+      "type": "object"
+    },
+    "RankOneTerm": {
+      "description": "一条低秩外积项：`c · u vᵀ`。",
+      "properties": {
+        "coefficient": {
+          "description": "系数 c（可为负；任务向量减法用负系数）。",
+          "format": "double",
+          "type": "number"
+        },
+        "u": {
+          "description": "左向量 u，长度 = 目标张量行数。",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "v": {
+          "description": "右向量 v，长度 = 目标张量列数。",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "coefficient",
+        "u",
+        "v"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "Request to derive a candidate by mutating the applied edit of a stored child.",
+  "properties": {
+    "id": {
+      "description": "New program id recorded in the derived receipt.",
+      "type": "string"
+    },
+    "mutations": {
+      "description": "Per-edit directives; edits without a directive pass through unchanged.",
+      "items": {
+        "$ref": "#/definitions/ModelMutationDirective"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "type": "string"
+    },
+    "source": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ModelRef"
+        }
+      ],
+      "description": "Child version carrying the applied edit to mutate."
+    }
+  },
+  "required": [
+    "id",
+    "mutations",
+    "schema",
+    "source"
+  ],
+  "title": "ModelMutateRequest",
+  "type": "object"
+}

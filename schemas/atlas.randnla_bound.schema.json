@@ -1,0 +1,70 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "读数（产物 `atlas.randnla_bound/1`）。",
+  "properties": {
+    "deterministic_bound": {
+      "description": "确定性最优界（Eckart–Young，K2 的口径）。",
+      "format": "double",
+      "type": "number"
+    },
+    "hmt_bound": {
+      "description": "HMT 概率界（Frobenius 形式）。",
+      "format": "double",
+      "type": "number"
+    },
+    "jl_failure_probability": {
+      "description": "JL 失败概率 `2·exp(−c·ε²·m)`。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "norm": {
+      "description": "所用范数。",
+      "type": "string"
+    },
+    "power_iteration_factor": {
+      "description": "谱间隙改进因子 `(σ_{k+1}/σ_k)^{2q}`（启发式，HMT §10.5）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "price_of_randomness": {
+      "description": "随机化的「价格」= `hmt_bound / deterministic_bound`。",
+      "format": "double",
+      "type": "number"
+    },
+    "provenance": {
+      "description": "输入来源与级别。"
+    },
+    "reason": {
+      "description": "非 ready 时必填。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "产物 schema 标识。",
+      "type": "string"
+    },
+    "status": {
+      "description": "`ready` / `missing` / `undetermined` / `needs_backend`。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "deterministic_bound",
+    "hmt_bound",
+    "norm",
+    "price_of_randomness",
+    "provenance",
+    "schema",
+    "status"
+  ],
+  "title": "RandnlaBound",
+  "type": "object"
+}

@@ -1,0 +1,569 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "Exchange": {
+      "description": "一个交换点。",
+      "properties": {
+        "amplitude_risk": {
+          "description": "注入幅度超过该层 residual RMS（比值 > 1，无量纲参照 1）。",
+          "type": "boolean"
+        },
+        "big_tap": {
+          "description": "大塔 tap。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "capture": {
+          "description": "捕获率。",
+          "format": "double",
+          "type": "number"
+        },
+        "displacement_ratio": {
+          "description": "注入幅度与 residual 的比值。",
+          "format": "double",
+          "type": "number"
+        },
+        "gain": {
+          "description": "有效绝对增益。",
+          "format": "double",
+          "type": "number"
+        },
+        "path_margin_after": {
+          "description": "路径约束后的裕量；无约束时为 null。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "required_rank": {
+          "description": "达到 `gain_rule` 所需秩。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "small_layer": {
+          "description": "小塔层。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "amplitude_risk",
+        "big_tap",
+        "capture",
+        "displacement_ratio",
+        "gain",
+        "required_rank",
+        "small_layer"
+      ],
+      "type": "object"
+    },
+    "RejectedSite": {
+      "description": "一个被拒格点的读数：说明这一层为什么没有交换。",
+      "properties": {
+        "big_tap": {
+          "description": "大塔 tap。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "displacement_ratio": {
+          "description": "注入幅度与 residual 的比值。",
+          "format": "double",
+          "type": "number"
+        },
+        "effective_gain": {
+          "description": "有效绝对增益（路径约束生效时取约束后）。",
+          "format": "double",
+          "type": "number"
+        },
+        "gain": {
+          "description": "未约束绝对增益。",
+          "format": "double",
+          "type": "number"
+        },
+        "null_z": {
+          "description": "零分布 z 值。",
+          "format": "double",
+          "type": "number"
+        },
+        "path_binding": {
+          "description": "路径约束是否显著生效。",
+          "type": "boolean"
+        },
+        "status": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/SiteStatus"
+            }
+          ],
+          "description": "判定。"
+        }
+      },
+      "required": [
+        "big_tap",
+        "displacement_ratio",
+        "effective_gain",
+        "gain",
+        "null_z",
+        "path_binding",
+        "status"
+      ],
+      "type": "object"
+    },
+    "RouteCertificate": {
+      "description": "可行性证书。",
+      "properties": {
+        "kind": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/RouteCertificateKind"
+            }
+          ],
+          "description": "证书类型。"
+        },
+        "statement": {
+          "description": "人话结论。",
+          "type": "string"
+        },
+        "witness": {
+          "description": "用于复核的格点（若有）。",
+          "items": [
+            {
+              "format": "uint",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            {
+              "format": "uint",
+              "minimum": 0.0,
+              "type": "integer"
+            }
+          ],
+          "maxItems": 2,
+          "minItems": 2,
+          "type": [
+            "array",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "statement"
+      ],
+      "type": "object"
+    },
+    "RouteCertificateKind": {
+      "description": "证书。",
+      "oneOf": [
+        {
+          "description": "至少一条路上有交换点。",
+          "enum": [
+            "feasible"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "没有任何 `solved` 格点：桥路不可行，只能改权重。",
+          "enum": [
+            "no_solved_site"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "有 solved 格点，但全部被显式注入幅度上限挡掉。",
+          "enum": [
+            "amplitude_infeasible"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "RouteFamily": {
+      "description": "路由家族。",
+      "oneOf": [
+        {
+          "description": "单遍流水线：tap 随生成层非递减，大塔前缀只算一次。",
+          "enum": [
+            "monotone"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "逐层独立：每层各自取最优 tap，允许 tap 回退。",
+          "enum": [
+            "independent"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "不设注入幅度门时的增益上界路（只作对照，不是可执行主路）。",
+          "enum": [
+            "unconstrained_gain"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "RouteLayer": {
+      "description": "一层上的选择结果。",
+      "properties": {
+        "best_rejected": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RejectedSite"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "该层若有被拒格点，给出最接近可执行的那个的读数。"
+        },
+        "big_tap": {
+          "description": "选中的大塔 tap；没有可解格点时为 null（该层只能靠改权重）。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "capture": {
+          "description": "捕获率 `gain / d_norm2`。",
+          "format": "double",
+          "type": "number"
+        },
+        "gain": {
+          "description": "选中格点的有效绝对增益（nat/token）。",
+          "format": "double",
+          "type": "number"
+        },
+        "null_z": {
+          "description": "零分布 z 值。",
+          "format": "double",
+          "type": "number"
+        },
+        "residual_share": {
+          "description": "未被桥覆盖的方向份额 `1 − capture`（降维截断下 capture 是下界， 因此这是**上界**；跨层比较要同时读 `d` 的截断份额）。",
+          "format": "double",
+          "type": "number"
+        },
+        "small_layer": {
+          "description": "小塔生成层。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "weight_update": {
+          "description": "该层没有任何可行格点，只能改权重。",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "capture",
+        "gain",
+        "null_z",
+        "residual_share",
+        "small_layer",
+        "weight_update"
+      ],
+      "type": "object"
+    },
+    "RoutePlan": {
+      "description": "一条路。",
+      "properties": {
+        "amplitude_risk": {
+          "description": "是否有交换点注入幅度超过该层 RMS（比值 > 1）。",
+          "type": "boolean"
+        },
+        "big_depth_available": {
+          "description": "测量覆盖到的大塔深度（最大 tap + 1）。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "big_depth_used": {
+          "description": "大塔前缀深度（最大 tap + 1）；没有交换时为 0。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "big_prefix_frac": {
+          "description": "前缀占测量深度的比例。",
+          "format": "double",
+          "type": "number"
+        },
+        "covered_layers": {
+          "description": "有交换的层数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "exchanges": {
+          "description": "交换点。",
+          "items": {
+            "$ref": "#/definitions/Exchange"
+          },
+          "type": "array"
+        },
+        "family": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/RouteFamily"
+            }
+          ],
+          "description": "家族。"
+        },
+        "id": {
+          "description": "路 id。",
+          "type": "string"
+        },
+        "layers": {
+          "description": "逐层选择（按 `small_layer` 升序，覆盖测量到的全部生成层）。",
+          "items": {
+            "$ref": "#/definitions/RouteLayer"
+          },
+          "type": "array"
+        },
+        "max_displacement_ratio": {
+          "description": "交换点的最大注入幅度比。",
+          "format": "double",
+          "type": "number"
+        },
+        "residual_share_mean": {
+          "description": "覆盖层上的残余份额均值（`1 − capture`，上界）。",
+          "format": "double",
+          "type": "number"
+        },
+        "segments": {
+          "description": "段划分。",
+          "items": {
+            "$ref": "#/definitions/RouteSegment"
+          },
+          "type": "array"
+        },
+        "small_layers_total": {
+          "description": "小塔层数（测量覆盖）。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "total_gain_linearized": {
+          "description": "一阶可省增益之和（nat/token，按层相加；不是训练收益）。",
+          "format": "double",
+          "type": "number"
+        },
+        "weight_layers": {
+          "description": "只能改权重的层数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "weight_update_layers": {
+          "description": "只能改权重的层列表。",
+          "items": {
+            "format": "uint",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "amplitude_risk",
+        "big_depth_available",
+        "big_depth_used",
+        "big_prefix_frac",
+        "covered_layers",
+        "exchanges",
+        "family",
+        "id",
+        "layers",
+        "max_displacement_ratio",
+        "residual_share_mean",
+        "segments",
+        "small_layers_total",
+        "total_gain_linearized",
+        "weight_layers",
+        "weight_update_layers"
+      ],
+      "type": "object"
+    },
+    "RouteSegment": {
+      "description": "路的一段（人读用；tower 与层区间都来自测量覆盖）。",
+      "properties": {
+        "from": {
+          "description": "起始层（含）。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "id": {
+          "description": "段 id。",
+          "type": "string"
+        },
+        "note": {
+          "description": "说明。",
+          "type": "string"
+        },
+        "to": {
+          "description": "结束层（不含）。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "tower": {
+          "description": "谁来算：`big` / `small` / `bridge` / `small_weights`。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "from",
+        "id",
+        "note",
+        "to",
+        "tower"
+      ],
+      "type": "object"
+    },
+    "SiteStatus": {
+      "description": "逐格点判定。",
+      "oneOf": [
+        {
+          "description": "增益超出置换零分布，且路径约束（若生效）后仍可辨识，秩预算内仍可辨识。",
+          "enum": [
+            "solved"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "有增益，但只在违反路径约束时存在。",
+          "enum": [
+            "path_conflict"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "有增益，但秩预算内达不到零分布之外。",
+          "enum": [
+            "rank_limited"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "增益落在置换零分布内。",
+          "enum": [
+            "not_identifiable"
+          ],
+          "type": "string"
+        }
+      ]
+    }
+  },
+  "description": "`atlas.coupling_route/1`。",
+  "properties": {
+    "alternatives": {
+      "description": "替代路（含另一家族与不设门的上界路）。",
+      "items": {
+        "$ref": "#/definitions/RoutePlan"
+      },
+      "type": "array"
+    },
+    "certificate": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/RouteCertificate"
+        }
+      ],
+      "description": "证书。"
+    },
+    "corpus": {
+      "description": "语料 id。",
+      "type": "string"
+    },
+    "created_at": {
+      "description": "创建时间。",
+      "type": "string"
+    },
+    "displacement_ceiling": {
+      "description": "注入幅度上限；null 表示不设门。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "evidence": {
+      "description": "证据回执。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "excluded_by_amplitude": {
+      "description": "因幅度上限被挡掉的 solved 格点数。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "missing_measurements": {
+      "description": "未测项。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "model": {
+      "description": "联合模型 id。",
+      "type": "string"
+    },
+    "objective": {
+      "description": "主目标（来自解）。",
+      "type": "string"
+    },
+    "primary": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/RoutePlan"
+        }
+      ],
+      "description": "主路。"
+    },
+    "run": {
+      "description": "run 标识，取输入解所在目录名。",
+      "type": "string"
+    },
+    "schema": {
+      "description": "schema 标识。",
+      "type": "string"
+    },
+    "why": {
+      "description": "人话理由。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "alternatives",
+    "certificate",
+    "corpus",
+    "created_at",
+    "evidence",
+    "excluded_by_amplitude",
+    "missing_measurements",
+    "model",
+    "objective",
+    "primary",
+    "run",
+    "schema",
+    "why"
+  ],
+  "title": "CouplingRoute",
+  "type": "object"
+}

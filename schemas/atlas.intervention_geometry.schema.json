@@ -1,0 +1,194 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "AttentionGeometry": {
+      "description": "Attention head geometry.",
+      "properties": {
+        "head_dim": {
+          "description": "Per-head width.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "input_width": {
+          "description": "Width of the attention input.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "module": {
+          "description": "Attention module path.",
+          "type": "string"
+        },
+        "n_heads": {
+          "description": "Number of query heads.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "n_kv_heads": {
+          "description": "Number of key/value heads.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "o_proj": {
+          "description": "Output projection path (the concatenated-head input lives here).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "output_width": {
+          "description": "Width of the concatenated head output.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "module"
+      ],
+      "type": "object"
+    },
+    "GeometryLayer": {
+      "description": "One transformer-like layer.",
+      "properties": {
+        "attention": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/AttentionGeometry"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Attention sub-module geometry."
+        },
+        "index": {
+          "description": "Zero-based layer index.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "mlp": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/GeometryModule"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "MLP sub-module geometry."
+        },
+        "path": {
+          "description": "Module path of the layer block.",
+          "type": "string"
+        },
+        "width": {
+          "description": "Output width of the layer block, when known.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "index",
+        "path"
+      ],
+      "type": "object"
+    },
+    "GeometryModule": {
+      "description": "An addressable module with an optional output width.",
+      "properties": {
+        "id": {
+          "description": "Stable short id (module path or role-like label).",
+          "type": "string"
+        },
+        "path": {
+          "description": "Module path.",
+          "type": "string"
+        },
+        "role": {
+          "description": "Optional role label from the declaration.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "width": {
+          "description": "Output width, when known.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "path"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "Model geometry extracted from the live module tree.",
+  "properties": {
+    "layers": {
+      "default": [],
+      "description": "Layers in ascending index order.",
+      "items": {
+        "$ref": "#/definitions/GeometryLayer"
+      },
+      "type": "array"
+    },
+    "meta": {
+      "additionalProperties": true,
+      "default": {},
+      "description": "Open metadata (adapter, device, extraction notes).",
+      "type": "object"
+    },
+    "model": {
+      "description": "Model identity (spec or name).",
+      "type": "string"
+    },
+    "modules": {
+      "default": [],
+      "description": "Additional addressable modules.",
+      "items": {
+        "$ref": "#/definitions/GeometryModule"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "description": "Schema id.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "model",
+    "schema"
+  ],
+  "title": "InterventionGeometry",
+  "type": "object"
+}

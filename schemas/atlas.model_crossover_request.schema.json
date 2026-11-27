@@ -1,0 +1,62 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "ModelRef": {
+      "properties": {
+        "digest": {
+          "description": "Digest of the model manifest in the task's content-addressed store.",
+          "type": "string"
+        },
+        "schema": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "digest",
+        "schema"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "Request to recombine two applied edit programs that share one parent.",
+  "properties": {
+    "first": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ModelRef"
+        }
+      ],
+      "description": "Child providing the leading edits of the offspring program."
+    },
+    "first_count": {
+      "description": "Offspring edits = `first.edits[..count]` ++ `second.edits[count..]`.",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "id": {
+      "description": "New program id recorded in the derived receipt.",
+      "type": "string"
+    },
+    "schema": {
+      "type": "string"
+    },
+    "second": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ModelRef"
+        }
+      ],
+      "description": "Child providing the trailing edits of the offspring program."
+    }
+  },
+  "required": [
+    "first",
+    "first_count",
+    "id",
+    "schema",
+    "second"
+  ],
+  "title": "ModelCrossoverRequest",
+  "type": "object"
+}

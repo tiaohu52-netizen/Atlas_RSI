@@ -1,0 +1,26 @@
+{
+  "rule_family": "transfer",
+  "rules": [
+    "transfer.sound"
+  ],
+  "covered_rules": [
+    "transfer.sound"
+  ],
+  "killrate_families": [
+    "transfer"
+  ],
+  "default_baseline": "crates/atlas-check/src/rules/proposition/tests.rs::transfer()（intact_transfer_passes）",
+  "mutations": [
+    {
+      "check": "transfer.negative_deviation",
+      "family": "transfer",
+      "pointer": "/deviation",
+      "replacement": -0.1,
+      "mutation": "把迁移偏差写成负数",
+      "rationale": "deviation 是幅度，必须非负且与 predicted/measured 复算一致",
+      "source_test": "crates/atlas-check/src/rules/proposition/tests.rs::negative_deviation_is_rejected"
+    }
+  ],
+  "uncovered_rules": [],
+  "notes": []
+}

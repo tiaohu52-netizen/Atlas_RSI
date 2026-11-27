@@ -1,0 +1,518 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "BlockSpec": {
+      "description": "特征块定义；块是「同一个 W 作用的输入坐标集合」。",
+      "properties": {
+        "description": {
+          "description": "人读说明。",
+          "type": "string"
+        },
+        "id": {
+          "description": "稳定 id，例如 `same`。",
+          "type": "string"
+        },
+        "lags": {
+          "description": "相对位置的滞后；`[0]` 表示只看同位置。",
+          "items": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "description",
+        "id",
+        "lags"
+      ],
+      "type": "object"
+    },
+    "ConstraintSpec": {
+      "description": "一个约束方向。",
+      "properties": {
+        "id": {
+          "description": "稳定 id，例如 `path`。",
+          "type": "string"
+        },
+        "label": {
+          "description": "人读说明。",
+          "type": "string"
+        },
+        "sense": {
+          "description": "约束方向；目前只支持 `nonnegative`（`E[pᵀWb] ≥ 0`）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "sense"
+      ],
+      "type": "object"
+    },
+    "ConstraintStats": {
+      "description": "约束方向的逐格点统计量。",
+      "properties": {
+        "cov_bp": {
+          "description": "`cov_bp = E[a c_pᵀ]`，`dim_b × dim_g`。",
+          "items": {
+            "items": {
+              "format": "double",
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "type": "array"
+        },
+        "id": {
+          "description": "约束 id，必须出现在 [`CouplingProblem::constraints`] 里。",
+          "type": "string"
+        },
+        "null_margin": {
+          "description": "置换零分布下的路径裕量样本。",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "p_energy_frac": {
+          "description": "降维基保留的 `p` 能量份额。",
+          "format": "double",
+          "type": "number"
+        },
+        "p_norm2": {
+          "description": "`E‖p‖²`。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "cov_bp",
+        "id",
+        "null_margin",
+        "p_energy_frac",
+        "p_norm2"
+      ],
+      "type": "object"
+    },
+    "CouplingCorpus": {
+      "description": "语料引用与测量规模。",
+      "properties": {
+        "batches": {
+          "description": "batch 数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "id": {
+          "description": "语料 id 或路径。",
+          "type": "string"
+        },
+        "positions": {
+          "description": "参与统计的位置数（全部 batch 之和）。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "seq_len": {
+          "description": "每条序列长度。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "split": {
+          "description": "`train` / `holdout`。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "batches",
+        "id",
+        "positions",
+        "seq_len",
+        "split"
+      ],
+      "type": "object"
+    },
+    "CouplingModel": {
+      "description": "联合对象引用。",
+      "properties": {
+        "big": {
+          "description": "大塔 spec。",
+          "type": "string"
+        },
+        "big_hidden": {
+          "description": "大塔 hidden 维数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "id": {
+          "description": "联合模型 id，例如 `joint:small+big`。",
+          "type": "string"
+        },
+        "skeleton": {
+          "description": "测量骨架；必须显式写出（`zero_bridge` = 门控恒 0、bridge 恒等）。",
+          "type": "string"
+        },
+        "small": {
+          "description": "小塔 spec。",
+          "type": "string"
+        },
+        "small_hidden": {
+          "description": "小塔 hidden 维数；用于把位移换算成逐元素 RMS。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "big",
+        "big_hidden",
+        "id",
+        "skeleton",
+        "small",
+        "small_hidden"
+      ],
+      "type": "object"
+    },
+    "DirectionSpec": {
+      "description": "一个方向目标（objective）或诊断方向。",
+      "properties": {
+        "id": {
+          "description": "稳定 id，例如 `target` / `response`。",
+          "type": "string"
+        },
+        "label": {
+          "description": "人读说明。",
+          "type": "string"
+        },
+        "role": {
+          "description": "`objective`（参与求解）或 `diagnostic`（只报读数）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "role"
+      ],
+      "type": "object"
+    },
+    "NullSpec": {
+      "description": "置换零分布的规模。",
+      "properties": {
+        "permutations": {
+          "description": "置换次数；必须 ≥ 1。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "seed": {
+          "description": "随机种子；落盘以便复算。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "permutations",
+        "seed"
+      ],
+      "type": "object"
+    },
+    "ObjectiveStats": {
+      "description": "主目标的逐格点统计量。",
+      "properties": {
+        "cov_bd": {
+          "description": "`cov_bd = E[a cᵀ]`，`dim_b × dim_g`。",
+          "items": {
+            "items": {
+              "format": "double",
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "type": "array"
+        },
+        "d_energy_frac": {
+          "description": "降维基保留的 `d` 能量份额。",
+          "format": "double",
+          "type": "number"
+        },
+        "d_norm2": {
+          "description": "`E‖d‖²`。",
+          "format": "double",
+          "type": "number"
+        },
+        "gain_measured": {
+          "description": "测量侧用同一泛函算出的未置换增益；求解侧会重算并核对。",
+          "format": "double",
+          "type": "number"
+        },
+        "id": {
+          "description": "方向 id，必须出现在 [`CouplingProblem::objectives`] 里。",
+          "type": "string"
+        },
+        "null_gain": {
+          "description": "置换零分布下的增益样本。",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "cov_bd",
+        "d_energy_frac",
+        "d_norm2",
+        "gain_measured",
+        "id",
+        "null_gain"
+      ],
+      "type": "object"
+    },
+    "RankSpec": {
+      "description": "秩预算与秩规则。",
+      "properties": {
+        "budget": {
+          "description": "允许的算子秩（预算）。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "gain_rule": {
+          "description": "定义 `required_rank` 的累计增益份额；必须落在 (0,1]。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "budget",
+        "gain_rule"
+      ],
+      "type": "object"
+    },
+    "RidgeSpec": {
+      "description": "岭参数；用相对量，避免把尺度写死。",
+      "properties": {
+        "lambda_rel": {
+          "description": "`λ = lambda_rel · tr(cov_bb)/dim_b`；必须为正。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "lambda_rel"
+      ],
+      "type": "object"
+    },
+    "SiteBlock": {
+      "description": "一个特征块在一个格点上的统计量。",
+      "properties": {
+        "b_energy_frac": {
+          "description": "`b` 的降维能量份额。",
+          "format": "double",
+          "type": "number"
+        },
+        "b_rms": {
+          "description": "`b` 的逐元素 RMS。",
+          "format": "double",
+          "type": "number"
+        },
+        "block": {
+          "description": "特征块 id。",
+          "type": "string"
+        },
+        "constraints": {
+          "description": "约束方向统计量。",
+          "items": {
+            "$ref": "#/definitions/ConstraintStats"
+          },
+          "type": "array"
+        },
+        "cov_bb": {
+          "description": "`cov_bb = E[a aᵀ]`，`dim_b × dim_b`。",
+          "items": {
+            "items": {
+              "format": "double",
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "type": "array"
+        },
+        "dim_b": {
+          "description": "`b` 侧降维维数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "dim_g": {
+          "description": "`d/p` 侧降维维数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "h_rms": {
+          "description": "该层 hidden 的逐元素 RMS。",
+          "format": "double",
+          "type": "number"
+        },
+        "objectives": {
+          "description": "目标方向统计量。",
+          "items": {
+            "$ref": "#/definitions/ObjectiveStats"
+          },
+          "type": "array"
+        },
+        "positions": {
+          "description": "参与统计的位置数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "b_energy_frac",
+        "b_rms",
+        "block",
+        "constraints",
+        "cov_bb",
+        "dim_b",
+        "dim_g",
+        "h_rms",
+        "objectives",
+        "positions"
+      ],
+      "type": "object"
+    },
+    "SiteProblem": {
+      "description": "一个求解格点 `(small_layer, big_tap)`。",
+      "properties": {
+        "big_tap": {
+          "description": "大塔读取 tap。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "blocks": {
+          "description": "特征块统计量。",
+          "items": {
+            "$ref": "#/definitions/SiteBlock"
+          },
+          "type": "array"
+        },
+        "small_layer": {
+          "description": "小塔注入层。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "big_tap",
+        "blocks",
+        "small_layer"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "`atlas.coupling_problem/1`。",
+  "properties": {
+    "blocks": {
+      "description": "特征块表。",
+      "items": {
+        "$ref": "#/definitions/BlockSpec"
+      },
+      "type": "array"
+    },
+    "constraints": {
+      "description": "约束表。",
+      "items": {
+        "$ref": "#/definitions/ConstraintSpec"
+      },
+      "type": "array"
+    },
+    "corpus": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/CouplingCorpus"
+        }
+      ],
+      "description": "语料与规模。"
+    },
+    "created_at": {
+      "description": "创建时间（ISO 8601）。",
+      "type": "string"
+    },
+    "model": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/CouplingModel"
+        }
+      ],
+      "description": "联合对象。"
+    },
+    "null": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/NullSpec"
+        }
+      ],
+      "description": "置换零分布。"
+    },
+    "objectives": {
+      "description": "方向表。",
+      "items": {
+        "$ref": "#/definitions/DirectionSpec"
+      },
+      "type": "array"
+    },
+    "rank": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/RankSpec"
+        }
+      ],
+      "description": "秩预算与秩规则。"
+    },
+    "ridge": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/RidgeSpec"
+        }
+      ],
+      "description": "岭参数。"
+    },
+    "schema": {
+      "description": "schema 标识。",
+      "type": "string"
+    },
+    "sites": {
+      "description": "求解域。",
+      "items": {
+        "$ref": "#/definitions/SiteProblem"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "blocks",
+    "constraints",
+    "corpus",
+    "created_at",
+    "model",
+    "null",
+    "objectives",
+    "rank",
+    "ridge",
+    "schema",
+    "sites"
+  ],
+  "title": "CouplingProblem",
+  "type": "object"
+}

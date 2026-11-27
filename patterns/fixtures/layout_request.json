@@ -1,0 +1,414 @@
+{
+  "operation": "structure.pattern.match",
+  "id": "structure-layout-path-fixture",
+  "notes": "真实 torch.fx 导出的图（布局与缩放节点在结构步骤之间）+ 单份 attention_like 模式。边上写了 via，所以同一个判断不需要第二份把布局节点列出来的模式。",
+  "inputs": {
+    "graph": {
+      "kind": "inline",
+      "value": {
+        "schema": "atlas.model_graph/1",
+        "value": {
+          "schema": "atlas.model_graph/1",
+          "model_digest": "sha256:3862771cf5d4cc9cd4fe57707cd87d9dbc4a0918de50e258ffd3c9121e1614d7",
+          "nodes": [
+            {
+              "id": "n0",
+              "kind": "constant",
+              "inputs": [],
+              "attrs": {
+                "role": "input",
+                "graph_name": "x",
+                "target": "x",
+                "fx_kind": "placeholder"
+              },
+              "shape": [],
+              "origin": "x"
+            },
+            {
+              "id": "n1",
+              "kind": "parameter",
+              "inputs": [],
+              "attrs": {
+                "graph_name": "weight",
+                "target": "weight",
+                "fx_kind": "get_attr",
+                "container": "foo",
+                "param": "weight"
+              },
+              "shape": [],
+              "origin": "weight"
+            },
+            {
+              "id": "n2",
+              "kind": "parameter",
+              "inputs": [],
+              "attrs": {
+                "graph_name": "bias",
+                "target": "bias",
+                "fx_kind": "get_attr",
+                "container": "foo",
+                "param": "bias"
+              },
+              "shape": [],
+              "origin": "bias"
+            },
+            {
+              "id": "n3",
+              "kind": "contract",
+              "inputs": [
+                "n0",
+                "n1",
+                "n2"
+              ],
+              "attrs": {
+                "graph_name": "linear",
+                "target": "<built-in function linear>",
+                "fx_kind": "call_function",
+                "container": "foo"
+              },
+              "shape": [],
+              "origin": "linear"
+            },
+            {
+              "id": "n4",
+              "kind": "parameter",
+              "inputs": [],
+              "attrs": {
+                "graph_name": "weight",
+                "target": "weight",
+                "fx_kind": "get_attr",
+                "container": "bar",
+                "param": "weight"
+              },
+              "shape": [],
+              "origin": "weight"
+            },
+            {
+              "id": "n5",
+              "kind": "parameter",
+              "inputs": [],
+              "attrs": {
+                "graph_name": "bias",
+                "target": "bias",
+                "fx_kind": "get_attr",
+                "container": "bar",
+                "param": "bias"
+              },
+              "shape": [],
+              "origin": "bias"
+            },
+            {
+              "id": "n6",
+              "kind": "contract",
+              "inputs": [
+                "n0",
+                "n4",
+                "n5"
+              ],
+              "attrs": {
+                "graph_name": "linear",
+                "target": "<built-in function linear>",
+                "fx_kind": "call_function",
+                "container": "bar"
+              },
+              "shape": [],
+              "origin": "linear"
+            },
+            {
+              "id": "n7",
+              "kind": "parameter",
+              "inputs": [],
+              "attrs": {
+                "graph_name": "weight",
+                "target": "weight",
+                "fx_kind": "get_attr",
+                "container": "baz",
+                "param": "weight"
+              },
+              "shape": [],
+              "origin": "weight"
+            },
+            {
+              "id": "n8",
+              "kind": "parameter",
+              "inputs": [],
+              "attrs": {
+                "graph_name": "bias",
+                "target": "bias",
+                "fx_kind": "get_attr",
+                "container": "baz",
+                "param": "bias"
+              },
+              "shape": [],
+              "origin": "bias"
+            },
+            {
+              "id": "n9",
+              "kind": "contract",
+              "inputs": [
+                "n0",
+                "n7",
+                "n8"
+              ],
+              "attrs": {
+                "graph_name": "linear",
+                "target": "<built-in function linear>",
+                "fx_kind": "call_function",
+                "container": "baz"
+              },
+              "shape": [],
+              "origin": "linear"
+            },
+            {
+              "id": "n10",
+              "kind": "element_wise",
+              "inputs": [
+                "n6"
+              ],
+              "attrs": {
+                "graph_name": "transpose",
+                "target": "transpose",
+                "fx_kind": "call_method"
+              },
+              "shape": [],
+              "origin": "transpose"
+            },
+            {
+              "id": "n11",
+              "kind": "contract",
+              "inputs": [
+                "n3",
+                "n10"
+              ],
+              "attrs": {
+                "graph_name": "matmul",
+                "target": "<built-in function matmul>",
+                "fx_kind": "call_function"
+              },
+              "shape": [],
+              "origin": "matmul"
+            },
+            {
+              "id": "n12",
+              "kind": "parameter",
+              "inputs": [
+                "n0"
+              ],
+              "attrs": {
+                "graph_name": "getattr_1",
+                "target": "<built-in function getattr>",
+                "fx_kind": "call_function"
+              },
+              "shape": [],
+              "origin": "getattr_1"
+            },
+            {
+              "id": "n13",
+              "kind": "gather",
+              "inputs": [
+                "n12"
+              ],
+              "attrs": {
+                "graph_name": "getitem",
+                "target": "<built-in function getitem>",
+                "fx_kind": "call_function"
+              },
+              "shape": [],
+              "origin": "getitem"
+            },
+            {
+              "id": "n14",
+              "kind": "element_wise",
+              "inputs": [
+                "n13"
+              ],
+              "attrs": {
+                "graph_name": "pow_1",
+                "target": "<built-in function pow>",
+                "fx_kind": "call_function"
+              },
+              "shape": [],
+              "origin": "pow_1"
+            },
+            {
+              "id": "n15",
+              "kind": "element_wise",
+              "inputs": [
+                "n11",
+                "n14"
+              ],
+              "attrs": {
+                "graph_name": "truediv",
+                "target": "<built-in function truediv>",
+                "fx_kind": "call_function"
+              },
+              "shape": [],
+              "origin": "truediv"
+            },
+            {
+              "id": "n16",
+              "kind": "softmax",
+              "inputs": [
+                "n15"
+              ],
+              "attrs": {
+                "graph_name": "softmax",
+                "target": "<built-in method softmax of type object>",
+                "fx_kind": "call_function"
+              },
+              "shape": [],
+              "origin": "softmax"
+            },
+            {
+              "id": "n17",
+              "kind": "contract",
+              "inputs": [
+                "n16",
+                "n9"
+              ],
+              "attrs": {
+                "graph_name": "matmul_1",
+                "target": "<built-in function matmul>",
+                "fx_kind": "call_function"
+              },
+              "shape": [],
+              "origin": "matmul_1"
+            },
+            {
+              "id": "n18",
+              "kind": "parameter",
+              "inputs": [],
+              "attrs": {
+                "graph_name": "weight",
+                "target": "weight",
+                "fx_kind": "get_attr",
+                "container": "zed",
+                "param": "weight"
+              },
+              "shape": [],
+              "origin": "weight"
+            },
+            {
+              "id": "n19",
+              "kind": "parameter",
+              "inputs": [],
+              "attrs": {
+                "graph_name": "bias",
+                "target": "bias",
+                "fx_kind": "get_attr",
+                "container": "zed",
+                "param": "bias"
+              },
+              "shape": [],
+              "origin": "bias"
+            },
+            {
+              "id": "n20",
+              "kind": "contract",
+              "inputs": [
+                "n17",
+                "n18",
+                "n19"
+              ],
+              "attrs": {
+                "graph_name": "linear",
+                "target": "<built-in function linear>",
+                "fx_kind": "call_function",
+                "container": "zed"
+              },
+              "shape": [],
+              "origin": "linear"
+            }
+          ],
+          "axes": [],
+          "parameters": [
+            {
+              "name": "foo.weight",
+              "shape": [
+                8,
+                8
+              ],
+              "dtype": "torch.float32",
+              "requires_grad": true
+            },
+            {
+              "name": "foo.bias",
+              "shape": [
+                8
+              ],
+              "dtype": "torch.float32",
+              "requires_grad": true
+            },
+            {
+              "name": "bar.weight",
+              "shape": [
+                8,
+                8
+              ],
+              "dtype": "torch.float32",
+              "requires_grad": true
+            },
+            {
+              "name": "bar.bias",
+              "shape": [
+                8
+              ],
+              "dtype": "torch.float32",
+              "requires_grad": true
+            },
+            {
+              "name": "baz.weight",
+              "shape": [
+                8,
+                8
+              ],
+              "dtype": "torch.float32",
+              "requires_grad": true
+            },
+            {
+              "name": "baz.bias",
+              "shape": [
+                8
+              ],
+              "dtype": "torch.float32",
+              "requires_grad": true
+            },
+            {
+              "name": "zed.weight",
+              "shape": [
+                8,
+                8
+              ],
+              "dtype": "torch.float32",
+              "requires_grad": true
+            },
+            {
+              "name": "zed.bias",
+              "shape": [
+                8
+              ],
+              "dtype": "torch.float32",
+              "requires_grad": true
+            }
+          ],
+          "buffers": [],
+          "missing": [],
+          "dtype_default": "torch.float32"
+        }
+      }
+    },
+    "patterns": {
+      "kind": "inline",
+      "value": {
+        "schema": "atlas.pattern_set/1",
+        "value": {
+          "schema": "atlas.pattern_set/1",
+          "patterns": [],
+          "shipped": [
+            "attention_like"
+          ]
+        }
+      }
+    }
+  }
+}

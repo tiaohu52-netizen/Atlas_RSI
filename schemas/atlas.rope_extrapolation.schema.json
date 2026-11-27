@@ -1,0 +1,173 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "DiscriminabilityPoint": {
+      "description": "可判别性网格点。",
+      "properties": {
+        "d_base": {
+          "description": "基可判别性 `d(Δ)`。",
+          "format": "double",
+          "type": "number"
+        },
+        "d_scaled": {
+          "description": "拉伸后可判别性 `d'(Δ)`。",
+          "format": "double",
+          "type": "number"
+        },
+        "delta": {
+          "description": "距离 `Δ`。",
+          "format": "double",
+          "type": "number"
+        },
+        "ratio": {
+          "description": "比值。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "d_base",
+        "d_scaled",
+        "delta",
+        "ratio"
+      ],
+      "type": "object"
+    },
+    "MinPairwiseDistance": {
+      "description": "最近 pair 距离。",
+      "properties": {
+        "d_base": {
+          "description": "基可判别性最小值。",
+          "format": "double",
+          "type": "number"
+        },
+        "d_scaled": {
+          "description": "拉伸后可判别性最小值。",
+          "format": "double",
+          "type": "number"
+        },
+        "n": {
+          "description": "扫描的 `Δ` 个数。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "d_base",
+        "d_scaled",
+        "n"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "RoPE 外推读数（产物 `atlas.rope_extrapolation/1`）。",
+  "properties": {
+    "discriminability_grid": {
+      "description": "可判别性网格。",
+      "items": {
+        "$ref": "#/definitions/DiscriminabilityPoint"
+      },
+      "type": "array"
+    },
+    "geo_mean_closed_form": {
+      "description": "闭式几何平均（PI = s，NTK = √s；YaRN 无闭式 ⇒ `None`）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "geo_mean_stretch": {
+      "description": "几何平均拉伸（数值）。",
+      "format": "double",
+      "type": "number"
+    },
+    "initial_slope_base": {
+      "description": "初始可判别性斜率（基 / 拉伸后）。",
+      "format": "double",
+      "type": "number"
+    },
+    "initial_slope_scaled": {
+      "format": "double",
+      "type": "number"
+    },
+    "min_pairwise_distance": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/MinPairwiseDistance"
+        }
+      ],
+      "description": "最近 pair 距离 `{N, d_base, d_scaled}`。"
+    },
+    "provenance": {
+      "description": "公式 id + 输入来源。"
+    },
+    "reason": {
+      "description": "非 ready 时必填。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "产物 schema 标识。",
+      "type": "string"
+    },
+    "status": {
+      "description": "`ready` / `missing` / `undetermined` / `needs_backend`。",
+      "type": "string"
+    },
+    "stretch_first": {
+      "description": "逐频率拉伸比的首 / 末 / 最小 / 最大值。",
+      "format": "double",
+      "type": "number"
+    },
+    "stretch_last": {
+      "format": "double",
+      "type": "number"
+    },
+    "stretch_max": {
+      "format": "double",
+      "type": "number"
+    },
+    "stretch_min": {
+      "format": "double",
+      "type": "number"
+    },
+    "thetas_scaled": {
+      "description": "拉伸后的角频率 `θ'_j`。",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": "array"
+    },
+    "wavelengths_scaled": {
+      "description": "拉伸后的波长 `λ'_j = 2π/θ'_j`。",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "discriminability_grid",
+    "geo_mean_stretch",
+    "initial_slope_base",
+    "initial_slope_scaled",
+    "min_pairwise_distance",
+    "provenance",
+    "schema",
+    "status",
+    "stretch_first",
+    "stretch_last",
+    "stretch_max",
+    "stretch_min",
+    "thetas_scaled",
+    "wavelengths_scaled"
+  ],
+  "title": "RopeExtrapolation",
+  "type": "object"
+}

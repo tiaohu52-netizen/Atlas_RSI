@@ -1,0 +1,29 @@
+{
+  "id": "readout-qat-checkpoints",
+  "seed": 1877,
+  "length": 10,
+  "head_bits_per_weight": 6,
+  "bootstrap_draws": 512,
+  "selection_panel": "fit",
+  "audit_panels": ["audit", "repeated"],
+  "panels": {
+    "train": {"seed": 1201, "sequences": 256},
+    "fit": {"seed": 1297, "sequences": 64},
+    "audit": {"seed": 1427, "sequences": 96},
+    "repeated": {"seed": 1543, "sequences": 96, "repeat_probability": 0.8}
+  },
+  "training": {"seed": 1627, "steps": 64, "checkpoints": [1, 4, 16, 32], "batch_sequences": 32, "step_in_grid_units": 0.02, "log_scale_step": 0.006},
+  "models": [
+    {"id": "dense109", "factory": "dense_toy", "config": {"seed": 109, "vocab_size": 61, "hidden_size": 96, "num_hidden_layers": 2, "num_attention_heads": 4}},
+    {"id": "moe127", "factory": "moe_toy", "config": {"seed": 127, "vocab_size": 61, "hidden_size": 96, "num_hidden_layers": 2, "num_attention_heads": 4, "num_experts": 3}}
+  ],
+  "views": [
+    {"id": "ordinary", "gain": 1, "channels_each": 0},
+    {"id": "outliers", "gain": 12, "channels_each": 6}
+  ],
+  "grids": [
+    {"id": "w4a4g32", "bits": 4, "group": 32, "activation_bits": 4, "modes": ["ptq", "qat", "learned_scale"]},
+    {"id": "w4a4g32-smooth", "bits": 4, "group": 32, "activation_bits": 4, "alpha": 0.5, "modes": ["ptq", "activation_only", "qat", "learned_scale"]},
+    {"id": "w4a4g29-smooth", "bits": 4, "group": 29, "activation_bits": 4, "alpha": 0.5, "modes": ["ptq", "learned_scale"]}
+  ]
+}

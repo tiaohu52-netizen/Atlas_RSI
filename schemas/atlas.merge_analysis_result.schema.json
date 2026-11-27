@@ -1,0 +1,238 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "DenseTensor": {
+      "description": "A dense tensor represented by an explicit shape and row-major values.",
+      "properties": {
+        "shape": {
+          "description": "Tensor dimensions. Scalars use an empty shape and one value.",
+          "items": {
+            "format": "uint",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "values": {
+          "description": "Row-major finite values; length must equal the shape product.",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "shape",
+        "values"
+      ],
+      "type": "object"
+    },
+    "MergeResult": {
+      "description": "Result of an operation that may produce no tensor map.",
+      "properties": {
+        "status": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/MergeStatus"
+            }
+          ],
+          "description": "Computation status."
+        },
+        "tensors": {
+          "additionalProperties": {
+            "$ref": "#/definitions/DenseTensor"
+          },
+          "description": "Output map, absent when the operation is undefined.",
+          "type": [
+            "object",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "type": "object"
+    },
+    "MergeStatus": {
+      "description": "Status for computations which may be undefined on empty or zero-norm inputs.",
+      "oneOf": [
+        {
+          "description": "A numeric result was produced.",
+          "enum": [
+            "computed"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "There were no input maps or no comparable task pairs.",
+          "enum": [
+            "empty_input"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "A required norm or normalization denominator was zero.",
+          "enum": [
+            "zero_norm"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "DARE drop probability one removes every value and cannot be rescaled.",
+          "enum": [
+            "drop_all"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "MetricResult": {
+      "description": "Result of a scalar metric; undefined values are represented by `None`.",
+      "properties": {
+        "status": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/MergeStatus"
+            }
+          ],
+          "description": "Computation status."
+        },
+        "value": {
+          "description": "Metric value, absent when undefined.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "type": "object"
+    },
+    "TaskVector": {
+      "description": "A task vector, defined as task parameters minus the shared base parameters.",
+      "properties": {
+        "id": {
+          "description": "Caller-chosen task identifier.",
+          "type": "string"
+        },
+        "tensors": {
+          "additionalProperties": {
+            "$ref": "#/definitions/DenseTensor"
+          },
+          "description": "Dense per-key parameter delta.",
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "tensors"
+      ],
+      "type": "object"
+    },
+    "TaskVectorMetrics": {
+      "description": "Pairwise metrics among explicit task vectors.",
+      "properties": {
+        "cosine_similarity": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/MetricResult"
+            }
+          ],
+          "description": "Mean cosine similarity over non-zero task-vector pairs."
+        },
+        "interference": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/MetricResult"
+            }
+          ],
+          "description": "Mean interference, defined per pair as `1 - cosine_similarity`."
+        },
+        "sign_agreement": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/MetricResult"
+            }
+          ],
+          "description": "Mean fraction of coordinates where pair signs agree; zero coordinates are excluded."
+        }
+      },
+      "required": [
+        "cosine_similarity",
+        "interference",
+        "sign_agreement"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "Optional outputs from merge analysis; unavailable computations remain absent.",
+  "properties": {
+    "dare": {
+      "items": {
+        "$ref": "#/definitions/MergeResult"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "error": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "metrics": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/TaskVectorMetrics"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "status": {
+      "$ref": "#/definitions/MergeStatus"
+    },
+    "task_vectors": {
+      "items": {
+        "$ref": "#/definitions/TaskVector"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "ties": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/MergeResult"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "weighted_soup": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/MergeResult"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "status"
+  ],
+  "title": "MergeAnalysisResult",
+  "type": "object"
+}

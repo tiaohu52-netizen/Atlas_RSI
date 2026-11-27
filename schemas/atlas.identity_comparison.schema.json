@@ -1,0 +1,242 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "Identity": {
+      "description": "一个身份（`atlas.identity/1`）。",
+      "properties": {
+        "algorithm": {
+          "description": "摘要算法。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "applicability": {
+          "description": "适用域。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "basis": {
+          "description": "依据：`computed` / `declared` / `extracted` / `name_only` / `missing`。",
+          "type": "string"
+        },
+        "digest": {
+          "description": "摘要文本（原样保留）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "issues": {
+          "default": [],
+          "description": "具名问题（强度降级、路径找不到……）。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "kind": {
+          "description": "对象种类。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "parts": {
+          "default": [],
+          "description": "分片身份。",
+          "items": {
+            "$ref": "#/definitions/IdentityPart"
+          },
+          "type": "array"
+        },
+        "schema": {
+          "description": "契约标识。",
+          "type": "string"
+        },
+        "source": {
+          "description": "来源（文档 id + 路径）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "strength": {
+          "description": "强度档位。",
+          "type": "string"
+        },
+        "subject": {
+          "description": "subject 名。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "basis",
+        "schema",
+        "strength",
+        "subject"
+      ],
+      "type": "object"
+    },
+    "IdentityPart": {
+      "description": "一个分片身份。",
+      "properties": {
+        "algorithm": {
+          "description": "算法。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "digest": {
+          "description": "摘要。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "issues": {
+          "default": [],
+          "description": "具名问题。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "name": {
+          "description": "分片名。",
+          "type": "string"
+        },
+        "strength": {
+          "description": "强度档位。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "strength"
+      ],
+      "type": "object"
+    },
+    "PartVerdict": {
+      "description": "一条分片判定。",
+      "properties": {
+        "name": {
+          "description": "分片名。",
+          "type": "string"
+        },
+        "reason": {
+          "description": "说明。",
+          "type": "string"
+        },
+        "status": {
+          "description": "判定。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "reason",
+        "status"
+      ],
+      "type": "object"
+    },
+    "Verdict": {
+      "description": "一条判定。",
+      "properties": {
+        "left_strength": {
+          "description": "左侧强度。",
+          "type": "string"
+        },
+        "missing": {
+          "default": [],
+          "description": "缺什么才能升级判定。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "reason": {
+          "description": "依据说明。",
+          "type": "string"
+        },
+        "right_strength": {
+          "description": "右侧强度。",
+          "type": "string"
+        },
+        "status": {
+          "description": "`same` / `different` / `unknown` / `incomparable`。",
+          "type": "string"
+        },
+        "witnesses_used": {
+          "description": "用了多少条见证。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "left_strength",
+        "reason",
+        "right_strength",
+        "status",
+        "witnesses_used"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "`provenance.compare` 的输出（`atlas.identity_comparison/1`）。",
+  "properties": {
+    "claim_boundary": {
+      "description": "结论边界。",
+      "type": "string"
+    },
+    "left": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Identity"
+        }
+      ],
+      "description": "左侧身份回显。"
+    },
+    "part_verdicts": {
+      "default": [],
+      "description": "分片级逐条判定。",
+      "items": {
+        "$ref": "#/definitions/PartVerdict"
+      },
+      "type": "array"
+    },
+    "right": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Identity"
+        }
+      ],
+      "description": "右侧身份回显。"
+    },
+    "schema": {
+      "description": "契约标识。",
+      "type": "string"
+    },
+    "verdict": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Verdict"
+        }
+      ],
+      "description": "判定。"
+    }
+  },
+  "required": [
+    "claim_boundary",
+    "left",
+    "right",
+    "schema",
+    "verdict"
+  ],
+  "title": "IdentityComparison",
+  "type": "object"
+}

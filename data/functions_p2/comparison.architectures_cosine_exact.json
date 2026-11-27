@@ -1,0 +1,100 @@
+{
+  "schema": "atlas.comparison/1",
+  "id": "comparison.84304544491a7366",
+  "attempted_operation": "atlas.compare.equal_within_tolerance",
+  "left": {
+    "artifact": "work/functions_p2/architecture_broad.result.json",
+    "output": "o.reading.cosine",
+    "identity": {
+      "quantity": "reading_direction_cosine",
+      "pathway": "",
+      "scope": "n/a",
+      "unit": "cosine",
+      "estimator": "atlas.slice_cos",
+      "corpus": "D"
+    },
+    "witnesses": {
+      "corpus": "sha256:f8ea94b84c82c4121ae255fac7d2fd9eb15c956e49ad083f92587f3b24fc3a78"
+    },
+    "value": 0.6
+  },
+  "right": {
+    "artifact": "work/functions_p2/architecture_narrow.result.json",
+    "output": "o.reading.cosine",
+    "identity": {
+      "quantity": "reading_direction_cosine",
+      "pathway": "",
+      "scope": "n/a",
+      "unit": "cosine",
+      "estimator": "atlas.slice_cos",
+      "corpus": "D"
+    },
+    "witnesses": {
+      "corpus": "sha256:f8ea94b84c82c4121ae255fac7d2fd9eb15c956e49ad083f92587f3b24fc3a78"
+    },
+    "value": 0.6
+  },
+  "relation": {
+    "relation": "equal_within_tolerance",
+    "domain": "读数与方向的夹角只属于输入",
+    "tolerance": 1e-12,
+    "proof": "data/functions_p2/architecture_broad.computation.json#inputs",
+    "meta": {}
+  },
+  "execution_status": "ok",
+  "payload_kind": "point",
+  "difference": 0.0,
+  "relative_difference": 0.0,
+  "relation_outcome": "exact_equivalent",
+  "transport_candidate": "not_required",
+  "transport_validation": "not_applicable",
+  "unexplained": [],
+  "provenance": {
+    "produced_by": "atlas compute compare",
+    "argv": [
+      "work/functions_p2/architecture_broad.result.json",
+      "--left-output",
+      "o.reading.cosine",
+      "work/functions_p2/architecture_narrow.result.json",
+      "--right-output",
+      "o.reading.cosine",
+      "--relation",
+      "equal_within_tolerance",
+      "--tolerance",
+      "1e-12",
+      "--proof",
+      "data/functions_p2/architecture_broad.computation.json#inputs",
+      "--domain",
+      "读数与方向的夹角只属于输入",
+      "--left-witness",
+      "{\"corpus\":\"sha256:f8ea94b84c82c4121ae255fac7d2fd9eb15c956e49ad083f92587f3b24fc3a78\"}",
+      "--right-witness",
+      "{\"corpus\":\"sha256:f8ea94b84c82c4121ae255fac7d2fd9eb15c956e49ad083f92587f3b24fc3a78\"}"
+    ],
+    "generated_at_unix": 1793206201,
+    "meta": {
+      "derivation": {
+        "method": "atlas.compute.compare",
+        "left": {
+          "artifact": "work/functions_p2/architecture_broad.result.json",
+          "output": "o.reading.cosine",
+          "value": 0.6
+        },
+        "right": {
+          "artifact": "work/functions_p2/architecture_narrow.result.json",
+          "output": "o.reading.cosine",
+          "value": 0.6
+        },
+        "relation": "equal_within_tolerance",
+        "tolerance": 1e-12,
+        "domain": "读数与方向的夹角只属于输入"
+      },
+      "claim_boundary": {
+        "level": "l3",
+        "statement": "比较只覆盖两侧已登记读数在声明的关系与领域内的结论；不重新测量，也不把差值外推到其他 scope/estimator",
+        "domain": "读数与方向的夹角只属于输入"
+      }
+    }
+  },
+  "meta": {}
+}

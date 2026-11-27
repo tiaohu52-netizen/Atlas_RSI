@@ -1,0 +1,410 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "AllowedUse": {
+      "description": "账本允许的用途。",
+      "oneOf": [
+        {
+          "description": "进入决策。",
+          "enum": [
+            "decision"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "只能进入探索预算/触发查询。",
+          "enum": [
+            "exploration"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "只能报告。",
+          "enum": [
+            "report_only"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "Band": {
+      "description": "区间 band；半宽按 sd 解释（组合时方差相加）。",
+      "properties": {
+        "hi": {
+          "description": "上界。",
+          "format": "double",
+          "type": "number"
+        },
+        "lo": {
+          "description": "下界。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "hi",
+        "lo"
+      ],
+      "type": "object"
+    },
+    "Cost": {
+      "description": "计量成本。",
+      "properties": {
+        "n": {
+          "description": "数量。",
+          "format": "double",
+          "type": "number"
+        },
+        "unit": {
+          "description": "单位：`forward` / `backward` / `hvp` / `step` / …",
+          "type": "string"
+        }
+      },
+      "required": [
+        "n",
+        "unit"
+      ],
+      "type": "object"
+    },
+    "Level": {
+      "description": "数据层级：L1 直接测量 / L2 组合推导 / L3 预测。",
+      "oneOf": [
+        {
+          "description": "直接测量。",
+          "enum": [
+            "L1"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "由 L1 组合/推导。",
+          "enum": [
+            "L2"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "预测/外推（必须挂 L1/L2 证据）。",
+          "enum": [
+            "L3"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "Provenance": {
+      "description": "来源证据：模型、语料、批次与 seed。",
+      "properties": {
+        "batch": {
+          "default": "",
+          "description": "批次/datum id（可为空）。",
+          "type": "string"
+        },
+        "corpus": {
+          "description": "语料标识。",
+          "type": "string"
+        },
+        "evidence": {
+          "default": [],
+          "description": "指向 L1/L2 证据的 id 列表；L3 必须非空。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "model": {
+          "description": "模型标识。",
+          "type": "string"
+        },
+        "seed": {
+          "default": null,
+          "description": "测量 seed。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "corpus",
+        "model"
+      ],
+      "type": "object"
+    },
+    "Reliability": {
+      "description": "可靠性记录。",
+      "properties": {
+        "band": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Band"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "统计 band。"
+        },
+        "cond_g": {
+          "default": null,
+          "description": "条件数 `cond(G)`（影响可辨识性）。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "n": {
+          "default": null,
+          "description": "独立样本数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "radius": {
+          "default": null,
+          "description": "一阶/有界半径（`B` 必须给）。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "type": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/ReliabilityType"
+            }
+          ],
+          "description": "可靠性类型。"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "type": "object"
+    },
+    "ReliabilityType": {
+      "description": "可靠性类型；顺序即强弱顺序。",
+      "oneOf": [
+        {
+          "description": "精确/可复算。",
+          "enum": [
+            "E"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "有界（半径内有效）。",
+          "enum": [
+            "B"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "统计估计（有 band）。",
+          "enum": [
+            "S"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "不确定。",
+          "enum": [
+            "U"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "预测性/无 provenance。",
+          "enum": [
+            "P"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "SelfReportEntry": {
+      "description": "一条自答。",
+      "properties": {
+        "allowed_use": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/AllowedUse"
+            }
+          ],
+          "description": "允许用途；由可靠性代数重算。"
+        },
+        "cannot_answer": {
+          "default": null,
+          "description": "明确答不了的部分。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "cost": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Cost"
+            }
+          ],
+          "description": "计算成本。"
+        },
+        "distance": {
+          "default": null,
+          "description": "当前使用点离线性化中心的距离（B 类型用）。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "id": {
+          "description": "条目 id。",
+          "type": "string"
+        },
+        "level": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Level"
+            }
+          ],
+          "description": "数据层级。"
+        },
+        "null": {
+          "default": null,
+          "description": "匹配 null（原样保留）。"
+        },
+        "provenance": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Provenance"
+            }
+          ],
+          "description": "来源。"
+        },
+        "question": {
+          "description": "问题。",
+          "type": "string"
+        },
+        "reliability": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Reliability"
+            }
+          ],
+          "description": "可靠性。"
+        },
+        "statistic": {
+          "default": null,
+          "description": "用于决策阈值的统计量。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "swing": {
+          "default": null,
+          "description": "决策翻转的效用差（VoI 用）。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "threshold": {
+          "default": null,
+          "description": "决策阈值（例如 0）。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "value": {
+          "description": "值（自由结构；三索引卡要求 factors 与 role 同时出现）。"
+        }
+      },
+      "required": [
+        "allowed_use",
+        "cost",
+        "id",
+        "level",
+        "provenance",
+        "question",
+        "reliability",
+        "value"
+      ],
+      "type": "object"
+    },
+    "Unanswered": {
+      "description": "账本里答不了的问题。",
+      "properties": {
+        "id": {
+          "description": "对应条目 id。",
+          "type": "string"
+        },
+        "question": {
+          "description": "问题。",
+          "type": "string"
+        },
+        "reason": {
+          "description": "答不了的原因。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "question",
+        "reason"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "自告知账本。",
+  "properties": {
+    "corpus": {
+      "description": "语料标识。",
+      "type": "string"
+    },
+    "model": {
+      "description": "模型标识。",
+      "type": "string"
+    },
+    "reports": {
+      "default": [],
+      "description": "自答条目。",
+      "items": {
+        "$ref": "#/definitions/SelfReportEntry"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "default": "atlas.self_report/1",
+      "description": "schema 标识。",
+      "type": "string"
+    },
+    "unanswered": {
+      "default": [],
+      "description": "答不了的问题（与 reports 中 `cannot_answer` 对应）。",
+      "items": {
+        "$ref": "#/definitions/Unanswered"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "corpus",
+    "model"
+  ],
+  "title": "SelfReportLedger",
+  "type": "object"
+}

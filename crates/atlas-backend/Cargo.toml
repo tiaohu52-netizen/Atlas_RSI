@@ -1,0 +1,18 @@
+[package]
+name = "atlas-backend"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "atlas 外部后端协议：manifest / request / result / selection 与 exec 调用"
+
+# 后端层只做协议、解析、校验与编排；真正的计算属于外部程序。
+# 因此这里没有任何模型 / 硬件 / Python 专用依赖。
+[dependencies]
+atlas-core = { path = "../atlas-core" }
+serde = { workspace = true }
+serde_json = { workspace = true }
+schemars = { workspace = true }
+sha2 = { workspace = true }
+hex = { workspace = true }
+thiserror = { workspace = true }

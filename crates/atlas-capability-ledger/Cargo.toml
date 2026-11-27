@@ -1,0 +1,12 @@
+[package]
+name = "atlas-capability-ledger"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "能力账本：实验事实 → schema 化、可查询、可复现的一等对象；追加式存储 + 跨条目 ΔNLL / 恢复率"
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+schemars = { workspace = true }

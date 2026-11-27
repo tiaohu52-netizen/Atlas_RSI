@@ -1,0 +1,100 @@
+{
+  "schema": "atlas.comparison/1",
+  "id": "comparison.5ed0aed5a5fd3110",
+  "attempted_operation": "atlas.compare.equal_within_tolerance",
+  "left": {
+    "artifact": "work/functions_p2/realization_a.result.json",
+    "output": "o.reading.norm",
+    "identity": {
+      "quantity": "reading_norm",
+      "pathway": "",
+      "scope": "n/a",
+      "unit": "scalar",
+      "estimator": "atlas.slice_norm",
+      "corpus": "D"
+    },
+    "witnesses": {
+      "corpus": "sha256:analytic-3-4-5"
+    },
+    "value": 5.0
+  },
+  "right": {
+    "artifact": "work/functions_p2/realization_b.result.json",
+    "output": "o.reading.norm",
+    "identity": {
+      "quantity": "reading_norm",
+      "pathway": "",
+      "scope": "n/a",
+      "unit": "scalar",
+      "estimator": "atlas.slice_norm",
+      "corpus": "D"
+    },
+    "witnesses": {
+      "corpus": "sha256:analytic-3-4-5"
+    },
+    "value": 5.0
+  },
+  "relation": {
+    "relation": "equal_within_tolerance",
+    "domain": "范数与参数抽取无关",
+    "tolerance": 1e-12,
+    "proof": "data/functions_p2/realization_a.computation.json#inputs",
+    "meta": {}
+  },
+  "execution_status": "ok",
+  "payload_kind": "point",
+  "difference": 0.0,
+  "relative_difference": 0.0,
+  "relation_outcome": "exact_equivalent",
+  "transport_candidate": "not_required",
+  "transport_validation": "not_applicable",
+  "unexplained": [],
+  "provenance": {
+    "produced_by": "atlas compute compare",
+    "argv": [
+      "work/functions_p2/realization_a.result.json",
+      "--left-output",
+      "o.reading.norm",
+      "work/functions_p2/realization_b.result.json",
+      "--right-output",
+      "o.reading.norm",
+      "--relation",
+      "equal_within_tolerance",
+      "--tolerance",
+      "1e-12",
+      "--proof",
+      "data/functions_p2/realization_a.computation.json#inputs",
+      "--domain",
+      "范数与参数抽取无关",
+      "--left-witness",
+      "{\"corpus\":\"sha256:analytic-3-4-5\"}",
+      "--right-witness",
+      "{\"corpus\":\"sha256:analytic-3-4-5\"}"
+    ],
+    "generated_at_unix": 1793206180,
+    "meta": {
+      "derivation": {
+        "method": "atlas.compute.compare",
+        "left": {
+          "artifact": "work/functions_p2/realization_a.result.json",
+          "output": "o.reading.norm",
+          "value": 5.0
+        },
+        "right": {
+          "artifact": "work/functions_p2/realization_b.result.json",
+          "output": "o.reading.norm",
+          "value": 5.0
+        },
+        "relation": "equal_within_tolerance",
+        "tolerance": 1e-12,
+        "domain": "范数与参数抽取无关"
+      },
+      "claim_boundary": {
+        "level": "l3",
+        "statement": "比较只覆盖两侧已登记读数在声明的关系与领域内的结论；不重新测量，也不把差值外推到其他 scope/estimator",
+        "domain": "范数与参数抽取无关"
+      }
+    }
+  },
+  "meta": {}
+}

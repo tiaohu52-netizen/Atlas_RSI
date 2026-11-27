@@ -1,0 +1,29 @@
+{
+  "schema": "atlas.backend/1",
+  "id": "numpy-linalg",
+  "kind": "python",
+  "available": true,
+  "transport": {
+    "kind": "exec",
+    "command": ["$ATLAS_PYTHON", "python/atlas_worker.py"],
+    "timeout_ms": 120000
+  },
+  "capabilities": [
+    {
+      "quantity": "matrix.svd",
+      "pathways": ["numpy"],
+      "units": ["matrix_scale"],
+      "models": [{"format": "npy_float64"}]
+    },
+    {
+      "quantity": "matrix.eigh",
+      "pathways": ["numpy"],
+      "units": ["matrix_scale"],
+      "models": [{"format": "npy_float64"}]
+    }
+  ],
+  "provenance": {
+    "author": "atlas",
+    "note": "numpy LAPACK SVD / symmetric eigendecomposition on explicit float64 .npy matrices. This is the NeedsBackend return edge for weights.spectrum on large matrices; the Rust Jacobi default is unchanged (decision gate: measure real short-side >= 192 weights first). Determinism, numpy version, symmetry tolerance and input digest are recorded in result metadata."
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "checkpoint 计划产物（`atlas.checkpoint_plan/1`）。",
+  "properties": {
+    "k_star": {
+      "description": "最优 checkpoint 数 `k* = sqrt(a·L/c)`。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "memory_at_k_star": {
+      "description": "`k*` 处的内存。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "provenance": {
+      "description": "公式 id + 输入来源。"
+    },
+    "reason": {
+      "description": "非 ready 时的原因。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "recompute_flops": {
+      "description": "一次前向的重计算 FLOPs。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "固定为 [`crate::SCHEMA_CHECKPOINT_PLAN`]。",
+      "type": "string"
+    },
+    "status": {
+      "description": "`ready` / `missing` / `undetermined`。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "provenance",
+    "schema",
+    "status"
+  ],
+  "title": "CheckpointPlan",
+  "type": "object"
+}

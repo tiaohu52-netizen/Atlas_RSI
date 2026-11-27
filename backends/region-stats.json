@@ -1,0 +1,51 @@
+{
+  "schema": "atlas.backend/1",
+  "id": "region-stats",
+  "kind": "python",
+  "available": true,
+  "transport": {
+    "kind": "exec",
+    "command": [
+      "$ATLAS_PYTHON",
+      "python/atlas_worker.py"
+    ],
+    "timeout_ms": 60000
+  },
+  "capabilities": [
+    {
+      "quantity": "tensor.region_stats",
+      "pathways": [
+        "safetensors"
+      ],
+      "units": [
+        "scalar",
+        "cosine"
+      ],
+      "required_parameters": [
+        "region_unit"
+      ],
+      "models": [
+        {
+          "format": "safetensors"
+        }
+      ]
+    }
+  ],
+  "models": [],
+  "corpora": [],
+  "limits": {
+    "timeout_ms": 60000
+  },
+  "provenance": {
+    "author": "atlas",
+    "note": "RegionUnit 参数化后端：按显式 [lo,hi) 读取真实张量切片"
+  },
+  "meta": {
+    "languages": [
+      "python"
+    ],
+    "note": "safetensors + numpy；GGUF/DCU 后端可按同一协议注册",
+    "transport_note": "exec 传输指向唯一的 Python 进程入口 python/atlas_worker.py；本后端的能力实现是 worker 按 quantity 声明找到的处理函数（PY-8：不存在每个后端一个 __main__ 的第二入口）",
+    "unit_note": "norm/mean/dot/proj_norm 交 scalar，cos 交 cosine —— 单位由点名的公式声明（slice_cos -> cosine）；请求要的单位与公式返回不一致时后端如实报错，不换算"
+  }
+}

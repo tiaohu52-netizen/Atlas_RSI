@@ -1,0 +1,1167 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "anyOf": [
+    {
+      "allOf": [
+        {
+          "$ref": "#/definitions/WorkerResponse"
+        }
+      ],
+      "description": "响应行。"
+    },
+    {
+      "allOf": [
+        {
+          "$ref": "#/definitions/WorkerRequest"
+        }
+      ],
+      "description": "请求行。"
+    }
+  ],
+  "definitions": {
+    "Axis": {
+      "description": "一条轴（层 / 位置 / 模块 / 行）。\n\n标签用 `Value` 而不是 String：层标签是 `model.layers.0`， 但行标签可能是数字 —— 轴标签的统一表示只能是任意 JSON。",
+      "properties": {
+        "labels": {
+          "description": "逐个位置的标签；长度必须等于值在该维的长度（PROTOCOL §1.3 不变量 3）。",
+          "items": true,
+          "type": "array"
+        },
+        "name": {
+          "description": "轴名（如 `layer` / `position` / `row`）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "labels",
+        "name"
+      ],
+      "type": "object"
+    },
+    "BundleKind": {
+      "type": "string"
+    },
+    "BundleMeta": {
+      "description": "Worker 可用于传送带轴、单位和口径的测量值（PROTOCOL §1.2）。\n\n名字带 Meta，是因为它承载的是「量的描述 + 值的引用」； 协议里的字段名仍然是 `bundle`（线上就是 `{\"bundle\": {...}}`）。",
+      "properties": {
+        "axes": {
+          "additionalProperties": {
+            "$ref": "#/definitions/Axis"
+          },
+          "description": "轴集合：轴名 → 轴。\n\n这是**映射**（wire 上按轴名排序），所以它本身不说明「第 i 条轴对应第 i 维」； 那一层由下面的 `axis_of_dim` 声明。",
+          "type": "object"
+        },
+        "axis_of_dim": {
+          "description": "每一维是哪条轴：`axis_of_dim[i]` 是 `value.shape[i]` 这一维的轴名。\n\n**为什么要显式写进产物**：`axes` 是按轴名排序的映射，秩 ≥ 2 时「哪一维是 position、哪一维是 feature」在契约里没有别的来源。只靠标签数配对，遇到两条 等长的轴（4 个位置 × 4 个特征）就分不出来 —— 分不出来就不能选，选错一个 元素是一个「看着像数」的假读数。空 = 这份产物没声明（秩 1 不需要声明； 秩 ≥ 2 想按轴选择就必须补上这一项）。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "caliber": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Caliber"
+            }
+          ],
+          "description": "口径。"
+        },
+        "key": {
+          "description": "全局唯一且稳定的 key（如 `inner.eff_rank`，带点的路径）。",
+          "type": "string"
+        },
+        "kind": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/BundleKind"
+            }
+          ],
+          "description": "形状类别。"
+        },
+        "level": {
+          "description": "值的算术来源级别（`l1` / `l2` / `l3`），由生产方声明。\n\nR12 补齐：Python 的 bundle 骨架一直写 `\"level\": \"l1\"`，旧契约没有这个槽位， serde 静默丢弃——值的级别（L1 原始测量 / L2 派生 / L3 裁定）在 Rust 侧 看不出来。缺省 = 未声明（旧产物照样解析）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "meta": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "自由元信息（含义、口径补充、错误记录）。",
+          "type": "object"
+        },
+        "provenance": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Provenance"
+            }
+          ],
+          "description": "溯源。"
+        },
+        "reference": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Reference"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "生产方提供的比较参照。"
+        },
+        "schema": {
+          "description": "格式版本（`atlas.bundle/2`）。",
+          "type": "string"
+        },
+        "uncertainty": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Uncertainty"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "值的不确定性；做精度 / 超出噪声声明时必须补，缺省不补 0。"
+        },
+        "unit": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Unit"
+            }
+          ],
+          "description": "单位（闭集）。"
+        },
+        "value": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/ValueRef"
+            }
+          ],
+          "description": "值（传输编码）。"
+        }
+      },
+      "required": [
+        "axes",
+        "caliber",
+        "key",
+        "kind",
+        "schema",
+        "unit",
+        "value"
+      ],
+      "type": "object"
+    },
+    "Caliber": {
+      "description": "口径：读数**怎么算出来的**。判据靠它拒绝不可比的求值（PROTOCOL §1.3 不变量 4）。",
+      "properties": {
+        "aggregation": {
+          "description": "聚合口径（如 `mean_over_rows(mean_over_positions)`）。",
+          "type": "string"
+        },
+        "estimator": {
+          "description": "估计器名（如 `atlas_forward.run_row`）。判据靠它判断两个读数能不能比。",
+          "type": "string"
+        },
+        "extra": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "口径补充：放估计器特有的参数，但**不能**放模型专属记号。",
+          "type": "object"
+        },
+        "n": {
+          "description": "参与聚合的位置 / 行数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "rowset": {
+          "description": "行集口径（如 `pool_compliant`）。",
+          "type": "string"
+        },
+        "scope": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Scope"
+            }
+          ],
+          "description": "作用域。"
+        }
+      },
+      "required": [
+        "aggregation",
+        "estimator",
+        "n",
+        "rowset",
+        "scope"
+      ],
+      "type": "object"
+    },
+    "DType": {
+      "type": "string"
+    },
+    "DoneInfo": {
+      "description": "收尾统计（PROTOCOL §1.2 的 `done`）。",
+      "properties": {
+        "caliber_ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "channel": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "device": {
+          "description": "设备。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "dtype": {
+          "description": "计算 dtype。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "elapsed_sec": {
+          "description": "耗时（秒）。尽力上报，缺了不该让整条流失败。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "evidence_refs": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "hits": {
+          "additionalProperties": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "description": "按类别的命中计数（如缓存命中）。",
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "interface": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "ir_digest": {
+          "description": "IR 文档摘要表（文档 → {path, digest, bytes}）；形状由生产方声明，原样保留。"
+        },
+        "ir_missing": {
+          "description": "缺失的 IR 文档。"
+        },
+        "model_digest": {
+          "description": "模型权重摘要。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "n_errors": {
+          "description": "出错的行数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "n_forward": {
+          "description": "真实前向次数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "n_rows": {
+          "description": "处理成功的行数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "n_skipped": {
+          "description": "跳过的行数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "operation": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "output": {
+          "description": "Optional method output. The worker transport preserves its payload."
+        },
+        "peak_alloc_gib": {
+          "description": "峰值显存（GiB）。同样尽力上报。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "peak_memory_bytes": {
+          "description": "峰值内存（字节）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "provenance_ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "seed": {
+          "description": "种子（生产方声明）。",
+          "format": "int64",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "version": {
+          "description": "线格式版本；缺省视为未声明（旧行），由 CLI 决定是否拒绝。",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "ErrorInfo": {
+      "description": "错误信息（PROTOCOL §1.2）。",
+      "properties": {
+        "caliber_ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "channel": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "evidence_refs": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "hint": {
+          "description": "修法提示。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "interface": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "message": {
+          "description": "错误信息。",
+          "type": "string"
+        },
+        "operation": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "provenance_ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "type": {
+          "description": "异常类型名（如 `ValueError`）。",
+          "type": "string"
+        },
+        "version": {
+          "description": "线格式版本；缺省视为未声明（旧行），由 CLI 决定是否拒绝。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "where": {
+          "description": "出错位置（如 `probe inner / row 12`）。协议里的键名是 `where`。",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "message",
+        "type"
+      ],
+      "type": "object"
+    },
+    "NullBandEntry": {
+      "description": "匹配零假设带里的一臂。",
+      "properties": {
+        "mean": {
+          "description": "均值。",
+          "format": "double",
+          "type": "number"
+        },
+        "n": {
+          "description": "样本数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "sd": {
+          "description": "标准差。",
+          "format": "double",
+          "type": "number"
+        },
+        "source": {
+          "default": "",
+          "description": "这一臂的来源 / 冻结口径。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "mean",
+        "n",
+        "sd"
+      ],
+      "type": "object"
+    },
+    "ObserveEvent": {
+      "description": "一条观测事件（`atlas.observation_plan/1` 的执行输出行）。\n\n与 `atlas.observation/1` 的记录的区别：这是**逐行流**，允许 `progress` 处于 `running` / `pending`；聚合与整体状态由 Rust 侧 `atlas observe record` 负责，worker 不代替控制面下结论。",
+      "properties": {
+        "caliber_ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "channel": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "evidence_refs": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "interface": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "node": {
+          "description": "节点 id（对应观测计划的 `nodes[].id`）。",
+          "type": "string"
+        },
+        "operation": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "port": {
+          "description": "端口名；空 = 该节点唯一端口。",
+          "type": "string"
+        },
+        "progress": {
+          "description": "推进状态（`done` / `pending` / `running` / `dropped`）；缺省 `done`。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "provenance_ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reason": {
+          "description": "非 `ok` 的原因。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sample_count": {
+          "description": "参与聚合的样本数。\n\n线上允许 `null` / 缺省（生产方不知道 numel 时如实不给）；进 `atlas.observation/1` 记录时按该契约的声明映射为 0（「0 = 未声明」）。 R12 修复：此前 `u64` 把 `null` 判成反序列化失败，整行被 pump 判 broken。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "state_version": {
+          "description": "读到的状态版本。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "status": {
+          "description": "状态；缺省视为 `ok`。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "unit": {
+          "description": "单位；`ok` 且带值时必须给出。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "value": {
+          "description": "值；只有 `ok` 允许出现。"
+        },
+        "version": {
+          "description": "线格式版本；缺省视为未声明（旧行），由 CLI 决定是否拒绝。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "window_end": {
+          "description": "窗口终点。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "window_start": {
+          "description": "窗口起点。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "node"
+      ],
+      "type": "object"
+    },
+    "ProbeKind": {
+      "type": "string"
+    },
+    "Provenance": {
+      "description": "溯源：这个量是谁、什么时候、从哪个产物算出来的（PROTOCOL §1.3 不变量 5）。",
+      "properties": {
+        "artifact": {
+          "description": "产物文件（快照 / sidecar 的名字或路径）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "backend": {
+          "description": "执行后端身份；缺省 = 产物未声明是谁执行的。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "code_version": {
+          "description": "产出该值的代码版本（如提交号 / 发行版）；缺省 = 未声明。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "created": {
+          "description": "创建时间（ISO 8601 字符串；这里不做时间解析，免得为一个时间戳引依赖）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "model_hash": {
+          "description": "模型 / 权重哈希。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "script": {
+          "description": "生产方提供的复跑命令。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "snapshot_id": {
+          "description": "所属快照 id。",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "Reference": {
+      "description": "一条 L3 裁定的参照。缺失参照不是「默认 0」，而是 `undetermined`。",
+      "oneOf": [
+        {
+          "description": "训练前基线。",
+          "properties": {
+            "kind": {
+              "enum": [
+                "baseline"
+              ],
+              "type": "string"
+            },
+            "source": {
+              "description": "来源 / 冻结口径。",
+              "type": "string"
+            },
+            "unit": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/Unit"
+                }
+              ],
+              "description": "单位；必须等于被裁定的值。"
+            },
+            "value": {
+              "description": "参照值。",
+              "format": "double",
+              "type": "number"
+            }
+          },
+          "required": [
+            "kind",
+            "source",
+            "unit",
+            "value"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "同口径实测参照。",
+          "properties": {
+            "kind": {
+              "enum": [
+                "measured"
+              ],
+              "type": "string"
+            },
+            "source": {
+              "description": "来源 / 可复跑命令。",
+              "type": "string"
+            },
+            "unit": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/Unit"
+                }
+              ],
+              "description": "单位。"
+            },
+            "value": {
+              "description": "参照值。",
+              "format": "double",
+              "type": "number"
+            }
+          },
+          "required": [
+            "kind",
+            "source",
+            "unit",
+            "value"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "理想参照（零训练构造、冻结在 t=0）。",
+          "properties": {
+            "kind": {
+              "enum": [
+                "ideal"
+              ],
+              "type": "string"
+            },
+            "source": {
+              "description": "构造口径。",
+              "type": "string"
+            },
+            "unit": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/Unit"
+                }
+              ],
+              "description": "单位。"
+            },
+            "value": {
+              "description": "参照值。",
+              "format": "double",
+              "type": "number"
+            }
+          },
+          "required": [
+            "kind",
+            "source",
+            "unit",
+            "value"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "匹配零假设带：按臂给 mean / sd / n。",
+          "properties": {
+            "arms": {
+              "additionalProperties": {
+                "$ref": "#/definitions/NullBandEntry"
+              },
+              "description": "臂名 → 带。",
+              "type": "object"
+            },
+            "kind": {
+              "enum": [
+                "null_band"
+              ],
+              "type": "string"
+            },
+            "source": {
+              "description": "冻结口径 / 多 seed 来源。",
+              "type": "string"
+            },
+            "unit": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/Unit"
+                }
+              ],
+              "description": "单位。"
+            }
+          },
+          "required": [
+            "arms",
+            "kind",
+            "source",
+            "unit"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "外部参照：Atlas 不认识其结构，但不丢。",
+          "properties": {
+            "kind": {
+              "enum": [
+                "external"
+              ],
+              "type": "string"
+            },
+            "meta": {
+              "additionalProperties": true,
+              "default": {},
+              "description": "自由补充。",
+              "type": "object"
+            },
+            "source": {
+              "description": "来源 / 定位符。",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "source"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "Scope": {
+      "type": "string"
+    },
+    "Uncertainty": {
+      "description": "不确定性的估计口径。",
+      "oneOf": [
+        {
+          "description": "标准差。",
+          "properties": {
+            "kind": {
+              "enum": [
+                "sd"
+              ],
+              "type": "string"
+            },
+            "method": {
+              "description": "估计方法。",
+              "type": "string"
+            },
+            "n": {
+              "description": "样本数。",
+              "format": "uint64",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "unit": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/Unit"
+                }
+              ],
+              "description": "单位；必须等于值单位。"
+            },
+            "value": {
+              "description": "标准差。",
+              "format": "double",
+              "type": "number"
+            }
+          },
+          "required": [
+            "kind",
+            "method",
+            "n",
+            "unit",
+            "value"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "区间。",
+          "properties": {
+            "high": {
+              "description": "上界。",
+              "format": "double",
+              "type": "number"
+            },
+            "kind": {
+              "enum": [
+                "interval"
+              ],
+              "type": "string"
+            },
+            "level": {
+              "description": "置信水平（0–1）。",
+              "format": "double",
+              "type": "number"
+            },
+            "low": {
+              "description": "下界。",
+              "format": "double",
+              "type": "number"
+            },
+            "method": {
+              "description": "估计方法。",
+              "type": "string"
+            },
+            "unit": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/Unit"
+                }
+              ],
+              "description": "单位。"
+            }
+          },
+          "required": [
+            "high",
+            "kind",
+            "level",
+            "low",
+            "method",
+            "unit"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "分位点。",
+          "properties": {
+            "kind": {
+              "enum": [
+                "quantiles"
+              ],
+              "type": "string"
+            },
+            "method": {
+              "description": "估计方法。",
+              "type": "string"
+            },
+            "unit": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/Unit"
+                }
+              ],
+              "description": "单位。"
+            },
+            "values": {
+              "additionalProperties": {
+                "format": "double",
+                "type": "number"
+              },
+              "description": "分位名（如 `p05`）→ 值。",
+              "type": "object"
+            }
+          },
+          "required": [
+            "kind",
+            "method",
+            "unit",
+            "values"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "外部不确定性：结构不归 Atlas 解释，但不丢。",
+          "properties": {
+            "kind": {
+              "enum": [
+                "external"
+              ],
+              "type": "string"
+            },
+            "meta": {
+              "additionalProperties": true,
+              "default": {},
+              "description": "自由补充。",
+              "type": "object"
+            },
+            "source": {
+              "description": "来源 / 定位符。",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "source"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "Unit": {
+      "type": "string"
+    },
+    "ValueRef": {
+      "description": "值的传输编码：只说「字节是什么类型、什么形状、放在哪」，不说语义。\n\n语义在 axes / caliber / provenance 里；这里只负责让 Rust 侧能按 dtype 解读字节，而**不依赖 numpy**（PROTOCOL §1.2 末段）。",
+      "properties": {
+        "data_base64": {
+          "description": "原始小端字节的 base64（等价于 `numpy.tobytes()` 再 base64）。",
+          "type": "string"
+        },
+        "dtype": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/DType"
+            }
+          ],
+          "description": "数值类型。"
+        },
+        "shape": {
+          "description": "逐维长度。",
+          "items": {
+            "format": "uint64",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "data_base64",
+        "dtype",
+        "shape"
+      ],
+      "type": "object"
+    },
+    "WorkerOp": {
+      "type": "string"
+    },
+    "WorkerRequest": {
+      "additionalProperties": true,
+      "description": "Rust → worker 的请求（PROTOCOL §1.1）。",
+      "properties": {
+        "adapter": {
+          "description": "挂载物（LoRA step / 4bit 底座等）；`None` 或空串 = 不挂。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "cut": {
+          "description": "每行前多少 token。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "model": {
+          "description": "模型 spec（由适配器层解析；协议不约束它的内部形状）。",
+          "type": "string"
+        },
+        "op": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/WorkerOp"
+            }
+          ],
+          "description": "操作类型。"
+        },
+        "plan": {
+          "description": "观测计划路径：**`op == \"observe\"` 时必填**。\n\n与 `probe` 同理，「op 与 plan 的联动」是跨字段规则，由 `atlas-check` 的语义 lint 层守住，不在协议结构里硬编。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "probe": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/ProbeKind"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "探针名：**`op == \"probe\"` 时必填**。\n\n「op 与 probe 的联动」是跨字段规则，schema 表达不了， 属于 atlas-check 第二层（语义 lint）的负例，不在这里硬编。"
+        },
+        "rows": {
+          "description": "行 id 列表；空 = 用行集前 N 行。",
+          "items": {
+            "type": "string"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "rowset": {
+          "description": "行集名（会写进 bundle 的 caliber）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "version": {
+          "description": "线格式版本；`None` = 调用方未声明（CLI 不强制）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "model",
+        "op"
+      ],
+      "type": "object"
+    },
+    "WorkerResponse": {
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "description": "一个数据 bundle。\n\n**用 newtype 变体而不是 struct 变体**：externally tagged 的 newtype 变体 线上就是 `{\"bundle\": {<BundleMeta 的字段>}}`（字段**不**再包一层）。 若写成 struct 变体 `Bundle { bundle: BundleMeta }`，线上会变成 `{\"bundle\": {\"bundle\": {...}}}` —— 多一层，worker 与协议都对不上。",
+          "properties": {
+            "bundle": {
+              "$ref": "#/definitions/BundleMeta"
+            }
+          },
+          "required": [
+            "bundle"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "跑完了。线上：`{\"done\": {\"n_rows\": 32, ...}}`。",
+          "properties": {
+            "done": {
+              "$ref": "#/definitions/DoneInfo"
+            }
+          },
+          "required": [
+            "done"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "出错了 —— **错误是数据**（不许吞异常、不许回空数组）。\n\n线上：`{\"error\": {\"type\": \"ValueError\", \"message\": \"...\", \"where\": \"...\", \"hint\": \"...\"}}`。",
+          "properties": {
+            "error": {
+              "$ref": "#/definitions/ErrorInfo"
+            }
+          },
+          "required": [
+            "error"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "一条观测事件。线上：`{\"observe\": {\"node\": \"...\", ...}}`。\n\n观测不塞进 bundle：bundle 的值只能是数值数组，而观测事件要带状态、 窗口、采样数、状态版本与旁路 sink 种类。把它硬塞进数值 bundle 会丢字段， 所以协议为它单开一种**同样是数据**的行（与 `error` 同级，不是异常）。",
+          "properties": {
+            "observe": {
+              "$ref": "#/definitions/ObserveEvent"
+            }
+          },
+          "required": [
+            "observe"
+          ],
+          "type": "object"
+        }
+      ]
+    }
+  },
+  "description": "协议的一行：请求或响应。\n\nNDJSON 逐行一条 JSON，所以「协议行」必须能被唯一归类； 用 untagged 是因为请求与响应的字段集不相交（请求有 `op`，响应有 `bundle`/`done`/`error`）， 不需要额外的判别字段。",
+  "title": "ProtocolMessage"
+}

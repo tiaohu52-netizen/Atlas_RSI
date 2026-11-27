@@ -1,0 +1,42 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "读数（产物 `atlas.netflow/1`）。",
+  "properties": {
+    "duality_gap": {
+      "description": "max-flow min-cut 间隙。",
+      "format": "double",
+      "type": "number"
+    },
+    "duality_holds": {
+      "description": "对偶是否成立。",
+      "type": "boolean"
+    },
+    "provenance": {
+      "description": "输入来源与级别。"
+    },
+    "reason": {
+      "description": "非 ready 时必填。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "产物 schema 标识。",
+      "type": "string"
+    },
+    "status": {
+      "description": "`ready` / `missing` / `undetermined` / `needs_backend`。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "duality_gap",
+    "duality_holds",
+    "provenance",
+    "schema",
+    "status"
+  ],
+  "title": "Netflow",
+  "type": "object"
+}

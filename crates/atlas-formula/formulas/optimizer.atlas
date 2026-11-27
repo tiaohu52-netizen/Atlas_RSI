@@ -1,0 +1,75 @@
+// 优化器离散动力系统公式（K7 接入）。
+//
+// 这里是**纯公式数据**：GD / 重球 / Adam 的谱半径、最优参数、临界边界与噪声球
+// 写成公式，由通用求值器执行，Rust 侧没有逐算子分支。
+//
+// 单位：曲率 `λ` 带单位 `u`；步长 `η` 带 `ratio/u`（使 `ηλ` 无量纲）；
+// `s = ηλ`、`β`、`μ`、`L` 在最优参数公式里按 `u` 处理。
+//
+// 不在公式语言里的部分（如实登记，不冒充已登记）：
+// - Jury 判据的逐行表：需要循环，语言无循环；
+// - 重球 / Nesterov 单模谱半径：需要按判别式分支的二次方程求根（`where` 不懒求值，
+//   负数会进根号），落在 `atlas-optimizer` 的纯函数里；
+// - `μ ≤ 0`、`ηλ ≥ 2`、临界边界（浮点距离 < 1e-12）的域外分支：由 crate 产出
+//   `undetermined` / `marginal`，公式只表达定义域内的数学。
+
+/// GD 谱半径 `rho_GD = |1 − ηλ|`。
+formula opt_gd_rate<u>(lambda: u, eta: ratio/u) -> ratio = abs(1.0 - eta * lambda)
+
+/// GD 最优率 `(L − μ)/(L + μ)`。
+formula opt_gd_optimal_rate<u>(mu: u, l: u) -> ratio = (l - mu) / (l + mu)
+
+/// GD 最优步长 `2/(μ + L)`。
+formula opt_gd_optimal_eta<u>(mu: u, l: u) -> ratio/u = 2.0 / (mu + l)
+
+/// 达成目标率 `r` 的步长窗口下端 `(1 − r)/μ`。
+formula opt_gd_eta_window_lo<u>(r: ratio, mu: u) -> ratio/u = (1.0 - r) / mu
+
+/// 达成目标率 `r` 的步长窗口上端 `(1 + r)/L`。
+formula opt_gd_eta_window_hi<u>(r: ratio, l: u) -> ratio/u = (1.0 + r) / l
+
+/// 重球临界阻尼下边界 `(1 − √β)²`。
+formula opt_hb_critical_lower(beta: ratio) -> ratio =
+  (1.0 - sqrt(beta)) * (1.0 - sqrt(beta))
+
+/// 重球临界阻尼上边界 `(1 + √β)²`。
+formula opt_hb_critical_upper(beta: ratio) -> ratio =
+  (1.0 + sqrt(beta)) * (1.0 + sqrt(beta))
+
+/// 重球稳定域上界 `2(1 + β)`。
+formula opt_hb_critical_ceiling(beta: ratio) -> ratio = 2.0 * (1.0 + beta)
+
+/// 重球最优率（Polyak）`(√(L/μ) − 1)/(√(L/μ) + 1)`。
+formula opt_hb_optimal_rate<u>(mu: u, l: u) -> ratio =
+  (sqrt(l / mu) - 1.0) / (sqrt(l / mu) + 1.0)
+
+/// 重球最优动量 `β* = rho*²`。
+formula opt_hb_optimal_beta<u>(mu: u, l: u) -> ratio =
+  opt_hb_optimal_rate(mu, l) * opt_hb_optimal_rate(mu, l)
+
+/// Adam 有效增益 `g_eff = ηλ / (λ|e| + ε)`。
+formula opt_adam_effective_gain(
+  lambda: ratio, abs_e: ratio, eta: ratio, eps: ratio
+) -> ratio = eta * lambda / (lambda * abs_e + eps)
+
+/// Adam 噪声球半径 `max(0, (ηλ − 2ε)/(2λ))`。
+formula opt_adam_noise_ball(eta: ratio, lambda: ratio, eps: ratio) -> ratio =
+  max(0.0, (eta * lambda - 2.0 * eps) / (2.0 * lambda))
+
+/// SGD 平稳 RMS `σ·sqrt(η/(λ(2 − ηλ)))`（定义域 `ηλ < 2`）。
+formula opt_sgd_stationary_rms(lambda: ratio, eta: ratio, sigma: ratio) -> ratio =
+  sigma * sqrt(eta / (lambda * (2.0 - eta * lambda)))
+
+// ---------------------------------------------------------------------------
+// P0-B 公式单一实现迁移追加（2026-11-13）：以下两行补上生产路径原先手写、
+// 却已在 provenance 里被声明的闭式量。只追加，不改上面任何既有行。
+// ---------------------------------------------------------------------------
+
+/// 重球最优步长（Polyak）`η* = 4/(√L + √μ)²`。
+formula opt_hb_optimal_eta<u>(mu: u, l: u) -> ratio/u =
+  4.0 / ((sqrt(l) + sqrt(mu)) * (sqrt(l) + sqrt(mu)))
+
+/// Adam 原点稳定性的比值量 `ηλ/ε`（判据 `ηλ/ε < 2` 是谓词，留在 Rust）。
+formula opt_adam_stability_ratio(eta: ratio, lambda: ratio, eps: ratio) -> ratio =
+  eta * lambda / eps
+

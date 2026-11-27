@@ -1,0 +1,125 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "ArtifactRef": {
+      "description": "一次工件消费的类型化引用。\n\n`digest` 是内容寻址，`id` 是运行标识；两者一起唯一定位一次产物。",
+      "properties": {
+        "digest": {
+          "description": "内容地址；必须是 `sha256:` 前缀加 64 位小写十六进制。",
+          "type": "string"
+        },
+        "id": {
+          "description": "生成方给的对象或运行标识；去首尾空白后必须非空。",
+          "type": "string"
+        },
+        "kind": {
+          "description": "生成方自述的稳定种类名：去首尾空白后非空、无控制字符、不超过 64 个字符。",
+          "type": "string"
+        },
+        "level": {
+          "description": "证据层级；必须是 [`LEVEL_OBJECT`]、[`LEVEL_MEASUREMENT`]、 [`LEVEL_DERIVED`]、[`LEVEL_VERDICT`] 之一。",
+          "type": "string"
+        },
+        "precision": {
+          "description": "虚构模型精度合同层级；`Some` 时必须是 P0–P4 之一， `None` 表示该引用不参与精度合同。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "schema": {
+          "description": "产物契约 id；去首尾空白后必须非空。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "digest",
+        "id",
+        "kind",
+        "level",
+        "schema"
+      ],
+      "type": "object"
+    },
+    "CooperationMode": {
+      "enum": [
+        "discover",
+        "evaluate"
+      ],
+      "type": "string"
+    },
+    "TypedValue": {
+      "description": "A named JSON evidence value with a stable schema identity.",
+      "properties": {
+        "schema": {
+          "description": "Stable schema id, including version.",
+          "type": "string"
+        },
+        "value": {
+          "description": "Actual evidence value. Missing is a separate ValueState."
+        }
+      },
+      "required": [
+        "schema",
+        "value"
+      ],
+      "type": "object"
+    }
+  },
+  "properties": {
+    "held_inputs": {
+      "additionalProperties": {
+        "$ref": "#/definitions/ArtifactRef"
+      },
+      "description": "调用方已在别处持有、本请求只按内容寻址引用的输入。\n\n规划层据此把对应 `schema` 视为已持有，不为它重复规划生产者路线； held 内容的物化由执行层按 `digest` 完成，不在本模块。",
+      "type": "object"
+    },
+    "inputs": {
+      "additionalProperties": {
+        "$ref": "#/definitions/TypedValue"
+      },
+      "description": "Values have names as well as schemas: two matrices need not denote the same object.",
+      "type": "object"
+    },
+    "max_routes": {
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "max_solves": {
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "mode": {
+      "$ref": "#/definitions/CooperationMode"
+    },
+    "omit_operations": {
+      "default": [],
+      "description": "Explicit removal experiment, not a soft preference. No underlying component is removed.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "type": "string"
+    },
+    "targets": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "inputs",
+    "max_routes",
+    "max_solves",
+    "mode",
+    "schema",
+    "targets"
+  ],
+  "title": "CooperationRequest",
+  "type": "object"
+}

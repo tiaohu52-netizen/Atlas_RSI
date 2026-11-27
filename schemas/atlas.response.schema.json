@@ -1,0 +1,1016 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "LinearizedEstimate": {
+      "description": "Imported L2 estimate, kept distinct from L1 measurements.",
+      "properties": {
+        "formula": {
+          "description": "Formula used to produce the estimate.",
+          "type": "string"
+        },
+        "source": {
+          "description": "Grounded source of the estimate.",
+          "type": "string"
+        },
+        "value": {
+          "description": "Predicted NLL change.",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "formula",
+        "source",
+        "value"
+      ],
+      "type": "object"
+    },
+    "ResponseBaseline": {
+      "description": "Baseline reference for one corpus split.",
+      "properties": {
+        "corpus": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/ResponseCorpus"
+            }
+          ],
+          "description": "Exact measured corpus."
+        },
+        "id": {
+          "description": "Unique baseline id.",
+          "type": "string"
+        },
+        "meta": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "Additional baseline facts.",
+          "type": "object"
+        },
+        "nll": {
+          "description": "Mean baseline NLL.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "reason": {
+          "description": "Gap or failure reason for non-ready states.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "repeat": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/ResponseRepeat"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Repeated-forward evidence; absent is not zero uncertainty."
+        },
+        "split": {
+          "description": "Split name, kept open.",
+          "type": "string"
+        },
+        "status": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/ResponseStatus"
+            }
+          ],
+          "description": "Baseline execution state."
+        }
+      },
+      "required": [
+        "corpus",
+        "id",
+        "split",
+        "status"
+      ],
+      "type": "object"
+    },
+    "ResponseBaselineText": {
+      "description": "Per-text baseline and repeated-forward values.",
+      "properties": {
+        "index": {
+          "description": "Zero-based text index.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "kl_base_to_repeat": {
+          "description": "KL from first to repeated baseline.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "kl_repeat_to_base": {
+          "description": "KL from repeated to first baseline.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "nll": {
+          "description": "First baseline NLL.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "nll_abs_noise": {
+          "description": "Absolute repeated NLL difference.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "repeat_nll": {
+          "description": "Repeated baseline NLL.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "index"
+      ],
+      "type": "object"
+    },
+    "ResponseCondition": {
+      "description": "Execution and numerical conditions for a response batch.",
+      "properties": {
+        "device": {
+          "description": "Actual execution device.",
+          "type": "string"
+        },
+        "dtype": {
+          "description": "Model parameter dtype.",
+          "type": "string"
+        },
+        "log_prob_dtype": {
+          "description": "Dtype used for log-probabilities and reductions.",
+          "type": "string"
+        },
+        "meta": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "Additional condition facts.",
+          "type": "object"
+        },
+        "negative_kl_policy": {
+          "description": "Policy for negative KL values caused by numerical effects.",
+          "type": "string"
+        },
+        "repeat_noise_scope": {
+          "description": "Exact scope of repeated-forward uncertainty.",
+          "type": "string"
+        },
+        "seed": {
+          "description": "Direction and experiment seed.",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "device",
+        "dtype",
+        "log_prob_dtype",
+        "negative_kl_policy",
+        "repeat_noise_scope",
+        "seed"
+      ],
+      "type": "object"
+    },
+    "ResponseCorpus": {
+      "description": "Corpus identity attached to one baseline split.",
+      "properties": {
+        "digest": {
+          "description": "Corpus content digest.",
+          "type": "string"
+        },
+        "meta": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "Additional corpus facts.",
+          "type": "object"
+        },
+        "positions": {
+          "default": [],
+          "description": "Scored causal positions.",
+          "items": {
+            "format": "uint64",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "rows": {
+          "description": "Number of equally weighted texts.",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "source": {
+          "description": "Corpus or prompt source.",
+          "type": "string"
+        },
+        "target_token_ids": {
+          "default": [],
+          "description": "Scored target token ids.",
+          "items": {
+            "format": "uint64",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "token_ids_digest": {
+          "description": "Digest of the exact token ids.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "digest",
+        "rows",
+        "source",
+        "token_ids_digest"
+      ],
+      "type": "object"
+    },
+    "ResponseDirection": {
+      "description": "A direction or other reusable intervention definition.",
+      "properties": {
+        "definition": {
+          "description": "Complete mathematical definition.",
+          "type": "string"
+        },
+        "definition_split": {
+          "description": "Data split on which the definition was constructed.",
+          "type": "string"
+        },
+        "digest": {
+          "description": "Direction payload digest.",
+          "type": "string"
+        },
+        "dot_with_task": {
+          "description": "Dot product with the task direction when defined.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "frame": {
+          "description": "Coordinate frame identity.",
+          "type": "string"
+        },
+        "id": {
+          "description": "Unique direction id.",
+          "type": "string"
+        },
+        "kind": {
+          "description": "Open direction kind; unknown kinds remain valid.",
+          "type": "string"
+        },
+        "meta": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "Additional direction facts.",
+          "type": "object"
+        },
+        "norm": {
+          "description": "Norm in the applied dtype when measured.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "seed": {
+          "description": "Construction seed.",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "space": {
+          "description": "Space in which this direction is defined.",
+          "type": "string"
+        },
+        "transforms": {
+          "default": [],
+          "description": "Ordered construction transforms.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "definition",
+        "definition_split",
+        "digest",
+        "frame",
+        "id",
+        "kind",
+        "seed",
+        "space"
+      ],
+      "type": "object"
+    },
+    "ResponseMeasurement": {
+      "description": "One intervention response observation.",
+      "properties": {
+        "alpha": {
+          "description": "Optional relative amplitude.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "baseline": {
+          "description": "Referenced baseline id.",
+          "type": "string"
+        },
+        "baseline_nll": {
+          "description": "Mean NLL of the referenced baseline.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "delta_logprob_l2": {
+          "description": "L2 norm of the log-probability change.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "direction": {
+          "description": "Optional direction id for non-directional interventions.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "id": {
+          "description": "Unique measurement id.",
+          "type": "string"
+        },
+        "kl_base_to_intervention": {
+          "description": "KL from baseline to intervention.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "kl_intervention_to_base": {
+          "description": "KL from intervention to baseline.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "linearized": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/LinearizedEstimate"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Optional L2 linearized estimate."
+        },
+        "meta": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "Open intervention parameters and additional facts.",
+          "type": "object"
+        },
+        "nll": {
+          "description": "Mean intervention NLL.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "numerical_diagnostics": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/ResponseNumericalDiagnostics"
+            }
+          ],
+          "default": {
+            "negative_forward_kl_texts": [],
+            "negative_reverse_kl_texts": [],
+            "nonfinite": false
+          },
+          "description": "Numerical diagnostics."
+        },
+        "per_text": {
+          "default": [],
+          "description": "Per-text L1 values.",
+          "items": {
+            "$ref": "#/definitions/ResponseTextValues"
+          },
+          "type": "array"
+        },
+        "reason": {
+          "description": "Gap or failure reason for non-ready states.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sign": {
+          "description": "Optional step sign.",
+          "format": "int8",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "space": {
+          "description": "Intervened space id.",
+          "type": "string"
+        },
+        "split": {
+          "description": "Measured split.",
+          "type": "string"
+        },
+        "status": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/ResponseStatus"
+            }
+          ],
+          "description": "Execution state."
+        }
+      },
+      "required": [
+        "baseline",
+        "id",
+        "space",
+        "split",
+        "status"
+      ],
+      "type": "object"
+    },
+    "ResponseModel": {
+      "description": "Model identity for a response batch.",
+      "properties": {
+        "architecture": {
+          "description": "Real architecture name, kept open.",
+          "type": "string"
+        },
+        "digest": {
+          "description": "Revision or weight digest.",
+          "type": "string"
+        },
+        "meta": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "Additional model facts.",
+          "type": "object"
+        },
+        "revision": {
+          "description": "Immutable model revision when available.",
+          "type": "string"
+        },
+        "source": {
+          "description": "Model source or local snapshot.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "architecture",
+        "digest",
+        "revision",
+        "source"
+      ],
+      "type": "object"
+    },
+    "ResponseNumericalDiagnostics": {
+      "description": "Numerical diagnostics that must not be hidden by clamping.",
+      "properties": {
+        "negative_forward_kl_texts": {
+          "default": [],
+          "description": "Text indices with negative forward KL.",
+          "items": {
+            "format": "uint",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "negative_reverse_kl_texts": {
+          "default": [],
+          "description": "Text indices with negative reverse KL.",
+          "items": {
+            "format": "uint",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "nonfinite": {
+          "default": false,
+          "description": "Whether a backend reported non-finite values.",
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "ResponseObservation": {
+      "description": "Observation facets of one reading.\n\nThese fields have no source in `atlas.response/1` unless the producer writes them: `samples` / `eval_pos` / `invocation` / `phase` / `cache_position` are written by the worker's measure or generate path, `dtype` / `device` mirror the executor facets the bundle records (`source_dtype`, `device`).\n\nEvery field is optional on purpose. **Absent is not \"the same\"**: a missing facet reaches `atlas.compute compare` as `null`, where it can only stop a conclusion (`undetermined`), never support one. Nothing here is defaulted, because a default would turn \"not provided\" into \"provided and equal\".",
+      "properties": {
+        "batch_identity": {
+          "description": "Algorithm used to compute each sample's batch digest.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "cache_position": {
+          "description": "KV-cache position of this reading, when a cache was used.",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "device": {
+          "description": "Execution device the reading was produced on.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "dtype": {
+          "description": "Numerical dtype the reading was produced in (worker `source_dtype`).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "eval_pos": {
+          "description": "Output positions that were scored.",
+          "items": {
+            "format": "uint64",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "invocation": {
+          "description": "Call index for a repeated invocation at the same position.",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "phase": {
+          "description": "Generation phase this reading belongs to (`prefill` / `decode`).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "samples": {
+          "description": "Rows that actually entered the reading.",
+          "items": {
+            "$ref": "#/definitions/ResponseSample"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "ResponseProvenance": {
+      "description": "Reproducibility evidence for a response batch.",
+      "properties": {
+        "argv": {
+          "default": [],
+          "description": "Complete executable and argument vector.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "created_at": {
+          "description": "Creation timestamp.",
+          "type": "string"
+        },
+        "directions_digest": {
+          "description": "Direction payload digest when directions exist.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "events_digest": {
+          "description": "Raw event stream digest when events exist.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "forward_count": {
+          "description": "Total measured forward count, including baselines and gradients.",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "meta": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "Additional provenance facts.",
+          "type": "object"
+        },
+        "parameter_restored": {
+          "description": "Exact restoration result for executed parameter interventions.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "script": {
+          "description": "Measurement entry point.",
+          "type": "string"
+        },
+        "script_digest": {
+          "description": "Measurement source digest when available.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "created_at",
+        "forward_count",
+        "script"
+      ],
+      "type": "object"
+    },
+    "ResponseRepeat": {
+      "description": "Repeated baseline evidence and its limited uncertainty scope.",
+      "properties": {
+        "kl_base_to_repeat": {
+          "description": "Mean KL from first to repeated baseline.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "kl_repeat_to_base": {
+          "description": "Mean KL from repeated to first baseline.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "nll": {
+          "description": "Repeated mean NLL.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "nll_abs_noise": {
+          "description": "Mean absolute repeated NLL difference.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "per_text": {
+          "default": [],
+          "description": "Per-text repeated values.",
+          "items": {
+            "$ref": "#/definitions/ResponseBaselineText"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "ResponseSample": {
+      "description": "One row that actually entered an observation.\n\nSame source caliber as the worker's `caliber.extra.samples_per_pathway`: the row index plus a digest of the exact token ids. A digest is a one-sided declaration, not a proof of the corpus identity.",
+      "properties": {
+        "batch_sha256": {
+          "description": "Digest of the actual input, targets, position mask and segment data.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "index": {
+          "description": "Zero-based row index inside the declared corpus.",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "token_sha256": {
+          "description": "Digest of the token ids that entered this reading, when recorded.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "index"
+      ],
+      "type": "object"
+    },
+    "ResponseSpace": {
+      "description": "A typed space on which an intervention can act.",
+      "properties": {
+        "digest": {
+          "description": "Optional target digest.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "frame": {
+          "description": "Coordinate frame identity.",
+          "type": "string"
+        },
+        "id": {
+          "description": "Unique space id.",
+          "type": "string"
+        },
+        "kind": {
+          "description": "Open space kind such as activation, parameter, or architecture.",
+          "type": "string"
+        },
+        "meta": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "Additional space facts.",
+          "type": "object"
+        },
+        "target": {
+          "description": "Grounded module, tensor, graph, or future target.",
+          "type": "string"
+        },
+        "transforms": {
+          "default": [],
+          "description": "Ordered transforms applied to the native target.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "frame",
+        "id",
+        "kind",
+        "target"
+      ],
+      "type": "object"
+    },
+    "ResponseStatus": {
+      "type": "string"
+    },
+    "ResponseTask": {
+      "description": "Task functional used to observe the function realization.",
+      "properties": {
+        "anchor": {
+          "description": "Exact scored positions or intervention anchor.",
+          "type": "string"
+        },
+        "meta": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "Additional task facts.",
+          "type": "object"
+        },
+        "metrics": {
+          "description": "Measured quantity names.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "objective": {
+          "description": "Objective or observable being measured.",
+          "type": "string"
+        },
+        "output_probe": {
+          "description": "Output probe used for function-level measurements.",
+          "type": "string"
+        },
+        "reduction": {
+          "description": "Aggregation rule across texts and positions.",
+          "type": "string"
+        },
+        "unit": {
+          "description": "Unit shared by NLL and KL observations.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "anchor",
+        "metrics",
+        "objective",
+        "output_probe",
+        "reduction",
+        "unit"
+      ],
+      "type": "object"
+    },
+    "ResponseTextValues": {
+      "description": "Per-text L1 values.",
+      "properties": {
+        "baseline_nll": {
+          "description": "Mean NLL of the referenced baseline.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "delta_logprob_l2": {
+          "description": "L2 norm of the log-probability change.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "index": {
+          "description": "Zero-based text index.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "kl_base_to_intervention": {
+          "description": "KL from baseline to intervention.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "kl_intervention_to_base": {
+          "description": "KL from intervention to baseline.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "nll": {
+          "description": "Mean intervention NLL.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "index"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "A complete open batch of function-realization responses.",
+  "properties": {
+    "baselines": {
+      "default": [],
+      "description": "Baseline references.",
+      "items": {
+        "$ref": "#/definitions/ResponseBaseline"
+      },
+      "type": "array"
+    },
+    "condition": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ResponseCondition"
+        }
+      ],
+      "description": "Execution and numerical condition."
+    },
+    "directions": {
+      "default": [],
+      "description": "Reusable direction definitions.",
+      "items": {
+        "$ref": "#/definitions/ResponseDirection"
+      },
+      "type": "array"
+    },
+    "id": {
+      "description": "Unique batch id.",
+      "type": "string"
+    },
+    "measurements": {
+      "default": [],
+      "description": "Response measurements or unexecuted declarations.",
+      "items": {
+        "$ref": "#/definitions/ResponseMeasurement"
+      },
+      "type": "array"
+    },
+    "meta": {
+      "additionalProperties": true,
+      "default": {},
+      "description": "Additional batch facts.",
+      "type": "object"
+    },
+    "model": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ResponseModel"
+        }
+      ],
+      "description": "Model realization identity."
+    },
+    "observation": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/ResponseObservation"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Observation facets shared by every reading of this batch.\n\nOptional and absent by default: a batch that does not record where its numbers came from must not look like one that recorded \"the same conditions as the other side\". Downstream consumers keep every missing facet as `null` (see [`ResponseObservation`])."
+    },
+    "provenance": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ResponseProvenance"
+        }
+      ],
+      "description": "Reproducibility evidence."
+    },
+    "schema": {
+      "default": "atlas.response/1",
+      "description": "Schema id.",
+      "type": "string"
+    },
+    "spaces": {
+      "default": [],
+      "description": "Intervenable spaces.",
+      "items": {
+        "$ref": "#/definitions/ResponseSpace"
+      },
+      "type": "array"
+    },
+    "task": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ResponseTask"
+        }
+      ],
+      "description": "Task functional."
+    }
+  },
+  "required": [
+    "condition",
+    "id",
+    "model",
+    "provenance",
+    "task"
+  ],
+  "title": "ResponseBatch",
+  "type": "object"
+}

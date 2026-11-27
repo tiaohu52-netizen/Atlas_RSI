@@ -1,0 +1,154 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "CompareVerdict": {
+      "description": "对比判定。",
+      "oneOf": [
+        {
+          "description": "声明阈值下未漂移。",
+          "enum": [
+            "same"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "声明阈值下漂移。",
+          "enum": [
+            "drifted"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "没有可比层或没有声明阈值，拒绝下结论。",
+          "enum": [
+            "undetermined"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "LayerJs": {
+      "description": "单层 JS 散度。",
+      "properties": {
+        "js": {
+          "description": "JS 散度（nat）。",
+          "format": "double",
+          "type": "number"
+        },
+        "layer": {
+          "description": "层号。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "js",
+        "layer"
+      ],
+      "type": "object"
+    },
+    "SkippedLayer": {
+      "description": "被跳过的层及原因。",
+      "properties": {
+        "layer": {
+          "description": "层号。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "reason": {
+          "description": "原因（`missing_in_run_a` / `missing_in_run_b` / `no_usage_histogram_in_a` / `no_usage_histogram_in_b` / `n_experts_mismatch`）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "layer",
+        "reason"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "跨 run 对比结果。",
+  "properties": {
+    "comparable_layers": {
+      "description": "可比层数。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "max_js": {
+      "description": "可比层 JS 最大值。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "mean_js": {
+      "description": "可比层 JS 均值。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "per_layer_js": {
+      "description": "逐层 JS。",
+      "items": {
+        "$ref": "#/definitions/LayerJs"
+      },
+      "type": "array"
+    },
+    "run_a": {
+      "description": "左侧 run。",
+      "type": "string"
+    },
+    "run_b": {
+      "description": "右侧 run。",
+      "type": "string"
+    },
+    "schema": {
+      "description": "契约标识。",
+      "type": "string"
+    },
+    "skipped_layers": {
+      "description": "被跳过的层。",
+      "items": {
+        "$ref": "#/definitions/SkippedLayer"
+      },
+      "type": "array"
+    },
+    "threshold": {
+      "description": "调用方声明的阈值。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "verdict": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/CompareVerdict"
+        }
+      ],
+      "description": "判定。"
+    },
+    "verdict_reason": {
+      "description": "判定依据（人类可读，不替代数字）。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "comparable_layers",
+    "per_layer_js",
+    "run_a",
+    "run_b",
+    "schema",
+    "verdict",
+    "verdict_reason"
+  ],
+  "title": "RouteCompare",
+  "type": "object"
+}

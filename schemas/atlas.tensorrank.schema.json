@@ -1,0 +1,68 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "读数（产物 `atlas.tensorrank/1`）。",
+  "properties": {
+    "cp_rank_upper_bound": {
+      "description": "CP 秩上界 `min_i prod_{j≠i} d_j`。",
+      "format": "uint64",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "dims": {
+      "description": "张量各模维数。",
+      "items": {
+        "format": "uint32",
+        "minimum": 0.0,
+        "type": "integer"
+      },
+      "type": "array"
+    },
+    "eckart_young_optimal": {
+      "description": "矩阵情形的 Eckart–Young 最优性是否成立（张量情形恒为 false）。",
+      "type": "boolean"
+    },
+    "multilinear_rank_bounds": {
+      "description": "多线（Tucker）秩上界（逐模 = `d_i`）。",
+      "items": {
+        "format": "uint32",
+        "minimum": 0.0,
+        "type": "integer"
+      },
+      "type": "array"
+    },
+    "provenance": {
+      "description": "输入来源与级别。"
+    },
+    "reason": {
+      "description": "非 ready 时必填。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "产物 schema 标识。",
+      "type": "string"
+    },
+    "status": {
+      "description": "`ready` / `missing` / `undetermined` / `needs_backend`。",
+      "type": "string"
+    },
+    "tensor_rank_nphard": {
+      "description": "张量秩是否 NP-hard（发表结论）。",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "cp_rank_upper_bound",
+    "dims",
+    "eckart_young_optimal",
+    "multilinear_rank_bounds",
+    "provenance",
+    "schema",
+    "status",
+    "tensor_rank_nphard"
+  ],
+  "title": "TensorRank",
+  "type": "object"
+}

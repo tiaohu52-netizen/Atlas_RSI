@@ -1,0 +1,39 @@
+{
+  "rule_family": "instrument",
+  "rules": [
+    "instrument.state_sound",
+    "instrument.faces_sound"
+  ],
+  "covered_rules": [
+    "instrument.state_sound",
+    "instrument.faces_sound"
+  ],
+  "killrate_families": [
+    "instrument"
+  ],
+  "default_baseline": "crates/atlas-check/src/rules/recursion/tests.rs::instrument_faces_value() 与 compute_instrument_state(&faces)（instrument_state_passes_the_rule）",
+  "mutations": [
+    {
+      "check": "instrument.catalog_digest_lie",
+      "family": "instrument",
+      "pointer": "/catalog_digest",
+      "replacement": "sha256:short",
+      "mutation": "把目录摘要换成短假摘要",
+      "rationale": "catalog_digest 必须由 faces.catalog 复算",
+      "source_test": "crates/atlas-check/src/rules/recursion/tests.rs::tampered_instrument_digest_fails",
+      "baseline": "crates/atlas-check/src/rules/recursion/tests.rs::instrument_state_passes_the_rule 的 compute_instrument_state 产物"
+    },
+    {
+      "check": "instrument.null_catalog_faces",
+      "family": "instrument",
+      "pointer": "/catalog",
+      "replacement": null,
+      "mutation": "把面的目录整块置空",
+      "rationale": "catalog 缺失不得按通过处理（负例即 Value::Null）",
+      "source_test": "crates/atlas-check/src/rules/recursion/tests.rs::null_catalog_faces_fails",
+      "baseline": "crates/atlas-check/src/rules/recursion/tests.rs::instrument_faces_value()"
+    }
+  ],
+  "uncovered_rules": [],
+  "notes": []
+}

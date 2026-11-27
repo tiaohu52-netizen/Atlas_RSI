@@ -1,0 +1,47 @@
+{
+  "schema": "atlas.computation/2",
+  "id": "ir.model_metrics.rms",
+  "meta": {
+    "doc_role": "spec",
+    "purpose": "原 Python 指标 DSL 的 ``rms``（均方根）改写成**按公式名引用的 IR 公式**：rms。样例载荷 x=[[3,4]] ⇒ sqrt(mean(9,16)) = sqrt(12.5)，证明这条 IR 现在就能被 atlas 求值；真实读数由 worker/后端在同一节点上换掉 input 的 tensor 引用。",
+    "note": "算术只有一份：model_math.atlas 的 `rms<u>(x: u[pos, feat]) -> u = sqrt(mean(x .* x))`。本文档不重述它，只按名字引用。",
+    "replaces": "atlas_runtime/selfdirect.py 的原 Python 指标 DSL rms 分支（已删除，PY-4）",
+    "source_design": "docs/DESIGN_IR_AND_PYTHON_STANDARD_20261101.md §3.2 PY-4"
+  },
+  "objects": [
+    {"id": "M", "kind": "model", "identity": {"architecture": "unspecified", "readout": "sample-matrix"}, "visibility": "white"}
+  ],
+  "inputs": [
+    {
+      "id": "x.sample",
+      "role": "readout",
+      "object": "M",
+      "unit": "scalar",
+      "value": [[3, 4]],
+      "meta": {"axis": "pos,feat", "why": "样例载荷；证明公式名引用可求值，不是把 3/4 当成模型事实"}
+    }
+  ],
+  "nodes": [
+    {
+      "id": "rms.x",
+      "op": "atlas.rms",
+      "level": "l2",
+      "args": [{"port": "x", "input": "x.sample"}],
+      "outputs": [
+        {"name": "r", "identity": {"unit": "scalar", "estimator": "atlas.rms", "model": "M"}}
+      ]
+    }
+  ],
+  "outputs": [
+    {
+      "id": "o.rms",
+      "node": "rms.x",
+      "port": "r",
+      "quantity": "rms",
+      "scope": "n/a",
+      "unit": "scalar",
+      "estimator": "atlas.rms",
+      "model": "M"
+    }
+  ]
+}

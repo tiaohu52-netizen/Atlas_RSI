@@ -1,0 +1,124 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "CapabilityGap": {
+      "description": "一条具名缺口：缺什么、谁能补、补了会怎样。",
+      "properties": {
+        "detail": {
+          "description": "说明。",
+          "type": "string"
+        },
+        "edge": {
+          "description": "具体位置或名称（`surface:activations(ready)`、`declaration:execution.status=not_ready`）。",
+          "type": "string"
+        },
+        "kind": {
+          "description": "缺口种类：`missing_surface` / `blocked_declaration` / `no_producer` / `evidence_below_requirement` / `cost_unknown` / `budget_exceeded` / `unidentifiable` / `undeclared_requirement`。",
+          "type": "string"
+        },
+        "unlock": {
+          "description": "解锁条件。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "detail",
+        "edge",
+        "kind",
+        "unlock"
+      ],
+      "type": "object"
+    },
+    "RouteItem": {
+      "description": "一条路由候选。",
+      "properties": {
+        "capability": {
+          "description": "走哪条能力声明。",
+          "type": "string"
+        },
+        "cost": {
+          "additionalProperties": {
+            "format": "double",
+            "type": "number"
+          },
+          "default": {},
+          "description": "成本声明。",
+          "type": "object"
+        },
+        "gaps": {
+          "default": [],
+          "description": "缺的边。",
+          "items": {
+            "$ref": "#/definitions/CapabilityGap"
+          },
+          "type": "array"
+        },
+        "provider": {
+          "description": "走哪个 provider。",
+          "type": "string"
+        },
+        "quantity": {
+          "description": "目标量。",
+          "type": "string"
+        },
+        "required_surfaces": {
+          "default": [],
+          "description": "需要的访问面。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "status": {
+          "description": "该候选状态。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "capability",
+        "provider",
+        "quantity",
+        "status"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "路由候选（`atlas.capability_route/1`）。",
+  "properties": {
+    "id": {
+      "description": "协商 id。",
+      "type": "string"
+    },
+    "no_route": {
+      "description": "没有任何候选的目标量（点名）。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "ordering": {
+      "description": "排序依据声明（避免把候选顺序读成质量结论）。",
+      "type": "string"
+    },
+    "routes": {
+      "description": "路由条目。",
+      "items": {
+        "$ref": "#/definitions/RouteItem"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "description": "契约标识。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "no_route",
+    "ordering",
+    "routes",
+    "schema"
+  ],
+  "title": "CapabilityRoute",
+  "type": "object"
+}

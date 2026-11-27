@@ -1,0 +1,13 @@
+{
+  "note": "PROTOCOL §1.1 的 `op=probe` 请求字段（探针族名）⇒ 该族包含的探针 **key**（每个探针类自己声明的 `Probe.key`，见 atlas_runtime/probes/*.py）。这是数据不是代码：把族名与探针名的对应关系写进 Python 字典就是 PY-4/PY-5 违例（算子名单 + 模型内部名字面量）。worker 的 `build_registry` 先按声明发现可寻址探针，再按这份登记装配 ProbeRegistry；登记的 key 在探针包里没有类声明 ⇒ 直接报数据与代码漂移，不静默少跑一个探针。\n键名一份到底：与 `ir/ir_docs_by_probe.json`（该族读数的 L2 推导在哪几份 IR 文档上）用同一套族名。",
+  "source": "PROTOCOL.md §1.1（请求字段 probe）",
+  "groups": {
+    "readout": ["readout"],
+    "attn": ["attn"],
+    "attnflow": ["attnflow"],
+    "condition": ["abl"],
+    "inner": ["inner", "head"],
+    "space": ["space", "lexicon"],
+    "transport": ["transport"]
+  }
+}

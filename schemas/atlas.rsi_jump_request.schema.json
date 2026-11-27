@@ -1,0 +1,71 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "RsiSplitSizes": {
+      "description": "三等分规模。",
+      "properties": {
+        "dev": {
+          "description": "开发集任务数（improver 可见，用于竞争候选）。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "sealed": {
+          "description": "封存集任务数（improver 不可见，用于封存集比较）。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "train": {
+          "description": "训练面任务数（合成 BF16 模型在这里训练；种植模型保留为公开任务面）。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "dev",
+        "sealed",
+        "train"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "一次跳跃实验的请求；跳跃报告只靠它复算。",
+  "properties": {
+    "difficulty": {
+      "description": "难度旋钮。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "discovery_seed": {
+      "description": "公式发现种子（独立于跳跃任务面）。",
+      "format": "uint64",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "seed": {
+      "description": "跳跃任务面种子（与发现种子不同，保证 held-out）。",
+      "format": "uint64",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "split": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/RsiSplitSizes"
+        }
+      ],
+      "description": "dev / sealed 规模（跳跃在 sealed 面上裁决）。"
+    }
+  },
+  "required": [
+    "difficulty",
+    "discovery_seed",
+    "seed",
+    "split"
+  ],
+  "title": "RsiJumpRequest",
+  "type": "object"
+}

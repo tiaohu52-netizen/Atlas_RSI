@@ -1,0 +1,30 @@
+// 迭代线性系统求解器的收敛谱理论公式（K10 接入）。
+//
+// 这里是**纯公式数据**：定常迭代的谱半径判据、SOR 最优松弛因子与 CG/Chebyshev 收敛率
+// 及误差界写成公式，由通用求值器执行，Rust 侧没有逐项分支。
+//
+// 单位：所有参数与返回都是无量纲标量（`scalar`）。
+//
+// 与 atlas-iterconv 的分工：公式行是**闭式登记**；方法分派、GMRES 的诚实不可算、
+// 域外判定都落在 `atlas-iterconv` 的纯函数里。两者在 `atlas-iterconv` 的
+// `iterconv::tests` 里逐条对照。
+//
+// 不在公式语言里的部分（如实登记，不冒充已登记）：
+// - GMRES 的收敛率：不能由 κ 单独闭式给出（Greenbaum），crate 一律产出 `undetermined`；
+// - SOR 给定 ω 的谱半径：需一致有序结构或显式谱，不由 ρ(J) 推断；
+// - 方法分派与域外分支（未知方法 / 缺谱半径 / 缺 κ）：由 crate 产出 `undetermined` / `missing`。
+
+/// 定常迭代收敛率 = 谱半径 `ρ(M⁻¹N)`（收敛 ⇔ `< 1`）。
+formula iter_conv_stationary_rate(rho: scalar) -> scalar = rho
+
+/// SOR 最优松弛因子 `ω* = 2/(1+√(1−ρ(J)²))`（Young，需 `|ρ(J)| < 1`）。
+formula iter_conv_sor_optimal_omega(rho_j: scalar) -> scalar =
+  2.0 / (1.0 + sqrt(1.0 - rho_j * rho_j))
+
+/// CG / Chebyshev 收敛率 `(√κ−1)/(√κ+1)`（需 `κ ≥ 1`）。
+formula iter_conv_cg_rate(kappa: scalar) -> scalar =
+  (sqrt(kappa) - 1.0) / (sqrt(kappa) + 1.0)
+
+/// CG 误差界 `‖e_k‖_A ≤ 2·rate^k·e0`。
+formula iter_conv_cg_error_bound(e0: scalar, rate: scalar, k: scalar) -> scalar =
+  2.0 * exp(k * log(rate)) * e0

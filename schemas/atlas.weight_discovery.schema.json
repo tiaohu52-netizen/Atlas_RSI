@@ -1,0 +1,480 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "AxisCardinalityMatch": {
+      "description": "Shape dimension equal to an observed numeric coordinate cardinality.",
+      "properties": {
+        "basis": {
+          "description": "Explicit interpretation limit.",
+          "type": "string"
+        },
+        "coordinate_cardinality": {
+          "description": "Number of distinct values observed in that coordinate.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "coordinate_position": {
+          "description": "Numeric path coordinate position; this does not assign semantic meaning.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "dimension": {
+          "description": "Dimension value equal to the cardinality.",
+          "format": "int64",
+          "type": "integer"
+        },
+        "path_slot": {
+          "description": "Nonnumeric path prefix that scopes this coordinate; locator only.",
+          "type": "string"
+        },
+        "shape_count": {
+          "description": "Number of tensor shapes containing the matching dimension.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "shape_samples": {
+          "description": "Sample shapes that contain the dimension.",
+          "items": {
+            "items": {
+              "format": "int64",
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "basis",
+        "coordinate_cardinality",
+        "coordinate_position",
+        "dimension",
+        "path_slot",
+        "shape_count",
+        "shape_samples"
+      ],
+      "type": "object"
+    },
+    "MatrixCompatibility": {
+      "description": "Shape-only matrix contraction compatibility; not a claim of actual graph connectivity.",
+      "properties": {
+        "basis": {
+          "description": "Explicit interpretation limit.",
+          "type": "string"
+        },
+        "compatible": {
+          "description": "Contracted dimensions are equal.",
+          "type": "boolean"
+        },
+        "left_shape": {
+          "description": "Left matrix shape.",
+          "items": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "pair_count": {
+          "description": "Number of index pairs with this shape relation.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "right_shape": {
+          "description": "Right matrix shape.",
+          "items": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "basis",
+        "compatible",
+        "left_shape",
+        "pair_count",
+        "right_shape"
+      ],
+      "type": "object"
+    },
+    "NumericCoordinateAxis": {
+      "description": "Observed numeric coordinate cardinality for one path segment position.",
+      "properties": {
+        "contiguous": {
+          "description": "Whether every integer in the observed interval occurs.",
+          "type": "boolean"
+        },
+        "distinct_values": {
+          "description": "Number of distinct observed values.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "maximum": {
+          "description": "Maximum observed value.",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "minimum": {
+          "description": "Minimum observed value.",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "path_slot": {
+          "description": "Nonnumeric path prefix before the first numeric coordinate; locator only.",
+          "type": "string"
+        },
+        "position": {
+          "description": "Zero-based position among numeric path segments.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "contiguous",
+        "distinct_values",
+        "maximum",
+        "minimum",
+        "path_slot",
+        "position"
+      ],
+      "type": "object"
+    },
+    "NumericSlotBundle": {
+      "description": "Repeated shape bundle indexed by a tuple of numeric path coordinates.",
+      "properties": {
+        "coordinate_rank": {
+          "description": "Number of numeric coordinates in each tuple.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "coordinate_samples": {
+          "description": "Sample coordinate tuples.",
+          "items": {
+            "items": {
+              "format": "uint64",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "type": "array"
+        },
+        "instances": {
+          "description": "Number of distinct coordinate tuples with this exact shape signature.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "path_slot": {
+          "description": "Non-semantic path locator up to the final numeric coordinate.",
+          "type": "string"
+        },
+        "shape_consistent": {
+          "description": "Whether all coordinate tuples carry the same multiset of shapes.",
+          "type": "boolean"
+        },
+        "shape_signature": {
+          "description": "Sorted shape multiset for this bundle family.",
+          "items": {
+            "items": {
+              "format": "int64",
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "type": "array"
+        },
+        "tensor_samples": {
+          "description": "Sample tensor locators.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "coordinate_rank",
+        "coordinate_samples",
+        "instances",
+        "path_slot",
+        "shape_consistent",
+        "shape_signature",
+        "tensor_samples"
+      ],
+      "type": "object"
+    },
+    "RepeatedGroup": {
+      "description": "A repeated numeric path slot, validated only by its members' shape signatures.",
+      "properties": {
+        "instances": {
+          "description": "Number of distinct numeric slot assignments.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "path_slot": {
+          "description": "Path template with decimal path segments replaced by `#`.",
+          "type": "string"
+        },
+        "samples": {
+          "description": "Sample locators from the first deterministic instances.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "shape_consistent": {
+          "description": "Whether every instance has the same multiset of shapes.",
+          "type": "boolean"
+        },
+        "shape_signature": {
+          "description": "Shape signature, sorted as a multiset.",
+          "items": {
+            "items": {
+              "format": "int64",
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "type": "array"
+        },
+        "tensors_per_instance": {
+          "description": "Number of tensors in each observed instance.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "instances",
+        "path_slot",
+        "samples",
+        "shape_consistent",
+        "shape_signature",
+        "tensors_per_instance"
+      ],
+      "type": "object"
+    },
+    "ScalePair": {
+      "description": "Scale/weight relation supported by an exact name locator and shape arithmetic.",
+      "properties": {
+        "scale": {
+          "description": "Scale tensor locator.",
+          "type": "string"
+        },
+        "scale_shape": {
+          "description": "Scale shape.",
+          "items": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "shape_ratio": {
+          "description": "Per-axis integer ratio, when rank and dimensions permit one.",
+          "items": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "status": {
+          "description": "Pair status after shape validation.",
+          "type": "string"
+        },
+        "weight": {
+          "description": "Weight tensor locator.",
+          "type": "string"
+        },
+        "weight_shape": {
+          "description": "Weight shape.",
+          "items": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "scale",
+        "scale_shape",
+        "shape_ratio",
+        "status",
+        "weight",
+        "weight_shape"
+      ],
+      "type": "object"
+    },
+    "ShapeCohort": {
+      "description": "A repeated cohort of tensors with one exact shape and rank.",
+      "properties": {
+        "count": {
+          "description": "Number of tensors in this cohort.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "rank": {
+          "description": "Tensor rank.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "samples": {
+          "description": "Stable locator sample, capped to avoid unbounded output.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "shape": {
+          "description": "Ordered dimensions as declared by the container.",
+          "items": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "count",
+        "rank",
+        "samples",
+        "shape"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "Output of deterministic, index-only mathematical discovery.",
+  "properties": {
+    "axis_cardinality_matches": {
+      "description": "Shape dimensions equal to observed coordinate cardinalities; structural candidates only.",
+      "items": {
+        "$ref": "#/definitions/AxisCardinalityMatch"
+      },
+      "type": "array"
+    },
+    "invalid_scale_pair_count": {
+      "description": "Number of scale candidates whose partner is absent or shape-incompatible.",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "kind": {
+      "description": "Input container kind.",
+      "type": "string"
+    },
+    "limitations": {
+      "description": "Explicit semantic and topological limits of index-only inference.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "matrix_compatibilities": {
+      "description": "Matrix shape pairs with a dimensionally compatible contraction axis (sample capped at 512).",
+      "items": {
+        "$ref": "#/definitions/MatrixCompatibility"
+      },
+      "type": "array"
+    },
+    "matrix_compatibilities_truncated": {
+      "description": "Whether compatible shape-pair samples were truncated.",
+      "type": "boolean"
+    },
+    "matrix_compatibility_count": {
+      "description": "Total compatible shape-pair count before output sampling.",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "numeric_coordinate_axes": {
+      "description": "Cardinalities of numeric path coordinates, without assigning layer/expert semantics.",
+      "items": {
+        "$ref": "#/definitions/NumericCoordinateAxis"
+      },
+      "type": "array"
+    },
+    "numeric_slot_bundles": {
+      "description": "Shape-consistent bundles indexed by numeric coordinate tuples, independent of path words.",
+      "items": {
+        "$ref": "#/definitions/NumericSlotBundle"
+      },
+      "type": "array"
+    },
+    "origin": {
+      "description": "Source artifact locator.",
+      "type": "string"
+    },
+    "repeated_groups": {
+      "description": "Repeated path slots whose members have identical tensor shape signatures.",
+      "items": {
+        "$ref": "#/definitions/RepeatedGroup"
+      },
+      "type": "array"
+    },
+    "scale_pairs": {
+      "description": "Exact suffix-based weight/scale pairs, validated by shape ratios.",
+      "items": {
+        "$ref": "#/definitions/ScalePair"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "description": "Wire schema identifier.",
+      "type": "string"
+    },
+    "shape_cohorts": {
+      "description": "Shape-only cohorts; no role semantics are assigned.",
+      "items": {
+        "$ref": "#/definitions/ShapeCohort"
+      },
+      "type": "array"
+    },
+    "shape_elements": {
+      "description": "Total shape element count, not a semantic parameter count for quantized formats.",
+      "format": "int64",
+      "type": "integer"
+    },
+    "status": {
+      "description": "Overall index-level inference status.",
+      "type": "string"
+    },
+    "tensor_count": {
+      "description": "Tensor facts observed in the input index.",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "axis_cardinality_matches",
+    "invalid_scale_pair_count",
+    "kind",
+    "limitations",
+    "matrix_compatibilities",
+    "matrix_compatibilities_truncated",
+    "matrix_compatibility_count",
+    "numeric_coordinate_axes",
+    "numeric_slot_bundles",
+    "origin",
+    "repeated_groups",
+    "scale_pairs",
+    "schema",
+    "shape_cohorts",
+    "shape_elements",
+    "status",
+    "tensor_count"
+  ],
+  "title": "WeightDiscovery",
+  "type": "object"
+}

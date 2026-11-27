@@ -1,0 +1,16 @@
+[package]
+name = "atlas-composition"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "残差组合交互测量（P2）：多模块沿深度/管线组合的非加性残差读数；纯算术，不加载模型、不执行前向"
+
+[features]
+default = ["schema"]
+schema = ["dep:schemars"]
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+schemars = { workspace = true, optional = true }

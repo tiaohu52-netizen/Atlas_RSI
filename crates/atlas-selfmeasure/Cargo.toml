@@ -1,0 +1,19 @@
+[package]
+name = "atlas-selfmeasure"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "atlas 自测量：声明 v3（模型自报内部通路与可观测量）与观测计划生成"
+
+# 只允许 serde / serde_json / schemars / thiserror / atlas-core。
+# schemars 的用途只有一个：让 `atlas.observation_plan/1` 的 schema 从类型生成。
+# PROTOCOL §3 要求 schema 的唯一源头是 Rust 类型；手写 schema 会与类型漂移。
+# 不引 atlas-store：计划生成是纯函数，不需要读写产物。
+[dependencies]
+atlas-core = { path = "../atlas-core" }
+atlas-space = { path = "../atlas-space" }
+serde = { workspace = true }
+serde_json = { workspace = true }
+schemars = { workspace = true }
+thiserror = { workspace = true }

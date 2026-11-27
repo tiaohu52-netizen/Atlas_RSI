@@ -1,0 +1,384 @@
+{
+  "schema": "atlas.fuzz_report/1",
+  "generator": "model_foundry.py",
+  "generator_version": "1",
+  "seed": 1109,
+  "cases": [
+    {
+      "sample_id": "fuzz.s09",
+      "axes": {
+        "attention_kind": "gqa",
+        "gqa_ratio": "4",
+        "norm_kind": "rmsnorm",
+        "norm_placement": "pre",
+        "activation": "silu",
+        "moe": "none",
+        "ssm": "none",
+        "tied_embeddings": "false",
+        "lora": "none",
+        "quantization": "none"
+      },
+      "spec_digest": "sha256:9103727d290ecd5d2117597cfda3b87d89b87d3d6cea5d8dd75001dd4a3c2803",
+      "outcome": "ok",
+      "reason": null,
+      "report_digest": "sha256:b4449f90c5d77962e403e9897c2c9f213fb39e388dbbba0c50507804736a5cc5",
+      "duration_ms": 32158
+    },
+    {
+      "sample_id": "fuzz.s03",
+      "axes": {
+        "attention_kind": "mha",
+        "gqa_ratio": "1",
+        "norm_kind": "rmsnorm",
+        "norm_placement": "pre",
+        "activation": "silu",
+        "moe": "none",
+        "ssm": "none",
+        "tied_embeddings": "true",
+        "lora": "none",
+        "quantization": "int8"
+      },
+      "spec_digest": "sha256:7775e75ad288887a2dc0eb7ebc716081b9627e1eb799053f270458849f7aa085",
+      "outcome": "honest_refusal",
+      "reason": "quantization 未实现（不在最小纵切）",
+      "report_digest": null,
+      "duration_ms": 0
+    },
+    {
+      "sample_id": "fuzz.s02",
+      "axes": {
+        "attention_kind": "mha",
+        "gqa_ratio": "1",
+        "norm_kind": "rmsnorm",
+        "norm_placement": "pre",
+        "activation": "silu",
+        "moe": "none",
+        "ssm": "none",
+        "tied_embeddings": "false",
+        "lora": "r4",
+        "quantization": "none"
+      },
+      "spec_digest": "sha256:bd6860d3f9148414ad86181c44b8b0ae59f3e494abfed9a3710c86b07d238612",
+      "outcome": "honest_refusal",
+      "reason": "lora 未实现（不在最小纵切）",
+      "report_digest": null,
+      "duration_ms": 0
+    },
+    {
+      "sample_id": "fuzz.s08",
+      "axes": {
+        "attention_kind": "gqa",
+        "gqa_ratio": "4",
+        "norm_kind": "rmsnorm",
+        "norm_placement": "pre",
+        "activation": "silu",
+        "moe": "none",
+        "ssm": "none",
+        "tied_embeddings": "false",
+        "lora": "none",
+        "quantization": "none"
+      },
+      "spec_digest": "sha256:b562966fb812290395c269a095aea98c271ffe8c9782119ed95b4332c48ee516",
+      "outcome": "ok",
+      "reason": null,
+      "report_digest": "sha256:0a18e79c02b6ce307b0b8ea9c7581ac1be161accde33b752c886b16df80288fd",
+      "duration_ms": 24964
+    },
+    {
+      "sample_id": "fuzz.s11",
+      "axes": {
+        "attention_kind": "mha",
+        "gqa_ratio": "1",
+        "norm_kind": "rmsnorm",
+        "norm_placement": "pre",
+        "activation": "silu",
+        "moe": "none",
+        "ssm": "none",
+        "tied_embeddings": "true",
+        "lora": "none",
+        "quantization": "none"
+      },
+      "spec_digest": "sha256:7b8fa35cfcd90acc90adb6c0898988ae8e678ab9636c63f7e85f6668272d9484",
+      "outcome": "ok",
+      "reason": null,
+      "report_digest": "sha256:4bebe3c21630bd0b9690c5f9c82af340bfc72bf54c46b6d28ac1ee577d4a621a",
+      "duration_ms": 25382
+    },
+    {
+      "sample_id": "fuzz.s15",
+      "axes": {
+        "attention_kind": "mha",
+        "gqa_ratio": "1",
+        "norm_kind": "rmsnorm",
+        "norm_placement": "pre",
+        "activation": "silu",
+        "moe": "none",
+        "ssm": "none",
+        "tied_embeddings": "true",
+        "lora": "none",
+        "quantization": "none"
+      },
+      "spec_digest": "sha256:a68aecde97b7320853884d87d14093b3faa1dd89e12fc177623618b046342c8d",
+      "outcome": "ok",
+      "reason": null,
+      "report_digest": "sha256:a3e004ec93c0105131d8acf9e0dba0bc7aa6278470d774ada073722f989d1be4",
+      "duration_ms": 24964
+    },
+    {
+      "sample_id": "fuzz.s05",
+      "axes": {
+        "attention_kind": "gqa",
+        "gqa_ratio": "2",
+        "norm_kind": "rmsnorm",
+        "norm_placement": "pre",
+        "activation": "silu",
+        "moe": "none",
+        "ssm": "none",
+        "tied_embeddings": "false",
+        "lora": "none",
+        "quantization": "none"
+      },
+      "spec_digest": "sha256:3ca26520eb03868af93331d601c08b62d3e347141c3fad145b047ca17fb030a0",
+      "outcome": "ok",
+      "reason": null,
+      "report_digest": "sha256:2f3ac433b3a7e2208007c7f8d404884b010403b288f1c0f915352d20ccc3931e",
+      "duration_ms": 26077
+    },
+    {
+      "sample_id": "fuzz.s01",
+      "axes": {
+        "attention_kind": "gqa",
+        "gqa_ratio": "2",
+        "norm_kind": "rmsnorm",
+        "norm_placement": "pre",
+        "activation": "silu",
+        "moe": "none",
+        "ssm": "d8",
+        "tied_embeddings": "true",
+        "lora": "none",
+        "quantization": "none"
+      },
+      "spec_digest": "sha256:0542d4e103ffcd1d0cc360f152882ea09dcb62d1192ba650f8cb5191a4b66472",
+      "outcome": "honest_refusal",
+      "reason": "blocks[0].kind=ssm 未实现（只铸造 dense）；blocks[0].ssm 未实现；blocks[1].kind=ssm 未实现（只铸造 dense）；blocks[1].ssm 未实现",
+      "report_digest": null,
+      "duration_ms": 0
+    },
+    {
+      "sample_id": "fuzz.s07",
+      "axes": {
+        "attention_kind": "gqa",
+        "gqa_ratio": "2",
+        "norm_kind": "rmsnorm",
+        "norm_placement": "pre",
+        "activation": "silu",
+        "moe": "none",
+        "ssm": "none",
+        "tied_embeddings": "true",
+        "lora": "none",
+        "quantization": "none"
+      },
+      "spec_digest": "sha256:e2ca1e7ee58fb2917179f4c0fd4e0583ae015bf37c7a4f08aa47fd5db3d7e0f4",
+      "outcome": "ok",
+      "reason": null,
+      "report_digest": "sha256:6172b8d8a8528ec47745871874b11dc00d3b7b7cfd7c819404d65379ab41805e",
+      "duration_ms": 30196
+    },
+    {
+      "sample_id": "fuzz.s10",
+      "axes": {
+        "attention_kind": "mha",
+        "gqa_ratio": "1",
+        "norm_kind": "rmsnorm",
+        "norm_placement": "pre",
+        "activation": "silu",
+        "moe": "none",
+        "ssm": "none",
+        "tied_embeddings": "true",
+        "lora": "none",
+        "quantization": "none"
+      },
+      "spec_digest": "sha256:046c8b6e6d1723a0decc505d0bc7e0311168557b876bdf9897e66dcadaff80f5",
+      "outcome": "ok",
+      "reason": null,
+      "report_digest": "sha256:7176dbc235a6ebc963f0194c962a148f60cb715133d15ef2ccfbd57adb476dca",
+      "duration_ms": 26277
+    },
+    {
+      "sample_id": "fuzz.s14",
+      "axes": {
+        "attention_kind": "mha",
+        "gqa_ratio": "1",
+        "norm_kind": "rmsnorm",
+        "norm_placement": "pre",
+        "activation": "silu",
+        "moe": "none",
+        "ssm": "none",
+        "tied_embeddings": "false",
+        "lora": "none",
+        "quantization": "none"
+      },
+      "spec_digest": "sha256:b76c31f9a22c412ecc2542fe9e51be22eb60b8040b7e8be07c0ebaa09eabd4a1",
+      "outcome": "ok",
+      "reason": null,
+      "report_digest": "sha256:28ac23100c3b06e581502216ced66935e51117e848fc1356e723a09538340e1c",
+      "duration_ms": 27423
+    },
+    {
+      "sample_id": "fuzz.s12",
+      "axes": {
+        "attention_kind": "mha",
+        "gqa_ratio": "1",
+        "norm_kind": "rmsnorm",
+        "norm_placement": "pre",
+        "activation": "silu",
+        "moe": "none",
+        "ssm": "none",
+        "tied_embeddings": "false",
+        "lora": "none",
+        "quantization": "none"
+      },
+      "spec_digest": "sha256:bed6ad0f7856d16f78127922d6802b0c165bdd9619d25dab36f8812320643c98",
+      "outcome": "ok",
+      "reason": null,
+      "report_digest": "sha256:c23ec2b1680fbe53632fbb49a53bab14fdccc4921da2046d8260f162659ffb19",
+      "duration_ms": 28662
+    },
+    {
+      "sample_id": "fuzz.s06",
+      "axes": {
+        "attention_kind": "mha",
+        "gqa_ratio": "1",
+        "norm_kind": "rmsnorm",
+        "norm_placement": "pre",
+        "activation": "silu",
+        "moe": "none",
+        "ssm": "none",
+        "tied_embeddings": "false",
+        "lora": "none",
+        "quantization": "none"
+      },
+      "spec_digest": "sha256:3942622961f6fab875e311a93cabec7556d7d9df5805670d6ee831bdc1e85f37",
+      "outcome": "ok",
+      "reason": null,
+      "report_digest": "sha256:0b3490c77b2adce34f408985d7f27824e2ae686348f46fdd9119cba36350e639",
+      "duration_ms": 23362
+    },
+    {
+      "sample_id": "fuzz.s13",
+      "axes": {
+        "attention_kind": "mha",
+        "gqa_ratio": "1",
+        "norm_kind": "rmsnorm",
+        "norm_placement": "pre",
+        "activation": "silu",
+        "moe": "none",
+        "ssm": "none",
+        "tied_embeddings": "true",
+        "lora": "none",
+        "quantization": "none"
+      },
+      "spec_digest": "sha256:a6eb1df78961f678f7993f831c0d2532ea5b4893e7ff326a5747e98c0fae78e4",
+      "outcome": "ok",
+      "reason": null,
+      "report_digest": "sha256:315b58ef809fb59ead6e97238bd69d19d37cfce2dd5a4414e0e87e61e6ee8a25",
+      "duration_ms": 27471
+    },
+    {
+      "sample_id": "fuzz.s04",
+      "axes": {
+        "attention_kind": "linear",
+        "gqa_ratio": "2",
+        "norm_kind": "rmsnorm",
+        "norm_placement": "pre",
+        "activation": "silu",
+        "moe": "none",
+        "ssm": "none",
+        "tied_embeddings": "false",
+        "lora": "none",
+        "quantization": "none"
+      },
+      "spec_digest": "sha256:7a7a013f26295b742d580751c8c035293ff73c6db9e0895d6eec6d191d9fc3b0",
+      "outcome": "honest_refusal",
+      "reason": "blocks[0].attention_kind=linear 未实现（只铸造 mha/gqa）；blocks[1].attention_kind=linear 未实现（只铸造 mha/gqa）",
+      "report_digest": null,
+      "duration_ms": 0
+    },
+    {
+      "sample_id": "fuzz.s00",
+      "axes": {
+        "attention_kind": "mha",
+        "gqa_ratio": "1",
+        "norm_kind": "rmsnorm",
+        "norm_placement": "pre",
+        "activation": "silu",
+        "moe": "4e2",
+        "ssm": "none",
+        "tied_embeddings": "true",
+        "lora": "none",
+        "quantization": "none"
+      },
+      "spec_digest": "sha256:82c2bf5209b88fff33878fecd5f55bc06a50fb7ab0ab78443b610fa4bea0f6ae",
+      "outcome": "honest_refusal",
+      "reason": "blocks[0].kind=moe 未实现（只铸造 dense）；blocks[0].moe 未实现；blocks[1].kind=moe 未实现（只铸造 dense）；blocks[1].moe 未实现",
+      "report_digest": null,
+      "duration_ms": 0
+    }
+  ],
+  "counts": {
+    "samples": 16,
+    "ok": 11,
+    "honest_refusal": 5,
+    "failures": 0,
+    "crash": 0,
+    "silent_wrong": 0,
+    "architecture_guess": 0
+  },
+  "coverage": {
+    "activation": [
+      "silu"
+    ],
+    "attention_kind": [
+      "gqa",
+      "linear",
+      "mha"
+    ],
+    "gqa_ratio": [
+      "1",
+      "2",
+      "4"
+    ],
+    "lora": [
+      "none",
+      "r4"
+    ],
+    "moe": [
+      "4e2",
+      "none"
+    ],
+    "norm_kind": [
+      "rmsnorm"
+    ],
+    "norm_placement": [
+      "pre"
+    ],
+    "quantization": [
+      "int8",
+      "none"
+    ],
+    "ssm": [
+      "d8",
+      "none"
+    ],
+    "tied_embeddings": [
+      "false",
+      "true"
+    ]
+  },
+  "measured": {
+    "elapsed_ms": 297095,
+    "samples": 16,
+    "cases_per_hour": 193.877379
+  },
+  "note": "开放轴采样；moe/ssm/lora/quantization/post-norm/layernorm/gelu/linear 未实现，诚实拒绝并计入覆盖；每个可铸造样本跑 build→truth→capture→spectrum→assess→check"
+}

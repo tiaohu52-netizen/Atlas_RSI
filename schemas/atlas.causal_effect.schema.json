@@ -1,0 +1,350 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "Identity": {
+      "description": "L1 身份八元组：model × pathway × quantity × condition × variable × estimator × scope × unit。",
+      "properties": {
+        "condition": {
+          "description": "条件。",
+          "type": "string"
+        },
+        "estimator": {
+          "description": "估计量。",
+          "type": "string"
+        },
+        "model": {
+          "description": "模型。",
+          "type": "string"
+        },
+        "pathway": {
+          "description": "通路。",
+          "type": "string"
+        },
+        "quantity": {
+          "description": "量。",
+          "type": "string"
+        },
+        "scope": {
+          "description": "范围。",
+          "type": "string"
+        },
+        "unit": {
+          "description": "单位。",
+          "type": "string"
+        },
+        "variable": {
+          "description": "变量。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "condition",
+        "estimator",
+        "model",
+        "pathway",
+        "quantity",
+        "scope",
+        "unit",
+        "variable"
+      ],
+      "type": "object"
+    },
+    "Provenance": {
+      "description": "读数的来源与口径。所有字段都是输入或实测参照，不是常量。",
+      "properties": {
+        "artifacts": {
+          "default": [],
+          "description": "产物引用（输入）。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "condition": {
+          "description": "条件（split/skeleton/alpha/seed/corpus）。",
+          "type": "string"
+        },
+        "estimator": {
+          "description": "估计量名（数据，不是白名单）。",
+          "type": "string"
+        },
+        "pathway": {
+          "description": "通路声明。",
+          "type": "string"
+        },
+        "seeds": {
+          "default": [],
+          "description": "随机种子（输入）。",
+          "items": {
+            "format": "uint64",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "variable": {
+          "description": "变量。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "condition",
+        "estimator",
+        "pathway",
+        "variable"
+      ],
+      "type": "object"
+    },
+    "Reference": {
+      "description": "比较前提。L1 可以诚实地携带 `Missing`；任何 L2/L3 的「超过噪声」判定都需要真实 控制参照（ATLAS.md graph.reference_required）。",
+      "oneOf": [
+        {
+          "description": "无控制参照 ⇒ verdict 停在 undetermined，不补 0。",
+          "properties": {
+            "kind": {
+              "enum": [
+                "missing"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "控制干预参照：读数与零假设半宽（半宽来自控制测量，不是常量）。",
+          "properties": {
+            "kind": {
+              "enum": [
+                "control"
+              ],
+              "type": "string"
+            },
+            "null_half_width": {
+              "description": "零假设半宽。",
+              "format": "double",
+              "type": "number"
+            },
+            "value": {
+              "description": "控制干预读数。",
+              "format": "double",
+              "type": "number"
+            }
+          },
+          "required": [
+            "kind",
+            "null_half_width",
+            "value"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "Uncertainty": {
+      "description": "精度前提。无界 ⇒ `Undetermined`；绝不伪造 0 界。",
+      "oneOf": [
+        {
+          "description": "精度界未声明 ⇒ undetermined。",
+          "properties": {
+            "kind": {
+              "enum": [
+                "undetermined"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "95% 置信区间。",
+          "properties": {
+            "hi": {
+              "description": "上界。",
+              "format": "double",
+              "type": "number"
+            },
+            "kind": {
+              "enum": [
+                "ci95"
+              ],
+              "type": "string"
+            },
+            "lo": {
+              "description": "下界。",
+              "format": "double",
+              "type": "number"
+            },
+            "method": {
+              "description": "区间方法（可选，例如 `bootstrap`）。",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "hi",
+            "kind",
+            "lo"
+          ],
+          "type": "object"
+        }
+      ]
+    }
+  },
+  "description": "读数（产物 `atlas.causal_effect/1`）。",
+  "properties": {
+    "circuit_effect": {
+      "description": "`circuit_faithfulness`：电路模型效应。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "direct": {
+      "description": "`decompose`：直接效应。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "estimand": {
+      "description": "估计量（estimand）。",
+      "type": "string"
+    },
+    "full_effect": {
+      "description": "`circuit_faithfulness`：完整模型效应。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "identity": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Identity"
+        }
+      ],
+      "description": "L1 身份八元组。"
+    },
+    "indirect": {
+      "description": "`decompose`：间接效应。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "n_interventions": {
+      "description": "`abstraction_check`：干预个数。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "operation": {
+      "description": "产出该读数的 operation id。",
+      "type": "string"
+    },
+    "provenance": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Provenance"
+        }
+      ],
+      "description": "来源与口径。"
+    },
+    "reason": {
+      "description": "非 ready 时必填。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "reference": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Reference"
+        }
+      ],
+      "description": "比较前提（控制参照 / 缺失）。"
+    },
+    "residual": {
+      "description": "`decompose`：交互余项 `TE - NDE - NIE`。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "产物 schema 标识。",
+      "type": "string"
+    },
+    "status": {
+      "description": "`ready` / `missing` / `undetermined` / `needs_backend`。",
+      "type": "string"
+    },
+    "tol": {
+      "description": "`abstraction_check`：对齐容差。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "total": {
+      "description": "`decompose`：总效应。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "uncertainty": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Uncertainty"
+        }
+      ],
+      "description": "精度前提（CI / 未确定）。"
+    },
+    "value": {
+      "description": "效应值（不可算时缺失）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "verdict": {
+      "description": "四元组裁定（`exceeds_null` / `undetermined` / `missing_reference` / `missing_value`）；不适用于 decompose/abstraction/faithfulness。",
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "estimand",
+    "identity",
+    "operation",
+    "provenance",
+    "reference",
+    "schema",
+    "status",
+    "uncertainty"
+  ],
+  "title": "CausalEffect",
+  "type": "object"
+}

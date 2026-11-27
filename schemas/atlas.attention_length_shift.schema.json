@@ -1,0 +1,148 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "NullReference": {
+      "description": "零模型参照（均匀注意力）。",
+      "properties": {
+        "h_test": {
+          "description": "测试长度熵 `ln L_test`。",
+          "format": "double",
+          "type": "number"
+        },
+        "h_train": {
+          "description": "训练长度熵 `ln L_train`。",
+          "format": "double",
+          "type": "number"
+        },
+        "m_test": {
+          "description": "测试窗内质量。",
+          "format": "double",
+          "type": "number"
+        },
+        "m_train": {
+          "description": "训练窗内质量。",
+          "format": "double",
+          "type": "number"
+        },
+        "tv": {
+          "description": "TV 参照。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "h_test",
+        "h_train",
+        "m_test",
+        "m_train",
+        "tv"
+      ],
+      "type": "object"
+    },
+    "SaturationVerdict": {
+      "description": "逐头饱和判定。",
+      "properties": {
+        "head": {
+          "description": "头号（1 起）。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "l_sat": {
+          "description": "饱和长度 `L_sat`。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "saturated": {
+          "description": "是否饱和。",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "head",
+        "l_sat",
+        "saturated"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "注意力长度位移读数（产物 `atlas.attention_length_shift/1`）。",
+  "properties": {
+    "entropy_shift": {
+      "description": "逐头熵位移。",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": "array"
+    },
+    "mass_shift": {
+      "description": "逐头质量位移。",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": "array"
+    },
+    "null_reference": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/NullReference"
+        }
+      ],
+      "description": "零模型参照。"
+    },
+    "provenance": {
+      "description": "公式 id + 输入来源。"
+    },
+    "reason": {
+      "description": "非 ready 时必填。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "saturation_verdict": {
+      "description": "逐头饱和判定。",
+      "items": {
+        "$ref": "#/definitions/SaturationVerdict"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "description": "产物 schema 标识。",
+      "type": "string"
+    },
+    "status": {
+      "description": "`ready` / `missing` / `undetermined` / `needs_backend`。",
+      "type": "string"
+    },
+    "tv_null": {
+      "description": "均匀零模型 TV 参照。",
+      "format": "double",
+      "type": "number"
+    },
+    "tv_shift": {
+      "description": "逐头 TV 位移。",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "entropy_shift",
+    "mass_shift",
+    "null_reference",
+    "provenance",
+    "saturation_verdict",
+    "schema",
+    "status",
+    "tv_null",
+    "tv_shift"
+  ],
+  "title": "AttentionLengthShift",
+  "type": "object"
+}

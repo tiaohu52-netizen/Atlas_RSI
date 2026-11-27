@@ -1,0 +1,33 @@
+{
+  "rule_family": "operation_result",
+  "rules": [
+    "operation_result.status_matches_payload"
+  ],
+  "covered_rules": [
+    "operation_result.status_matches_payload"
+  ],
+  "killrate_families": [
+    "operation_result"
+  ],
+  "default_baseline": "crates/atlas-check/src/rules/producer/tests.rs::base()（valid_producer_documents_pass：status ready + output + provenance.component）",
+  "mutations": [
+    {
+      "check": "operation_result.error_with_output",
+      "family": "operation_result",
+      "pointer": "/status",
+      "replacement": "error",
+      "mutation": "把状态改成 error 却仍夹带 output",
+      "rationale": "status=error 不得夹带 output（负例同时删了 output 走「issues 为空」分支；保留 output 走「失败文档冒充结果」分支，同一规则必红）",
+      "source_test": "crates/atlas-check/src/rules/producer/tests.rs::contradictions_are_reported_not_folded"
+    }
+  ],
+  "uncovered_rules": [],
+  "unexpressible_branches": [
+    {
+      "rule": "operation_result.status_matches_payload",
+      "branch": "ready 却带 issues",
+      "reason": "负例往 base() 新增 issues 键；注入只能替换已存在的 pointer，新增键会被判 skipped。需调用方补充可注入的变异声明。"
+    }
+  ],
+  "notes": []
+}

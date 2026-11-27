@@ -1,0 +1,320 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "AccessSurface": {
+      "description": "一个访问面声明：模型工件实际暴露了什么。",
+      "properties": {
+        "cost": {
+          "additionalProperties": {
+            "format": "double",
+            "type": "number"
+          },
+          "default": {},
+          "description": "该面的成本声明。",
+          "type": "object"
+        },
+        "declared": {
+          "description": "原始声明文档（用于把 `execution=not_ready` 这类字段如实传播出来）。"
+        },
+        "evidence_grades": {
+          "default": [],
+          "description": "该面能支持到的证据等级名单。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "origin": {
+          "description": "声明者（adapter 或 backend id）；未声明 = 来源不明，不当成已确认。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "status": {
+          "description": "状态：`ready` / `ok` 之外一律视为不可用（`not_ready` / `declared` / …）。",
+          "type": "string"
+        },
+        "surface": {
+          "description": "面名（权重 / 激活 / 梯度 / 原生接口 / 状态 / 黑盒输入输出 / 任意声明值）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "status",
+        "surface"
+      ],
+      "type": "object"
+    },
+    "Alternative": {
+      "description": "一条声明的替代路径。",
+      "properties": {
+        "cost": {
+          "additionalProperties": {
+            "format": "double",
+            "type": "number"
+          },
+          "default": {},
+          "description": "代价声明。",
+          "type": "object"
+        },
+        "note": {
+          "description": "说明。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "required_surfaces": {
+          "default": [],
+          "description": "该替代路径需要的访问面。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "via": {
+          "description": "走哪个 provider / 访问面（调用方命名）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "via"
+      ],
+      "type": "object"
+    },
+    "ProviderCapability": {
+      "description": "provider 声明的一条能力（对应 `atlas.backend/1` 的 capabilities 条目，或 adapter 自报的可计算量）。",
+      "properties": {
+        "cost": {
+          "additionalProperties": {
+            "format": "double",
+            "type": "number"
+          },
+          "default": {},
+          "description": "成本声明。",
+          "type": "object"
+        },
+        "evidence_grades": {
+          "default": [],
+          "description": "该能力能达到的证据等级名单。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "meta": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "通路 / 格式 / 设备等自由声明（来自 manifest 原样数据）。",
+          "type": "object"
+        },
+        "quantity": {
+          "description": "该能力覆盖的量名（开放词表；`*` 不是通配符，就是字面量）。",
+          "type": "string"
+        },
+        "status": {
+          "description": "状态声明；缺省 = 未知（不当成可用）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "surfaces": {
+          "default": [],
+          "description": "该能力声明提供/需要的访问面。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "quantity"
+      ],
+      "type": "object"
+    },
+    "ProviderDecl": {
+      "description": "一个 adapter / backend 的声明（数据源：`backends/*.json`、adapter manifest）。",
+      "properties": {
+        "available": {
+          "description": "是否可用；`None` = 未声明，既不当可用也不当不可用。",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "capabilities": {
+          "default": [],
+          "description": "覆盖量清单。",
+          "items": {
+            "$ref": "#/definitions/ProviderCapability"
+          },
+          "type": "array"
+        },
+        "declaration": {
+          "description": "原始声明文档（manifest 全文）；阻塞状态由它如实传播。"
+        },
+        "id": {
+          "description": "provider id。",
+          "type": "string"
+        },
+        "kind": {
+          "description": "provider 种类（开放词表）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    },
+    "TargetQuantity": {
+      "description": "一个目标量：问题要求 Atlas 能回答的量。",
+      "properties": {
+        "acceptable_evidence": {
+          "default": [],
+          "description": "可接受的证据等级名单；空 = 继承请求里的 `required_evidence`。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "alternatives": {
+          "default": [],
+          "description": "调用方声明的替代路径；本组件不代为发明替代方案。",
+          "items": {
+            "$ref": "#/definitions/Alternative"
+          },
+          "type": "array"
+        },
+        "identifiability": {
+          "description": "可识别性声明：`identifiable` / `unidentifiable` / `unknown` / 任意声明值。 声明为不可识别时结论一律 `undetermined`，有后端也不变。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "note": {
+          "description": "备注。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "object": {
+          "description": "目标对象（层、区域、样本集……由调用方命名）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "quantity": {
+          "description": "量名（开放词表）。",
+          "type": "string"
+        },
+        "required_surfaces": {
+          "default": [],
+          "description": "需要的访问面；空 = 调用方没声明需求（此时不得声称可答，只点名缺声明）。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "requires_model_access": {
+          "description": "该量是否需要触达模型。\n\n`Some(false)` = 明确声明不触达模型（纯算术/纯证据比较），此时空 `required_surfaces` 表示「不需要访问面」而不是「没声明」； `None` = 没声明，判定停在 `undetermined` 并点名缺哪条声明。",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "quantity"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "协商请求（`atlas.capability_request/1`）。",
+  "properties": {
+    "applicability": {
+      "description": "适用域（哪些结论只在什么范围内成立）。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "budget": {
+      "additionalProperties": {
+        "format": "double",
+        "type": "number"
+      },
+      "default": {},
+      "description": "预算（开放维度）。",
+      "type": "object"
+    },
+    "id": {
+      "description": "本次协商的 id。",
+      "type": "string"
+    },
+    "meta": {
+      "additionalProperties": true,
+      "default": {},
+      "description": "自由补充。",
+      "type": "object"
+    },
+    "providers": {
+      "default": [],
+      "description": "可用 adapter/backend 声明。",
+      "items": {
+        "$ref": "#/definitions/ProviderDecl"
+      },
+      "type": "array"
+    },
+    "question": {
+      "description": "关联问题（inquiry id 或人话陈述）；能力不足时它必须原样保留。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "required_evidence": {
+      "description": "默认要求证据等级。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "契约标识。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "surfaces": {
+      "default": [],
+      "description": "声明的访问面清单。",
+      "items": {
+        "$ref": "#/definitions/AccessSurface"
+      },
+      "type": "array"
+    },
+    "targets": {
+      "default": [],
+      "description": "目标量清单。",
+      "items": {
+        "$ref": "#/definitions/TargetQuantity"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "id"
+  ],
+  "title": "CapabilityRequest",
+  "type": "object"
+}

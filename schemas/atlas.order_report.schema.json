@@ -1,0 +1,401 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "AxisDecl": {
+      "description": "一条轴的声明。**没有任何默认值**：方向、量子必须逐项给出。",
+      "properties": {
+        "direction": {
+          "description": "方向：`\"max\"` / `\"min\"`。",
+          "type": "string"
+        },
+        "id": {
+          "description": "轴标识（调用方命名；内核只用于寻址与报告）。",
+          "type": "string"
+        },
+        "quantum": {
+          "description": "分辨率量子，必须有限且 `> 0`。",
+          "format": "double",
+          "type": "number"
+        },
+        "unit": {
+          "description": "单位标识（原样进报告；内核不做单位换算）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "direction",
+        "id",
+        "quantum"
+      ],
+      "type": "object"
+    },
+    "PairReport": {
+      "description": "一对候选的序关系。",
+      "properties": {
+        "conditional": {
+          "description": "是否存在真实缺口（为真时结论是条件结论）。",
+          "type": "boolean"
+        },
+        "gaps": {
+          "default": [],
+          "description": "具名缺口（非有限读数、口径不等）。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "left": {
+          "description": "左候选 id。",
+          "type": "string"
+        },
+        "left_better": {
+          "default": [],
+          "description": "左严格更优的轴。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "left_only": {
+          "default": [],
+          "description": "只在左剖面出现的轴（scope 边界，不是缺口）。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "relation": {
+          "description": "`dominates` / `dominated_by` / `tradeoff` / `indifferent` / `undetermined`。",
+          "type": "string"
+        },
+        "right": {
+          "description": "右候选 id。",
+          "type": "string"
+        },
+        "right_better": {
+          "default": [],
+          "description": "右严格更优的轴。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "right_only": {
+          "default": [],
+          "description": "只在右剖面出现的轴。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "shared_axes": {
+          "default": [],
+          "description": "参与比较的公共轴。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "conditional",
+        "left",
+        "relation",
+        "right"
+      ],
+      "type": "object"
+    },
+    "SliceReport": {
+      "description": "一个切片（轴子集 × 口径向量）的序报告。",
+      "properties": {
+        "antichain": {
+          "description": "最大反链证书。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "axes": {
+          "description": "轴 id。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "calibers": {
+          "description": "与 `axes` 一一对应的口径摘要。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "chains": {
+          "description": "最小链分解。",
+          "items": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "type": "array"
+        },
+        "collapsed_into_one_indifference_class": {
+          "description": "是否坍缩成一个同格等价类。",
+          "type": "boolean"
+        },
+        "front": {
+          "description": "极大元（前沿）。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "height": {
+          "description": "高度 = 最长链长度。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "layers": {
+          "description": "Mirsky 分层（每层都是反链）。",
+          "items": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "type": "array"
+        },
+        "linear_extension": {
+          "description": "一个线性扩展。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "members": {
+          "description": "成员候选 id。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "width": {
+          "description": "宽度 = 最大反链 = 最小链分解数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "antichain",
+        "axes",
+        "calibers",
+        "chains",
+        "collapsed_into_one_indifference_class",
+        "front",
+        "height",
+        "layers",
+        "linear_extension",
+        "members",
+        "width"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "读数（产物 `atlas.order_report/1`）。",
+  "properties": {
+    "antichain": {
+      "default": [],
+      "description": "主切片的最大反链。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "axes": {
+      "default": [],
+      "description": "轴声明回显。",
+      "items": {
+        "$ref": "#/definitions/AxisDecl"
+      },
+      "type": "array"
+    },
+    "candidate_count": {
+      "description": "候选数。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "chains": {
+      "default": [],
+      "description": "主切片的最小链分解。",
+      "items": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "type": "array"
+    },
+    "front": {
+      "default": [],
+      "description": "全局极大元（前沿；只依赖一对一比较，不需要传递性）。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "front_certain": {
+      "default": [],
+      "description": "所有关系都无真实缺口的极大元。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "gaps": {
+      "default": [],
+      "description": "具名缺口。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "global_partial_order": {
+      "description": "全局关系是否构成偏序（未检查时为 `None`）。",
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "height": {
+      "description": "主切片的高度。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "isolated": {
+      "default": [],
+      "description": "因缺读数而孤立的候选。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "layers": {
+      "default": [],
+      "description": "主切片的 Mirsky 分层。",
+      "items": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "type": "array"
+    },
+    "linear_extension": {
+      "default": [],
+      "description": "主切片的线性扩展。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "pairwise": {
+      "default": [],
+      "description": "逐对关系。",
+      "items": {
+        "$ref": "#/definitions/PairReport"
+      },
+      "type": "array"
+    },
+    "provenance": {
+      "description": "输入来源与级别。"
+    },
+    "reason": {
+      "description": "非 ready 时必填。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "产物 schema 标识。",
+      "type": "string"
+    },
+    "skipped_slices": {
+      "description": "因预算未枚举的轴子集数。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "slices": {
+      "default": [],
+      "description": "切片报告。",
+      "items": {
+        "$ref": "#/definitions/SliceReport"
+      },
+      "type": "array"
+    },
+    "status": {
+      "description": "`ready` / `partial` / `undetermined`。",
+      "type": "string"
+    },
+    "transitivity_checked": {
+      "description": "全局传递性是否已检查。",
+      "type": "boolean"
+    },
+    "transitivity_witness": {
+      "description": "传递性反例 witness 三元组。",
+      "items": {
+        "type": "string"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "view": {
+      "description": "视图回显。",
+      "type": "string"
+    },
+    "width_including_isolated": {
+      "description": "宽度（含孤立候选；孤立点与一切不可比，可加入任何反链）。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "width_known_only": {
+      "description": "宽度（只在有序结论的子结构上；切片宽度的最大值）。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "candidate_count",
+    "provenance",
+    "schema",
+    "status",
+    "transitivity_checked",
+    "view"
+  ],
+  "title": "OrderReport",
+  "type": "object"
+}

@@ -1,0 +1,41 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "`normalize` 组件的输入端口。",
+  "properties": {
+    "extra_display_attrs": {
+      "description": "追加的「只作展示 / 路由，不进摘要」的属性名。\n\n组件本身已经知道最小集合（`op` / `family` / `level`：算子名、族名、层级都是 路由与展示，不是数学）；这里给调用方**扩充**的口子，不能反过来把参与摘要的 属性挤出去——缩小表达能力是不允许的。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "description": "契约标识。",
+      "type": "string"
+    },
+    "select": {
+      "description": "要输出规范形与摘要的定义名；空 = 输入文本里的全部定义。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "shipped": {
+      "default": true,
+      "description": "是否把随二进制分发的公式库也当作可引用、可选择、可比较的定义。",
+      "type": "boolean"
+    },
+    "sources": {
+      "description": "待规范化的 IR 定义文本（`.atlas` 源，一份文本里可以有多条定义）。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema"
+  ],
+  "title": "NormalizeRequest",
+  "type": "object"
+}

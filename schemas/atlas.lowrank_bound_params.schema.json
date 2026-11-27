@@ -1,0 +1,94 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "Norm": {
+      "description": "范数轴（声明的 estimator，不是代码分支默认）。",
+      "oneOf": [
+        {
+          "description": "Frobenius 范数。",
+          "enum": [
+            "frobenius"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "谱范数。",
+          "enum": [
+            "spectral"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "核范数。",
+          "enum": [
+            "nuclear"
+          ],
+          "type": "string"
+        }
+      ]
+    }
+  },
+  "description": "谱端口的调用方声明（E1 接线）：谱来自 `weights.spectrum` 产物， 这里的字段是**调用方决策**（范数轴 / 秩预算），不是谱能推断的东西。",
+  "properties": {
+    "cluster_index": {
+      "description": "子空间界的簇边界 `r`。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "norm": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Norm"
+        }
+      ],
+      "description": "范数轴。"
+    },
+    "perturbation_bound": {
+      "description": "扰动范数界 `η`。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "rank_budget": {
+      "description": "秩预算 `r`（与 `target_precision` 二选一必填）。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "rank_threshold": {
+      "description": "数值秩阈值 `τ`。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "schema": {
+      "default": "atlas.lowrank_bound_params/1",
+      "description": "契约标识（serde default：装配层不必手填）。",
+      "type": "string"
+    },
+    "target_precision": {
+      "description": "目标精度 `ε`。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "norm"
+  ],
+  "title": "LowrankParams",
+  "type": "object"
+}

@@ -1,0 +1,51 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "请求（输入端口 `atlas.sketch_complexity_request/1`）。",
+  "properties": {
+    "delta": {
+      "description": "失败概率 `δ`（必须满足 `0 < δ < 1`）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "epsilon": {
+      "description": "失真参数 `ε`（必须满足 `0 < ε < 1`）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "k": {
+      "description": "目标秩 `k`。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "n": {
+      "description": "点数 `n`（必须 > 1）。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "p": {
+      "description": "过采样量 `p`。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    }
+  },
+  "title": "SketchComplexityRequest",
+  "type": "object"
+}

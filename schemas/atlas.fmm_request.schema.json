@@ -1,0 +1,42 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "请求（输入端口 `atlas.fmm_request/1`）。",
+  "properties": {
+    "expansion_order": {
+      "description": "展开阶 `p`（缺省不报截断误差）。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "n": {
+      "description": "点数 `N`。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "opening_angle": {
+      "description": "Barnes–Hut opening angle `θ`（缺省不报 BH 误差）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "scale_ratio": {
+      "description": "粒子尺度/距离比 `a/r`（截断误差用）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "n"
+  ],
+  "title": "FmmRequest",
+  "type": "object"
+}

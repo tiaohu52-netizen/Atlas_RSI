@@ -1,0 +1,29 @@
+{
+  "rule_family": "capability_plan",
+  "rules": [
+    "capability_plan.plan_law"
+  ],
+  "covered_rules": [
+    "capability_plan.plan_law"
+  ],
+  "killrate_families": [
+    "capability_plan"
+  ],
+  "default_baseline": "crates/atlas-check/src/rules/capability/tests.rs::basis_value() 里的 plan.q1（sound_basis_passes 断言该计划合法：nodes[n1]、roots[\"cell:n1\"]、complete=true）",
+  "mutations": [
+    {
+      "check": "capability_plan.empty_roots",
+      "family": "capability_plan",
+      "pointer": "/roots",
+      "replacement": [],
+      "mutation": "把计划的根清空",
+      "rationale": "空 root 是 plan_law 的判据之一（阈值原文：悬空 input/cell、后向 cell 引用、空 root 与完整计划 missing 项数必须 ≤ 0）；负例产物 roots 就是空表",
+      "source_test": "crates/atlas-check/src/rules/capability/tests.rs::incomplete_plan_is_rejected_by_the_check_rule",
+      "baseline": "crates/atlas-check/src/rules/capability/tests.rs::basis_value() 的 plan.q1（干净计划由 sound_basis_passes 钉住；负例自身是 born-bad 最小计划，没有配套正例）"
+    }
+  ],
+  "uncovered_rules": [],
+  "notes": [
+    "负例 incomplete_plan_is_rejected_by_the_check_rule 直接构造 born-bad 最小计划（nodes/roots/inputs 全空、complete=false、missing=[]），atlas-check 内没有它自己的正例；本条把其中「空 root」这一处篡改移到同文件已钉住的干净计划上，其余判据（悬空 input/cell、后向引用）需调用方补充声明。"
+  ]
+}

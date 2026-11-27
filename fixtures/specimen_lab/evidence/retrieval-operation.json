@@ -1,0 +1,277 @@
+{
+  "schema": "atlas.operation_result/1",
+  "operation": "recursion.retrieval_feedback",
+  "status": "ready",
+  "output": {
+    "schema": "atlas.retrieval_selection_proposal/1",
+    "value": {
+      "authority": "proposal",
+      "indices": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "observations": [
+        {
+          "conflict": false,
+          "decision": -1,
+          "index": 0,
+          "missed": false,
+          "score": -0.625,
+          "task_value": -1
+        },
+        {
+          "conflict": false,
+          "decision": 1,
+          "index": 1,
+          "missed": false,
+          "score": 0.625,
+          "task_value": 1
+        },
+        {
+          "conflict": true,
+          "decision": 1,
+          "index": 2,
+          "missed": true,
+          "score": 0.375,
+          "task_value": -1
+        },
+        {
+          "conflict": true,
+          "decision": -1,
+          "index": 3,
+          "missed": true,
+          "score": -0.375,
+          "task_value": 1
+        }
+      ],
+      "parent_state_id": "sha256:cf02274418e4cf1131dda9b01ca234d413e757f4cb058162ecf6ad207aadcf0b",
+      "proposal_digest": "sha256:e28c949bfb69191559dadf4ca9c1b16be7d9c867149af07436182101d7f68468",
+      "request": {
+        "batch_examples": 4,
+        "candidates": [
+          {
+            "hint": 1,
+            "keys": [
+              236571186,
+              57846291,
+              57846291,
+              534515347
+            ],
+            "query": 236571186,
+            "values": [
+              1,
+              -1,
+              -1,
+              -1
+            ]
+          },
+          {
+            "hint": -1,
+            "keys": [
+              236571186,
+              57846291,
+              236571186,
+              534515347
+            ],
+            "query": 236571186,
+            "values": [
+              1,
+              1,
+              -1,
+              1
+            ]
+          },
+          {
+            "hint": 1,
+            "keys": [
+              57846291,
+              236571186,
+              534515347,
+              57846291
+            ],
+            "query": 534515347,
+            "values": [
+              1,
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "hint": -1,
+            "keys": [
+              57846291,
+              534515347,
+              236571186,
+              534515347
+            ],
+            "query": 534515347,
+            "values": [
+              -1,
+              1,
+              1,
+              -1
+            ]
+          },
+          {
+            "hint": -1,
+            "keys": [
+              57846291,
+              236571186,
+              57846291,
+              534515347
+            ],
+            "query": 236571186,
+            "values": [
+              -1,
+              1,
+              -1,
+              -1
+            ]
+          },
+          {
+            "hint": 1,
+            "keys": [
+              57846291,
+              57846291,
+              236571186,
+              534515347
+            ],
+            "query": 57846291,
+            "values": [
+              1,
+              -1,
+              1,
+              1
+            ]
+          },
+          {
+            "hint": -1,
+            "keys": [
+              534515347,
+              236571186,
+              534515347,
+              57846291
+            ],
+            "query": 236571186,
+            "values": [
+              -1,
+              1,
+              -1,
+              -1
+            ]
+          },
+          {
+            "hint": 1,
+            "keys": [
+              534515347,
+              236571186,
+              236571186,
+              57846291
+            ],
+            "query": 236571186,
+            "values": [
+              -1,
+              1,
+              -1,
+              -1
+            ]
+          }
+        ],
+        "development": [
+          {
+            "hint": -1,
+            "keys": [
+              621965773,
+              597594261,
+              597594261,
+              375140255
+            ],
+            "query": 621965773,
+            "values": [
+              -1,
+              1,
+              -1,
+              1
+            ]
+          },
+          {
+            "hint": 1,
+            "keys": [
+              375140255,
+              621965773,
+              375140255,
+              597594261
+            ],
+            "query": 375140255,
+            "values": [
+              -1,
+              1,
+              1,
+              -1
+            ]
+          },
+          {
+            "hint": 1,
+            "keys": [
+              597594261,
+              621965773,
+              375140255,
+              375140255
+            ],
+            "query": 375140255,
+            "values": [
+              1,
+              1,
+              1,
+              -1
+            ]
+          },
+          {
+            "hint": -1,
+            "keys": [
+              375140255,
+              597594261,
+              375140255,
+              621965773
+            ],
+            "query": 621965773,
+            "values": [
+              1,
+              1,
+              1,
+              1
+            ]
+          }
+        ],
+        "hint_scale": 2.0,
+        "parent_state_id": "sha256:cf02274418e4cf1131dda9b01ca234d413e757f4cb058162ecf6ad207aadcf0b",
+        "parent_weights": [
+          0.125,
+          0.25
+        ],
+        "provenance": "external/executors/specimen_retrieval.py; synthetic last-write-kv/v1; CPU binary64",
+        "schema": "atlas.retrieval_probe_request/1"
+      },
+      "request_digest": "sha256:c1989aeb73956cd53a5b750e6a40cb98c5319eae034a9057ff8276eba619ec2e",
+      "schema": "atlas.retrieval_selection_proposal/1",
+      "work": {
+        "candidates_examined": 8,
+        "parent_forwards": 4,
+        "proposed_examples": 4
+      }
+    }
+  },
+  "issues": [],
+  "provenance": {
+    "component": "recursion",
+    "deterministic": true,
+    "inputs": {
+      "request": "sha256:227bdd1b3407b86e3881720f364a9f4b846f6e85bec2496ac155136805bbacb0"
+    },
+    "operation_version": "1",
+    "read_only": true
+  }
+}

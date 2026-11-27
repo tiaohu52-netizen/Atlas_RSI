@@ -1,0 +1,781 @@
+{
+  "anchor_sha256": "sha256:cb1abf0b317110f6d8542dc39e6679a800f187bd6ca49446e4ff3b616cd1613b",
+  "source_parent": "sha256:4ed6435bb5028029051ad11c7b9c55a0fe5be334ae62bdb8f7c006e06dbc80dc",
+  "source_edit": "sha256:bd85b5c905a90fbb477b18d9d5bebadbf8abfe671eff3dff24c4e7b69cce2218",
+  "fit_anchors": 384,
+  "holdout_anchors": 96,
+  "interpretation": "feature-unit sensitivity control, calculated without next tokens or response labels",
+  "targets": {
+    "pythia": {
+      "natural_prefix": {
+        "mapped_features_with_lower_paired_error": 11,
+        "feature_count": 18,
+        "parameter_direction": "sha256:053baa1651b2b0438483d6c6e63f17e5c1487b54a0fb8845ece858e2e1821ee6",
+        "target_parent": "sha256:4e6ec4bc2ef0083ae6c59fd65a683467320e390b3bfbfbfb133e13635ba6fc95",
+        "feature_map_sha256": "sha256:620c5693b67b9562b4d4be876e81d13281ce17158b26b883cefc0a08ee7af543",
+        "feature_file_sha256": "a43ba1c9fc3daa820747a077c61698fa8aef8f254c4bd38a10e9cd31ef84dfa7",
+        "diagnostics": {
+          "hidden.l1_over_rms": {
+            "raw_rmse": 0.10729480174049504,
+            "mapped_rmse": 0.03636397352669213,
+            "improved": true,
+            "paired_context_correlation": -0.019651889756176363,
+            "target_holdout_outside_fit": 0
+          },
+          "hidden.max_over_norm": {
+            "raw_rmse": 0.11566554191582964,
+            "mapped_rmse": 0.057483738903529064,
+            "improved": true,
+            "paired_context_correlation": 0.04117734549159643,
+            "target_holdout_outside_fit": 0
+          },
+          "hidden.direction_cosine": {
+            "raw_rmse": 0.09840967448805175,
+            "mapped_rmse": 0.0854886737299491,
+            "improved": true,
+            "paired_context_correlation": 0.8378054398316539,
+            "target_holdout_outside_fit": 0
+          },
+          "output.entropy_fraction": {
+            "raw_rmse": 0.28323829271224543,
+            "mapped_rmse": 0.12923170868440095,
+            "improved": true,
+            "paired_context_correlation": 0.4499017028465237,
+            "target_holdout_outside_fit": 2
+          },
+          "output.top_probability": {
+            "raw_rmse": 0.3761980449382939,
+            "mapped_rmse": 0.32617690099423874,
+            "improved": true,
+            "paired_context_correlation": 0.315132676253214,
+            "target_holdout_outside_fit": 0
+          },
+          "output.probability_margin": {
+            "raw_rmse": 0.37355256674386544,
+            "mapped_rmse": 0.4129359634097198,
+            "improved": false,
+            "paired_context_correlation": 0.23700998307979526,
+            "target_holdout_outside_fit": 0
+          },
+          "parameter.edited_probability_mass": {
+            "raw_rmse": 0.3323669718799731,
+            "mapped_rmse": 0.2655323258036689,
+            "improved": true,
+            "paired_context_correlation": 0.6801824063975985,
+            "target_holdout_outside_fit": 0
+          },
+          "parameter.expected_logit_shift": {
+            "raw_rmse": 0.026870495378455553,
+            "mapped_rmse": 0.036684838609962654,
+            "improved": false,
+            "paired_context_correlation": 0.8000165926178032,
+            "target_holdout_outside_fit": 1
+          },
+          "parameter.shift_standard_deviation": {
+            "raw_rmse": 0.029907019786862086,
+            "mapped_rmse": 0.039048063333934416,
+            "improved": false,
+            "paired_context_correlation": 0.5436545555759534,
+            "target_holdout_outside_fit": 0
+          },
+          "parameter.top_token_advantage": {
+            "raw_rmse": 0.0533007278034901,
+            "mapped_rmse": 0.052188697929642695,
+            "improved": true,
+            "paired_context_correlation": 0.3956785123341045,
+            "target_holdout_outside_fit": 0
+          },
+          "parameter.output_only_kl": {
+            "raw_rmse": 0.0021241455166479003,
+            "mapped_rmse": 0.004787259259487751,
+            "improved": false,
+            "paired_context_correlation": 0.48475342935194254,
+            "target_holdout_outside_fit": 0
+          },
+          "trajectory.hidden_cosine_distance": {
+            "raw_rmse": 0.23048117514004063,
+            "mapped_rmse": 0.15673886634289166,
+            "improved": true,
+            "paired_context_correlation": 0.5296920410278746,
+            "target_holdout_outside_fit": 0
+          },
+          "trajectory.hidden_log_norm_change": {
+            "raw_rmse": 0.04383368957100634,
+            "mapped_rmse": 0.03009902814425412,
+            "improved": true,
+            "paired_context_correlation": 0.31861120724593633,
+            "target_holdout_outside_fit": 0
+          },
+          "trajectory.entropy_change": {
+            "raw_rmse": 0.1571885287143959,
+            "mapped_rmse": 0.1443901228470981,
+            "improved": true,
+            "paired_context_correlation": 0.6350351400845654,
+            "target_holdout_outside_fit": 0
+          },
+          "trajectory.confidence_change": {
+            "raw_rmse": 0.3113120862658549,
+            "mapped_rmse": 0.37091275619145164,
+            "improved": false,
+            "paired_context_correlation": 0.5705932188198483,
+            "target_holdout_outside_fit": 0
+          },
+          "trajectory.direction_cosine_distance": {
+            "raw_rmse": 0.20457156400012425,
+            "mapped_rmse": 0.20507431710254462,
+            "improved": false,
+            "paired_context_correlation": 0.6486123639642958,
+            "target_holdout_outside_fit": 0
+          },
+          "trajectory.last_observed_surprisal": {
+            "raw_rmse": 0.267949034404396,
+            "mapped_rmse": 0.20075128444660492,
+            "improved": true,
+            "paired_context_correlation": 0.7043884940940762,
+            "target_holdout_outside_fit": 1
+          },
+          "trajectory.last_observed_direction_advantage": {
+            "raw_rmse": 0.03993332378715611,
+            "mapped_rmse": 0.04832812297873448,
+            "improved": false,
+            "paired_context_correlation": 0.809041051755157,
+            "target_holdout_outside_fit": 0
+          }
+        },
+        "root_calls": 1,
+        "backbone_calls": 480,
+        "load_counts": {
+          "attempts": 1,
+          "loads": 1,
+          "hits": 0
+        },
+        "projected_positions": 11522,
+        "full_vocabulary_control_errors": null,
+        "target_profile": null,
+        "same_text_decision_agreement": {
+          "raw": {
+            "equal": 61,
+            "compared": 96,
+            "source_active": 25,
+            "target_active": 40,
+            "equal_on_source_active": 15,
+            "confusion": {
+              "0/0": 46,
+              "0/0.25": 15,
+              "0/1": 10,
+              "1/0": 10,
+              "1/1": 15
+            }
+          },
+          "mapped": {
+            "equal": 74,
+            "compared": 96,
+            "source_active": 25,
+            "target_active": 35,
+            "equal_on_source_active": 18,
+            "confusion": {
+              "0/0": 56,
+              "0/1": 15,
+              "1/0": 5,
+              "1/0.25": 1,
+              "1/0.5": 1,
+              "1/1": 18
+            }
+          }
+        }
+      },
+      "-fixed": {
+        "mapped_features_with_lower_paired_error": 11,
+        "feature_count": 18,
+        "parameter_direction": "sha256:053baa1651b2b0438483d6c6e63f17e5c1487b54a0fb8845ece858e2e1821ee6",
+        "target_parent": "sha256:4e6ec4bc2ef0083ae6c59fd65a683467320e390b3bfbfbfb133e13635ba6fc95",
+        "feature_map_sha256": "sha256:128814d10b29bab9bd628ed7c4eb4c082a99c71a55e82528acd8a89ef43340c6",
+        "feature_file_sha256": "4bcbc6957505b7e742dcde8f1430bff588a9271a2d519ce9fbf5e1a23d5964d2",
+        "diagnostics": {
+          "hidden.l1_over_rms": {
+            "raw_rmse": 0.10735020917474698,
+            "mapped_rmse": 0.036377730264593,
+            "improved": true,
+            "paired_context_correlation": -0.023531586829268165,
+            "target_holdout_outside_fit": 0
+          },
+          "hidden.max_over_norm": {
+            "raw_rmse": 0.1156004261769374,
+            "mapped_rmse": 0.05757549350553209,
+            "improved": true,
+            "paired_context_correlation": 0.039353772857340395,
+            "target_holdout_outside_fit": 0
+          },
+          "hidden.direction_cosine": {
+            "raw_rmse": 0.09840702134931835,
+            "mapped_rmse": 0.08535894723341496,
+            "improved": true,
+            "paired_context_correlation": 0.8380252324253049,
+            "target_holdout_outside_fit": 0
+          },
+          "output.entropy_fraction": {
+            "raw_rmse": 0.2831330510171537,
+            "mapped_rmse": 0.1292761134039076,
+            "improved": true,
+            "paired_context_correlation": 0.44846066199973905,
+            "target_holdout_outside_fit": 2
+          },
+          "output.top_probability": {
+            "raw_rmse": 0.3761985832372425,
+            "mapped_rmse": 0.3264221452142719,
+            "improved": true,
+            "paired_context_correlation": 0.31486297293507276,
+            "target_holdout_outside_fit": 0
+          },
+          "output.probability_margin": {
+            "raw_rmse": 0.37350451463872886,
+            "mapped_rmse": 0.41232712820599826,
+            "improved": false,
+            "paired_context_correlation": 0.23732435925302303,
+            "target_holdout_outside_fit": 0
+          },
+          "parameter.edited_probability_mass": {
+            "raw_rmse": 0.3323618477710825,
+            "mapped_rmse": 0.26581966995436984,
+            "improved": true,
+            "paired_context_correlation": 0.6802170454950134,
+            "target_holdout_outside_fit": 0
+          },
+          "parameter.expected_logit_shift": {
+            "raw_rmse": 0.026882092031105385,
+            "mapped_rmse": 0.03665923581568193,
+            "improved": false,
+            "paired_context_correlation": 0.799629511858757,
+            "target_holdout_outside_fit": 1
+          },
+          "parameter.shift_standard_deviation": {
+            "raw_rmse": 0.029927777083534852,
+            "mapped_rmse": 0.03881470613969483,
+            "improved": false,
+            "paired_context_correlation": 0.5431603509117031,
+            "target_holdout_outside_fit": 0
+          },
+          "parameter.top_token_advantage": {
+            "raw_rmse": 0.05323745037636189,
+            "mapped_rmse": 0.05082148217183885,
+            "improved": true,
+            "paired_context_correlation": 0.39633338469515356,
+            "target_holdout_outside_fit": 0
+          },
+          "parameter.output_only_kl": {
+            "raw_rmse": 0.0021250385714531804,
+            "mapped_rmse": 0.004891847878393168,
+            "improved": false,
+            "paired_context_correlation": 0.48428436320929974,
+            "target_holdout_outside_fit": 0
+          },
+          "trajectory.hidden_cosine_distance": {
+            "raw_rmse": 0.23038028881504513,
+            "mapped_rmse": 0.15684093088268056,
+            "improved": true,
+            "paired_context_correlation": 0.5286649317440627,
+            "target_holdout_outside_fit": 0
+          },
+          "trajectory.hidden_log_norm_change": {
+            "raw_rmse": 0.043924378597743056,
+            "mapped_rmse": 0.03016942053806371,
+            "improved": true,
+            "paired_context_correlation": 0.3164109301513683,
+            "target_holdout_outside_fit": 0
+          },
+          "trajectory.entropy_change": {
+            "raw_rmse": 0.15718776524996986,
+            "mapped_rmse": 0.14440994777819682,
+            "improved": true,
+            "paired_context_correlation": 0.6349123856800045,
+            "target_holdout_outside_fit": 0
+          },
+          "trajectory.confidence_change": {
+            "raw_rmse": 0.31147308765943554,
+            "mapped_rmse": 0.37110121164147647,
+            "improved": false,
+            "paired_context_correlation": 0.5701237988054966,
+            "target_holdout_outside_fit": 0
+          },
+          "trajectory.direction_cosine_distance": {
+            "raw_rmse": 0.20465482231457358,
+            "mapped_rmse": 0.20517221419977677,
+            "improved": false,
+            "paired_context_correlation": 0.6485576246259972,
+            "target_holdout_outside_fit": 0
+          },
+          "trajectory.last_observed_surprisal": {
+            "raw_rmse": 0.2679864322758663,
+            "mapped_rmse": 0.2005702594015146,
+            "improved": true,
+            "paired_context_correlation": 0.7050355110897546,
+            "target_holdout_outside_fit": 1
+          },
+          "trajectory.last_observed_direction_advantage": {
+            "raw_rmse": 0.03991791646563419,
+            "mapped_rmse": 0.04832801643348855,
+            "improved": false,
+            "paired_context_correlation": 0.8092408756297007,
+            "target_holdout_outside_fit": 0
+          }
+        },
+        "root_calls": 3,
+        "backbone_calls": 482,
+        "load_counts": {
+          "attempts": 1,
+          "loads": 1,
+          "hits": 0
+        },
+        "projected_positions": 11522,
+        "full_vocabulary_control_errors": [
+          0.0,
+          0.0
+        ],
+        "target_profile": {
+          "context_limit": 2048,
+          "padding_id": 0,
+          "prefix_shape": "fixed_blocks",
+          "projection_history": null,
+          "sequence_block": 96,
+          "vocab_block": 4096
+        },
+        "same_text_decision_agreement": {
+          "raw": {
+            "equal": 61,
+            "compared": 96,
+            "source_active": 25,
+            "target_active": 40,
+            "equal_on_source_active": 15,
+            "confusion": {
+              "0/0": 46,
+              "0/0.25": 15,
+              "0/1": 10,
+              "1/0": 10,
+              "1/1": 15
+            }
+          },
+          "mapped": {
+            "equal": 75,
+            "compared": 96,
+            "source_active": 25,
+            "target_active": 34,
+            "equal_on_source_active": 18,
+            "confusion": {
+              "0/0": 57,
+              "0/1": 14,
+              "1/0": 5,
+              "1/0.25": 1,
+              "1/0.5": 1,
+              "1/1": 18
+            }
+          }
+        }
+      }
+    },
+    "smollm": {
+      "natural_prefix": {
+        "mapped_features_with_lower_paired_error": 13,
+        "feature_count": 18,
+        "parameter_direction": "sha256:cca35122f5bf9c7d242bb362f8ce783f50a139aebad1694e8e4737ae46f396ef",
+        "target_parent": "sha256:1d98db2907b284f3781d018a41cd053e9a526083679c80ea375ed86a1123e8d6",
+        "feature_map_sha256": "sha256:7dc5af9110ee7c8483c9f7ea1174363214df8dca180327ccb2bb78ced7551ec0",
+        "feature_file_sha256": "c445bab072dd008000900384c35947659d6231b02e36df22fdf927299e0ba5d3",
+        "diagnostics": {
+          "hidden.l1_over_rms": {
+            "raw_rmse": 0.23276047329276295,
+            "mapped_rmse": 0.033914936735564415,
+            "improved": true,
+            "paired_context_correlation": -0.01542007663930036,
+            "target_holdout_outside_fit": 0
+          },
+          "hidden.max_over_norm": {
+            "raw_rmse": 0.13266062844538856,
+            "mapped_rmse": 0.056006096166947496,
+            "improved": true,
+            "paired_context_correlation": -0.08831797446684388,
+            "target_holdout_outside_fit": 0
+          },
+          "hidden.direction_cosine": {
+            "raw_rmse": 0.13261431972013363,
+            "mapped_rmse": 0.08044514408476401,
+            "improved": true,
+            "paired_context_correlation": 0.8519324614392809,
+            "target_holdout_outside_fit": 0
+          },
+          "output.entropy_fraction": {
+            "raw_rmse": 0.14682292885748197,
+            "mapped_rmse": 0.10877105682231096,
+            "improved": true,
+            "paired_context_correlation": 0.5466982020409726,
+            "target_holdout_outside_fit": 0
+          },
+          "output.top_probability": {
+            "raw_rmse": 0.29792440595365377,
+            "mapped_rmse": 0.28157936519667276,
+            "improved": true,
+            "paired_context_correlation": 0.4391704921846108,
+            "target_holdout_outside_fit": 0
+          },
+          "output.probability_margin": {
+            "raw_rmse": 0.34072359623340975,
+            "mapped_rmse": 0.3526797328384828,
+            "improved": false,
+            "paired_context_correlation": 0.3658630538440846,
+            "target_holdout_outside_fit": 0
+          },
+          "parameter.edited_probability_mass": {
+            "raw_rmse": 0.27595814360894233,
+            "mapped_rmse": 0.22937573760642085,
+            "improved": true,
+            "paired_context_correlation": 0.7192024712088135,
+            "target_holdout_outside_fit": 0
+          },
+          "parameter.expected_logit_shift": {
+            "raw_rmse": 0.028031287588966187,
+            "mapped_rmse": 0.023452853895278583,
+            "improved": true,
+            "paired_context_correlation": 0.7543163274393793,
+            "target_holdout_outside_fit": 0
+          },
+          "parameter.shift_standard_deviation": {
+            "raw_rmse": 0.02999525537014588,
+            "mapped_rmse": 0.030911018925836434,
+            "improved": false,
+            "paired_context_correlation": 0.5929624981530379,
+            "target_holdout_outside_fit": 0
+          },
+          "parameter.top_token_advantage": {
+            "raw_rmse": 0.04528226348272191,
+            "mapped_rmse": 0.040872636506491956,
+            "improved": true,
+            "paired_context_correlation": 0.34312661701208,
+            "target_holdout_outside_fit": 0
+          },
+          "parameter.output_only_kl": {
+            "raw_rmse": 0.002409580607182651,
+            "mapped_rmse": 0.0026499838624495214,
+            "improved": false,
+            "paired_context_correlation": 0.3706280002171545,
+            "target_holdout_outside_fit": 0
+          },
+          "trajectory.hidden_cosine_distance": {
+            "raw_rmse": 0.19429763089722457,
+            "mapped_rmse": 0.14343142468225192,
+            "improved": true,
+            "paired_context_correlation": 0.5894544688163714,
+            "target_holdout_outside_fit": 0
+          },
+          "trajectory.hidden_log_norm_change": {
+            "raw_rmse": 0.0868711032187432,
+            "mapped_rmse": 0.034049602162856234,
+            "improved": true,
+            "paired_context_correlation": -0.011204840704023942,
+            "target_holdout_outside_fit": 0
+          },
+          "trajectory.entropy_change": {
+            "raw_rmse": 0.1536016274354724,
+            "mapped_rmse": 0.14348357381893684,
+            "improved": true,
+            "paired_context_correlation": 0.6754773500278118,
+            "target_holdout_outside_fit": 3
+          },
+          "trajectory.confidence_change": {
+            "raw_rmse": 0.376049576053435,
+            "mapped_rmse": 0.39198403309731894,
+            "improved": false,
+            "paired_context_correlation": 0.513394421224713,
+            "target_holdout_outside_fit": 3
+          },
+          "trajectory.direction_cosine_distance": {
+            "raw_rmse": 0.16223646034842593,
+            "mapped_rmse": 0.15807039680047416,
+            "improved": true,
+            "paired_context_correlation": 0.78953751391557,
+            "target_holdout_outside_fit": 0
+          },
+          "trajectory.last_observed_surprisal": {
+            "raw_rmse": 0.19304644010781605,
+            "mapped_rmse": 0.1655215150950825,
+            "improved": true,
+            "paired_context_correlation": 0.7853355233482641,
+            "target_holdout_outside_fit": 1
+          },
+          "trajectory.last_observed_direction_advantage": {
+            "raw_rmse": 0.026897524922061097,
+            "mapped_rmse": 0.03137387278474817,
+            "improved": false,
+            "paired_context_correlation": 0.9148933095622707,
+            "target_holdout_outside_fit": 0
+          }
+        },
+        "root_calls": 3,
+        "backbone_calls": 480,
+        "load_counts": {
+          "attempts": 1,
+          "loads": 1,
+          "hits": 0
+        },
+        "projected_positions": 974,
+        "full_vocabulary_control_errors": [
+          0.0,
+          0.0
+        ],
+        "target_profile": null,
+        "same_text_decision_agreement": {
+          "raw": {
+            "equal": 69,
+            "compared": 96,
+            "source_active": 25,
+            "target_active": 28,
+            "equal_on_source_active": 13,
+            "confusion": {
+              "0/0": 56,
+              "0/0.25": 2,
+              "0/1": 13,
+              "1/0": 12,
+              "1/1": 13
+            }
+          },
+          "mapped": {
+            "equal": 72,
+            "compared": 96,
+            "source_active": 25,
+            "target_active": 33,
+            "equal_on_source_active": 17,
+            "confusion": {
+              "0/0": 55,
+              "0/1": 16,
+              "1/0": 8,
+              "1/1": 17
+            }
+          }
+        }
+      },
+      "-fixed": {
+        "mapped_features_with_lower_paired_error": 13,
+        "feature_count": 18,
+        "parameter_direction": "sha256:cca35122f5bf9c7d242bb362f8ce783f50a139aebad1694e8e4737ae46f396ef",
+        "target_parent": "sha256:1d98db2907b284f3781d018a41cd053e9a526083679c80ea375ed86a1123e8d6",
+        "feature_map_sha256": "sha256:53f774188e0b3729544ffeb4064d5fca52a37b882b0c24cd1eb82c1e92b19218",
+        "feature_file_sha256": "efcfc3ef37344b90a8619f5d7c8079862bb4cbb2c34154d0bce03f649d041b2d",
+        "diagnostics": {
+          "hidden.l1_over_rms": {
+            "raw_rmse": 0.23289794231529828,
+            "mapped_rmse": 0.033942963066291944,
+            "improved": true,
+            "paired_context_correlation": -0.011594820196128878,
+            "target_holdout_outside_fit": 0
+          },
+          "hidden.max_over_norm": {
+            "raw_rmse": 0.1329850897606544,
+            "mapped_rmse": 0.05606375989538986,
+            "improved": true,
+            "paired_context_correlation": -0.08263888942085693,
+            "target_holdout_outside_fit": 0
+          },
+          "hidden.direction_cosine": {
+            "raw_rmse": 0.13264168686566088,
+            "mapped_rmse": 0.08010434260593999,
+            "improved": true,
+            "paired_context_correlation": 0.8524788411255997,
+            "target_holdout_outside_fit": 0
+          },
+          "output.entropy_fraction": {
+            "raw_rmse": 0.14663158415462996,
+            "mapped_rmse": 0.10916800138640727,
+            "improved": true,
+            "paired_context_correlation": 0.5466348523405508,
+            "target_holdout_outside_fit": 0
+          },
+          "output.top_probability": {
+            "raw_rmse": 0.2987480302890559,
+            "mapped_rmse": 0.28332990495906185,
+            "improved": true,
+            "paired_context_correlation": 0.4363351441634588,
+            "target_holdout_outside_fit": 0
+          },
+          "output.probability_margin": {
+            "raw_rmse": 0.3429829566243327,
+            "mapped_rmse": 0.35748150803818796,
+            "improved": false,
+            "paired_context_correlation": 0.3604685315881573,
+            "target_holdout_outside_fit": 0
+          },
+          "parameter.edited_probability_mass": {
+            "raw_rmse": 0.2774064688409065,
+            "mapped_rmse": 0.23167754948555086,
+            "improved": true,
+            "paired_context_correlation": 0.7151865051631645,
+            "target_holdout_outside_fit": 1
+          },
+          "parameter.expected_logit_shift": {
+            "raw_rmse": 0.028109487576798264,
+            "mapped_rmse": 0.023560305314028137,
+            "improved": true,
+            "paired_context_correlation": 0.7517884953653455,
+            "target_holdout_outside_fit": 0
+          },
+          "parameter.shift_standard_deviation": {
+            "raw_rmse": 0.030056833645003094,
+            "mapped_rmse": 0.03095706471318132,
+            "improved": false,
+            "paired_context_correlation": 0.5917597031139725,
+            "target_holdout_outside_fit": 0
+          },
+          "parameter.top_token_advantage": {
+            "raw_rmse": 0.045608102172088924,
+            "mapped_rmse": 0.041124980892716295,
+            "improved": true,
+            "paired_context_correlation": 0.34296903182814914,
+            "target_holdout_outside_fit": 0
+          },
+          "parameter.output_only_kl": {
+            "raw_rmse": 0.00242390240075847,
+            "mapped_rmse": 0.002663258105308737,
+            "improved": false,
+            "paired_context_correlation": 0.3666924890073886,
+            "target_holdout_outside_fit": 0
+          },
+          "trajectory.hidden_cosine_distance": {
+            "raw_rmse": 0.1943691984672228,
+            "mapped_rmse": 0.14318536966147855,
+            "improved": true,
+            "paired_context_correlation": 0.5899623878580761,
+            "target_holdout_outside_fit": 0
+          },
+          "trajectory.hidden_log_norm_change": {
+            "raw_rmse": 0.08728036263123434,
+            "mapped_rmse": 0.034197461207331935,
+            "improved": true,
+            "paired_context_correlation": -0.012491108277286474,
+            "target_holdout_outside_fit": 0
+          },
+          "trajectory.entropy_change": {
+            "raw_rmse": 0.15364793399920307,
+            "mapped_rmse": 0.1437844394548189,
+            "improved": true,
+            "paired_context_correlation": 0.6763989621468733,
+            "target_holdout_outside_fit": 4
+          },
+          "trajectory.confidence_change": {
+            "raw_rmse": 0.37688947855241406,
+            "mapped_rmse": 0.3935692070092644,
+            "improved": false,
+            "paired_context_correlation": 0.5122718731360283,
+            "target_holdout_outside_fit": 2
+          },
+          "trajectory.direction_cosine_distance": {
+            "raw_rmse": 0.1624804735471141,
+            "mapped_rmse": 0.158400973331881,
+            "improved": true,
+            "paired_context_correlation": 0.7888018766924146,
+            "target_holdout_outside_fit": 0
+          },
+          "trajectory.last_observed_surprisal": {
+            "raw_rmse": 0.19354794817003546,
+            "mapped_rmse": 0.16642713728611278,
+            "improved": true,
+            "paired_context_correlation": 0.7847209381291754,
+            "target_holdout_outside_fit": 1
+          },
+          "trajectory.last_observed_direction_advantage": {
+            "raw_rmse": 0.026717641241550103,
+            "mapped_rmse": 0.03125349682393951,
+            "improved": false,
+            "paired_context_correlation": 0.9163063935539615,
+            "target_holdout_outside_fit": 0
+          }
+        },
+        "root_calls": 3,
+        "backbone_calls": 482,
+        "load_counts": {
+          "attempts": 1,
+          "loads": 1,
+          "hits": 0
+        },
+        "projected_positions": 11417,
+        "full_vocabulary_control_errors": [
+          0.0,
+          0.0
+        ],
+        "target_profile": {
+          "context_limit": 8192,
+          "padding_id": 0,
+          "prefix_shape": "fixed_blocks",
+          "projection_history": null,
+          "sequence_block": 96,
+          "vocab_block": 4096
+        },
+        "same_text_decision_agreement": {
+          "raw": {
+            "equal": 69,
+            "compared": 96,
+            "source_active": 25,
+            "target_active": 28,
+            "equal_on_source_active": 13,
+            "confusion": {
+              "0/0": 56,
+              "0/0.25": 2,
+              "0/1": 13,
+              "1/0": 12,
+              "1/1": 13
+            }
+          },
+          "mapped": {
+            "equal": 74,
+            "compared": 96,
+            "source_active": 25,
+            "target_active": 33,
+            "equal_on_source_active": 18,
+            "confusion": {
+              "0/0": 56,
+              "0/0.25": 1,
+              "0/1": 14,
+              "1/0": 7,
+              "1/1": 18
+            }
+          }
+        }
+      }
+    }
+  },
+  "controller_file_sha256": "4f51e066a8e65e7f5c67e322df6da4c1bae57f2b1ff3480b9c3bb26fbe6a045e",
+  "source_observation_profile_control": {
+    "anchors": 24,
+    "source_fitting_profile": {
+      "prefix_shape": "document",
+      "sequence_block": 32,
+      "vocab_block": 4096
+    },
+    "source_audit_profile": {
+      "prefix_shape": "document",
+      "sequence_block": 96,
+      "vocab_block": 4096
+    },
+    "max_abs_error": 0.0,
+    "maximums": {
+      "hidden.l1_over_rms": 0.0,
+      "hidden.max_over_norm": 0.0,
+      "hidden.direction_cosine": 0.0,
+      "output.entropy_fraction": 0.0,
+      "output.top_probability": 0.0,
+      "output.probability_margin": 0.0,
+      "parameter.edited_probability_mass": 0.0,
+      "parameter.expected_logit_shift": 0.0,
+      "parameter.shift_standard_deviation": 0.0,
+      "parameter.top_token_advantage": 0.0,
+      "parameter.output_only_kl": 0.0,
+      "trajectory.hidden_cosine_distance": 0.0,
+      "trajectory.hidden_log_norm_change": 0.0,
+      "trajectory.entropy_change": 0.0,
+      "trajectory.confidence_change": 0.0,
+      "trajectory.direction_cosine_distance": 0.0,
+      "trajectory.last_observed_surprisal": 0.0,
+      "trajectory.last_observed_direction_advantage": 0.0
+    },
+    "native_control_errors": [
+      0.0,
+      0.0
+    ]
+  }
+}

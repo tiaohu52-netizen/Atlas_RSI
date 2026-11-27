@@ -1,0 +1,79 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "读数（产物 `atlas.nystrom/1`）。",
+  "properties": {
+    "baseline_sq_bound": {
+      "description": "仅谱尾的基线界 `(1 + n/k)·tail_sq`。",
+      "format": "double",
+      "type": "number"
+    },
+    "error_sq_bound": {
+      "description": "Nyström 误差平方界（含杠杆值修正）。",
+      "format": "double",
+      "type": "number"
+    },
+    "k": {
+      "description": "秩预算。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "leverage_term": {
+      "description": "杠杆值修正项 `(n/k)·Σℓ_i²`。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "n": {
+      "description": "核矩阵阶。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "provenance": {
+      "description": "输入来源与级别。"
+    },
+    "reason": {
+      "description": "非 ready 时必填。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "rff_failure_probability": {
+      "description": "RFF 失败概率（若给出 `rff_dim` 与 `rff_epsilon`）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "产物 schema 标识。",
+      "type": "string"
+    },
+    "status": {
+      "description": "`ready` / `missing` / `undetermined` / `needs_backend`。",
+      "type": "string"
+    },
+    "tail_sq": {
+      "description": "谱尾平方。",
+      "format": "double",
+      "type": "number"
+    }
+  },
+  "required": [
+    "baseline_sq_bound",
+    "error_sq_bound",
+    "k",
+    "n",
+    "provenance",
+    "schema",
+    "status",
+    "tail_sq"
+  ],
+  "title": "Nystrom",
+  "type": "object"
+}

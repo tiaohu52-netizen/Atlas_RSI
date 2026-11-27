@@ -1,0 +1,35 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": true,
+  "description": "Indexed research archive catalog produced by `archive_catalog` and consumed by `capability artifacts`.",
+  "properties": {
+    "collections": {
+      "default": [],
+      "description": "Indexed collections / tasks / artifacts.",
+      "items": true,
+      "type": "array"
+    },
+    "schema": {
+      "description": "Contract schema ID (`atlas.research_archive/1`).",
+      "type": "string"
+    },
+    "store": {
+      "default": null,
+      "description": "Optional content-addressed store root.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "work": {
+      "default": "",
+      "description": "Work root scanned for tasks, receipts, and NDJSON bundles.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema"
+  ],
+  "title": "ResearchArchiveCatalog",
+  "type": "object"
+}

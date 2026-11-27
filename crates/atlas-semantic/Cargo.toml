@@ -1,0 +1,31 @@
+# P0 组件：根 workspace 成员，但**不注册**进 Atlas registry/CLI/check。
+# schema 由 Rust 类型生成；是否登记为唯一契约源是单独的合并决定。
+[package]
+name = "atlas-semantic"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Read-only human semantic-candidate projection prototype"
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[[example]]
+name = "semantic_ndjson"
+path = "examples/ndjson.rs"
+
+[features]
+default = ["schema"]
+# 从 Rust 类型生成 schema 的适配层；不依赖它也能做投影与 QC。
+schema = ["dep:schemars"]
+# 消费既有 atlas.comparison/1，而不是另造一套比较语义。
+atlas-comparison = ["dep:atlas-compute"]
+
+[dependencies]
+atlas-core = { path = "../atlas-core" }
+atlas-compute = { path = "../atlas-compute", optional = true }
+serde = { workspace = true, features = ["derive"] }
+serde_json = { workspace = true }
+schemars = { workspace = true, optional = true }

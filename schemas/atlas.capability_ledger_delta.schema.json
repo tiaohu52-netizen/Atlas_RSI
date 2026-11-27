@@ -1,0 +1,119 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "EvidenceClass": {
+      "description": "证据硬度的三档。\n\n判据来自全项目精度审计：分辨率 `R` 必须 ≤ 判据阈值 `T/100`。",
+      "oneOf": [
+        {
+          "description": "`R ≤ T/100`：分辨率比判据细两个数量级。",
+          "enum": [
+            "resolved"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "`T/100 < R ≤ T/10`：只有一个数量级的余量。",
+          "enum": [
+            "marginal"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "`R > T/10`，或 `T = 0`：结论必须降级为 `bounded`，直到重跑。",
+          "enum": [
+            "blocked"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "EvidenceGrade": {
+      "description": "一条事实的证据等级：分辨率 `R`、判据阈值 `T`、由此算出的档位。",
+      "properties": {
+        "bit_exact": {
+          "description": "是否为逐位相同（`None` 表示未声明；禁止用「打印下相同」替代它）。",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "class": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/EvidenceClass"
+            }
+          ],
+          "description": "由 `R`/`T` 算出的档位。"
+        },
+        "resolution": {
+          "description": "产物的落盘/打印分辨率 `R`（同单位）。",
+          "format": "double",
+          "type": "number"
+        },
+        "schema": {
+          "description": "契约标识。",
+          "type": "string"
+        },
+        "threshold": {
+          "description": "判据阈值 `T`（同单位）。`T = 0` 一律判 `blocked`。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "class",
+        "resolution",
+        "schema",
+        "threshold"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "两条 NLL 事实之间的差。",
+  "properties": {
+    "delta": {
+      "description": "`to - from`。",
+      "format": "double",
+      "type": "number"
+    },
+    "evidence": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/EvidenceGrade"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "两端证据合并后的等级。"
+    },
+    "from": {
+      "description": "起点条目的 key。",
+      "type": "string"
+    },
+    "relative": {
+      "description": "相对起点的比例；起点为 0 时为 `None`。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "契约标识。",
+      "type": "string"
+    },
+    "to": {
+      "description": "终点条目的 key。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "delta",
+    "from",
+    "schema",
+    "to"
+  ],
+  "title": "DeltaNll",
+  "type": "object"
+}

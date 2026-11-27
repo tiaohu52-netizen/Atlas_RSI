@@ -1,0 +1,66 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "交互项读数：逐位置非加性 + 可加性判定。",
+  "properties": {
+    "arm_descriptors": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "description": "臂描述符（回显）。",
+      "type": "object"
+    },
+    "interaction": {
+      "description": "逐位置交互项 `y_AB − y_A − y_B + y_0`。",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": "array"
+    },
+    "mean_abs_interaction": {
+      "description": "交互项绝对值均值（标量汇总）。",
+      "format": "double",
+      "type": "number"
+    },
+    "n_positions": {
+      "description": "臂读数长度。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "pair": {
+      "description": "臂 id 对（如 `a×b`）。",
+      "type": "string"
+    },
+    "schema": {
+      "description": "契约标识。",
+      "type": "string"
+    },
+    "subject": {
+      "description": "对象标识（回显）。",
+      "type": "string"
+    },
+    "tolerance": {
+      "description": "可加性容差（调用方声明，不写死）。",
+      "format": "double",
+      "type": "number"
+    },
+    "verdict": {
+      "description": "可加性判定：`mean_abs_interaction ≤ tolerance` ⇒ additive。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "arm_descriptors",
+    "interaction",
+    "mean_abs_interaction",
+    "n_positions",
+    "pair",
+    "schema",
+    "subject",
+    "tolerance",
+    "verdict"
+  ],
+  "title": "CompositionReading",
+  "type": "object"
+}

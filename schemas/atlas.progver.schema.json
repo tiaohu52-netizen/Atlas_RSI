@@ -1,0 +1,42 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "读数（产物 `atlas.progver/1`）。",
+  "properties": {
+    "hoare_composable": {
+      "description": "Hoare 组合规则是否适用。",
+      "type": "boolean"
+    },
+    "provenance": {
+      "description": "输入来源与级别。"
+    },
+    "reason": {
+      "description": "非 ready 时必填。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "产物 schema 标识。",
+      "type": "string"
+    },
+    "status": {
+      "description": "`ready` / `missing` / `undetermined` / `needs_backend`。",
+      "type": "string"
+    },
+    "wp_depth": {
+      "description": "WP 递归深度。",
+      "format": "double",
+      "type": "number"
+    }
+  },
+  "required": [
+    "hoare_composable",
+    "provenance",
+    "schema",
+    "status",
+    "wp_depth"
+  ],
+  "title": "ProgVer",
+  "type": "object"
+}

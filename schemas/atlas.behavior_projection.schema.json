@@ -1,0 +1,241 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "CapabilityRequestFragment": {
+      "description": "`atlas.capability_request/1` 片段（结构兼容，真实 verdict 属 capability.negotiate）。",
+      "properties": {
+        "id": {
+          "description": "协商 id。",
+          "type": "string"
+        },
+        "meta": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "自由补充。",
+          "type": "object"
+        },
+        "question": {
+          "description": "关联问题。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "schema": {
+          "description": "固定为 `atlas.capability_request/1`。",
+          "type": "string"
+        },
+        "surfaces": {
+          "default": [],
+          "description": "声明的访问面清单（status 已归一化）。",
+          "items": {
+            "$ref": "#/definitions/FragmentSurface"
+          },
+          "type": "array"
+        },
+        "targets": {
+          "default": [],
+          "description": "目标量清单。",
+          "items": {
+            "$ref": "#/definitions/FragmentTarget"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "schema"
+      ],
+      "type": "object"
+    },
+    "FragmentSurface": {
+      "description": "片段访问面。",
+      "properties": {
+        "evidence_grades": {
+          "default": [],
+          "description": "证据等级名单。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "origin": {
+          "description": "声明者。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "status": {
+          "description": "归一化后的状态（`available` → `ready`）。",
+          "type": "string"
+        },
+        "surface": {
+          "description": "面名。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "status",
+        "surface"
+      ],
+      "type": "object"
+    },
+    "FragmentTarget": {
+      "description": "片段目标量。",
+      "properties": {
+        "identifiability": {
+          "description": "可识别性声明。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "quantity": {
+          "description": "量名。",
+          "type": "string"
+        },
+        "required_surfaces": {
+          "default": [],
+          "description": "需要的访问面。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "requires_model_access": {
+          "description": "是否需要触达模型。",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "quantity"
+      ],
+      "type": "object"
+    },
+    "ProjectionGap": {
+      "description": "投影缺口：缺什么、补什么。",
+      "properties": {
+        "detail": {
+          "description": "说明。",
+          "type": "string"
+        },
+        "edge": {
+          "description": "具体位置或名称。",
+          "type": "string"
+        },
+        "kind": {
+          "description": "缺口种类：`unidentifiable` / `undeclared_surface` / `missing_surface`。",
+          "type": "string"
+        },
+        "unlock": {
+          "description": "解锁条件。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "detail",
+        "edge",
+        "kind",
+        "unlock"
+      ],
+      "type": "object"
+    },
+    "TargetProjection": {
+      "description": "单个目标量的本地投影结论。",
+      "properties": {
+        "evidence_ceiling": {
+          "description": "证据天花板；无来源时 `none`。",
+          "type": "string"
+        },
+        "gaps": {
+          "default": [],
+          "description": "具名缺口。",
+          "items": {
+            "$ref": "#/definitions/ProjectionGap"
+          },
+          "type": "array"
+        },
+        "quantity": {
+          "description": "量名（原样回显）。",
+          "type": "string"
+        },
+        "required_level": {
+          "description": "需要的最低访问层级。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "status": {
+          "description": "`answerable` / `undetermined`。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "evidence_ceiling",
+        "quantity",
+        "status"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "契约投影产物（`atlas.behavior_projection/1`）。",
+  "properties": {
+    "capability_request": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/CapabilityRequestFragment"
+        }
+      ],
+      "description": "喂给 `capability.negotiate` 的片段。"
+    },
+    "contract": {
+      "description": "被投影的契约 id。",
+      "type": "string"
+    },
+    "id": {
+      "description": "投影 id。",
+      "type": "string"
+    },
+    "provenance": {
+      "description": "输入来源与级别。"
+    },
+    "reason": {
+      "description": "非 ready 时必填。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "产物 schema 标识。",
+      "type": "string"
+    },
+    "status": {
+      "description": "整体状态。",
+      "type": "string"
+    },
+    "verdicts": {
+      "description": "逐量结论。",
+      "items": {
+        "$ref": "#/definitions/TargetProjection"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "capability_request",
+    "contract",
+    "id",
+    "provenance",
+    "schema",
+    "status",
+    "verdicts"
+  ],
+  "title": "BehaviorProjection",
+  "type": "object"
+}

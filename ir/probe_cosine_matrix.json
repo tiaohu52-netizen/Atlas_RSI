@@ -1,0 +1,180 @@
+{
+  "schema": "atlas.computation/2",
+  "id": "ir.probe.cosine_matrix",
+  "meta": {
+    "doc_role": "spec",
+    "purpose": "probes/inner.py 的 _cos_rows、probes/transport.py 的自搬运余弦、probes/space_geom.py 的词对余弦原来都在 Python 里逐行归一相乘 ⇒ 改写成公式 cos_matrix(x, y)，由 Rust 求值。 **矩阵全体均值已分发**：`mean_over_axes`（先沿 `col` 再沿 `row` 两次具名轴归约）接在本档的 cos 矩阵之后 ⇒ 原来记的「需要 map-over-axis」不成立，缺的只是把归约写成两次。",
+    "replaces": "atlas_runtime/probes/inner.py:60-64 / transport.py:40-44,168 / space_geom.py:103-119",
+    "source_design": "docs/DESIGN_IR_AND_PYTHON_STANDARD_20261101.md §3.2 PY-1 / PY-6 / §5 阶段 1 与阶段 3",
+    "l1_inputs": [
+      "readout.x_rows",
+      "readout.y_rows"
+    ],
+    "caliber_inputs": [],
+    "caliber_extra": {
+      "cos_eps": 1e-12
+    },
+    "needs_formula": {},
+    "note": "`atlas.cos_matrix` 的余弦不带 epsilon 护栏：以前 Python 往分母上加 `1e-12`（`caliber.cos.eps`），那会把「零范数行」这一格从**没有定义**抹成一个看着像数的值。现在交给 Rust：分母为 0 时报「分母为 0；比值没有定义」，不产出数、也不补下限。声明 `caliber.cos.eps` 却没有节点读它 ⇒ 由`graph.orphan_input` 拒收，故删除该输入。"
+  },
+  "objects": [
+    {
+      "id": "M",
+      "kind": "model",
+      "identity": {
+        "architecture": "unspecified"
+      },
+      "visibility": "white"
+    }
+  ],
+  "inputs": [
+    {
+      "id": "readout.x_rows",
+      "role": "readout",
+      "unit": "scalar",
+      "value": [
+        [
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0
+        ]
+      ],
+      "meta": {
+        "axis": "row,feat"
+      }
+    },
+    {
+      "id": "readout.y_rows",
+      "role": "readout",
+      "unit": "scalar",
+      "value": [
+        [
+          1.0,
+          0.0
+        ],
+        [
+          1.0,
+          2.0
+        ]
+      ],
+      "meta": {
+        "axis": "col,feat",
+        "why": "两行的方向不同 ⇒ 余弦矩阵的两行均值不相等，「沿 row 归约留下 col」与「全体均值」在这份模板里分得开"
+      }
+    }
+  ],
+  "nodes": [
+    {
+      "id": "cos.matrix",
+      "op": "atlas.cos_matrix",
+      "level": "l2",
+      "args": [
+        {
+          "port": "x",
+          "input": "readout.x_rows"
+        },
+        {
+          "port": "y",
+          "input": "readout.y_rows"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "v",
+          "identity": {
+            "unit": "scalar",
+            "estimator": "atlas.cos_matrix",
+            "model": "M"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cos.mean_over_axes",
+      "op": "atlas.mean_over_axes",
+      "level": "l2",
+      "args": [
+        {
+          "port": "c",
+          "node": "cos.matrix",
+          "output": "v"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "v",
+          "identity": {
+            "unit": "scalar",
+            "estimator": "atlas.mean_over_axes",
+            "model": "M"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cos.row_mean",
+      "op": "atlas.row_mean",
+      "level": "l2",
+      "args": [
+        {
+          "port": "x",
+          "node": "cos.matrix",
+          "output": "v"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "v",
+          "identity": {
+            "unit": "scalar",
+            "estimator": "atlas.row_mean",
+            "model": "M"
+          }
+        }
+      ]
+    }
+  ],
+  "outputs": [
+    {
+      "id": "o.cos_matrix",
+      "node": "cos.matrix",
+      "port": "v",
+      "quantity": "cosine_matrix",
+      "scope": "n/a",
+      "unit": "scalar",
+      "estimator": "atlas.cos_matrix",
+      "meta": {
+        "shape": "[row, col]",
+        "self_similarity": "同一条公式：x 与 y 给同一份读数即可"
+      }
+    },
+    {
+      "id": "o.cos_mean",
+      "node": "cos.mean_over_axes",
+      "port": "v",
+      "quantity": "cosine_mean",
+      "scope": "n/a",
+      "unit": "scalar",
+      "estimator": "atlas.mean_over_axes",
+      "meta": {
+        "note": "全体均值 = 逐行均值的均值；两条轴都在式子里点名，不展平成一根"
+      }
+    },
+    {
+      "id": "o.cos_row_mean",
+      "node": "cos.row_mean",
+      "port": "v",
+      "quantity": "cosine_row_mean",
+      "scope": "n/a",
+      "unit": "scalar",
+      "estimator": "atlas.row_mean",
+      "meta": {
+        "shape": "[col]",
+        "note": "沿 `row` 归约留下 `col`（逐列均值）：与全体均值 `cosine_mean` 是两个量"
+      }
+    }
+  ]
+}

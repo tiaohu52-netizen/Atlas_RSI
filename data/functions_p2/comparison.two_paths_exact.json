@@ -1,0 +1,90 @@
+{
+  "schema": "atlas.comparison/1",
+  "id": "comparison.0505eb050c4668e9",
+  "attempted_operation": "atlas.compare.equal_within_tolerance",
+  "left": {
+    "artifact": "/tmp/cc.result.json",
+    "output": "o.align",
+    "identity": {
+      "quantity": "orthogonal_alignment_residual_bound",
+      "pathway": "",
+      "scope": "n/a",
+      "unit": "ratio",
+      "estimator": "analytic.coordinate_residual"
+    },
+    "value": 1.4142135623730951
+  },
+  "right": {
+    "artifact": "/tmp/cc.result.json",
+    "output": "o.coordinate.share",
+    "identity": {
+      "quantity": "coordinate_only_difference_share",
+      "pathway": "",
+      "scope": "n/a",
+      "unit": "ratio",
+      "estimator": "analytic.coordinate_residual"
+    },
+    "value": 1.4142135623730951
+  },
+  "relation": {
+    "relation": "equal_within_tolerance",
+    "domain": "90° 旋转下两条独立推导：align 残差上界 与 ‖a−b‖/‖a‖",
+    "tolerance": 1e-12,
+    "proof": "data/functions_p2/coordinate_change.computation.json#meta.ground_truth",
+    "meta": {}
+  },
+  "execution_status": "ok",
+  "payload_kind": "point",
+  "difference": 0.0,
+  "relative_difference": 0.0,
+  "relation_outcome": "exact_equivalent",
+  "transport_candidate": "not_required",
+  "transport_validation": "not_applicable",
+  "unexplained": [],
+  "provenance": {
+    "produced_by": "atlas compute compare",
+    "argv": [
+      "/tmp/cc.result.json",
+      "--left-output",
+      "o.align",
+      "/tmp/cc.result.json",
+      "--right-output",
+      "o.coordinate.share",
+      "--relation",
+      "equal_within_tolerance",
+      "--tolerance",
+      "1e-12",
+      "--domain",
+      "90° 旋转下两条独立推导：align 残差上界 与 ‖a−b‖/‖a‖",
+      "--proof",
+      "data/functions_p2/coordinate_change.computation.json#meta.ground_truth",
+      "--out",
+      "data/functions_p2/comparison.two_paths_exact.json"
+    ],
+    "generated_at_unix": 1792849029,
+    "meta": {
+      "derivation": {
+        "method": "atlas.compute.compare",
+        "left": {
+          "artifact": "/tmp/cc.result.json",
+          "output": "o.align",
+          "value": 1.4142135623730951
+        },
+        "right": {
+          "artifact": "/tmp/cc.result.json",
+          "output": "o.coordinate.share",
+          "value": 1.4142135623730951
+        },
+        "relation": "equal_within_tolerance",
+        "tolerance": 1e-12,
+        "domain": "90° 旋转下两条独立推导：align 残差上界 与 ‖a−b‖/‖a‖"
+      },
+      "claim_boundary": {
+        "level": "l3",
+        "statement": "比较只覆盖两侧已登记读数在声明的关系与领域内的结论；不重新测量，也不把差值外推到其他 scope/estimator",
+        "domain": "90° 旋转下两条独立推导：align 残差上界 与 ‖a−b‖/‖a‖"
+      }
+    }
+  },
+  "meta": {}
+}

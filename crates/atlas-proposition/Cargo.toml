@@ -1,0 +1,21 @@
+[package]
+name = "atlas-proposition"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "命题器官（RSI 基座 P1）：命题/反例/规律/参照四契约与 define/attack/transfer/crystallize/reference 五操作；纯算术，不加载模型、不替用户批准规律"
+
+[features]
+default = ["schema"]
+schema = ["dep:schemars"]
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+schemars = { workspace = true, optional = true }
+atlas-revision = { path = "../atlas-revision", features = ["schema"] }
+atlas-order = { path = "../atlas-order", features = ["schema"] }
+atlas-envelope = { path = "../atlas-envelope" }
+sha2 = { workspace = true }
+hex = { workspace = true }

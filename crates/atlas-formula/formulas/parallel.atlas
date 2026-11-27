@@ -1,0 +1,11 @@
+/// work-span 总时间 `W/p + S`。
+formula parallel_work_span(work: scalar, span: scalar, p: scalar) -> scalar = work / p + span
+
+/// Amdahl 加速比 `1/(f + (1−f)/p)`。
+formula parallel_amdahl(f: scalar, p: scalar) -> scalar = 1.0 / (f + (1.0 - f) / p)
+
+/// 通信量 `消息数 × 每消息字数`。
+formula parallel_communication(messages: scalar, words: scalar) -> scalar = messages * words
+
+/// 相对串行的加速比 `W / T`（T 为 work-span 总时间）。
+formula parallel_speedup(work: scalar, time: scalar) -> scalar = work / time

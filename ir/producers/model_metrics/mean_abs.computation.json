@@ -1,0 +1,47 @@
+{
+  "schema": "atlas.computation/2",
+  "id": "ir.model_metrics.mean_abs",
+  "meta": {
+    "doc_role": "spec",
+    "purpose": "原 Python 指标 DSL 的 ``mean_abs``（绝对值均值）改写成**按公式名引用的 IR 公式**：mean_abs。样例载荷 x=[[3,-4]] ⇒ mean(3,4) = 3.5，证明这条 IR 现在就能被 atlas 求值；真实读数由 worker/后端在同一节点上换掉 input 的 tensor 引用。",
+    "note": "算术只有一份：model_math.atlas 的 `mean_abs<u>(x: u[pos, feat]) -> u = mean(abs(x))`。本文档不重述它，只按名字引用。",
+    "replaces": "atlas_runtime/selfdirect.py 的原 Python 指标 DSL mean_abs 分支（已删除，PY-4）",
+    "source_design": "docs/DESIGN_IR_AND_PYTHON_STANDARD_20261101.md §3.2 PY-4"
+  },
+  "objects": [
+    {"id": "M", "kind": "model", "identity": {"architecture": "unspecified", "readout": "sample-matrix"}, "visibility": "white"}
+  ],
+  "inputs": [
+    {
+      "id": "x.sample",
+      "role": "readout",
+      "object": "M",
+      "unit": "scalar",
+      "value": [[3, -4]],
+      "meta": {"axis": "pos,feat", "why": "样例载荷；含负值以证明 abs 生效，不是把 3/-4 当成模型事实"}
+    }
+  ],
+  "nodes": [
+    {
+      "id": "mean_abs.x",
+      "op": "atlas.mean_abs",
+      "level": "l2",
+      "args": [{"port": "x", "input": "x.sample"}],
+      "outputs": [
+        {"name": "m", "identity": {"unit": "scalar", "estimator": "atlas.mean_abs", "model": "M"}}
+      ]
+    }
+  ],
+  "outputs": [
+    {
+      "id": "o.mean_abs",
+      "node": "mean_abs.x",
+      "port": "m",
+      "quantity": "mean_abs",
+      "scope": "n/a",
+      "unit": "scalar",
+      "estimator": "atlas.mean_abs",
+      "model": "M"
+    }
+  ]
+}

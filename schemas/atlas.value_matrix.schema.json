@@ -1,0 +1,38 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "A dense row-major f64 matrix with explicit shape (T2-21).\n\n`data.len()` must equal `rows * cols`; the decode edge enforces this and the payload digest before a value is produced. No implicit flattening of higher-rank tensors: a rank-2 slice is declared at capture time.",
+  "properties": {
+    "cols": {
+      "description": "Column count.",
+      "format": "uint64",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "data": {
+      "description": "Row-major entries; length must be `rows * cols`.",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": "array"
+    },
+    "rows": {
+      "description": "Row count.",
+      "format": "uint64",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "schema": {
+      "description": "Schema id; must equal [`SCHEMA_VALUE_MATRIX`].",
+      "type": "string"
+    }
+  },
+  "required": [
+    "cols",
+    "data",
+    "rows",
+    "schema"
+  ],
+  "title": "MatrixValue",
+  "type": "object"
+}

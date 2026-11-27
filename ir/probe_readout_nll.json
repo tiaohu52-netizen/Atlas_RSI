@@ -1,0 +1,261 @@
+{
+  "schema": "atlas.computation/2",
+  "id": "ir.probe.readout_nll",
+  "meta": {
+    "doc_role": "spec",
+    "purpose": "probes/readout.py 原来在 Python 里 gather(-log_softmax) 求逐位置 NLL 与均值 ⇒ 改成公式 nll / nll_mean / masked_nll_mean，由 Rust 求值。掩码这一条现在真做：读 `readout.eval_mask`（flag 载荷），公式 `masked_nll_mean` = `sum(nll(logits,target) .* keep) / sum(keep)`，`flag` 在分子分母相消回到 `nll`（原来记的障碍是除掉 `count_true` 的 `count` 单位拿不回 `nll`）。",
+    "replaces": "atlas_runtime/probes/readout.py:43,49,60-66（nll 与 masked mean）",
+    "source_design": "docs/DESIGN_IR_AND_PYTHON_STANDARD_20261101.md §3.2 PY-1 / PY-6 / §5 阶段 1 与阶段 3",
+    "l1_inputs": [
+      "readout.logits",
+      "readout.target",
+      "readout.eval_mask"
+    ],
+    "caliber_inputs": [],
+    "caliber_extra": {
+      "aggregation": "mean_over_evaluated_positions",
+      "alignment": "next_token"
+    },
+    "needs_formula": {},
+    "note": "算术只有一份：crates/atlas-formula/formulas/*.atlas。本文档只**点名公式**并把 L1 读数接上，不内嵌算式；数值护栏（clamp 下限 / 缩放因子）作为输入进来（PY-6），不进 Python 字面量。",
+    "formula_sources_note": "`atlas.nll` / `atlas.nll_mean` 是分发的具名公式（签名 scalar[pos, vocab] + index[pos]），是这条推导的**权威定义**。`nll_row` 是同一条公式的**逐位置实例**（只用已分发原语 log_softmax / gather 组合）：atlas-compute 的内部求值器目前要求同一条公式的操作数形状相同（crates/atlas-compute/src/evaluate/ops.rs 的 common_shape 校验），所以 [pos, vocab] 与 [pos] 的组合现在会 needs_backend；实例化写法让 NLL 在今天就已经由 Rust 算出。闸放开后删除这一段。"
+  },
+  "objects": [
+    {
+      "id": "M",
+      "kind": "model",
+      "identity": {
+        "architecture": "unspecified"
+      },
+      "visibility": "white"
+    }
+  ],
+  "inputs": [
+    {
+      "id": "readout.logits",
+      "role": "readout",
+      "unit": "scalar",
+      "value": [
+        [
+          2.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          2.0,
+          1.0
+        ]
+      ],
+      "meta": {
+        "axis": "pos,vocab"
+      }
+    },
+    {
+      "id": "readout.target",
+      "role": "readout",
+      "unit": "index",
+      "value": [
+        0,
+        0
+      ],
+      "meta": {
+        "axis": "pos",
+        "why": "请求里的目标 token id（index 单位由类型检查强制，不接受 count 冒充）。两行都取 0：第 1 行的峰值在 index 1，取 0 就得到明显更大的 NLL ⇒ 模板里的例子能分辨「按掩码取子集」与「按全位置平均」（两个位置原本对称，掩码有没有生效看不出差别）。"
+      }
+    },
+    {
+      "id": "readout.logit_row",
+      "role": "readout",
+      "unit": "scalar",
+      "value": [
+        2.0,
+        1.0,
+        0.0
+      ],
+      "meta": {
+        "axis": "vocab",
+        "why": "第 0 个位置的 logits 行（同一份 [pos, vocab] 读数的第 0 行）"
+      }
+    },
+    {
+      "id": "readout.target_row",
+      "role": "readout",
+      "unit": "index",
+      "value": 0,
+      "meta": {
+        "why": "该行对应的目标 token（标量 index，逐位置实例的自变量）"
+      }
+    },
+    {
+      "id": "readout.eval_mask",
+      "role": "readout",
+      "unit": "flag",
+      "value": [
+        1,
+        0
+      ],
+      "meta": {
+        "axis": "pos",
+        "why": "评测位置标记（readout.eval_mask）：非零即真，与 where/count_true 同一条口径；原来这里声明了它却没有节点读 ⇒ 现在由 masked_nll_mean 消费"
+      }
+    }
+  ],
+  "nodes": [
+    {
+      "id": "nll.per_position",
+      "op": "atlas.nll",
+      "level": "l2",
+      "args": [
+        {
+          "port": "logits",
+          "input": "readout.logits"
+        },
+        {
+          "port": "target",
+          "input": "readout.target"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "v",
+          "identity": {
+            "unit": "nll",
+            "estimator": "atlas.nll",
+            "model": "M"
+          }
+        }
+      ]
+    },
+    {
+      "id": "nll.mean",
+      "op": "atlas.nll_mean",
+      "level": "l2",
+      "args": [
+        {
+          "port": "logits",
+          "input": "readout.logits"
+        },
+        {
+          "port": "target",
+          "input": "readout.target"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "v",
+          "identity": {
+            "unit": "nll",
+            "estimator": "atlas.nll_mean",
+            "model": "M"
+          }
+        }
+      ]
+    },
+    {
+      "id": "nll.row0",
+      "op": "atlas.nll_row",
+      "level": "l2",
+      "args": [
+        {
+          "port": "logits",
+          "input": "readout.logit_row"
+        },
+        {
+          "port": "target",
+          "input": "readout.target_row"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "v",
+          "identity": {
+            "unit": "scalar",
+            "estimator": "atlas.nll_row",
+            "model": "M"
+          }
+        }
+      ]
+    },
+    {
+      "id": "nll.masked_mean",
+      "op": "atlas.masked_nll_mean",
+      "level": "l2",
+      "args": [
+        {
+          "port": "logits",
+          "input": "readout.logits"
+        },
+        {
+          "port": "target",
+          "input": "readout.target"
+        },
+        {
+          "port": "keep",
+          "input": "readout.eval_mask"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "v",
+          "identity": {
+            "unit": "nll",
+            "estimator": "atlas.masked_nll_mean",
+            "model": "M"
+          }
+        }
+      ]
+    }
+  ],
+  "outputs": [
+    {
+      "id": "o.nll",
+      "node": "nll.per_position",
+      "port": "v",
+      "quantity": "nll",
+      "scope": "n/a",
+      "unit": "nll",
+      "estimator": "atlas.nll",
+      "meta": {
+        "shape": "[pos]",
+        "alignment": "logits[:, i] 预测 target[:, i+1]（移位在这里显式）"
+      }
+    },
+    {
+      "id": "o.nll_mean",
+      "node": "nll.mean",
+      "port": "v",
+      "quantity": "nll_mean",
+      "scope": "n/a",
+      "unit": "nll",
+      "estimator": "atlas.nll_mean"
+    },
+    {
+      "id": "o.nll_row",
+      "node": "nll.row0",
+      "port": "v",
+      "quantity": "nll_position",
+      "scope": "n/a",
+      "unit": "scalar",
+      "estimator": "atlas.nll_row",
+      "meta": {
+        "note": "逐位置实例；位置数 N ⇒ N 个同形节点（map over pos 是阶段 5 的组合能力）"
+      }
+    },
+    {
+      "id": "o.masked_nll_mean",
+      "node": "nll.masked_mean",
+      "port": "v",
+      "quantity": "masked_nll_mean",
+      "scope": "n/a",
+      "unit": "nll",
+      "estimator": "atlas.masked_nll_mean",
+      "meta": {
+        "note": "只在评测位置上取均值：分母是保留位置的 flag 之和，不是全位置数"
+      }
+    }
+  ],
+  "local_formulas": [
+    "formula nll_row(logits: scalar[vocab], target: index) -> scalar =\n  -gather(log_softmax(logits, vocab), target, vocab)\n"
+  ]
+}

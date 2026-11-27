@@ -1,0 +1,225 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "GammaIndex": {
+      "description": "γ_k 的索引 `k = n_mul·n + m_mul·m + add`：数据，不是分支。",
+      "properties": {
+        "add": {
+          "description": "常数项。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "m_mul": {
+          "description": "`m` 的系数。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "n_mul": {
+          "description": "`n` 的系数。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "add",
+        "m_mul",
+        "n_mul"
+      ],
+      "type": "object"
+    },
+    "MethodRow": {
+      "description": "方法谱系表的一行（数据资产，同 `patterns/*.json` 的地位，非执行契约）。",
+      "properties": {
+        "backward": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Monomial"
+            }
+          ],
+          "description": "后向界单项式（`‖ΔA‖ ≤ η·‖A‖`）。"
+        },
+        "citation": {
+          "description": "文献出处（含 DOI）。",
+          "type": "string"
+        },
+        "flops": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Poly"
+            }
+          ],
+          "description": "flops 多项式。"
+        },
+        "id": {
+          "description": "行键。",
+          "type": "string"
+        },
+        "norm": {
+          "description": "定理声明所在的范数。",
+          "type": "string"
+        },
+        "note": {
+          "description": "诚实注记（保守常数 / 阶形式 / 前提语义）。",
+          "type": "string"
+        },
+        "problem_class": {
+          "description": "问题类（开放枚举输入）。",
+          "type": "string"
+        },
+        "requires": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/StructureReq"
+            }
+          ],
+          "description": "所需结构。"
+        }
+      },
+      "required": [
+        "backward",
+        "citation",
+        "flops",
+        "id",
+        "norm",
+        "note",
+        "problem_class",
+        "requires"
+      ],
+      "type": "object"
+    },
+    "Monomial": {
+      "description": "后向界单项式 `coeff · n^n_pow · m^m_pow · ρ^rho_pow · κ^kappa_pow · γ_k(u)`。\n\n每个指数与系数都是**文献定理内容**，登记为数据行并注明出处，不是求值器逻辑。",
+      "properties": {
+        "coeff": {
+          "description": "定理常数。",
+          "format": "double",
+          "type": "number"
+        },
+        "gamma": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/GammaIndex"
+            }
+          ],
+          "description": "γ 的索引（`n, m` 的仿射函数）。"
+        },
+        "kappa_pow": {
+          "description": "`κ` 的指数。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "m_pow": {
+          "description": "`m` 的指数。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "n_pow": {
+          "description": "`n` 的指数。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "rho_pow": {
+          "description": "`ρ` 的指数。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "coeff",
+        "gamma",
+        "kappa_pow",
+        "m_pow",
+        "n_pow",
+        "rho_pow"
+      ],
+      "type": "object"
+    },
+    "Poly": {
+      "description": "flops 的稀疏多项式 `Σ coeff · n^a · m^b`。",
+      "properties": {
+        "terms": {
+          "description": "`(系数, n 指数, m 指数)` 项。",
+          "items": {
+            "items": [
+              {
+                "format": "double",
+                "type": "number"
+              },
+              {
+                "format": "uint32",
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "format": "uint32",
+                "minimum": 0.0,
+                "type": "integer"
+              }
+            ],
+            "maxItems": 3,
+            "minItems": 3,
+            "type": "array"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "terms"
+      ],
+      "type": "object"
+    },
+    "StructureReq": {
+      "description": "方法行的结构要求（对**声明**或**实测**结构字段做谓词判定，绝不按名字猜）。",
+      "oneOf": [
+        {
+          "description": "无结构要求。",
+          "enum": [
+            "None"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "要求 SPD。",
+          "enum": [
+            "Spd"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "要求行对角占优。",
+          "enum": [
+            "RowDiagDominant"
+          ],
+          "type": "string"
+        }
+      ]
+    }
+  },
+  "description": "方法谱系数据资产（`atlas.nla_method_table/1`）。",
+  "properties": {
+    "methods": {
+      "description": "表行（数据）。",
+      "items": {
+        "$ref": "#/definitions/MethodRow"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "description": "产物 schema 标识。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "methods",
+    "schema"
+  ],
+  "title": "MethodTable",
+  "type": "object"
+}

@@ -1,0 +1,233 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "AlternativeStatus": {
+      "description": "一条替代路径的评估结果。",
+      "properties": {
+        "cost": {
+          "additionalProperties": {
+            "format": "double",
+            "type": "number"
+          },
+          "default": {},
+          "description": "声明成本；未知不补 0。",
+          "type": "object"
+        },
+        "gaps": {
+          "default": [],
+          "description": "缺的边。",
+          "items": {
+            "$ref": "#/definitions/CapabilityGap"
+          },
+          "type": "array"
+        },
+        "note": {
+          "description": "说明。",
+          "type": "string"
+        },
+        "status": {
+          "description": "该路径状态：`answerable` / `partial` / `needs_backend` / `undetermined`。",
+          "type": "string"
+        },
+        "via": {
+          "description": "走哪里。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "note",
+        "status",
+        "via"
+      ],
+      "type": "object"
+    },
+    "CapabilityGap": {
+      "description": "一条具名缺口：缺什么、谁能补、补了会怎样。",
+      "properties": {
+        "detail": {
+          "description": "说明。",
+          "type": "string"
+        },
+        "edge": {
+          "description": "具体位置或名称（`surface:activations(ready)`、`declaration:execution.status=not_ready`）。",
+          "type": "string"
+        },
+        "kind": {
+          "description": "缺口种类：`missing_surface` / `blocked_declaration` / `no_producer` / `evidence_below_requirement` / `cost_unknown` / `budget_exceeded` / `unidentifiable` / `undeclared_requirement`。",
+          "type": "string"
+        },
+        "unlock": {
+          "description": "解锁条件。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "detail",
+        "edge",
+        "kind",
+        "unlock"
+      ],
+      "type": "object"
+    },
+    "TargetVerdict": {
+      "description": "一个目标量的协商结论。",
+      "properties": {
+        "alternatives": {
+          "default": [],
+          "description": "声明的替代路径评估。",
+          "items": {
+            "$ref": "#/definitions/AlternativeStatus"
+          },
+          "type": "array"
+        },
+        "available_measurements": {
+          "default": [],
+          "description": "命中的 provider 能力（含 id 与声明状态）。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "cost": {
+          "additionalProperties": {
+            "format": "double",
+            "type": "number"
+          },
+          "default": {},
+          "description": "成本声明；缺 = 空并记 `cost_unknown` 缺口。",
+          "type": "object"
+        },
+        "evidence_ceiling": {
+          "description": "该量能达到的最高证据等级；无来源时 `none`。",
+          "type": "string"
+        },
+        "explanation": {
+          "description": "人话解释。",
+          "type": "string"
+        },
+        "gaps": {
+          "default": [],
+          "description": "缺哪些边（点名，不笼统）。",
+          "items": {
+            "$ref": "#/definitions/CapabilityGap"
+          },
+          "type": "array"
+        },
+        "object": {
+          "description": "目标对象。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "quantity": {
+          "description": "量名（原样回显，不因不可答而删除）。",
+          "type": "string"
+        },
+        "required_evidence": {
+          "description": "要求的证据等级。",
+          "type": "string"
+        },
+        "required_surfaces": {
+          "default": [],
+          "description": "需要的访问面。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "satisfied_surfaces": {
+          "default": [],
+          "description": "实际满足的访问面。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "status": {
+          "description": "`answerable` / `partial` / `needs_backend` / `undetermined`。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "evidence_ceiling",
+        "explanation",
+        "quantity",
+        "required_evidence",
+        "status"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "协商契约（`atlas.capability_contract/1`）。",
+  "properties": {
+    "applicability": {
+      "description": "适用域回显。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "declared_providers": {
+      "default": [],
+      "description": "输入声明的 provider 回显。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "declared_surfaces": {
+      "default": [],
+      "description": "输入声明的访问面回显（可核对判定依据）。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "id": {
+      "description": "协商 id。",
+      "type": "string"
+    },
+    "meta": {
+      "additionalProperties": true,
+      "default": {},
+      "description": "自由补充。",
+      "type": "object"
+    },
+    "non_authorities": {
+      "description": "本契约不支持的说法（禁区回显）。",
+      "type": "string"
+    },
+    "question": {
+      "description": "关联问题；能力不足也不删。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "契约标识。",
+      "type": "string"
+    },
+    "status": {
+      "description": "整体状态。",
+      "type": "string"
+    },
+    "targets": {
+      "description": "逐量结论。",
+      "items": {
+        "$ref": "#/definitions/TargetVerdict"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "id",
+    "non_authorities",
+    "schema",
+    "status",
+    "targets"
+  ],
+  "title": "CapabilityContract",
+  "type": "object"
+}

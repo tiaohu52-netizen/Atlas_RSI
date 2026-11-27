@@ -1,0 +1,33 @@
+{
+  "id": "readout-quantization",
+  "seed": 1061,
+  "length": 8,
+  "head_bits_per_weight": 6,
+  "bootstrap_draws": 1024,
+  "selection_panel": "fit",
+  "audit_panels": ["audit", "repeated"],
+  "panels": {
+    "train": {"seed": 71, "sequences": 96},
+    "fit": {"seed": 149, "sequences": 48},
+    "audit": {"seed": 239, "sequences": 80},
+    "repeated": {"seed": 331, "sequences": 80, "repeat_probability": 0.8}
+  },
+  "training": {"seed": 293, "steps": 64, "batch_sequences": 16, "step_in_grid_units": 0.06},
+  "models": [
+    {"id": "dense17", "factory": "dense_toy", "config": {"seed": 17, "vocab_size": 48, "hidden_size": 128, "num_hidden_layers": 1, "num_attention_heads": 4}},
+    {"id": "dense43", "factory": "dense_toy", "config": {"seed": 43, "vocab_size": 48, "hidden_size": 128, "num_hidden_layers": 1, "num_attention_heads": 4}},
+    {"id": "moe83", "factory": "moe_toy", "config": {"seed": 83, "vocab_size": 48, "hidden_size": 128, "num_hidden_layers": 1, "num_attention_heads": 4, "num_experts": 3}}
+  ],
+  "views": [
+    {"id": "ordinary", "gain": 1, "channels_each": 0},
+    {"id": "outliers", "gain": 16, "channels_each": 8}
+  ],
+  "grids": [
+    {"id": "w8g128", "bits": 8, "group": 128, "modes": ["ptq"]},
+    {"id": "w8g32", "bits": 8, "group": 32, "modes": ["ptq"]},
+    {"id": "w4a4g32", "bits": 4, "group": 32, "activation_bits": 4, "modes": ["ptq", "activation_only", "qat"]},
+    {"id": "w4a4g32-smooth", "bits": 4, "group": 32, "activation_bits": 4, "alpha": 0.5, "modes": ["ptq", "activation_only", "qat"]},
+    {"id": "w4a4g128-smooth", "bits": 4, "group": 128, "activation_bits": 4, "alpha": 0.5, "modes": ["ptq", "qat"]},
+    {"id": "w3a4g32-smooth", "bits": 3, "group": 32, "activation_bits": 4, "alpha": 0.5, "modes": ["ptq", "qat"]}
+  ]
+}

@@ -1,0 +1,129 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "IdentifiabilitySummary": {
+      "description": "可识别性证书摘要（调用方从 foundry 证书摘录；本模块不重算）。",
+      "properties": {
+        "certificate_ref": {
+          "description": "证书文件指针。",
+          "type": "string"
+        },
+        "location": {
+          "description": "证书覆盖的位置（张量名 / 模块定位）。",
+          "type": "string"
+        },
+        "status": {
+          "description": "证书状态（identifiable / gauge_only / …，原样透传）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "certificate_ref",
+        "location",
+        "status"
+      ],
+      "type": "object"
+    },
+    "TruthPointer": {
+      "description": "一条种植真值指针（与 `atlas.planted_truth/1` 的行同形子集）。",
+      "properties": {
+        "location": {
+          "description": "位置（张量名或模块定位）。",
+          "type": "string"
+        },
+        "quantity": {
+          "description": "量名。",
+          "type": "string"
+        },
+        "truth_ref": {
+          "description": "真值文件指针（`<path>#/rows/<i>`）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "location",
+        "quantity",
+        "truth_ref"
+      ],
+      "type": "object"
+    },
+    "WeightIndex": {
+      "description": "输入：容器索引（`atlas.weight_index/1`）。",
+      "properties": {
+        "kind": {
+          "default": "",
+          "description": "容器类型：`gguf` / `safetensors`（只影响词表形状回退时取哪个维度）。",
+          "type": "string"
+        },
+        "metadata": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "扁平元数据（GGUF KV / safetensors 的 `__metadata__`）。",
+          "type": "object"
+        },
+        "origin": {
+          "default": "",
+          "description": "工件来源（路径 / 目录）。",
+          "type": "string"
+        },
+        "schema": {
+          "description": "固定为 [`crate::schema::SCHEMA_WEIGHT_INDEX`]。",
+          "type": "string"
+        },
+        "tensors": {
+          "additionalProperties": {
+            "items": {
+              "format": "int64",
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "default": {},
+          "description": "张量名 → 形状（ggml ne 维度或 HF [out, in] 维度，原样）。",
+          "type": "object"
+        }
+      },
+      "required": [
+        "schema"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "寻址请求。",
+  "properties": {
+    "identifiability": {
+      "default": [],
+      "description": "可识别性证书摘要（可选；缺 = 全部 missing）。",
+      "items": {
+        "$ref": "#/definitions/IdentifiabilitySummary"
+      },
+      "type": "array"
+    },
+    "index": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/WeightIndex"
+        }
+      ],
+      "description": "容器索引事实。"
+    },
+    "schema": {
+      "description": "固定为 [`SCHEMA_WEIGHT_ADDRESS_REQUEST`]。",
+      "type": "string"
+    },
+    "truth_pointers": {
+      "default": [],
+      "description": "种植真值指针（可选；缺 = 全部张量无真值背书）。",
+      "items": {
+        "$ref": "#/definitions/TruthPointer"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "index",
+    "schema"
+  ],
+  "title": "AddressBookRequest",
+  "type": "object"
+}

@@ -1,0 +1,63 @@
+{
+  "schema": "atlas.capture.taps/1",
+  "taps": [
+    {
+      "id": "attn0",
+      "tensor": "model.layers.0.self_attn.o_proj",
+      "selectors": [
+        {
+          "axis": "batch",
+          "index": {
+            "at": 0
+          }
+        }
+      ],
+      "when": {
+        "event": "forward",
+        "phase": "before"
+      },
+      "payload": {
+        "mode": "summary",
+        "max_bytes": 0
+      },
+      "summary": [
+        "mean",
+        "norm",
+        "shape"
+      ],
+      "meta": {
+        "direction": "input"
+      }
+    },
+    {
+      "id": "attn1",
+      "tensor": "model.layers.1.self_attn.o_proj",
+      "selectors": [
+        {
+          "axis": "batch",
+          "index": {
+            "at": 0
+          }
+        }
+      ],
+      "when": {
+        "event": "forward",
+        "phase": "before"
+      },
+      "payload": {
+        "mode": "summary",
+        "max_bytes": 0
+      },
+      "summary": [
+        "mean",
+        "norm",
+        "shape"
+      ],
+      "meta": {
+        "direction": "input"
+      }
+    }
+  ],
+  "interventions": [],
+  "hardware": []
+}

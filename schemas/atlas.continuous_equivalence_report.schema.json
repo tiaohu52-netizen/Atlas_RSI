@@ -1,0 +1,35 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": true,
+  "description": "Certified continuous nonlinear equivalence / affine enclosure / regional attribution report.",
+  "properties": {
+    "action": {
+      "default": "",
+      "description": "Executed continuous lab action (e.g. `capture`, `evaluate_iv`, `certify_region`, `regional_attribution`).",
+      "type": "string"
+    },
+    "precision": {
+      "default": "",
+      "description": "Epistemic precision tier (`P0`..`P4`, typically `P1` for affine certification).",
+      "type": "string"
+    },
+    "provenance": {
+      "default": null,
+      "description": "Provenance and optional native `ArtifactRef` bindings."
+    },
+    "schema": {
+      "description": "Contract schema ID (`atlas.continuous_equivalence_report/1`).",
+      "type": "string"
+    },
+    "status": {
+      "default": "",
+      "description": "Verification status (`certified`, `ready`, `undetermined`, `divergent`).",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema"
+  ],
+  "title": "ContinuousEquivalenceReport",
+  "type": "object"
+}

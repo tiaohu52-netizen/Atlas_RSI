@@ -1,0 +1,32 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "请求（输入端口 `atlas.mixing_request/1`）。",
+  "properties": {
+    "conductance": {
+      "description": "conductance `Φ`。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "lambda2": {
+      "description": "次大特征值模 `|λ₂|`（可逆链）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "pi_min": {
+      "description": "平稳分布最小值 `π_min`。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    }
+  },
+  "title": "MixingRequest",
+  "type": "object"
+}

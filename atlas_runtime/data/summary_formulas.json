@@ -1,0 +1,160 @@
+{
+  "source": "读数折叠量的 IR 归属表：原 atlas_runtime/capture_taps.py 的 _summaries() if 链、nodes/store.py 的 _describe()、nodes/stream.py 的 total() 在 Python 里现算的统计量（设计 §3.2 PY-1：由已有值算出的量是 L2，必须写成 IR 公式由 Rust 求值）。2026-11-03 搬运；改这份文件不改 Python。",
+  "note": "每条只说**这个折叠量用库里哪条公式、实参叫什么、产出什么单位、张量按哪种形状喂**。公式名一律必须在 `atlas formula list` 里真实存在（atlas_runtime/tests/test_py_migration_ir_oracle.py 逐条核对，指到不存在的公式就是失败）。算术只有一份：crates/atlas-formula/formulas/*.atlas。",
+  "shape_kinds": {
+    "flat": "展平成一维（u[] 的公式：estimator_* / slice_norm / slice_dot）",
+    "column": "折成列向量 [n,1]（var_axis0 沿行归约 ⇒ 一列的总体方差）",
+    "row": "折成行向量 [1,n]（u[pos,feat] 的公式：rms / mean_abs / l2_mean）",
+    "identity": "整数形状事实：不参与任何算术，原样交出（PY-1 只管数值的再计算）"
+  },
+  "folds": {
+    "max": {
+      "formula": "estimator_max",
+      "param": "x",
+      "unit": "scalar",
+      "shape": "flat",
+      "returns": "scalar"
+    },
+    "mean": {
+      "formula": "estimator_mean",
+      "param": "x",
+      "unit": "scalar",
+      "shape": "flat",
+      "returns": "scalar"
+    },
+    "mean_abs": {
+      "formula": "mean_abs",
+      "param": "x",
+      "unit": "scalar",
+      "shape": "row",
+      "returns": "scalar"
+    },
+    "median": {
+      "formula": "estimator_median",
+      "param": "x",
+      "unit": "scalar",
+      "shape": "flat",
+      "returns": "scalar"
+    },
+    "min": {
+      "formula": "estimator_min",
+      "param": "x",
+      "unit": "scalar",
+      "shape": "flat",
+      "returns": "scalar"
+    },
+    "norm": {
+      "formula": "slice_norm",
+      "param": "x",
+      "unit": "scalar",
+      "shape": "flat",
+      "returns": "scalar",
+      "note": "sqrt(sum(x^2))：与 np.linalg.norm 同一条式子（slice.atlas 的 slice_norm）"
+    },
+    "norm_sq": {
+      "formula": "slice_dot",
+      "params": [
+        "x",
+        "y"
+      ],
+      "same_operand": true,
+      "unit": "scalar",
+      "shape": "flat",
+      "returns": "scalar",
+      "note": "dot(x,x) = sum(x^2)"
+    },
+    "numel": {
+      "identity": "numel",
+      "returns": "count"
+    },
+    "rank": {
+      "identity": "rank",
+      "returns": "count"
+    },
+    "ratio": {
+      "formula": "ratio",
+      "params": [
+        "x",
+        "y"
+      ],
+      "unit": "scalar",
+      "shape": "flat",
+      "returns": "scalar"
+    },
+    "rms": {
+      "formula": "rms",
+      "param": "x",
+      "unit": "scalar",
+      "shape": "row",
+      "returns": "scalar"
+    },
+    "shape": {
+      "identity": "shape",
+      "returns": "count"
+    },
+    "share": {
+      "formula": "share",
+      "params": [
+        "x",
+        "y"
+      ],
+      "unit": "scalar",
+      "shape": "flat",
+      "returns": "scalar"
+    },
+    "sqrt": {
+      "formula": "scalar_sqrt",
+      "param": "x",
+      "unit": "scalar",
+      "shape": "flat",
+      "returns": "scalar"
+    },
+    "std": {
+      "formula": "population_std",
+      "param": "x",
+      "unit": "scalar",
+      "shape": "column",
+      "returns": "scalar",
+      "note": "总体标准差（除以 n）；等价于旧实现 flat.std(unbiased=False) 与 np.std"
+    },
+    "sub": {
+      "formula": "sub",
+      "params": [
+        "x",
+        "y"
+      ],
+      "unit": "scalar",
+      "shape": "flat",
+      "returns": "scalar"
+    },
+    "sum": {
+      "formula": "estimator_sum",
+      "param": "x",
+      "unit": "scalar",
+      "shape": "flat",
+      "returns": "scalar"
+    }
+  },
+  "online_folds": {
+    "note": "常内存在线累加器（nodes/stream.py 的 Kahan 平方和）交出的两个量：平方和与计数都是**已经求得的标量**，开方与除计数写在公式里。",
+    "norm": {
+      "formula": "scalar_sqrt",
+      "param": "x",
+      "unit": "scalar",
+      "returns": "scalar"
+    },
+    "rms": {
+      "formula": "root_mean_of_sum_sq",
+      "params": [
+        "sum_sq",
+        "n"
+      ],
+      "unit": "scalar",
+      "returns": "scalar"
+    }
+  },
+  "needs_formula": {
+    "top2_margin": "logits 的第一名与第二名之差需要按名次取前二（排序/名次内核还没有分发公式；与 attnflow 的 topk_edges 同一缺口）。",
+    "spectral_quantities": "特征值谱 / 参与比 / 谱间隙需要 eigvalsh 内核：缺的是内核，不是公式名（见 ir/probe_anisotropy.json、ir/probe_cosine_matrix.json 的 needs_formula）。"
+  }
+}

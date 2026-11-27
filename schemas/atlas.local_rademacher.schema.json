@@ -1,0 +1,62 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "局部 Rademacher 读数（产物 `atlas.local_rademacher/1`）。",
+  "properties": {
+    "conditions": {
+      "description": "成立条件合取。"
+    },
+    "local_set_size": {
+      "description": "局部集大小。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "method": {
+      "description": "实际使用的估计量。",
+      "type": "string"
+    },
+    "provenance": {
+      "description": "表行 id + 文献 + 输入来源。"
+    },
+    "rademacher_value": {
+      "description": "复杂度值。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "reason": {
+      "description": "非 ready 时必填。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "产物 schema 标识。",
+      "type": "string"
+    },
+    "status": {
+      "description": "`ready` / `missing` / `undetermined` / `needs_backend`。",
+      "type": "string"
+    },
+    "vacuous": {
+      "description": "空泛标记（界 `> c` 或 `> 1`）。",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "conditions",
+    "method",
+    "provenance",
+    "schema",
+    "status",
+    "vacuous"
+  ],
+  "title": "LocalRademacher",
+  "type": "object"
+}

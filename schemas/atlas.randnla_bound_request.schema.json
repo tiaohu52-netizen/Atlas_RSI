@@ -1,0 +1,65 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "请求（输入端口 `atlas.randnla_bound_request/1`）。",
+  "properties": {
+    "jl_constant": {
+      "description": "JL 常数 `c`（**输入，不写死**）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "jl_dim": {
+      "description": "JL 引理参数 `m`（投影维数）。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "jl_epsilon": {
+      "description": "JL 引理参数 `ε`（缺省不报 JL 读数）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "k": {
+      "description": "目标秩 `k`。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "oversampling": {
+      "description": "oversampling `p`（`l = k + p`）。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "power_iterations": {
+      "default": 0,
+      "description": "幂迭代次数 `q`（只影响谱间隙改进因子，不改进定理界本身）。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "singular_values": {
+      "description": "奇异值谱（降序）。",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "k",
+    "oversampling",
+    "singular_values"
+  ],
+  "title": "RandnlaRequest",
+  "type": "object"
+}

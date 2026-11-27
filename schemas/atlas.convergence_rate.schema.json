@@ -1,0 +1,99 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "OptimalParams": {
+      "description": "最优参数 `(eta*, beta*, rate*)`。",
+      "properties": {
+        "beta": {
+          "description": "最优动量。",
+          "format": "double",
+          "type": "number"
+        },
+        "eta": {
+          "description": "最优步长。",
+          "format": "double",
+          "type": "number"
+        },
+        "rate": {
+          "description": "最优率。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "beta",
+        "eta",
+        "rate"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "收敛率产物（`atlas.convergence_rate/1`）。",
+  "properties": {
+    "eta_window": {
+      "description": "达成目标率的步长窗口 `[lo, hi]`。",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "maxItems": 2,
+      "minItems": 2,
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "flatness_dev": {
+      "description": "各模半径与 `rho*` 的最大偏差。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "optimal": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/OptimalParams"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "最优参数。"
+    },
+    "provenance": {
+      "description": "公式 id + 输入来源。"
+    },
+    "rate": {
+      "description": "谱半径。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "reason": {
+      "description": "非 ready 时的原因。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "固定为 [`crate::SCHEMA_CONVERGENCE_RATE`]。",
+      "type": "string"
+    },
+    "status": {
+      "description": "`ready` / `undetermined` / `missing`。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "provenance",
+    "schema",
+    "status"
+  ],
+  "title": "ConvergenceRate",
+  "type": "object"
+}

@@ -1,0 +1,127 @@
+{
+  "scope": "All ordered pairs, two states, two tokens, two weight settings, shared initial state 0, readouts [0,b] for b in {0,1}. Any history length.",
+  "component_count": 64,
+  "variant_pairs": 4096,
+  "outcomes": {
+    "equivalent": 1864,
+    "equivalent_despite_different_cache": 1224,
+    "counterexample": 2232
+  },
+  "edge_checks": 51520,
+  "independent_backward_crosschecks": 4096,
+  "equivalent_with_different_cache_by_number_of_injective_readouts": {
+    "0": 864,
+    "1": 360
+  },
+  "shortest_counterexample_lengths": {
+    "2": 1872,
+    "3": 360
+  },
+  "longest_witness": {
+    "request": {
+      "variants": {
+        "a": {
+          "transition": {
+            "0": {
+              "x": "0",
+              "y": "1"
+            },
+            "1": {
+              "x": "0",
+              "y": "0"
+            }
+          },
+          "readout": {
+            "0": [
+              0,
+              0
+            ],
+            "1": [
+              0,
+              0
+            ]
+          }
+        },
+        "b": {
+          "transition": {
+            "0": {
+              "x": "0",
+              "y": "1"
+            },
+            "1": {
+              "x": "1",
+              "y": "0"
+            }
+          },
+          "readout": {
+            "0": [
+              0,
+              0
+            ],
+            "1": [
+              0,
+              1
+            ]
+          }
+        }
+      },
+      "initial_state": "0",
+      "tokens": [
+        "x",
+        "y"
+      ]
+    },
+    "audit": {
+      "status": "counterexample",
+      "product_states": 4,
+      "checked_transitions": 10,
+      "equality": "scores",
+      "alphabet_size": 2,
+      "weights": [
+        "a",
+        "b"
+      ],
+      "first_different_cache": {
+        "trace": [
+          {
+            "token": "y",
+            "weight": "a"
+          },
+          {
+            "token": "x",
+            "weight": "a"
+          },
+          {
+            "token": "x",
+            "weight": "b"
+          }
+        ],
+        "reused": "0",
+        "recomputed": "1"
+      },
+      "trace": [
+        {
+          "token": "y",
+          "weight": "a"
+        },
+        {
+          "token": "x",
+          "weight": "a"
+        },
+        {
+          "token": "x",
+          "weight": "b"
+        }
+      ],
+      "reused_score": [
+        "0",
+        "0"
+      ],
+      "recomputed_score": [
+        "0",
+        "1"
+      ],
+      "shortest_guaranteed": true
+    }
+  }
+}

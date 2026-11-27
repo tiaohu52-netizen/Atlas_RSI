@@ -1,0 +1,55 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "草稿-目标分歧产物（`atlas.draft_divergence/1`）。",
+  "properties": {
+    "max_divergence": {
+      "description": "逐位置最大分歧。",
+      "format": "double",
+      "type": "number"
+    },
+    "mean_divergence": {
+      "description": "逐位置平均分歧。",
+      "format": "double",
+      "type": "number"
+    },
+    "n_positions": {
+      "description": "位置数。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "provenance": {
+      "description": "出处。"
+    },
+    "reason": {
+      "description": "非 ready 的原因。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "契约标识。",
+      "type": "string"
+    },
+    "status": {
+      "description": "状态。",
+      "type": "string"
+    },
+    "unit": {
+      "description": "分歧单位。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "max_divergence",
+    "mean_divergence",
+    "n_positions",
+    "provenance",
+    "schema",
+    "status",
+    "unit"
+  ],
+  "title": "DraftDivergence",
+  "type": "object"
+}

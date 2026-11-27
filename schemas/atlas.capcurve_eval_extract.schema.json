@@ -1,0 +1,108 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "EvalChunk": {
+      "description": "eval2 日志里的一个 chunk 行。",
+      "properties": {
+        "dp_rms": {
+          "description": "Δp RMS（若该行给出）。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "index": {
+          "description": "chunk 序号（1 起）。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "kl": {
+          "description": "KL 散度（若该行给出）。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "ln_ppl_ratio": {
+          "description": "`ln(PPL(Q)/PPL(base))`，即该 chunk 的 ΔNLL per token。",
+          "format": "double",
+          "type": "number"
+        },
+        "ppl": {
+          "description": "量化模型的 PPL。",
+          "format": "double",
+          "type": "number"
+        },
+        "same_top_p": {
+          "description": "Same top p（若该行给出）。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "index",
+        "ln_ppl_ratio",
+        "ppl"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "一个 eval2 日志的逐 chunk 抽取。",
+  "properties": {
+    "bits_per_weight": {
+      "description": "该档位的 bits-per-weight（由调用方给出，日志本身不含）。",
+      "format": "double",
+      "type": "number"
+    },
+    "chunks": {
+      "description": "逐 chunk 明细。",
+      "items": {
+        "$ref": "#/definitions/EvalChunk"
+      },
+      "type": "array"
+    },
+    "mean_dnll_per_token": {
+      "description": "逐 chunk ΔNLL per token 的均值。",
+      "format": "double",
+      "type": "number"
+    },
+    "n_chunks": {
+      "description": "chunk 数。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "schema": {
+      "description": "契约标识。",
+      "type": "string"
+    },
+    "sd_dnll_per_token": {
+      "description": "逐 chunk ΔNLL per token 的样本标准差；n < 2 时为 `None`。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "source": {
+      "description": "来源文件。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "bits_per_weight",
+    "chunks",
+    "mean_dnll_per_token",
+    "n_chunks",
+    "schema",
+    "source"
+  ],
+  "title": "EvalExtract",
+  "type": "object"
+}

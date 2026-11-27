@@ -1,0 +1,490 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "Accounting": {
+      "description": "比特记账口径：全部来自请求声明（不同存储方案给不同口径，不写成代码常数）。",
+      "properties": {
+        "opcode_bits": {
+          "description": "每个原语 op 的 opcode 比特数。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "scale_bits": {
+          "description": "每个常数因子的比特数。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "seed_bits": {
+          "description": "随机基座种子的比特数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "weight_bits": {
+          "description": "每个权重字的比特数（bf16 口径 = 16）。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "opcode_bits",
+        "scale_bits",
+        "seed_bits",
+        "weight_bits"
+      ],
+      "type": "object"
+    },
+    "BasisReading": {
+      "description": "随机基座（种子 + 岭回归读出）的读数。",
+      "properties": {
+        "basis": {
+          "description": "特征宽度。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "bits": {
+          "description": "存储比特：种子 + 归一化统计 + 读出；冻结的随机权重不占存储。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "sealed_exact": {
+          "description": "sealed 上 close() 判等率。",
+          "format": "double",
+          "type": "number"
+        },
+        "sealed_rmse": {
+          "description": "sealed RMSE。",
+          "format": "double",
+          "type": "number"
+        },
+        "solve_ops": {
+          "description": "求解算量（声明口径：正规方程立方项 `(basis+1)^3`）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "train_rmse": {
+          "description": "训练集 RMSE。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "basis",
+        "bits",
+        "sealed_exact",
+        "sealed_rmse",
+        "solve_ops",
+        "train_rmse"
+      ],
+      "type": "object"
+    },
+    "FormulaReading": {
+      "description": "公式载体的读数。",
+      "properties": {
+        "bits": {
+          "description": "存储比特：op 数 × `accounting.opcode_bits` +（有常数时）`accounting.scale_bits`。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "evaluations": {
+          "description": "搜索求值数（程序 × 常数 × 训练例，含早停）。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "found": {
+          "description": "是否找到解出全部训练例的程序。",
+          "type": "boolean"
+        },
+        "program": {
+          "description": "找到的程序（公式名链）。",
+          "items": {
+            "type": "string"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "scale": {
+          "description": "找到的常数因子（只可能来自请求声明的 `scales` 网格）。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "sealed_exact": {
+          "description": "sealed 上 close() 判等率。",
+          "format": "double",
+          "type": "number"
+        },
+        "tier": {
+          "description": "该次搜索使用的语法层（[`GRAMMAR_LIBRARY`] / [`GRAMMAR_SCALED`]）。",
+          "type": "string"
+        },
+        "train_exact": {
+          "description": "是否训练全对（找到即全对）。",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "bits",
+        "evaluations",
+        "found",
+        "sealed_exact",
+        "tier",
+        "train_exact"
+      ],
+      "type": "object"
+    },
+    "ParameterReading": {
+      "description": "全参数载体的读数。",
+      "properties": {
+        "bits": {
+          "description": "存储比特：字数 × `accounting.weight_bits`。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "sealed_exact": {
+          "description": "sealed 上 close() 判等率。",
+          "format": "double",
+          "type": "number"
+        },
+        "sealed_rmse": {
+          "description": "sealed RMSE（原始量纲，bf16 量化后求值）。",
+          "format": "double",
+          "type": "number"
+        },
+        "steps": {
+          "description": "训练步数。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "train_ops": {
+          "description": "训练算量（参数-步，声明口径：steps × words）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "train_rmse": {
+          "description": "训练集 RMSE（原始量纲）。",
+          "format": "double",
+          "type": "number"
+        },
+        "words": {
+          "description": "存储字数（权重 + 偏置 + 输入/目标归一化统计）。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "bits",
+        "sealed_exact",
+        "sealed_rmse",
+        "steps",
+        "train_ops",
+        "train_rmse",
+        "words"
+      ],
+      "type": "object"
+    },
+    "SteeringReading": {
+      "description": "转向成本读数。",
+      "properties": {
+        "basis_readout_changed": {
+          "description": "随机基座：读出被改写的比例（重拟合）。",
+          "format": "double",
+          "type": "number"
+        },
+        "basis_sealed_rmse": {
+          "description": "随机基座：转向重拟合后的 sealed RMSE。",
+          "format": "double",
+          "type": "number"
+        },
+        "formula_edit_bits": {
+          "description": "公式编辑比特（两程序 op 差异 × `accounting.opcode_bits`；任一方未找到则缺省）。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "parameter_bits_changed": {
+          "description": "参数载体：bf16 字被改写的比例（量化后逐字比较）。",
+          "format": "double",
+          "type": "number"
+        },
+        "parameter_sealed_rmse": {
+          "description": "参数载体：转向微调后的 sealed RMSE。",
+          "format": "double",
+          "type": "number"
+        },
+        "target": {
+          "description": "转向目标（arm 标识）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "basis_readout_changed",
+        "basis_sealed_rmse",
+        "parameter_bits_changed",
+        "parameter_sealed_rmse",
+        "target"
+      ],
+      "type": "object"
+    },
+    "SubstrateArm": {
+      "description": "一个族 arm 的完整读数。",
+      "properties": {
+        "baseline_program_solved": {
+          "description": "程序空间在该族全量数据（train+sealed）上解出的题数（novelty 证据）。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "basis": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/BasisReading"
+            }
+          ],
+          "description": "随机基座读数。"
+        },
+        "family": {
+          "description": "族标识（`in_grammar:<kind>` / `out_of_grammar:quadratic_form`）。",
+          "type": "string"
+        },
+        "formula": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/FormulaReading"
+            }
+          ],
+          "description": "公式载体读数。"
+        },
+        "parameters": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/ParameterReading"
+            }
+          ],
+          "description": "参数载体读数。"
+        },
+        "sealed_n": {
+          "description": "sealed 例数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "steering": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/SteeringReading"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "转向成本（同族第二目标）。"
+        },
+        "train_n": {
+          "description": "训练例数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "truth_digest": {
+          "description": "真值摘要（逐例真值 + 张量名的摘要）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "baseline_program_solved",
+        "basis",
+        "family",
+        "formula",
+        "parameters",
+        "sealed_n",
+        "train_n",
+        "truth_digest"
+      ],
+      "type": "object"
+    },
+    "SubstrateRequest": {
+      "description": "一次载体对照实验的请求。",
+      "properties": {
+        "accounting": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Accounting"
+            }
+          ],
+          "description": "比特记账口径。"
+        },
+        "basis": {
+          "description": "随机基座的特征宽度。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "difficulty": {
+          "description": "虚构模型的难度旋钮（透传 [`generate_family_kinds`]）。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "family": {
+          "description": "虚构矩阵族：`block`（种植块结构，内在维度低）或 `dense`（随机正交阵 + 已知谱， 内在维度高）。未知族是显式错误，不静默近似。",
+          "type": "string"
+        },
+        "grammar": {
+          "description": "公式语法层：`library`（只枚举程序库）或 `scaled`（程序库 × 请求声明的常数网格， 真值同样按网格缩放）。未知层是显式错误。",
+          "type": "string"
+        },
+        "hidden": {
+          "description": "参数载体的隐层宽度。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "lr": {
+          "description": "参数载体的学习率。",
+          "format": "double",
+          "type": "number"
+        },
+        "median_rule": {
+          "default": "median_upper",
+          "description": "`median_eigen` 的排序口径；历史缺省为 `median_upper`，不再靠排除偶数宽度回避定义。",
+          "type": "string"
+        },
+        "ridge_lambda": {
+          "description": "岭回归正则系数（随机基座载体）。",
+          "format": "double",
+          "type": "number"
+        },
+        "scales": {
+          "default": [],
+          "description": "常数网格（`scaled` 层的搜索空间与真值缩放都只来自它；`library` 层忽略）。",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "sealed_n": {
+          "description": "sealed 矩阵数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "seed": {
+          "description": "种子（生成、初始化、随机基全部由它决定）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "spectral_spread": {
+          "description": "稠密谱族的谱间距（`λ_k = scale·(1 + spread·k)`；`block` 族忽略）。",
+          "format": "double",
+          "type": "number"
+        },
+        "steering_steps": {
+          "description": "转向微调步数。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "steps": {
+          "description": "参数载体的训练步数。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "train_n": {
+          "description": "每个族 arm 的训练矩阵数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "width": {
+          "default": null,
+          "description": "稠密族的矩阵宽度（内在维度旋钮）；`None` ⇒ 沿用虚构任务的默认形状。 只对 `dense` 有效：`block` 族宽度由虚构任务固定（声明后不静默忽略）。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "accounting",
+        "basis",
+        "difficulty",
+        "family",
+        "grammar",
+        "hidden",
+        "lr",
+        "ridge_lambda",
+        "sealed_n",
+        "seed",
+        "spectral_spread",
+        "steering_steps",
+        "steps",
+        "train_n"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "一次载体对照实验的可复算报告。",
+  "properties": {
+    "arms": {
+      "description": "逐族读数。",
+      "items": {
+        "$ref": "#/definitions/SubstrateArm"
+      },
+      "type": "array"
+    },
+    "boundary": {
+      "description": "实验边界声明。",
+      "type": "string"
+    },
+    "digest": {
+      "description": "报告摘要。",
+      "type": "string"
+    },
+    "request": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/SubstrateRequest"
+        }
+      ],
+      "description": "内嵌请求。"
+    },
+    "schema": {
+      "description": "契约 id。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "arms",
+    "boundary",
+    "digest",
+    "request",
+    "schema"
+  ],
+  "title": "SubstrateReport",
+  "type": "object"
+}

@@ -1,0 +1,133 @@
+{
+  "always": {
+    "interval": [
+      0.014903861579495607,
+      0.017503683415603447
+    ],
+    "mean": 0.01619245979380013,
+    "token_weighted": 0.014828018779256592
+  },
+  "causal_semantics": "at each supplied prefix use the distribution of the selected fixed weights or the parent; replay prefix when switching",
+  "conditional": {
+    "interval": [
+      -0.0010804684475815413,
+      -0.0006018359392261077
+    ],
+    "mean": -0.0008438878821225639,
+    "token_weighted": -0.0007640599214810005
+  },
+  "documents": 256,
+  "documents_with_hits": 256,
+  "hits": 1024,
+  "later_conditional": {
+    "interval": [
+      0.0,
+      0.0
+    ],
+    "mean": 0.0,
+    "token_weighted": 0.0
+  },
+  "later_hits": 0,
+  "native_report_sha256": "58a1c60fa01be989ecd3851951a605204b6c30fbec61d03a5f198f26f93fe507",
+  "policy_lock_sha256": "b633ec5492bf278186068779e13e44884549446f8388e729a38c7602b37c2c74",
+  "primary_pass": true,
+  "protocol_sha256": "fcb8854bffb4064c40a3d3119a6ff8689b9eedd042fe93d44a5e559cbca2d040",
+  "targets": 50062,
+  "unique_hit_prefixes": 579,
+  "policy": {
+    "rules": [
+      [
+        {
+          "kind": "length",
+          "value": 4
+        }
+      ],
+      [
+        {
+          "kind": "length",
+          "value": 5
+        }
+      ],
+      [
+        {
+          "kind": "length",
+          "value": 14
+        }
+      ],
+      [
+        {
+          "kind": "length",
+          "value": 24
+        }
+      ]
+    ]
+  },
+  "diagnostics": {
+    "documents_improved": 207,
+    "documents_worse": 49,
+    "hit_strata": [
+      {
+        "hits": 18,
+        "mean_change_on_hits": -0.04672012812785621,
+        "prefix_length": 4,
+        "seen_in_fit_or_selection": false
+      },
+      {
+        "hits": 238,
+        "mean_change_on_hits": -0.09714604769387707,
+        "prefix_length": 4,
+        "seen_in_fit_or_selection": true
+      },
+      {
+        "hits": 38,
+        "mean_change_on_hits": -0.025827604195950676,
+        "prefix_length": 5,
+        "seen_in_fit_or_selection": false
+      },
+      {
+        "hits": 218,
+        "mean_change_on_hits": -0.05855309914966373,
+        "prefix_length": 5,
+        "seen_in_fit_or_selection": true
+      },
+      {
+        "hits": 209,
+        "mean_change_on_hits": -0.008831902571457786,
+        "prefix_length": 14,
+        "seen_in_fit_or_selection": false
+      },
+      {
+        "hits": 47,
+        "mean_change_on_hits": -0.008678745282193832,
+        "prefix_length": 14,
+        "seen_in_fit_or_selection": true
+      },
+      {
+        "hits": 256,
+        "mean_change_on_hits": 0.0066841683907535475,
+        "prefix_length": 24,
+        "seen_in_fit_or_selection": false
+      }
+    ],
+    "physical_replay": {
+      "boundaries": 352,
+      "candidate_sha256": "sha256:bd85b5c905a90fbb477b18d9d5bebadbf8abfe671eff3dff24c4e7b69cce2218",
+      "control_tolerance": 0.00015,
+      "documents": 32,
+      "hits": 128,
+      "max_abs_nll_error": 2.877612821094999e-05,
+      "parent_restored": true,
+      "transitions": 192
+    }
+  },
+  "panel": {
+    "documents_sha256": "c648fd932c2d1ae26239ecd0f161c05c6e3940293627baac35a002b3d99da16b",
+    "source": {
+      "bytes": 1048576,
+      "sha256": "c49707cde0e29128d1175310d981e05fc7e1837c3017de80c5dba2a04be7b757",
+      "start_byte": 17825792,
+      "url": "https://huggingface.co/datasets/roneneldan/TinyStories/resolve/f54c09fd23315a6f9c86f9dc80f725de7d8f9c64/TinyStoriesV2-GPT4-valid.txt"
+    },
+    "seed": 5263317
+  }
+}

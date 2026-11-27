@@ -1,0 +1,92 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "ArtifactStatus": {
+      "description": "统计项状态；缺少输入不会被解释为零。",
+      "oneOf": [
+        {
+          "description": "所需输入已提供并已统计。",
+          "enum": [
+            "available"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "输入未提供，相关统计字段保持为空。",
+          "enum": [
+            "missing_input"
+          ],
+          "type": "string"
+        }
+      ]
+    }
+  },
+  "description": "Token 集合 overlap 指标。",
+  "properties": {
+    "containment": {
+      "description": "intersection / min(|left|, |right|)；任一集合为空时未定义。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "intersection_count": {
+      "description": "交集数量。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "jaccard": {
+      "description": "Jaccard = intersection / union；两边空集合时未定义。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "left_unique_count": {
+      "description": "左侧去重后的 token 数量。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "right_unique_count": {
+      "description": "右侧去重后的 token 数量。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "status": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ArtifactStatus"
+        }
+      ],
+      "description": "是否具备两侧输入。"
+    },
+    "union_count": {
+      "description": "并集数量。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "status"
+  ],
+  "title": "ArtifactOverlapReport",
+  "type": "object"
+}

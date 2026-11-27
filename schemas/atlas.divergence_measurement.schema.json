@@ -1,0 +1,122 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "分歧测量产物（`atlas.divergence_measurement/1`）。",
+  "properties": {
+    "attribution": {
+      "description": "归因。",
+      "type": "string"
+    },
+    "bootstrap_ci": {
+      "description": "bootstrap 置信区间。",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "maxItems": 2,
+      "minItems": 2,
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "eps_eq": {
+      "description": "等价界（声明输入；旧 `/1` 可缺）。\n\n它与 `fd_mean` / `bootstrap_ci` 一起构成 verdict 的**完整重算面**： `divergence_verdict_violations` 据此独立复算判定——门控证据不再只能 「声明式采信」。缺省 ⇒ verdict 无法复算（消费方如实降级 missing）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "equivalence_verdict": {
+      "description": "等价判定。",
+      "type": "string"
+    },
+    "eta_sequence_a": {
+      "default": [],
+      "description": "路径 A 的逐条后向误差。",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": "array"
+    },
+    "eta_sequence_b": {
+      "default": [],
+      "description": "路径 B 的逐条后向误差。",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": "array"
+    },
+    "fd_mean": {
+      "description": "`fd` 均值。",
+      "format": "double",
+      "type": "number"
+    },
+    "fd_sequence": {
+      "default": [],
+      "description": "逐条前向分歧 `fd`。",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": "array"
+    },
+    "fe_sequence_a": {
+      "default": [],
+      "description": "路径 A 的逐条前向误差。",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": "array"
+    },
+    "fe_sequence_b": {
+      "default": [],
+      "description": "路径 B 的逐条前向误差。",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": "array"
+    },
+    "provenance": {
+      "description": "公式 id + 输入来源；不写「来自模型测量」。"
+    },
+    "reasons": {
+      "default": [],
+      "description": "非 ready 时的原因。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "description": "固定为 [`crate::SCHEMA_DIVERGENCE_MEASUREMENT`]。",
+      "type": "string"
+    },
+    "sign_test_p": {
+      "description": "精确符号检验 p 值。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "status": {
+      "description": "`ready` / `missing` / `undetermined` / `needs_backend`。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "attribution",
+    "equivalence_verdict",
+    "fd_mean",
+    "provenance",
+    "schema",
+    "status"
+  ],
+  "title": "DivergenceMeasurement",
+  "type": "object"
+}

@@ -1,0 +1,392 @@
+{
+  "schema": "atlas.specimen_transfer/1",
+  "source": "seeded_hf_llama",
+  "model_digest": "sha256:5fd4c3a6fba687dc6ead9fa6a96d6f859fc32b7935e2f5e7887559927cc9b165",
+  "condition": "HF Llama grouped-KV block copy; named physical V edit",
+  "conditions_digest": "sha256:8775fa21aa354dd6a6d35e28a2daa5c34580b07b360a9287b0547269fced53e8",
+  "conditions": {
+    "case": {
+      "input_ids": [
+        3,
+        9,
+        6,
+        8
+      ],
+      "position_ids": [
+        2,
+        3,
+        4,
+        5
+      ],
+      "position": 2,
+      "layer": 1,
+      "logit_token": 7,
+      "cached_prefix_length": 2,
+      "edit": {
+        "query_head": 2,
+        "v_component": 1,
+        "input_column": 3,
+        "delta": 0.5
+      }
+    },
+    "geometry": {
+      "heads": 4,
+      "groups": 2,
+      "dim": 4,
+      "width": 16,
+      "layers": 2
+    },
+    "execution": {
+      "device": "cpu",
+      "load_dtype": "float32",
+      "attention_implementation": "eager",
+      "torch": "2.12.1+cpu",
+      "transformers": "5.12.1",
+      "eval": true,
+      "batch": 1,
+      "mask": "causal, all supplied tokens visible (no padding)",
+      "cache": "fresh per state; never reuse across edits",
+      "cpu_threads": 1,
+      "matmul_precision": "highest"
+    },
+    "states": {
+      "parent": {
+        "model_digest": "sha256:5fd4c3a6fba687dc6ead9fa6a96d6f859fc32b7935e2f5e7887559927cc9b165",
+        "config_digest": "sha256:370a16d302dde5673ffdbb0cb1dfb9634c410d05ebe13398a6e6c52c1ea1dc54"
+      },
+      "expanded": {
+        "model_digest": "sha256:648d8d028e3f6b0b9056bc818a5c9b99f874e7f6af51ff1c32650439b3dcb760",
+        "config_digest": "sha256:f49edd1b888ce0659fbec96b7ebae5fb0745bb12453c077c83068cd5d3399e29"
+      },
+      "shared_edit": {
+        "model_digest": "sha256:0bd69ae8a8d4153eb27d2550f38adc87520847cfb13ab690650a55c036b6a5fb",
+        "config_digest": "sha256:370a16d302dde5673ffdbb0cb1dfb9634c410d05ebe13398a6e6c52c1ea1dc54"
+      },
+      "single_edit": {
+        "model_digest": "sha256:3f0fbbabcda5c69fce8959463bc93ff0964294eb4798f52f50235b97d549c68c",
+        "config_digest": "sha256:f49edd1b888ce0659fbec96b7ebae5fb0745bb12453c077c83068cd5d3399e29"
+      },
+      "sync_edit": {
+        "model_digest": "sha256:9e162a2ee43cf53764555cd373c66ca5a08e76769d05b1db0d7a003c5aa4e115",
+        "config_digest": "sha256:f49edd1b888ce0659fbec96b7ebae5fb0745bb12453c077c83068cd5d3399e29"
+      }
+    },
+    "readout": "named o_proj input component per query head and returned logits at sequence index",
+    "baseline_by_state": {
+      "parent": null,
+      "expanded": "parent",
+      "shared_edit": "parent",
+      "single_edit": "expanded",
+      "sync_edit": "expanded"
+    }
+  },
+  "predictions": [
+    {
+      "case_id": "expanded/head.0.delta",
+      "target": "head.0.delta",
+      "model_digest": "sha256:5fd4c3a6fba687dc6ead9fa6a96d6f859fc32b7935e2f5e7887559927cc9b165",
+      "conditions_digest": "sha256:8775fa21aa354dd6a6d35e28a2daa5c34580b07b360a9287b0547269fced53e8",
+      "theory": "fixed_qk_stored_v_binding_transport/1",
+      "value": 0.0,
+      "tolerance": 1e-05
+    },
+    {
+      "case_id": "expanded/head.1.delta",
+      "target": "head.1.delta",
+      "model_digest": "sha256:5fd4c3a6fba687dc6ead9fa6a96d6f859fc32b7935e2f5e7887559927cc9b165",
+      "conditions_digest": "sha256:8775fa21aa354dd6a6d35e28a2daa5c34580b07b360a9287b0547269fced53e8",
+      "theory": "fixed_qk_stored_v_binding_transport/1",
+      "value": 0.0,
+      "tolerance": 1e-05
+    },
+    {
+      "case_id": "expanded/head.2.delta",
+      "target": "head.2.delta",
+      "model_digest": "sha256:5fd4c3a6fba687dc6ead9fa6a96d6f859fc32b7935e2f5e7887559927cc9b165",
+      "conditions_digest": "sha256:8775fa21aa354dd6a6d35e28a2daa5c34580b07b360a9287b0547269fced53e8",
+      "theory": "fixed_qk_stored_v_binding_transport/1",
+      "value": 0.0,
+      "tolerance": 1e-05
+    },
+    {
+      "case_id": "expanded/head.3.delta",
+      "target": "head.3.delta",
+      "model_digest": "sha256:5fd4c3a6fba687dc6ead9fa6a96d6f859fc32b7935e2f5e7887559927cc9b165",
+      "conditions_digest": "sha256:8775fa21aa354dd6a6d35e28a2daa5c34580b07b360a9287b0547269fced53e8",
+      "theory": "fixed_qk_stored_v_binding_transport/1",
+      "value": 0.0,
+      "tolerance": 1e-05
+    },
+    {
+      "case_id": "shared_edit/head.0.delta",
+      "target": "head.0.delta",
+      "model_digest": "sha256:5fd4c3a6fba687dc6ead9fa6a96d6f859fc32b7935e2f5e7887559927cc9b165",
+      "conditions_digest": "sha256:8775fa21aa354dd6a6d35e28a2daa5c34580b07b360a9287b0547269fced53e8",
+      "theory": "fixed_qk_stored_v_binding_transport/1",
+      "value": 0.0,
+      "tolerance": 1e-05
+    },
+    {
+      "case_id": "shared_edit/head.1.delta",
+      "target": "head.1.delta",
+      "model_digest": "sha256:5fd4c3a6fba687dc6ead9fa6a96d6f859fc32b7935e2f5e7887559927cc9b165",
+      "conditions_digest": "sha256:8775fa21aa354dd6a6d35e28a2daa5c34580b07b360a9287b0547269fced53e8",
+      "theory": "fixed_qk_stored_v_binding_transport/1",
+      "value": 0.0,
+      "tolerance": 1e-05
+    },
+    {
+      "case_id": "shared_edit/head.2.delta",
+      "target": "head.2.delta",
+      "model_digest": "sha256:5fd4c3a6fba687dc6ead9fa6a96d6f859fc32b7935e2f5e7887559927cc9b165",
+      "conditions_digest": "sha256:8775fa21aa354dd6a6d35e28a2daa5c34580b07b360a9287b0547269fced53e8",
+      "theory": "fixed_qk_stored_v_binding_transport/1",
+      "value": -0.199260040577235,
+      "tolerance": 1e-05
+    },
+    {
+      "case_id": "shared_edit/head.3.delta",
+      "target": "head.3.delta",
+      "model_digest": "sha256:5fd4c3a6fba687dc6ead9fa6a96d6f859fc32b7935e2f5e7887559927cc9b165",
+      "conditions_digest": "sha256:8775fa21aa354dd6a6d35e28a2daa5c34580b07b360a9287b0547269fced53e8",
+      "theory": "fixed_qk_stored_v_binding_transport/1",
+      "value": -0.19845855637660637,
+      "tolerance": 1e-05
+    },
+    {
+      "case_id": "single_edit/head.0.delta",
+      "target": "head.0.delta",
+      "model_digest": "sha256:5fd4c3a6fba687dc6ead9fa6a96d6f859fc32b7935e2f5e7887559927cc9b165",
+      "conditions_digest": "sha256:8775fa21aa354dd6a6d35e28a2daa5c34580b07b360a9287b0547269fced53e8",
+      "theory": "fixed_qk_stored_v_binding_transport/1",
+      "value": 0.0,
+      "tolerance": 1e-05
+    },
+    {
+      "case_id": "single_edit/head.1.delta",
+      "target": "head.1.delta",
+      "model_digest": "sha256:5fd4c3a6fba687dc6ead9fa6a96d6f859fc32b7935e2f5e7887559927cc9b165",
+      "conditions_digest": "sha256:8775fa21aa354dd6a6d35e28a2daa5c34580b07b360a9287b0547269fced53e8",
+      "theory": "fixed_qk_stored_v_binding_transport/1",
+      "value": 0.0,
+      "tolerance": 1e-05
+    },
+    {
+      "case_id": "single_edit/head.2.delta",
+      "target": "head.2.delta",
+      "model_digest": "sha256:5fd4c3a6fba687dc6ead9fa6a96d6f859fc32b7935e2f5e7887559927cc9b165",
+      "conditions_digest": "sha256:8775fa21aa354dd6a6d35e28a2daa5c34580b07b360a9287b0547269fced53e8",
+      "theory": "fixed_qk_stored_v_binding_transport/1",
+      "value": -0.199260040577235,
+      "tolerance": 1e-05
+    },
+    {
+      "case_id": "single_edit/head.3.delta",
+      "target": "head.3.delta",
+      "model_digest": "sha256:5fd4c3a6fba687dc6ead9fa6a96d6f859fc32b7935e2f5e7887559927cc9b165",
+      "conditions_digest": "sha256:8775fa21aa354dd6a6d35e28a2daa5c34580b07b360a9287b0547269fced53e8",
+      "theory": "fixed_qk_stored_v_binding_transport/1",
+      "value": 0.0,
+      "tolerance": 1e-05
+    },
+    {
+      "case_id": "sync_edit/head.0.delta",
+      "target": "head.0.delta",
+      "model_digest": "sha256:5fd4c3a6fba687dc6ead9fa6a96d6f859fc32b7935e2f5e7887559927cc9b165",
+      "conditions_digest": "sha256:8775fa21aa354dd6a6d35e28a2daa5c34580b07b360a9287b0547269fced53e8",
+      "theory": "fixed_qk_stored_v_binding_transport/1",
+      "value": 0.0,
+      "tolerance": 1e-05
+    },
+    {
+      "case_id": "sync_edit/head.1.delta",
+      "target": "head.1.delta",
+      "model_digest": "sha256:5fd4c3a6fba687dc6ead9fa6a96d6f859fc32b7935e2f5e7887559927cc9b165",
+      "conditions_digest": "sha256:8775fa21aa354dd6a6d35e28a2daa5c34580b07b360a9287b0547269fced53e8",
+      "theory": "fixed_qk_stored_v_binding_transport/1",
+      "value": 0.0,
+      "tolerance": 1e-05
+    },
+    {
+      "case_id": "sync_edit/head.2.delta",
+      "target": "head.2.delta",
+      "model_digest": "sha256:5fd4c3a6fba687dc6ead9fa6a96d6f859fc32b7935e2f5e7887559927cc9b165",
+      "conditions_digest": "sha256:8775fa21aa354dd6a6d35e28a2daa5c34580b07b360a9287b0547269fced53e8",
+      "theory": "fixed_qk_stored_v_binding_transport/1",
+      "value": -0.199260040577235,
+      "tolerance": 1e-05
+    },
+    {
+      "case_id": "sync_edit/head.3.delta",
+      "target": "head.3.delta",
+      "model_digest": "sha256:5fd4c3a6fba687dc6ead9fa6a96d6f859fc32b7935e2f5e7887559927cc9b165",
+      "conditions_digest": "sha256:8775fa21aa354dd6a6d35e28a2daa5c34580b07b360a9287b0547269fced53e8",
+      "theory": "fixed_qk_stored_v_binding_transport/1",
+      "value": -0.19845855637660637,
+      "tolerance": 1e-05
+    }
+  ],
+  "observations": [],
+  "baseline": {
+    "v_proj_input": [
+      [
+        -0.6702786087989807,
+        -1.055947184562683,
+        -1.493262529373169,
+        -0.3141958713531494,
+        0.3451015055179596,
+        1.6464290618896484,
+        1.0334330797195435,
+        -0.9570557475090027,
+        1.2307136058807373,
+        0.7204941511154175,
+        -0.1818659007549286,
+        0.6837546825408936,
+        1.4512360095977783,
+        -0.44470107555389404,
+        0.9639006853103638,
+        -1.2019294500350952
+      ],
+      [
+        -1.1445274353027344,
+        0.05729350075125694,
+        0.1323355883359909,
+        -0.03299783915281296,
+        0.018904903903603554,
+        1.1143585443496704,
+        -0.6327348351478577,
+        -0.9568248987197876,
+        1.4802504777908325,
+        1.113382339477539,
+        1.1227933168411255,
+        0.9421445727348328,
+        -0.39940115809440613,
+        2.478194236755371,
+        0.4022717773914337,
+        0.15957121551036835
+      ],
+      [
+        0.9805890321731567,
+        2.188098907470703,
+        0.03089992143213749,
+        -0.8469111919403076,
+        -1.509661078453064,
+        -0.2532622516155243,
+        -0.03381936252117157,
+        -0.9705201387405396,
+        -1.0539144277572632,
+        0.04683491215109825,
+        0.8271226286888123,
+        -0.2409089058637619,
+        -1.0641220808029175,
+        -1.359822392463684,
+        0.24621786177158356,
+        -1.1517823934555054
+      ],
+      [
+        -1.027363657951355,
+        -0.5190302133560181,
+        0.9723374247550964,
+        0.39164695143699646,
+        -0.4457610845565796,
+        -0.2118224799633026,
+        2.1851491928100586,
+        -0.011694046668708324,
+        -0.23115447163581848,
+        1.8711256980895996,
+        0.3740873634815216,
+        -0.619954526424408,
+        1.5414175987243652,
+        0.09841057658195496,
+        0.587612509727478,
+        1.300757646560669
+      ]
+    ],
+    "attention_probabilities": [
+      [
+        0.33154717087745667,
+        0.3312610387802124,
+        0.33719179034233093,
+        0.0
+      ],
+      [
+        0.33399245142936707,
+        0.334540456533432,
+        0.3314671218395233,
+        0.0
+      ],
+      [
+        0.3332923650741577,
+        0.33276405930519104,
+        0.33394351601600647,
+        0.0
+      ],
+      [
+        0.3330451250076294,
+        0.33489543199539185,
+        0.33205947279930115,
+        0.0
+      ]
+    ],
+    "o_proj_input_component": [
+      0.0012782318517565727,
+      0.001027613878250122,
+      0.010365189984440804,
+      0.010573528707027435
+    ],
+    "layer": 1,
+    "position": 2,
+    "input_ids": [
+      3,
+      9,
+      6,
+      8
+    ],
+    "position_ids": [
+      2,
+      3,
+      4,
+      5
+    ],
+    "attention_mask": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "v_component": 1,
+    "input_column": 3,
+    "logical_query_to_parent_kv": [
+      0,
+      0,
+      1,
+      1
+    ],
+    "frame": "one full uncached eager eval forward; batch 0; float32; model causal mask",
+    "v_proj_input_source": "model.layers.1.self_attn.v_proj input[0][batch=0, :, :]",
+    "attention_source": "output.attentions[1][0, :, 2, :]",
+    "o_proj_input_source": "model.layers.1.self_attn.o_proj input[0][0, 2, h*head_dim+1]",
+    "cost": {
+      "n_forward": 1,
+      "child_forwards": 0,
+      "baseline_elapsed_ns": 9586700,
+      "parent_config_bytes": 668,
+      "parent_weight_bytes": 23376,
+      "elapsed_ns": 10807940100
+    },
+    "model_digest": "sha256:5fd4c3a6fba687dc6ead9fa6a96d6f859fc32b7935e2f5e7887559927cc9b165",
+    "config_digest": "sha256:370a16d302dde5673ffdbb0cb1dfb9634c410d05ebe13398a6e6c52c1ea1dc54",
+    "conditions_digest": "sha256:8775fa21aa354dd6a6d35e28a2daa5c34580b07b360a9287b0547269fced53e8",
+    "stored_edit": {
+      "parameter": "model.layers.1.self_attn.v_proj.weight",
+      "row": 5,
+      "column": 3,
+      "dtype": "torch.float32",
+      "before": -0.032831817865371704,
+      "predicted_after": 0.4671681821346283,
+      "requested_delta": 0.5,
+      "delta_stored": 0.5
+    }
+  },
+  "prediction_scope": "Only the named V component at the selected o_proj input versus each arm's declared baseline. The parent readings are public inputs, not forecasts. No prediction of downstream logits."
+}

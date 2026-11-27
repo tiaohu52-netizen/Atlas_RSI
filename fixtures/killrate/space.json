@@ -1,0 +1,75 @@
+{
+  "rule_family": "space",
+  "rules": [
+    "space.intervention_geometry_consistency",
+    "space.intervention_plan_consistency",
+    "space.region_unit_consistent",
+    "space.mechanism_candidate_consistent",
+    "space.references_grounded"
+  ],
+  "covered_rules": [
+    "space.intervention_geometry_consistency",
+    "space.intervention_plan_consistency",
+    "space.region_unit_consistent",
+    "space.mechanism_candidate_consistent"
+  ],
+  "killrate_families": [
+    "space"
+  ],
+  "default_baseline": "crates/atlas-check/src/tests/consistency_registration.rs::geometry_json() / plan_json() / region_json() / mechanism_json()（四个 legal_result_is_quiet 正例）",
+  "mutations": [
+    {
+      "check": "space.head_width_mismatch",
+      "family": "space",
+      "pointer": "/layers/0/attention/n_heads",
+      "replacement": 3,
+      "mutation": "头数改成 3（head_dim 4 × 3 ≠ output_width 8）",
+      "rationale": "n_heads × head_dim 必须等于 output_width",
+      "source_test": "crates/atlas-check/src/tests/consistency_registration.rs::intervention_geometry_head_width_mismatch_is_flagged",
+      "baseline": "crates/atlas-check/src/tests/consistency_registration.rs::geometry_json()"
+    },
+    {
+      "check": "space.empty_slice",
+      "family": "space",
+      "pointer": "/primitives/0/slice/dim",
+      "replacement": [
+        4,
+        4
+      ],
+      "mutation": "把干预切片改成空区间 [4,4]",
+      "rationale": "切片区间必须非空（lo < hi）",
+      "source_test": "crates/atlas-check/src/tests/consistency_registration.rs::intervention_plan_empty_slice_is_flagged",
+      "baseline": "crates/atlas-check/src/tests/consistency_registration.rs::plan_json()"
+    },
+    {
+      "check": "space.reversed_slice",
+      "family": "space",
+      "pointer": "/dim",
+      "replacement": [
+        8,
+        2
+      ],
+      "mutation": "把区域切片反写成 [8,2]",
+      "rationale": "区域区间必须 lo < hi",
+      "source_test": "crates/atlas-check/src/tests/consistency_registration.rs::region_unit_reversed_slice_is_flagged",
+      "baseline": "crates/atlas-check/src/tests/consistency_registration.rs::region_json()"
+    },
+    {
+      "check": "space.supported_without_evidence",
+      "family": "space",
+      "pointer": "/evidence",
+      "replacement": [],
+      "mutation": "机制候选自称 supported 却清空证据",
+      "rationale": "supported 必须带证据指针",
+      "source_test": "crates/atlas-check/src/tests/consistency_registration.rs::mechanism_candidate_supported_without_evidence_is_flagged",
+      "baseline": "crates/atlas-check/src/tests/consistency_registration.rs::mechanism_json()"
+    }
+  ],
+  "uncovered_rules": [
+    {
+      "rule": "space.references_grounded",
+      "reason": "atlas-check 内未找到该规则的篡改必红负例（consistency_registration.rs 只钉住四条几何/候选规则），需调用方补充变异声明。"
+    }
+  ],
+  "notes": []
+}

@@ -1,0 +1,50 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "`tokens.coverage` 的输入：两段流 + 词表大小 + top-k。",
+  "properties": {
+    "holdout": {
+      "description": "留出侧章节。",
+      "items": {
+        "items": {
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "type": "array"
+      },
+      "type": "array"
+    },
+    "top_k": {
+      "description": "高频统计保留前几项。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "train": {
+      "description": "训练侧章节。",
+      "items": {
+        "items": {
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "type": "array"
+      },
+      "type": "array"
+    },
+    "vocab_size": {
+      "description": "声明的词表大小（流里的 id 必须小于它）。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "holdout",
+    "top_k",
+    "train",
+    "vocab_size"
+  ],
+  "title": "CoverageRequest",
+  "type": "object"
+}

@@ -1,0 +1,69 @@
+{
+  "note": "逐族点名：这些规则族在 atlas-check 的既有负例里找不到可依据的产物级篡改，语料不替它们发明变异。reason 为统一口径，note 给出已核实的线索位置（只读引用，未改动这些 crate）。",
+  "uncovered": [
+    {
+      "family": "computation",
+      "rules": [
+        "computation.semantic_contract",
+        "computation.result_semantic_contract",
+        "computation.dispatch_semantic_contract"
+      ],
+      "reason": "无既有负例可依据，需调用方补充变异声明",
+      "note": "atlas-check 的 src/tests.rs、src/tests/*、tests/*、src/rules/*/tests.rs 内均未出现这三条规则 id 或对应 check_* 调用；规则本体在 src/rules/mod.rs（ID_COMPUTATION / ID_COMPUTATION_RESULT / ID_COMPUTATION_DISPATCH）。"
+    },
+    {
+      "family": "object",
+      "rules": [
+        "object.model_contract",
+        "object.corpus_contract",
+        "object.task_contract",
+        "object.condition_contract",
+        "object.variable_contract"
+      ],
+      "reason": "无既有负例可依据，需调用方补充变异声明",
+      "note": "atlas-check 内无产物级负例。唯一线索是端到端断言 crates/atlas-cli/tests/compute.rs:522（stdout 含 lint:object.model_contract），未给出可分离的单点篡改与干净基线；其余四条未找到任何负例。"
+    },
+    {
+      "family": "observe",
+      "rules": [
+        "observe.plan_semantic_contract",
+        "observe.record_semantic_contract"
+      ],
+      "reason": "无既有负例可依据，需调用方补充变异声明",
+      "note": "atlas-check 内无负例。crates/atlas-recursion/src/registry/tests.rs:161 只把 observe.record_semantic_contract 当注册表夹具里的规则名，不是篡改必红负例。"
+    },
+    {
+      "family": "query",
+      "rules": [
+        "query.semantic_contract",
+        "query.result_semantic_contract"
+      ],
+      "reason": "无既有负例可依据，需调用方补充变异声明",
+      "note": "atlas-check 内无产物级负例。线索是端到端断言 crates/atlas-cli/tests/query.rs:369/387/408，需调用方把它落成产物级 pointer 篡改。"
+    },
+    {
+      "family": "response",
+      "rules": ["response.semantic_contract"],
+      "reason": "无既有负例可依据，需调用方补充变异声明",
+      "note": "atlas-check 内未找到该规则 id 或 check_response_* 的负例调用。"
+    },
+    {
+      "family": "response_contrast",
+      "rules": ["response_contrast.semantic_contract"],
+      "reason": "无既有负例可依据，需调用方补充变异声明",
+      "note": "atlas-check 内无产物级负例。线索是端到端断言 crates/atlas-cli/tests/response_contrast.rs:257。"
+    },
+    {
+      "family": "comparison",
+      "rules": ["comparison.semantic_contract"],
+      "reason": "无既有负例可依据，需调用方补充变异声明",
+      "note": "atlas-check 内未找到该规则 id 或 check_comparison_* 的负例调用。"
+    },
+    {
+      "family": "capability_discovery",
+      "rules": ["capability_discovery.plan_law"],
+      "reason": "无既有负例可依据，需调用方补充变异声明",
+      "note": "规则本体在 crates/atlas-check/src/rules/capability.rs:49（对 report.targets[].plan 复算 plan_violations），但 capability/tests.rs 只测 check_capability_plan，没有 discovery 报告级负例。"
+    }
+  ]
+}

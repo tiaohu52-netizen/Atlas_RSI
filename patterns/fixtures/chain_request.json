@@ -1,0 +1,345 @@
+{
+  "operation": "structure.pattern.match",
+  "id": "structure-repeat-fixture",
+  "inputs": {
+    "graph": {
+      "kind": "inline",
+      "value": {
+        "schema": "atlas.model_graph/1",
+        "value": {
+          "schema": "atlas.model_graph/1",
+          "model_digest": "sha256:fixture-chain",
+          "axes": [
+            {
+              "length": 8,
+              "uses": 12
+            },
+            {
+              "length": 4,
+              "uses": 10
+            },
+            {
+              "length": 2,
+              "uses": 10
+            }
+          ],
+          "nodes": [
+            {
+              "id": "n0",
+              "kind": "constant",
+              "inputs": [],
+              "attrs": {
+                "role": "input"
+              },
+              "shape": [
+                2,
+                4,
+                8
+              ]
+            },
+            {
+              "id": "n1",
+              "kind": "parameter",
+              "inputs": [],
+              "attrs": {
+                "param": "w.0.1"
+              },
+              "shape": [
+                8,
+                8
+              ]
+            },
+            {
+              "id": "n2",
+              "kind": "contract",
+              "inputs": [
+                "n0",
+                "n1"
+              ],
+              "attrs": {
+                "op": "matmul"
+              },
+              "shape": [
+                2,
+                4,
+                8
+              ]
+            },
+            {
+              "id": "n3",
+              "kind": "activation",
+              "inputs": [
+                "n2"
+              ],
+              "attrs": {
+                "op": "eltwise_bend"
+              },
+              "shape": [
+                2,
+                4,
+                8
+              ]
+            },
+            {
+              "id": "n4",
+              "kind": "parameter",
+              "inputs": [],
+              "attrs": {
+                "param": "w.0.2"
+              },
+              "shape": [
+                8,
+                8
+              ]
+            },
+            {
+              "id": "n5",
+              "kind": "contract",
+              "inputs": [
+                "n3",
+                "n4"
+              ],
+              "attrs": {
+                "op": "matmul"
+              },
+              "shape": [
+                2,
+                4,
+                8
+              ]
+            },
+            {
+              "id": "n6",
+              "kind": "parameter",
+              "inputs": [],
+              "attrs": {
+                "param": "w.1.1"
+              },
+              "shape": [
+                8,
+                8
+              ]
+            },
+            {
+              "id": "n7",
+              "kind": "contract",
+              "inputs": [
+                "n5",
+                "n6"
+              ],
+              "attrs": {
+                "op": "matmul"
+              },
+              "shape": [
+                2,
+                4,
+                8
+              ]
+            },
+            {
+              "id": "n8",
+              "kind": "activation",
+              "inputs": [
+                "n7"
+              ],
+              "attrs": {
+                "op": "eltwise_bend"
+              },
+              "shape": [
+                2,
+                4,
+                8
+              ]
+            },
+            {
+              "id": "n9",
+              "kind": "parameter",
+              "inputs": [],
+              "attrs": {
+                "param": "w.1.2"
+              },
+              "shape": [
+                8,
+                8
+              ]
+            },
+            {
+              "id": "n10",
+              "kind": "contract",
+              "inputs": [
+                "n8",
+                "n9"
+              ],
+              "attrs": {
+                "op": "matmul"
+              },
+              "shape": [
+                2,
+                4,
+                8
+              ]
+            },
+            {
+              "id": "n11",
+              "kind": "parameter",
+              "inputs": [],
+              "attrs": {
+                "param": "w.2.1"
+              },
+              "shape": [
+                8,
+                8
+              ]
+            },
+            {
+              "id": "n12",
+              "kind": "contract",
+              "inputs": [
+                "n10",
+                "n11"
+              ],
+              "attrs": {
+                "op": "matmul"
+              },
+              "shape": [
+                2,
+                4,
+                8
+              ]
+            },
+            {
+              "id": "n13",
+              "kind": "activation",
+              "inputs": [
+                "n12"
+              ],
+              "attrs": {
+                "op": "eltwise_bend"
+              },
+              "shape": [
+                2,
+                4,
+                8
+              ]
+            },
+            {
+              "id": "n14",
+              "kind": "parameter",
+              "inputs": [],
+              "attrs": {
+                "param": "w.2.2"
+              },
+              "shape": [
+                8,
+                8
+              ]
+            },
+            {
+              "id": "n15",
+              "kind": "contract",
+              "inputs": [
+                "n13",
+                "n14"
+              ],
+              "attrs": {
+                "op": "matmul"
+              },
+              "shape": [
+                2,
+                4,
+                8
+              ]
+            },
+            {
+              "id": "n16",
+              "kind": "parameter",
+              "inputs": [],
+              "attrs": {
+                "param": "w.3.1"
+              },
+              "shape": [
+                8,
+                8
+              ]
+            },
+            {
+              "id": "n17",
+              "kind": "contract",
+              "inputs": [
+                "n15",
+                "n16"
+              ],
+              "attrs": {
+                "op": "matmul"
+              },
+              "shape": [
+                2,
+                4,
+                8
+              ]
+            },
+            {
+              "id": "n18",
+              "kind": "activation",
+              "inputs": [
+                "n17"
+              ],
+              "attrs": {
+                "op": "eltwise_bend"
+              },
+              "shape": [
+                2,
+                4,
+                8
+              ]
+            },
+            {
+              "id": "n19",
+              "kind": "parameter",
+              "inputs": [],
+              "attrs": {
+                "param": "w.3.2"
+              },
+              "shape": [
+                8,
+                8
+              ]
+            },
+            {
+              "id": "n20",
+              "kind": "contract",
+              "inputs": [
+                "n18",
+                "n19"
+              ],
+              "attrs": {
+                "op": "matmul"
+              },
+              "shape": [
+                2,
+                4,
+                8
+              ]
+            }
+          ],
+          "missing": []
+        }
+      }
+    },
+    "patterns": {
+      "kind": "inline",
+      "value": {
+        "schema": "atlas.pattern_set/1",
+        "value": {
+          "schema": "atlas.pattern_set/1",
+          "patterns": [],
+          "shipped": [
+            "attention_like",
+            "feed_forward_like",
+            "norm_like"
+          ]
+        }
+      }
+    }
+  }
+}

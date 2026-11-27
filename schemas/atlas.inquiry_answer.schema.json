@@ -1,0 +1,479 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "AnswerCandidate": {
+      "description": "一个候选答案：值 + 参照 + 证据 + 溯源（Atlas 的输出四元组）。",
+      "properties": {
+        "answer_form": {
+          "description": "答案形态（继承未知量或问题声明）。",
+          "type": "string"
+        },
+        "evidence": {
+          "description": "证据等级（来自回执声明，不是本组件推断）。",
+          "type": "string"
+        },
+        "provenance": {
+          "description": "溯源（步骤 / 端口 / 回执）。",
+          "type": "string"
+        },
+        "reference": {
+          "description": "参照。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "step": {
+          "description": "产出该候选的步骤 id。",
+          "type": "string"
+        },
+        "unknown": {
+          "description": "服务的未知量名。",
+          "type": "string"
+        },
+        "value": {
+          "description": "值；缺值不会被补成 0。"
+        }
+      },
+      "required": [
+        "answer_form",
+        "evidence",
+        "provenance",
+        "step",
+        "unknown"
+      ],
+      "type": "object"
+    },
+    "Binding": {
+      "description": "一条命名问题绑定：`role` 是开放词表（model / corpus / task / condition / variable / …），Atlas 不按 role 名拒绝绑定，也不按 role 名推断语义。",
+      "properties": {
+        "reference": {
+          "description": "引用（产物 id、URI、库摘要……由调用方定义）。",
+          "type": "string"
+        },
+        "role": {
+          "description": "绑定角色；开放词表。",
+          "type": "string"
+        },
+        "schema": {
+          "description": "引用所声称的契约；未知时留空，不猜。",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "reference",
+        "role"
+      ],
+      "type": "object"
+    },
+    "Budget": {
+      "description": "预算：只限制**执行**，不缩小语义。键是开放词表（steps / forwards / tokens / seconds / …），值由调用方给出。",
+      "properties": {
+        "basis": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "预算口径的来源声明。",
+          "type": "object"
+        },
+        "limits": {
+          "additionalProperties": {
+            "format": "double",
+            "type": "number"
+          },
+          "default": {},
+          "description": "限额表；缺失 = 未声明该维度（不是 0，也不是无限）。",
+          "type": "object"
+        }
+      },
+      "type": "object"
+    },
+    "DeclaredStep": {
+      "description": "调用方声明的一个计划步骤意图（尚未对照目录）。",
+      "properties": {
+        "cost": {
+          "additionalProperties": {
+            "format": "double",
+            "type": "number"
+          },
+          "default": {},
+          "description": "声明成本：资源名 → 数量（`{\"forwards\": 2}`）。未声明 = 成本未知，不补 0。",
+          "type": "object"
+        },
+        "id": {
+          "description": "步骤 id（问题内唯一）。",
+          "type": "string"
+        },
+        "inputs": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {},
+          "description": "端口绑定：端口名 → 来源引用（`inquiry:<role>` / `step:<id>:<port>` / `literal:<JSON>` / 任意调用方定义的前缀）。",
+          "type": "object"
+        },
+        "operation": {
+          "description": "要调用的 operation id（`compute.evaluate` 这样的全名）。",
+          "type": "string"
+        },
+        "predicted": {
+          "description": "预测值：计划阶段的猜测，**不是证据**。"
+        },
+        "required": {
+          "default": true,
+          "description": "是否为必需步骤；未声明按必需处理（缺步骤不能假装完整）。",
+          "type": "boolean"
+        },
+        "required_evidence": {
+          "description": "该步骤要求的证据等级（覆盖问题默认值）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "serves": {
+          "description": "本步骤服务的未知量名；空 = 未声明服务哪个未知量。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "stop_condition": {
+          "description": "停止条件（人话或可核对表达式）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "operation"
+      ],
+      "type": "object"
+    },
+    "Inquiry": {
+      "description": "问题定义（`atlas.inquiry/1`）。",
+      "properties": {
+        "answer_form": {
+          "description": "期望答案形态。",
+          "type": "string"
+        },
+        "bindings": {
+          "default": [],
+          "description": "已知绑定。",
+          "items": {
+            "$ref": "#/definitions/Binding"
+          },
+          "type": "array"
+        },
+        "budget": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Budget"
+            }
+          ],
+          "default": {
+            "basis": {},
+            "limits": {}
+          },
+          "description": "预算：只限制执行。"
+        },
+        "id": {
+          "description": "问题 id。",
+          "type": "string"
+        },
+        "issues": {
+          "default": [],
+          "description": "定义层的具名缺陷。",
+          "items": {
+            "$ref": "#/definitions/Issue"
+          },
+          "type": "array"
+        },
+        "meta": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "自由补充。",
+          "type": "object"
+        },
+        "provenance": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "溯源（谁声明、依据什么）。",
+          "type": "object"
+        },
+        "question_kind": {
+          "description": "问题种类；开放词表（reflect / react / interact / judge / …）。",
+          "type": "string"
+        },
+        "refines": {
+          "description": "本问题精化自哪个问题（`refine` 写出）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "required_evidence": {
+          "description": "要求证据等级（默认口径；未知量可覆盖）。",
+          "type": "string"
+        },
+        "revision": {
+          "default": 0,
+          "description": "修订序号；`inquiry.refine` 递增。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "schema": {
+          "description": "契约标识。",
+          "type": "string"
+        },
+        "statement": {
+          "description": "问题陈述（原样保留）。",
+          "type": "string"
+        },
+        "status": {
+          "description": "定义状态：`defined` / `invalid`（无效也保留定义）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "steps": {
+          "default": [],
+          "description": "调用方声明的步骤意图；计划阶段对照真实目录解析。",
+          "items": {
+            "$ref": "#/definitions/DeclaredStep"
+          },
+          "type": "array"
+        },
+        "unknowns": {
+          "default": [],
+          "description": "待确定的未知量。",
+          "items": {
+            "$ref": "#/definitions/Unknown"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "answer_form",
+        "id",
+        "question_kind",
+        "required_evidence",
+        "schema",
+        "statement"
+      ],
+      "type": "object"
+    },
+    "Issue": {
+      "description": "一条具名问题/计划缺陷：`code` + 位置 + 解锁条件。缺什么必须说得出名字。",
+      "properties": {
+        "code": {
+          "description": "机器可读码：`unregistered_operation` / `deferred_by_budget` / `missing_cost` / `cycle` / `needs_backend` / `no_evidence` / ……",
+          "type": "string"
+        },
+        "message": {
+          "description": "说明。",
+          "type": "string"
+        },
+        "path": {
+          "description": "出问题的位置（`steps[eval_a].inputs[out]` 这类可寻址路径）。",
+          "type": "string"
+        },
+        "unlock": {
+          "description": "解锁条件：补什么才能让这一步成立。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "path",
+        "unlock"
+      ],
+      "type": "object"
+    },
+    "PredictionRecord": {
+      "description": "计划预测的登记项：明确「不是证据」。",
+      "properties": {
+        "note": {
+          "description": "为什么它不构成证据。",
+          "type": "string"
+        },
+        "step": {
+          "description": "步骤 id。",
+          "type": "string"
+        },
+        "value": {
+          "description": "预测值。"
+        }
+      },
+      "required": [
+        "note",
+        "step",
+        "value"
+      ],
+      "type": "object"
+    },
+    "Unknown": {
+      "description": "一个未知量：问题要求 Atlas 去确定的东西。",
+      "properties": {
+        "acceptable_evidence": {
+          "default": [],
+          "description": "可接受的证据等级名单；空 = 继承问题的 `required_evidence`。 名单内容由调用方声明，本组件不含证据等级偏序。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "answer_form": {
+          "description": "期望的答案形态（value / set / interval / constraint / equivalence_class / …）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "name": {
+          "description": "未知量名（在问题内唯一）。",
+          "type": "string"
+        },
+        "note": {
+          "description": "该未知量需要什么才能成立（人话；不影响判定）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "quantity": {
+          "description": "目标量；开放词表（`readout.nll`、`parameter.norm`、……）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "quantity"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "答案（`atlas.inquiry_answer/1`）。",
+  "properties": {
+    "candidates": {
+      "default": [],
+      "description": "由执行回执支撑的候选答案。",
+      "items": {
+        "$ref": "#/definitions/AnswerCandidate"
+      },
+      "type": "array"
+    },
+    "claim_boundary": {
+      "description": "结论边界：这份答案最多支持到哪一步说法。",
+      "type": "string"
+    },
+    "deferred_steps": {
+      "default": [],
+      "description": "被推迟的步骤（预算截断留下的）。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "evidence_ceiling": {
+      "description": "本答案能支持到的最高证据等级；无回执时 `none`。",
+      "type": "string"
+    },
+    "inquiry": {
+      "description": "问题 id。",
+      "type": "string"
+    },
+    "inquiry_definition": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Inquiry"
+        }
+      ],
+      "description": "问题定义原样保留：无后端时答案降级，但定义不消失。"
+    },
+    "issues": {
+      "default": [],
+      "description": "具名缺陷与解锁条件。",
+      "items": {
+        "$ref": "#/definitions/Issue"
+      },
+      "type": "array"
+    },
+    "meta": {
+      "additionalProperties": true,
+      "default": {},
+      "description": "自由补充。",
+      "type": "object"
+    },
+    "needs_backend": {
+      "default": [],
+      "description": "缺后端导致的缺口（点名 operation）。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "plan_status": {
+      "description": "计划状态（原样带上，便于核对答案与计划的对应关系）。",
+      "type": "string"
+    },
+    "predictions": {
+      "default": [],
+      "description": "计划预测（不构成证据）。",
+      "items": {
+        "$ref": "#/definitions/PredictionRecord"
+      },
+      "type": "array"
+    },
+    "resolved": {
+      "default": [],
+      "description": "已满足的未知量。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "description": "契约标识。",
+      "type": "string"
+    },
+    "status": {
+      "description": "答案状态：`answered` / `partial` / `needs_backend` / `undetermined`。",
+      "type": "string"
+    },
+    "unexecuted_edges": {
+      "default": [],
+      "description": "未执行的边（预算截断 / 缺后端 / 未注册）。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "unresolved": {
+      "default": [],
+      "description": "仍未满足的未知量。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "claim_boundary",
+    "evidence_ceiling",
+    "inquiry",
+    "inquiry_definition",
+    "plan_status",
+    "schema",
+    "status"
+  ],
+  "title": "InquiryAnswer",
+  "type": "object"
+}

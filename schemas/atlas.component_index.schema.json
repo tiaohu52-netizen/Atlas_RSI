@@ -1,0 +1,240 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "Availability": {
+      "description": "Availability distinguishes declared, available and missing evidence.",
+      "oneOf": [
+        {
+          "description": "Operation exists and its implementation is available.",
+          "enum": [
+            "ready"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Operation is declared but its feature/backend is not available.",
+          "enum": [
+            "unavailable"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "ComponentRecord": {
+      "description": "One component entry in a component index.",
+      "properties": {
+        "extensions": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "Open component metadata.",
+          "type": "object"
+        },
+        "id": {
+          "description": "Stable component id.",
+          "type": "string"
+        },
+        "non_authorities": {
+          "default": [],
+          "description": "Capabilities explicitly outside the component's authority.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "operations": {
+          "default": [],
+          "description": "Operations exposed by the component.",
+          "items": {
+            "$ref": "#/definitions/OperationRecord"
+          },
+          "type": "array"
+        },
+        "sources": {
+          "default": [],
+          "description": "Sources supporting this record.",
+          "items": {
+            "$ref": "#/definitions/SourceRef"
+          },
+          "type": "array"
+        },
+        "version": {
+          "description": "Component contract version.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "version"
+      ],
+      "type": "object"
+    },
+    "EvidenceRef": {
+      "description": "A reference to evidence emitted or consumed by an operation.",
+      "properties": {
+        "direction": {
+          "description": "Direction relative to the operation or component.",
+          "type": "string"
+        },
+        "extensions": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "Open evidence metadata.",
+          "type": "object"
+        },
+        "role": {
+          "description": "Optional semantic role or port name.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "schema": {
+          "description": "Evidence schema id, including version.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "direction",
+        "schema"
+      ],
+      "type": "object"
+    },
+    "OperationRecord": {
+      "description": "One operation entry in a component index.",
+      "properties": {
+        "availability": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Availability"
+            }
+          ],
+          "description": "Implementation availability."
+        },
+        "evidence": {
+          "default": [],
+          "description": "Evidence schemas associated with the operation.",
+          "items": {
+            "$ref": "#/definitions/EvidenceRef"
+          },
+          "type": "array"
+        },
+        "extensions": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "Open operation metadata.",
+          "type": "object"
+        },
+        "id": {
+          "description": "Stable operation id.",
+          "type": "string"
+        },
+        "inputs": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {},
+          "description": "Declared input schemas keyed by port name.",
+          "type": "object"
+        },
+        "output": {
+          "description": "Output schema id.",
+          "type": "string"
+        },
+        "sources": {
+          "default": [],
+          "description": "Sources supporting this record.",
+          "items": {
+            "$ref": "#/definitions/SourceRef"
+          },
+          "type": "array"
+        },
+        "version": {
+          "description": "Operation contract version.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "availability",
+        "id",
+        "output",
+        "version"
+      ],
+      "type": "object"
+    },
+    "SourceRef": {
+      "description": "A source location contributing to a component index record.",
+      "properties": {
+        "extensions": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "Open source metadata.",
+          "type": "object"
+        },
+        "id": {
+          "description": "Stable source identifier or path.",
+          "type": "string"
+        },
+        "kind": {
+          "description": "Source kind, such as `crate`, `module`, `manifest`, or `runtime`.",
+          "type": "string"
+        },
+        "revision": {
+          "description": "Optional source revision or version.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "kind"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "A deterministic, language-neutral index of available components and operations.",
+  "properties": {
+    "components": {
+      "default": [],
+      "description": "Components in stable id order.",
+      "items": {
+        "$ref": "#/definitions/ComponentRecord"
+      },
+      "type": "array"
+    },
+    "extensions": {
+      "additionalProperties": true,
+      "default": {},
+      "description": "Open index metadata.",
+      "type": "object"
+    },
+    "generated_from": {
+      "additionalProperties": true,
+      "description": "Counts and source metadata used to generate this index.\n\n提供方（`atlas-assembly::index::provider`）用它记录条目数与后端清单数； 写进契约是为了让**同一个 id 只有一种形状**：以前提供方带着这个字段却不带契约要求的 `id`，于是 `atlas component index` 的产物过不了自己生成的 schema。",
+      "type": "object"
+    },
+    "id": {
+      "description": "Index identity or snapshot id.",
+      "type": "string"
+    },
+    "schema": {
+      "description": "Schema id.",
+      "type": "string"
+    },
+    "sources": {
+      "default": [],
+      "description": "Sources used to build this index.",
+      "items": {
+        "$ref": "#/definitions/SourceRef"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "id",
+    "schema"
+  ],
+  "title": "ComponentIndex",
+  "type": "object"
+}

@@ -1,0 +1,55 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "请求（输入端口 `atlas.lpcomplex_request/1`）。",
+  "properties": {
+    "dual_objective": {
+      "description": "对偶目标值 `b^T y`。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "l_bits": {
+      "default": 0.0,
+      "description": "内点法的输入长度比特数 `L`（缺省 1）。",
+      "format": "double",
+      "type": "number"
+    },
+    "n": {
+      "description": "变量数 `n`。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "primal_objective": {
+      "description": "原始目标值 `c^T x`。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "renegar_condition": {
+      "description": "已声明的 Renegar 条件数（缺省不报条件数判定）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "unit_roundoff": {
+      "description": "机器单位舍入（缺省 f64）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "n"
+  ],
+  "title": "LpComplexRequest",
+  "type": "object"
+}

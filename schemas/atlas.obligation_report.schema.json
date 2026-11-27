@@ -1,0 +1,264 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "ObligationDependencyGraph": {
+      "description": "Dependency graph report.",
+      "properties": {
+        "cycles": {
+          "default": [],
+          "description": "Cycles, each as an id path.",
+          "items": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "type": "array"
+        },
+        "edges": {
+          "default": [],
+          "description": "Edges.",
+          "items": {
+            "$ref": "#/definitions/ObligationEdge"
+          },
+          "type": "array"
+        },
+        "nodes": {
+          "default": [],
+          "description": "Nodes.",
+          "items": {
+            "$ref": "#/definitions/ObligationNode"
+          },
+          "type": "array"
+        },
+        "roots": {
+          "default": [],
+          "description": "Nodes with no incoming edge.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "ObligationEdge": {
+      "description": "One dependency edge.",
+      "properties": {
+        "from": {
+          "description": "Dependency id.",
+          "type": "string"
+        },
+        "to": {
+          "description": "Dependent id.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "from",
+        "to"
+      ],
+      "type": "object"
+    },
+    "ObligationGap": {
+      "description": "One gap row.",
+      "properties": {
+        "missing_evidence": {
+          "default": [],
+          "description": "Missing evidence/dependencies.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "obligation_id": {
+          "description": "Obligation id.",
+          "type": "string"
+        },
+        "subject_id": {
+          "description": "Subject.",
+          "type": "string"
+        },
+        "unavailable_authority": {
+          "default": [],
+          "description": "Unavailable authorities.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "unlock_condition": {
+          "description": "Minimal unlock condition.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "unresolved": {
+          "default": [],
+          "description": "Unresolved items.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "obligation_id",
+        "subject_id"
+      ],
+      "type": "object"
+    },
+    "ObligationNode": {
+      "description": "One node in the dependency graph.",
+      "properties": {
+        "id": {
+          "description": "Obligation id.",
+          "type": "string"
+        },
+        "status": {
+          "description": "Effective status.",
+          "type": "string"
+        },
+        "subject_id": {
+          "description": "Subject.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "status",
+        "subject_id"
+      ],
+      "type": "object"
+    },
+    "ObligationView": {
+      "description": "One obligation view with declared and effective status.",
+      "properties": {
+        "declared_status": {
+          "description": "Status declared by the producer.",
+          "type": "string"
+        },
+        "effective_status": {
+          "description": "Status after evidence/dependency checks.",
+          "type": "string"
+        },
+        "id": {
+          "description": "Obligation id.",
+          "type": "string"
+        },
+        "missing_evidence": {
+          "default": [],
+          "description": "Evidence/dependency gaps.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "subject_id": {
+          "description": "Subject.",
+          "type": "string"
+        },
+        "unavailable_authority": {
+          "default": [],
+          "description": "Unavailable authorities.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "unlock_condition": {
+          "description": "Conditional unlock.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "unresolved": {
+          "default": [],
+          "description": "Known unresolved items.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "declared_status",
+        "effective_status",
+        "id",
+        "subject_id"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "Query report shared by `obligation.status/gaps/dependency_graph`.",
+  "properties": {
+    "gaps": {
+      "default": [],
+      "description": "Gap rows.",
+      "items": {
+        "$ref": "#/definitions/ObligationGap"
+      },
+      "type": "array"
+    },
+    "graph": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/ObligationDependencyGraph"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Dependency graph, when requested."
+    },
+    "obligations": {
+      "default": [],
+      "description": "Obligation views.",
+      "items": {
+        "$ref": "#/definitions/ObligationView"
+      },
+      "type": "array"
+    },
+    "provenance": {
+      "additionalProperties": true,
+      "default": {},
+      "description": "Open provenance.",
+      "type": "object"
+    },
+    "query": {
+      "description": "`status` / `gaps` / `dependency_graph`.",
+      "type": "string"
+    },
+    "reason": {
+      "description": "Why not ok.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "Schema id.",
+      "type": "string"
+    },
+    "status": {
+      "description": "`ok` / `undetermined` / `error`.",
+      "type": "string"
+    },
+    "subject_id": {
+      "description": "Subject filter, when applicable.",
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "query",
+    "schema",
+    "status"
+  ],
+  "title": "ObligationReport",
+  "type": "object"
+}

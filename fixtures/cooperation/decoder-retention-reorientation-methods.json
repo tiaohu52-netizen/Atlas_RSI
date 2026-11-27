@@ -1,0 +1,85 @@
+{
+  "schema": "atlas.math_method_manifest/1",
+  "formula_sources": [
+    "formula decoder_retention_event_normal(a: scalar[anchor, feature], x: scalar[column, feature], z: scalar[action, column], m: scalar[action, column], t: scalar) -> scalar[action, feature] =\n  let floor = min(z) * exp(0.0 * z) in\n  let eligible = where(m > 0.0, z, floor) in\n  let mass = softmax(eligible, action) .* m in\n  let q = mass / sum(mass, action) in\n  matmul(softmax(z, action) - q, row_span_residual(a, x, t))\n\nformula decoder_retention_event_slope(d: scalar[action, feature], g: scalar[action, feature]) -> scalar =\n  sum(d .* g)\n\nformula decoder_retention_event_direction(d: scalar[action, feature], g: scalar[action, feature], inward: scalar) -> scalar[action, feature] =\n  let energy = sum(g .* g) in\n  let denominator = where(energy > 0.0, energy, 1.0) in\n  d - ((1.0 + inward) * max(decoder_retention_event_slope(d, g), 0.0) / denominator) * g"
+  ],
+  "methods": [
+    {
+      "id": "math.decoder_retention_event_normal",
+      "formula": "decoder_retention_event_normal",
+      "ports": {
+        "observation": {
+          "schema": "research.decoder_limiting_event/1",
+          "subject_pointer": "/checkpoint",
+          "context_pointers": {"proposal": "/proposal", "probe": "/probe", "frame": "/frame"}
+        },
+        "proposal": {
+          "schema": "atlas.readout_step/1",
+          "subject_pointer": "/request/checkpoint",
+          "context_pointers": {"proposal": "/proposal_digest", "probe": "/value/limiting_anchors/0", "frame": "/request/frame"},
+          "requires": {"/value/status": "no_resolved_gain"}
+        }
+      },
+      "args": [
+        {"port": "observation", "pointer": "/protected", "role": "protected", "quantity": "protected_prompt_activation", "estimator": "frozen_readout_protection_rows", "unit": "scalar", "rank": 2, "axes": ["anchor", "feature"]},
+        {"port": "observation", "pointer": "/features", "role": "event_features", "quantity": "limiting_prompt_activation", "estimator": "causal_decoder_terminal_state", "unit": "scalar", "rank": 2, "axes": ["column", "feature"]},
+        {"port": "observation", "pointer": "/logits", "role": "event_logits", "quantity": "limiting_prompt_logits", "estimator": "independent_current_checkpoint_forward", "unit": "scalar", "rank": 2, "axes": ["action", "column"]},
+        {"port": "observation", "pointer": "/accepted", "role": "accepted", "quantity": "event_action_membership", "estimator": "declared_acceptable_actions", "unit": "scalar", "rank": 2, "axes": ["action", "column"]},
+        {"port": "proposal", "pointer": "/request/caliber/relative_cutoff", "role": "cutoff", "quantity": "svd_relative_threshold", "estimator": "declared_threshold", "unit": "scalar", "rank": 0, "axes": []}
+      ],
+      "output": {"schema": "research.decoder_retention_event_normal/1", "quantity": "old_event_nll_gradient_in_protected_complement", "estimator": "conditional_score_and_truncated_svd", "unit": "scalar", "rank": 2, "axes": ["action", "feature"]}
+    },
+    {
+      "id": "math.decoder_retention_event_slope",
+      "formula": "decoder_retention_event_slope",
+      "ports": {
+        "proposal": {
+          "schema": "atlas.readout_step/1",
+          "subject_pointer": "/request/checkpoint",
+          "context_pointers": {"proposal": "/proposal_digest", "probe": "/value/limiting_anchors/0", "frame": "/request/frame"},
+          "requires": {"/value/status": "no_resolved_gain"}
+        },
+        "normal": {
+          "schema": "research.decoder_retention_event_normal/1",
+          "subject_pointer": "/subject",
+          "context_pointers": {"proposal": "/context/proposal", "probe": "/context/probe", "frame": "/context/frame"},
+          "source_digests": {"proposal": "/lineage/inputs/proposal/digest"}
+        }
+      },
+      "args": [
+        {"port": "proposal", "pointer": "/request/direction", "role": "direction", "quantity": "proposed_readout_direction", "estimator": "submitted_head_update", "unit": "scalar", "rank": 2, "axes": ["action", "feature"]},
+        {"port": "normal", "pointer": "/value", "role": "normal", "quantity": "old_event_nll_gradient_in_protected_complement", "estimator": "conditional_score_and_truncated_svd", "unit": "scalar", "rank": 2, "axes": ["action", "feature"]}
+      ],
+      "output": {"schema": "research.decoder_retention_event_slope/1", "quantity": "limiting_old_event_nll_slope", "estimator": "frozen_readout_directional_derivative", "unit": "scalar", "rank": 0, "axes": []}
+    },
+    {
+      "id": "math.decoder_retention_event_direction",
+      "formula": "decoder_retention_event_direction",
+      "ports": {
+        "observation": {
+          "schema": "research.decoder_limiting_event/1",
+          "subject_pointer": "/checkpoint",
+          "context_pointers": {"proposal": "/proposal", "probe": "/probe", "frame": "/frame"}
+        },
+        "proposal": {
+          "schema": "atlas.readout_step/1",
+          "subject_pointer": "/request/checkpoint",
+          "context_pointers": {"proposal": "/proposal_digest", "probe": "/value/limiting_anchors/0", "frame": "/request/frame"},
+          "requires": {"/value/status": "no_resolved_gain"}
+        },
+        "normal": {
+          "schema": "research.decoder_retention_event_normal/1",
+          "subject_pointer": "/subject",
+          "context_pointers": {"proposal": "/context/proposal", "probe": "/context/probe", "frame": "/context/frame"},
+          "source_digests": {"proposal": "/lineage/inputs/proposal/digest", "observation": "/lineage/inputs/observation/digest"}
+        }
+      },
+      "args": [
+        {"port": "proposal", "pointer": "/request/direction", "role": "direction", "quantity": "proposed_readout_direction", "estimator": "submitted_head_update", "unit": "scalar", "rank": 2, "axes": ["action", "feature"]},
+        {"port": "normal", "pointer": "/value", "role": "normal", "quantity": "old_event_nll_gradient_in_protected_complement", "estimator": "conditional_score_and_truncated_svd", "unit": "scalar", "rank": 2, "axes": ["action", "feature"]},
+        {"port": "observation", "pointer": "/inward_fraction", "role": "margin", "quantity": "old_loss_inward_slope_fraction", "estimator": "declared_retention_policy", "unit": "scalar", "rank": 0, "axes": []}
+      ],
+      "output": {"schema": "research.decoder_retention_event_direction/1", "quantity": "event_reoriented_readout_direction", "estimator": "old_event_nll_descent_correction", "unit": "scalar", "rank": 2, "axes": ["action", "feature"]}
+    }
+  ]
+}

@@ -1,0 +1,330 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "BackendStatus": {
+      "type": "string"
+    },
+    "CapturePolicy": {
+      "type": "string"
+    },
+    "Level": {
+      "type": "string"
+    },
+    "ObservationPhase": {
+      "type": "string"
+    },
+    "ObservationProvenance": {
+      "description": "观测产物的溯源与汇总。",
+      "properties": {
+        "cost_actual": {
+          "description": "实际总成本。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "cost_unit": {
+          "description": "成本单位；空 = 未声明。不同单位的成本不可相加。",
+          "type": "string"
+        },
+        "elapsed_ms": {
+          "default": 0,
+          "description": "实际耗时（毫秒）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "evaluator": {
+          "description": "执行者（后端 id / 脚本 / 人）。",
+          "type": "string"
+        },
+        "meta": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "自由补充。",
+          "type": "object"
+        },
+        "nodes_reported": {
+          "default": 0,
+          "description": "已上报的节点数（去重后）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "nodes_total": {
+          "default": 0,
+          "description": "计划里的节点总数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "ObservationRecord": {
+      "description": "一条观测记录：某个节点某个端口的实际产出。",
+      "properties": {
+        "cost": {
+          "description": "实际成本（单位见 `Observation.provenance.cost_unit`）。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "freshness": {
+          "description": "新鲜度标识（检查点摘要 / 时间戳 / 任意稳定串）；缺 = 无法判断新鲜度。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "kind": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/PortKind"
+            }
+          ],
+          "default": "primary",
+          "description": "端口种类。"
+        },
+        "level": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Level"
+            }
+          ],
+          "default": "unknown",
+          "description": "级别（回显计划的 `level`）。"
+        },
+        "meta": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "自由补充。",
+          "type": "object"
+        },
+        "node": {
+          "description": "节点 id（计划里的 `nodes[].id`）。",
+          "type": "string"
+        },
+        "op": {
+          "description": "观测算子（回显计划的 `op`，便于脱离计划阅读）。",
+          "type": "string"
+        },
+        "port": {
+          "description": "端口名（计划里该节点的 `outputs[].name`）；空 = 该节点唯一端口。",
+          "type": "string"
+        },
+        "provenance": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/RecordProvenance"
+            }
+          ],
+          "default": {
+            "capture": "stats_only",
+            "meta": {},
+            "phase": "forward",
+            "progress": "done"
+          },
+          "description": "这条记录的溯源。"
+        },
+        "reason": {
+          "description": "非 `ok` 的原因。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sample_count": {
+          "default": 0,
+          "description": "样本数；默认 0（未声明）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "state_version": {
+          "description": "读到的状态版本。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "status": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/BackendStatus"
+            }
+          ],
+          "description": "结果状态。"
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Unit"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "值的单位；`ok` 且带值时必须给出（开放词表）。"
+        },
+        "value": {
+          "description": "真实值；只有 `ok` 允许出现。"
+        },
+        "window": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Window"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "值覆盖的窗口（流式 / 批量观测）。"
+        }
+      },
+      "required": [
+        "node",
+        "port",
+        "status"
+      ],
+      "type": "object"
+    },
+    "PortKind": {
+      "type": "string"
+    },
+    "RecordProgress": {
+      "type": "string"
+    },
+    "RecordProvenance": {
+      "description": "一条记录的溯源：这条值**实际**是怎么来的。\n\n手写 `Default` 而不是 `derive`：`phase` / `capture` / `progress` 都是开放枚举 （没有 `Default` 实现），而这里的默认值必须是**声明过的语义** （`forward` / `stats_only` / `done`），不能依赖枚举的第一个变体。 `done` 是刻意的：老产物没有 `progress` 字段，说明它确实已经算完了。",
+      "properties": {
+        "backend": {
+          "description": "执行后端 id（空 = 进程内 / 未声明）。",
+          "type": "string"
+        },
+        "capture": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/CapturePolicy"
+            }
+          ],
+          "default": "stats_only",
+          "description": "实际采用的采集策略。"
+        },
+        "meta": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "自由补充。",
+          "type": "object"
+        },
+        "module_path": {
+          "description": "模型内部模块路径（框架自己的命名）。",
+          "type": "string"
+        },
+        "phase": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/ObservationPhase"
+            }
+          ],
+          "default": "forward",
+          "description": "实际发生的阶段。"
+        },
+        "progress": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/RecordProgress"
+            }
+          ],
+          "default": "done",
+          "description": "记录推进状态；默认 `done`（老产物没有这个字段，视为已到终态）。"
+        },
+        "target": {
+          "description": "实际触达的目标定位串（`module:blocks.0.attn#out`）；计划里的模式解析后的结果。",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "Unit": {
+      "type": "string"
+    },
+    "Window": {
+      "description": "记录覆盖的窗口，半开区间 `[start, end)`。",
+      "properties": {
+        "end": {
+          "description": "终点（不含）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "start": {
+          "description": "起点（含）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "end",
+        "start"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "`atlas.observation/1`：一次观测执行的产物。",
+  "properties": {
+    "events": {
+      "default": [],
+      "description": "观测记录。",
+      "items": {
+        "$ref": "#/definitions/ObservationRecord"
+      },
+      "type": "array"
+    },
+    "id": {
+      "description": "观测 id（通常等于本次执行 id）。",
+      "type": "string"
+    },
+    "meta": {
+      "additionalProperties": true,
+      "default": {},
+      "description": "自由补充。",
+      "type": "object"
+    },
+    "plan": {
+      "description": "对应的观测计划 id。",
+      "type": "string"
+    },
+    "provenance": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ObservationProvenance"
+        }
+      ],
+      "default": {
+        "elapsed_ms": 0,
+        "meta": {},
+        "nodes_reported": 0,
+        "nodes_total": 0
+      },
+      "description": "执行溯源与汇总。"
+    },
+    "schema": {
+      "description": "schema 标识（必须是 `atlas.observation/1`）。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "plan",
+    "schema"
+  ],
+  "title": "Observation",
+  "type": "object"
+}

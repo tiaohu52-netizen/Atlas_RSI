@@ -1,0 +1,205 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "CooperativePatch": {
+      "additionalProperties": false,
+      "properties": {
+        "base_model_digest": {
+          "description": "Exact fingerprint of the initial named weights, buffers and aliases.",
+          "type": "string"
+        },
+        "blocks": {
+          "items": {
+            "$ref": "#/definitions/PatchBlock"
+          },
+          "type": "array"
+        },
+        "child_chain": {
+          "type": "string"
+        },
+        "id": {
+          "description": "SHA-256 of the canonical object with this field omitted.",
+          "type": "string"
+        },
+        "parent_chain": {
+          "description": "Content identities of the ordered update history.",
+          "type": "string"
+        },
+        "proposal": {
+          "description": "Identity of the proposal adopted at the source session.",
+          "type": "string"
+        },
+        "schema": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "base_model_digest",
+        "blocks",
+        "child_chain",
+        "id",
+        "parent_chain",
+        "proposal",
+        "schema"
+      ],
+      "type": "object"
+    },
+    "PatchBlock": {
+      "additionalProperties": false,
+      "properties": {
+        "after_digest": {
+          "type": "string"
+        },
+        "before_digest": {
+          "type": "string"
+        },
+        "cols": {
+          "items": {
+            "format": "uint",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": "array"
+        },
+        "data": {
+          "description": "Standard base64 of little-endian, logical row-major stored tensor bytes.",
+          "type": "string"
+        },
+        "dtype": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "parameter": {
+          "type": "string"
+        },
+        "rows": {
+          "items": {
+            "format": "uint",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": "array"
+        }
+      },
+      "required": [
+        "after_digest",
+        "before_digest",
+        "cols",
+        "data",
+        "dtype",
+        "id",
+        "parameter",
+        "rows"
+      ],
+      "type": "object"
+    }
+  },
+  "properties": {
+    "audit": true,
+    "backwards": {
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "base_digest": {
+      "type": "string"
+    },
+    "campaign": true,
+    "contexts": {
+      "items": true,
+      "type": "array"
+    },
+    "emitted_tokens": {
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "final_model_digest": {
+      "type": "string"
+    },
+    "final_revision": {
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "forwards": {
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "frame": true,
+    "initial_validation": true,
+    "inverse_patch": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/CooperativePatch"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "model": {
+      "type": "string"
+    },
+    "one_model_instance": {
+      "type": "boolean"
+    },
+    "output_head_calls": {
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "patch": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/CooperativePatch"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "reference": {
+      "type": "string"
+    },
+    "rounds": {
+      "items": true,
+      "type": "array"
+    },
+    "schema": {
+      "type": "string"
+    },
+    "screen": true,
+    "status": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "backwards",
+    "base_digest",
+    "contexts",
+    "emitted_tokens",
+    "final_model_digest",
+    "final_revision",
+    "forwards",
+    "frame",
+    "initial_validation",
+    "model",
+    "one_model_instance",
+    "output_head_calls",
+    "reference",
+    "rounds",
+    "schema",
+    "screen",
+    "status"
+  ],
+  "title": "Report",
+  "type": "object"
+}

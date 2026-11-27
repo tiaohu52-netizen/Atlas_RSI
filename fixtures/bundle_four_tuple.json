@@ -1,0 +1,43 @@
+{
+  "schema": "atlas.bundle/2",
+  "key": "four.tuple.demo",
+  "kind": "scalar",
+  "unit": "scalar",
+  "axes": {},
+  "axis_of_dim": [],
+  "caliber": {
+    "estimator": "synthetic.four_tuple",
+    "rowset": "synthetic",
+    "n": 10,
+    "aggregation": "mean",
+    "scope": "n/a",
+    "extra": {}
+  },
+  "provenance": {
+    "artifact": "fixtures/bundle_four_tuple.json",
+    "script": "python -m synthetic.four_tuple",
+    "model_hash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+    "snapshot_id": "synthetic-20261105",
+    "created": "2026-11-05T12:47:26+0800",
+    "code_version": "fixture-20261105"
+  },
+  "meta": {},
+  "value": {
+    "dtype": "f64",
+    "shape": [],
+    "data_base64": "AAAAAAAA8D8="
+  },
+  "reference": {
+    "kind": "baseline",
+    "value": 0.0,
+    "unit": "count",
+    "source": "synthetic:baseline"
+  },
+  "uncertainty": {
+    "kind": "sd",
+    "value": 0.1,
+    "unit": "count",
+    "n": 10,
+    "method": "synthetic"
+  }
+}

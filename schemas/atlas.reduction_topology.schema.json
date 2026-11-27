@@ -1,0 +1,126 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "TopologyKind": {
+      "description": "归约拓扑种类（拓扑参数是数据，不是算子分支）。",
+      "oneOf": [
+        {
+          "description": "串行。",
+          "properties": {
+            "kind": {
+              "enum": [
+                "serial"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "二叉树（pairwise）。",
+          "properties": {
+            "kind": {
+              "enum": [
+                "pairwise"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "分块：块内串行 + 块间串行。",
+          "properties": {
+            "block": {
+              "description": "块长 `b`。",
+              "format": "uint64",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "kind": {
+              "enum": [
+                "blocked"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "block",
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "lane：lane 内串行 + lane 间二叉树。",
+          "properties": {
+            "kind": {
+              "enum": [
+                "lane"
+              ],
+              "type": "string"
+            },
+            "lanes": {
+              "description": "lane 数 `L`。",
+              "format": "uint64",
+              "minimum": 0.0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "kind",
+            "lanes"
+          ],
+          "type": "object"
+        }
+      ]
+    }
+  },
+  "description": "归约树产物（`atlas.reduction_topology/1`）：声明 + 由公式算出的深度 `k`。",
+  "properties": {
+    "depth_k": {
+      "description": "由公式算出的深度记账 `k`（L2）。",
+      "format": "uint64",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "kind": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/TopologyKind"
+        }
+      ],
+      "description": "拓扑种类与参数。"
+    },
+    "leaf_order_digest": {
+      "description": "叶序摘要。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "n": {
+      "description": "元素数 `n`。",
+      "format": "uint64",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "schema": {
+      "description": "固定为 [`crate::SCHEMA_REDUCTION_TOPOLOGY`]。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "depth_k",
+    "kind",
+    "n",
+    "schema"
+  ],
+  "title": "ReductionTopology",
+  "type": "object"
+}

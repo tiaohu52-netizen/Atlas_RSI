@@ -1,0 +1,258 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "AttrPredicate": {
+      "description": "模式对节点属性的一条取真条件。",
+      "properties": {
+        "equals": {
+          "description": "必须等于该值。"
+        },
+        "key": {
+          "description": "属性键（通用数据流属性名）。",
+          "type": "string"
+        },
+        "one_of": {
+          "description": "必须属于该集合。",
+          "items": true,
+          "type": "array"
+        },
+        "present": {
+          "description": "键必须存在（`Some(true)`）/ 必须不存在（`Some(false)`）/ 不关心（`None`）。",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "key"
+      ],
+      "type": "object"
+    },
+    "MatchOptions": {
+      "description": "匹配代价参数。",
+      "properties": {
+        "max_backtracks": {
+          "default": 200000,
+          "description": "回溯预算：只限制搜索代价。用尽时在文档 `missing` 里写明「未穷尽」， 绝不把「没搜完」说成「没有」。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "near_miss_min_edge_percent": {
+          "default": 50,
+          "description": "近邻诊断的边覆盖下限（百分比，0–100）：只有匹配到**至少**这个比例边的模式 才报「差一条边」的 `missing`。\n\n**为什么它是数据而不是 Rust 里的判断**：这条下限只决定报告多少噪音，不决定任何 匹配结果——写进模式集请求的 `options` 就能改；设成 100 等于关掉这项报告（严格 前缀永远小于全部边）。ATLAS.md §1.4 禁止的是「阈值冒充判据」，所以这里把它摆在 调用方手里，并在文档里说明它不参与识别。",
+          "format": "uint8",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "Pattern": {
+      "description": "一条开放的结构模式。",
+      "properties": {
+        "edges": {
+          "description": "边。",
+          "items": {
+            "$ref": "#/definitions/PatternEdge"
+          },
+          "type": "array"
+        },
+        "id": {
+          "description": "模式 id（标注结果里回指它，判据可追溯到数据文件）。",
+          "type": "string"
+        },
+        "nodes": {
+          "description": "节点变量。",
+          "items": {
+            "$ref": "#/definitions/PatternNode"
+          },
+          "type": "array"
+        },
+        "notes": {
+          "description": "人读的说明（不参与判定）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "output": {
+          "description": "标注对象的锚点变量；不给则取模式内部没有出边的变量（按变量名升序确定）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "role": {
+          "description": "命中后给出的角色名。**角色名也是数据**：本 crate 没有角色枚举。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "edges",
+        "id",
+        "nodes",
+        "role"
+      ],
+      "type": "object"
+    },
+    "PatternEdge": {
+      "description": "模式里的一条边：`from` 的输出是 `to` 的输入。\n\n**两种边，语义不同但判据同源**： * `via` 为空（缺省）⇒ **直接边**：`to` 的 `inputs` 里就有 `from`，与历史行为逐字一致， 所以已有的夹具与模式含义不变； * `via` 非空 ⇒ **路径传递边**：`from` 到 `to` 存在一条有向路径，其**中间节点**的原语 全部落在 `via` 名单里（名单为空集时等价于直接边）。直接路径也算命中—— 中间节点集合为空时「全部属于名单」是恒真的。\n\n名字用 `via`（不是 `through`）：它读起来就是「经由哪些原语」，写进模式数据里自解释。",
+      "properties": {
+        "from": {
+          "description": "源变量。",
+          "type": "string"
+        },
+        "input_index": {
+          "description": "若给出，源必须占目标 `inputs` 的第几位（位置是结构的一部分）。 路径传递边里它约束的是**紧邻目标的那一步**：布局节点可以插在中间， 但目标第 `i` 个输入必须真是这条路径的最后一跳。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "to": {
+          "description": "目标变量。",
+          "type": "string"
+        },
+        "via": {
+          "description": "允许的中转原语名单（**只约束中间节点**，端点由 `from` / `to` 的 `kinds` 决定）。\n\n为什么这是数据而不是 Rust 的「布局节点白名单」：同一个结构判断在真实计算图里 会被前端插入的转置、逐元素缩放打断。名单写在模式里，加一种布局就改一份 JSON； Rust 里没有任何「哪种图该跳过一个 transpose」的表（ATLAS.md §1.4）。\n\n名单同时是**上限**：不在名单里的原语（比如第二个 softmax 或缩并）会挡住路径—— 那不是「这条流少了个节点」，而是这条流已经是另一种结构。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "from",
+        "to"
+      ],
+      "type": "object"
+    },
+    "PatternNode": {
+      "description": "模式里的一个节点变量（不是图里的节点：变量绑定到哪个节点由匹配决定）。",
+      "properties": {
+        "attrs": {
+          "description": "属性谓词（全部必须满足）。",
+          "items": {
+            "$ref": "#/definitions/AttrPredicate"
+          },
+          "type": "array"
+        },
+        "kinds": {
+          "description": "允许的原语名（**任一**满足即可）。词表开放：这里可以写本 crate 不认识的名字， 只要图里真有同名原语的节点就能匹配——新原语不需要改 Rust。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "needs_shape": {
+          "default": false,
+          "description": "要求该节点声明了完整的形状事实（每条轴都有长度）。 图里没声明就是 `missing`，而不是「这个子图不是这个角色」。",
+          "type": "boolean"
+        },
+        "needs_unit": {
+          "default": false,
+          "description": "要求该节点声明了单位。同上，缺失记 `missing`。",
+          "type": "boolean"
+        },
+        "optional": {
+          "default": false,
+          "description": "可选节点：绑不上不算缺失，也不计入覆盖比例。",
+          "type": "boolean"
+        },
+        "var": {
+          "description": "变量名，供 `edges` 与 `attrs` 谓词引用。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kinds",
+        "var"
+      ],
+      "type": "object"
+    },
+    "RepeatOptions": {
+      "description": "重复结构搜索的参数。",
+      "properties": {
+        "max_depth": {
+          "default": 4,
+          "description": "块内回溯深度上限：限制搜索代价，也决定块粒度。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "min_blocks": {
+          "default": 2,
+          "description": "一个重复组至少几个同构成员（两个才算「重复」）。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "min_nodes": {
+          "default": 2,
+          "description": "一个块至少几个节点（1 个节点谈不上重复的块）。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    }
+  },
+  "description": "随请求进来的模式集合（也是一个可分发的数据文件形态）。",
+  "properties": {
+    "options": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/MatchOptions"
+        }
+      ],
+      "default": {
+        "max_backtracks": 200000,
+        "near_miss_min_edge_percent": 50
+      },
+      "description": "匹配代价参数。"
+    },
+    "patterns": {
+      "default": [],
+      "description": "调用方自带的模式：允许任意新增，本 crate 不需要认识它们。",
+      "items": {
+        "$ref": "#/definitions/Pattern"
+      },
+      "type": "array"
+    },
+    "repeats": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/RepeatOptions"
+        }
+      ],
+      "default": {
+        "max_depth": 4,
+        "min_blocks": 2,
+        "min_nodes": 2
+      },
+      "description": "重复结构参数。"
+    },
+    "schema": {
+      "description": "固定为 [`crate::SCHEMA_PATTERN_SET`]。",
+      "type": "string"
+    },
+    "shipped": {
+      "default": [],
+      "description": "按 id 引用随二进制分发的模式。未知 id 是错误，不静默忽略。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema"
+  ],
+  "title": "PatternSet",
+  "type": "object"
+}

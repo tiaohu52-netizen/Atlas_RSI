@@ -1,0 +1,462 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "Architecture": {
+      "description": "模型级架构声明。",
+      "properties": {
+        "blocks": {
+          "description": "逐 block 声明（顺序即深度）。",
+          "items": {
+            "$ref": "#/definitions/BlockSpec"
+          },
+          "type": "array"
+        },
+        "ctx_len": {
+          "description": "上下文长度。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "lm_head_bias": {
+          "description": "输出头是否带偏置。",
+          "type": "boolean"
+        },
+        "tie_embeddings": {
+          "description": "是否共享词嵌入与输出头权重。",
+          "type": "boolean"
+        },
+        "vocab_size": {
+          "description": "词表大小。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "blocks",
+        "ctx_len",
+        "lm_head_bias",
+        "tie_embeddings",
+        "vocab_size"
+      ],
+      "type": "object"
+    },
+    "BlockSpec": {
+      "description": "单个 block 的架构声明。",
+      "properties": {
+        "activation": {
+          "description": "激活函数。",
+          "type": "string"
+        },
+        "attention_kind": {
+          "description": "注意力种类（mha / gqa / mqa / linear / none）。",
+          "type": "string"
+        },
+        "d_model": {
+          "description": "隐藏维。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "heads": {
+          "description": "查询头数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "kind": {
+          "description": "模块种类（dense / moe / ssm / recurrent …）。",
+          "type": "string"
+        },
+        "kv_heads": {
+          "description": "KV 头数（GQA / MQA；缺省 = heads）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "mlp_ratio": {
+          "description": "MLP 扩张比。",
+          "format": "double",
+          "type": "number"
+        },
+        "moe": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/MoeSpec"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "MoE 声明（kind = moe 时必需）。"
+        },
+        "norm_kind": {
+          "description": "归一化种类。",
+          "type": "string"
+        },
+        "norm_placement": {
+          "description": "归一化位置（pre / post / sandwich）。",
+          "type": "string"
+        },
+        "ssm": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/SsmSpec"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "状态空间声明（kind = ssm 时必需）。"
+        }
+      },
+      "required": [
+        "activation",
+        "attention_kind",
+        "d_model",
+        "heads",
+        "kind",
+        "mlp_ratio",
+        "norm_kind",
+        "norm_placement"
+      ],
+      "type": "object"
+    },
+    "LoraSpec": {
+      "description": "LoRA 声明。",
+      "properties": {
+        "alpha": {
+          "description": "缩放 α。",
+          "format": "double",
+          "type": "number"
+        },
+        "merge": {
+          "description": "是否同时产出合并权重（合并 = 基座 + B·A）。",
+          "type": "boolean"
+        },
+        "rank": {
+          "description": "秩。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "targets": {
+          "description": "施加 LoRA 的目标张量名。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "alpha",
+        "merge",
+        "rank",
+        "targets"
+      ],
+      "type": "object"
+    },
+    "MoeSpec": {
+      "description": "MoE 轴。",
+      "properties": {
+        "experts": {
+          "description": "专家数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "route_bias": {
+          "description": "是否带路由偏置。",
+          "type": "boolean"
+        },
+        "top_k": {
+          "description": "每 token 路由数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "experts",
+        "route_bias",
+        "top_k"
+      ],
+      "type": "object"
+    },
+    "PlantedSpec": {
+      "description": "种植声明。",
+      "properties": {
+        "structures": {
+          "default": [],
+          "description": "种植结构列表；空 = null 对照（不种植任何结构）。",
+          "items": {
+            "$ref": "#/definitions/PlantedStructure"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "PlantedStructure": {
+      "description": "一条种植结构。",
+      "properties": {
+        "kind": {
+          "description": "结构种类（dead_head / live_head / rank_one_delta / spike / lora_pair …）。",
+          "type": "string"
+        },
+        "location": {
+          "description": "作用位置（张量名或 `layer{index}.{role}` 形式）。",
+          "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "结构参数（自由 JSON，解释权在生产者声明表）。",
+          "type": "object"
+        }
+      },
+      "required": [
+        "kind",
+        "location"
+      ],
+      "type": "object"
+    },
+    "QuantizationSpec": {
+      "description": "量化形态声明。",
+      "properties": {
+        "bits": {
+          "description": "位宽。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "format": {
+          "description": "存储格式（如 int8 / fp16 / fp8）。",
+          "type": "string"
+        },
+        "group_size": {
+          "description": "分组大小。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "bits",
+        "format"
+      ],
+      "type": "object"
+    },
+    "SpecMeta": {
+      "description": "一个模块的类型字符串（自由串，规范名由生产者声明表解释）。",
+      "properties": {
+        "description": {
+          "description": "人话说明。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "generator_version": {
+          "description": "生产者版本（生成器代码版本，不是 Atlas 版本）。",
+          "type": "string"
+        },
+        "id": {
+          "description": "规格 id（稳定、可被真值与报告引用）。",
+          "type": "string"
+        },
+        "seed": {
+          "description": "生成种子。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "tolerances": {
+          "additionalProperties": {
+            "format": "double",
+            "type": "number"
+          },
+          "default": {},
+          "description": "声明容差（名字 → 值）；真值的 `tolerance_source` 指到这里的键。",
+          "type": "object"
+        },
+        "version": {
+          "description": "规格版本（同一 id 的结构变化只允许升版本）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "generator_version",
+        "id",
+        "seed",
+        "version"
+      ],
+      "type": "object"
+    },
+    "SsmSpec": {
+      "description": "状态空间轴。",
+      "properties": {
+        "conv": {
+          "description": "卷积核宽。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "d_state": {
+          "description": "状态维。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "dt_rank": {
+          "description": "步长秩。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "conv",
+        "d_state",
+        "dt_rank"
+      ],
+      "type": "object"
+    },
+    "WeightRule": {
+      "description": "一条权重生成规则（目标张量、分布与参数）。",
+      "properties": {
+        "dist": {
+          "description": "分布名（normal / uniform / zeros / identity / eye · scale / rank_one …）。",
+          "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "分布参数（scale、std、factor …；自由 JSON，解释权在生产者声明表）。",
+          "type": "object"
+        },
+        "seed": {
+          "description": "该规则专用种子（缺省 = 规格种子）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "target": {
+          "description": "目标张量名（HF 命名，如 `model.layers.0.self_attn.q_proj.weight`）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "dist",
+        "target"
+      ],
+      "type": "object"
+    },
+    "WeightsSpec": {
+      "description": "权重生成规则集合。",
+      "properties": {
+        "default_dist": {
+          "description": "未被规则覆盖的张量的默认分布。",
+          "type": "string"
+        },
+        "default_params": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "默认分布参数。",
+          "type": "object"
+        },
+        "rules": {
+          "description": "规则按顺序应用（后面的规则覆盖前面的目标）。",
+          "items": {
+            "$ref": "#/definitions/WeightRule"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "default_dist",
+        "rules"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "`atlas.model_spec/1` 根对象。",
+  "properties": {
+    "architecture": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Architecture"
+        }
+      ],
+      "description": "架构声明。"
+    },
+    "lora": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/LoraSpec"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "LoRA 声明（可选）。"
+    },
+    "meta": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/SpecMeta"
+        }
+      ],
+      "description": "规格元信息。"
+    },
+    "planted": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/PlantedSpec"
+        }
+      ],
+      "description": "种植声明。"
+    },
+    "quantization": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/QuantizationSpec"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "量化声明（可选）。"
+    },
+    "schema": {
+      "description": "格式版本。",
+      "type": "string"
+    },
+    "weights": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/WeightsSpec"
+        }
+      ],
+      "description": "权重生成规则。"
+    }
+  },
+  "required": [
+    "architecture",
+    "meta",
+    "planted",
+    "schema",
+    "weights"
+  ],
+  "title": "ModelSpec",
+  "type": "object"
+}

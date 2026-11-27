@@ -1,0 +1,84 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "Port": {
+      "description": "An operation input/output socket.",
+      "properties": {
+        "description": {
+          "description": "What this value means and how it may be consumed.",
+          "type": "string"
+        },
+        "name": {
+          "description": "Name used in an operation invocation.",
+          "type": "string"
+        },
+        "required": {
+          "description": "Whether the operation can return needs_input without it.",
+          "type": "boolean"
+        },
+        "schema": {
+          "description": "Required value schema id; a version is part of identity.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "description",
+        "name",
+        "required",
+        "schema"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "A versioned contract for one component channel.",
+  "properties": {
+    "channel": {
+      "description": "Stable channel identity.",
+      "type": "string"
+    },
+    "delivery": {
+      "description": "Delivery semantics, such as `request_response` or `stream`.",
+      "type": "string"
+    },
+    "guarantees": {
+      "default": [],
+      "description": "Reliability and ordering guarantees.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "inputs": {
+      "default": [],
+      "description": "Input ports accepted by the channel.",
+      "items": {
+        "$ref": "#/definitions/Port"
+      },
+      "type": "array"
+    },
+    "outputs": {
+      "default": [],
+      "description": "Output ports emitted by the channel.",
+      "items": {
+        "$ref": "#/definitions/Port"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "description": "Schema id of the contract.",
+      "type": "string"
+    },
+    "version": {
+      "description": "Contract version.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "channel",
+    "delivery",
+    "schema",
+    "version"
+  ],
+  "title": "ChannelContract",
+  "type": "object"
+}

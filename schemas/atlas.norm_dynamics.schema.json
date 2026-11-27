@@ -1,0 +1,93 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "归一化数学定义 + 动力学假设声明（`atlas.norm_dynamics/1`，L0 对象）。",
+  "properties": {
+    "assumptions": {
+      "description": "递推假设 A1–A4 的显式声明（`true` / `false` / `\"unknown\"`）。"
+    },
+    "epsilon": {
+      "description": "数值稳定项 `ε`；`0` 是数学特例（精确尺度不变），不是默认值。",
+      "format": "double",
+      "type": "number"
+    },
+    "gamma": {
+      "description": "可学习缩放 `γ`；缺 ⇒ `missing`。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "increment_variance": {
+      "description": "增量方差 `f_l² = E[F_l(N(x_l))_i²]`（声明或实测）；缺 ⇒ `missing`。",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "n_layers": {
+      "description": "层数 `L`（来自 `weights.structure` 或声明）；缺 ⇒ `missing`。",
+      "format": "uint64",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "recentering": {
+      "description": "归一化是否减均值（LN=true，RMSNorm=false）；缺 ⇒ `missing`，不按名字补全。",
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "rescale": {
+      "description": "是否除 RMS/std（LN/RMSNorm=true）；缺 ⇒ `missing`。",
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "residual_scale": {
+      "description": "残差缩放 `c_l`（声明值）；缺 ⇒ `missing`。",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "固定为 [`crate::SCHEMA_NORM_DYNAMICS`]。",
+      "type": "string"
+    },
+    "v0": {
+      "description": "初始残差方差 `v0 > 0`；缺 ⇒ `missing`。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "v_max": {
+      "description": "工程爆炸阈值上限（**输入，不是常量**）；缺失 ⇒ `explosion_depth = missing`。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "epsilon",
+    "schema"
+  ],
+  "title": "NormDynamics",
+  "type": "object"
+}

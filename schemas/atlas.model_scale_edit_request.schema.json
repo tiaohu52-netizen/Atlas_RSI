@@ -1,0 +1,52 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "ModelRef": {
+      "properties": {
+        "digest": {
+          "description": "Digest of the model manifest in the task's content-addressed store.",
+          "type": "string"
+        },
+        "schema": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "digest",
+        "schema"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "Request to derive a candidate by scaling the applied edit of a stored child.",
+  "properties": {
+    "factor": {
+      "description": "Multiplier on every edit's alpha; 0 is a legal null candidate, negative flips direction.",
+      "format": "double",
+      "type": "number"
+    },
+    "id": {
+      "description": "New program id recorded in the derived receipt.",
+      "type": "string"
+    },
+    "schema": {
+      "type": "string"
+    },
+    "source": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ModelRef"
+        }
+      ],
+      "description": "Child version carrying the applied edit to scale."
+    }
+  },
+  "required": [
+    "factor",
+    "id",
+    "schema",
+    "source"
+  ],
+  "title": "ModelScaleEditRequest",
+  "type": "object"
+}

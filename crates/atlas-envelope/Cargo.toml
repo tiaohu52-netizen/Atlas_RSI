@@ -1,0 +1,14 @@
+[package]
+name = "atlas-envelope"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Atlas 证据范围、更新有效性、可执行见证与方法敏感性：契约与纯函数（声明级检查，不执行模型）"
+
+[dependencies]
+atlas-core = { path = "../atlas-core" }
+atlas-formula = { path = "../atlas-formula" }
+serde = { workspace = true, features = ["derive"] }
+serde_json = { workspace = true }
+schemars = { workspace = true }

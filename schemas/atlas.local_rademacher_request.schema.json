@@ -1,0 +1,122 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "局部 Rademacher 请求（输入端口 `atlas.local_rademacher_request/1`）。",
+  "properties": {
+    "b": {
+      "description": "线性类参数 `B`。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "c": {
+      "description": "函数类一致上界 `|f| ≤ c`。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "c_d": {
+      "description": "Dudley 常数（**输入**，代表值 12）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "d": {
+      "description": "输入维数 `d`。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "diam": {
+      "description": "熵积分直径。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "eps0": {
+      "description": "幂律覆盖参数 `ε0`。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "method": {
+      "description": "估计量选择（数据字段，不是算子分支）。",
+      "type": "string"
+    },
+    "n": {
+      "description": "样本量。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "p": {
+      "description": "幂律覆盖指数 `p`。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "pf2": {
+      "description": "每个函数的 `Pf_j²`（局部化用）。",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "r": {
+      "description": "局部半径。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "values": {
+      "description": "显式函数值 `f_j(Z_i)`（精确枚举用）。",
+      "items": {
+        "items": {
+          "format": "double",
+          "type": "number"
+        },
+        "type": "array"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "x_max": {
+      "description": "线性类参数 `X_max`。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "method"
+  ],
+  "title": "LocalRademacherRequest",
+  "type": "object"
+}

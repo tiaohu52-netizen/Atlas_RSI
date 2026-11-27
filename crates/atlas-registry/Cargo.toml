@@ -1,0 +1,187 @@
+[package]
+name = "atlas-registry"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "atlas 契约注册表：所有 crate 的 schema kind 合并为唯一入口"
+
+# 注册表只依赖各契约 crate；它不产生产物、不做校验逻辑。
+[dependencies]
+atlas-core = { path = "../atlas-core" }
+atlas-prescribe = { path = "../atlas-prescribe" }
+atlas-selfmeasure = { path = "../atlas-selfmeasure" }
+atlas-ledger = { path = "../atlas-ledger" }
+atlas-space = { path = "../atlas-space" }
+atlas-backend = { path = "../atlas-backend" }
+atlas-compute = { path = "../atlas-compute" }
+atlas-observe = { path = "../atlas-observe" }
+atlas-assembly-contract = { path = "../atlas-assembly-contract" }
+atlas-role = { path = "../atlas-role" }
+# 对象与角色标注产物（atlas.model_graph / atlas.role_annotation / atlas.pattern_set / atlas.equation）。
+atlas-structure = { path = "../atlas-structure" }
+# 配对效应产物（atlas.role.impacts.input / atlas.role.impacts）由 atlas-role 的类型生成。
+# token 流与词表覆盖产物（atlas.token_streams / atlas.tokens.coverage*）由 atlas-tokens 生成。
+atlas-tokens = { path = "../atlas-tokens", features = ["schema"] }
+# 作业图回执产物（atlas.plan.receipt/1）由 atlas-flow 的类型生成。
+atlas-flow = { path = "../atlas-flow", features = ["schema"] }
+# 探索差分产物（atlas.explore_readout / _delta / _delta_set / _relative / _sign_consistency）。
+atlas-explore = { path = "../atlas-explore", features = ["schema"] }
+atlas-process = { path = "../atlas-process", features = ["schema"] }
+atlas-semantic = { path = "../atlas-semantic", features = ["schema"] }
+atlas-session = { path = "../atlas-session" }
+# 证据范围 / 更新有效性 / 可执行见证 / 方法敏感性产物（atlas.answerable_request 等）。
+atlas-envelope = { path = "../atlas-envelope" }
+atlas-weights = { path = "../atlas-weights" }
+# 解析谱参照与观测谱偏离判定（atlas.spectral_reference / atlas.spectral_deviation，K9 接入）。
+atlas-spectral = { path = "../atlas-spectral", features = ["schema"] }
+# 浮点语义与归约可重现性（atlas.numeric_scheme / atlas.reduction_topology / atlas.repro_certificate，K0 接入）。
+atlas-numeric = { path = "../atlas-numeric", features = ["schema"] }
+# 低秩近似与扰动理论最优性界（atlas.lowrank_bound，K2 接入）。
+atlas-lowrank = { path = "../atlas-lowrank", features = ["schema"] }
+# 归一化与残差流动力学（atlas.norm_dynamics / atlas.residual_recurrence，K4 接入）。
+atlas-normdyn = { path = "../atlas-normdyn", features = ["schema"] }
+# 学习理论界的可算化（atlas.generalization_bound / atlas.computability_grade / atlas.bound_gap，K8 接入）。
+atlas-learning = { path = "../atlas-learning", features = ["schema"] }
+# 优化器离散动力系统分析（atlas.curvature_spectrum / atlas.update_stability / atlas.convergence_rate / atlas.adam_precondition，K7 接入）。
+atlas-optimizer = { path = "../atlas-optimizer", features = ["schema"] }
+# 注意力与位置编码闭式机理（atlas.arch_declaration / atlas.rope_spectrum 等，K3 接入）。
+atlas-attention = { path = "../atlas-attention", features = ["schema"] }
+# 算子代价与 I/O 下界（atlas.hardware_params / atlas.op_cost 等，K5 接入）。
+atlas-cost = { path = "../atlas-cost", features = ["schema"] }
+# 实现等价性与差分/变形测试算术（atlas.implementation_equivalence / atlas.divergence_measurement 等，K6 接入）。
+atlas-equivalence = { path = "../atlas-equivalence", features = ["schema"] }
+# MoE 路由负载分布与容量算术（atlas.moe_load / atlas.moe_load_request，K69 接入）。
+atlas-moe = { path = "../atlas-moe", features = ["schema"] }
+# 局部 Rademacher 复杂度与快速率（atlas.local_rademacher / atlas.fast_rate_bound 等，K83 接入）。
+atlas-localrad = { path = "../atlas-localrad", features = ["schema"] }
+# 长度外推的注意力衰减与分布位移（atlas.length_extrapolation / atlas.alibi_decay 等，K71 接入）。
+atlas-extrap = { path = "../atlas-extrap", features = ["schema"] }
+# 不确定性量化的数值方法（atlas.pce_expansion / atlas.sobol_indices / atlas.morris_screening，K28 接入）。
+atlas-uq = { path = "../atlas-uq", features = ["schema"] }
+# 特征值条件数、伪谱与非正规性（atlas.eigen_condition_request / atlas.eigen_condition，K11 接入）。
+atlas-eig = { path = "../atlas-eig", features = ["schema"] }
+atlas-randnla = { path = "../atlas-randnla", features = ["schema"] }
+atlas-mixprec = { path = "../atlas-mixprec", features = ["schema"] }
+atlas-adcost = { path = "../atlas-adcost", features = ["schema"] }
+atlas-iterconv = { path = "../atlas-iterconv", features = ["schema"] }
+atlas-matconc = { path = "../atlas-matconc", features = ["schema"] }
+atlas-csrec = { path = "../atlas-csrec", features = ["schema"] }
+atlas-labelnoise = { path = "../atlas-labelnoise", features = ["schema"] }
+atlas-mi = { path = "../atlas-mi", features = ["schema"] }
+atlas-gnn = { path = "../atlas-gnn", features = ["schema"] }
+atlas-tensorid = { path = "../atlas-tensorid", features = ["schema"] }
+atlas-csbound = { path = "../atlas-csbound", features = ["schema"] }
+atlas-query = { path = "../atlas-query", features = ["schema"] }
+atlas-game = { path = "../atlas-game", features = ["schema"] }
+atlas-causal = { path = "../atlas-causal", features = ["schema"] }
+atlas-dp = { path = "../atlas-dp", features = ["schema"] }
+atlas-stationary = { path = "../atlas-stationary", features = ["schema"] }
+atlas-bayes = { path = "../atlas-bayes", features = ["schema"] }
+atlas-rlsample = { path = "../atlas-rlsample", features = ["schema"] }
+atlas-regret = { path = "../atlas-regret", features = ["schema"] }
+atlas-jacspec = { path = "../atlas-jacspec", features = ["schema"] }
+atlas-actsparsity = { path = "../atlas-actsparsity", features = ["schema"] }
+atlas-ntk = { path = "../atlas-ntk", features = ["schema"] }
+atlas-qtrain = { path = "../atlas-qtrain", features = ["schema"] }
+atlas-distill = { path = "../atlas-distill", features = ["schema"] }
+atlas-sparseatt = { path = "../atlas-sparseatt", features = ["schema"] }
+atlas-rff = { path = "../atlas-rff", features = ["schema"] }
+atlas-depthsep = { path = "../atlas-depthsep", features = ["schema"] }
+atlas-lipschitz = { path = "../atlas-lipschitz", features = ["schema"] }
+atlas-init = { path = "../atlas-init", features = ["schema"] }
+atlas-onlineSoftmax = { path = "../atlas-onlineSoftmax", features = ["schema"] }
+atlas-posenc = { path = "../atlas-posenc", features = ["schema"] }
+atlas-ssm = { path = "../atlas-ssm", features = ["schema"] }
+atlas-circuit = { path = "../atlas-circuit", features = ["schema"] }
+atlas-analysis = { path = "../atlas-analysis", features = ["schema"] }
+atlas-difftest = { path = "../atlas-difftest", features = ["schema"] }
+atlas-synth = { path = "../atlas-synth", features = ["schema"] }
+atlas-race = { path = "../atlas-race", features = ["schema"] }
+atlas-repro = { path = "../atlas-repro", features = ["schema"] }
+atlas-format = { path = "../atlas-format", features = ["schema"] }
+atlas-allocator = { path = "../atlas-allocator", features = ["schema"] }
+atlas-ssa = { path = "../atlas-ssa", features = ["schema"] }
+atlas-symexec = { path = "../atlas-symexec", features = ["schema"] }
+atlas-bisim = { path = "../atlas-bisim", features = ["schema"] }
+atlas-rewrite = { path = "../atlas-rewrite", features = ["schema"] }
+atlas-optlegit = { path = "../atlas-optlegit", features = ["schema"] }
+atlas-modelcheck = { path = "../atlas-modelcheck", features = ["schema"] }
+atlas-progver = { path = "../atlas-progver", features = ["schema"] }
+atlas-typesys = { path = "../atlas-typesys", features = ["schema"] }
+atlas-appcount = { path = "../atlas-appcount", features = ["schema"] }
+atlas-rwalk = { path = "../atlas-rwalk", features = ["schema"] }
+atlas-netflow = { path = "../atlas-netflow", features = ["schema"] }
+atlas-online = { path = "../atlas-online", features = ["schema"] }
+atlas-amortized = { path = "../atlas-amortized", features = ["schema"] }
+atlas-oracle = { path = "../atlas-oracle", features = ["schema"] }
+atlas-cacheio = { path = "../atlas-cacheio", features = ["schema"] }
+atlas-parallel = { path = "../atlas-parallel", features = ["schema"] }
+atlas-streaming = { path = "../atlas-streaming", features = ["schema"] }
+atlas-approxratio = { path = "../atlas-approxratio", features = ["schema"] }
+atlas-invreg = { path = "../atlas-invreg", features = ["schema"] }
+atlas-sde = { path = "../atlas-sde", features = ["schema"] }
+atlas-fft = { path = "../atlas-fft", features = ["schema"] }
+atlas-mixing = { path = "../atlas-mixing", features = ["schema"] }
+atlas-covshrink = { path = "../atlas-covshrink", features = ["schema"] }
+atlas-fem = { path = "../atlas-fem", features = ["schema"] }
+atlas-fmm = { path = "../atlas-fmm", features = ["schema"] }
+atlas-qmc = { path = "../atlas-qmc", features = ["schema"] }
+atlas-quad = { path = "../atlas-quad", features = ["schema"] }
+atlas-pdestab = { path = "../atlas-pdestab", features = ["schema"] }
+atlas-odestab = { path = "../atlas-odestab", features = ["schema"] }
+atlas-verified = { path = "../atlas-verified", features = ["schema"] }
+atlas-lll = { path = "../atlas-lll", features = ["schema"] }
+atlas-nystrom = { path = "../atlas-nystrom", features = ["schema"] }
+atlas-mg = { path = "../atlas-mg", features = ["schema"] }
+atlas-matfun = { path = "../atlas-matfun", features = ["schema"] }
+atlas-lpcomplex = { path = "../atlas-lpcomplex", features = ["schema"] }
+atlas-tensorrank = { path = "../atlas-tensorrank", features = ["schema"] }
+atlas-mmcomplex = { path = "../atlas-mmcomplex", features = ["schema"] }
+atlas-sparsefill = { path = "../atlas-sparsefill", features = ["schema"] }
+# 实验预注册 / 协议复核与任务级答案规范化（本轮补齐的独立组件）。
+atlas-experiment = { path = "../atlas-experiment" }
+atlas-task = { path = "../atlas-task" }
+# 见证候选搜索（证据来源由输入声明；不执行前向）。
+atlas-witness = { path = "../atlas-witness" }
+# 原先无消费者的四个纯算术 crate：预算 / 曲线 / 路由统计 / 能力账本。
+atlas-budget = { path = "../atlas-budget" }
+atlas-capcurve = { path = "../atlas-capcurve" }
+atlas-routestat = { path = "../atlas-routestat" }
+atlas-capability-ledger = { path = "../atlas-capability-ledger" }
+# 问题编译器 / 能力协商 / 误差预算 / 身份与见证解析（2026-11-03 落地的四个独立组件契约）。
+atlas-inquiry = { path = "../atlas-inquiry" }
+atlas-capability = { path = "../atlas-capability" }
+atlas-uncertainty = { path = "../atlas-uncertainty" }
+atlas-provenance = { path = "../atlas-provenance" }
+# X 系列研究裁决接入（X1–X10）：执行面测量 / 干预 / 归因契约。
+atlas-causal-effect = { path = "../atlas-causal-effect", features = ["schema"] }
+atlas-context-task = { path = "../atlas-context-task", features = ["schema"] }
+# 模型铸造厂契约（atlas.model_spec / atlas.planted_truth / atlas.foundry_report，P4 接入）。
+atlas-foundry = { path = "../atlas-foundry", features = ["schema"] }
+# 递归范式契约（atlas.recursion_request/report）。
+atlas-composition = { path = "../atlas-composition" }
+atlas-specdecode = { path = "../atlas-specdecode" }
+atlas-recursion = { path = "../atlas-recursion", features = ["schema"] }
+# RSI 基座命题器官契约（atlas.proposition/counterexample/law/law_reference/transfer）。
+atlas-proposition = { path = "../atlas-proposition", features = ["schema"] }
+atlas-predictive-uncertainty = { path = "../atlas-predictive-uncertainty", features = ["schema"] }
+atlas-training-dynamics = { path = "../atlas-training-dynamics", features = ["schema"] }
+atlas-attribution = { path = "../atlas-attribution", features = ["schema"] }
+atlas-representation-geometry = { path = "../atlas-representation-geometry", features = ["schema"] }
+atlas-alignment-state = { path = "../atlas-alignment-state", features = ["schema"] }
+atlas-layerwise-prediction = { path = "../atlas-layerwise-prediction", features = ["schema"] }
+atlas-sparse-features = { path = "../atlas-sparse-features", features = ["schema"] }
+atlas-input-attribution = { path = "../atlas-input-attribution", features = ["schema"] }
+atlas-aderr = { path = "../atlas-aderr", features = ["schema"] }
+atlas-krylov = { path = "../atlas-krylov", features = ["schema"] }
+atlas-fftcount = { path = "../atlas-fftcount", features = ["schema"] }
+atlas-sketch = { path = "../atlas-sketch", features = ["schema"] }
+atlas-order = { path = "../atlas-order", features = ["schema"] }
+atlas-spectrum = { path = "../atlas-spectrum", features = ["schema"] }
+atlas-revision = { path = "../atlas-revision", features = ["schema"] }
+atlas-sufficiency = { path = "../atlas-sufficiency", features = ["schema"] }
+atlas-errorbudget = { path = "../atlas-errorbudget", features = ["schema"] }
+atlas-behavior-contract = { path = "../atlas-behavior-contract", features = ["schema"] }
+atlas-access-level = { path = "../atlas-access-level", features = ["schema"] }
+serde_json = { workspace = true }

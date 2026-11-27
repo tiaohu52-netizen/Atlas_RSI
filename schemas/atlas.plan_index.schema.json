@@ -1,0 +1,38 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "Inverted index `output schema -> operation ids`, built from the same registration data the planner uses.",
+  "properties": {
+    "by_output": {
+      "additionalProperties": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "default": {},
+      "description": "Sorted operation ids per output schema.",
+      "type": "object"
+    },
+    "catalog_digest": {
+      "description": "Catalog digest this projection belongs to.",
+      "type": "string"
+    },
+    "operations": {
+      "default": 0,
+      "description": "Number of operations admitted into the projection.",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "schema": {
+      "description": "Schema id; must equal [`SCHEMA_PLAN_INDEX`].",
+      "type": "string"
+    }
+  },
+  "required": [
+    "catalog_digest",
+    "schema"
+  ],
+  "title": "PlanIndex",
+  "type": "object"
+}

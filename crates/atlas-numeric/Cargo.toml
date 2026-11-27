@@ -1,0 +1,24 @@
+[package]
+name = "atlas-numeric"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "浮点语义与归约可重现性：归约误差界、深度记账与位级可重现证书；零模型、零 payload"
+
+# 依赖纪律与 atlas-weights / atlas-spectral 一致：serde / serde_json / schemars。
+# 数学定义落在公式语言（crates/atlas-formula/formulas/numeric.atlas）与本 crate 的
+# 纯函数里；本 crate 不读任何矩阵 payload，也不加载任何模型。
+[features]
+default = ["schema"]
+schema = ["dep:schemars"]
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+schemars = { workspace = true, optional = true }
+atlas-formula = { path = "../atlas-formula" }
+atlas-compute = { path = "../atlas-compute" }
+
+[dev-dependencies]
+serde_json = { workspace = true }

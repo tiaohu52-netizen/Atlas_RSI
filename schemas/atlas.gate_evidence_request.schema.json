@@ -1,0 +1,129 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "EvidenceSource": {
+      "description": "一条上游证据：为哪条需求作证、哪类产物、指针、以及**产物本体**。\n\n`artifact` 内嵌上游产物原文（不是路径），使规则能脱离外部文件独立复算； `axis` 只在 `kind = foundry.axis_twins` 时被消费（声明这份孪生报告为哪个轴作证）。",
+      "properties": {
+        "artifact": {
+          "description": "上游产物本体（按 kind 反序列化后跑该 crate 自己的判定核）。"
+        },
+        "axis": {
+          "description": "孪生报告为哪个轴作证；`kind = foundry.axis_twins` 时必须非空。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "kind": {
+          "description": "产物种类（[`EVIDENCE_SOURCE_KINDS`] 之一）。",
+          "type": "string"
+        },
+        "reference": {
+          "description": "证据指针（session / artifact / 组件调用），非空。",
+          "type": "string"
+        },
+        "requirement": {
+          "description": "对应的证据需求（必须出现在提案的 `evidence_requirements` 里）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "artifact",
+        "kind",
+        "reference",
+        "requirement"
+      ],
+      "type": "object"
+    },
+    "ImprovementProposal": {
+      "description": "`atlas.improvement_proposal/1` 根对象：一份外部 / 内核改进提案。",
+      "properties": {
+        "authority": {
+          "description": "权威：永远是 `proposal`。",
+          "type": "string"
+        },
+        "claimed_effect": {
+          "description": "声明效果（人话，提案者主张）。",
+          "type": "string"
+        },
+        "equivalence_risk": {
+          "description": "等价性风险（可能破坏什么）。",
+          "type": "string"
+        },
+        "evidence_requirements": {
+          "description": "证据需求（证据检查要收集哪些证据；非空）。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "id": {
+          "description": "提案 id。",
+          "type": "string"
+        },
+        "provenance": {
+          "description": "出处。",
+          "type": "string"
+        },
+        "schema": {
+          "description": "格式版本。",
+          "type": "string"
+        },
+        "target": {
+          "description": "改进对象（artifact / 内核组件 id）。",
+          "type": "string"
+        },
+        "target_kind": {
+          "description": "对象种类（[`TARGET_KINDS`] 之一）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "authority",
+        "claimed_effect",
+        "equivalence_risk",
+        "evidence_requirements",
+        "id",
+        "provenance",
+        "schema",
+        "target",
+        "target_kind"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "`atlas.gate_evidence_request/1` 根对象：提案 + 逐条上游产物。",
+  "properties": {
+    "proposal": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ImprovementProposal"
+        }
+      ],
+      "description": "待收集证据的改进提案（提供需求清单与顺序）。"
+    },
+    "provenance": {
+      "description": "出处。",
+      "type": "string"
+    },
+    "schema": {
+      "description": "格式版本。",
+      "type": "string"
+    },
+    "sources": {
+      "default": [],
+      "description": "上游证据（同一需求可以有多条；聚合规则见 [`collect_gate_evidence`]）。",
+      "items": {
+        "$ref": "#/definitions/EvidenceSource"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "proposal",
+    "provenance",
+    "schema"
+  ],
+  "title": "GateEvidenceRequest",
+  "type": "object"
+}

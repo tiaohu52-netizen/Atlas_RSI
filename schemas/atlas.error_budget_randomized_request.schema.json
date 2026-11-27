@@ -1,0 +1,241 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "ConcentrationDecl": {
+      "description": "集中不等式声明。",
+      "properties": {
+        "epsilon": {
+          "description": "偏离 ε。",
+          "format": "double",
+          "type": "number"
+        },
+        "inequality": {
+          "description": "不等式：`\"hoeffding\"` / `\"bernstein\"` / `\"bennett\"` / `\"azuma\"` / `\"markov\"` / `\"chebyshev\"`。",
+          "type": "string"
+        },
+        "n": {
+          "description": "样本数。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "scheme": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/SchemeDecl"
+            }
+          ],
+          "description": "采样方案。"
+        }
+      },
+      "required": [
+        "epsilon",
+        "inequality",
+        "n",
+        "scheme"
+      ],
+      "type": "object"
+    },
+    "HashDecl": {
+      "description": "通用哈希族声明。",
+      "properties": {
+        "bits": {
+          "description": "摘要位数。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "cert_kind": {
+          "description": "来源强度：`\"proven\"` / `\"conjectured\"` / `\"sampled\"`。",
+          "type": "string"
+        },
+        "family": {
+          "description": "族：`\"carter_wegman\"` / `\"polynomial\"` / `\"multiply_shift\"`。",
+          "type": "string"
+        },
+        "n_keys": {
+          "description": "键数。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "t": {
+          "description": "至少 t 次碰撞的概率（可选）。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "target_error": {
+          "description": "目标碰撞概率。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "bits",
+        "cert_kind",
+        "family",
+        "n_keys",
+        "target_error"
+      ],
+      "type": "object"
+    },
+    "SchemeDecl": {
+      "description": "采样方案声明（全部由调用方声明，无默认）。",
+      "properties": {
+        "bound": {
+          "description": "单样本绝对值上界 M（Bernstein / Bennett / Chebyshev 松界）。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "expectation": {
+          "description": "单样本期望（Markov）。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "independence": {
+          "description": "独立性口径：`\"declared\"` / `\"not_assumed\"`。",
+          "type": "string"
+        },
+        "martingale_difference": {
+          "description": "鞅差上界（Azuma）。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "per_sample_range": {
+          "description": "单样本取值范围（Hoeffding）。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "variance": {
+          "description": "单样本方差上界（Bernstein / Bennett / Chebyshev）。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "independence"
+      ],
+      "type": "object"
+    },
+    "YaoDecl": {
+      "description": "Yao 极小极大声明。",
+      "properties": {
+        "distribution": {
+          "description": "输入分布。",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "min_deterministic_cost": {
+          "description": "每个输入上最优确定性算法的代价。",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "randomized_worst_case": {
+          "description": "某个随机算法的最坏期望代价（可选，用于检验下界）。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "tolerance": {
+          "description": "归一 / 检验容差。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "distribution",
+        "min_deterministic_cost"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "请求（输入端口 `atlas.error_budget_randomized_request/1`）。",
+  "properties": {
+    "concentration": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/ConcentrationDecl"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "集中不等式声明。"
+    },
+    "hash": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/HashDecl"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "通用哈希声明。"
+    },
+    "id": {
+      "description": "预算 id。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "mode": {
+      "description": "模式：`\"hash\"` / `\"concentration\"` / `\"yao\"`。",
+      "type": "string"
+    },
+    "schema": {
+      "description": "契约标识。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "yao": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/YaoDecl"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Yao 声明。"
+    }
+  },
+  "required": [
+    "mode"
+  ],
+  "title": "ErrorBudgetRequest",
+  "type": "object"
+}

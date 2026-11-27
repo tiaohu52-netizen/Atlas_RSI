@@ -1,0 +1,48 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "atlas-runtime"
+version = "0.1.0"
+description = "模型空间组件（纯引擎）：任意权重 → 模型自己声明自己 → 自己剖开自己 → 结构化读数 + 人话"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Apache-2.0" }
+
+dynamic = ["dependencies"]
+
+[project.optional-dependencies]
+# 保留既有调用方使用的 extras 名称；重型深度学习推理/训练后端按需安装。
+# GGUF 解码器由调用方通过 ATLAS_ENGINE_DIR 提供。
+torch = ["torch>=2.1"]
+hf = ["torch>=2.1", "transformers>=4.40"]
+bonsai2 = ["numpy>=1.24"]
+stats = ["scipy"]
+adapters = ["peft"]
+cuda-loop = ["triton; platform_system == 'Linux'"]
+parquet = ["pyarrow"]
+onnx = ["onnx>=1.17"]
+symbolic = ["sympy", "mpmath"]
+full = ["torch>=2.1", "transformers>=4.40", "scipy", "peft", "pyarrow", "onnx>=1.17", "sympy", "mpmath"]
+
+[tool.setuptools]
+package-dir = { atlas_runtime = "." }
+packages = [
+  "atlas_runtime", "atlas_runtime.adapters", "atlas_runtime.channels",
+  "atlas_runtime.checks", "atlas_runtime.commands", "atlas_runtime.contract",
+  "atlas_runtime.contract.generated", "atlas_runtime.criteria", "atlas_runtime.evidence",
+  "atlas_runtime.forward_cache_providers", "atlas_runtime.forward_projections",
+  "atlas_runtime.execution", "atlas_runtime.index", "atlas_runtime.joint", "atlas_runtime.nodes",
+  "atlas_runtime.probes", "atlas_runtime.resident_methods", "atlas_runtime.schema",
+  "atlas_runtime.specimens", "atlas_runtime.specimens.continuous",
+  "atlas_runtime.specimens.hf_kv_twins", "atlas_runtime.specimens.papers",
+]
+
+[tool.setuptools.dynamic]
+dependencies = { file = ["requirements.txt"] }
+
+[tool.setuptools.package-data]
+atlas_runtime = ["*.json", "data/*.json", "schema/*.json", "fixtures/*"]
+"atlas_runtime.adapters" = ["*.json"]
+"atlas_runtime.contract.generated" = ["*.json"]

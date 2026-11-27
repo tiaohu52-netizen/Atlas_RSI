@@ -1,0 +1,349 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "KillrateCheck": {
+      "description": "一条杀伤率结果。",
+      "properties": {
+        "check": {
+          "description": "检查标识（`family.mutation`）。",
+          "type": "string"
+        },
+        "detail": {
+          "default": null,
+          "description": "跳过原因。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "evidence": {
+          "default": null,
+          "description": "规则给出的第一条违例（证据）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "family": {
+          "description": "报告族（math / declare / emergent / cast / twins / chain）。",
+          "type": "string"
+        },
+        "mutation": {
+          "default": null,
+          "description": "注入的变体说明。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "verdict": {
+          "description": "`killed` / `vacuous` / `skipped`。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "check",
+        "family",
+        "verdict"
+      ],
+      "type": "object"
+    },
+    "KillrateCounts": {
+      "description": "`atlas.foundry_killrate/1` 计数。",
+      "properties": {
+        "checks": {
+          "description": "变体总数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "killed": {
+          "description": "被规则杀掉的变体数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "skipped": {
+          "description": "夹具不适用而跳过的变体数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "vacuous": {
+          "description": "规则放行的变体数（检查空转）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "checks",
+        "killed",
+        "skipped",
+        "vacuous"
+      ],
+      "type": "object"
+    },
+    "KillrateFamilySummary": {
+      "description": "一个规则族的杀伤率汇总行。",
+      "properties": {
+        "checks": {
+          "description": "该族变体总数（= killed + vacuous + skipped）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "family": {
+          "description": "族名（调用方声明的口径，核不硬编码）。",
+          "type": "string"
+        },
+        "killed": {
+          "description": "被裁判杀掉的变体数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "reports": {
+          "description": "该族的报告来源标识（升序去重，取自台账的 `reports[family]`）。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "skipped": {
+          "description": "夹具不适用而跳过的变体数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "vacuous": {
+          "description": "裁判放行的变体数（空转；必须为 0 才算有杀伤力）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "vacuous_pointers": {
+          "description": "空转检查标识（升序去重；必须与台账里 verdict=vacuous 的检查一一对应）。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "checks",
+        "family",
+        "killed",
+        "reports",
+        "skipped",
+        "vacuous",
+        "vacuous_pointers"
+      ],
+      "type": "object"
+    },
+    "KillrateReport": {
+      "description": "`atlas.foundry_killrate/1` 根对象：错误读数注入后每类检查的杀伤情况。",
+      "properties": {
+        "checks": {
+          "description": "逐变体结果。",
+          "items": {
+            "$ref": "#/definitions/KillrateCheck"
+          },
+          "type": "array"
+        },
+        "counts": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/KillrateCounts"
+            }
+          ],
+          "description": "计数。"
+        },
+        "generator": {
+          "description": "生产者脚本。",
+          "type": "string"
+        },
+        "generator_version": {
+          "description": "生产者版本。",
+          "type": "string"
+        },
+        "reports": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {},
+          "description": "各报告族到报告路径的对照。",
+          "type": "object"
+        },
+        "schema": {
+          "description": "格式版本。",
+          "type": "string"
+        },
+        "vacuous": {
+          "default": [],
+          "description": "被放行的检查（必须为空才算有杀伤力）。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "checks",
+        "counts",
+        "generator",
+        "generator_version",
+        "schema"
+      ],
+      "type": "object"
+    },
+    "KillrateSummaryCounts": {
+      "description": "汇总计数（守恒账：逐族之和 = 总计数）。",
+      "properties": {
+        "checks": {
+          "description": "逐族变体总数之和。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "families": {
+          "description": "有台账的声明族数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "killed": {
+          "description": "逐族 killed 之和。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "reports": {
+          "description": "内嵌台账份数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "skipped": {
+          "description": "逐族 skipped 之和。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "vacuous": {
+          "description": "逐族 vacuous 之和。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "checks",
+        "families",
+        "killed",
+        "reports",
+        "skipped",
+        "vacuous"
+      ],
+      "type": "object"
+    },
+    "KillrateSummaryRequest": {
+      "description": "汇总请求：调用方声明收口范围 + 已产出的逐族台账。",
+      "properties": {
+        "declared_families": {
+          "description": "本轮要收口的族名（非空、不重复；核不硬编码族名单）。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "provenance": {
+          "description": "出处（调用方声明，非空）。",
+          "type": "string"
+        },
+        "reports": {
+          "description": "已产出的杀伤率台账（每份必须自洽，核不替它修计数）。",
+          "items": {
+            "$ref": "#/definitions/KillrateReport"
+          },
+          "type": "array"
+        },
+        "schema": {
+          "description": "格式版本（[`SCHEMA_KILLRATE_SUMMARY_REQUEST`]）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "declared_families",
+        "provenance",
+        "reports",
+        "schema"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "`atlas.foundry_killrate_summary/1` 根对象。",
+  "properties": {
+    "all_vacuous_zero": {
+      "description": "只有「声明族非空 + 无缺报告族 + 各族 vacuous 全为 0」才为 true。",
+      "type": "boolean"
+    },
+    "counts": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/KillrateSummaryCounts"
+        }
+      ],
+      "description": "计数守恒账。"
+    },
+    "declared_families": {
+      "description": "本轮声明的族（等于请求声明，顺序保留）。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "families": {
+      "description": "逐族汇总（只含声明族里有检查的族，按声明顺序）。",
+      "items": {
+        "$ref": "#/definitions/KillrateFamilySummary"
+      },
+      "type": "array"
+    },
+    "provenance": {
+      "description": "出处（等于请求出处）。",
+      "type": "string"
+    },
+    "request": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/KillrateSummaryRequest"
+        }
+      ],
+      "description": "内嵌请求（独立复算的唯一输入）。"
+    },
+    "schema": {
+      "description": "格式版本（[`SCHEMA_KILLRATE_SUMMARY`]）。",
+      "type": "string"
+    },
+    "uncovered_families": {
+      "description": "声明了却没有台账检查的族（点名；缺报告不得算通过）。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "all_vacuous_zero",
+    "counts",
+    "declared_families",
+    "families",
+    "provenance",
+    "request",
+    "schema",
+    "uncovered_families"
+  ],
+  "title": "KillrateSummary",
+  "type": "object"
+}

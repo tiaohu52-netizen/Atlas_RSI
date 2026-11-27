@@ -1,0 +1,87 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "TruthRow": {
+      "description": "一条种植真值。",
+      "properties": {
+        "derivation": {
+          "description": "推导说明（人话，可选）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "expected_value": {
+          "description": "期望值。",
+          "format": "double",
+          "type": "number"
+        },
+        "location": {
+          "description": "位置（张量名 / 模块名 / `layer0.head0`）。",
+          "type": "string"
+        },
+        "quantity": {
+          "description": "量的名字（如 `head0_output_norm`、`function_vector_norm`、`top_singular_value`）。",
+          "type": "string"
+        },
+        "tolerance": {
+          "description": "容差（必须 > 0；0 表示没有可声明来源，按未定义处理）。",
+          "format": "double",
+          "type": "number"
+        },
+        "tolerance_source": {
+          "description": "容差来源（公式名 / 浮点界 / 声明字段路径）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "expected_value",
+        "location",
+        "quantity",
+        "tolerance",
+        "tolerance_source"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "`atlas.planted_truth/1` 根对象。",
+  "properties": {
+    "generator": {
+      "description": "生产者名。",
+      "type": "string"
+    },
+    "generator_version": {
+      "description": "生产者版本。",
+      "type": "string"
+    },
+    "rows": {
+      "description": "真值行。",
+      "items": {
+        "$ref": "#/definitions/TruthRow"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "description": "格式版本。",
+      "type": "string"
+    },
+    "spec_digest": {
+      "description": "规格文件摘要（sha256）。",
+      "type": "string"
+    },
+    "spec_id": {
+      "description": "对应规格 id。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "generator",
+    "generator_version",
+    "rows",
+    "schema",
+    "spec_digest",
+    "spec_id"
+  ],
+  "title": "PlantedTruth",
+  "type": "object"
+}

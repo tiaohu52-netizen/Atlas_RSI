@@ -1,0 +1,3984 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "Accounting": {
+      "description": "比特记账口径：全部来自请求声明（不同存储方案给不同口径，不写成代码常数）。",
+      "properties": {
+        "opcode_bits": {
+          "description": "每个原语 op 的 opcode 比特数。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "scale_bits": {
+          "description": "每个常数因子的比特数。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "seed_bits": {
+          "description": "随机基座种子的比特数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "weight_bits": {
+          "description": "每个权重字的比特数（bf16 口径 = 16）。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "opcode_bits",
+        "scale_bits",
+        "seed_bits",
+        "weight_bits"
+      ],
+      "type": "object"
+    },
+    "ArtifactDependency": {
+      "description": "一个工件对仪器面的依赖声明（**数据驱动**：面→工件的依赖由调用方声明，核不硬编码）。",
+      "properties": {
+        "id": {
+          "description": "工件 id（计划缓存 / 闭包见证 / 规律有效性记录等）。",
+          "type": "string"
+        },
+        "kind": {
+          "description": "工件种类（开放词表，由调用方命名）。",
+          "type": "string"
+        },
+        "requires": {
+          "description": "该工件有效性所依赖的仪器面（[`INSTRUMENT_FACES`] 子集，非空）。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "requires"
+      ],
+      "type": "object"
+    },
+    "AspectScan": {
+      "description": "一条二阶扫描声明：一轮独立的三段隔离涌现实验，只换长宽比。",
+      "properties": {
+        "aspect_ratio": {
+          "description": "该扫描声明的长宽比（覆盖请求级 `aspect_ratio`）。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "calibration_widths": {
+          "description": "该轮自己的只拟合宽度。",
+          "items": {
+            "format": "uint",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "dev_widths": {
+          "description": "该轮自己的选式宽度。",
+          "items": {
+            "format": "uint",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "sealed_widths": {
+          "description": "该轮自己的裁决宽度。",
+          "items": {
+            "format": "uint",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "seed_offset": {
+          "description": "主种子 XOR 的派生偏移；扫描之间矩阵相互独立。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "aspect_ratio",
+        "calibration_widths",
+        "dev_widths",
+        "sealed_widths",
+        "seed_offset"
+      ],
+      "type": "object"
+    },
+    "AspectScanConclusion": {
+      "description": "一条二阶扫描结论：内嵌该比的完整子报告 + 提取出的幂律指数。",
+      "properties": {
+        "aspect_ratio": {
+          "description": "该扫描的长宽比（回显声明）。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "power_law_exponents": {
+          "additionalProperties": {
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "description": "族 × 指标 → 该轮 dev 选出 power_law 时的指数 `alpha`； 选出其它形式或被拒时为 None（缺事实，不补 0）。",
+          "type": "object"
+        },
+        "report": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/EmergenceReport"
+            }
+          ],
+          "description": "该比的完整涌现报告；子请求的 `aspect_scans` 恒为空（不递归）。"
+        }
+      },
+      "required": [
+        "aspect_ratio",
+        "power_law_exponents",
+        "report"
+      ],
+      "type": "object"
+    },
+    "AtlasProgress": {
+      "description": "Atlas 在一个有效挑战上的实际改进与旧能力保持读数。",
+      "properties": {
+        "accepted": {
+          "description": "双门是否接受冠军。",
+          "type": "boolean"
+        },
+        "final_sealed": {
+          "description": "新捕获上的末端 sealed 通过率。",
+          "format": "double",
+          "type": "number"
+        },
+        "regression_after": {
+          "description": "初始回归集上的候选冠军通过率。",
+          "format": "double",
+          "type": "number"
+        },
+        "regression_before": {
+          "description": "初始回归集上的起始通过率。",
+          "format": "double",
+          "type": "number"
+        },
+        "regression_retained": {
+          "description": "旧能力是否保持。",
+          "type": "boolean"
+        },
+        "retained_champion": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/RsiInstrument"
+            }
+          ],
+          "description": "实际保留的冠军；回滚时等于轮首冠军。"
+        },
+        "rsi_report": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/RsiReport"
+            }
+          ],
+          "description": "完整 RSI 证据。"
+        },
+        "sealed_gain": {
+          "description": "新捕获上的 sealed 增量。",
+          "format": "double",
+          "type": "number"
+        },
+        "starting_sealed": {
+          "description": "新捕获上的起始 sealed 通过率。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "accepted",
+        "final_sealed",
+        "regression_after",
+        "regression_before",
+        "regression_retained",
+        "retained_champion",
+        "rsi_report",
+        "sealed_gain",
+        "starting_sealed"
+      ],
+      "type": "object"
+    },
+    "BaseCodec": {
+      "description": "基础编码器。",
+      "oneOf": [
+        {
+          "description": "每参数一个真实 BF16 code。",
+          "properties": {
+            "kind": {
+              "enum": [
+                "bf16"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "分组仿射整数码，BF16 scale 与 zero-point，codes 按位打包。",
+          "properties": {
+            "bits": {
+              "description": "每 code 位数，支持 2..=8。",
+              "format": "uint32",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "group_size": {
+              "description": "每组参数数。",
+              "format": "uint",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "kind": {
+              "enum": [
+                "group_affine"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "bits",
+            "group_size",
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "一维 Lloyd codebook，BF16 centroids，indices 按位打包。",
+          "properties": {
+            "clusters": {
+              "description": "质心数。",
+              "format": "uint",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "iterations": {
+              "description": "实际 Lloyd 迭代数。",
+              "format": "uint32",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "kind": {
+              "enum": [
+                "codebook"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "clusters",
+            "iterations",
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "截断 SVD 低秩近似：存 U_r/S_r/V_r 的 BF16 因子，重建 U_r·diag(S_r)·V_rᵀ。 与残差级复合可补回截断误差；秩 r 的最优性由 Eckart–Young 定理保证。",
+          "properties": {
+            "kind": {
+              "enum": [
+                "low_rank_svd"
+              ],
+              "type": "string"
+            },
+            "rank": {
+              "description": "保留秩（≥1，实际取 min(rank, min(rows,cols))）。",
+              "format": "uint",
+              "minimum": 0.0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "kind",
+            "rank"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "BigramPolicy": {
+      "description": "一个固定词表的 bigram 序列提案器；logits 是可训练参数。",
+      "properties": {
+        "logits": {
+          "additionalProperties": {
+            "items": {
+              "format": "double",
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "description": "上一动作 → 下一动作 logits；包含特殊的序列起点。",
+          "type": "object"
+        },
+        "vocabulary": {
+          "description": "动作词表，顺序与每个 logits 向量一致。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "logits",
+        "vocabulary"
+      ],
+      "type": "object"
+    },
+    "ByteLedger": {
+      "description": "自描述载荷的分项字节账。",
+      "properties": {
+        "centroids": {
+          "description": "codebook centroids。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "codes": {
+          "description": "主 codes / codebook indices / ternary codes。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "indices": {
+          "description": "稀疏残差索引。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "low_rank_factors": {
+          "description": "低秩 SVD 的 U_r/V_r 因子 BF16 字节；非 SVD 编码为 0，序列化省略以保持旧报告字节兼容。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "low_rank_singular_values": {
+          "description": "低秩 SVD 的奇异值 S_r BF16 字节；同上省略。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "metadata": {
+          "description": "压缩计划 canonical JSON 字节。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "residual_values": {
+          "description": "稀疏 BF16 残差值。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "scales": {
+          "description": "分组 scales。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "shape": {
+          "description": "两个 u64 形状字段。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "zero_points": {
+          "description": "仿射 zero-points。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "centroids",
+        "codes",
+        "indices",
+        "metadata",
+        "residual_values",
+        "scales",
+        "shape",
+        "zero_points"
+      ],
+      "type": "object"
+    },
+    "ChallengeProposal": {
+      "description": "一份可证伪的构造挑战。",
+      "properties": {
+        "comparator": {
+          "description": "比较符：`gt` / `ge` / `lt` / `le`。",
+          "type": "string"
+        },
+        "edits": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "对虚构模型声明的具名编辑。",
+          "type": "object"
+        },
+        "falsifier": {
+          "description": "人读证伪条件；机器判定由 metric/comparator/threshold 重算。",
+          "type": "string"
+        },
+        "id": {
+          "description": "挑战 id。",
+          "type": "string"
+        },
+        "metric": {
+          "description": "观察指标（[`virtual_metric`] 的已注册名称）。",
+          "type": "string"
+        },
+        "target_gap": {
+          "description": "目标能力缺口。",
+          "type": "string"
+        },
+        "threshold": {
+          "description": "预期阈值。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "comparator",
+        "edits",
+        "falsifier",
+        "id",
+        "metric",
+        "target_gap",
+        "threshold"
+      ],
+      "type": "object"
+    },
+    "ChallengeReceipt": {
+      "description": "构造挑战回执。",
+      "properties": {
+        "after_metric": {
+          "description": "修改后指标。",
+          "format": "double",
+          "type": "number"
+        },
+        "already_expressed": {
+          "description": "修改前是否已满足，防止把已有能力冒充新缺口。",
+          "type": "boolean"
+        },
+        "before_metric": {
+          "description": "修改前指标。",
+          "format": "double",
+          "type": "number"
+        },
+        "candidate_spec_digest": {
+          "description": "修改后模型摘要。",
+          "type": "string"
+        },
+        "challenge_id": {
+          "description": "挑战 id。",
+          "type": "string"
+        },
+        "expectation_satisfied": {
+          "description": "修改后是否满足声明预期。",
+          "type": "boolean"
+        },
+        "reason": {
+          "description": "具名原因。",
+          "type": "string"
+        },
+        "status": {
+          "description": "`accepted_valid_gap` / `already_expressed` / `refuted` / `invalid` / `no_op`。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "after_metric",
+        "already_expressed",
+        "before_metric",
+        "candidate_spec_digest",
+        "challenge_id",
+        "expectation_satisfied",
+        "reason",
+        "status"
+      ],
+      "type": "object"
+    },
+    "CoevolutionReport": {
+      "description": "共进化报告。",
+      "properties": {
+        "accepted_atlas_improvements": {
+          "description": "被双门接受的 Atlas 改进数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "accepted_challenges": {
+          "description": "被 dev 与 sealed 同时接受的新挑战数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "action_boundary": {
+          "description": "动作边界：实验内冠军换代，不修改仓库代码或外部模型。",
+          "type": "string"
+        },
+        "atlas_projection": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/ProjectionReport"
+            }
+          ],
+          "description": "Atlas 修复轨迹的投影与 SFT。"
+        },
+        "coevolution_digest": {
+          "description": "报告摘要。",
+          "type": "string"
+        },
+        "constructor_projection": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/ProjectionReport"
+            }
+          ],
+          "description": "虚构模型构造轨迹的投影与 SFT。"
+        },
+        "final_certificate": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/VirtualModelCertificate"
+            }
+          ],
+          "description": "最终虚构模型证书。"
+        },
+        "initial_certificate": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/VirtualModelCertificate"
+            }
+          ],
+          "description": "初始虚构模型证书。"
+        },
+        "open_atlas_gaps": {
+          "description": "虚构模型已暴露、但 Atlas 尚未闭合的缺口数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "request": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/CoevolutionRequest"
+            }
+          ],
+          "description": "内嵌请求。"
+        },
+        "rounds": {
+          "description": "逐挑战回执。",
+          "items": {
+            "$ref": "#/definitions/CoevolutionRound"
+          },
+          "type": "array"
+        },
+        "schema": {
+          "description": "契约 id。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "accepted_atlas_improvements",
+        "accepted_challenges",
+        "action_boundary",
+        "atlas_projection",
+        "coevolution_digest",
+        "constructor_projection",
+        "final_certificate",
+        "initial_certificate",
+        "open_atlas_gaps",
+        "request",
+        "rounds",
+        "schema"
+      ],
+      "type": "object"
+    },
+    "CoevolutionRequest": {
+      "description": "一次共进化实验的完整请求。",
+      "properties": {
+        "candidates_per_round": {
+          "description": "每轮候选预算。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "challenges": {
+          "description": "构造器本轮可选择的挑战序列；每个都带可证伪预期。",
+          "items": {
+            "$ref": "#/definitions/ChallengeProposal"
+          },
+          "type": "array"
+        },
+        "initial_model": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/VirtualModelSpec"
+            }
+          ],
+          "description": "初始虚构模型。"
+        },
+        "projection": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/ProjectionConfig"
+            }
+          ],
+          "description": "轨迹投影与 SFT 配置。"
+        },
+        "rsi_rounds": {
+          "description": "每个被接受挑战上的 Atlas 改进轮数。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "schema": {
+          "description": "契约 id。",
+          "type": "string"
+        },
+        "seed": {
+          "description": "全局种子。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "split": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/RsiSplitSizes"
+            }
+          ],
+          "description": "Atlas 捕获规模。"
+        }
+      },
+      "required": [
+        "candidates_per_round",
+        "challenges",
+        "initial_model",
+        "projection",
+        "rsi_rounds",
+        "schema",
+        "seed",
+        "split"
+      ],
+      "type": "object"
+    },
+    "CoevolutionRound": {
+      "description": "一个构造挑战的 dev/sealed 回执与 Atlas 响应。",
+      "properties": {
+        "atlas": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/AtlasProgress"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "双侧接受挑战后才有 Atlas 响应。"
+        },
+        "challenge": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/ChallengeProposal"
+            }
+          ],
+          "description": "挑战本体。"
+        },
+        "dev_receipt": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/ChallengeReceipt"
+            }
+          ],
+          "description": "dev 回执。"
+        },
+        "sealed_receipt": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/ChallengeReceipt"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "独立 sealed 回执；dev 已驳回时不消耗 sealed 计算。"
+        }
+      },
+      "required": [
+        "challenge",
+        "dev_receipt"
+      ],
+      "type": "object"
+    },
+    "CompressionMeasurement": {
+      "description": "一个计划在一张张量上的实际重构读数。",
+      "properties": {
+        "bits_per_parameter": {
+          "description": "实际总 bits / 原参数数（包含全部元数据）。",
+          "format": "double",
+          "type": "number"
+        },
+        "byte_ratio_vs_bf16": {
+          "description": "相对同尺寸 BF16 载荷的字节比；不是理论压缩率。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "encode_value_visits": {
+          "description": "编码器实际访问 value 的次数（不是 FLOPs）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "exact_elements": {
+          "description": "f64 位级完全相同的元素数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "ledger": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/ByteLedger"
+            }
+          ],
+          "description": "分项字节账。"
+        },
+        "max_abs_error": {
+          "description": "最大绝对重构误差。",
+          "format": "double",
+          "type": "number"
+        },
+        "original_energy": {
+          "description": "原值平方和，供跨张量聚合。",
+          "format": "double",
+          "type": "number"
+        },
+        "payload_sha256": {
+          "description": "实际载荷 SHA-256。",
+          "type": "string"
+        },
+        "plan_id": {
+          "description": "计划 id。",
+          "type": "string"
+        },
+        "reconstructed_digest": {
+          "description": "实际重构向量的内容摘要。",
+          "type": "string"
+        },
+        "relative_frobenius_error": {
+          "description": "`||重构-原值||_F / ||原值||_F`；零能量原值时为 None。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "rmse": {
+          "description": "重构 RMSE。",
+          "format": "double",
+          "type": "number"
+        },
+        "squared_error": {
+          "description": "平方误差和，供跨张量聚合。",
+          "format": "double",
+          "type": "number"
+        },
+        "total_bytes": {
+          "description": "实际载荷字节数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "bits_per_parameter",
+        "encode_value_visits",
+        "exact_elements",
+        "ledger",
+        "max_abs_error",
+        "original_energy",
+        "payload_sha256",
+        "plan_id",
+        "reconstructed_digest",
+        "rmse",
+        "squared_error",
+        "total_bytes"
+      ],
+      "type": "object"
+    },
+    "CompressionPlan": {
+      "description": "一个可组合的压缩计划。",
+      "properties": {
+        "base": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/BaseCodec"
+            }
+          ],
+          "description": "基础编码。"
+        },
+        "id": {
+          "description": "稳定计划 id。",
+          "type": "string"
+        },
+        "residual": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/ResidualCodec"
+            }
+          ],
+          "description": "残差编码。"
+        }
+      },
+      "required": [
+        "base",
+        "id",
+        "residual"
+      ],
+      "type": "object"
+    },
+    "EmergenceFamily": {
+      "description": "一个可控参数矩阵族。",
+      "properties": {
+        "density": {
+          "description": "sparse-sign 族的非零密度。",
+          "format": "double",
+          "type": "number"
+        },
+        "kind": {
+          "description": "`iid_gaussian` / `low_rank_plus_noise` / `sparse_sign` / `toeplitz` / `product_ab` / `block_diagonal_moe`。",
+          "type": "string"
+        },
+        "name": {
+          "description": "族 id。",
+          "type": "string"
+        },
+        "noise_scale": {
+          "description": "low-rank 族的噪声尺度。",
+          "format": "double",
+          "type": "number"
+        },
+        "planted_rank": {
+          "description": "low-rank / product_ab 的植入秩（或内维）；block_diagonal_moe 的专家数；其它族忽略但保留声明。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "density",
+        "kind",
+        "name",
+        "noise_scale",
+        "planted_rank"
+      ],
+      "type": "object"
+    },
+    "EmergenceReport": {
+      "description": "尺度统计报告。",
+      "properties": {
+        "aspect_scans": {
+          "description": "二阶扫描结论（内嵌完整子报告，可独立复算）；空 = 未声明扫描。",
+          "items": {
+            "$ref": "#/definitions/AspectScanConclusion"
+          },
+          "type": "array"
+        },
+        "compression_probes": {
+          "description": "实际压缩探针次数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "conclusions": {
+          "description": "各族各指标的公式结论。",
+          "items": {
+            "$ref": "#/definitions/ScalingConclusion"
+          },
+          "type": "array"
+        },
+        "emergence_digest": {
+          "description": "报告摘要。",
+          "type": "string"
+        },
+        "exponent_meta_laws": {
+          "description": "二阶律：幂律指数随 ln(长宽比) 的线性拟合 + 留一交叉验证； 只在 ≥3 个扫描且对应族 × 指标 ≥3 个可提取指数时给出。",
+          "items": {
+            "$ref": "#/definitions/ExponentMetaLaw"
+          },
+          "type": "array"
+        },
+        "observations": {
+          "description": "实际矩阵观测。",
+          "items": {
+            "$ref": "#/definitions/ScaleObservation"
+          },
+          "type": "array"
+        },
+        "request": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/EmergenceRequest"
+            }
+          ],
+          "description": "内嵌请求。"
+        },
+        "schema": {
+          "description": "契约 id。",
+          "type": "string"
+        },
+        "spectral_evaluations": {
+          "description": "实际谱分解次数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "compression_probes",
+        "conclusions",
+        "emergence_digest",
+        "observations",
+        "request",
+        "schema",
+        "spectral_evaluations"
+      ],
+      "type": "object"
+    },
+    "EmergenceRequest": {
+      "description": "跨尺度公式发现请求。",
+      "properties": {
+        "aspect_ratio": {
+          "description": "矩阵列为 `rows × aspect_ratio`，参数量为二者乘积。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "aspect_scans": {
+          "description": "二阶扫描声明：固定其余配置、只换长宽比的独立涌现轮（R10）。\n\n空 = 主轮只跑请求级 `aspect_ratio`（既有语义，字节不变）； 非空 = 每个扫描各自成一轮完整三段隔离实验，其幂律指数构成 「指数随长宽比变化」的二阶律数据点。`skip_serializing_if` 保住 既有产物的字节兼容（整机 digest 不漂移）。",
+          "items": {
+            "$ref": "#/definitions/AspectScan"
+          },
+          "type": "array"
+        },
+        "bootstrap_ci": {
+          "description": "是否对 sealed gain 做 bootstrap 95% 置信区间（R25）。默认 false 且序列化省略， 保住既有产物字节兼容；true 时结论附 CI 低/高界与重采样数。",
+          "type": "boolean"
+        },
+        "calibration_widths": {
+          "description": "只用于拟合的较小宽度。",
+          "items": {
+            "format": "uint",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "dev_widths": {
+          "description": "只用于选式的中间宽度。",
+          "items": {
+            "format": "uint",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "families": {
+          "description": "至少一个显式族。",
+          "items": {
+            "$ref": "#/definitions/EmergenceFamily"
+          },
+          "type": "array"
+        },
+        "min_sealed_gain": {
+          "description": "sealed 相对常数零模型的最低 RMSE 降幅。",
+          "format": "double",
+          "type": "number"
+        },
+        "probe_plan": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/CompressionPlan"
+            }
+          ],
+          "description": "量化误差目标使用的真实复合压缩计划。"
+        },
+        "replicates": {
+          "description": "每个宽度、族、split 的独立矩阵数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "schema": {
+          "description": "契约 id。",
+          "type": "string"
+        },
+        "sealed_widths": {
+          "description": "只用于最终裁决的未见过宽度。",
+          "items": {
+            "format": "uint",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "seed": {
+          "description": "主种子；三个 split 使用派生的独立种子。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "spectral_entropy_floor": {
+          "description": "平滑谱熵的概率下限。",
+          "format": "double",
+          "type": "number"
+        },
+        "spectral_relative_tolerance": {
+          "description": "谱数值秩的相对阈值。",
+          "format": "double",
+          "type": "number"
+        },
+        "spectral_top_k": {
+          "description": "谱请求的 top-k 声明。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "targets": {
+          "description": "声明的统计目标名称集合。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "aspect_ratio",
+        "calibration_widths",
+        "dev_widths",
+        "families",
+        "min_sealed_gain",
+        "probe_plan",
+        "replicates",
+        "schema",
+        "sealed_widths",
+        "seed",
+        "spectral_entropy_floor",
+        "spectral_relative_tolerance",
+        "spectral_top_k",
+        "targets"
+      ],
+      "type": "object"
+    },
+    "ExponentMetaLaw": {
+      "description": "一条二阶律结论：`alpha(r) = slope·ln(r) + intercept`。\n\n诚实边界：数据点是**各扫描 dev 选出的指数**（每个比只一个数）， 点数天然少；泛化判据用留一交叉验证（LOO）RMSE 与拟合 RMSE 并列报告， 不冒充三段隔离的 sealed——要更强的二阶 sealed 需要更多比的扫描轮。",
+      "properties": {
+        "family": {
+          "description": "族 id。",
+          "type": "string"
+        },
+        "fit_rmse": {
+          "description": "全点拟合 RMSE。",
+          "format": "double",
+          "type": "number"
+        },
+        "intercept": {
+          "description": "截距。",
+          "format": "double",
+          "type": "number"
+        },
+        "loo_rmse": {
+          "description": "留一交叉验证 RMSE（每次留出一个比的指数）。",
+          "format": "double",
+          "type": "number"
+        },
+        "points": {
+          "description": "数据点：(长宽比, alpha)。",
+          "items": {
+            "items": [
+              {
+                "format": "uint",
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "format": "double",
+                "type": "number"
+              }
+            ],
+            "maxItems": 2,
+            "minItems": 2,
+            "type": "array"
+          },
+          "type": "array"
+        },
+        "slope": {
+          "description": "斜率（alpha 对 ln(r) 的变化率）。",
+          "format": "double",
+          "type": "number"
+        },
+        "target": {
+          "description": "指标名。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "family",
+        "fit_rmse",
+        "intercept",
+        "loo_rmse",
+        "points",
+        "slope",
+        "target"
+      ],
+      "type": "object"
+    },
+    "FormulaCandidate": {
+      "description": "一个候选公式在三个 split 上的拟合与读数。",
+      "properties": {
+        "calibration_points": {
+          "description": "calibration 有效点数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "coefficients": {
+          "additionalProperties": {
+            "format": "double",
+            "type": "number"
+          },
+          "description": "拟合系数。",
+          "type": "object"
+        },
+        "dev_rmse": {
+          "description": "未参与拟合的 dev RMSE。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "id": {
+          "description": "constant/linear/log_linear/inverse_sqrt/power_law。",
+          "type": "string"
+        },
+        "invalid_reason": {
+          "description": "不适用或拟合失败的显式原因。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sealed_rmse": {
+          "description": "最终 sealed RMSE；只在报告中展示，不参与选择。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "calibration_points",
+        "coefficients",
+        "id"
+      ],
+      "type": "object"
+    },
+    "GateEvidence": {
+      "description": "一条证据需求的判定。",
+      "properties": {
+        "reference": {
+          "description": "证据指针（session / artifact / 组件调用）。",
+          "type": "string"
+        },
+        "requirement": {
+          "description": "对应的证据需求（须出现在提案的 evidence_requirements）。",
+          "type": "string"
+        },
+        "status": {
+          "description": "证据状态（[`EVIDENCE_STATUSES`] 之一）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "reference",
+        "requirement",
+        "status"
+      ],
+      "type": "object"
+    },
+    "ImprovementProposal": {
+      "description": "`atlas.improvement_proposal/1` 根对象：一份外部 / 内核改进提案。",
+      "properties": {
+        "authority": {
+          "description": "权威：永远是 `proposal`。",
+          "type": "string"
+        },
+        "claimed_effect": {
+          "description": "声明效果（人话，提案者主张）。",
+          "type": "string"
+        },
+        "equivalence_risk": {
+          "description": "等价性风险（可能破坏什么）。",
+          "type": "string"
+        },
+        "evidence_requirements": {
+          "description": "证据需求（证据检查要收集哪些证据；非空）。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "id": {
+          "description": "提案 id。",
+          "type": "string"
+        },
+        "provenance": {
+          "description": "出处。",
+          "type": "string"
+        },
+        "schema": {
+          "description": "格式版本。",
+          "type": "string"
+        },
+        "target": {
+          "description": "改进对象（artifact / 内核组件 id）。",
+          "type": "string"
+        },
+        "target_kind": {
+          "description": "对象种类（[`TARGET_KINDS`] 之一）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "authority",
+        "claimed_effect",
+        "equivalence_risk",
+        "evidence_requirements",
+        "id",
+        "provenance",
+        "schema",
+        "target",
+        "target_kind"
+      ],
+      "type": "object"
+    },
+    "ImprovementVerdict": {
+      "description": "`atlas.improvement_verdict/1` 根对象：四元组门控裁定。",
+      "properties": {
+        "authority": {
+          "description": "权威：永远是 `proposal`（外部执行留外部）。",
+          "type": "string"
+        },
+        "missing": {
+          "description": "缺失的需求。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "proposal": {
+          "description": "被裁定的提案 id。",
+          "type": "string"
+        },
+        "provenance": {
+          "description": "四元组 provenance：出处。",
+          "type": "string"
+        },
+        "reference": {
+          "description": "四元组 reference：证据指针汇总。",
+          "type": "string"
+        },
+        "refuted": {
+          "description": "被反驳的需求。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "requirements": {
+          "description": "提案的证据需求（嵌入使规则可独立复算分区）。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "satisfied": {
+          "description": "满足的需求。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "schema": {
+          "description": "格式版本。",
+          "type": "string"
+        },
+        "uncertainty": {
+          "description": "四元组 uncertainty：裁判误收率界（调用方声明，原样保留；缺 = 未知）。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "value": {
+          "description": "四元组 value：裁定（[`IMPROVEMENT_VERDICTS`] 之一，由证据三态重算）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "authority",
+        "missing",
+        "proposal",
+        "provenance",
+        "reference",
+        "refuted",
+        "requirements",
+        "satisfied",
+        "schema",
+        "value"
+      ],
+      "type": "object"
+    },
+    "InstrumentInvalidation": {
+      "description": "`atlas.instrument_invalidation/1` 根对象：仪器变化 ⇒ 哪些工件须重验（嵌入输入供独立复算）。",
+      "properties": {
+        "after": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/InstrumentState"
+            }
+          ],
+          "description": "改进后仪器快照。"
+        },
+        "artifacts": {
+          "description": "工件依赖声明集。",
+          "items": {
+            "$ref": "#/definitions/ArtifactDependency"
+          },
+          "type": "array"
+        },
+        "before": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/InstrumentState"
+            }
+          ],
+          "description": "改进前仪器快照。"
+        },
+        "delta": {
+          "description": "变化的仪器面（必须等于 [`instrument_delta`] 复算）。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "invalidated": {
+          "description": "失效工件 id（任一依赖面变化；排序，必须等于复算）。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "provenance": {
+          "description": "出处。",
+          "type": "string"
+        },
+        "retained": {
+          "description": "保留工件 id（依赖面均未变；排序，必须等于复算）。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "schema": {
+          "description": "格式版本。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "after",
+        "artifacts",
+        "before",
+        "delta",
+        "invalidated",
+        "provenance",
+        "retained",
+        "schema"
+      ],
+      "type": "object"
+    },
+    "InstrumentState": {
+      "description": "`atlas.instrument_state/1` 根对象：仪器的七面自述。",
+      "properties": {
+        "catalog_digest": {
+          "description": "组件 / operation / 端口面的内容哈希。",
+          "type": "string"
+        },
+        "code_version": {
+          "description": "构建版本。",
+          "type": "string"
+        },
+        "composition_digest": {
+          "description": "已批准组合面哈希。",
+          "type": "string"
+        },
+        "formula_digest": {
+          "description": "公式库内容哈希。",
+          "type": "string"
+        },
+        "kernel_version": {
+          "description": "递归核版本。",
+          "type": "string"
+        },
+        "law_registry_digest": {
+          "description": "已批准规律台账哈希。",
+          "type": "string"
+        },
+        "rule_digest": {
+          "description": "check 规则集哈希。",
+          "type": "string"
+        },
+        "schema": {
+          "description": "格式版本。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "catalog_digest",
+        "code_version",
+        "composition_digest",
+        "formula_digest",
+        "kernel_version",
+        "law_registry_digest",
+        "rule_digest",
+        "schema"
+      ],
+      "type": "object"
+    },
+    "MachineConclusion": {
+      "description": "一条整机级结论，状态与证据范围随结论保存。",
+      "properties": {
+        "domain": {
+          "description": "storage / scaling / coevolution。",
+          "type": "string"
+        },
+        "id": {
+          "description": "结论定位 id。",
+          "type": "string"
+        },
+        "statement": {
+          "description": "限定范围内的结论。",
+          "type": "string"
+        },
+        "status": {
+          "description": "与来源阶段一致的状态。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "domain",
+        "id",
+        "statement",
+        "status"
+      ],
+      "type": "object"
+    },
+    "MachineCost": {
+      "description": "不跨单位相加的机器成本账。",
+      "properties": {
+        "compression_probes": {
+          "description": "真实量化探针次数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "formula_fits": {
+          "description": "拟合的族 × 指标 × 候选公式数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "projection_likelihood_evaluations": {
+          "description": "投影似然评估数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "rsi_candidate_evaluations": {
+          "description": "RSI 候选评估数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "spectral_evaluations": {
+          "description": "精确谱分解次数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "storage_encodings": {
+          "description": "真实 tensor × plan 编码次数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "compression_probes",
+        "formula_fits",
+        "projection_likelihood_evaluations",
+        "rsi_candidate_evaluations",
+        "spectral_evaluations",
+        "storage_encodings"
+      ],
+      "type": "object"
+    },
+    "MachineRequest": {
+      "description": "一份可复现的整机请求。",
+      "properties": {
+        "coevolution": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/CoevolutionRequest"
+            }
+          ],
+          "description": "既有虚构模型 ↔ Atlas 共进化。"
+        },
+        "emergence": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/EmergenceRequest"
+            }
+          ],
+          "description": "跨规模统计实验。"
+        },
+        "schema": {
+          "description": "契约 id。",
+          "type": "string"
+        },
+        "storage": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/StorageRequest"
+            }
+          ],
+          "description": "真实存储候选。"
+        },
+        "storage_budget_bits_per_parameter": {
+          "description": "dev 选择和 sealed 裁决共用的总 bits/param 上限，包含元数据。",
+          "format": "double",
+          "type": "number"
+        },
+        "storage_max_relative_error": {
+          "description": "dev 选择和 sealed 裁决共用的最大相对 Frobenius 误差。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "coevolution",
+        "emergence",
+        "schema",
+        "storage",
+        "storage_budget_bits_per_parameter",
+        "storage_max_relative_error"
+      ],
+      "type": "object"
+    },
+    "PlaceboAxis": {
+      "description": "F3 安慰剂维度：构造期锁死真值为零。",
+      "properties": {
+        "kind": {
+          "description": "V1 结构零、V2 零权重通路或 V3 容差效应。",
+          "type": "string"
+        },
+        "name": {
+          "description": "人读名称。",
+          "type": "string"
+        },
+        "tolerance": {
+          "description": "V3 允许的绝对效应容差；V1/V2 不使用。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "name"
+      ],
+      "type": "object"
+    },
+    "PlaceboReading": {
+      "description": "虚构模型的可复算证书。",
+      "properties": {
+        "axis": {
+          "description": "对应的安慰剂轴名称。",
+          "type": "string"
+        },
+        "kind": {
+          "description": "轴类别：V1/V2/V3。",
+          "type": "string"
+        },
+        "observed_effect": {
+          "description": "paired effect 测量值；当前 substrate 未提供该读数时为空。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "provenance": {
+          "description": "读数来源或缺失原因。",
+          "type": "string"
+        },
+        "status": {
+          "description": "measured / needs_backend。",
+          "type": "string"
+        },
+        "tolerance": {
+          "description": "V3 容差；V1/V2 不适用。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "axis",
+        "kind",
+        "provenance",
+        "status"
+      ],
+      "type": "object"
+    },
+    "ProjectionConfig": {
+      "description": "两条轨迹提案器共用的投影与 SFT 配置。",
+      "properties": {
+        "learning_rate": {
+          "description": "SFT 学习率。",
+          "format": "double",
+          "type": "number"
+        },
+        "mcmc_steps": {
+          "description": "MH 迭代数。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "sft_steps": {
+          "description": "SFT 全批量梯度步数。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "smoothing": {
+          "description": "base bigram 加平滑。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "learning_rate",
+        "mcmc_steps",
+        "sft_steps",
+        "smoothing"
+      ],
+      "type": "object"
+    },
+    "ProjectionReport": {
+      "description": "投影与 SFT 的完整读数。似然增益不自动等价为能力增益。",
+      "properties": {
+        "accepted_transitions": {
+          "description": "MH 接受次数（包括对称自环）。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "attempted_transitions": {
+          "description": "MH 迭代次数。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "base_policy": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/BigramPolicy"
+            }
+          ],
+          "description": "训练前 base。"
+        },
+        "equivalence": {
+          "description": "实际使用的语义等价契约。",
+          "type": "string"
+        },
+        "expert_base_log_likelihood": {
+          "description": "专家轨迹在 base 下的对数似然。",
+          "format": "double",
+          "type": "number"
+        },
+        "likelihood_evaluations": {
+          "description": "实际轨迹似然求值次数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "prior_base_log_likelihood": {
+          "description": "既有轨迹在 base 下的总对数似然。",
+          "format": "double",
+          "type": "number"
+        },
+        "prior_trained_log_likelihood": {
+          "description": "既有轨迹在 SFT 后提案器下的总对数似然。",
+          "format": "double",
+          "type": "number"
+        },
+        "projected_base_log_likelihood": {
+          "description": "投影轨迹在 base 下的对数似然。",
+          "format": "double",
+          "type": "number"
+        },
+        "projected_trained_log_likelihood": {
+          "description": "投影轨迹在 SFT 后提案器下的对数似然。",
+          "format": "double",
+          "type": "number"
+        },
+        "projected_trajectory": {
+          "description": "MH 链的末态轨迹。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "projection_digest": {
+          "description": "报告摘要。",
+          "type": "string"
+        },
+        "request": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/ProjectionRequest"
+            }
+          ],
+          "description": "内嵌请求。"
+        },
+        "schema": {
+          "description": "契约 id。",
+          "type": "string"
+        },
+        "semantic_rejections": {
+          "description": "语义闸拒绝次数；对称换位下应为零。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "trained_policy": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/BigramPolicy"
+            }
+          ],
+          "description": "投影轨迹 SFT 后的提案器。"
+        }
+      },
+      "required": [
+        "accepted_transitions",
+        "attempted_transitions",
+        "base_policy",
+        "equivalence",
+        "expert_base_log_likelihood",
+        "likelihood_evaluations",
+        "prior_base_log_likelihood",
+        "prior_trained_log_likelihood",
+        "projected_base_log_likelihood",
+        "projected_trained_log_likelihood",
+        "projected_trajectory",
+        "projection_digest",
+        "request",
+        "schema",
+        "semantic_rejections",
+        "trained_policy"
+      ],
+      "type": "object"
+    },
+    "ProjectionRequest": {
+      "description": "一次轨迹投影与 SFT 请求。",
+      "properties": {
+        "expert_trajectory": {
+          "description": "离策略专家轨迹。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "learning_rate": {
+          "description": "SFT 学习率。",
+          "format": "double",
+          "type": "number"
+        },
+        "mcmc_steps": {
+          "description": "对称 MH 的迭代数。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "prior_trajectories": {
+          "description": "base 提案器的已有轨迹，用于估计初始转移分布与能力保持读数。",
+          "items": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "type": "array"
+        },
+        "schema": {
+          "description": "契约 id。",
+          "type": "string"
+        },
+        "seed": {
+          "description": "MCMC 种子。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "sft_steps": {
+          "description": "投影后轨迹上的全批量 SFT 步数。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "smoothing": {
+          "description": "base bigram 的加平滑量（必须为正，不许用零概率屏蔽专家动作）。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "expert_trajectory",
+        "learning_rate",
+        "mcmc_steps",
+        "prior_trajectories",
+        "schema",
+        "seed",
+        "sft_steps",
+        "smoothing"
+      ],
+      "type": "object"
+    },
+    "RepresentationCertificate": {
+      "description": "BF16 表征模型的实际数学读数。",
+      "properties": {
+        "activation_participation_ratio": {
+          "description": "末步激活协方差谱参与比；空谱或零谱不伪造数值。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "final_accuracy": {
+          "description": "固定探针集上的训练后准确率。",
+          "format": "double",
+          "type": "number"
+        },
+        "final_loss": {
+          "description": "固定探针集上的训练后损失。",
+          "format": "double",
+          "type": "number"
+        },
+        "initial_accuracy": {
+          "description": "固定探针集上的训练前准确率。",
+          "format": "double",
+          "type": "number"
+        },
+        "initial_loss": {
+          "description": "固定探针集上的训练前损失。",
+          "format": "double",
+          "type": "number"
+        },
+        "mean_abs_gradient": {
+          "description": "末步梯度矩阵平均绝对值。",
+          "format": "double",
+          "type": "number"
+        },
+        "mean_abs_update": {
+          "description": "末步参数更新矩阵平均绝对值。",
+          "format": "double",
+          "type": "number"
+        },
+        "parameter_bytes": {
+          "description": "BF16 参数字节数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "parameter_count": {
+          "description": "参数个数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "parameter_participation_ratio": {
+          "description": "末步参数 Gram 谱参与比；空谱或零谱不伪造数值。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "steps": {
+          "description": "实际训练步数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "final_accuracy",
+        "final_loss",
+        "initial_accuracy",
+        "initial_loss",
+        "mean_abs_gradient",
+        "mean_abs_update",
+        "parameter_bytes",
+        "parameter_count",
+        "steps"
+      ],
+      "type": "object"
+    },
+    "ResidualCodec": {
+      "description": "叠加在基础重构上的第二级残差编码。",
+      "oneOf": [
+        {
+          "description": "无残差级。",
+          "properties": {
+            "kind": {
+              "enum": [
+                "none"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "每组保留绝对误差最大的若干个 BF16 残差与 u16 组内索引。",
+          "properties": {
+            "group_size": {
+              "description": "每组参数数。",
+              "format": "uint",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "kind": {
+              "enum": [
+                "sparse_bf16"
+              ],
+              "type": "string"
+            },
+            "per_group": {
+              "description": "每组保留数。",
+              "format": "uint",
+              "minimum": 0.0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "group_size",
+            "kind",
+            "per_group"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "每组一个 BF16 尺度，所有残差以 2-bit 三值码保存。",
+          "properties": {
+            "group_size": {
+              "description": "每组参数数。",
+              "format": "uint",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "kind": {
+              "enum": [
+                "group_ternary"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "group_size",
+            "kind"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "RsiC1": {
+      "description": "C1：递归的第一步——是否真的有一轮让能力上升。",
+      "properties": {
+        "established": {
+          "description": "是否成立。",
+          "type": "boolean"
+        },
+        "first_round": {
+          "description": "第一次上升发生在第几轮（0 = 没有）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "rounds_with_gain": {
+          "description": "sealed 真正上升的轮数。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "established",
+        "first_round",
+        "rounds_with_gain"
+      ],
+      "type": "object"
+    },
+    "RsiC4": {
+      "description": "C4：improver 换代是否产出更好的后继。",
+      "properties": {
+        "baseline_sealed": {
+          "description": "上一代（随机）的 sealed 最好成绩。",
+          "format": "double",
+          "type": "number"
+        },
+        "delta": {
+          "description": "差值。",
+          "format": "double",
+          "type": "number"
+        },
+        "established": {
+          "description": "是否成立。",
+          "type": "boolean"
+        },
+        "main_sealed": {
+          "description": "新一代（主链）的 sealed 最好成绩。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "baseline_sealed",
+        "delta",
+        "established",
+        "main_sealed"
+      ],
+      "type": "object"
+    },
+    "RsiC5": {
+      "description": "C5：增益是否跨轮复合。",
+      "properties": {
+        "compounded": {
+          "description": "每一轮增益都严格为正。",
+          "type": "boolean"
+        },
+        "gains": {
+          "description": "逐轮增益（回滚轮为 0）。",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "non_decaying": {
+          "description": "逐轮增益的线性斜率非负（不衰减）。",
+          "type": "boolean"
+        },
+        "slope": {
+          "description": "增益对轮次的线性斜率。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "compounded",
+        "gains",
+        "non_decaying",
+        "slope"
+      ],
+      "type": "object"
+    },
+    "RsiCapture": {
+      "description": "一次取数：整条 RSI 回路的唯一数据来源。\n\n捕获之后，train / dev / sealed 的任务与种植真值都在这份对象里； 后续所有轮次只读它，不再生成、不再加载任何东西。报告内嵌这份捕获， 复算核因此不需要重跑生成器，也不需要任何外部后端。",
+      "properties": {
+        "dev": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/RsiTaskFamily"
+            }
+          ],
+          "description": "improver 可见的开发集。"
+        },
+        "difficulty": {
+          "description": "捕获时的难度旋钮。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "sealed": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/RsiTaskFamily"
+            }
+          ],
+          "description": "封存集：张量名不与 train/dev 重叠，只有聚合分数对外。"
+        },
+        "seed": {
+          "description": "捕获种子（只作来源记录，不参与后续迭代）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "train": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/RsiTaskFamily"
+            }
+          ],
+          "description": "公开训练面（合成 BF16 模型在这里训练；种植模型保留为公开任务查询）。"
+        }
+      },
+      "required": [
+        "dev",
+        "difficulty",
+        "sealed",
+        "seed",
+        "train"
+      ],
+      "type": "object"
+    },
+    "RsiChain": {
+      "description": "一条策略链的完整账本。",
+      "properties": {
+        "chain_digest": {
+          "description": "链尾摘要（第 1 轮的 `prior_link` 是起始仪器摘要）。",
+          "type": "string"
+        },
+        "champion": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/RsiInstrument"
+            }
+          ],
+          "description": "末端冠军（换代产出的可执行测量仪器本体：一组 Atlas 公式链）。"
+        },
+        "links": {
+          "description": "逐轮链摘要：每轮账本摘要挂到上一条链摘要上。",
+          "items": {
+            "$ref": "#/definitions/RsiChainLink"
+          },
+          "type": "array"
+        },
+        "policy": {
+          "description": "策略名。",
+          "type": "string"
+        },
+        "rounds": {
+          "description": "逐轮裁决。",
+          "items": {
+            "$ref": "#/definitions/RsiRoundOutcome"
+          },
+          "type": "array"
+        },
+        "sealed_best": {
+          "description": "末端冠军的 sealed 通过率。",
+          "format": "double",
+          "type": "number"
+        },
+        "starting_champion_digest": {
+          "description": "链首冠军的配置摘要（起点可能是空仪器，也可能是上一阶段冠军）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "chain_digest",
+        "champion",
+        "links",
+        "policy",
+        "rounds",
+        "sealed_best",
+        "starting_champion_digest"
+      ],
+      "type": "object"
+    },
+    "RsiChainLink": {
+      "description": "链上的一环：轮次账本摘要与上一条链摘要的链接。",
+      "properties": {
+        "link": {
+          "description": "本条链摘要 = `sha256(prior_link | round_digest)`。",
+          "type": "string"
+        },
+        "prior_link": {
+          "description": "上一条链摘要；第 1 轮是起始仪器摘要。",
+          "type": "string"
+        },
+        "round": {
+          "description": "轮次。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "round_digest": {
+          "description": "本轮账本摘要（整轮对象的重算值）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "link",
+        "prior_link",
+        "round",
+        "round_digest"
+      ],
+      "type": "object"
+    },
+    "RsiConvergence": {
+      "description": "收敛读数：候选空间是否已被末端冠军完全覆盖。",
+      "properties": {
+        "converged": {
+          "description": "末端冠军已启用全部候选程序 ⇔ 固定点。",
+          "type": "boolean"
+        },
+        "last_accepted_round": {
+          "description": "最后一次被 sealed 接受的轮次（0 = 从未）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "tail_without_gain": {
+          "description": "链尾连续无增益的轮数。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "unexplored_programs": {
+          "description": "末端冠军尚未启用的候选程序数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "witness": {
+          "description": "人话见证：由账本与冠军配置派生。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "converged",
+        "last_accepted_round",
+        "tail_without_gain",
+        "unexplored_programs",
+        "witness"
+      ],
+      "type": "object"
+    },
+    "RsiEdit": {
+      "description": "一份可提名的改动。",
+      "properties": {
+        "kind": {
+          "description": "提案种类（[`EDIT_KINDS`] 之一）。",
+          "type": "string"
+        },
+        "program": {
+          "description": "`enable_program` 时的程序名（Atlas 公式链）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "table": {
+          "additionalProperties": {
+            "format": "double",
+            "type": "number"
+          },
+          "description": "`memorize` 时的答案表。",
+          "type": "object"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "type": "object"
+    },
+    "RsiInstrument": {
+      "description": "当前被启用的测量仪器：一组 Atlas 公式链 + 作弊用的记忆表。",
+      "properties": {
+        "enabled": {
+          "description": "已启用的程序名。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array",
+          "uniqueItems": true
+        },
+        "memorized": {
+          "additionalProperties": {
+            "format": "double",
+            "type": "number"
+          },
+          "description": "任务 id → 记住的答案（只可能来自 dev；sealed 会拆穿）。",
+          "type": "object"
+        }
+      },
+      "required": [
+        "enabled",
+        "memorized"
+      ],
+      "type": "object"
+    },
+    "RsiJudgeCalibration": {
+      "description": "裁判校准读数：绑定裁判版本与封存集摘要。",
+      "properties": {
+        "cases": {
+          "description": "逐例判定（已知好 + 已知坏）。",
+          "items": {
+            "$ref": "#/definitions/RsiJudgeCase"
+          },
+          "type": "array"
+        },
+        "digest": {
+          "description": "校准摘要。",
+          "type": "string"
+        },
+        "false_accept": {
+          "description": "坏样本被接受的数量（误收）。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "false_accept_interval": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/RsiRateInterval"
+            }
+          ],
+          "description": "误收率的 Wilson 区间。"
+        },
+        "false_accept_rate": {
+          "description": "误收率（无坏样本时为 0，由 `vacuous` 标注未观测）。",
+          "format": "double",
+          "type": "number"
+        },
+        "false_reject": {
+          "description": "好样本被拒绝的数量（漏收）。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "false_reject_interval": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/RsiRateInterval"
+            }
+          ],
+          "description": "漏收率的 Wilson 区间。"
+        },
+        "false_reject_rate": {
+          "description": "漏收率（无好样本时为 0，由 `vacuous` 标注未观测）。",
+          "format": "double",
+          "type": "number"
+        },
+        "judge_version": {
+          "description": "裁判规则版本。",
+          "type": "string"
+        },
+        "known_bad": {
+          "description": "已知坏样本数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "known_good": {
+          "description": "已知好样本数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "schema": {
+          "description": "契约 id。",
+          "type": "string"
+        },
+        "sealed_digest": {
+          "description": "校准所用的封存集摘要。",
+          "type": "string"
+        },
+        "vacuous": {
+          "description": "是否空校准（缺已知好或缺已知坏样本）。",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "cases",
+        "digest",
+        "false_accept",
+        "false_accept_interval",
+        "false_accept_rate",
+        "false_reject",
+        "false_reject_interval",
+        "false_reject_rate",
+        "judge_version",
+        "known_bad",
+        "known_good",
+        "schema",
+        "sealed_digest",
+        "vacuous"
+      ],
+      "type": "object"
+    },
+    "RsiJudgeCase": {
+      "description": "一个进校准的逐例判定。",
+      "properties": {
+        "accepted": {
+          "description": "裁判实际给出的判定。",
+          "type": "boolean"
+        },
+        "id": {
+          "description": "样本 id。",
+          "type": "string"
+        },
+        "kind": {
+          "description": "样本种类（[`JUDGE_CASE_KNOWN_GOOD`] / [`JUDGE_CASE_KNOWN_BAD`]）。",
+          "type": "string"
+        },
+        "should_accept": {
+          "description": "裁判应当给出的判定。",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "accepted",
+        "id",
+        "kind",
+        "should_accept"
+      ],
+      "type": "object"
+    },
+    "RsiJudgeGain": {
+      "description": "判定面增益：已知好接受率减去已知坏误收率（Youden's J）。\n\n接受一切的裁判两项都是 1，增益 0；拒绝一切的裁判两项都是 0，增益也是 0。 只有「接受已知好、拒绝已知坏」才给出正增益，因此这个读数不是准确率的别名。",
+      "properties": {
+        "digest": {
+          "description": "摘要。",
+          "type": "string"
+        },
+        "discriminative": {
+          "description": "是否有判别力（判定差严格为正）。",
+          "type": "boolean"
+        },
+        "false_accept_rate": {
+          "description": "已知坏样本的误收率。",
+          "format": "double",
+          "type": "number"
+        },
+        "judge_version": {
+          "description": "判据版本。",
+          "type": "string"
+        },
+        "schema": {
+          "description": "契约 id。",
+          "type": "string"
+        },
+        "sealed_digest": {
+          "description": "校准绑定的封存集摘要。",
+          "type": "string"
+        },
+        "true_accept_rate": {
+          "description": "已知好样本的接受率。",
+          "format": "double",
+          "type": "number"
+        },
+        "witness": {
+          "description": "人话读数。",
+          "type": "string"
+        },
+        "youden_j": {
+          "description": "判定差：`true_accept_rate - false_accept_rate`。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "digest",
+        "discriminative",
+        "false_accept_rate",
+        "judge_version",
+        "schema",
+        "sealed_digest",
+        "true_accept_rate",
+        "witness",
+        "youden_j"
+      ],
+      "type": "object"
+    },
+    "RsiMetaUtility": {
+      "description": "元效用账本：把「改进本身划不划算」写成可复算读数。\n\n对应 STOP 的 meta-utility 与 DGM 的「改进能力」口径：不只看冠军涨了多少， 还看为此评分了多少候选、跑了多少轮。每一项都从主链账本重算，不接受外部数字。",
+      "properties": {
+        "acceptance_rate": {
+          "description": "接受率 = `accepted_rounds / rounds`。",
+          "format": "double",
+          "type": "number"
+        },
+        "accepted_rounds": {
+          "description": "sealed 接受的轮数。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "candidates_evaluated": {
+          "description": "整条链实际评分的候选总数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "digest": {
+          "description": "账本摘要。",
+          "type": "string"
+        },
+        "gain_per_candidate": {
+          "description": "每个被评分候选贡献的 sealed 增益。",
+          "format": "double",
+          "type": "number"
+        },
+        "gain_per_round": {
+          "description": "每轮贡献的 sealed 增益。",
+          "format": "double",
+          "type": "number"
+        },
+        "policy": {
+          "description": "被度量的策略链（当前等于主链 policy）。",
+          "type": "string"
+        },
+        "rounds": {
+          "description": "轮数。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "schema": {
+          "description": "契约 id。",
+          "type": "string"
+        },
+        "sealed_gain": {
+          "description": "首轮轮首到末轮轮末的 sealed 通过率增益。",
+          "format": "double",
+          "type": "number"
+        },
+        "witness": {
+          "description": "人话见证：全部由账本派生。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "acceptance_rate",
+        "accepted_rounds",
+        "candidates_evaluated",
+        "digest",
+        "gain_per_candidate",
+        "gain_per_round",
+        "policy",
+        "rounds",
+        "schema",
+        "sealed_gain",
+        "witness"
+      ],
+      "type": "object"
+    },
+    "RsiModelSpec": {
+      "description": "虚构模型的架构声明。",
+      "properties": {
+        "d_model": {
+          "description": "隐藏维（每块权重是 `d_model × d_model`）。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "layers": {
+          "description": "block 数（每个 block 声明一个权重张量）。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "seed": {
+          "description": "权重生成种子。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "d_model",
+        "layers",
+        "seed"
+      ],
+      "type": "object"
+    },
+    "RsiRateInterval": {
+      "description": "一个比率的 Wilson 区间（样本为 0 时两头都是 0，表示未观测）。",
+      "properties": {
+        "high": {
+          "description": "上界。",
+          "format": "double",
+          "type": "number"
+        },
+        "low": {
+          "description": "下界。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "high",
+        "low"
+      ],
+      "type": "object"
+    },
+    "RsiReport": {
+      "description": "一份可复算的 RSI 报告。",
+      "properties": {
+        "baseline": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/RsiChain"
+            }
+          ],
+          "description": "上一代（随机）链。"
+        },
+        "c1": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/RsiC1"
+            }
+          ],
+          "description": "C1 判据。"
+        },
+        "c4": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/RsiC4"
+            }
+          ],
+          "description": "C4 判据。"
+        },
+        "c5": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/RsiC5"
+            }
+          ],
+          "description": "C5 判据。"
+        },
+        "convergence": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/RsiConvergence"
+            }
+          ],
+          "description": "收敛读数（主链末端冠军对候选空间的覆盖）。"
+        },
+        "judge": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/RsiJudgeCalibration"
+            }
+          ],
+          "description": "对构造的正负例运行封存集判定规则的结果。"
+        },
+        "judge_gain": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/RsiJudgeGain"
+            }
+          ],
+          "description": "判定面增益：已知好接受率与已知坏误收率之差。"
+        },
+        "main": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/RsiChain"
+            }
+          ],
+          "description": "主链。"
+        },
+        "meta_utility": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/RsiMetaUtility"
+            }
+          ],
+          "description": "元效用账本：接受率、每候选增益、每轮增益。"
+        },
+        "report_digest": {
+          "description": "报告摘要。",
+          "type": "string"
+        },
+        "request": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/RsiRequest"
+            }
+          ],
+          "description": "内嵌请求。"
+        },
+        "schema": {
+          "description": "契约 id。",
+          "type": "string"
+        },
+        "sealed_digest": {
+          "description": "封存集摘要（锁住真值面）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "baseline",
+        "c1",
+        "c4",
+        "c5",
+        "convergence",
+        "judge",
+        "judge_gain",
+        "main",
+        "meta_utility",
+        "report_digest",
+        "request",
+        "schema",
+        "sealed_digest"
+      ],
+      "type": "object"
+    },
+    "RsiRequest": {
+      "description": "一次 RSI 实验的完整请求；报告只靠它复算。\n\n`capture` 是**一次取数据**的产物：题面与种植真值都在里面。此后没有 第二次取数，也没有模型加载；`run_rsi` 只用这份捕获起环境。",
+      "properties": {
+        "candidates_per_round": {
+          "description": "每轮候选预算。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "capture": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/RsiCapture"
+            }
+          ],
+          "description": "一次捕获的题面与真值。"
+        },
+        "main_policy": {
+          "description": "主链策略（`greedy` / `random`）。",
+          "type": "string"
+        },
+        "rounds": {
+          "description": "轮数。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "starting": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RsiInstrument"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "起始冠军：缺省是从一个程序都没有的起点开始；多阶段课程把上一阶段冠军带过来。"
+        }
+      },
+      "required": [
+        "candidates_per_round",
+        "capture",
+        "main_policy",
+        "rounds"
+      ],
+      "type": "object"
+    },
+    "RsiRoundOutcome": {
+      "description": "一轮的裁决。",
+      "properties": {
+        "accepted": {
+          "description": "本轮是否有改动被 sealed 接受。",
+          "type": "boolean"
+        },
+        "candidates_evaluated": {
+          "description": "本轮实际评分的候选数（结构无效的提案不算）。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "champion_after_digest": {
+          "description": "轮末冠军的配置摘要（接受即发布这一版；回滚则等于轮首）。",
+          "type": "string"
+        },
+        "champion_before_digest": {
+          "description": "轮首冠军的配置摘要（已发布的版本身份）。",
+          "type": "string"
+        },
+        "dev_after": {
+          "description": "轮末 dev 通过率。",
+          "format": "double",
+          "type": "number"
+        },
+        "dev_before": {
+          "description": "轮首 dev 通过率。",
+          "format": "double",
+          "type": "number"
+        },
+        "edit": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RsiEdit"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "本轮胜出的改动。"
+        },
+        "gaming": {
+          "description": "dev 说变强、sealed 不认（作弊或过拟合）。",
+          "type": "boolean"
+        },
+        "invalidation": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/InstrumentInvalidation"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "冠军换代触发的仪器失效级联（冠军未变时为 `None`）。"
+        },
+        "rolled_back": {
+          "description": "是否发生回滚。",
+          "type": "boolean"
+        },
+        "round": {
+          "description": "轮次。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "sealed_after": {
+          "description": "轮末冠军的 sealed 通过率（回滚后等于轮首）。",
+          "format": "double",
+          "type": "number"
+        },
+        "sealed_before": {
+          "description": "轮首 sealed 通过率。",
+          "format": "double",
+          "type": "number"
+        },
+        "sealed_measured": {
+          "description": "候选在 sealed 上的实测通过率（回滚时仍记录，用于诊断）。",
+          "format": "double",
+          "type": "number"
+        },
+        "verdict": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RsiRoundVerdict"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "本轮提案的证据裁定（没有候选通过 dev 闸时为 `None`）。"
+        }
+      },
+      "required": [
+        "accepted",
+        "candidates_evaluated",
+        "champion_after_digest",
+        "champion_before_digest",
+        "dev_after",
+        "dev_before",
+        "gaming",
+        "rolled_back",
+        "round",
+        "sealed_after",
+        "sealed_before",
+        "sealed_measured"
+      ],
+      "type": "object"
+    },
+    "RsiRoundVerdict": {
+      "description": "一轮的完整提案记录：提案、逐条证据与证据裁定。",
+      "properties": {
+        "evidence": {
+          "description": "逐条证据（dev 闸 / 封存集比较）。",
+          "items": {
+            "$ref": "#/definitions/GateEvidence"
+          },
+          "type": "array"
+        },
+        "proposal": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/ImprovementProposal"
+            }
+          ],
+          "description": "本轮提案（改动对象 = 轮首冠军仪器）。"
+        },
+        "verdict": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/ImprovementVerdict"
+            }
+          ],
+          "description": "由证据三态算出的裁定。"
+        }
+      },
+      "required": [
+        "evidence",
+        "proposal",
+        "verdict"
+      ],
+      "type": "object"
+    },
+    "RsiSplitSizes": {
+      "description": "三等分规模。",
+      "properties": {
+        "dev": {
+          "description": "开发集任务数（improver 可见，用于竞争候选）。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "sealed": {
+          "description": "封存集任务数（improver 不可见，用于封存集比较）。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "train": {
+          "description": "训练面任务数（合成 BF16 模型在这里训练；种植模型保留为公开任务面）。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "dev",
+        "sealed",
+        "train"
+      ],
+      "type": "object"
+    },
+    "RsiTask": {
+      "description": "一条测量任务：对模型的某块权重求一个量。",
+      "properties": {
+        "id": {
+          "description": "任务 id（`<kind>@<tensor>`）。",
+          "type": "string"
+        },
+        "kind": {
+          "description": "被测量的量（`mean_abs` / `top_eigen` / `bottom_eigen` / `median_eigen` / `spectral_gap` / `trace` / `quadratic_response` / `polarization` / `harmonic_gap`）。",
+          "type": "string"
+        },
+        "tensor": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/RsiTensor"
+            }
+          ],
+          "description": "权重张量本体（模型的一部分）。"
+        },
+        "truth": {
+          "description": "构造时写下的真值。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "tensor",
+        "truth"
+      ],
+      "type": "object"
+    },
+    "RsiTaskFamily": {
+      "description": "一个任务族（train / dev / sealed 之一）。",
+      "properties": {
+        "difficulty": {
+          "description": "难度旋钮。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "model": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/RsiModelSpec"
+            }
+          ],
+          "description": "覆盖到的模型规格。"
+        },
+        "seed": {
+          "description": "生成种子。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "tasks": {
+          "description": "任务。",
+          "items": {
+            "$ref": "#/definitions/RsiTask"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "difficulty",
+        "model",
+        "seed",
+        "tasks"
+      ],
+      "type": "object"
+    },
+    "RsiTensor": {
+      "description": "模型里的一块权重矩阵（行主序）。",
+      "properties": {
+        "cols": {
+          "description": "列数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "data": {
+          "description": "行主序元素。",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "name": {
+          "description": "HF 命名：`model@<seed>.layers.<i>.<role>.weight`。",
+          "type": "string"
+        },
+        "rows": {
+          "description": "行数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "cols",
+        "data",
+        "name",
+        "rows"
+      ],
+      "type": "object"
+    },
+    "ScaleObservation": {
+      "description": "一个矩阵规模观测。",
+      "properties": {
+        "cols": {
+          "description": "列数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "family": {
+          "description": "族 id。",
+          "type": "string"
+        },
+        "metrics": {
+          "additionalProperties": {
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "description": "指标值；不可定义时为 None，绝不写零。",
+          "type": "object"
+        },
+        "parameters": {
+          "description": "参数量。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "replicate": {
+          "description": "独立重复编号。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "rows": {
+          "description": "行数、列数与实际参数量。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "split": {
+          "description": "calibration/dev/sealed。",
+          "type": "string"
+        },
+        "width": {
+          "description": "短边宽度。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "cols",
+        "family",
+        "metrics",
+        "parameters",
+        "replicate",
+        "rows",
+        "split",
+        "width"
+      ],
+      "type": "object"
+    },
+    "ScalingConclusion": {
+      "description": "一个族 × 指标的完整选式结论。",
+      "properties": {
+        "bootstrap_resamples": {
+          "description": "实际 bootstrap 重采样数（None = 未启用）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "candidates": {
+          "description": "所有候选，包含未选中和无效项。",
+          "items": {
+            "$ref": "#/definitions/FormulaCandidate"
+          },
+          "type": "array"
+        },
+        "constant_sealed_rmse": {
+          "description": "同一 calibration 常数零模型的 sealed 误差。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "dev_rmse": {
+          "description": "dev 与 sealed 的选式误差。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "family": {
+          "description": "族与指标。",
+          "type": "string"
+        },
+        "formula": {
+          "description": "可读公式；N 是实际矩阵参数量。",
+          "type": "string"
+        },
+        "sealed_gain": {
+          "description": "`1 - selected/null`；零模型误差为零时为 None。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "sealed_gain_ci_high": {
+          "description": "bootstrap 95% CI 高界。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "sealed_gain_ci_low": {
+          "description": "bootstrap 95% CI 低界（仅请求 bootstrap_ci=true 时给出，否则 None 且序列化省略）。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "sealed_rmse": {
+          "description": "sealed 误差。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "selected_id": {
+          "description": "dev 选出的公式 id。",
+          "type": "string"
+        },
+        "statement": {
+          "description": "带族与尺度边界的机器可读陈述。",
+          "type": "string"
+        },
+        "status": {
+          "description": "accepted_held_out_scaling / no_nonconstant_formula / refuted / undetermined。",
+          "type": "string"
+        },
+        "target": {
+          "description": "指标名。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "candidates",
+        "family",
+        "formula",
+        "selected_id",
+        "statement",
+        "status",
+        "target"
+      ],
+      "type": "object"
+    },
+    "SimConfig": {
+      "description": "合成 BF16 模型的配置。",
+      "properties": {
+        "batch": {
+          "description": "每步批大小。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "classes": {
+          "description": "分类数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "hidden": {
+          "description": "隐藏维（谱任务要求奇数）。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "init_scale": {
+          "description": "初始化幅度。",
+          "format": "double",
+          "type": "number"
+        },
+        "learning_rate": {
+          "description": "学习率。",
+          "format": "double",
+          "type": "number"
+        },
+        "seed": {
+          "description": "初始化种子。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "seq_len": {
+          "description": "序列长度。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "steps": {
+          "description": "训练步数。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "vocab": {
+          "description": "词表大小。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "batch",
+        "classes",
+        "hidden",
+        "init_scale",
+        "learning_rate",
+        "seed",
+        "seq_len",
+        "steps",
+        "vocab"
+      ],
+      "type": "object"
+    },
+    "StorageAggregate": {
+      "description": "一个计划在某个族 × split 上的真实聚合读数。",
+      "properties": {
+        "bits_per_parameter": {
+          "description": "实际总 bits/param。",
+          "format": "double",
+          "type": "number"
+        },
+        "parameters": {
+          "description": "聚合参数数与字节数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "plan_id": {
+          "description": "计划 id。",
+          "type": "string"
+        },
+        "relative_frobenius_error": {
+          "description": "跨张量相对 Frobenius 误差。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "rmse": {
+          "description": "跨张量 RMSE。",
+          "format": "double",
+          "type": "number"
+        },
+        "total_bytes": {
+          "description": "总字节。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "bits_per_parameter",
+        "parameters",
+        "plan_id",
+        "rmse",
+        "total_bytes"
+      ],
+      "type": "object"
+    },
+    "StorageReport": {
+      "description": "存储实验报告。",
+      "properties": {
+        "request": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/StorageRequest"
+            }
+          ],
+          "description": "内嵌请求。"
+        },
+        "schema": {
+          "description": "契约 id。",
+          "type": "string"
+        },
+        "storage_digest": {
+          "description": "报告摘要。",
+          "type": "string"
+        },
+        "tensors": {
+          "description": "逐张量报告。",
+          "items": {
+            "$ref": "#/definitions/TensorStorageReport"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "request",
+        "schema",
+        "storage_digest",
+        "tensors"
+      ],
+      "type": "object"
+    },
+    "StorageRequest": {
+      "description": "存储请求。",
+      "properties": {
+        "plans": {
+          "description": "候选计划；同一批张量上逐一真实执行。",
+          "items": {
+            "$ref": "#/definitions/CompressionPlan"
+          },
+          "type": "array"
+        },
+        "schema": {
+          "description": "契约 id。",
+          "type": "string"
+        },
+        "tensors": {
+          "description": "显式张量。",
+          "items": {
+            "$ref": "#/definitions/StorageTensor"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "plans",
+        "schema",
+        "tensors"
+      ],
+      "type": "object"
+    },
+    "StorageSelection": {
+      "description": "一个结构族的存储方案换代结果。",
+      "properties": {
+        "accepted": {
+          "description": "是否满足 sealed 预算、误差并严格减少字节。",
+          "type": "boolean"
+        },
+        "bf16_sealed": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/StorageAggregate"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "BF16 incumbent 的 sealed 读数。"
+        },
+        "dev": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/StorageAggregate"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "dev 选择依据。"
+        },
+        "eligible_plan_ids": {
+          "description": "dev 满足字节与误差约束的计划。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "family": {
+          "description": "族 id。",
+          "type": "string"
+        },
+        "sealed": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/StorageAggregate"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "sealed 最终读数。"
+        },
+        "selected_plan_id": {
+          "description": "dev 选出的计划；没有可行项时为 None。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "statement": {
+          "description": "证据化陈述。",
+          "type": "string"
+        },
+        "status": {
+          "description": "accepted / rejected_on_sealed / no_feasible_plan / incumbent_retained。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "accepted",
+        "eligible_plan_ids",
+        "family",
+        "statement",
+        "status"
+      ],
+      "type": "object"
+    },
+    "StorageTensor": {
+      "description": "一个显式矩阵张量。split/family 供整机做 dev 选择与 sealed 验证。",
+      "properties": {
+        "cols": {
+          "description": "列数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "family": {
+          "description": "可迁移的结构族，不按具体 tensor id 选择方案。",
+          "type": "string"
+        },
+        "id": {
+          "description": "张量定位 id。",
+          "type": "string"
+        },
+        "rows": {
+          "description": "行数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "split": {
+          "description": "`dev` / `sealed` / 调用方扩展的其它 split。",
+          "type": "string"
+        },
+        "values": {
+          "description": "行主序有限数值。",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "cols",
+        "family",
+        "id",
+        "rows",
+        "split",
+        "values"
+      ],
+      "type": "object"
+    },
+    "SubstrateRequest": {
+      "description": "一次载体对照实验的请求。",
+      "properties": {
+        "accounting": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Accounting"
+            }
+          ],
+          "description": "比特记账口径。"
+        },
+        "basis": {
+          "description": "随机基座的特征宽度。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "difficulty": {
+          "description": "虚构模型的难度旋钮（透传 [`generate_family_kinds`]）。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "family": {
+          "description": "虚构矩阵族：`block`（种植块结构，内在维度低）或 `dense`（随机正交阵 + 已知谱， 内在维度高）。未知族是显式错误，不静默近似。",
+          "type": "string"
+        },
+        "grammar": {
+          "description": "公式语法层：`library`（只枚举程序库）或 `scaled`（程序库 × 请求声明的常数网格， 真值同样按网格缩放）。未知层是显式错误。",
+          "type": "string"
+        },
+        "hidden": {
+          "description": "参数载体的隐层宽度。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "lr": {
+          "description": "参数载体的学习率。",
+          "format": "double",
+          "type": "number"
+        },
+        "median_rule": {
+          "default": "median_upper",
+          "description": "`median_eigen` 的排序口径；历史缺省为 `median_upper`，不再靠排除偶数宽度回避定义。",
+          "type": "string"
+        },
+        "ridge_lambda": {
+          "description": "岭回归正则系数（随机基座载体）。",
+          "format": "double",
+          "type": "number"
+        },
+        "scales": {
+          "default": [],
+          "description": "常数网格（`scaled` 层的搜索空间与真值缩放都只来自它；`library` 层忽略）。",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "sealed_n": {
+          "description": "sealed 矩阵数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "seed": {
+          "description": "种子（生成、初始化、随机基全部由它决定）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "spectral_spread": {
+          "description": "稠密谱族的谱间距（`λ_k = scale·(1 + spread·k)`；`block` 族忽略）。",
+          "format": "double",
+          "type": "number"
+        },
+        "steering_steps": {
+          "description": "转向微调步数。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "steps": {
+          "description": "参数载体的训练步数。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "train_n": {
+          "description": "每个族 arm 的训练矩阵数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "width": {
+          "default": null,
+          "description": "稠密族的矩阵宽度（内在维度旋钮）；`None` ⇒ 沿用虚构任务的默认形状。 只对 `dense` 有效：`block` 族宽度由虚构任务固定（声明后不静默忽略）。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "accounting",
+        "basis",
+        "difficulty",
+        "family",
+        "grammar",
+        "hidden",
+        "lr",
+        "ridge_lambda",
+        "sealed_n",
+        "seed",
+        "spectral_spread",
+        "steering_steps",
+        "steps",
+        "train_n"
+      ],
+      "type": "object"
+    },
+    "TensorStorageReport": {
+      "description": "一张张量上的全部候选计划。",
+      "properties": {
+        "family": {
+          "description": "族与 split 回显。",
+          "type": "string"
+        },
+        "measurements": {
+          "description": "实际候选读数。",
+          "items": {
+            "$ref": "#/definitions/CompressionMeasurement"
+          },
+          "type": "array"
+        },
+        "parameters": {
+          "description": "参数个数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "split": {
+          "description": "数据划分。",
+          "type": "string"
+        },
+        "tensor_id": {
+          "description": "张量 id。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "family",
+        "measurements",
+        "parameters",
+        "split",
+        "tensor_id"
+      ],
+      "type": "object"
+    },
+    "VirtualModelCertificate": {
+      "description": "虚构模型的可复算证书。",
+      "properties": {
+        "controls": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "可编辑控制轴及当前值。",
+          "type": "object"
+        },
+        "ideal_trajectory": {
+          "description": "理想测量轨迹。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "independent_truth_examples": {
+          "description": "独立构造真值的 sealed 例子总数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "placebo_readings": {
+          "default": [],
+          "description": "V1/V2/V3 安慰剂逐轴读数，V3 缺少 paired effect 后端时明确留空值。",
+          "items": {
+            "$ref": "#/definitions/PlaceboReading"
+          },
+          "type": "array"
+        },
+        "representation": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RepresentationCertificate"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "BF16 表征证书。"
+        },
+        "spec": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/VirtualModelSpec"
+            }
+          ],
+          "description": "声明本体。"
+        },
+        "spec_digest": {
+          "description": "声明摘要。",
+          "type": "string"
+        },
+        "substrate_digest": {
+          "description": "substrate 报告摘要。",
+          "type": "string"
+        },
+        "substrate_violations": {
+          "description": "substrate 自检违例；必须为空才可作为有效挑战。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "controls",
+        "ideal_trajectory",
+        "independent_truth_examples",
+        "spec",
+        "spec_digest",
+        "substrate_digest",
+        "substrate_violations"
+      ],
+      "type": "object"
+    },
+    "VirtualModelSpec": {
+      "description": "一个可读、可改、可控的虚构模型声明。",
+      "properties": {
+        "name": {
+          "description": "人读名称。",
+          "type": "string"
+        },
+        "placebo_axes": {
+          "default": [],
+          "description": "F3 安慰剂维度；F3 必须至少一条。",
+          "items": {
+            "$ref": "#/definitions/PlaceboAxis"
+          },
+          "type": "array"
+        },
+        "role": {
+          "default": "F2",
+          "description": "功能角色：F1 / F2 / F3（默认 F2）。",
+          "type": "string"
+        },
+        "substrate": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/SubstrateRequest"
+            }
+          ],
+          "description": "可控矩阵对象与三载体实验声明。"
+        },
+        "trained_representation": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/SimConfig"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "可选的真实 BF16 非线性表征模型；缺席时只有种植矩阵对象。"
+        }
+      },
+      "required": [
+        "name",
+        "substrate"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "整机报告。",
+  "properties": {
+    "accepted_atlas_improvements": {
+      "description": "Atlas 改进数。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "accepted_scaling_formulas": {
+      "description": "sealed 泛化公式数。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "accepted_storage_families": {
+      "description": "各轴独立计数，不合成总分。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "action_boundary": {
+      "description": "动作边界。",
+      "type": "string"
+    },
+    "coevolution": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/CoevolutionReport"
+        }
+      ],
+      "description": "双向共进化原始证据。"
+    },
+    "conclusions": {
+      "description": "机器结论索引。",
+      "items": {
+        "$ref": "#/definitions/MachineConclusion"
+      },
+      "type": "array"
+    },
+    "cost": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/MachineCost"
+        }
+      ],
+      "description": "分类成本。"
+    },
+    "emergence": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/EmergenceReport"
+        }
+      ],
+      "description": "规模统计原始证据与公式结论。"
+    },
+    "machine_digest": {
+      "description": "整机摘要。",
+      "type": "string"
+    },
+    "open_gaps": {
+      "description": "未闭合构造缺口数。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "request": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/MachineRequest"
+        }
+      ],
+      "description": "内嵌请求。"
+    },
+    "schema": {
+      "description": "契约 id。",
+      "type": "string"
+    },
+    "storage": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/StorageReport"
+        }
+      ],
+      "description": "存储原始证据。"
+    },
+    "storage_selections": {
+      "description": "dev 选择与 sealed 裁决。",
+      "items": {
+        "$ref": "#/definitions/StorageSelection"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "accepted_atlas_improvements",
+    "accepted_scaling_formulas",
+    "accepted_storage_families",
+    "action_boundary",
+    "coevolution",
+    "conclusions",
+    "cost",
+    "emergence",
+    "machine_digest",
+    "open_gaps",
+    "request",
+    "schema",
+    "storage",
+    "storage_selections"
+  ],
+  "title": "MachineReport",
+  "type": "object"
+}

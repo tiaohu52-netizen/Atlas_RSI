@@ -1,0 +1,422 @@
+{
+  "development_report_sha256": "2dd0532e705b902987e307d32de9e6213181fb42d30192e8ae7e20a630c79f35",
+  "mean_only": {
+    "amplitudes": [
+      0.0,
+      0.25,
+      0.5,
+      1.0
+    ],
+    "tree": {
+      "feature": "parameter.output_only_kl",
+      "high": {
+        "feature": "output.entropy_fraction",
+        "high": {
+          "action": 0.0
+        },
+        "low": {
+          "feature": "trajectory.hidden_cosine_distance",
+          "high": {
+            "feature": "parameter.top_token_advantage",
+            "high": {
+              "feature": "hidden.direction_cosine",
+              "high": {
+                "action": 0.0
+              },
+              "low": {
+                "feature": "parameter.expected_logit_shift",
+                "high": {
+                  "feature": "trajectory.direction_cosine_distance",
+                  "high": {
+                    "feature": "trajectory.confidence_change",
+                    "high": {
+                      "feature": "hidden.max_over_norm",
+                      "high": {
+                        "feature": "hidden.max_over_norm",
+                        "high": {
+                          "feature": "output.probability_margin",
+                          "high": {
+                            "action": 0.25
+                          },
+                          "low": {
+                            "action": 0.0
+                          },
+                          "threshold": 0.789583832025528
+                        },
+                        "low": {
+                          "feature": "parameter.shift_standard_deviation",
+                          "high": {
+                            "action": 1.0
+                          },
+                          "low": {
+                            "action": 0.0
+                          },
+                          "threshold": 0.033691203221678734
+                        },
+                        "threshold": 0.35585008561611176
+                      },
+                      "low": {
+                        "feature": "hidden.l1_over_rms",
+                        "high": {
+                          "action": 1.0
+                        },
+                        "low": {
+                          "feature": "output.top_probability",
+                          "high": {
+                            "action": 0.5
+                          },
+                          "low": {
+                            "action": 0.0
+                          },
+                          "threshold": 0.9703827500343323
+                        },
+                        "threshold": 0.8473949730396271
+                      },
+                      "threshold": 0.3346816897392273
+                    },
+                    "low": {
+                      "feature": "parameter.edited_probability_mass",
+                      "high": {
+                        "feature": "trajectory.hidden_cosine_distance",
+                        "high": {
+                          "feature": "trajectory.entropy_change",
+                          "high": {
+                            "action": 1.0
+                          },
+                          "low": {
+                            "action": 0.0
+                          },
+                          "threshold": -0.2402358055114746
+                        },
+                        "low": {
+                          "action": 0.0
+                        },
+                        "threshold": 0.24726644158363342
+                      },
+                      "low": {
+                        "action": 0.0
+                      },
+                      "threshold": 0.2545812726020813
+                    },
+                    "threshold": 0.3864809423685074
+                  },
+                  "low": {
+                    "feature": "output.top_probability",
+                    "high": {
+                      "feature": "trajectory.hidden_cosine_distance",
+                      "high": {
+                        "action": 0.0
+                      },
+                      "low": {
+                        "action": 1.0
+                      },
+                      "threshold": 0.12687990069389343
+                    },
+                    "low": {
+                      "feature": "trajectory.last_observed_surprisal",
+                      "high": {
+                        "action": 0.0
+                      },
+                      "low": {
+                        "feature": "parameter.output_only_kl",
+                        "high": {
+                          "action": 1.0
+                        },
+                        "low": {
+                          "action": 0.0
+                        },
+                        "threshold": 0.001515825279057026
+                      },
+                      "threshold": 0.4896673411130905
+                    },
+                    "threshold": 0.19596105813980103
+                  },
+                  "threshold": 0.09151783585548401
+                },
+                "low": {
+                  "feature": "parameter.expected_logit_shift",
+                  "high": {
+                    "feature": "hidden.direction_cosine",
+                    "high": {
+                      "feature": "parameter.edited_probability_mass",
+                      "high": {
+                        "action": 1.0
+                      },
+                      "low": {
+                        "action": 0.0
+                      },
+                      "threshold": 0.4764000028371811
+                    },
+                    "low": {
+                      "feature": "trajectory.direction_cosine_distance",
+                      "high": {
+                        "feature": "parameter.top_token_advantage",
+                        "high": {
+                          "feature": "output.top_probability",
+                          "high": {
+                            "action": 0.0
+                          },
+                          "low": {
+                            "action": 0.25
+                          },
+                          "threshold": 0.06158307194709778
+                        },
+                        "low": {
+                          "action": 0.25
+                        },
+                        "threshold": -0.16465269029140472
+                      },
+                      "low": {
+                        "feature": "parameter.top_token_advantage",
+                        "high": {
+                          "action": 0.0
+                        },
+                        "low": {
+                          "action": 1.0
+                        },
+                        "threshold": 0.001699579763226211
+                      },
+                      "threshold": 0.02600032091140747
+                    },
+                    "threshold": 0.5146590173244476
+                  },
+                  "low": {
+                    "action": 1.0
+                  },
+                  "threshold": -0.35844190418720245
+                },
+                "threshold": 0.0036965246545150876
+              },
+              "threshold": 0.07717040181159975
+            },
+            "low": {
+              "action": 1.0
+            },
+            "threshold": -0.019204250536859035
+          },
+          "low": {
+            "action": 1.0
+          },
+          "threshold": 0.19435957074165344
+        },
+        "threshold": 0.4783020690083504
+      },
+      "low": {
+        "action": 1.0
+      },
+      "threshold": 2.336950137760143e-06
+    }
+  },
+  "original": {
+    "amplitudes": [
+      0.0,
+      0.25,
+      0.5,
+      1.0
+    ],
+    "tree": {
+      "feature": "parameter.expected_logit_shift",
+      "high": {
+        "feature": "trajectory.direction_cosine_distance",
+        "high": {
+          "feature": "trajectory.confidence_change",
+          "high": {
+            "feature": "hidden.max_over_norm",
+            "high": {
+              "feature": "hidden.max_over_norm",
+              "high": {
+                "feature": "output.probability_margin",
+                "high": {
+                  "action": 0.25
+                },
+                "low": {
+                  "action": 0.0
+                },
+                "threshold": 0.789583832025528
+              },
+              "low": {
+                "feature": "parameter.shift_standard_deviation",
+                "high": {
+                  "action": 1.0
+                },
+                "low": {
+                  "action": 0.0
+                },
+                "threshold": 0.033691203221678734
+              },
+              "threshold": 0.35585008561611176
+            },
+            "low": {
+              "feature": "hidden.l1_over_rms",
+              "high": {
+                "action": 1.0
+              },
+              "low": {
+                "feature": "output.top_probability",
+                "high": {
+                  "action": 0.5
+                },
+                "low": {
+                  "action": 0.0
+                },
+                "threshold": 0.9703827500343323
+              },
+              "threshold": 0.8473949730396271
+            },
+            "threshold": 0.3346816897392273
+          },
+          "low": {
+            "feature": "parameter.edited_probability_mass",
+            "high": {
+              "feature": "trajectory.hidden_cosine_distance",
+              "high": {
+                "feature": "trajectory.entropy_change",
+                "high": {
+                  "action": 1.0
+                },
+                "low": {
+                  "action": 0.0
+                },
+                "threshold": -0.2402358055114746
+              },
+              "low": {
+                "action": 0.0
+              },
+              "threshold": 0.24726644158363342
+            },
+            "low": {
+              "action": 0.0
+            },
+            "threshold": 0.2545812726020813
+          },
+          "threshold": 0.3864809423685074
+        },
+        "low": {
+          "feature": "output.top_probability",
+          "high": {
+            "feature": "trajectory.hidden_cosine_distance",
+            "high": {
+              "action": 0.0
+            },
+            "low": {
+              "action": 1.0
+            },
+            "threshold": 0.12687990069389343
+          },
+          "low": {
+            "feature": "trajectory.last_observed_surprisal",
+            "high": {
+              "action": 0.0
+            },
+            "low": {
+              "feature": "parameter.output_only_kl",
+              "high": {
+                "action": 1.0
+              },
+              "low": {
+                "action": 0.0
+              },
+              "threshold": 0.001515825279057026
+            },
+            "threshold": 0.4896673411130905
+          },
+          "threshold": 0.19596105813980103
+        },
+        "threshold": 0.09151783585548401
+      },
+      "low": {
+        "feature": "parameter.expected_logit_shift",
+        "high": {
+          "feature": "hidden.direction_cosine",
+          "high": {
+            "feature": "parameter.edited_probability_mass",
+            "high": {
+              "action": 1.0
+            },
+            "low": {
+              "action": 0.0
+            },
+            "threshold": 0.4764000028371811
+          },
+          "low": {
+            "feature": "trajectory.direction_cosine_distance",
+            "high": {
+              "feature": "parameter.top_token_advantage",
+              "high": {
+                "feature": "output.top_probability",
+                "high": {
+                  "action": 0.0
+                },
+                "low": {
+                  "action": 0.25
+                },
+                "threshold": 0.06158307194709778
+              },
+              "low": {
+                "action": 0.25
+              },
+              "threshold": -0.16465269029140472
+            },
+            "low": {
+              "feature": "parameter.top_token_advantage",
+              "high": {
+                "action": 0.0
+              },
+              "low": {
+                "action": 1.0
+              },
+              "threshold": 0.001699579763226211
+            },
+            "threshold": 0.02600032091140747
+          },
+          "threshold": 0.5146590173244476
+        },
+        "low": {
+          "action": 1.0
+        },
+        "threshold": -0.35844190418720245
+      },
+      "threshold": 0.0036965246545150876
+    }
+  },
+  "proposed": {
+    "amplitudes": [
+      0.0,
+      0.25,
+      0.5,
+      1.0
+    ],
+    "tree": {
+      "feature": "trajectory.hidden_cosine_distance",
+      "high": {
+        "action": 0.0
+      },
+      "low": {
+        "feature": "parameter.shift_standard_deviation",
+        "high": {
+          "feature": "trajectory.last_observed_direction_advantage",
+          "high": {
+            "feature": "trajectory.direction_cosine_distance",
+            "high": {
+              "action": 0.0
+            },
+            "low": {
+              "action": 1.0
+            },
+            "threshold": 0.0002167224884033203
+          },
+          "low": {
+            "action": 0.0
+          },
+          "threshold": 0.05049691535532478
+        },
+        "low": {
+          "action": 1.0
+        },
+        "threshold": 0.008581873495131731
+      },
+      "threshold": 0.19435957074165344
+    }
+  },
+  "selected": "sha256:6e477a113cb72e7a4632fcd5497be7b1c45c5af4d826b1da33df17383b9eae50"
+}

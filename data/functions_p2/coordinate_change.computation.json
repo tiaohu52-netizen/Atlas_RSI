@@ -1,0 +1,344 @@
+{
+  "schema": "atlas.computation/2",
+  "id": "functions.coordinate_change",
+  "meta": {
+    "purpose": "P2 函数测试集：同一个 2 维读数的两个坐标系（相差 90° 旋转）",
+    "ground_truth": "‖a‖=‖b‖=5；cos(a,b)=0；align(a,b)=√2；‖a−b‖/‖a‖=√2",
+    "analytic_reference": "a=(3,4), b=R90·a=(−4,3)"
+  },
+  "inputs": [
+    {
+      "id": "frame.a",
+      "role": "reading",
+      "unit": "scalar",
+      "value": [
+        3,
+        4
+      ],
+      "meta": {
+        "frame": "basis.e"
+      }
+    },
+    {
+      "id": "frame.b",
+      "role": "reading",
+      "unit": "scalar",
+      "value": [
+        -4,
+        3
+      ],
+      "meta": {
+        "frame": "basis.e_rot90"
+      }
+    }
+  ],
+  "nodes": [
+    {
+      "id": "norm.a",
+      "op": "atlas.slice_norm",
+      "level": "l2",
+      "args": [
+        {
+          "port": "x",
+          "input": "frame.a"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "n",
+          "identity": {
+            "unit": "scalar",
+            "estimator": "atlas.slice_norm"
+          }
+        }
+      ]
+    },
+    {
+      "id": "norm.b",
+      "op": "atlas.slice_norm",
+      "level": "l2",
+      "args": [
+        {
+          "port": "x",
+          "input": "frame.b"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "n",
+          "identity": {
+            "unit": "scalar",
+            "estimator": "atlas.slice_norm"
+          }
+        }
+      ]
+    },
+    {
+      "id": "dot.ab",
+      "op": "atlas.slice_dot",
+      "level": "l2",
+      "args": [
+        {
+          "port": "x",
+          "input": "frame.a"
+        },
+        {
+          "port": "y",
+          "input": "frame.b"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "d",
+          "identity": {
+            "unit": "scalar",
+            "estimator": "atlas.slice_dot"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cos.ab",
+      "op": "atlas.slice_cos",
+      "level": "l2",
+      "args": [
+        {
+          "port": "x",
+          "input": "frame.a"
+        },
+        {
+          "port": "y",
+          "input": "frame.b"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "c",
+          "identity": {
+            "unit": "cosine",
+            "estimator": "atlas.slice_cos"
+          }
+        }
+      ]
+    },
+    {
+      "id": "align.ab",
+      "op": "atlas.slice_align",
+      "level": "l2",
+      "args": [
+        {
+          "port": "x",
+          "input": "frame.a"
+        },
+        {
+          "port": "y",
+          "input": "frame.b"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "r",
+          "identity": {
+            "unit": "ratio",
+            "estimator": "analytic.coordinate_residual"
+          }
+        }
+      ]
+    },
+    {
+      "id": "diff.ab",
+      "op": "atlas.slice_diff",
+      "level": "l2",
+      "args": [
+        {
+          "port": "x",
+          "input": "frame.a"
+        },
+        {
+          "port": "y",
+          "input": "frame.b"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "delta",
+          "identity": {
+            "unit": "scalar",
+            "estimator": "atlas.slice_diff"
+          }
+        }
+      ]
+    },
+    {
+      "id": "norm.diff",
+      "op": "atlas.slice_norm",
+      "level": "l2",
+      "args": [
+        {
+          "port": "x",
+          "node": "diff.ab",
+          "output": "delta"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "n",
+          "identity": {
+            "unit": "scalar",
+            "estimator": "atlas.slice_norm"
+          }
+        }
+      ]
+    },
+    {
+      "id": "coordinate.share",
+      "op": "atlas.ratio",
+      "level": "l2",
+      "args": [
+        {
+          "port": "x",
+          "node": "norm.diff",
+          "output": "n"
+        },
+        {
+          "port": "y",
+          "node": "norm.a",
+          "output": "n"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "q",
+          "identity": {
+            "unit": "ratio",
+            "estimator": "analytic.coordinate_residual"
+          }
+        }
+      ]
+    },
+    {
+      "id": "invariant.share",
+      "op": "atlas.ratio",
+      "level": "l2",
+      "args": [
+        {
+          "port": "x",
+          "node": "norm.b",
+          "output": "n"
+        },
+        {
+          "port": "y",
+          "node": "norm.a",
+          "output": "n"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "q",
+          "identity": {
+            "unit": "ratio",
+            "estimator": "atlas.ratio"
+          }
+        }
+      ]
+    },
+    {
+      "id": "self.align",
+      "op": "atlas.slice_align",
+      "level": "l2",
+      "args": [
+        {
+          "port": "x",
+          "input": "frame.a"
+        },
+        {
+          "port": "y",
+          "input": "frame.a"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "r",
+          "identity": {
+            "unit": "ratio",
+            "estimator": "atlas.slice_align"
+          }
+        }
+      ]
+    }
+  ],
+  "outputs": [
+    {
+      "id": "o.norm.a",
+      "node": "norm.a",
+      "port": "n",
+      "quantity": "reading_norm.frame_e",
+      "scope": "n/a",
+      "unit": "scalar",
+      "estimator": "atlas.slice_norm"
+    },
+    {
+      "id": "o.norm.b",
+      "node": "norm.b",
+      "port": "n",
+      "quantity": "reading_norm.frame_rot90",
+      "scope": "n/a",
+      "unit": "scalar",
+      "estimator": "atlas.slice_norm"
+    },
+    {
+      "id": "o.dot",
+      "node": "dot.ab",
+      "port": "d",
+      "quantity": "frame_inner_product",
+      "scope": "n/a",
+      "unit": "scalar",
+      "estimator": "atlas.slice_dot"
+    },
+    {
+      "id": "o.cos",
+      "node": "cos.ab",
+      "port": "c",
+      "quantity": "frame_angle_cosine",
+      "scope": "n/a",
+      "unit": "cosine",
+      "estimator": "atlas.slice_cos"
+    },
+    {
+      "id": "o.align",
+      "node": "align.ab",
+      "port": "r",
+      "quantity": "orthogonal_alignment_residual_bound",
+      "scope": "n/a",
+      "unit": "ratio",
+      "estimator": "analytic.coordinate_residual"
+    },
+    {
+      "id": "o.coordinate.share",
+      "node": "coordinate.share",
+      "port": "q",
+      "quantity": "coordinate_only_difference_share",
+      "scope": "n/a",
+      "unit": "ratio",
+      "estimator": "analytic.coordinate_residual"
+    },
+    {
+      "id": "o.invariant.share",
+      "node": "invariant.share",
+      "port": "q",
+      "quantity": "frame_invariant_norm_ratio",
+      "scope": "n/a",
+      "unit": "ratio",
+      "estimator": "atlas.ratio"
+    },
+    {
+      "id": "o.self.align",
+      "node": "self.align",
+      "port": "r",
+      "quantity": "self_alignment_residual",
+      "scope": "n/a",
+      "unit": "ratio",
+      "estimator": "atlas.slice_align"
+    }
+  ]
+}

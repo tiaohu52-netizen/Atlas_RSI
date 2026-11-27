@@ -1,0 +1,100 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "RooflineClass": {
+      "description": "roofline 分类。",
+      "oneOf": [
+        {
+          "description": "内存受限。",
+          "enum": [
+            "memory_bound"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "算力受限。",
+          "enum": [
+            "compute_bound"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "脊点。",
+          "enum": [
+            "ridge"
+          ],
+          "type": "string"
+        }
+      ]
+    }
+  },
+  "description": "算子代价产物（`atlas.op_cost/1`）。",
+  "properties": {
+    "arithmetic_intensity": {
+      "description": "算术强度（flops/byte）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "attainable_flops": {
+      "description": "可达 flops/s。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "bytes": {
+      "description": "compulsory 流量（字节）。",
+      "format": "uint64",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "flops": {
+      "description": "FLOPs。",
+      "format": "uint64",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "provenance": {
+      "description": "公式 id + 输入来源。"
+    },
+    "reason": {
+      "description": "非 ready 时的原因。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "roofline_class": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/RooflineClass"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "roofline 分类。"
+    },
+    "schema": {
+      "description": "固定为 [`crate::SCHEMA_OP_COST`]。",
+      "type": "string"
+    },
+    "status": {
+      "description": "`ready` / `missing` / `undetermined`。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "bytes",
+    "flops",
+    "provenance",
+    "schema",
+    "status"
+  ],
+  "title": "OpCost",
+  "type": "object"
+}

@@ -1,0 +1,35 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "拓扑真实导入请求：HF 风格 config（只读架构元数据，不读权重 payload）。",
+  "properties": {
+    "bytes_per_element": {
+      "default": 2,
+      "description": "每元素存储字节（缺省 2 = BF16）。",
+      "format": "uint64",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "config": {
+      "additionalProperties": true,
+      "description": "HF config 字段（hidden_size / num_attention_heads / …）。",
+      "type": "object"
+    },
+    "seed": {
+      "description": "虚构参数种植种子。",
+      "format": "uint64",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "source": {
+      "description": "拓扑来源标识（模型名 / config 路径 / 摘要）。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "config",
+    "seed",
+    "source"
+  ],
+  "title": "TopologyRealRequest",
+  "type": "object"
+}

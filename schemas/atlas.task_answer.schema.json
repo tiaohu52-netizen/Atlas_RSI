@@ -1,0 +1,100 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "Ambiguity": {
+      "description": "歧义说明。",
+      "properties": {
+        "alternatives": {
+          "description": "所有合法候选（有序）。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "reason": {
+          "description": "为什么不能唯一确定。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "alternatives",
+        "reason"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "规范化结果。",
+  "properties": {
+    "ambiguity": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/Ambiguity"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "歧义说明（`ambiguous` 时存在）。"
+    },
+    "answer_form": {
+      "description": "答案形态。",
+      "type": "string"
+    },
+    "applied_steps": {
+      "description": "实际执行的规范化步骤（有序）。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "canonical": {
+      "description": "规范答案集合（`ok` 时通常单元素）。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "evidence": {
+      "description": "调用方证据原样回显。"
+    },
+    "normalization_rule": {
+      "description": "使用的规范化规则 id。",
+      "type": "string"
+    },
+    "raw_output": {
+      "description": "原始输出（永不丢失）。",
+      "type": "string"
+    },
+    "reason": {
+      "description": "无法规范化时的原因。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "契约标识。",
+      "type": "string"
+    },
+    "status": {
+      "description": "`ok` / `ambiguous` / `undetermined`。",
+      "type": "string"
+    },
+    "task": {
+      "description": "任务标识。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "answer_form",
+    "applied_steps",
+    "canonical",
+    "normalization_rule",
+    "raw_output",
+    "schema",
+    "status",
+    "task"
+  ],
+  "title": "TaskAnswer",
+  "type": "object"
+}

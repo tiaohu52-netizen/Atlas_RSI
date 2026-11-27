@@ -1,0 +1,92 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "SobolEntry": {
+      "description": "单个 Sobol 指数。",
+      "properties": {
+        "name": {
+          "description": "维名。",
+          "type": "string"
+        },
+        "value": {
+          "description": "指数值。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "name",
+        "value"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "Sobol 指数（产物 `atlas.sobol_indices/1`）。",
+  "properties": {
+    "provenance": {
+      "description": "输入来源与级别。"
+    },
+    "reason": {
+      "description": "非 ready 时必填。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "reference": {
+      "description": "解析参照。"
+    },
+    "s_interaction": {
+      "description": "交互效应 `S_u = V_u/V`，`|u| ≥ 2`。",
+      "items": {
+        "$ref": "#/definitions/SobolEntry"
+      },
+      "type": "array"
+    },
+    "s_main": {
+      "description": "主效应 `S_i = V_i/V`。",
+      "items": {
+        "$ref": "#/definitions/SobolEntry"
+      },
+      "type": "array"
+    },
+    "s_total": {
+      "description": "总效应 `S_Ti = (V − V_{∼i})/V`（含交互）。",
+      "items": {
+        "$ref": "#/definitions/SobolEntry"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "description": "产物 schema 标识。",
+      "type": "string"
+    },
+    "status": {
+      "description": "`ready` / `missing` / `undetermined` / `needs_backend`。",
+      "type": "string"
+    },
+    "sum_check": {
+      "description": "恒等式自检 `Σ_u S_u`。",
+      "format": "double",
+      "type": "number"
+    },
+    "variance": {
+      "description": "方差。",
+      "format": "double",
+      "type": "number"
+    }
+  },
+  "required": [
+    "provenance",
+    "reference",
+    "s_interaction",
+    "s_main",
+    "s_total",
+    "schema",
+    "status",
+    "sum_check",
+    "variance"
+  ],
+  "title": "SobolIndices",
+  "type": "object"
+}

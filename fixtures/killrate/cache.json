@@ -1,0 +1,53 @@
+{
+  "rule_family": "cache",
+  "rules": [
+    "cache.subsumption_sound"
+  ],
+  "covered_rules": [
+    "cache.subsumption_sound"
+  ],
+  "killrate_families": [
+    "cache"
+  ],
+  "default_baseline": "crates/atlas-check/src/rules/shared_plan/tests.rs::derived_result()（derived_record_with_sound_gates_and_legal_plan_passes）",
+  "mutations": [
+    {
+      "check": "cache.gates_lie_about_unit",
+      "family": "cache",
+      "pointer": "/steps/r/derivation/request_semantic/unit",
+      "replacement": "bits",
+      "mutation": "把请求语义的单位改成 bits（源是 nats），gates 仍声明 unit=true",
+      "rationale": "gates 必须由 source/request 语义复算；单位不同则 unit 闸不可能为真",
+      "source_test": "crates/atlas-check/src/rules/shared_plan/tests.rs::derived_record_cannot_lie_about_gates"
+    },
+    {
+      "check": "cache.l2_nodes_uncovered",
+      "family": "cache",
+      "pointer": "/steps/r/derivation/l2_nodes",
+      "replacement": [],
+      "mutation": "清空 L2 节点声明",
+      "rationale": "l2_nodes 必须覆盖派生计划里的 L2 节点",
+      "source_test": "crates/atlas-check/src/rules/shared_plan/tests.rs::derived_record_requires_full_l2_declaration"
+    },
+    {
+      "check": "cache.derived_without_record",
+      "family": "cache",
+      "pointer": "/steps/r/derivation",
+      "replacement": null,
+      "mutation": "derived 命中却抹掉派生记录",
+      "rationale": "hit_kind=derived 必须有 derivation 记录；Option 字段置 null 等价于负例的删键",
+      "source_test": "crates/atlas-check/src/rules/shared_plan/tests.rs::derived_hit_without_record_is_rejected"
+    },
+    {
+      "check": "cache.derived_plan_action",
+      "family": "cache",
+      "pointer": "/steps/r/derivation/plan/nodes/0/effect",
+      "replacement": "action",
+      "mutation": "派生计划里的节点改成 action",
+      "rationale": "派生计划必须结构合法（只读、无悬空引用）",
+      "source_test": "crates/atlas-check/src/rules/shared_plan/tests.rs::derived_plan_must_be_structurally_legal"
+    }
+  ],
+  "uncovered_rules": [],
+  "notes": []
+}

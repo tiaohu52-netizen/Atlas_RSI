@@ -1,0 +1,25 @@
+{
+  "schema": "atlas.planted_truth/1",
+  "spec_id": "causal_head",
+  "spec_digest": "sha256:291e7c345711aa804af649f790a9468f51f483fb04d23a5102309ac931c25480",
+  "generator": "model_foundry.py",
+  "generator_version": "1",
+  "rows": [
+    {
+      "quantity": "layer0_attn_input_norm",
+      "location": "layer0.self_attn.o_proj/input",
+      "expected_value": 0.0,
+      "tolerance": 1e-06,
+      "tolerance_source": "causal_head#/meta/tolerances/zero_abs",
+      "derivation": "dead_attention 把 layer0 的 V/O 清零 ⇒ 注意力输出逐元素为零"
+    },
+    {
+      "quantity": "layer1_attn_input_norm",
+      "location": "layer1.self_attn.o_proj/input",
+      "expected_value": 0.02080895508325182,
+      "tolerance": 0.0001,
+      "tolerance_source": "causal_head#/meta/tolerances/oracle_abs",
+      "derivation": "独立 torch 前向（不经 atlas_runtime）的同一 tap 范数"
+    }
+  ]
+}

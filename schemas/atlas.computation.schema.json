@@ -1,0 +1,1065 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "ComputationInput": {
+      "description": "一份计算输入。`role` 是开放词表（`model` / `corpus` / `artifact` / `condition` / `variable` / 任意），Atlas 不按 role 拒绝输入。",
+      "properties": {
+        "fingerprint": {
+          "description": "内容指纹（哈希 / 版本 / 任意稳定标识）；用于复核输入没被换掉。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "format": {
+          "description": "输入格式（`text_utf8` / `jsonl` / `safetensors` / 任意）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "id": {
+          "description": "输入 id；在整包内唯一，供节点与输出引用。",
+          "type": "string"
+        },
+        "meta": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "自由补充。",
+          "type": "object"
+        },
+        "object": {
+          "description": "引用的 L0 对象 id（objects[].id）；与 `role` 并存，便于对象层消费。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "role": {
+          "description": "输入角色；开放词表。",
+          "type": "string"
+        },
+        "tensor": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/TensorRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "可寻址张量引用；大数组不内联，只传地址，由能读载荷的后端取值。"
+        },
+        "uncertainty": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Uncertainty"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "输入测量不确定性；用于 derive DAG 的一阶传播。"
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Unit"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "内联数值的单位；有 `value` 时必须给出。"
+        },
+        "uri": {
+          "description": "输入定位符（文件 / 目录 / hub 地址 / 任意）；与 `value` 至少给一个。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "value": {
+          "description": "内联数值（标量或同构数组）；模型可以直接表达测量值而不必先落盘。"
+        }
+      },
+      "required": [
+        "id",
+        "role"
+      ],
+      "type": "object"
+    },
+    "ComputationNode": {
+      "description": "一个算术节点。",
+      "properties": {
+        "args": {
+          "default": [],
+          "description": "操作数绑定（按顺序）。",
+          "items": {
+            "$ref": "#/definitions/NodeArg"
+          },
+          "type": "array"
+        },
+        "id": {
+          "description": "节点 id；在整包内唯一。",
+          "type": "string"
+        },
+        "level": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Level"
+            }
+          ],
+          "description": "算术级别：L1 原始测量 / L2 派生 / L3 裁定；`unknown` = 来源未声明。"
+        },
+        "meta": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "自由补充。",
+          "type": "object"
+        },
+        "op": {
+          "description": "算子名；开放词表。Atlas 认识的算子走内部求值，不认识的记 `needs_backend`。",
+          "type": "string"
+        },
+        "operand_identity": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/OperandIdentity"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "操作数身份关系；省略表示由算子表决定（内建同量算子默认检查）。"
+        },
+        "outputs": {
+          "description": "输出端口；至少一个。",
+          "items": {
+            "$ref": "#/definitions/NodePort"
+          },
+          "type": "array"
+        },
+        "params": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "算子参数（常量值、轴、口径……）；开放字段。",
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "level",
+        "op",
+        "outputs"
+      ],
+      "type": "object"
+    },
+    "ComputationObject": {
+      "description": "一个 L0 对象。`identity` 是 facet 表：架构、tokenizer、split、预算……\n\nfacet 词表开放；缺项由消费方报 `missing`，不在这里补默认值。",
+      "properties": {
+        "id": {
+          "description": "对象 id；整包唯一。",
+          "type": "string"
+        },
+        "identity": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "facet 表（开放）。",
+          "type": "object"
+        },
+        "kind": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/ObjectKind"
+            }
+          ],
+          "description": "对象种类。"
+        },
+        "meta": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "自由补充。",
+          "type": "object"
+        },
+        "provenance": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/ObjectProvenance"
+            }
+          ],
+          "default": {
+            "meta": {}
+          },
+          "description": "溯源。"
+        },
+        "visibility": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Visibility"
+            }
+          ],
+          "default": "unknown",
+          "description": "可见度。"
+        }
+      },
+      "required": [
+        "id",
+        "kind"
+      ],
+      "type": "object"
+    },
+    "ComputationOutput": {
+      "description": "一条输出：把一个节点端口的产出登记成一条**测量身份**。\n\n身份维度与 ATLAS §4 一致：quantity / pathway / scope / unit / estimator， 外加可选的 model / corpus / condition / variable 引用。带不齐身份的 数字不能进入跨产物比较。",
+      "properties": {
+        "condition": {
+          "description": "条件输入 id（可选）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "corpus": {
+          "description": "语料输入 id（可选）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "estimator": {
+          "description": "估计器 / 口径名；省略 = 取被取端口的身份。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "frame": {
+          "description": "坐标帧 id；结果必须原样回显。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "id": {
+          "description": "输出 id；在整包内唯一。",
+          "type": "string"
+        },
+        "meta": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "自由补充（n、seed、估计器参数……）。",
+          "type": "object"
+        },
+        "model": {
+          "description": "模型输入 id（可选）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "node": {
+          "description": "产出该值的节点 id。",
+          "type": "string"
+        },
+        "pathway": {
+          "description": "通路；省略 = 取被取端口的身份。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "port": {
+          "default": "",
+          "description": "取哪个输出端口；空 = 该节点唯一输出。",
+          "type": "string"
+        },
+        "quantity": {
+          "description": "量名；开放词表。端口已经有量名时由校验要求一致。",
+          "type": "string"
+        },
+        "reference": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Reference"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Reference selected by the author of the computation."
+        },
+        "require_reference": {
+          "description": "This output represents a judgement whose interpretation needs an external reference.",
+          "type": "boolean"
+        },
+        "scope": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Scope"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "作用域；省略 = 取被取端口的身份。"
+        },
+        "task": {
+          "description": "任务对象 id（T）；结果必须原样回显，缺了不得补默认值。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "uncertainty": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Uncertainty"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "不确定性；必须与值的单位一致。"
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Unit"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "单位；省略 = 取被取端口的身份。声明了就必须与端口一致。"
+        },
+        "variable": {
+          "description": "变量输入 id（可选）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "node",
+        "quantity"
+      ],
+      "type": "object"
+    },
+    "ComputationProvenance": {
+      "description": "算术 DAG 的作者溯源。",
+      "properties": {
+        "authored_by": {
+          "description": "谁写的（人 / 模型 / 脚本 / 上游组件）。",
+          "type": "string"
+        },
+        "meta": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "自由补充。",
+          "type": "object"
+        },
+        "reason": {
+          "description": "为什么需要这盘算术。",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "Level": {
+      "type": "string"
+    },
+    "NodeArg": {
+      "description": "节点的一条输入绑定。\n\n恰好填 `input` / `node` / `object` 之一： - `input`：引用一份输入（端口名只作为该 op 的角色名）； - `node`：引用另一个节点的输出端口（`output` 为空 = 该节点唯一输出）； - `object`：直接引用一个 L0 对象（结构 facet 查询用；对象是坐标，不是值）。\n\n`object` 是 P4 对象层的最小入口：模型 / 语料 / 变量 / 任务 / 条件可以不 经过 input 数值绑定就被查询结构声明。也可以让 `input` 指向 `ComputationInput.object`，从而把这层引用纳入查询绑定（free / domain）。",
+      "properties": {
+        "input": {
+          "description": "引用输入 id。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "meta": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "自由补充。",
+          "type": "object"
+        },
+        "node": {
+          "description": "引用节点 id。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "object": {
+          "description": "引用 L0 对象 id（objects[].id）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "output": {
+          "description": "从被引节点取哪个输出端口；空 = 该节点唯一输出。",
+          "type": "string"
+        },
+        "port": {
+          "description": "这份操作数在 op 里的角色名（`x` / `y` / `corpus` / 任意）；开放词表。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "port"
+      ],
+      "type": "object"
+    },
+    "NodePort": {
+      "description": "节点声明的一个输出端口：名字 + 值身份。\n\n端口携带 [`ValueIdentity`]（七维：pathway / scope / unit / estimator / model / corpus / condition / variable），`quantity` 可留空由终端输出命名。 每条边只按单位、scope、condition、estimator 建；不等就拒绝，不做隐式换算。",
+      "properties": {
+        "identity": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/ValueIdentity"
+            }
+          ],
+          "description": "该端口产出的值身份。"
+        },
+        "meta": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "自由补充。",
+          "type": "object"
+        },
+        "name": {
+          "description": "端口名；在同一节点内唯一。开放词表（`y` / `count` / 任意）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "identity",
+        "name"
+      ],
+      "type": "object"
+    },
+    "NullBandEntry": {
+      "description": "匹配零假设带里的一臂。",
+      "properties": {
+        "mean": {
+          "description": "均值。",
+          "format": "double",
+          "type": "number"
+        },
+        "n": {
+          "description": "样本数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "sd": {
+          "description": "标准差。",
+          "format": "double",
+          "type": "number"
+        },
+        "source": {
+          "default": "",
+          "description": "这一臂的来源 / 冻结口径。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "mean",
+        "n",
+        "sd"
+      ],
+      "type": "object"
+    },
+    "ObjectKind": {
+      "type": "string"
+    },
+    "ObjectProvenance": {
+      "description": "对象溯源。",
+      "properties": {
+        "digest": {
+          "description": "内容指纹（哈希 / 版本 / 任意稳定标识）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "meta": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "自由补充。",
+          "type": "object"
+        },
+        "source": {
+          "description": "来源 / 定位符。",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "OperandIdentity": {
+      "type": "string"
+    },
+    "Reference": {
+      "description": "一条 L3 裁定的参照。缺失参照不是「默认 0」，而是 `undetermined`。",
+      "oneOf": [
+        {
+          "description": "训练前基线。",
+          "properties": {
+            "kind": {
+              "enum": [
+                "baseline"
+              ],
+              "type": "string"
+            },
+            "source": {
+              "description": "来源 / 冻结口径。",
+              "type": "string"
+            },
+            "unit": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/Unit"
+                }
+              ],
+              "description": "单位；必须等于被裁定的值。"
+            },
+            "value": {
+              "description": "参照值。",
+              "format": "double",
+              "type": "number"
+            }
+          },
+          "required": [
+            "kind",
+            "source",
+            "unit",
+            "value"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "同口径实测参照。",
+          "properties": {
+            "kind": {
+              "enum": [
+                "measured"
+              ],
+              "type": "string"
+            },
+            "source": {
+              "description": "来源 / 可复跑命令。",
+              "type": "string"
+            },
+            "unit": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/Unit"
+                }
+              ],
+              "description": "单位。"
+            },
+            "value": {
+              "description": "参照值。",
+              "format": "double",
+              "type": "number"
+            }
+          },
+          "required": [
+            "kind",
+            "source",
+            "unit",
+            "value"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "理想参照（零训练构造、冻结在 t=0）。",
+          "properties": {
+            "kind": {
+              "enum": [
+                "ideal"
+              ],
+              "type": "string"
+            },
+            "source": {
+              "description": "构造口径。",
+              "type": "string"
+            },
+            "unit": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/Unit"
+                }
+              ],
+              "description": "单位。"
+            },
+            "value": {
+              "description": "参照值。",
+              "format": "double",
+              "type": "number"
+            }
+          },
+          "required": [
+            "kind",
+            "source",
+            "unit",
+            "value"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "匹配零假设带：按臂给 mean / sd / n。",
+          "properties": {
+            "arms": {
+              "additionalProperties": {
+                "$ref": "#/definitions/NullBandEntry"
+              },
+              "description": "臂名 → 带。",
+              "type": "object"
+            },
+            "kind": {
+              "enum": [
+                "null_band"
+              ],
+              "type": "string"
+            },
+            "source": {
+              "description": "冻结口径 / 多 seed 来源。",
+              "type": "string"
+            },
+            "unit": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/Unit"
+                }
+              ],
+              "description": "单位。"
+            }
+          },
+          "required": [
+            "arms",
+            "kind",
+            "source",
+            "unit"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "外部参照：Atlas 不认识其结构，但不丢。",
+          "properties": {
+            "kind": {
+              "enum": [
+                "external"
+              ],
+              "type": "string"
+            },
+            "meta": {
+              "additionalProperties": true,
+              "default": {},
+              "description": "自由补充。",
+              "type": "object"
+            },
+            "source": {
+              "description": "来源 / 定位符。",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "source"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "Scope": {
+      "type": "string"
+    },
+    "TensorRef": {
+      "description": "一个张量地址；不含载荷本身。",
+      "properties": {
+        "digest": {
+          "description": "载荷摘要；没有摘要就无法证明读的是同一份数据。",
+          "type": "string"
+        },
+        "dtype": {
+          "description": "元素类型（开放词表，如 `f32` / `bf16` / `int64`）。",
+          "type": "string"
+        },
+        "frame": {
+          "description": "坐标帧身份。",
+          "type": "string"
+        },
+        "key": {
+          "description": "容器内的张量名。",
+          "type": "string"
+        },
+        "meta": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "自由补充（分片、offset、gauge 提示……）。",
+          "type": "object"
+        },
+        "shape": {
+          "description": "形状；维度语义由 `frame` 与宿主产物解释，Atlas 不猜。",
+          "items": {
+            "format": "uint64",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "source": {
+          "description": "载荷容器定位符（safetensors / blob / store key / 任意）。",
+          "type": "string"
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Unit"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "单位；与承载它的输入或端口单位一致，不做隐式换算。"
+        }
+      },
+      "required": [
+        "digest",
+        "dtype",
+        "frame",
+        "key",
+        "shape",
+        "source"
+      ],
+      "type": "object"
+    },
+    "Uncertainty": {
+      "description": "不确定性的估计口径。",
+      "oneOf": [
+        {
+          "description": "标准差。",
+          "properties": {
+            "kind": {
+              "enum": [
+                "sd"
+              ],
+              "type": "string"
+            },
+            "method": {
+              "description": "估计方法。",
+              "type": "string"
+            },
+            "n": {
+              "description": "样本数。",
+              "format": "uint64",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "unit": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/Unit"
+                }
+              ],
+              "description": "单位；必须等于值单位。"
+            },
+            "value": {
+              "description": "标准差。",
+              "format": "double",
+              "type": "number"
+            }
+          },
+          "required": [
+            "kind",
+            "method",
+            "n",
+            "unit",
+            "value"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "区间。",
+          "properties": {
+            "high": {
+              "description": "上界。",
+              "format": "double",
+              "type": "number"
+            },
+            "kind": {
+              "enum": [
+                "interval"
+              ],
+              "type": "string"
+            },
+            "level": {
+              "description": "置信水平（0–1）。",
+              "format": "double",
+              "type": "number"
+            },
+            "low": {
+              "description": "下界。",
+              "format": "double",
+              "type": "number"
+            },
+            "method": {
+              "description": "估计方法。",
+              "type": "string"
+            },
+            "unit": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/Unit"
+                }
+              ],
+              "description": "单位。"
+            }
+          },
+          "required": [
+            "high",
+            "kind",
+            "level",
+            "low",
+            "method",
+            "unit"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "分位点。",
+          "properties": {
+            "kind": {
+              "enum": [
+                "quantiles"
+              ],
+              "type": "string"
+            },
+            "method": {
+              "description": "估计方法。",
+              "type": "string"
+            },
+            "unit": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/Unit"
+                }
+              ],
+              "description": "单位。"
+            },
+            "values": {
+              "additionalProperties": {
+                "format": "double",
+                "type": "number"
+              },
+              "description": "分位名（如 `p05`）→ 值。",
+              "type": "object"
+            }
+          },
+          "required": [
+            "kind",
+            "method",
+            "unit",
+            "values"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "外部不确定性：结构不归 Atlas 解释，但不丢。",
+          "properties": {
+            "kind": {
+              "enum": [
+                "external"
+              ],
+              "type": "string"
+            },
+            "meta": {
+              "additionalProperties": true,
+              "default": {},
+              "description": "自由补充。",
+              "type": "object"
+            },
+            "source": {
+              "description": "来源 / 定位符。",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "source"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "Unit": {
+      "type": "string"
+    },
+    "ValueIdentity": {
+      "description": "值的身份八元组；`quantity` 可在端口上留空，由终端输出命名。",
+      "properties": {
+        "condition": {
+          "description": "条件对象 id（C）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "corpus": {
+          "description": "语料对象 id（D）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "estimator": {
+          "description": "估计器 / 口径名；必须能指向可复跑的实现。\n\n设计 §2.3 的身份规则：这个字段可以写成**定义摘要**（`sha256:…`，由 IR 定义规范化算出）， 也可以只是一个名字。前者身份强度 `defined`，可以按摘要判定可比；后者是 `name_only`， 同名比较最多 `undetermined`——「同名不同义」不能当成可比。 [`ValueIdentity::estimator_identity`] 负责把这两种写法分开。",
+          "type": "string"
+        },
+        "frame": {
+          "description": "坐标帧 id；未知时不参与拒绝。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "model": {
+          "description": "模型对象 id（M）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "pathway": {
+          "default": "",
+          "description": "通路；空 = 模型级 / 与通路无关。",
+          "type": "string"
+        },
+        "quantity": {
+          "description": "量名；端口上可为空（由输出登记），输出身份上必须非空。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "scope": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Scope"
+            }
+          ],
+          "default": "n/a",
+          "description": "作用域。"
+        },
+        "task": {
+          "description": "任务对象 id（T）；未知时不参与拒绝。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "unit": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Unit"
+            }
+          ],
+          "description": "单位。"
+        },
+        "variable": {
+          "description": "变量对象 id（A）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "estimator",
+        "unit"
+      ],
+      "type": "object"
+    },
+    "Visibility": {
+      "type": "string"
+    }
+  },
+  "description": "`atlas.computation/2`：一盘可直接交给任何执行器的带类型算术。",
+  "properties": {
+    "id": {
+      "description": "计算包 id；结果会回显它。",
+      "type": "string"
+    },
+    "inputs": {
+      "default": [],
+      "description": "输入（模型 / 语料 / 产物 / 条件 / 变量……）。",
+      "items": {
+        "$ref": "#/definitions/ComputationInput"
+      },
+      "type": "array"
+    },
+    "local_formulas": {
+      "description": "计算包自带的公式源（`.atlas` 文本）。\n\n与随二进制分发的公式一起编译，**不覆盖内建节点**，求值仍走同一个 Rust 求值器（`compile_formula_sources` 做语法 / 单位 / 类型 / 元数检查）。\n\n为什么它是正式字段而不是 `meta` 里的自由键：这是「Python 只描述数学、 Rust 负责算」的入口。挂在 `meta` 下等于给了一条 schema 看不见的通道 （ATLAS.md 禁止项 4 的温床）。`meta.formula_sources` 仅为既有文档保留兼容。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "meta": {
+      "additionalProperties": true,
+      "default": {},
+      "description": "自由补充。",
+      "type": "object"
+    },
+    "nodes": {
+      "description": "算术节点；可任意顺序声明，引用必须能拓扑排序。",
+      "items": {
+        "$ref": "#/definitions/ComputationNode"
+      },
+      "type": "array"
+    },
+    "objects": {
+      "default": [],
+      "description": "L0 对象（模型 / 语料 / 变量 / 任务 / 条件）。",
+      "items": {
+        "$ref": "#/definitions/ComputationObject"
+      },
+      "type": "array"
+    },
+    "outputs": {
+      "description": "要登记的测量输出。",
+      "items": {
+        "$ref": "#/definitions/ComputationOutput"
+      },
+      "type": "array"
+    },
+    "provenance": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ComputationProvenance"
+        }
+      ],
+      "default": {
+        "meta": {}
+      },
+      "description": "作者溯源。"
+    },
+    "schema": {
+      "description": "schema 标识（必须是 `atlas.computation/2`）。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "nodes",
+    "outputs",
+    "schema"
+  ],
+  "title": "Computation",
+  "type": "object"
+}

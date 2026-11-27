@@ -1,0 +1,50 @@
+{
+  "id": "replay",
+  "kind": "invoke",
+  "actor": "second-agent",
+  "reason": "跨 Agent 交接模板：程序（方向/α/保留约束/口径/锚点）取自前一步产物的 /program；接手方只补 parent_matrix/rows/cols 三个当前态字段。锚点摘要与矩阵不符时求值拒绝。用 jq 装配：jq --slurpfile prog <(atlas agent result weight-edit:example edit --value | jq '.program') '.invocation.inputs.request.value.value = ($prog[0] + {parent_matrix: [1,2,3,4,5,6,7,8,9], rows: 3, cols: 3})' fixtures/weight_edit/step-replay.json",
+  "invocation": {
+    "operation": "weights.edit",
+    "inputs": {
+      "request": {
+        "kind": "inline",
+        "value": {
+          "schema": "atlas.weight_edit_request/1",
+          "value": {
+            "schema": "atlas.weight_edit_request/1",
+            "id": "weight-edit:example-replay",
+            "target": "model.layers.0.mlp.down_proj.weight",
+            "parent_matrix": [1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0],
+            "rows": 3,
+            "cols": 3,
+            "parent_digest": "sha256:6cf91a6516fb9202004c5ff854ddd4a37aa22e792b817b03cfbc763a4a1a3de1",
+            "edits": [
+              {
+                "id": "shift-e01",
+                "target": "model.layers.0.mlp.down_proj.weight",
+                "alpha": 2.0,
+                "terms": [
+                  { "coefficient": 1.0, "u": [1.0, 0.0, 0.0], "v": [0.0, 1.0, 0.0] }
+                ],
+                "actor": "fixture",
+                "reason": "示例编辑：只动 (0,1) 坐标"
+              }
+            ],
+            "preservation": [
+              {
+                "id": "old-task-row",
+                "target": "model.layers.0.mlp.down_proj.weight",
+                "rows": [1.0, 1.0, 0.0],
+                "row_count": 1,
+                "row_width": 3,
+                "provenance": "fixture：受保护旧任务输入行"
+              }
+            ],
+            "drift_tolerance": 1e-9,
+            "numeric_tolerance": 1e-12
+          }
+        }
+      }
+    }
+  }
+}

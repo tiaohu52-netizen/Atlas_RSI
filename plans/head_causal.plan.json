@@ -1,0 +1,183 @@
+{
+  "schema": "atlas.plan/1",
+  "meta": {
+    "title": "L0 head-1 causal ablation on GPT-2",
+    "description": "Measure act.rms@transformer.h.0.attn, zero-ablate the c_proj input slice [64,128) (= head 1 of layer 0), measure again, compare paired batches, and gate on p < 0.05 with |delta| >= 0.01.",
+    "model": {
+      "id": "hf:gpt2",
+      "weight_hash": "25b84fcef5aa9835"
+    },
+    "corpus": {
+      "id": "corpora/corpus_en_general_chapters.json",
+      "fingerprint": "36c1a1f2098523a9"
+    },
+    "seed": 20261021,
+    "budget": {
+      "max_forward": 64
+    }
+  },
+  "nodes": [
+    {
+      "id": "batches",
+      "op": "load_batches",
+      "params": {
+        "n_train": 20,
+        "n_holdout": 4,
+        "batch": 2,
+        "seq_len": 128,
+        "n_eval_batches": 8
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "port": "dataset",
+          "type": "Dataset"
+        }
+      ],
+      "cost": {
+        "forward": 0
+      },
+      "status": "ready"
+    },
+    {
+      "id": "base",
+      "op": "measure_metric",
+      "params": {
+        "expr": {
+          "op": "rms",
+          "arg": {
+            "atom": "act",
+            "module": "transformer.h.0.attn"
+          }
+        }
+      },
+      "inputs": [
+        {
+          "node": "batches",
+          "port": "dataset"
+        }
+      ],
+      "outputs": [
+        {
+          "port": "series",
+          "type": "MetricSeries"
+        }
+      ],
+      "cost": {
+        "forward": 8
+      },
+      "status": "ready"
+    },
+    {
+      "id": "abl",
+      "op": "intervene",
+      "params": {
+        "module": "transformer.h.0.attn.c_proj",
+        "where": "input",
+        "slice": [
+          64,
+          128
+        ],
+        "primitive": "ablate"
+      },
+      "inputs": [
+        {
+          "node": "batches",
+          "port": "dataset"
+        }
+      ],
+      "outputs": [
+        {
+          "port": "dataset",
+          "type": "Dataset"
+        }
+      ],
+      "cost": {
+        "forward": 0
+      },
+      "status": "ready"
+    },
+    {
+      "id": "after",
+      "op": "measure_metric",
+      "params": {
+        "expr": {
+          "op": "rms",
+          "arg": {
+            "atom": "act",
+            "module": "transformer.h.0.attn"
+          }
+        }
+      },
+      "inputs": [
+        {
+          "node": "abl",
+          "port": "dataset"
+        }
+      ],
+      "outputs": [
+        {
+          "port": "series",
+          "type": "MetricSeries"
+        }
+      ],
+      "cost": {
+        "forward": 8
+      },
+      "status": "ready"
+    },
+    {
+      "id": "delta",
+      "op": "compare",
+      "params": {
+        "method": "paired_t",
+        "bootstrap": 2000,
+        "alpha": 0.05
+      },
+      "inputs": [
+        {
+          "node": "base",
+          "port": "series"
+        },
+        {
+          "node": "after",
+          "port": "series"
+        }
+      ],
+      "outputs": [
+        {
+          "port": "delta",
+          "type": "Delta"
+        }
+      ],
+      "cost": {
+        "forward": 0
+      },
+      "status": "ready"
+    },
+    {
+      "id": "gate",
+      "op": "decide",
+      "params": {
+        "rule": "p_lt_alpha_and_abs_delta_ge",
+        "min_abs_delta": 0.01
+      },
+      "inputs": [
+        {
+          "node": "delta",
+          "port": "delta"
+        }
+      ],
+      "outputs": [
+        {
+          "port": "decision",
+          "type": "Decision"
+        }
+      ],
+      "cost": {
+        "forward": 0
+      },
+      "status": "ready"
+    }
+  ]
+}

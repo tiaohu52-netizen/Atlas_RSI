@@ -1,0 +1,292 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "Payload": {
+      "description": "读数载荷。",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "description": "标量。",
+          "properties": {
+            "Scalar": {
+              "format": "double",
+              "type": "number"
+            }
+          },
+          "required": [
+            "Scalar"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "向量（每位置一个归因分数）。",
+          "properties": {
+            "Vector": {
+              "items": {
+                "format": "double",
+                "type": "number"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "Vector"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "Reference": {
+      "description": "参照：显式 baseline / 空 coalition / 闭式精确值 / 缺失（不补 0）。",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "description": "显式 baseline 读出。",
+          "properties": {
+            "Baseline": {
+              "format": "double",
+              "type": "number"
+            }
+          },
+          "required": [
+            "Baseline"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "空 coalition 读出。",
+          "properties": {
+            "EmptyCoalition": {
+              "format": "double",
+              "type": "number"
+            }
+          },
+          "required": [
+            "EmptyCoalition"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "闭式参照（如 IG 完备性残差 `v(x)-v(baseline)`）。",
+          "properties": {
+            "ClosedForm": {
+              "format": "double",
+              "type": "number"
+            }
+          },
+          "required": [
+            "ClosedForm"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "声明梯度 witness（L4 梯度面的实测读数；字符串是其身份描述）。",
+          "properties": {
+            "DeclaredWitness": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "DeclaredWitness"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "参照不可算 / 未声明。",
+          "enum": [
+            "Missing"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "Status": {
+      "description": "读数状态。",
+      "oneOf": [
+        {
+          "description": "四元组前提齐。",
+          "enum": [
+            "Ready"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "事实缺失。",
+          "enum": [
+            "Missing"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "数学不可识别 / 缺界 / 超预算。",
+          "enum": [
+            "Undetermined"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "estimator / scope / condition / unit 不可比。",
+          "enum": [
+            "Incomparable"
+          ],
+          "type": "string"
+        },
+        {
+          "additionalProperties": false,
+          "description": "需要后端；携带缺什么 / 到哪 / 已算。",
+          "properties": {
+            "NeedsBackend": {
+              "properties": {
+                "already_computed": {
+                  "description": "已经算出什么。",
+                  "type": "string"
+                },
+                "missing": {
+                  "description": "缺什么。",
+                  "type": "string"
+                },
+                "would_reach": {
+                  "description": "补齐后能到哪。",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "already_computed",
+                "missing",
+                "would_reach"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "NeedsBackend"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "Uncertainty": {
+      "description": "不确定度：精确 / Monte Carlo CI / 未确定。",
+      "oneOf": [
+        {
+          "description": "给定声明输入后算术精确。",
+          "enum": [
+            "Exact"
+          ],
+          "type": "string"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Monte Carlo CI（`lo` / `hi` / `draws`）。",
+          "properties": {
+            "MonteCarloCi": {
+              "properties": {
+                "draws": {
+                  "description": "抽样次数。",
+                  "format": "uint",
+                  "minimum": 0.0,
+                  "type": "integer"
+                },
+                "hi": {
+                  "description": "上界。",
+                  "format": "double",
+                  "type": "number"
+                },
+                "lo": {
+                  "description": "下界。",
+                  "format": "double",
+                  "type": "number"
+                }
+              },
+              "required": [
+                "draws",
+                "hi",
+                "lo"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "MonteCarloCi"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "缺界 / 未确定。",
+          "enum": [
+            "Undetermined"
+          ],
+          "type": "string"
+        }
+      ]
+    }
+  },
+  "description": "读数（产物 `atlas.input_attribution/1`）。",
+  "properties": {
+    "provenance": {
+      "description": "输入来源、estimator identity 与诚实边界声明。"
+    },
+    "quantity": {
+      "description": "读数名称（`saliency` / `integrated_gradients` / `occlusion` / `shapley`）。",
+      "type": "string"
+    },
+    "reference": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Reference"
+        }
+      ],
+      "description": "参照（baseline / 空 coalition / 闭式 / 缺失）。"
+    },
+    "schema": {
+      "description": "产物 schema 标识。",
+      "type": "string"
+    },
+    "status": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Status"
+        }
+      ],
+      "description": "状态。"
+    },
+    "uncertainty": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Uncertainty"
+        }
+      ],
+      "description": "不确定度。"
+    },
+    "unit": {
+      "description": "单位（与声明的读出 unit 一致；缺省 `attribution_score`）。",
+      "type": "string"
+    },
+    "value": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/Payload"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "归因分数；缺失为 `None`。"
+    }
+  },
+  "required": [
+    "provenance",
+    "quantity",
+    "reference",
+    "schema",
+    "status",
+    "uncertainty",
+    "unit"
+  ],
+  "title": "InputAttributionReading",
+  "type": "object"
+}

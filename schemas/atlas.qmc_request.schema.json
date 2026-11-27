@@ -1,0 +1,40 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "请求（输入端口 `atlas.qmc_request/1`）。",
+  "properties": {
+    "d": {
+      "description": "维数 `d`。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "n": {
+      "description": "点数 `n`。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "star_discrepancy": {
+      "description": "星偏差 `D*_n`（缺省用 Sobol/Halton 型 `(log n)^d/n` 估计）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "variation": {
+      "description": "Hardy–Krause 变差 `V(f)`（缺省不报 KH 界）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "d",
+    "n"
+  ],
+  "title": "QmcRequest",
+  "type": "object"
+}

@@ -1,0 +1,26 @@
+// 常微分方程数值方法的稳定域与刚性公式（K24 接入）。
+//
+// 这里是**纯公式数据**：Dahlquist 第二障碍、刚性比与显式步长上限写成公式，
+// 由通用求值器执行，Rust 侧没有逐项分支。
+//
+// 单位：所有参数与返回都是无量纲标量（`scalar`）。
+//
+// 与 atlas-odestab 的分工：公式行是**闭式登记**；稳定函数的 Horner 求值（需要循环）、
+// Butcher 阶条件枚举与域外判定落在 `atlas-odestab` 的纯函数里。
+//
+// 不在公式语言里的部分（如实登记，不冒充已登记）：
+// - **Butcher 阶条件树**：需要阶方程枚举 ⇒ 未登记，请求即 `undetermined`；
+// - 稳定函数 `|R(z)|`：需要 Horner 循环 ⇒ 在 Rust 里；
+// - A-稳定性是**半平面判据**（Re z < 0 上每一点），本库只给单点查询；
+// - 域外分支（|λ_slow| = 0 / 非正步长常数）：由 crate 产出 `undetermined`。
+
+/// Dahlquist 第二障碍：A-稳定线性多步法的最高阶 = 2。
+formula ode_dahlquist_barrier() -> scalar = 2.0
+
+/// 刚性比 `|λ_fast|/|λ_slow|`。
+formula ode_stiffness_ratio(lambda_fast: scalar, lambda_slow: scalar) -> scalar =
+  abs(lambda_fast) / abs(lambda_slow)
+
+/// 显式方法步长上限 `c/|λ_max|`。
+formula ode_explicit_step_limit(step_constant: scalar, lambda_max: scalar) -> scalar =
+  step_constant / abs(lambda_max)

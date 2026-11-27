@@ -1,0 +1,26 @@
+// 拟蒙特卡洛与差异度理论公式（K27 接入）。
+//
+// 这里是**纯公式数据**：Koksma–Hlawka 界、Sobol/Halton 型星偏差与 MC 率写成公式，
+// 由通用求值器执行，Rust 侧没有逐项分支。
+//
+// 单位：所有参数与返回都是无量纲标量（`scalar`）。
+//
+// 不在公式语言里的部分（如实登记，不冒充已登记）：
+// - **星偏差的 Roth 下界常数**：依赖维数与对数幂 ⇒ 未登记；
+// - 点集的**构造**（Sobol/Halton 序列）与变差 `V(f)` 的**计算** ⇒ 在 Rust 里（本库只接受声明）；
+// - 域外分支（n < 2 / d = 0 / 负变差）：由 crate 产出 `undetermined`。
+
+/// Koksma–Hlawka 误差界 `V(f)·D*_n`。
+formula qmc_koksma_hlawka(variation: scalar, star_discrepancy: scalar) -> scalar =
+  variation * star_discrepancy
+
+/// Sobol/Halton 型星偏差估计 `(log n)^d / n`。
+formula qmc_sobol_discrepancy(n: scalar, d: scalar) -> scalar =
+  exp(d * log(log(n))) / n
+
+/// MC 误差率 `1/√n`。
+formula qmc_mc_rate(n: scalar) -> scalar = 1.0 / sqrt(n)
+
+/// QMC/MC 误差率比 `D*_n / (1/√n)`（< 1 表示 QMC 优于 MC 对照）。
+formula qmc_rate_ratio(star_discrepancy: scalar, mc_rate: scalar) -> ratio =
+  star_discrepancy / mc_rate

@@ -1,0 +1,125 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "CastCounts": {
+      "description": "铸造计数。",
+      "properties": {
+        "attempted": {
+          "description": "尝试数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "cast": {
+          "description": "成功数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "failure": {
+          "description": "失败数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "honest_refusal": {
+          "description": "诚实拒绝数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "attempted",
+        "cast",
+        "failure",
+        "honest_refusal"
+      ],
+      "type": "object"
+    },
+    "CastResult": {
+      "description": "一条铸造结果。",
+      "properties": {
+        "artifact_digest": {
+          "default": "",
+          "description": "`model.safetensors` 摘要。",
+          "type": "string"
+        },
+        "artifact_dir": {
+          "default": "",
+          "description": "工件目录（相对 foundry 根）。",
+          "type": "string"
+        },
+        "config_mismatches": {
+          "default": [],
+          "description": "config 与声明的不一致项；`cast` 必须为空。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "model_generator_version": {
+          "default": "",
+          "description": "生成器版本（工件自带）。",
+          "type": "string"
+        },
+        "realized_axes": {
+          "default": null,
+          "description": "工件实际实现的轴。"
+        },
+        "spec_id": {
+          "description": "规格 id。",
+          "type": "string"
+        },
+        "verdict": {
+          "description": "`cast` / `honest_refusal` / `failure`。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "spec_id",
+        "verdict"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "`atlas.foundry_cast_report/1` 根对象。",
+  "properties": {
+    "counts": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/CastCounts"
+        }
+      ],
+      "description": "计数。"
+    },
+    "generator": {
+      "description": "产者脚本。",
+      "type": "string"
+    },
+    "generator_version": {
+      "description": "产者版本。",
+      "type": "string"
+    },
+    "results": {
+      "description": "逐规格结果。",
+      "items": {
+        "$ref": "#/definitions/CastResult"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "description": "格式版本。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "counts",
+    "generator",
+    "generator_version",
+    "results",
+    "schema"
+  ],
+  "title": "CastReport",
+  "type": "object"
+}

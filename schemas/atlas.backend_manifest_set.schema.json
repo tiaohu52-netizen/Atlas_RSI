@@ -1,0 +1,374 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "BackendCapability": {
+      "description": "一条可计算能力。\n\n语义： - `pathways` 为空 = 不限通路；非空 = 请求的 pathway 必须精确命中一条； - `units` 为空 = 不限制输出单位；非空 = 请求指定单位时必须是其中之一； - `models` / `corpora` 为空 = 继承 manifest 级选择器；非空 = 覆盖它。",
+      "properties": {
+        "corpora": {
+          "default": [],
+          "description": "该能力限定的语料；非空时覆盖 manifest 级选择器。",
+          "items": {
+            "$ref": "#/definitions/CorpusSelector"
+          },
+          "type": "array"
+        },
+        "meta": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "自由补充（估计器、精度、设备……）。",
+          "type": "object"
+        },
+        "models": {
+          "default": [],
+          "description": "该能力限定的模型；非空时覆盖 manifest 级选择器。",
+          "items": {
+            "$ref": "#/definitions/ModelSelector"
+          },
+          "type": "array"
+        },
+        "pathways": {
+          "default": [],
+          "description": "能计算该量的通路；空 = 不限。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "protocol": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/ComponentProtocol"
+            }
+          ],
+          "default": {},
+          "description": "Shared component protocol profile for this capability."
+        },
+        "quantity": {
+          "type": "string"
+        },
+        "required_parameters": {
+          "default": [],
+          "description": "请求 `params` 里必须出现的键。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "units": {
+          "default": [],
+          "description": "能返回的单位；空 = 不限制。",
+          "items": {
+            "$ref": "#/definitions/Unit"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "quantity"
+      ],
+      "type": "object"
+    },
+    "BackendManifest": {
+      "description": "`atlas.backend/1`：一个后端的完整声明。",
+      "properties": {
+        "available": {
+          "description": "是否可用；未声明 = 未知，不当作可用也不当作不可用。",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "capabilities": {
+          "default": [],
+          "description": "能计算的量。",
+          "items": {
+            "$ref": "#/definitions/BackendCapability"
+          },
+          "type": "array"
+        },
+        "corpora": {
+          "default": [],
+          "description": "默认接受的语料；空 = 不限。",
+          "items": {
+            "$ref": "#/definitions/CorpusSelector"
+          },
+          "type": "array"
+        },
+        "id": {
+          "description": "后端 id；全局唯一，用作注册文件名。",
+          "type": "string"
+        },
+        "kind": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/OpenName"
+            }
+          ],
+          "description": "后端种类；开放词表（`python` / `hf` / `rust` / `remote` / 任意）。"
+        },
+        "limits": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "资源 / 规模限制（开放字段，由调用方解释）。",
+          "type": "object"
+        },
+        "meta": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "自由补充。",
+          "type": "object"
+        },
+        "models": {
+          "default": [],
+          "description": "默认接受的模型；空 = 不限。",
+          "items": {
+            "$ref": "#/definitions/ModelSelector"
+          },
+          "type": "array"
+        },
+        "protocol": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/ComponentProtocol"
+            }
+          ],
+          "default": {},
+          "description": "Shared component protocol profile."
+        },
+        "provenance": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "谁声明、依据什么、何时生成（开放字段）。",
+          "type": "object"
+        },
+        "schema": {
+          "description": "schema 标识（必须是 `atlas.backend/1`）。",
+          "type": "string"
+        },
+        "transport": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/TransportDecl"
+            }
+          ],
+          "default": {
+            "command": [],
+            "kind": "exec",
+            "meta": {}
+          },
+          "description": "传输与调用方式。"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "schema"
+      ],
+      "type": "object"
+    },
+    "ComponentProtocol": {
+      "description": "Shared component protocol metadata carried by backend artifacts.",
+      "properties": {
+        "attempt": {
+          "description": "Unique execution attempt identity.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "channel": {
+          "description": "Logical routing channel.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "evidence_receipt": {
+          "description": "Evidence receipt, retained as open JSON for cross-language adapters."
+        },
+        "input_schema": {
+          "description": "Input port schema identity.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "operation": {
+          "description": "Operation implemented or requested on the channel.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "output_schema": {
+          "description": "Output port schema identity.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "request_digest": {
+          "description": "Canonical request payload digest.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "resource_metadata": {
+          "additionalProperties": true,
+          "description": "Observed resource facts.",
+          "type": "object"
+        },
+        "result_digest": {
+          "description": "Canonical result payload digest.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "CorpusSelector": {
+      "description": "语料选择器：每个非空字段都必须匹配；全空 = 不限。",
+      "properties": {
+        "format": {
+          "description": "语料格式精确匹配（`text_utf8` / `jsonl` / 任意）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "id": {
+          "description": "语料 id 精确匹配。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "language": {
+          "description": "语言精确匹配。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "meta": {
+          "additionalProperties": true,
+          "description": "语料 `meta` 的键值子集匹配。",
+          "type": "object"
+        },
+        "uri_prefix": {
+          "description": "语料 uri 前缀匹配。",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "ModelSelector": {
+      "description": "模型选择器：每个非空字段都必须匹配；全空 = 不限。",
+      "properties": {
+        "format": {
+          "description": "模型格式精确匹配（`safetensors` / `gguf` / 任意）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "id": {
+          "description": "模型 id 精确匹配。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "meta": {
+          "additionalProperties": true,
+          "description": "模型 `meta` 的键值子集匹配。",
+          "type": "object"
+        },
+        "uri_prefix": {
+          "description": "模型 uri 前缀匹配。",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "OpenName": {
+      "type": "string"
+    },
+    "TransportDecl": {
+      "description": "transport 声明。`kind` 开放；当前运行时只实现 `exec`。",
+      "properties": {
+        "command": {
+          "default": [],
+          "description": "命令 argv（`command[0]` 是程序，其余是参数）。只有 `exec` 消费它。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "cwd": {
+          "description": "子进程工作目录；未提供则继承调用方。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "env": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "追加到子进程环境变量里的键值。",
+          "type": "object"
+        },
+        "handler": {
+          "description": "`internal` 传输的处理器名（Atlas 进程内已注册的算术）。 其他 transport 可忽略；`internal` 必须给出非空名字。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "kind": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/OpenName"
+            }
+          ],
+          "default": "exec",
+          "description": "传输种类；开放词表（`exec` / `http` / `hf-transformers` / 任意）。"
+        },
+        "meta": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "自由补充。",
+          "type": "object"
+        },
+        "timeout_ms": {
+          "description": "单次调用超时（毫秒）；未提供表示不设超时，由调用方决定。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "Unit": {
+      "type": "string"
+    }
+  },
+  "items": {
+    "$ref": "#/definitions/BackendManifest"
+  },
+  "title": "Array_of_BackendManifest",
+  "type": "array"
+}

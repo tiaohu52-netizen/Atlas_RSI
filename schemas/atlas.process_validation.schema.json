@@ -1,0 +1,48 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "ValidationIssue": {
+      "description": "A machine-readable validation issue with its unlock condition.",
+      "properties": {
+        "code": {
+          "description": "Stable reason category.",
+          "type": "string"
+        },
+        "message": {
+          "description": "What is wrong, in measured terms.",
+          "type": "string"
+        },
+        "path": {
+          "description": "JSON-like location.",
+          "type": "string"
+        },
+        "unlock": {
+          "description": "What evidence would unlock the check.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "path",
+        "unlock"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "Self-consistency report. It never says whether a scientific claim is true.",
+  "properties": {
+    "issues": {
+      "description": "Every detected issue; empty means internally well-formed.",
+      "items": {
+        "$ref": "#/definitions/ValidationIssue"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "issues"
+  ],
+  "title": "ValidationReport",
+  "type": "object"
+}

@@ -1,0 +1,86 @@
+{
+  "schema": "atlas.comparison/1",
+  "id": "comparison.0c46487646dcd383",
+  "attempted_operation": "atlas.compare.equal_within_tolerance",
+  "left": {
+    "artifact": "work/functions_p2/low_rank_rewrite.result.json",
+    "output": "o.represented.share",
+    "identity": {
+      "quantity": "represented_share_of_norm",
+      "pathway": "",
+      "scope": "n/a",
+      "unit": "ratio",
+      "estimator": "atlas.ratio"
+    },
+    "value": 0.6
+  },
+  "right": {
+    "artifact": "work/functions_p2/low_rank_rewrite.result.json",
+    "output": "o.unrepresented.share",
+    "identity": {
+      "quantity": "unrepresented_share_of_norm",
+      "pathway": "",
+      "scope": "n/a",
+      "unit": "ratio",
+      "estimator": "atlas.ratio"
+    },
+    "value": 0.8
+  },
+  "relation": {
+    "relation": "equal_within_tolerance",
+    "domain": "范数份额（互补的是平方份额）",
+    "tolerance": 0.05,
+    "meta": {}
+  },
+  "execution_status": "ok",
+  "payload_kind": "point",
+  "difference": 0.20000000000000007,
+  "relative_difference": 0.25000000000000006,
+  "relation_outcome": "equivalence_rejected",
+  "transport_candidate": "not_required",
+  "transport_validation": "not_applicable",
+  "reason": "绝对差 0.200000000000 超过声明容差 0.050000000000",
+  "unexplained": [],
+  "provenance": {
+    "produced_by": "atlas compute compare",
+    "argv": [
+      "work/functions_p2/low_rank_rewrite.result.json",
+      "--left-output",
+      "o.represented.share",
+      "work/functions_p2/low_rank_rewrite.result.json",
+      "--right-output",
+      "o.unrepresented.share",
+      "--relation",
+      "equal_within_tolerance",
+      "--tolerance",
+      "0.05",
+      "--domain",
+      "范数份额（互补的是平方份额）"
+    ],
+    "generated_at_unix": 1793206179,
+    "meta": {
+      "derivation": {
+        "method": "atlas.compute.compare",
+        "left": {
+          "artifact": "work/functions_p2/low_rank_rewrite.result.json",
+          "output": "o.represented.share",
+          "value": 0.6
+        },
+        "right": {
+          "artifact": "work/functions_p2/low_rank_rewrite.result.json",
+          "output": "o.unrepresented.share",
+          "value": 0.8
+        },
+        "relation": "equal_within_tolerance",
+        "tolerance": 0.05,
+        "domain": "范数份额（互补的是平方份额）"
+      },
+      "claim_boundary": {
+        "level": "l3",
+        "statement": "比较只覆盖两侧已登记读数在声明的关系与领域内的结论；不重新测量，也不把差值外推到其他 scope/estimator",
+        "domain": "范数份额（互补的是平方份额）"
+      }
+    }
+  },
+  "meta": {}
+}

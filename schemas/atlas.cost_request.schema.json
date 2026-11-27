@@ -1,0 +1,412 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "CheckpointParams": {
+      "description": "checkpoint 参数。",
+      "properties": {
+        "layers": {
+          "description": "层数 `L`。",
+          "format": "double",
+          "type": "number"
+        },
+        "per_ckpt_bytes": {
+          "description": "每 checkpoint 字节 `c`。",
+          "format": "double",
+          "type": "number"
+        },
+        "per_layer_bytes": {
+          "description": "每层字节 `a`。",
+          "format": "double",
+          "type": "number"
+        },
+        "per_layer_flops": {
+          "description": "每层前向 FLOPs（重计算量的量纲来源；缺省 ⇒ `recompute_flops = null`，不填层数冒充）。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "layers",
+        "per_ckpt_bytes",
+        "per_layer_bytes"
+      ],
+      "type": "object"
+    },
+    "FusionEdge": {
+      "description": "图边（`from → to`）。",
+      "properties": {
+        "from": {
+          "description": "起点张量名。",
+          "type": "string"
+        },
+        "to": {
+          "description": "终点张量名。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "from",
+        "to"
+      ],
+      "type": "object"
+    },
+    "HardwareParams": {
+      "description": "硬件参数（**输入，不是常量**）。",
+      "properties": {
+        "b_fast": {
+          "description": "快速内存带宽 `B_fast`（byte/s）。",
+          "format": "double",
+          "type": "number"
+        },
+        "p_io": {
+          "description": "I/O 并行度 `P_io`。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "p_peak": {
+          "description": "峰值算力 `P_peak`（flops/s）。",
+          "format": "double",
+          "type": "number"
+        },
+        "s_fast": {
+          "description": "快速内存容量 `S_fast`（word）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "schema": {
+          "description": "固定为 [`crate::SCHEMA_HARDWARE_PARAMS`]。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "b_fast",
+        "p_io",
+        "p_peak",
+        "s_fast",
+        "schema"
+      ],
+      "type": "object"
+    },
+    "IoParams": {
+      "description": "I/O 问题参数。",
+      "properties": {
+        "block": {
+          "description": "分块大小 `b`（分块乘上界用）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "n": {
+          "description": "矩阵维数 `n`。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "s": {
+          "description": "快速内存容量 `S`。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "n",
+        "s"
+      ],
+      "type": "object"
+    },
+    "OpSemantics": {
+      "description": "算子语义（数学族，不是算子名白名单）。",
+      "oneOf": [
+        {
+          "description": "矩阵乘 `C[m,n] = A[m,k] · B[k,n]`。",
+          "properties": {
+            "k": {
+              "description": "k。",
+              "format": "uint64",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "kind": {
+              "enum": [
+                "matmul"
+              ],
+              "type": "string"
+            },
+            "m": {
+              "description": "m。",
+              "format": "uint64",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "n": {
+              "description": "n。",
+              "format": "uint64",
+              "minimum": 0.0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "k",
+            "kind",
+            "m",
+            "n"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "一元逐元素。",
+          "properties": {
+            "kind": {
+              "enum": [
+                "elementwise_unary"
+              ],
+              "type": "string"
+            },
+            "n_elem": {
+              "description": "元素数。",
+              "format": "uint64",
+              "minimum": 0.0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "kind",
+            "n_elem"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "二元逐元素。",
+          "properties": {
+            "kind": {
+              "enum": [
+                "elementwise_binary"
+              ],
+              "type": "string"
+            },
+            "n_elem": {
+              "description": "元素数。",
+              "format": "uint64",
+              "minimum": 0.0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "kind",
+            "n_elem"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "求和归约。",
+          "properties": {
+            "kind": {
+              "enum": [
+                "reduction_sum"
+              ],
+              "type": "string"
+            },
+            "n_elem": {
+              "description": "元素数。",
+              "format": "uint64",
+              "minimum": 0.0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "kind",
+            "n_elem"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "LayerNorm。",
+          "properties": {
+            "dims": {
+              "description": "维数。",
+              "format": "uint64",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "kind": {
+              "enum": [
+                "layer_norm"
+              ],
+              "type": "string"
+            },
+            "rows": {
+              "description": "行数。",
+              "format": "uint64",
+              "minimum": 0.0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "dims",
+            "kind",
+            "rows"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Softmax。",
+          "properties": {
+            "c_exp": {
+              "description": "每元素 exp 代价系数。",
+              "format": "uint64",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "dims": {
+              "description": "维数。",
+              "format": "uint64",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "kind": {
+              "enum": [
+                "softmax"
+              ],
+              "type": "string"
+            },
+            "rows": {
+              "description": "行数。",
+              "format": "uint64",
+              "minimum": 0.0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "c_exp",
+            "dims",
+            "kind",
+            "rows"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "注意力（单头 batch=1）。",
+          "properties": {
+            "head_dim": {
+              "description": "头维。",
+              "format": "uint64",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "heads": {
+              "description": "头数。",
+              "format": "uint64",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "kind": {
+              "enum": [
+                "attention"
+              ],
+              "type": "string"
+            },
+            "seq": {
+              "description": "序列长。",
+              "format": "uint64",
+              "minimum": 0.0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "head_dim",
+            "heads",
+            "kind",
+            "seq"
+          ],
+          "type": "object"
+        }
+      ]
+    }
+  },
+  "description": "代价请求（`atlas.cost_request/1`）。",
+  "properties": {
+    "checkpoint": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/CheckpointParams"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "checkpoint 参数 `(L, a, c)`（问 checkpoint 计划时用）。"
+    },
+    "dtype": {
+      "description": "dtype 名（`f64` / `f32` / `f16` / `bf16`）；缺失 ⇒ `missing`。",
+      "type": "string"
+    },
+    "fusion_group": {
+      "default": [],
+      "description": "候选融合组（张量名列表）。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "graph": {
+      "default": [],
+      "description": "图边（融合判定时用）。",
+      "items": {
+        "$ref": "#/definitions/FusionEdge"
+      },
+      "type": "array"
+    },
+    "hardware": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/HardwareParams"
+        }
+      ],
+      "description": "硬件参数（内嵌声明）。"
+    },
+    "io": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/IoParams"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "I/O 问题参数 `(n, s)`（问 Hong–Kung 下界时用）。"
+    },
+    "op": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/OpSemantics"
+        }
+      ],
+      "description": "算子语义。"
+    },
+    "tensor_elements": {
+      "additionalProperties": {
+        "format": "uint64",
+        "minimum": 0.0,
+        "type": "integer"
+      },
+      "description": "融合组内各张量的元素数（C2 常驻字节 = Σ elements × dtype 字节；缺项 ⇒ C2 不可判）。",
+      "type": "object"
+    }
+  },
+  "required": [
+    "dtype",
+    "hardware",
+    "op"
+  ],
+  "title": "CostRequest",
+  "type": "object"
+}

@@ -1,0 +1,90 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "残差流方差递推产物（`atlas.residual_recurrence/1`）。",
+  "properties": {
+    "explosion_depth": {
+      "description": "爆炸深度（`v_max` 在位时）。",
+      "format": "uint64",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "final_variance": {
+      "description": "层 `L` 的方差。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "provenance": {
+      "description": "公式 id + 输入来源；不写「来自模型测量」。"
+    },
+    "reasons": {
+      "default": [],
+      "description": "非 ready 时的原因。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "relative_increment": {
+      "description": "相对增量 `(v_L − v0)/v0`。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "scale_invariance_bound": {
+      "description": "尺度偏差界 `D_ε`。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "scale_invariance_gap": {
+      "description": "尺度不变性间隙（显式向量 `x`；synthetic-only）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "固定为 [`crate::SCHEMA_RESIDUAL_RECURRENCE`]。",
+      "type": "string"
+    },
+    "snr": {
+      "description": "层 `L` 的信噪比 `v_L / (v_L − v0)`。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "status": {
+      "description": "`ready` / `missing` / `undetermined` / `needs_backend`。",
+      "type": "string"
+    },
+    "variance_trajectory": {
+      "default": [],
+      "description": "方差轨迹 `v_l`（`l = 0..L`）。",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "provenance",
+    "schema",
+    "status"
+  ],
+  "title": "ResidualRecurrence",
+  "type": "object"
+}

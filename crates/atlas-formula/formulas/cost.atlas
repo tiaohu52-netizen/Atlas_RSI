@@ -1,0 +1,60 @@
+// 算子代价与 I/O 下界公式（K5 接入）。
+//
+// 这里是**纯公式数据**：FLOPs / 字节 / 算术强度 / roofline / Hong–Kung I/O 界 /
+// 分块乘与朴素乘 I/O / checkpoint 对偶写成公式，由通用求值器执行，Rust 侧没有逐算子分支。
+//
+// 单位：shape / 维数 / 字节数在公式里是纯数字（`scalar`）——`count` / `byte` 会让
+// `flops / bytes` 的返回带复合单位，而算术强度是 flops/byte 的比值（无量纲）。
+//
+// 不在公式语言里的部分（如实登记，不冒充已登记）：
+// - 逐算子语义的 FLOPs/字节记账（matmul / elementwise / reduction / layernorm / softmax /
+//   attention 各有自己的算术）：`atlas-cost` 按**数学族**匹配（不是算子名白名单）；
+// - roofline 分类（`memory_bound` / `compute_bound` / `ridge`）：是条件判定；
+// - 融合合法性 C1–C4：是图谓词（环检测 / 常驻字节 / 边界张量 / I/O 并行度），不是数值公式；
+// - `bytes = 0`、`S < 3`、`b ∤ n` 的域外分支：由 crate 产出 `undetermined` / `missing`。
+
+/// 矩阵乘 FLOPs `2·m·k·n`。
+formula cost_matmul_flops(m: scalar, k: scalar, n: scalar) -> scalar =
+  2.0 * m * k * n
+
+/// 矩阵乘 compulsory 字节 `(m·k + k·n + m·n)·b`。
+formula cost_matmul_bytes(m: scalar, k: scalar, n: scalar, b: scalar) -> scalar =
+  (m * k + k * n + m * n) * b
+
+/// 算术强度 `AI = flops / bytes`（bytes = 0 时由 crate 产出 undetermined）。
+formula cost_arithmetic_intensity(flops: scalar, bytes: scalar) -> ratio = flops / bytes
+
+/// 机器平衡点 `β = P_peak / B_fast`。
+formula cost_machine_balance(p_peak: scalar, b_fast: scalar) -> ratio = p_peak / b_fast
+
+/// 可达 flops/s `min(P_peak, AI·B_fast)`。
+formula cost_attainable_flops(ai: ratio, p_peak: scalar, b_fast: scalar) -> scalar =
+  min(p_peak, ai * b_fast)
+
+/// Hong–Kung I/O 下界 `Q_min = n³/√S`（S ≥ 3）。
+formula io_hk_bound(n: scalar, s: scalar) -> scalar = n * n * n / sqrt(s)
+
+/// 分块矩阵乘 I/O 上界 `Q = 2n² + 2n³/b`（b > 0 且 b | n）。
+formula io_blocked_matmul_q(n: scalar, b: scalar) -> scalar =
+  2.0 * n * n + 2.0 * n * n * n / b
+
+/// 行优先朴素乘 I/O 上界 `Q = n³ + 2n²`。
+formula io_naive_matmul_q(n: scalar) -> scalar = n * n * n + 2.0 * n * n
+
+/// 最优 checkpoint 数 `k* = sqrt(a·L/c)`。
+formula ckpt_k_star(l: scalar, a: scalar, c: scalar) -> scalar = sqrt(a * l / c)
+
+/// checkpoint 内存闭式 `M(k) = a·L/k + c·k`。
+formula ckpt_memory(l: scalar, a: scalar, c: scalar, k: scalar) -> scalar =
+  a * l / k + c * k
+
+/// 递归版 checkpoint 内存 `g(L) = k·ln L / ln(k+1)`。
+formula ckpt_memory_recursive(l: scalar, k: scalar) -> scalar =
+  k * log(l) / log(k + 1.0)
+
+/// 一次前向的重计算 FLOPs `L × per_layer_flops`（缺 per_layer_flops 时由 crate 产出 null，不用层数冒充）。
+formula ckpt_recompute_flops(l: scalar, per_layer_flops: scalar) -> scalar =
+  l * per_layer_flops
+
+/// I/O 上界/下界比 `Q_upper / Q_min`（Q_min = 0 时由 crate 产出 undetermined）。
+formula io_gap_ratio(q_upper: scalar, q_min: scalar) -> scalar = q_upper / q_min

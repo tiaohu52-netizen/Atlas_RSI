@@ -1,0 +1,147 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "CaseMeasurement": {
+      "properties": {
+        "baseline": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Readout"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "case": {
+          "$ref": "#/definitions/ModelCase"
+        },
+        "observed": {
+          "$ref": "#/definitions/Readout"
+        }
+      },
+      "required": [
+        "case",
+        "observed"
+      ],
+      "type": "object"
+    },
+    "MeasurementProvenance": {
+      "properties": {
+        "backend": {
+          "type": "string"
+        },
+        "model": {
+          "$ref": "#/definitions/ModelRef"
+        }
+      },
+      "required": [
+        "backend",
+        "model"
+      ],
+      "type": "object"
+    },
+    "ModelCase": {
+      "properties": {
+        "expected_class": {
+          "description": "Expected class index, or next-token ID for a decoder.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "id": {
+          "type": "string"
+        },
+        "tokens": {
+          "items": {
+            "format": "uint",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "tokens"
+      ],
+      "type": "object"
+    },
+    "ModelRef": {
+      "properties": {
+        "digest": {
+          "description": "Digest of the model manifest in the task's content-addressed store.",
+          "type": "string"
+        },
+        "schema": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "digest",
+        "schema"
+      ],
+      "type": "object"
+    },
+    "Readout": {
+      "properties": {
+        "expected_probability": {
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "logits": {
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "logits"
+      ],
+      "type": "object"
+    }
+  },
+  "properties": {
+    "provenance": {
+      "$ref": "#/definitions/MeasurementProvenance"
+    },
+    "reference": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/ModelRef"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "schema": {
+      "type": "string"
+    },
+    "uncertainty": {
+      "type": "string"
+    },
+    "value": {
+      "items": {
+        "$ref": "#/definitions/CaseMeasurement"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "provenance",
+    "schema",
+    "uncertainty",
+    "value"
+  ],
+  "title": "ModelMeasurement",
+  "type": "object"
+}

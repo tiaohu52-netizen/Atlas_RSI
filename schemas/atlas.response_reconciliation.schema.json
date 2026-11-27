@@ -1,0 +1,72 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": true,
+  "description": "Atlas-vs-independent reconciliation result.",
+  "properties": {
+    "computation": {
+      "description": "Computation id that was checked.",
+      "type": "string"
+    },
+    "expectations_sha256": {
+      "description": "Digest of the expectations document.",
+      "type": "string"
+    },
+    "failures": {
+      "default": [],
+      "description": "Failure records remain open; unknown shapes are preserved.",
+      "items": true,
+      "type": "array"
+    },
+    "max_abs_error_against_independent_expectation": {
+      "description": "Maximum absolute error against independent expectations.",
+      "format": "double",
+      "type": "number"
+    },
+    "max_abs_error_against_python_record": {
+      "description": "Maximum absolute error against Python-recorded values.",
+      "format": "double",
+      "type": "number"
+    },
+    "ok": {
+      "description": "Whether all checks passed.",
+      "type": "boolean"
+    },
+    "outputs_checked": {
+      "description": "Number of checked outputs.",
+      "format": "uint64",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "result_sha256": {
+      "description": "Digest of the Atlas result.",
+      "type": "string"
+    },
+    "result_status": {
+      "description": "Execution status of the Atlas result.",
+      "type": "string"
+    },
+    "schema": {
+      "default": "atlas.response_reconciliation/1",
+      "description": "Schema id.",
+      "type": "string"
+    },
+    "tolerance": {
+      "description": "Absolute tolerance used by the check.",
+      "format": "double",
+      "type": "number"
+    }
+  },
+  "required": [
+    "computation",
+    "expectations_sha256",
+    "max_abs_error_against_independent_expectation",
+    "max_abs_error_against_python_record",
+    "ok",
+    "outputs_checked",
+    "result_sha256",
+    "result_status",
+    "tolerance"
+  ],
+  "title": "ResponseReconciliation",
+  "type": "object"
+}

@@ -1,0 +1,62 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "解释产物（`atlas.uncertainty_explanation/1`）。",
+  "properties": {
+    "budget": {
+      "description": "被解释的预算 id。",
+      "type": "string"
+    },
+    "dominant": {
+      "description": "主导来源回显。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "excluded": {
+      "description": "未计入项回显。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "items": {
+      "description": "人话逐条说明。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "note": {
+      "description": "说明本产物不改变任何数值。",
+      "type": "string"
+    },
+    "schema": {
+      "description": "契约标识。",
+      "type": "string"
+    },
+    "status": {
+      "description": "状态回显。",
+      "type": "string"
+    },
+    "unlocks": {
+      "description": "解锁条件（补什么才能收紧）。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "budget",
+    "dominant",
+    "excluded",
+    "items",
+    "note",
+    "schema",
+    "status",
+    "unlocks"
+  ],
+  "title": "UncertaintyExplanation",
+  "type": "object"
+}

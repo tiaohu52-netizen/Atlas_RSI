@@ -1,0 +1,43 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "读数（产物 `atlas.qtrain/1`）。",
+  "properties": {
+    "error_propagation": {
+      "description": "误差传播。",
+      "format": "double",
+      "type": "number"
+    },
+    "gradient_bias": {
+      "description": "梯度偏差（leading 阶）。",
+      "format": "double",
+      "type": "number"
+    },
+    "provenance": {
+      "description": "输入来源与级别。"
+    },
+    "reason": {
+      "description": "非 ready 时必填。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "产物 schema 标识。",
+      "type": "string"
+    },
+    "status": {
+      "description": "`ready` / `missing` / `undetermined` / `needs_backend`。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "error_propagation",
+    "gradient_bias",
+    "provenance",
+    "schema",
+    "status"
+  ],
+  "title": "QTrain",
+  "type": "object"
+}

@@ -1,0 +1,61 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "读数（产物 `atlas.krylov_convergence/1`）。",
+  "properties": {
+    "convergence_factor": {
+      "description": "CG 收敛因子 `(√κ−1)/(√κ+1)`。",
+      "format": "double",
+      "type": "number"
+    },
+    "error_bound": {
+      "description": "A-范数相对误差上界 `2·factor^k`。",
+      "format": "double",
+      "type": "number"
+    },
+    "k": {
+      "description": "迭代数。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "kappa": {
+      "description": "SPD 条件数。",
+      "format": "double",
+      "type": "number"
+    },
+    "method": {
+      "description": "迭代法名。",
+      "type": "string"
+    },
+    "provenance": {
+      "description": "输入来源与级别。"
+    },
+    "reason": {
+      "description": "非 ready 时必填。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "产物 schema 标识。",
+      "type": "string"
+    },
+    "status": {
+      "description": "`ready` / `missing` / `undetermined` / `needs_backend`。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "convergence_factor",
+    "error_bound",
+    "k",
+    "kappa",
+    "method",
+    "provenance",
+    "schema",
+    "status"
+  ],
+  "title": "Krylov",
+  "type": "object"
+}

@@ -1,0 +1,351 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "Cost": {
+      "description": "计量成本。",
+      "properties": {
+        "n": {
+          "description": "数量。",
+          "format": "double",
+          "type": "number"
+        },
+        "unit": {
+          "description": "单位：`forward` / `backward` / `hvp` / `step` / …",
+          "type": "string"
+        }
+      },
+      "required": [
+        "n",
+        "unit"
+      ],
+      "type": "object"
+    },
+    "Coverage": {
+      "description": "覆盖率。",
+      "properties": {
+        "distributed": {
+          "description": "分布式数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "mapped": {
+          "description": "唯一落层数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "unknown": {
+          "description": "落不上数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "distributed",
+        "mapped",
+        "unknown"
+      ],
+      "type": "object"
+    },
+    "FunctionEffect": {
+      "description": "函数层效应。",
+      "properties": {
+        "function": {
+          "description": "函数名。",
+          "type": "string"
+        },
+        "id": {
+          "description": "效应 id。",
+          "type": "string"
+        },
+        "module": {
+          "default": null,
+          "description": "指定模块 id（可选）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "note": {
+          "default": null,
+          "description": "备注。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "path": {
+          "default": [],
+          "description": "指定程序路径（可选）。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "unit": {
+          "description": "单位。",
+          "type": "string"
+        },
+        "value": {
+          "description": "效应值。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "function",
+        "id",
+        "unit",
+        "value"
+      ],
+      "type": "object"
+    },
+    "MappedEffect": {
+      "description": "已落层的效应。",
+      "properties": {
+        "function": {
+          "description": "函数名。",
+          "type": "string"
+        },
+        "id": {
+          "description": "效应 id。",
+          "type": "string"
+        },
+        "modules": {
+          "description": "命中的模块 id 列表。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "note": {
+          "default": null,
+          "description": "说明。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "path": {
+          "description": "命中的程序路径。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "status": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/MappingStatus"
+            }
+          ],
+          "description": "落层状态。"
+        },
+        "unit": {
+          "description": "单位。",
+          "type": "string"
+        },
+        "value": {
+          "description": "效应值。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "function",
+        "id",
+        "modules",
+        "path",
+        "status",
+        "unit",
+        "value"
+      ],
+      "type": "object"
+    },
+    "MappingStatus": {
+      "description": "落层状态。",
+      "oneOf": [
+        {
+          "description": "落到唯一模块。",
+          "enum": [
+            "mapped"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "落到多个模块（分布式）。",
+          "enum": [
+            "distributed"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "落不上。",
+          "enum": [
+            "unknown"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "ModuleCard": {
+      "description": "模块卡。",
+      "properties": {
+        "cost": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Cost"
+            }
+          ],
+          "description": "`c_m`：成本。"
+        },
+        "gradient": {
+          "description": "`g_m`：参数梯度。",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "id": {
+          "description": "模块 id。",
+          "type": "string"
+        },
+        "jacobian": {
+          "description": "`J_m`：输出维 × 参数维。",
+          "items": {
+            "items": {
+              "format": "double",
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "type": "array"
+        },
+        "name": {
+          "description": "模块名。",
+          "type": "string"
+        },
+        "null": {
+          "default": null,
+          "description": "`null_m`：匹配 null。"
+        },
+        "path": {
+          "description": "`path_m`：程序层路径。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "radius": {
+          "default": null,
+          "description": "`r_m`：一阶有效半径。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "reach": {
+          "default": 0.0,
+          "description": "程序层 reach。",
+          "format": "double",
+          "type": "number"
+        },
+        "response": {
+          "description": "`R_m`：输出响应。",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "cost",
+        "gradient",
+        "id",
+        "jacobian",
+        "name",
+        "path",
+        "response"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "程序账本。",
+  "properties": {
+    "coverage": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Coverage"
+        }
+      ],
+      "default": {
+        "distributed": 0,
+        "mapped": 0,
+        "unknown": 0
+      },
+      "description": "覆盖率（输出）。"
+    },
+    "effects": {
+      "default": [],
+      "description": "落层结果（输出）。",
+      "items": {
+        "$ref": "#/definitions/MappedEffect"
+      },
+      "type": "array"
+    },
+    "function_effects": {
+      "default": [],
+      "description": "函数层效应（输入）。",
+      "items": {
+        "$ref": "#/definitions/FunctionEffect"
+      },
+      "type": "array"
+    },
+    "model": {
+      "description": "模型。",
+      "type": "string"
+    },
+    "modules": {
+      "description": "模块卡。",
+      "items": {
+        "$ref": "#/definitions/ModuleCard"
+      },
+      "type": "array"
+    },
+    "program": {
+      "description": "程序名。",
+      "type": "string"
+    },
+    "reach_floor": {
+      "default": 0.05,
+      "description": "高 reach 的判定阈值。",
+      "format": "double",
+      "type": "number"
+    },
+    "schema": {
+      "default": "atlas.program_ledger/1",
+      "description": "schema 标识。",
+      "type": "string"
+    },
+    "uncovered_high_reach": {
+      "default": [],
+      "description": "高 reach 但无函数层效应的模块。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "model",
+    "modules",
+    "program"
+  ],
+  "title": "ProgramLedger",
+  "type": "object"
+}

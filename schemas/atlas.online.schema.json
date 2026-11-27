@@ -1,0 +1,43 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "读数（产物 `atlas.online/1`）。",
+  "properties": {
+    "ftrl_bound": {
+      "description": "FTRL 型遗憾界。",
+      "format": "double",
+      "type": "number"
+    },
+    "hedge_bound": {
+      "description": "Hedge 型遗憾界（leading 阶）。",
+      "format": "double",
+      "type": "number"
+    },
+    "provenance": {
+      "description": "输入来源与级别。"
+    },
+    "reason": {
+      "description": "非 ready 时必填。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "产物 schema 标识。",
+      "type": "string"
+    },
+    "status": {
+      "description": "`ready` / `missing` / `undetermined` / `needs_backend`。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "ftrl_bound",
+    "hedge_bound",
+    "provenance",
+    "schema",
+    "status"
+  ],
+  "title": "Online",
+  "type": "object"
+}

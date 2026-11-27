@@ -1,0 +1,106 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "DriftCertificate": {
+      "description": "一条编辑的漂移证书。",
+      "properties": {
+        "delta_frobenius": {
+          "description": "`‖ΔW‖_F`（投影后、乘 α 后的实际 Frobenius 范数）。",
+          "format": "double",
+          "type": "number"
+        },
+        "edit_id": {
+          "description": "对应的编辑 id。",
+          "type": "string"
+        },
+        "global_bound_coefficient": {
+          "description": "任意输入的全局界系数：`‖ΔW·x‖₂ ≤ delta_frobenius·‖x‖₂`。",
+          "format": "double",
+          "type": "number"
+        },
+        "protected_drift_bound": {
+          "description": "受保护行漂移上界（闭式：`|α|·Σ|cₖ|·‖uₖ‖₂·|vₖ'·x|` 的逐行最大值； 投影正确时该值为浮点残量级）。",
+          "format": "double",
+          "type": "number"
+        },
+        "protected_row_drifts": {
+          "description": "每条受保护行的 `‖ΔW·x‖₂` 实算值（顺序与约束行一致）。",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "target": {
+          "description": "目标张量名。",
+          "type": "string"
+        },
+        "within_tolerance": {
+          "description": "证书是否满足声明容差。",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "delta_frobenius",
+        "edit_id",
+        "global_bound_coefficient",
+        "protected_drift_bound",
+        "protected_row_drifts",
+        "target",
+        "within_tolerance"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "漂移证书的独立产物形状（供 `atlas check` 单独消费）。",
+  "properties": {
+    "all_within_tolerance": {
+      "description": "全部证书是否满足容差。",
+      "type": "boolean"
+    },
+    "certificates": {
+      "description": "逐编辑证书。",
+      "items": {
+        "$ref": "#/definitions/DriftCertificate"
+      },
+      "type": "array"
+    },
+    "drift_tolerance": {
+      "description": "声明容差。",
+      "format": "double",
+      "type": "number"
+    },
+    "id": {
+      "description": "程序 id。",
+      "type": "string"
+    },
+    "parent_digest": {
+      "description": "父矩阵摘要。",
+      "type": "string"
+    },
+    "result_digest": {
+      "description": "结果矩阵摘要。",
+      "type": "string"
+    },
+    "schema": {
+      "description": "固定为 [`SCHEMA_WEIGHT_EDIT_DRIFT`]。",
+      "type": "string"
+    },
+    "target": {
+      "description": "目标张量名。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "all_within_tolerance",
+    "certificates",
+    "drift_tolerance",
+    "id",
+    "parent_digest",
+    "result_digest",
+    "schema",
+    "target"
+  ],
+  "title": "WeightEditDrift",
+  "type": "object"
+}

@@ -1,0 +1,100 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "特征系统条件请求（输入端口 `atlas.eigen_condition_request/1`）。",
+  "properties": {
+    "a": {
+      "description": "显式矩阵 `A`（行主序）。",
+      "items": {
+        "items": {
+          "format": "double",
+          "type": "number"
+        },
+        "type": "array"
+      },
+      "type": "array"
+    },
+    "e_norm": {
+      "description": "扰动范数 `‖E‖`（Bauer–Fike 用）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "eigenvalues": {
+      "default": [],
+      "description": "特征值（复数对以 `[re, im]` 给；只用于离开正规性的距离）。",
+      "items": {
+        "items": {
+          "format": "double",
+          "type": "number"
+        },
+        "type": "array"
+      },
+      "type": "array"
+    },
+    "eps": {
+      "description": "伪谱参数 `ε`。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "left": {
+      "description": "左特征向量（每行一个，单位化）。",
+      "items": {
+        "items": {
+          "format": "double",
+          "type": "number"
+        },
+        "type": "array"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "n_max": {
+      "description": "幂有界性扫描长度。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "right": {
+      "description": "右特征向量（每行一个，单位化）。",
+      "items": {
+        "items": {
+          "format": "double",
+          "type": "number"
+        },
+        "type": "array"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "spectral_norm": {
+      "default": false,
+      "description": "伪谱范数：`true` 用谱范数，`false` 用 Frobenius。",
+      "type": "boolean"
+    },
+    "z": {
+      "description": "伪谱查询点 `z`。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "a"
+  ],
+  "title": "EigenConditionRequest",
+  "type": "object"
+}

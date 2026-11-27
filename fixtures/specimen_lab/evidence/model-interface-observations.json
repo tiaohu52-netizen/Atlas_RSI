@@ -1,0 +1,382 @@
+{
+  "source": "Local CPU semantic counterexamples, original reference compared with the current resident implementation.",
+  "inputs_and_commands": "work/cache-research-20261122/portability/README.md",
+  "receipts": {
+    "result.json": {
+      "sha256": "1c7ae84a474ab19705840e26eee6db66d2e75839b6fdd0ee07b0ada1eedc489f",
+      "reading": {
+        "reference_commit": "02d974c45b2c3099159a5fd8edbc14601add3310",
+        "torch": "2.8.0+cpu",
+        "transformers": "5.12.1",
+        "classifier": {
+          "class_logits": [
+            -0.004733972251415253,
+            0.003010545391589403,
+            0.004135023802518845
+          ],
+          "reference_appended_token": 2,
+          "selected_class": 2,
+          "revised_decoder_route": false
+        },
+        "layouts": {
+          "transposed": {
+            "reference_lengths": [
+              3,
+              3,
+              3
+            ],
+            "measured_lengths": [
+              null,
+              5,
+              6
+            ],
+            "known_positions": [
+              4,
+              5,
+              6
+            ],
+            "source": "observed_tensor_growth",
+            "axes": [
+              {
+                "path": [
+                  0,
+                  0
+                ],
+                "axis": 2,
+                "before": 5,
+                "after": 6
+              },
+              {
+                "path": [
+                  0,
+                  1
+                ],
+                "axis": 1,
+                "before": 5,
+                "after": 6
+              }
+            ],
+            "same_tokens": true
+          },
+          "sequence_first": {
+            "reference_lengths": [
+              1,
+              1,
+              1
+            ],
+            "measured_lengths": [
+              null,
+              5,
+              6
+            ],
+            "known_positions": [
+              4,
+              5,
+              6
+            ],
+            "source": "observed_tensor_growth",
+            "axes": [
+              {
+                "path": [
+                  0,
+                  0
+                ],
+                "axis": 1,
+                "before": 5,
+                "after": 6
+              },
+              {
+                "path": [
+                  0,
+                  1
+                ],
+                "axis": 1,
+                "before": 5,
+                "after": 6
+              }
+            ],
+            "same_tokens": true
+          }
+        },
+        "sparse_indexer": [
+          {
+            "top_index": 0,
+            "old_sha256": "cc95fa8455c5f483f3c8ca1009a72c71de58f67560ac8e8daf874d1e5e409025",
+            "witness": {
+              "sha256": "6e3b4042e80efb0fc9c50ed07fa7624103ee40104996cbb4d6e05f61982a6b9c",
+              "virtual_layers": 1,
+              "tensors": {
+                "keys": 1,
+                "values": 1,
+                "indexer_keys": 1
+              },
+              "bytes": {
+                "keys": 16,
+                "values": 16,
+                "indexer_keys": 16
+              },
+              "metadata_sha256": "7ff68c27b2a3a6da1c55ea19123cfab8831d9bfd0552d6ab03d78746d49fc03a",
+              "unique_storage_bytes": 48,
+              "scope": "reachable instance fields and tensor storage",
+              "unobserved": []
+            }
+          },
+          {
+            "top_index": 1,
+            "old_sha256": "cc95fa8455c5f483f3c8ca1009a72c71de58f67560ac8e8daf874d1e5e409025",
+            "witness": {
+              "sha256": "1caf6525415b788be78f569e6f83f7798c8a8c15673d7e5d3255c95c5fb9d2af",
+              "virtual_layers": 1,
+              "tensors": {
+                "keys": 1,
+                "values": 1,
+                "indexer_keys": 1
+              },
+              "bytes": {
+                "keys": 16,
+                "values": 16,
+                "indexer_keys": 16
+              },
+              "metadata_sha256": "7ff68c27b2a3a6da1c55ea19123cfab8831d9bfd0552d6ab03d78746d49fc03a",
+              "unique_storage_bytes": 48,
+              "scope": "reachable instance fields and tensor storage",
+              "unobserved": []
+            }
+          }
+        ],
+        "private_slot": {
+          "before": 0.25,
+          "parent_after_reference_private_mutation": 0.5,
+          "parent_after_revised_probe": 0.25,
+          "eager_reason": "unbound cache field slot.scales['unbound'] requires a capture binding for Tensor"
+        },
+        "independent_native_loss": 3.1712162494659424,
+        "original_dtypes": {
+          "transformer.wte.weight": "torch.bfloat16",
+          "transformer.wpe.weight": "torch.bfloat16",
+          "transformer.h.0.ln_1.weight": "torch.float32",
+          "transformer.h.0.ln_1.bias": "torch.float32",
+          "transformer.h.0.attn.c_attn.weight": "torch.bfloat16",
+          "transformer.h.0.attn.c_attn.bias": "torch.bfloat16",
+          "transformer.h.0.attn.c_proj.weight": "torch.bfloat16",
+          "transformer.h.0.attn.c_proj.bias": "torch.bfloat16",
+          "transformer.h.0.ln_2.weight": "torch.float32",
+          "transformer.h.0.ln_2.bias": "torch.float32",
+          "transformer.h.0.mlp.c_fc.weight": "torch.bfloat16",
+          "transformer.h.0.mlp.c_fc.bias": "torch.bfloat16",
+          "transformer.h.0.mlp.c_proj.weight": "torch.bfloat16",
+          "transformer.h.0.mlp.c_proj.bias": "torch.bfloat16",
+          "transformer.ln_f.weight": "torch.float32",
+          "transformer.ln_f.bias": "torch.float32"
+        },
+        "native_worker": {
+          "loss": 3.1712162494659424,
+          "parameter_count": 16,
+          "n_forward": 1,
+          "checkpoint_sha256": "1a96cf264e246362cc8460231060e5e09e9411b6029fc8d7d463a8a9052afa68"
+        }
+      }
+    },
+    "output-head.json": {
+      "sha256": "7e1f61bf476a9e05a74f325f7be59ea6345e761d6b2015c963459539a3c94095",
+      "reading": {
+        "reference_commit": "02d974c45b2c3099159a5fd8edbc14601add3310",
+        "requested_bias": 2,
+        "cases": [
+          {
+            "shared_module": false,
+            "reference": {
+              "roles": [
+                "last_hidden_state",
+                "next_scores"
+              ],
+              "has_lm_head": true,
+              "hidden_delta": [
+                0.0,
+                0.0,
+                0.0,
+                2.0
+              ],
+              "score_delta": [
+                0.0,
+                0.0,
+                0.0,
+                4.0
+              ]
+            },
+            "revised": {
+              "roles": [],
+              "has_lm_head": null,
+              "hidden_delta": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "score_delta": [
+                0.0,
+                0.0,
+                0.0,
+                2.0
+              ]
+            },
+            "observed": {
+              "output_path": [
+                "logits"
+              ],
+              "shape": [
+                1,
+                2,
+                4
+              ],
+              "dtype": "torch.float32",
+              "matching_visits": [
+                {
+                  "module": "next_scores",
+                  "visit": 1
+                }
+              ],
+              "criterion": "same tensor object as returned scores on this forward",
+              "n_forward": 1,
+              "training": false
+            },
+            "static_head": {
+              "source": "unresolved",
+              "declared_modules": [],
+              "shape_candidates": [
+                "last_hidden_state",
+                "next_scores"
+              ],
+              "aliases": {}
+            }
+          },
+          {
+            "shared_module": true,
+            "reference": {
+              "roles": [
+                "last_hidden_state"
+              ],
+              "has_lm_head": true,
+              "hidden_delta": [
+                0.0,
+                0.0,
+                0.0,
+                2.0
+              ],
+              "score_delta": [
+                0.0,
+                0.0,
+                0.0,
+                4.0
+              ]
+            },
+            "revised": {
+              "roles": [],
+              "has_lm_head": null,
+              "hidden_delta": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "score_delta": [
+                0.0,
+                0.0,
+                0.0,
+                2.0
+              ]
+            },
+            "observed": {
+              "output_path": [
+                "logits"
+              ],
+              "shape": [
+                1,
+                2,
+                4
+              ],
+              "dtype": "torch.float32",
+              "matching_visits": [
+                {
+                  "module": "last_hidden_state",
+                  "visit": 2
+                }
+              ],
+              "criterion": "same tensor object as returned scores on this forward",
+              "n_forward": 1,
+              "training": false
+            },
+            "static_head": {
+              "source": "unresolved",
+              "declared_modules": [],
+              "shape_candidates": [
+                "last_hidden_state"
+              ],
+              "aliases": {
+                "last_hidden_state": [
+                  "next_scores"
+                ]
+              }
+            }
+          }
+        ],
+        "tied_readout": {
+          "reference": false,
+          "revised": true
+        },
+        "quantization_targets": {
+          "reference": [
+            "last_hidden_state",
+            "overlap"
+          ],
+          "revised": [
+            "last_hidden_state"
+          ]
+        },
+        "physical_writes": {
+          "reference": {
+            "modules": [
+              "last_hidden_state",
+              "overlap"
+            ],
+            "changed_protected_coefficients": 8,
+            "changed_disjoint_coefficients": 12
+          },
+          "revised": {
+            "modules": [
+              "last_hidden_state"
+            ],
+            "changed_protected_coefficients": 0,
+            "changed_disjoint_coefficients": 12
+          }
+        },
+        "native_declare": {
+          "roles": [
+            "lm_head"
+          ],
+          "observation": {
+            "output_path": [
+              "logits"
+            ],
+            "shape": [
+              1,
+              4,
+              23
+            ],
+            "dtype": "torch.bfloat16",
+            "matching_visits": [
+              {
+                "module": "lm_head",
+                "visit": 1
+              }
+            ],
+            "criterion": "same tensor object as returned scores on this forward",
+            "n_forward": 1,
+            "training": false
+          },
+          "n_forward": 1
+        }
+      }
+    }
+  }
+}

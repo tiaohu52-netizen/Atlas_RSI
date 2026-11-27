@@ -1,0 +1,5 @@
+/// 近似比 `approx/opt`（最小化问题）。
+formula approxratio_ratio(approx: scalar, opt: scalar) -> scalar = approx / opt
+
+/// 积分间隙 `ip_opt/lp_opt`。
+formula approxratio_integrality_gap(ip_opt: scalar, lp_opt: scalar) -> scalar = ip_opt / lp_opt

@@ -1,0 +1,96 @@
+{
+  "schema": "atlas.agent_task_request/1",
+  "id": "weight-edit:example",
+  "goal": "权重空间编辑示例：先编译寻址清单，再对 3×3 父矩阵做保旧任务的低秩编辑",
+  "budget": 2,
+  "steps": [
+    {
+      "id": "address",
+      "kind": "invoke",
+      "actor": "fixture",
+      "reason": "符号表先行：确认可编辑坐标与真值背书，再下刀",
+      "invocation": {
+        "operation": "weights.address",
+        "inputs": {
+          "request": {
+            "kind": "inline",
+            "value": {
+              "schema": "atlas.weight_address_request/1",
+              "value": {
+                "schema": "atlas.weight_address_request/1",
+                "index": {
+                  "schema": "atlas.weight_index/1",
+                  "origin": "fixtures/weight_edit",
+                  "kind": "safetensors",
+                  "metadata": {},
+                  "tensors": {
+                    "model.layers.0.mlp.down_proj.weight": [3, 3],
+                    "model.layers.0.input_layernorm.weight": [3]
+                  }
+                },
+                "truth_pointers": [
+                  {
+                    "quantity": "example_parent_matrix",
+                    "location": "model.layers.0.mlp.down_proj.weight",
+                    "truth_ref": "fixtures/weight_edit/task-address-edit.json#/steps/1"
+                  }
+                ],
+                "identifiability": []
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "edit",
+      "kind": "invoke",
+      "actor": "fixture",
+      "reason": "方向 e0·e1ᵀ × α=2，受保护行 (1,1,0) 投影到零空间；旧任务漂移闭式为 0",
+      "invocation": {
+        "operation": "weights.edit",
+        "inputs": {
+          "request": {
+            "kind": "inline",
+            "value": {
+              "schema": "atlas.weight_edit_request/1",
+              "value": {
+                "schema": "atlas.weight_edit_request/1",
+                "id": "weight-edit:example-edit",
+                "target": "model.layers.0.mlp.down_proj.weight",
+                "parent_matrix": [1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0],
+                "rows": 3,
+                "cols": 3,
+                "parent_digest": "sha256:6cf91a6516fb9202004c5ff854ddd4a37aa22e792b817b03cfbc763a4a1a3de1",
+                "edits": [
+                  {
+                    "id": "shift-e01",
+                    "target": "model.layers.0.mlp.down_proj.weight",
+                    "alpha": 2.0,
+                    "terms": [
+                      { "coefficient": 1.0, "u": [1.0, 0.0, 0.0], "v": [0.0, 1.0, 0.0] }
+                    ],
+                    "actor": "fixture",
+                    "reason": "示例编辑：只动 (0,1) 坐标"
+                  }
+                ],
+                "preservation": [
+                  {
+                    "id": "old-task-row",
+                    "target": "model.layers.0.mlp.down_proj.weight",
+                    "rows": [1.0, 1.0, 0.0],
+                    "row_count": 1,
+                    "row_width": 3,
+                    "provenance": "fixture：受保护旧任务输入行"
+                  }
+                ],
+                "drift_tolerance": 1e-9,
+                "numeric_tolerance": 1e-12
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

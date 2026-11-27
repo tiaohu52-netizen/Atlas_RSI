@@ -1,0 +1,30 @@
+{
+  "network": {
+    "width": 24,
+    "layers": 2,
+    "query_heads": 2
+  },
+  "development": [
+    {
+      "family": "dense",
+      "seed": 37,
+      "kv_heads": 2,
+      "decoy_gate": 0.65
+    }
+  ],
+  "fit_examples_per_layout": 24,
+  "fit_steps": 100,
+  "fit_rate": 0.022,
+  "fit_label_smoothing": 0.06,
+  "rounds": 12,
+  "probes": 8,
+  "frames": 16,
+  "adaptation_rate": 0.45,
+  "relative_cutoff": 1e-10,
+  "retention_band": 0.004,
+  "retention_cost": 4,
+  "minimum_old_parent_mass": 0.85,
+  "heldout_examples_per_layout": 12,
+  "generation_steps": 3,
+  "oracle_tolerance": 1e-10
+}

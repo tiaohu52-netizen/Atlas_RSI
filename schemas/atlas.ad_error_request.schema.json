@@ -1,0 +1,44 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "请求（输入端口 `atlas.ad_error_request/1`）。",
+  "properties": {
+    "n_ops": {
+      "description": "计算图里的初等算子数。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "op_conditions": {
+      "description": "逐算子条件数 `κᵢ`（长度必须等于 `n_ops`）。",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "reverse_factor": {
+      "description": "反向累积因子 `f_rev`（必须显式声明；缺失 ⇒ `missing`，不默认 1.0）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "u": {
+      "description": "单位舍入 `u`。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    }
+  },
+  "title": "AderrRequest",
+  "type": "object"
+}

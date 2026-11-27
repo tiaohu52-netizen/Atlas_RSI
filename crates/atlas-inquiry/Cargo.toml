@@ -1,0 +1,12 @@
+[package]
+name = "atlas-inquiry"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "问题编译器：开放问题 → 引用已注册 operation 的 DAG 计划 → 部分答案 / needs_backend（定义与执行分离）"
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+schemars = { workspace = true }

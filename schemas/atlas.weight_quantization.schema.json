@@ -1,0 +1,150 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "QuantizedElement": {
+      "description": "One code's explicit dequantized value and optional observed error.",
+      "properties": {
+        "actual_absolute_error": {
+          "description": "Absolute observed error, available only with original input.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "actual_error": {
+          "description": "Signed `dequantized - original` error, available only with original input.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "actual_error_status": {
+          "description": "Whether the actual error is `ready` or `actual_unavailable`.",
+          "type": "string"
+        },
+        "code": {
+          "description": "Original integer code.",
+          "format": "int64",
+          "type": "integer"
+        },
+        "dequantized": {
+          "description": "Linear dequantized value `(code - zero_point) * scale`.",
+          "format": "double",
+          "type": "number"
+        },
+        "error_bound": {
+          "description": "Per-element half-step bound; absent for a saturation-edge code.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "error_bound_status": {
+          "description": "Whether the half-step bound is `finite` or `incomplete_unbounded`.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "actual_error_status",
+        "code",
+        "dequantized",
+        "error_bound_status"
+      ],
+      "type": "object"
+    },
+    "RoundingMode": {
+      "description": "Declared rounding convention used when the codes were produced.",
+      "oneOf": [
+        {
+          "description": "Round exact halfway cases to the nearest even integer.",
+          "enum": [
+            "ties_to_even"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Round exact halfway cases away from zero.",
+          "enum": [
+            "half_away_from_zero"
+          ],
+          "type": "string"
+        }
+      ]
+    }
+  },
+  "description": "Dequantization report with observed errors kept distinct from theoretical bounds.",
+  "properties": {
+    "actual_error_status": {
+      "description": "`ready`, `actual_unavailable`, or `not_applicable`.",
+      "type": "string"
+    },
+    "actual_max_absolute_error": {
+      "description": "Maximum observed absolute error; absent without original values or codes.",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "elements": {
+      "description": "Per-code results in input order.",
+      "items": {
+        "$ref": "#/definitions/QuantizedElement"
+      },
+      "type": "array"
+    },
+    "error_bound": {
+      "description": "Maximum half-step bound, available only when no code is at a saturation edge.",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "error_bound_status": {
+      "description": "`ready`, `actual_unavailable`, or `incomplete_unbounded`.",
+      "type": "string"
+    },
+    "kind": {
+      "description": "Output kind.",
+      "type": "string"
+    },
+    "rounding": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/RoundingMode"
+        }
+      ],
+      "description": "Declared rounding convention."
+    },
+    "scale": {
+      "description": "Explicit quantization parameters echoed from the request.",
+      "format": "double",
+      "type": "number"
+    },
+    "schema": {
+      "description": "Output contract.",
+      "type": "string"
+    },
+    "zero_point": {
+      "description": "Explicit zero point echoed from the request.",
+      "format": "int64",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "actual_error_status",
+    "elements",
+    "error_bound_status",
+    "kind",
+    "rounding",
+    "scale",
+    "schema",
+    "zero_point"
+  ],
+  "title": "QuantizationResult",
+  "type": "object"
+}

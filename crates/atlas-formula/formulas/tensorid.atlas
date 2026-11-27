@@ -1,0 +1,2 @@
+/// CP 秩上界 `min_i prod_{j≠i} d_j`（3 模）。
+formula tensorid_cp_bound(d1: scalar, d2: scalar, d3: scalar) -> scalar = min(d1 * d2, min(d1 * d3, d2 * d3))

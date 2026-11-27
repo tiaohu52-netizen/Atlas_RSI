@@ -1,0 +1,485 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "Accounting": {
+      "description": "比特记账口径：全部来自请求声明（不同存储方案给不同口径，不写成代码常数）。",
+      "properties": {
+        "opcode_bits": {
+          "description": "每个原语 op 的 opcode 比特数。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "scale_bits": {
+          "description": "每个常数因子的比特数。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "seed_bits": {
+          "description": "随机基座种子的比特数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "weight_bits": {
+          "description": "每个权重字的比特数（bf16 口径 = 16）。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "opcode_bits",
+        "scale_bits",
+        "seed_bits",
+        "weight_bits"
+      ],
+      "type": "object"
+    },
+    "ChallengeProposal": {
+      "description": "一份可证伪的构造挑战。",
+      "properties": {
+        "comparator": {
+          "description": "比较符：`gt` / `ge` / `lt` / `le`。",
+          "type": "string"
+        },
+        "edits": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "对虚构模型声明的具名编辑。",
+          "type": "object"
+        },
+        "falsifier": {
+          "description": "人读证伪条件；机器判定由 metric/comparator/threshold 重算。",
+          "type": "string"
+        },
+        "id": {
+          "description": "挑战 id。",
+          "type": "string"
+        },
+        "metric": {
+          "description": "观察指标（[`virtual_metric`] 的已注册名称）。",
+          "type": "string"
+        },
+        "target_gap": {
+          "description": "目标能力缺口。",
+          "type": "string"
+        },
+        "threshold": {
+          "description": "预期阈值。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "comparator",
+        "edits",
+        "falsifier",
+        "id",
+        "metric",
+        "target_gap",
+        "threshold"
+      ],
+      "type": "object"
+    },
+    "PlaceboAxis": {
+      "description": "F3 安慰剂维度：构造期锁死真值为零。",
+      "properties": {
+        "kind": {
+          "description": "V1 结构零、V2 零权重通路或 V3 容差效应。",
+          "type": "string"
+        },
+        "name": {
+          "description": "人读名称。",
+          "type": "string"
+        },
+        "tolerance": {
+          "description": "V3 允许的绝对效应容差；V1/V2 不使用。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "name"
+      ],
+      "type": "object"
+    },
+    "ProjectionConfig": {
+      "description": "两条轨迹提案器共用的投影与 SFT 配置。",
+      "properties": {
+        "learning_rate": {
+          "description": "SFT 学习率。",
+          "format": "double",
+          "type": "number"
+        },
+        "mcmc_steps": {
+          "description": "MH 迭代数。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "sft_steps": {
+          "description": "SFT 全批量梯度步数。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "smoothing": {
+          "description": "base bigram 加平滑。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "learning_rate",
+        "mcmc_steps",
+        "sft_steps",
+        "smoothing"
+      ],
+      "type": "object"
+    },
+    "RsiSplitSizes": {
+      "description": "三等分规模。",
+      "properties": {
+        "dev": {
+          "description": "开发集任务数（improver 可见，用于竞争候选）。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "sealed": {
+          "description": "封存集任务数（improver 不可见，用于封存集比较）。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "train": {
+          "description": "训练面任务数（合成 BF16 模型在这里训练；种植模型保留为公开任务面）。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "dev",
+        "sealed",
+        "train"
+      ],
+      "type": "object"
+    },
+    "SimConfig": {
+      "description": "合成 BF16 模型的配置。",
+      "properties": {
+        "batch": {
+          "description": "每步批大小。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "classes": {
+          "description": "分类数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "hidden": {
+          "description": "隐藏维（谱任务要求奇数）。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "init_scale": {
+          "description": "初始化幅度。",
+          "format": "double",
+          "type": "number"
+        },
+        "learning_rate": {
+          "description": "学习率。",
+          "format": "double",
+          "type": "number"
+        },
+        "seed": {
+          "description": "初始化种子。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "seq_len": {
+          "description": "序列长度。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "steps": {
+          "description": "训练步数。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "vocab": {
+          "description": "词表大小。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "batch",
+        "classes",
+        "hidden",
+        "init_scale",
+        "learning_rate",
+        "seed",
+        "seq_len",
+        "steps",
+        "vocab"
+      ],
+      "type": "object"
+    },
+    "SubstrateRequest": {
+      "description": "一次载体对照实验的请求。",
+      "properties": {
+        "accounting": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Accounting"
+            }
+          ],
+          "description": "比特记账口径。"
+        },
+        "basis": {
+          "description": "随机基座的特征宽度。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "difficulty": {
+          "description": "虚构模型的难度旋钮（透传 [`generate_family_kinds`]）。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "family": {
+          "description": "虚构矩阵族：`block`（种植块结构，内在维度低）或 `dense`（随机正交阵 + 已知谱， 内在维度高）。未知族是显式错误，不静默近似。",
+          "type": "string"
+        },
+        "grammar": {
+          "description": "公式语法层：`library`（只枚举程序库）或 `scaled`（程序库 × 请求声明的常数网格， 真值同样按网格缩放）。未知层是显式错误。",
+          "type": "string"
+        },
+        "hidden": {
+          "description": "参数载体的隐层宽度。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "lr": {
+          "description": "参数载体的学习率。",
+          "format": "double",
+          "type": "number"
+        },
+        "median_rule": {
+          "default": "median_upper",
+          "description": "`median_eigen` 的排序口径；历史缺省为 `median_upper`，不再靠排除偶数宽度回避定义。",
+          "type": "string"
+        },
+        "ridge_lambda": {
+          "description": "岭回归正则系数（随机基座载体）。",
+          "format": "double",
+          "type": "number"
+        },
+        "scales": {
+          "default": [],
+          "description": "常数网格（`scaled` 层的搜索空间与真值缩放都只来自它；`library` 层忽略）。",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "sealed_n": {
+          "description": "sealed 矩阵数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "seed": {
+          "description": "种子（生成、初始化、随机基全部由它决定）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "spectral_spread": {
+          "description": "稠密谱族的谱间距（`λ_k = scale·(1 + spread·k)`；`block` 族忽略）。",
+          "format": "double",
+          "type": "number"
+        },
+        "steering_steps": {
+          "description": "转向微调步数。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "steps": {
+          "description": "参数载体的训练步数。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "train_n": {
+          "description": "每个族 arm 的训练矩阵数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "width": {
+          "default": null,
+          "description": "稠密族的矩阵宽度（内在维度旋钮）；`None` ⇒ 沿用虚构任务的默认形状。 只对 `dense` 有效：`block` 族宽度由虚构任务固定（声明后不静默忽略）。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "accounting",
+        "basis",
+        "difficulty",
+        "family",
+        "grammar",
+        "hidden",
+        "lr",
+        "ridge_lambda",
+        "sealed_n",
+        "seed",
+        "spectral_spread",
+        "steering_steps",
+        "steps",
+        "train_n"
+      ],
+      "type": "object"
+    },
+    "VirtualModelSpec": {
+      "description": "一个可读、可改、可控的虚构模型声明。",
+      "properties": {
+        "name": {
+          "description": "人读名称。",
+          "type": "string"
+        },
+        "placebo_axes": {
+          "default": [],
+          "description": "F3 安慰剂维度；F3 必须至少一条。",
+          "items": {
+            "$ref": "#/definitions/PlaceboAxis"
+          },
+          "type": "array"
+        },
+        "role": {
+          "default": "F2",
+          "description": "功能角色：F1 / F2 / F3（默认 F2）。",
+          "type": "string"
+        },
+        "substrate": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/SubstrateRequest"
+            }
+          ],
+          "description": "可控矩阵对象与三载体实验声明。"
+        },
+        "trained_representation": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/SimConfig"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "可选的真实 BF16 非线性表征模型；缺席时只有种植矩阵对象。"
+        }
+      },
+      "required": [
+        "name",
+        "substrate"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "一次共进化实验的完整请求。",
+  "properties": {
+    "candidates_per_round": {
+      "description": "每轮候选预算。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "challenges": {
+      "description": "构造器本轮可选择的挑战序列；每个都带可证伪预期。",
+      "items": {
+        "$ref": "#/definitions/ChallengeProposal"
+      },
+      "type": "array"
+    },
+    "initial_model": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/VirtualModelSpec"
+        }
+      ],
+      "description": "初始虚构模型。"
+    },
+    "projection": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ProjectionConfig"
+        }
+      ],
+      "description": "轨迹投影与 SFT 配置。"
+    },
+    "rsi_rounds": {
+      "description": "每个被接受挑战上的 Atlas 改进轮数。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "schema": {
+      "description": "契约 id。",
+      "type": "string"
+    },
+    "seed": {
+      "description": "全局种子。",
+      "format": "uint64",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "split": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/RsiSplitSizes"
+        }
+      ],
+      "description": "Atlas 捕获规模。"
+    }
+  },
+  "required": [
+    "candidates_per_round",
+    "challenges",
+    "initial_model",
+    "projection",
+    "rsi_rounds",
+    "schema",
+    "seed",
+    "split"
+  ],
+  "title": "CoevolutionRequest",
+  "type": "object"
+}

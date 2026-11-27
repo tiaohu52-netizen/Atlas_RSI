@@ -1,0 +1,282 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "DigestAlgorithm": {
+      "description": "一种摘要算法的**声明**（数据）。\n\n完整长度由调用方给出，源码里不保留 `sha256 → 64` 这类表；因此新增一种摘要 算法不需要改 Rust，也永远不会把短摘要误当完整身份。",
+      "properties": {
+        "hex_length": {
+          "description": "完整十六进制长度。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "name": {
+          "description": "算法名（`sha256` / 任意）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "hex_length",
+        "name"
+      ],
+      "type": "object"
+    },
+    "DigestDecl": {
+      "description": "一条摘要声明。",
+      "properties": {
+        "algorithm": {
+          "description": "算法名；缺省时按前缀推断，推不出即未知。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "complete": {
+          "description": "调用方声明「这是整份内容的摘要」；仍需与算法长度核对才升级为完整强度。",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "declared_strength": {
+          "description": "调用方自报的强度；与本组件的分级冲突时点名并降级，不自上而下放宽。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "value": {
+          "description": "摘要文本（可带 `algo:` 前缀）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "value"
+      ],
+      "type": "object"
+    },
+    "Identity": {
+      "description": "一个身份（`atlas.identity/1`）。",
+      "properties": {
+        "algorithm": {
+          "description": "摘要算法。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "applicability": {
+          "description": "适用域。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "basis": {
+          "description": "依据：`computed` / `declared` / `extracted` / `name_only` / `missing`。",
+          "type": "string"
+        },
+        "digest": {
+          "description": "摘要文本（原样保留）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "issues": {
+          "default": [],
+          "description": "具名问题（强度降级、路径找不到……）。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "kind": {
+          "description": "对象种类。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "parts": {
+          "default": [],
+          "description": "分片身份。",
+          "items": {
+            "$ref": "#/definitions/IdentityPart"
+          },
+          "type": "array"
+        },
+        "schema": {
+          "description": "契约标识。",
+          "type": "string"
+        },
+        "source": {
+          "description": "来源（文档 id + 路径）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "strength": {
+          "description": "强度档位。",
+          "type": "string"
+        },
+        "subject": {
+          "description": "subject 名。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "basis",
+        "schema",
+        "strength",
+        "subject"
+      ],
+      "type": "object"
+    },
+    "IdentityPart": {
+      "description": "一个分片身份。",
+      "properties": {
+        "algorithm": {
+          "description": "算法。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "digest": {
+          "description": "摘要。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "issues": {
+          "default": [],
+          "description": "具名问题。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "name": {
+          "description": "分片名。",
+          "type": "string"
+        },
+        "strength": {
+          "description": "强度档位。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "strength"
+      ],
+      "type": "object"
+    },
+    "Witness": {
+      "description": "一条可复算见证。",
+      "properties": {
+        "basis": {
+          "description": "依据：`computed`（本组件算出）/ `declared`（调用方声明）/ `observed`（实测）。",
+          "type": "string"
+        },
+        "digest": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/DigestDecl"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "见证给出的摘要（若有）。"
+        },
+        "evidence": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "自由补充（命令、版本、设备……）。",
+          "type": "object"
+        },
+        "locator": {
+          "description": "定位符（文件、URI、产物 id）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "schema": {
+          "description": "契约标识。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "strength": {
+          "description": "见证自身的强度分级。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "subject": {
+          "description": "该见证指向的 subject。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "basis",
+        "subject"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "`provenance.compare` 的请求。",
+  "properties": {
+    "digest_algorithms": {
+      "default": [],
+      "description": "摘要算法表。",
+      "items": {
+        "$ref": "#/definitions/DigestAlgorithm"
+      },
+      "type": "array"
+    },
+    "left": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Identity"
+        }
+      ],
+      "description": "左侧身份。"
+    },
+    "right": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Identity"
+        }
+      ],
+      "description": "右侧身份。"
+    },
+    "schema": {
+      "description": "契约标识。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "witnesses": {
+      "default": [],
+      "description": "相关见证。",
+      "items": {
+        "$ref": "#/definitions/Witness"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "left",
+    "right"
+  ],
+  "title": "CompareRequest",
+  "type": "object"
+}

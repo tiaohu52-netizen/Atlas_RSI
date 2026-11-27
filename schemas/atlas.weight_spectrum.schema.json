@@ -1,0 +1,94 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "SpectralMetric": {
+      "description": "One derived spectral metric, preserving undefined states instead of substituting zero.",
+      "properties": {
+        "name": {
+          "description": "Metric identity.",
+          "type": "string"
+        },
+        "reason": {
+          "description": "Why the value is absent, if applicable.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "status": {
+          "description": "Machine-readable result state.",
+          "type": "string"
+        },
+        "unit": {
+          "description": "Unit or count convention.",
+          "type": "string"
+        },
+        "value": {
+          "description": "Value, absent when the quantity is undefined for the supplied spectrum.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "name",
+        "status",
+        "unit"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "Spectrum report for a caller-supplied explicit matrix.",
+  "properties": {
+    "input_kind": {
+      "description": "Evidence origin is always an explicit request value, never inferred from a model.",
+      "type": "string"
+    },
+    "kernel": {
+      "description": "实际使用的数值内核：`exact_1x1` / `exact_2x1` / `exact_1x2` / `exact_diagonal` / `jacobi`。 2×2 与更大矩阵统一走单侧 Jacobi（不构造 AᵀA，避免条件数平方）； 对角矩阵直接取 |对角元|（避免 1e±200 在平方时溢出/下溢）。 短边超过 [`MAX_EXACT_SVD_DIM`] 或长边超过 [`MAX_EXACT_SVD_EXTENT`] 的矩阵 不在此列——它们如实返回 `NeedsBackend`。",
+      "type": "string"
+    },
+    "metrics": {
+      "description": "Derived metrics.",
+      "items": {
+        "$ref": "#/definitions/SpectralMetric"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "description": "Result contract.",
+      "type": "string"
+    },
+    "shape": {
+      "description": "Input dimensions.",
+      "items": {
+        "format": "uint",
+        "minimum": 0.0,
+        "type": "integer"
+      },
+      "maxItems": 2,
+      "minItems": 2,
+      "type": "array"
+    },
+    "singular_values": {
+      "description": "Descending singular values.",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "input_kind",
+    "kernel",
+    "metrics",
+    "schema",
+    "shape",
+    "singular_values"
+  ],
+  "title": "SpectralResult",
+  "type": "object"
+}

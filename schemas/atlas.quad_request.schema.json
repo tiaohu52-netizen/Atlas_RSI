@@ -1,0 +1,33 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "请求（输入端口 `atlas.quad_request/1`）。",
+  "properties": {
+    "constant": {
+      "description": "误差常数 `C`（缺省 1）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "n": {
+      "description": "求积节点数 `n`。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "rho": {
+      "description": "Bernstein 椭圆参数 `ρ`（解析函数）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "n"
+  ],
+  "title": "QuadRequest",
+  "type": "object"
+}

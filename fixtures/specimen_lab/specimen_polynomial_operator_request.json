@@ -1,0 +1,52 @@
+{
+  "op": "specimen_polynomial_operator",
+  "source": {
+    "format": "atlas-parametric-polynomial-specimen-v1",
+    "inputs": ["x"],
+    "parameters": ["w"],
+    "outputs": [{
+      "name": "y",
+      "terms": [
+        {"powers": [0], "coefficient": {"terms": [{"powers": [1], "value": "1"}]}},
+        {"powers": [1], "coefficient": {"terms": [{"powers": [1], "value": "2"}]}}
+      ]
+    }],
+    "domain": {"constraints": []}
+  },
+  "surrogate": {
+    "format": "atlas-parametric-polynomial-specimen-v1",
+    "inputs": ["x"],
+    "parameters": ["w"],
+    "outputs": [{
+      "name": "y",
+      "terms": [
+        {"powers": [1], "coefficient": {"terms": [{"powers": [1], "value": "2"}]}},
+        {"powers": [0], "coefficient": {"terms": [{"powers": [1], "value": "1"}]}}
+      ]
+    }],
+    "domain": {"constraints": []}
+  },
+  "domain": {
+    "constraints": [],
+    "points": [{"x": "0", "w": "1"}, {"x": "0", "w": "2"}]
+  },
+  "operators": {
+    "train": {
+      "kind": "gradient_step",
+      "learning_rate": "1/10",
+      "samples": [{"inputs": {"x": "1"}, "targets": ["5"], "weight": "2"}]
+    },
+    "square": [{"mul": [{"probe": 0}, {"probe": 0}]}],
+    "dx": [{"derivative": {"of": {"probe": 0}, "variable": "x"}}],
+    "mean": [{"average": {
+      "of": {"probe": 0},
+      "samples": [
+        {"values": {"x": "-1"}, "weight": "1"},
+        {"values": {"x": "0"}, "weight": "2"},
+        {"values": {"x": "1"}, "weight": "1"}
+      ]
+    }}]
+  },
+  "steps": ["train", "square", "dx", "mean"],
+  "limits": {"max_variables": 8, "max_terms": 64, "max_degree": 8, "max_steps": 8, "max_samples": 8}
+}

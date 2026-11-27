@@ -1,0 +1,20 @@
+// 高维协方差估计与收缩公式（K33 接入）。
+//
+// 这里是**纯公式数据**：Ledoit–Wolf 收缩强度与 MP 律上沿写成公式，由通用求值器执行，
+// Rust 侧没有逐项分支。
+//
+// 单位：所有参数与返回都是无量纲标量（`scalar`）。
+//
+// 不在公式语言里的部分（如实登记，不冒充已登记）：
+// - **非线性收缩（QuEST）**：需要样本协方差的完整谱分布 ⇒ 未登记，请求即 `undetermined`；
+// - Bickel–Levina 阈值率：依赖未登记常数 ⇒ 未登记；
+// - 样本协方差 `S` 与目标 `F` 的**构造** ⇒ 只接受显式声明的分子/分母；
+// - 域外分支（分母 ≤ 0 / p 或 n = 0）：由 crate 产出 `undetermined`。
+
+/// Ledoit–Wolf 收缩强度 `min(1, ΣVar(s_ij)/Σ(f_ij−s_ij)²)`。
+formula covshrink_lw_intensity(variance_sum: scalar, diff_sq_sum: scalar) -> scalar =
+  min(1.0, variance_sum / diff_sq_sum)
+
+/// Marchenko–Pastur 律上沿 `(1+√(p/n))²`（K9 的参照）。
+formula covshrink_mp_edge(p: scalar, n: scalar) -> scalar =
+  (1.0 + sqrt(p / n)) * (1.0 + sqrt(p / n))

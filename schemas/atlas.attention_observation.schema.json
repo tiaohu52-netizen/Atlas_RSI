@@ -1,0 +1,27 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": true,
+  "description": "Wire identity and observed attention coordinates (`atlas.attention_observation/1`).",
+  "properties": {
+    "events": {
+      "default": [],
+      "description": "Recorded attention events or readings.",
+      "items": true,
+      "type": "array"
+    },
+    "schema": {
+      "description": "Contract schema ID (`atlas.attention_observation/1`).",
+      "type": "string"
+    },
+    "status": {
+      "default": "",
+      "description": "Model or session observation status.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema"
+  ],
+  "title": "AttentionObservation",
+  "type": "object"
+}

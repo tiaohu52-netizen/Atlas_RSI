@@ -1,0 +1,55 @@
+{
+  "note": "探针族 ⇒ 该族读数的 L2 推导所在 IR 文档（相对本目录）。这是数据不是代码：\n把映射写进 Python 字典就是 PY-4/PY-5 违例（名字驱动的算子名单）。\nworker 的 op=probe / op=intervene 从这里取该读的文档摘要；文件缺失 ⇒ ir_missing，不静默给空清单。\n**键名 = PROTOCOL §1.1 里 `op=probe` 的探针族名**（也是探针 bundle key 的前缀）：\n用别的键名查不到就等于没登记，所以这里一份到底，不留第二套别名。",
+  "readout": [
+    "ir/probe_readout_entropy.json",
+    "ir/probe_readout_nll.json",
+    "ir/probe_readout_top1_hit.json",
+    "ir/probe_masked_means.json",
+    "ir/probe_readout_kl.json"
+  ],
+  "abl": [
+    "ir/probe_readout_nll.json",
+    "ir/probe_readout_entropy.json"
+  ],
+  "condition": [
+    "ir/probe_readout_nll.json",
+    "ir/probe_readout_entropy.json"
+  ],
+  "attn": [
+    "ir/head_attention.json",
+    "ir/probe_cosine_matrix.json"
+  ],
+  "attnflow": [
+    "ir/head_attention.json"
+  ],
+  "inner": [
+    "ir/probe_pair_cosine.json",
+    "ir/probe_anisotropy.json",
+    "ir/head_attention.json",
+    "ir/probe_cosine_matrix.json"
+  ],
+  "head": [
+    "ir/head_attention.json",
+    "ir/probe_pair_cosine.json",
+    "ir/probe_cosine_matrix.json"
+  ],
+  "space": [
+    "ir/probe_cosine_matrix.json",
+    "ir/probe_anisotropy.json",
+    "ir/probe_lexicon_ratio.json",
+    "ir/probe_spectral_geometry.json"
+  ],
+  "lexicon": [
+    "ir/probe_lexicon_ratio.json"
+  ],
+  "transport": [
+    "ir/probe_slot_ratio.json",
+    "ir/probe_pair_cosine.json"
+  ],
+  "measure": [
+    "ir/probe_measure_estimators.json",
+    "ir/probe_readout_nll.json",
+    "ir/probe_readout_entropy.json",
+    "ir/probe_masked_means.json"
+  ]
+}

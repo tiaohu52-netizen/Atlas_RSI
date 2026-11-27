@@ -1,0 +1,46 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "快照清单（PROTOCOL §2）。\n\n清单里**只存 digest 映射，不存文件名** ⇒ 改名不破引用； 值与 sidecar 分开存，sidecar 里再记 `value.digest`。",
+  "properties": {
+    "bundles": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "description": "bundle key → 内容摘要。",
+      "type": "object"
+    },
+    "created": {
+      "description": "创建时间。",
+      "type": "string"
+    },
+    "model": {
+      "additionalProperties": true,
+      "default": {},
+      "description": "模型摘要（自由 JSON）。",
+      "type": "object"
+    },
+    "n_bundles": {
+      "description": "bundle 数量。",
+      "format": "uint64",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "schema": {
+      "description": "格式版本（`atlas.snapshot/2`）。",
+      "type": "string"
+    },
+    "snapshot_id": {
+      "description": "快照 id。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "bundles",
+    "created",
+    "n_bundles",
+    "schema",
+    "snapshot_id"
+  ],
+  "title": "SnapshotManifest",
+  "type": "object"
+}

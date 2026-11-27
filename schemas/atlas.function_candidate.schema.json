@@ -1,0 +1,114 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "OpenName": {
+      "type": "string"
+    },
+    "ResponseProfile": {
+      "description": "The response relationship defining a candidate.",
+      "properties": {
+        "input_domain_coverage": {
+          "description": "Shared input domain, when all units agree.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "intervention_evidence": {
+          "default": [],
+          "description": "Declared intervention evidence refs.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "shared_response_direction": {
+          "description": "Common response sign, when all units agree.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "unit_ids": {
+          "description": "Units sharing this profile.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "unit_ids"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "A response-profile candidate. `label` is a human annotation, never identity.",
+  "properties": {
+    "failure_domain": {
+      "description": "Known failure domain.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "id": {
+      "description": "Candidate id.",
+      "type": "string"
+    },
+    "kind": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/OpenName"
+        }
+      ],
+      "description": "Open candidate kind."
+    },
+    "label": {
+      "description": "Optional human label.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "provenance": {
+      "additionalProperties": true,
+      "default": {},
+      "description": "Open provenance.",
+      "type": "object"
+    },
+    "response_profile": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ResponseProfile"
+        }
+      ],
+      "description": "Response profile."
+    },
+    "schema": {
+      "description": "Schema id.",
+      "type": "string"
+    },
+    "status": {
+      "description": "`open` / `narrowed` / `contradicted`.",
+      "type": "string"
+    },
+    "unexplained": {
+      "default": [],
+      "description": "Observations not explained by the candidate.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "id",
+    "kind",
+    "response_profile",
+    "schema",
+    "status"
+  ],
+  "title": "FunctionCandidate",
+  "type": "object"
+}

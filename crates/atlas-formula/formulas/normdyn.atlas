@@ -1,0 +1,36 @@
+// 归一化与残差流动力学公式（K4 接入）。
+//
+// 这里是**纯公式数据**：Pre-Norm 方差递推、信噪比与尺度偏差界写成公式，
+// 由通用求值器执行，Rust 侧没有逐算子分支。
+//
+// 单位：方差量在信噪比/尺度偏差界里会相消，用类型变量 `u` 会让 `u` 在类型层无解，
+// 因此这几条直接绑定具名单位 `variance`；`c_arr` 与 `l` 无量纲（`ratio`）。
+//
+// 不在公式语言里的部分（如实登记，不冒充已登记）：
+// - 爆炸深度 `ceil((v_max − v0)/c2f2)`：语言无 `ceil` 内核；
+// - Post-Norm 方差恒为 1：是 `ε=0 ∧ γ=1` 的条件判定，不是数值公式；
+// - A1–A4 递推假设的合取：是声明数据的判定；
+// - `scale_invariance_gap` 的显式向量实测：需 L1 synthetic-only 张量，本库不产。
+// 这几类落在 `atlas-normdyn` crate 的纯函数里。
+
+/// Pre-Norm 方差递推闭式：`v_L = v0 + Σ_l c_l² f_l²`。
+formula norm_pre_norm_variance<u>(v0: u*u, c_arr: ratio[], f2_arr: u*u[]) -> u*u =
+  v0 + sum(c_arr .* c_arr .* f2_arr)
+
+/// Pre-Norm 信噪比 `l + v0/c2f2`。
+formula norm_snr_pre(l: ratio, v0: variance, c2f2: variance) -> ratio = l + v0 / c2f2
+
+/// Post-Norm 信噪比 `1/c2f2`。
+formula norm_snr_post(c2f2: variance) -> ratio/variance = 1.0 / c2f2
+
+/// 尺度偏差界 `D_ε = |1 − sqrt((s² + ε)/(g² s² + ε))|`（定义域 `g > 0`）。
+formula norm_scale_deviation_bound(g: ratio, s2: variance, epsilon: variance) -> ratio =
+  abs(1 - sqrt((s2 + epsilon) / (g * g * s2 + epsilon)))
+
+/// 残差流方差相对增量 `(v_L − v0)/v0`（v0 ≠ 0 由 crate 守卫）。
+formula norm_relative_increment(v_final: variance, v0: variance) -> ratio =
+  (v_final - v0) / v0
+
+/// 层 L 信噪比 `v_L/(v_L − c²f²)`（c²f² 为末层增量方差；v_L > c²f² 由 crate 守卫）。
+formula norm_final_snr(v_final: variance, c2f2: variance) -> ratio =
+  v_final / (v_final - c2f2)

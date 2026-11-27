@@ -1,0 +1,207 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "DimensionVariant": {
+      "description": "一条观测在某个维度上取的值。",
+      "properties": {
+        "dimension": {
+          "description": "维度名（`alignment` / `window` / `probe` / 任意自报名）。",
+          "type": "string"
+        },
+        "value": {
+          "description": "该维度的取值（`next_token` / `double_shift` / 任意自报名）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "dimension",
+        "value"
+      ],
+      "type": "object"
+    },
+    "MethodDimension": {
+      "description": "方法协议声明的一个维度。",
+      "properties": {
+        "name": {
+          "description": "维度名。",
+          "type": "string"
+        },
+        "variants": {
+          "default": [],
+          "description": "测量方声明的 variant 清单；为空表示只按实际出现的取值归组。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "type": "object"
+    },
+    "MethodObservation": {
+      "description": "方法网格里的一次观测。\n\n`conclusion` 是**测量方声明的结论标签**，Atlas 只比较标签，不从 `value` 造结论。 `value` 可以缺失——不是每条观测都有数，缺失不用 0 冒充。",
+      "properties": {
+        "conclusion": {
+          "description": "测量方声明的结论标签；缺失即无法比较。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "controls": {
+          "default": [],
+          "description": "这条观测实际执行过的控制名。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "id": {
+          "description": "观测 id。",
+          "type": "string"
+        },
+        "statistic": {
+          "description": "这条观测所读的统计量 id。",
+          "type": "string"
+        },
+        "value": {
+          "description": "读数；没有就留空。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "variant": {
+          "default": [],
+          "description": "各维度取值；同一维度重复出现是声明错误。",
+          "items": {
+            "$ref": "#/definitions/DimensionVariant"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "statistic"
+      ],
+      "type": "object"
+    },
+    "MethodProtocol": {
+      "description": "测量方法协议：有哪些维度、哪些 variant、哪些控制必须做。\n\n结论标签由测量方声明，`declared_tolerance` 也由测量方声明；Atlas 不从数值里生成 阈值，也不用它来决定 `sensitive`。",
+      "properties": {
+        "declared_tolerance": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/NumberRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "声明容差；只用于报告数值跨度是否越界，不参与判定。"
+        },
+        "dimensions": {
+          "default": [],
+          "description": "声明的维度与 variant。",
+          "items": {
+            "$ref": "#/definitions/MethodDimension"
+          },
+          "type": "array"
+        },
+        "id": {
+          "description": "协议 id。",
+          "type": "string"
+        },
+        "required_controls": {
+          "default": [],
+          "description": "必须执行的控制名；每条观测都要声明它做了哪些。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "schema": {
+          "description": "契约 id；必须是 `atlas.method_protocol/1`。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "schema"
+      ],
+      "type": "object"
+    },
+    "NumberRef": {
+      "description": "调用方声明的一个数：值 + 单位 + 出处。\n\n界、margin、精度要求都用它。Atlas 不推断数值界，所以每个数都要带上是谁声明的 （`declared_by`）和从哪儿来的（`reference`），否则它只是一个裸数字。",
+      "properties": {
+        "declared_by": {
+          "description": "谁声明的（人 / 脚本 / 上游组件）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reference": {
+          "description": "这个数从哪份产物 / 哪个引用读来。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "unit": {
+          "description": "单位标签；无量纲时省略。两侧单位可比才允许比较。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "value": {
+          "description": "声明的数值。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "value"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "`envelope.sensitivity` 的请求。",
+  "properties": {
+    "id": {
+      "description": "请求 id。",
+      "type": "string"
+    },
+    "observations": {
+      "default": [],
+      "description": "观测清单。",
+      "items": {
+        "$ref": "#/definitions/MethodObservation"
+      },
+      "type": "array"
+    },
+    "protocol": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/MethodProtocol"
+        }
+      ],
+      "description": "方法协议。"
+    },
+    "schema": {
+      "description": "契约 id；必须是 `atlas.sensitivity_request/1`。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "protocol",
+    "schema"
+  ],
+  "title": "SensitivityRequest",
+  "type": "object"
+}

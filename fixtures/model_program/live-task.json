@@ -1,0 +1,26 @@
+{
+  "schema": "atlas.agent_task_request/1",
+  "id": "program:live",
+  "goal": "在同一因果模型上生成一个 token，修改第零层注意力的值投影，再测下一步 logits",
+  "budget": 5,
+  "steps": [
+    {
+      "id": "open",
+      "kind": "live",
+      "request": {"action": "open", "model": "hfcfg:llama:2:16:4", "input_ids": [1, 4, 5], "device": "cpu"}
+    },
+    {"id": "before", "kind": "live", "after": "open", "request": {"action": "step"}},
+    {
+      "id": "edit",
+      "kind": "live",
+      "after": "before",
+      "request": {
+        "action": "edit",
+        "edits": [{"parameter": "model.layers.0.self_attn.v_proj.weight", "op": "zero"}],
+        "metric_inline_limit": 256
+      }
+    },
+    {"id": "next", "kind": "live", "after": "edit", "request": {"action": "step", "include_logits": true}},
+    {"id": "close", "kind": "live", "after": "next", "request": {"action": "close"}}
+  ]
+}

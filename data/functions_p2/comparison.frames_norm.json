@@ -1,0 +1,85 @@
+{
+  "schema": "atlas.comparison/1",
+  "id": "comparison.113612db37f6d531",
+  "attempted_operation": "atlas.compare.equal_within_tolerance",
+  "left": {
+    "artifact": "work/functions_p2/coordinate.result.json",
+    "output": "o.norm.a",
+    "identity": {
+      "quantity": "reading_norm.frame_e",
+      "pathway": "",
+      "scope": "n/a",
+      "unit": "scalar",
+      "estimator": "atlas.slice_norm"
+    },
+    "value": 5.0
+  },
+  "right": {
+    "artifact": "work/functions_p2/coordinate.result.json",
+    "output": "o.norm.b",
+    "identity": {
+      "quantity": "reading_norm.frame_rot90",
+      "pathway": "",
+      "scope": "n/a",
+      "unit": "scalar",
+      "estimator": "atlas.slice_norm"
+    },
+    "value": 5.0
+  },
+  "relation": {
+    "relation": "equal_within_tolerance",
+    "domain": "同一读数的两个坐标系",
+    "tolerance": 1e-09,
+    "meta": {}
+  },
+  "execution_status": "ok",
+  "payload_kind": "point",
+  "difference": 0.0,
+  "relative_difference": 0.0,
+  "relation_outcome": "approximate_within_tolerance",
+  "transport_candidate": "not_required",
+  "transport_validation": "not_applicable",
+  "unexplained": [],
+  "provenance": {
+    "produced_by": "atlas compute compare",
+    "argv": [
+      "work/functions_p2/coordinate.result.json",
+      "--left-output",
+      "o.norm.a",
+      "work/functions_p2/coordinate.result.json",
+      "--right-output",
+      "o.norm.b",
+      "--relation",
+      "equal_within_tolerance",
+      "--tolerance",
+      "1e-9",
+      "--domain",
+      "同一读数的两个坐标系"
+    ],
+    "generated_at_unix": 1793206179,
+    "meta": {
+      "derivation": {
+        "method": "atlas.compute.compare",
+        "left": {
+          "artifact": "work/functions_p2/coordinate.result.json",
+          "output": "o.norm.a",
+          "value": 5.0
+        },
+        "right": {
+          "artifact": "work/functions_p2/coordinate.result.json",
+          "output": "o.norm.b",
+          "value": 5.0
+        },
+        "relation": "equal_within_tolerance",
+        "tolerance": 1e-09,
+        "domain": "同一读数的两个坐标系"
+      },
+      "claim_boundary": {
+        "level": "l3",
+        "statement": "比较只覆盖两侧已登记读数在声明的关系与领域内的结论；不重新测量，也不把差值外推到其他 scope/estimator",
+        "domain": "同一读数的两个坐标系"
+      }
+    }
+  },
+  "meta": {}
+}

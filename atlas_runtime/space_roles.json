@@ -1,0 +1,287 @@
+{
+  "note": "模型空间的角色呈现名册（**数据，不是代码**）。设计 docs/DESIGN_IR_AND_PYTHON_STANDARD_20261101.md §2.5 / §3.2 PY-5：Python 侧不得出现用来匹配模型内部的名字表。这里给每个角色一份长相（几何/颜色/层内次序/人话）与两条结构性质（是否在逐层脊柱里、在 MoE 分叉里扮演哪一端）。角色名本身来自声明（`declaration.structure.layers[*].blocks[*].role`，来源 = `crates/atlas-weights/data/weight_structure_rules.json`）或来自 `patterns/*.json` 的结构模式；两份数据都没覆盖的角色 ⇒ 对象仍然合法进入空间，但 `role_status=missing` 并写出缺什么。",
+  "patterns_dir": "patterns",
+  "patterns_role_key": "role",
+  "role_aliases": {
+    "note": "同一件事在两份数据里有两种写法：`crates/atlas-weights` 的角色用连字符，`patterns/*.json` 的角色用下划线。别名表放在数据里，Python 不做名字改写。",
+    "attention_like": "attention-like",
+    "feed_forward_like": "mlp-like",
+    "norm_like": "norm-like"
+  },
+  "roles": {
+    "attention-like": {
+      "cn": "全注意力",
+      "order": 1,
+      "spine": true,
+      "fork": false,
+      "route": null,
+      "color": [
+        0.35,
+        0.62,
+        0.95
+      ],
+      "geometry": {
+        "shape": "slab",
+        "size": [
+          1.0,
+          0.85,
+          0.16
+        ],
+        "flow": "lateral"
+      }
+    },
+    "ssm-like": {
+      "cn": "状态空间层",
+      "order": 2,
+      "spine": true,
+      "fork": false,
+      "route": null,
+      "color": [
+        0.45,
+        0.85,
+        0.72
+      ],
+      "geometry": {
+        "shape": "spire",
+        "size": [
+          0.24,
+          0.24,
+          0.62
+        ],
+        "flow": "recurrent"
+      }
+    },
+    "norm-like": {
+      "cn": "归一化",
+      "order": 3,
+      "spine": true,
+      "fork": false,
+      "route": null,
+      "color": [
+        0.6,
+        0.64,
+        0.72
+      ],
+      "geometry": {
+        "shape": "ring",
+        "size": [
+          0.28,
+          0.28,
+          0.2
+        ],
+        "flow": "none"
+      }
+    },
+    "moe-block": {
+      "cn": "专家枢纽",
+      "order": 4,
+      "spine": true,
+      "fork": true,
+      "route": "fallback_source",
+      "color": [
+        0.72,
+        0.55,
+        0.95
+      ],
+      "geometry": {
+        "shape": "hub",
+        "size": [
+          0.5,
+          0.5,
+          0.3
+        ],
+        "flow": "routed"
+      }
+    },
+    "moe-router": {
+      "cn": "专家路由",
+      "order": 5,
+      "spine": true,
+      "fork": true,
+      "route": "source",
+      "color": [
+        0.92,
+        0.45,
+        0.62
+      ],
+      "geometry": {
+        "shape": "splitter",
+        "size": [
+          0.34,
+          0.34,
+          0.22
+        ],
+        "flow": "route"
+      }
+    },
+    "moe-expert": {
+      "cn": "专家",
+      "order": 6,
+      "spine": true,
+      "fork": true,
+      "route": "target",
+      "color": [
+        0.62,
+        0.48,
+        0.88
+      ],
+      "geometry": {
+        "shape": "branch",
+        "size": [
+          0.15,
+          0.15,
+          0.56
+        ],
+        "flow": "routed"
+      }
+    },
+    "mlp-like": {
+      "cn": "前馈",
+      "order": 7,
+      "spine": true,
+      "fork": false,
+      "route": null,
+      "color": [
+        0.95,
+        0.68,
+        0.32
+      ],
+      "geometry": {
+        "shape": "cube",
+        "size": [
+          0.72,
+          0.72,
+          0.34
+        ],
+        "flow": "local"
+      }
+    },
+    "embed-like": {
+      "cn": "词嵌入",
+      "order": 0,
+      "spine": false,
+      "fork": false,
+      "route": null,
+      "color": [
+        0.4,
+        0.82,
+        0.78
+      ],
+      "geometry": {
+        "shape": "gate",
+        "size": [
+          0.6,
+          0.9,
+          0.18
+        ],
+        "flow": "inject"
+      }
+    },
+    "lm_head": {
+      "cn": "输出头",
+      "order": 8,
+      "spine": false,
+      "fork": false,
+      "route": null,
+      "color": [
+        0.98,
+        0.78,
+        0.35
+      ],
+      "geometry": {
+        "shape": "funnel",
+        "size": [
+          0.8,
+          0.8,
+          0.26
+        ],
+        "flow": "emit"
+      }
+    },
+    "other": {
+      "cn": "其他",
+      "order": 9,
+      "spine": true,
+      "fork": false,
+      "route": null,
+      "color": [
+        0.45,
+        0.47,
+        0.52
+      ],
+      "geometry": {
+        "shape": "cube",
+        "size": [
+          0.4,
+          0.4,
+          0.4
+        ],
+        "flow": "none"
+      }
+    }
+  },
+  "unroled_role": {
+    "note": "名册里没有的角色仍然是一个合法对象：几何用这份**声明出来的占位长相**（它不是模型的量），颜色同理；角色本身按 `role_status=missing` 报告，并写出补上它需要的东西。",
+    "cn_fallback": "角色 %s（名册未覆盖）",
+    "color": [
+      0.5,
+      0.52,
+      0.58
+    ],
+    "geometry": {
+      "shape": "cube",
+      "size": [
+        0.4,
+        0.4,
+        0.4
+      ],
+      "flow": "none"
+    },
+    "spine": true,
+    "fork": false,
+    "route": null,
+    "needed": "一条 `patterns/*.json` 的结构模式（角色从数据流形状得出），或这份名册里的一条呈现数据（只影响好不好看，不影响对象存在）"
+  },
+  "field_side_labels": {
+    "note": "把逐块读数分成两侧时的侧名（侧别仍然由声明的结构归属决定；这里只有显示用词）。",
+    "attention_side": "注意力侧",
+    "other_side": "其余侧"
+  },
+  "lora_submodule_roles": {
+    "note": "LoRA 模块路径段 → 场景块角色。名字表是数据（PY-5）；直接按 manifest.roles 对不上旧家族命名时用这张表兜底。",
+    "pairs": [
+      [
+        "self_attn",
+        "attention-like"
+      ],
+      [
+        "linear_attn",
+        "ssm-like"
+      ],
+      [
+        "attn",
+        "attention-like"
+      ],
+      [
+        "mlp",
+        "mlp-like"
+      ],
+      [
+        "feed_forward",
+        "mlp-like"
+      ],
+      [
+        "moe",
+        "moe-expert"
+      ],
+      [
+        "experts",
+        "moe-expert"
+      ],
+      [
+        "norm",
+        "norm-like"
+      ]
+    ]
+  }
+}

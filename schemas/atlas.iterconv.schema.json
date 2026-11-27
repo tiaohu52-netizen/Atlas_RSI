@@ -1,0 +1,67 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "读数（产物 `atlas.iterconv/1`）。",
+  "properties": {
+    "converges": {
+      "description": "收敛判据（`rate < 1`）。",
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "error_bound": {
+      "description": "CG/Chebyshev 误差界 `2·rate^k·e0`。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "method": {
+      "description": "迭代法名。",
+      "type": "string"
+    },
+    "provenance": {
+      "description": "输入来源与级别。"
+    },
+    "rate": {
+      "description": "收敛率（定常迭代 = 谱半径；CG/Chebyshev = `(√κ−1)/(√κ+1)`）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "reason": {
+      "description": "非 ready 时必填。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "产物 schema 标识。",
+      "type": "string"
+    },
+    "sor_optimal_omega": {
+      "description": "SOR 最优松弛因子 `ω*`。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "status": {
+      "description": "`ready` / `missing` / `undetermined` / `needs_backend`。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "method",
+    "provenance",
+    "schema",
+    "status"
+  ],
+  "title": "IterConv",
+  "type": "object"
+}

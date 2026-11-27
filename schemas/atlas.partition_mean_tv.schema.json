@@ -1,0 +1,228 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "MathArgument": {
+      "additionalProperties": false,
+      "description": "Source address and declared interpretation of one operand. Plain domain fields derive meaning from their schema + pointer contract. A canonical `/value` additionally requires and checks its sibling quantity, estimator, unit and axes at invocation.",
+      "properties": {
+        "axes": {
+          "description": "Physical axes in payload order.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "estimator": {
+          "description": "Exact estimator of the selected value.",
+          "type": "string"
+        },
+        "pointer": {
+          "description": "RFC 6901 pointer relative to the object's payload, not to the TypedValue wrapper.",
+          "type": "string"
+        },
+        "port": {
+          "description": "Key in `ports` (one object can supply multiple arguments).",
+          "type": "string"
+        },
+        "quantity": {
+          "description": "Quantity of the selected value.",
+          "type": "string"
+        },
+        "rank": {
+          "description": "Exact rank of the selected value.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "role": {
+          "description": "Conceptual use in this call (may differ from the formal parameter name).",
+          "type": "string"
+        },
+        "unit": {
+          "description": "Concrete unit of each selected element.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "axes",
+        "estimator",
+        "pointer",
+        "port",
+        "quantity",
+        "rank",
+        "role",
+        "unit"
+      ],
+      "type": "object"
+    },
+    "MathLineage": {
+      "description": "A compact replay record. Fetch the exact typed objects by digest and the method/library by their content digests. Ordered arguments retain their source addresses and meanings.",
+      "properties": {
+        "args": {
+          "description": "Operands in order, independent of port iteration order.",
+          "items": {
+            "$ref": "#/definitions/MathArgument"
+          },
+          "type": "array"
+        },
+        "formula": {
+          "description": "Formula actually evaluated.",
+          "type": "string"
+        },
+        "inputs": {
+          "additionalProperties": {
+            "$ref": "#/definitions/MathSource"
+          },
+          "description": "Typed input content addresses, keyed by port, not by subject or schema.",
+          "type": "object"
+        },
+        "library_digest": {
+          "description": "Hash of the complete source universe, including all imported helper bodies.",
+          "type": "string"
+        },
+        "method": {
+          "description": "Operation actually invoked.",
+          "type": "string"
+        },
+        "method_digest": {
+          "description": "Hash of the serialized method, including guards, selections, and output semantics.",
+          "type": "string"
+        },
+        "operation_version": {
+          "description": "Catalog operation version used in shared-cache keys and composition locks.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "args",
+        "formula",
+        "inputs",
+        "library_digest",
+        "method",
+        "method_digest",
+        "operation_version"
+      ],
+      "type": "object"
+    },
+    "MathSource": {
+      "description": "Reproducible address of an entire input, including its independent identity selectors.",
+      "properties": {
+        "context_pointers": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Per-port addresses of any additional physical coordinates.",
+          "type": "object"
+        },
+        "digest": {
+          "description": "Content address using assembly's `digest_typed`, including any upstream derivation.",
+          "type": "string"
+        },
+        "schema": {
+          "description": "Exact schema of the typed input.",
+          "type": "string"
+        },
+        "subject": {
+          "description": "Subject read at `subject_pointer`, not a caller-supplied output label."
+        },
+        "subject_pointer": {
+          "description": "Pointer used to read this object's physical subject.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "context_pointers",
+        "digest",
+        "schema",
+        "subject",
+        "subject_pointer"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "One computed value, not an observation or a claim that a forecast is true.",
+  "properties": {
+    "axes": {
+      "description": "Checked axis names, in row-major layout order.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "context": {
+      "additionalProperties": true,
+      "description": "Additional agreed physical coordinates (if any).",
+      "type": "object"
+    },
+    "estimator": {
+      "description": "Explicit estimator for this result.",
+      "type": "string"
+    },
+    "lineage": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/MathLineage"
+        }
+      ],
+      "description": "Content-addressed inputs, ordered selections and version-bound method/formula."
+    },
+    "quantity": {
+      "description": "Declared output quantity.",
+      "type": "string"
+    },
+    "rank": {
+      "description": "Checked rank.",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "reference": {
+      "description": "No independent comparison reference is supplied by formula evaluation.",
+      "type": "string"
+    },
+    "schema": {
+      "description": "Exact output schema of the method.",
+      "type": "string"
+    },
+    "shape": {
+      "description": "Actual axis lengths (not inferred by factoring a flat element count).",
+      "items": {
+        "format": "uint",
+        "minimum": 0.0,
+        "type": "integer"
+      },
+      "type": "array"
+    },
+    "subject": {
+      "description": "Common subject as read independently from every input."
+    },
+    "uncertainty": {
+      "description": "No propagated error bound is supplied by formula evaluation.",
+      "type": "string"
+    },
+    "unit": {
+      "description": "Checked element unit.",
+      "type": "string"
+    },
+    "value": {
+      "description": "Scalar number or nested rectangular arrays of numbers."
+    }
+  },
+  "required": [
+    "axes",
+    "context",
+    "estimator",
+    "lineage",
+    "quantity",
+    "rank",
+    "reference",
+    "schema",
+    "shape",
+    "subject",
+    "uncertainty",
+    "unit",
+    "value"
+  ],
+  "title": "MathMethodValue",
+  "type": "object"
+}

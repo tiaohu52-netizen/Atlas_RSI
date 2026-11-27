@@ -1,0 +1,506 @@
+{
+  "schema": "atlas.math_method_manifest/1",
+  "formula_sources": [
+    "formula retention_paired_feature_distance(a: scalar[prompt, feature], b: scalar[prompt, feature]) -> scalar[prompt] =\n  let gap = a - b in sqrt(sum(gap .* gap, feature))\n",
+    "// The paired event floors imply a TV floor. Softmax satisfies TV <= ||logit gap|| / (2 sqrt(2)).\nformula retention_paired_motion_floor(a: scalar, b: scalar, dx: scalar[feature], dz: scalar[action]) -> scalar =\n  max(0.0, 2.0 * sqrt(2.0) * retention_required_separation(a, b) - sqrt(dot(dz, dz))) / sqrt(dot(dx, dx))\n",
+    "// Two independent old features span the protected prompt representations.\nformula retention_remove(x: scalar[feature], v: scalar[feature]) -> scalar[feature] =\n  x - v * (dot(x, v) / dot(v, v))\n\nformula retention_protected_feature(n: scalar[feature], a: scalar[feature], b: scalar[feature]) -> scalar[feature] =\n  retention_remove(retention_remove(n, a), retention_remove(b, a))\n\nformula retention_step_fraction(n: scalar[feature], a: scalar[feature], b: scalar[feature]) -> scalar =\n  let r = retention_protected_feature(n, a, b) in dot(r, r) / dot(n, n)\n\n// For disjoint success sets, their paired probabilities sum to at most 1 + TV.\nformula retention_required_separation(a: scalar, b: scalar) -> scalar = max(0.0, a + b - 1.0)\n\nformula retention_accepted_mass(p: scalar[prompt, action], c: scalar[prompt, action]) -> scalar[prompt] =\n  sum(p .* c, action)\n\nformula retention_conditional_target(p: scalar[action], c: scalar[action]) -> scalar[action] =\n  (p .* c) / sum(p .* c, action)\n\nformula retention_categorical_kl(p: scalar[prompt, action], q: scalar[prompt, action]) -> scalar[prompt] =\n  sum(p .* (log(p) - log(q)), action)\n\nformula retention_point_score(p: scalar[prompt, action], a: scalar[prompt, action], d: scalar[prompt, action]) -> scalar[prompt] =\n  sum((a - p) .* d, action)\n"
+  ],
+  "methods": [
+    {
+      "id": "math.retention_paired_feature_distance",
+      "formula": "retention_paired_feature_distance",
+      "ports": {
+        "observation": {
+          "schema": "research.retention_observation/1",
+          "subject_pointer": "/subject",
+          "context_pointers": {
+            "study": "/study"
+          }
+        }
+      },
+      "args": [
+        {
+          "port": "observation",
+          "pointer": "/oldFeatures",
+          "role": "oldFeatures",
+          "quantity": "prompt_feature",
+          "estimator": "frozen_linear_categorical_head",
+          "unit": "scalar",
+          "rank": 2,
+          "axes": [
+            "prompt",
+            "feature"
+          ]
+        },
+        {
+          "port": "observation",
+          "pointer": "/newFeatures",
+          "role": "newFeatures",
+          "quantity": "prompt_feature",
+          "estimator": "frozen_linear_categorical_head",
+          "unit": "scalar",
+          "rank": 2,
+          "axes": [
+            "prompt",
+            "feature"
+          ]
+        }
+      ],
+      "output": {
+        "schema": "research.retention_paired_feature_distance/1",
+        "quantity": "paired_prompt_feature_distance",
+        "estimator": "euclidean_distance",
+        "unit": "scalar",
+        "rank": 1,
+        "axes": [
+          "prompt"
+        ]
+      }
+    },
+    {
+      "id": "math.retention_paired_motion_floor",
+      "formula": "retention_paired_motion_floor",
+      "ports": {
+        "observation": {
+          "schema": "research.retention_observation/1",
+          "subject_pointer": "/subject",
+          "context_pointers": {
+            "study": "/study"
+          }
+        }
+      },
+      "args": [
+        {
+          "port": "observation",
+          "pointer": "/oldFloor",
+          "role": "oldFloor",
+          "quantity": "declared_probability_floor",
+          "estimator": "frozen_linear_categorical_head",
+          "unit": "scalar",
+          "rank": 0,
+          "axes": []
+        },
+        {
+          "port": "observation",
+          "pointer": "/newFloor",
+          "role": "newFloor",
+          "quantity": "declared_probability_floor",
+          "estimator": "frozen_linear_categorical_head",
+          "unit": "scalar",
+          "rank": 0,
+          "axes": []
+        },
+        {
+          "port": "observation",
+          "pointer": "/featureGap",
+          "role": "featureGap",
+          "quantity": "paired_prompt_feature_difference",
+          "estimator": "frozen_linear_categorical_head",
+          "unit": "scalar",
+          "rank": 1,
+          "axes": [
+            "feature"
+          ]
+        },
+        {
+          "port": "observation",
+          "pointer": "/logitGap",
+          "role": "logitGap",
+          "quantity": "paired_logit_difference",
+          "estimator": "frozen_linear_categorical_head",
+          "unit": "scalar",
+          "rank": 1,
+          "axes": [
+            "action"
+          ]
+        }
+      ],
+      "output": {
+        "schema": "research.retention_paired_motion_floor/1",
+        "quantity": "necessary_head_displacement",
+        "estimator": "softmax_curvature_and_pinsker",
+        "unit": "scalar",
+        "rank": 0,
+        "axes": []
+      }
+    },
+    {
+      "id": "math.retention_protected_feature",
+      "formula": "retention_protected_feature",
+      "ports": {
+        "observation": {
+          "schema": "research.retention_observation/1",
+          "subject_pointer": "/subject",
+          "context_pointers": {
+            "study": "/study"
+          }
+        }
+      },
+      "args": [
+        {
+          "port": "observation",
+          "pointer": "/newX",
+          "role": "newX",
+          "quantity": "prompt_feature",
+          "estimator": "frozen_linear_categorical_head",
+          "unit": "scalar",
+          "rank": 1,
+          "axes": [
+            "feature"
+          ]
+        },
+        {
+          "port": "observation",
+          "pointer": "/oldA",
+          "role": "oldA",
+          "quantity": "prompt_feature",
+          "estimator": "frozen_linear_categorical_head",
+          "unit": "scalar",
+          "rank": 1,
+          "axes": [
+            "feature"
+          ]
+        },
+        {
+          "port": "observation",
+          "pointer": "/oldB",
+          "role": "oldB",
+          "quantity": "prompt_feature",
+          "estimator": "frozen_linear_categorical_head",
+          "unit": "scalar",
+          "rank": 1,
+          "axes": [
+            "feature"
+          ]
+        }
+      ],
+      "output": {
+        "schema": "research.retention_protected_feature/1",
+        "quantity": "prompt_feature_orthogonal_to_old_span",
+        "estimator": "retention_protected_feature",
+        "unit": "scalar",
+        "rank": 1,
+        "axes": [
+          "feature"
+        ]
+      }
+    },
+    {
+      "id": "math.retention_step_fraction",
+      "formula": "retention_step_fraction",
+      "ports": {
+        "observation": {
+          "schema": "research.retention_observation/1",
+          "subject_pointer": "/subject",
+          "context_pointers": {
+            "study": "/study"
+          }
+        }
+      },
+      "args": [
+        {
+          "port": "observation",
+          "pointer": "/newX",
+          "role": "newX",
+          "quantity": "prompt_feature",
+          "estimator": "frozen_linear_categorical_head",
+          "unit": "scalar",
+          "rank": 1,
+          "axes": [
+            "feature"
+          ]
+        },
+        {
+          "port": "observation",
+          "pointer": "/oldA",
+          "role": "oldA",
+          "quantity": "prompt_feature",
+          "estimator": "frozen_linear_categorical_head",
+          "unit": "scalar",
+          "rank": 1,
+          "axes": [
+            "feature"
+          ]
+        },
+        {
+          "port": "observation",
+          "pointer": "/oldB",
+          "role": "oldB",
+          "quantity": "prompt_feature",
+          "estimator": "frozen_linear_categorical_head",
+          "unit": "scalar",
+          "rank": 1,
+          "axes": [
+            "feature"
+          ]
+        }
+      ],
+      "output": {
+        "schema": "research.retention_step_fraction/1",
+        "quantity": "new_logit_step_fraction",
+        "estimator": "retention_step_fraction",
+        "unit": "scalar",
+        "rank": 0,
+        "axes": []
+      }
+    },
+    {
+      "id": "math.retention_required_separation",
+      "formula": "retention_required_separation",
+      "ports": {
+        "observation": {
+          "schema": "research.retention_observation/1",
+          "subject_pointer": "/subject",
+          "context_pointers": {
+            "study": "/study"
+          }
+        }
+      },
+      "args": [
+        {
+          "port": "observation",
+          "pointer": "/oldFloor",
+          "role": "oldFloor",
+          "quantity": "declared_probability_floor",
+          "estimator": "frozen_linear_categorical_head",
+          "unit": "scalar",
+          "rank": 0,
+          "axes": []
+        },
+        {
+          "port": "observation",
+          "pointer": "/newFloor",
+          "role": "newFloor",
+          "quantity": "declared_probability_floor",
+          "estimator": "frozen_linear_categorical_head",
+          "unit": "scalar",
+          "rank": 0,
+          "axes": []
+        }
+      ],
+      "output": {
+        "schema": "research.retention_required_separation/1",
+        "quantity": "necessary_total_variation",
+        "estimator": "retention_required_separation",
+        "unit": "scalar",
+        "rank": 0,
+        "axes": []
+      }
+    },
+    {
+      "id": "math.retention_accepted_mass",
+      "formula": "retention_accepted_mass",
+      "ports": {
+        "observation": {
+          "schema": "research.retention_observation/1",
+          "subject_pointer": "/subject",
+          "context_pointers": {
+            "study": "/study"
+          }
+        }
+      },
+      "args": [
+        {
+          "port": "observation",
+          "pointer": "/masses",
+          "role": "masses",
+          "quantity": "action_probability",
+          "estimator": "frozen_linear_categorical_head",
+          "unit": "scalar",
+          "rank": 2,
+          "axes": [
+            "prompt",
+            "action"
+          ]
+        },
+        {
+          "port": "observation",
+          "pointer": "/accepts",
+          "role": "accepts",
+          "quantity": "action_membership",
+          "estimator": "frozen_linear_categorical_head",
+          "unit": "scalar",
+          "rank": 2,
+          "axes": [
+            "prompt",
+            "action"
+          ]
+        }
+      ],
+      "output": {
+        "schema": "research.retention_accepted_mass/1",
+        "quantity": "accepted_action_probability",
+        "estimator": "retention_accepted_mass",
+        "unit": "scalar",
+        "rank": 1,
+        "axes": [
+          "prompt"
+        ]
+      }
+    },
+    {
+      "id": "math.retention_conditional_target",
+      "formula": "retention_conditional_target",
+      "ports": {
+        "observation": {
+          "schema": "research.retention_observation/1",
+          "subject_pointer": "/subject",
+          "context_pointers": {
+            "study": "/study"
+          }
+        }
+      },
+      "args": [
+        {
+          "port": "observation",
+          "pointer": "/newMasses",
+          "role": "newMasses",
+          "quantity": "action_probability",
+          "estimator": "frozen_linear_categorical_head",
+          "unit": "scalar",
+          "rank": 1,
+          "axes": [
+            "action"
+          ]
+        },
+        {
+          "port": "observation",
+          "pointer": "/newAccepts",
+          "role": "newAccepts",
+          "quantity": "action_membership",
+          "estimator": "frozen_linear_categorical_head",
+          "unit": "scalar",
+          "rank": 1,
+          "axes": [
+            "action"
+          ]
+        }
+      ],
+      "output": {
+        "schema": "research.retention_conditional_target/1",
+        "quantity": "conditional_action_probability",
+        "estimator": "retention_conditional_target",
+        "unit": "scalar",
+        "rank": 1,
+        "axes": [
+          "action"
+        ]
+      }
+    },
+    {
+      "id": "math.retention_categorical_kl",
+      "formula": "retention_categorical_kl",
+      "ports": {
+        "observation": {
+          "schema": "research.retention_observation/1",
+          "subject_pointer": "/subject",
+          "context_pointers": {
+            "study": "/study"
+          }
+        }
+      },
+      "args": [
+        {
+          "port": "observation",
+          "pointer": "/before",
+          "role": "before",
+          "quantity": "action_probability",
+          "estimator": "frozen_linear_categorical_head",
+          "unit": "scalar",
+          "rank": 2,
+          "axes": [
+            "prompt",
+            "action"
+          ]
+        },
+        {
+          "port": "observation",
+          "pointer": "/after",
+          "role": "after",
+          "quantity": "action_probability",
+          "estimator": "frozen_linear_categorical_head",
+          "unit": "scalar",
+          "rank": 2,
+          "axes": [
+            "prompt",
+            "action"
+          ]
+        }
+      ],
+      "output": {
+        "schema": "research.retention_categorical_kl/1",
+        "quantity": "categorical_kl_nats",
+        "estimator": "retention_categorical_kl",
+        "unit": "scalar",
+        "rank": 1,
+        "axes": [
+          "prompt"
+        ]
+      }
+    },
+    {
+      "id": "math.retention_point_score",
+      "formula": "retention_point_score",
+      "ports": {
+        "observation": {
+          "schema": "research.retention_observation/1",
+          "subject_pointer": "/subject",
+          "context_pointers": {
+            "study": "/study"
+          }
+        }
+      },
+      "args": [
+        {
+          "port": "observation",
+          "pointer": "/before",
+          "role": "before",
+          "quantity": "action_probability",
+          "estimator": "frozen_linear_categorical_head",
+          "unit": "scalar",
+          "rank": 2,
+          "axes": [
+            "prompt",
+            "action"
+          ]
+        },
+        {
+          "port": "observation",
+          "pointer": "/oldTarget",
+          "role": "oldTarget",
+          "quantity": "point_target",
+          "estimator": "frozen_linear_categorical_head",
+          "unit": "scalar",
+          "rank": 2,
+          "axes": [
+            "prompt",
+            "action"
+          ]
+        },
+        {
+          "port": "observation",
+          "pointer": "/shift",
+          "role": "shift",
+          "quantity": "logit_change",
+          "estimator": "frozen_linear_categorical_head",
+          "unit": "scalar",
+          "rank": 2,
+          "axes": [
+            "prompt",
+            "action"
+          ]
+        }
+      ],
+      "output": {
+        "schema": "research.retention_point_score/1",
+        "quantity": "point_log_probability_linear_term",
+        "estimator": "retention_point_score",
+        "unit": "scalar",
+        "rank": 1,
+        "axes": [
+          "prompt"
+        ]
+      }
+    }
+  ]
+}

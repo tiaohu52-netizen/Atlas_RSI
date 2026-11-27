@@ -1,0 +1,68 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "Record": {
+      "description": "单条干预记录（Python 侧落盘口径）。",
+      "properties": {
+        "cost_forward": {
+          "description": "该干预消耗的前向次数。",
+          "format": "double",
+          "type": "number"
+        },
+        "delta_loss": {
+          "description": "配对平均 ΔL（干预 − 基线）。",
+          "format": "double",
+          "type": "number"
+        },
+        "delta_loss_per_batch": {
+          "description": "逐 batch 的配对 ΔL。",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "id": {
+          "description": "干预 id（候选唯一名）。",
+          "type": "string"
+        },
+        "p": {
+          "description": "配对 t 检验的 p 值。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "cost_forward",
+        "delta_loss",
+        "delta_loss_per_batch",
+        "id",
+        "p"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "输入文档。",
+  "properties": {
+    "records": {
+      "description": "全部干预记录。",
+      "items": {
+        "$ref": "#/definitions/Record"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "default": null,
+      "description": "输入 schema（可选，仅记录）。",
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "records"
+  ],
+  "title": "ImpactInput",
+  "type": "object"
+}

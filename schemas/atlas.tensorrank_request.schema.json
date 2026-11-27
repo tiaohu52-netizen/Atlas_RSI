@@ -1,0 +1,30 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "请求（输入端口 `atlas.tensorrank_request/1`）。",
+  "properties": {
+    "dims": {
+      "description": "张量各模的维数（≥ 2 个）。",
+      "items": {
+        "format": "uint32",
+        "minimum": 0.0,
+        "type": "integer"
+      },
+      "type": "array"
+    },
+    "request_border_rank": {
+      "default": false,
+      "description": "是否请求 border rank（会 `undetermined`）。",
+      "type": "boolean"
+    },
+    "request_cp_rank": {
+      "default": false,
+      "description": "是否请求精确 CP 秩（会 `undetermined`）。",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "dims"
+  ],
+  "title": "TensorRankRequest",
+  "type": "object"
+}

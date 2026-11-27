@@ -1,0 +1,243 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "MoE 负载读数（产物 `atlas.moe_load/1`）。",
+  "properties": {
+    "aux_loss": {
+      "description": "Switch 型 aux-loss 精确值。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "aux_loss_uniform_reference": {
+      "description": "均匀路由参照 `α·k`（**不是下界**）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "capacity": {
+      "description": "每专家容量 `C(c)`。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "dead_experts": {
+      "description": "死专家数。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "dead_fraction": {
+      "description": "死专家占比。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "drop_rate": {
+      "description": "分配级丢弃率 `D(c)/(T·k)`。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "dropped_assignments": {
+      "description": "丢弃的分配数 `D(c)`。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "effective_experts": {
+      "description": "有效专家数。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "entropy_nats": {
+      "description": "使用熵（nat）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "entropy_norm": {
+      "description": "归一化熵。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "layer": {
+      "description": "层号。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "load_cv": {
+      "description": "负载 CV。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "loads": {
+      "description": "负载向量 `L_e`。",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": "array"
+    },
+    "max_load_ratio": {
+      "description": "最大负载相对均衡负载的比值 `max L / (T·k/E)`。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "max_share": {
+      "description": "最大占比。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "min_share": {
+      "description": "最小占比。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "min_zero_drop_capacity": {
+      "description": "最小零丢弃容量因子 `E·max L/(T·k)`。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "n_experts": {
+      "description": "专家数。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "n_tokens": {
+      "description": "token 数。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "null_cv": {
+      "description": "iid-null 参照 `CV_null = sqrt((E−k)/(T·k))`。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "null_dead_expectation": {
+      "description": "iid-null 参照 `E[dead] = E·(1−k/E)^T`。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "null_drop_expectation": {
+      "description": "iid-null 参照 `E[δ(c)]`（精确二项有限和）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "provenance": {
+      "description": "公式 id + 输入来源（恒不写「来自模型测量」）。"
+    },
+    "reason": {
+      "description": "非 ready 时必填。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "routestat_projection": {
+      "description": "routestat 投影（可直接喂进 `routestat.report`）。"
+    },
+    "schema": {
+      "description": "产物 schema 标识。",
+      "type": "string"
+    },
+    "shares": {
+      "description": "负载占比 `q_e`。",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": "array"
+    },
+    "status": {
+      "description": "`ready` / `missing` / `undetermined` / `needs_backend`。",
+      "type": "string"
+    },
+    "token_level_drop_rate": {
+      "description": "token 级丢弃率（需 `selections`）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "token_level_drop_reason": {
+      "description": "token 级丢弃率的不可识别原因（负结果，不影响整体 `status`）。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "top_k": {
+      "description": "top-k。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "loads",
+    "n_experts",
+    "n_tokens",
+    "provenance",
+    "routestat_projection",
+    "schema",
+    "shares",
+    "status",
+    "top_k"
+  ],
+  "title": "MoeLoad",
+  "type": "object"
+}

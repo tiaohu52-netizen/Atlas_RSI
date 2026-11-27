@@ -1,0 +1,124 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "BundleKind": {
+      "type": "string"
+    },
+    "Caliber": {
+      "description": "口径：读数**怎么算出来的**。判据靠它拒绝不可比的求值（PROTOCOL §1.3 不变量 4）。",
+      "properties": {
+        "aggregation": {
+          "description": "聚合口径（如 `mean_over_rows(mean_over_positions)`）。",
+          "type": "string"
+        },
+        "estimator": {
+          "description": "估计器名（如 `atlas_forward.run_row`）。判据靠它判断两个读数能不能比。",
+          "type": "string"
+        },
+        "extra": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "口径补充：放估计器特有的参数，但**不能**放模型专属记号。",
+          "type": "object"
+        },
+        "n": {
+          "description": "参与聚合的位置 / 行数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "rowset": {
+          "description": "行集口径（如 `pool_compliant`）。",
+          "type": "string"
+        },
+        "scope": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Scope"
+            }
+          ],
+          "description": "作用域。"
+        }
+      },
+      "required": [
+        "aggregation",
+        "estimator",
+        "n",
+        "rowset",
+        "scope"
+      ],
+      "type": "object"
+    },
+    "Scope": {
+      "type": "string"
+    },
+    "Unit": {
+      "type": "string"
+    }
+  },
+  "description": "一次读数：值 + 口径 + 出处。",
+  "properties": {
+    "caliber": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Caliber"
+        }
+      ],
+      "description": "口径。"
+    },
+    "key": {
+      "description": "bundle key（全局唯一且稳定）。",
+      "type": "string"
+    },
+    "kind": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/BundleKind"
+        }
+      ],
+      "description": "形状类别。"
+    },
+    "shape": {
+      "description": "逐维长度。",
+      "items": {
+        "format": "uint64",
+        "minimum": 0.0,
+        "type": "integer"
+      },
+      "type": "array"
+    },
+    "source": {
+      "description": "出处（sidecar 摘要或 bundle 摘要）—— 证据链的一环。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "unit": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Unit"
+        }
+      ],
+      "description": "单位。"
+    },
+    "values": {
+      "description": "展平后的值（已按 dtype 解码成 f64）。",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "caliber",
+    "key",
+    "kind",
+    "shape",
+    "unit",
+    "values"
+  ],
+  "title": "Readout",
+  "type": "object"
+}

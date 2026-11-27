@@ -1,0 +1,432 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "Bootstrap": {
+      "description": "bootstrap 请求（本卷不实现 CI；声明后精度记为 undetermined）。",
+      "properties": {
+        "draws": {
+          "description": "重采样次数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "seed": {
+          "description": "种子。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "draws",
+        "seed"
+      ],
+      "type": "object"
+    },
+    "Calibration": {
+      "description": "tuned lens 的校准/评估划分（按样本隔离）。",
+      "properties": {
+        "cal": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Split"
+            }
+          ],
+          "description": "校准划分。"
+        },
+        "eval": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Split"
+            }
+          ],
+          "description": "评估划分（不得用于拟合 lens）。"
+        },
+        "ridge": {
+          "description": "ridge 系数 `λ`（显式输入，非负有限）。",
+          "format": "double",
+          "type": "number"
+        },
+        "split_rule": {
+          "description": "划分规则（声明用）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "cal",
+        "eval",
+        "ridge",
+        "split_rule"
+      ],
+      "type": "object"
+    },
+    "FinalReference": {
+      "description": "最终分布参照（L3 读数；可选）。",
+      "properties": {
+        "distribution_ref": {
+          "description": "分布引用（声明用）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "logits": {
+          "description": "最终 logits，行 = probe 样本（与站点行对齐）。",
+          "items": {
+            "items": {
+              "format": "double",
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "type": "array"
+        },
+        "logits_ref": {
+          "description": "logits 引用（声明用）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "logits"
+      ],
+      "type": "object"
+    },
+    "LayerMetrics": {
+      "description": "一个站点的逐层指标。",
+      "properties": {
+        "layer": {
+          "description": "站点序号（声明顺序）。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "mean_kl": {
+          "description": "平均 `KL(p_L || p_l)`（nats）。",
+          "format": "double",
+          "type": "number"
+        },
+        "n": {
+          "description": "probe 样本数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "top1_agreement": {
+          "description": "top-1 一致率 `mean[argmax p_L = argmax p_l]`。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "layer",
+        "mean_kl",
+        "n",
+        "top1_agreement"
+      ],
+      "type": "object"
+    },
+    "Norm": {
+      "description": "站点采用的 norm 约定（声明输入，不是推断）。",
+      "oneOf": [
+        {
+          "description": "复用模型最终 norm。",
+          "enum": [
+            "final"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "每层独立 norm。",
+          "enum": [
+            "own"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "恒等（不做 norm）。",
+          "enum": [
+            "identity"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "Provenance": {
+      "description": "溯源声明。",
+      "properties": {
+        "seed": {
+          "description": "种子（可选）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "source": {
+          "description": "来源（如 `synthetic_sim` / `external_executor`）。",
+          "type": "string"
+        },
+        "synthetic_only": {
+          "default": false,
+          "description": "是否仅为合成数据（为真时不得升级为 `real_evidence`）。",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "source"
+      ],
+      "type": "object"
+    },
+    "Site": {
+      "description": "一个声明站点：层引用 + norm 约定 + 隐藏状态（行 = probe 样本）。",
+      "properties": {
+        "hidden": {
+          "description": "隐藏状态，行 = probe 样本，列 = 特征。",
+          "items": {
+            "items": {
+              "format": "double",
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "type": "array"
+        },
+        "layer_ref": {
+          "description": "层引用（声明用）。",
+          "type": "string"
+        },
+        "norm": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Norm"
+            }
+          ],
+          "description": "norm 约定（声明输入；本 crate 不应用、不推断）。"
+        }
+      },
+      "required": [
+        "hidden",
+        "layer_ref",
+        "norm"
+      ],
+      "type": "object"
+    },
+    "Split": {
+      "description": "一个数据划分：行引用 + 隐藏状态 + 最终 logits（行对齐）。",
+      "properties": {
+        "hidden": {
+          "description": "隐藏状态，行 = 样本。",
+          "items": {
+            "items": {
+              "format": "double",
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "type": "array"
+        },
+        "logits": {
+          "description": "最终 logits，行 = 样本。",
+          "items": {
+            "items": {
+              "format": "double",
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "type": "array"
+        },
+        "rows_ref": {
+          "description": "行引用（声明用）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "hidden",
+        "logits",
+        "rows_ref"
+      ],
+      "type": "object"
+    },
+    "Thresholds": {
+      "description": "收敛阈值（显式输入）。",
+      "properties": {
+        "tau_kl": {
+          "description": "`τ_KL`（nats，非负有限）。",
+          "format": "double",
+          "type": "number"
+        },
+        "tau_top1": {
+          "description": "`τ_top1`（概率，[0,1]）。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "tau_kl",
+        "tau_top1"
+      ],
+      "type": "object"
+    },
+    "Unembedding": {
+      "description": "声明 unembedding（矩阵 + 偏置 + 词表引用）；不从模型名推断。",
+      "properties": {
+        "bias": {
+          "description": "偏置 `V`。",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "bias_ref": {
+          "description": "偏置引用（声明用）。",
+          "type": "string"
+        },
+        "matrix": {
+          "description": "矩阵 `V × d`。",
+          "items": {
+            "items": {
+              "format": "double",
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "type": "array"
+        },
+        "matrix_ref": {
+          "description": "矩阵引用（声明用）。",
+          "type": "string"
+        },
+        "vocab_ref": {
+          "description": "词表引用（声明用）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "bias",
+        "bias_ref",
+        "matrix",
+        "matrix_ref",
+        "vocab_ref"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "请求（输入端口 `atlas.layerwise_prediction_request/1`）。\n\n三个 operation 共用一份请求；每个 operation 只消费自己需要的字段，缺字段按三态 语义处理（见各 `evaluate_*`）。",
+  "properties": {
+    "bootstrap": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/Bootstrap"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "bootstrap 请求（可选；本卷不实现 CI）。"
+    },
+    "calibration": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/Calibration"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "校准/评估划分（tuned_lens 需要）。"
+    },
+    "final_reference": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/FinalReference"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "最终分布参照（可选；缺则收敛结论 undetermined）。"
+    },
+    "layer_metrics": {
+      "description": "逐层指标（convergence 需要；由 logit_lens / tuned_lens 产出后注入）。",
+      "items": {
+        "$ref": "#/definitions/LayerMetrics"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "model_ref": {
+      "description": "模型引用（声明用）。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "pathway_ref": {
+      "description": "路径引用（声明用）。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "provenance": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/Provenance"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "溯源声明（可选）。"
+    },
+    "schema": {
+      "description": "契约标识（可选，回显用）。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "sites": {
+      "description": "站点集合（logit_lens 需要）。",
+      "items": {
+        "$ref": "#/definitions/Site"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "thresholds": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/Thresholds"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "收敛阈值（convergence 需要）。"
+    },
+    "unembedding": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/Unembedding"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "声明 unembedding（logit_lens / tuned_lens 需要）。"
+    }
+  },
+  "title": "LayerwisePredictionRequest",
+  "type": "object"
+}

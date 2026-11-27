@@ -1,0 +1,89 @@
+{
+  "schema": "atlas.plan/1",
+  "meta": {
+    "title": "GPT-2 unigram/bigram coverage of 20 train vs 4 holdout chapters",
+    "description": "Tokenize 20 train + 4 holdout chapters with the GPT-2 tokenizer, count unigrams/bigrams in Python (no model forward), and accept when holdout unseen-token rate >= 0.4.",
+    "model": {
+      "id": "hf:gpt2",
+      "weight_hash": "25b84fcef5aa9835"
+    },
+    "corpus": {
+      "id": "corpora/corpus_en_general_chapters.json",
+      "fingerprint": "36c1a1f2098523a9"
+    },
+    "seed": 20261021,
+    "budget": {
+      "max_forward": 0
+    }
+  },
+  "nodes": [
+    {
+      "id": "batches",
+      "op": "load_batches",
+      "params": {
+        "n_train": 20,
+        "n_holdout": 4,
+        "batch": 2,
+        "seq_len": 128
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "port": "dataset",
+          "type": "Dataset"
+        }
+      ],
+      "cost": {
+        "forward": 0
+      },
+      "status": "ready"
+    },
+    {
+      "id": "stats",
+      "op": "ngram_stats",
+      "params": {
+        "n": 2
+      },
+      "inputs": [
+        {
+          "node": "batches",
+          "port": "dataset"
+        }
+      ],
+      "outputs": [
+        {
+          "port": "coverage",
+          "type": "Coverage"
+        }
+      ],
+      "cost": {
+        "forward": 0
+      },
+      "status": "ready"
+    },
+    {
+      "id": "gate",
+      "op": "decide",
+      "params": {
+        "rule": "coverage_unseen_ge",
+        "min_abs_delta": 0.4
+      },
+      "inputs": [
+        {
+          "node": "stats",
+          "port": "coverage"
+        }
+      ],
+      "outputs": [
+        {
+          "port": "decision",
+          "type": "Decision"
+        }
+      ],
+      "cost": {
+        "forward": 0
+      },
+      "status": "ready"
+    }
+  ]
+}

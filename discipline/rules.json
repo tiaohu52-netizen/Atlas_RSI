@@ -1,0 +1,207 @@
+{
+ "source": "ATLAS.md 四条判据/五项禁止项 + 2026-11-05 纪律。规则是结构谓词，检查对象一律从声明文件、源码或 CLI 输出推导；本文件不保存任何算子表、模型名、协议常量词表。新增纪律 = 加一条规则；新增协议常量 = 在数据文件里加一条 single_source_values 声明。",
+ "rules": [
+  {
+   "id": "protocol_values_have_one_source",
+   "kind": "single_source_values",
+   "fact_source": "atlas_runtime/data/worker_protocol.json",
+   "scope": [
+    "crates",
+    "python",
+    "atlas_runtime"
+   ],
+   "exclude": [
+    "tests",
+    "fixtures",
+    "data",
+    "generated",
+    "target",
+    "__pycache__",
+    "docs"
+   ],
+   "suffixes": [
+    ".py",
+    ".rs"
+   ],
+   "why": "协议常量值只能写在唯一事实源里；生产代码出现它就是第二套协议"
+  },
+  {
+   "id": "spec_claim_has_one_implementation",
+   "kind": "unique_implementation",
+   "pattern": "partition\\([\"']:[\"']\\)",
+   "scope": [
+    "atlas_runtime/adapters"
+   ],
+   "exclude": [
+    "__pycache__"
+   ],
+   "max_files": 1,
+   "why": "模型 spec 的拆解判据只能有一处实现"
+  },
+  {
+   "id": "one_skeleton_per_schema_kind",
+   "kind": "unique_skeleton_per_kind",
+   "pattern": "\"schema\":\\s*schema_id\\(\\s*\"?([A-Za-z_]\\w*)\"?\\s*\\)",
+   "scope": [
+    "python"
+   ],
+   "exclude": [
+    "__pycache__"
+   ],
+   "why": "同一个 schema id 的骨架只能有一处装配点；不同 kind 各有一份不是重复"
+  },
+  {
+   "id": "schema_ids_have_one_definition_crate",
+   "kind": "unique_schema_id_definitions",
+   "scope": [
+    "crates"
+   ],
+   "exclude": [
+    "tests",
+    "target"
+   ],
+   "why": "同一个 schema id 常量在多个 crate 里定义就是两套协议；同名 Rust 类型跨 crate 是正常的，不是违规"
+  },
+  {
+   "id": "cli_routes_cover_every_command_group",
+   "kind": "route_coverage",
+   "fact_source": "crates/atlas-cli/data/command_routes.json",
+   "dispatch_source": "crates/atlas-cli/src/main.rs",
+   "why": "CLI 是统一消费方：每个一级命令组都要登记它的生产方与消费方式"
+  },
+  {
+   "id": "no_silent_fallback_in_protocol_layers",
+   "kind": "no_silent_fallback",
+   "patterns": [
+    "except[^:\\n]*:\\s*pass\\s*$",
+    "except[^:\\n]*:\\s*return\\s+(None|\\[\\]|\\{\\})\\s*$",
+    "unwrap_or\\(\\s*0(\\.0)?\\s*\\)"
+   ],
+   "scope": [
+    "python",
+    "atlas_runtime/adapters",
+    "crates"
+   ],
+   "exclude": [
+    "tests",
+    "tests.rs",
+    "__pycache__",
+    "target",
+    "generated",
+    "fixtures"
+   ],
+   "baseline": "integration/discipline_silent_fallback_baseline.json",
+   "why": "缺失必须具名报错或记延迟状态，不得静默降级成默认值。P0-C 扩到全部非测试 crate；存量冻结于 baseline（每文件计数棘轮，只减不增），新增违例必须红；结构默认/显式协议默认逐条裁定后迁出基线。"
+  },
+  {
+   "id": "formula_execution_has_single_source",
+   "kind": "formula_single_source",
+   "manifest": "integration/formula_single_source_manifest.json",
+   "why": "P0-B §5.1/§5.4：声明为公式执行的 operation，生产路径必须绑定公式求值器（binding_marker 引用 formula_id），且不得保留同义手写算式。manifest 逐迁移批次登记 crate/生产源/formula_ids/被删影子算式；绑定缺失、formula_id 不可解析或影子复现必须红。差分算式只允许存在于测试 oracle，不在生产源。"
+  },
+  {
+   "id": "formula_execution_manifest_covers_migration",
+   "kind": "execution_manifest_covers_migration",
+   "migration_manifest": "integration/formula_single_source_manifest.json",
+   "execution_manifest": "integration/formula_execution_manifest.json",
+   "why": "P0-B §5.2：公共执行清单必须由迁移台账派生且逐项覆盖——每个已迁移 crate 都要有条目、生产源与绑定标记一致、operation_id 与端口绑定非空、派生未决项为空。清单有遗漏或空绑定就是执行面没有真的收敛。"
+  },
+  {
+   "id": "migrated_sources_use_the_public_executor",
+   "kind": "migrated_source_uses_public_executor",
+   "migration_manifest": "integration/formula_single_source_manifest.json",
+   "forbidden_patterns": [
+    "library\\(\\)\\.eval",
+    "formula_\\{name\\}_unregistered",
+    "formula_\\{name\\}_not_scalar"
+   ],
+   "why": "P0-B §5.2：已迁移的生产源只许经 atlas_compute 公共执行切片取值，私有 library().eval 四分支映射是重复实现，必须红（测试 oracle 不在迁移源内，不受此限）。"
+  },
+  {
+   "id": "capability_is_not_decided_by_config_class_name",
+   "kind": "no_name_based_gate",
+   "patterns": [
+    "^\\s*if\\s+\\w+\\s*(?:!=|==)\\s*[\"'][A-Z]\\w*(?:Config|ForCausalLM)[\"']",
+    "^\\s*if\\s+\\w+\\s+in\\s*\\([^)]*Config[^)]*\\)"
+   ],
+   "scope": [
+    "atlas_runtime",
+    "python"
+   ],
+   "exclude": [
+    "tests",
+    "__pycache__",
+    "data",
+    "fixtures"
+   ],
+   "why": "不得按配置类名/模型名判能力；能力事实来自数据声明或模型自报"
+  },
+  {
+   "id": "ir_documents_are_classified_by_the_guard",
+   "kind": "ir_guard_directory",
+   "root": "ir",
+   "why": "IR 必须成为保障器：每份 computation 文档要么由 ir_guard 生成并逐字节对账一致，要么明确标 spec；手写未标注即失败"
+  },
+  {
+   "id": "tests_must_not_freeze_the_status_quo",
+   "kind": "no_exemption_lists",
+   "patterns": [
+    "^\\s*(?:PIN|KNOWN|HANDWRITTEN|EXEMPT|HISTORICAL|OFFENDER|ALLOWLIST)_\\w+\\s*(?::[^=]+)?=",
+    "^\\s*const\\s+(?:HANDWRITTEN|PIN_|KNOWN_)\\w*\\b",
+    "\"known_offenders\"\\s*:"
+   ],
+   "scope": [
+    "integration/tests",
+    "atlas_runtime/tests",
+    "crates"
+   ],
+   "exclude": [
+    "target",
+    "__pycache__"
+   ],
+   "why": "测试不得用 golden byte pin、已知例外名单、手写白名单把现状冻成正确；新增能力不该被名单挡住"
+  },
+  {
+   "id": "gate_rules_have_self_tests",
+   "kind": "gate_rules_have_self_tests",
+   "scope": [
+    "integration/tests"
+   ],
+   "exclude": [
+    "__pycache__"
+   ],
+   "why": "每条闸规则都要有「真违规必须被抓」的自测；没有自测的规则可能空转（PY-9 曾只扫总入口，基线为零却无人发现）"
+  },
+  {
+   "id": "cli_consumers_are_wired",
+   "kind": "cli_consumers_are_wired",
+   "fact_source": "crates/atlas-cli/data/command_routes.json",
+   "unified_export_source": "crates/atlas-cli/src/commands.rs",
+   "why": "CLI 是统一消费方，但判据是接线不是计数：consumer 必须取自登记处声明的词表，且声明走统一消费出口的组必须在 CLI 源码里真的有 consume_value / emit_consumed 调用。旧规则只数 cli:output 的个数发上限许可证，是虚假纪律"
+  },
+  {
+   "id": "refusal_codes_are_classified",
+   "kind": "refusal_inventory",
+   "scan": [
+    "crates"
+   ],
+   "exclude": [
+    "tests",
+    "tests.rs",
+    "target",
+    "generated",
+    "fixtures"
+   ],
+   "declared_implementation_debt": [
+    "optimal_parameter_not_registered",
+    "dt_phase_transition_not_registered",
+    "talay_tubaro_not_registered",
+    "bkz_heuristic_not_registered"
+   ],
+   "declared_non_implementation": [
+    "rip_combinatorial"
+   ],
+   "why": "拒绝行为可核对（2026-11-16，误拒率仪表声明半环）：具名 refusal code 分三类——missing_fact（输入缺声明事实，默认类）/ math_nonidentifiable（数学不可识别，显式登记）/ not_registered（可实现未实现=实现债，显式登记、棘轮只减不增）。源里发现的 *_not_registered 必须在账，账里的 code 修掉即摘牌不许留死条目。实现债率 = not_registered / 全部具名 code，由扫描结果直接可算。"
+  }
+ ]
+}

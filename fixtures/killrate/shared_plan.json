@@ -1,0 +1,170 @@
+{
+  "rule_family": "shared_plan",
+  "rules": [
+    "shared_plan.structure",
+    "shared_plan.receipt_sound"
+  ],
+  "covered_rules": [
+    "shared_plan.structure",
+    "shared_plan.receipt_sound"
+  ],
+  "killrate_families": [
+    "shared_plan"
+  ],
+  "default_baseline": "crates/atlas-check/src/rules/shared_plan/tests.rs::valid_plan_and_result_pass 的合法 plan；receipt 类条目用 capability_closure/tests.rs::receipt_value()（a_self_consistent_receipt_is_quiet）",
+  "mutations": [
+    {
+      "check": "shared_plan.unknown_root",
+      "family": "shared_plan",
+      "pointer": "/roots",
+      "replacement": [
+        "not_a_node"
+      ],
+      "mutation": "根指向不存在的 cell",
+      "rationale": "roots 必须是已声明 node",
+      "source_test": "crates/atlas-check/src/rules/shared_plan/tests.rs::plan_law_rejects_unknown_roots_globals_actions_and_orphans",
+      "baseline": "crates/atlas-check/src/rules/shared_plan/tests.rs::valid_plan_and_result_pass 的 plan"
+    },
+    {
+      "check": "shared_plan.missing_global",
+      "family": "shared_plan",
+      "pointer": "/nodes/0/inputs/artifact",
+      "replacement": "global:missing",
+      "mutation": "输入引用未声明的 global",
+      "rationale": "global 引用必须在 globals 里声明",
+      "source_test": "crates/atlas-check/src/rules/shared_plan/tests.rs::plan_law_rejects_unknown_roots_globals_actions_and_orphans",
+      "baseline": "crates/atlas-check/src/rules/shared_plan/tests.rs::valid_plan_and_result_pass 的 plan"
+    },
+    {
+      "check": "shared_plan.action_effect",
+      "family": "shared_plan",
+      "pointer": "/nodes/0/effect",
+      "replacement": "action",
+      "mutation": "把只读节点的 effect 改成 action",
+      "rationale": "共享计划不得携带动作语义",
+      "source_test": "crates/atlas-check/src/rules/shared_plan/tests.rs::plan_law_rejects_unknown_roots_globals_actions_and_orphans",
+      "baseline": "crates/atlas-check/src/rules/shared_plan/tests.rs::valid_plan_and_result_pass 的 plan"
+    },
+    {
+      "check": "shared_plan.orphan_node",
+      "family": "shared_plan",
+      "pointer": "/nodes",
+      "replacement": [
+        {
+          "id": "n1",
+          "operation": "check.artifact",
+          "effect": "action",
+          "inputs": {
+            "artifact": "global:missing"
+          },
+          "output_schema": "atlas.check_report/1"
+        },
+        {
+          "id": "orphan",
+          "operation": "check.artifact",
+          "effect": "read",
+          "inputs": {},
+          "output_schema": "atlas.check_report/1"
+        }
+      ],
+      "mutation": "换成负例的双节点表（含不可达 orphan）",
+      "rationale": "不可达节点必红；整表替换即该负例的 nodes（同时含 action 与缺 global 两处篡改，单点变体见前三条）",
+      "source_test": "crates/atlas-check/src/rules/shared_plan/tests.rs::plan_law_rejects_unknown_roots_globals_actions_and_orphans",
+      "baseline": "crates/atlas-check/src/rules/shared_plan/tests.rs::valid_plan_and_result_pass 的 plan"
+    },
+    {
+      "check": "shared_plan.receipt_foreign_run",
+      "family": "shared_plan",
+      "pointer": "/result/id",
+      "replacement": "plan.some-other-run",
+      "mutation": "回执里的结果 id 指向另一次执行",
+      "rationale": "plan 与 result 必须是同一次执行",
+      "source_test": "crates/atlas-check/src/rules/capability_closure/tests.rs::a_receipt_naming_another_run_is_rejected",
+      "baseline": "crates/atlas-check/src/rules/capability_closure/tests.rs::receipt_value()"
+    },
+    {
+      "check": "shared_plan.receipt_drops_cell",
+      "family": "shared_plan",
+      "pointer": "/result/steps",
+      "replacement": {
+        "scaled": {
+          "status": "ready",
+          "operation": "arithmetic.scale",
+          "output": {
+            "schema": "atlas.value.scalar/1",
+            "value": 4.0
+          },
+          "hit_kind": "computed"
+        }
+      },
+      "mutation": "回执步骤表丢掉 sum 节点",
+      "rationale": "计划的每个节点都必须在回执里有记录；负例删 sum 键，此处按同一字面量整表替换",
+      "source_test": "crates/atlas-check/src/rules/capability_closure/tests.rs::a_receipt_that_drops_a_cell_is_rejected",
+      "baseline": "crates/atlas-check/src/rules/capability_closure/tests.rs::receipt_value()"
+    },
+    {
+      "check": "shared_plan.receipt_foreign_cell",
+      "family": "shared_plan",
+      "pointer": "/result/steps",
+      "replacement": {
+        "sum": {
+          "status": "ready",
+          "operation": "arithmetic.add",
+          "output": {
+            "schema": "atlas.value.scalar/1",
+            "value": 4.0
+          },
+          "hit_kind": "computed"
+        },
+        "scaled": {
+          "status": "ready",
+          "operation": "arithmetic.scale",
+          "output": {
+            "schema": "atlas.value.scalar/1",
+            "value": 4.0
+          },
+          "hit_kind": "computed"
+        },
+        "ghost": {
+          "status": "ready",
+          "operation": "arithmetic.add",
+          "output": {
+            "schema": "atlas.value.scalar/1",
+            "value": 4.0
+          },
+          "hit_kind": "computed"
+        }
+      },
+      "mutation": "回执塞进计划里没有的 cell ghost",
+      "rationale": "回执不得出现计划外的 cell；负例新增 ghost 键，此处按 step() 字面量整表替换",
+      "source_test": "crates/atlas-check/src/rules/capability_closure/tests.rs::a_receipt_with_a_foreign_cell_is_rejected",
+      "baseline": "crates/atlas-check/src/rules/capability_closure/tests.rs::receipt_value()"
+    },
+    {
+      "check": "shared_plan.receipt_root_outside_plan",
+      "family": "shared_plan",
+      "pointer": "/result/roots",
+      "replacement": [
+        "ghost"
+      ],
+      "mutation": "回执根指向计划外的 cell",
+      "rationale": "result.roots 必须是计划声明的 root",
+      "source_test": "crates/atlas-check/src/rules/capability_closure/tests.rs::a_receipt_root_outside_the_plan_is_rejected",
+      "baseline": "crates/atlas-check/src/rules/capability_closure/tests.rs::receipt_value()"
+    },
+    {
+      "check": "shared_plan.receipt_blank_condition",
+      "family": "shared_plan",
+      "pointer": "/conditions",
+      "replacement": {
+        "split": " "
+      },
+      "mutation": "条件值写成空白字符串",
+      "rationale": "条件键值不得为空/空白",
+      "source_test": "crates/atlas-check/src/rules/capability_closure/tests.rs::a_blank_condition_key_or_value_is_rejected",
+      "baseline": "crates/atlas-check/src/rules/capability_closure/tests.rs::receipt_value()"
+    }
+  ],
+  "uncovered_rules": [],
+  "notes": []
+}

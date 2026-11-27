@@ -1,0 +1,305 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "Decomposition": {
+      "description": "认知 / 偶然分解结果。",
+      "properties": {
+        "aleatoric": {
+          "description": "偶然项 `Σ_k w_k H[p_k]`。",
+          "format": "double",
+          "type": "number"
+        },
+        "epistemic_kl": {
+          "description": "认知项（KL）`Σ_k w_k KL(p_k‖pbar)`；权重和为 1 时与 MI 相等。",
+          "format": "double",
+          "type": "number"
+        },
+        "epistemic_mi": {
+          "description": "认知项（MI）`H[pbar] - A`。",
+          "format": "double",
+          "type": "number"
+        },
+        "pbar": {
+          "description": "混合分布 `pbar = Σ_k w_k p_k`。",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "total": {
+          "description": "总熵 `H[pbar]`。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "aleatoric",
+        "epistemic_kl",
+        "epistemic_mi",
+        "pbar",
+        "total"
+      ],
+      "type": "object"
+    },
+    "Reference": {
+      "description": "比较锚。L1 可以诚实地是 `Missing`。",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "description": "闭式参照值。",
+          "properties": {
+            "closed_form": {
+              "format": "double",
+              "type": "number"
+            }
+          },
+          "required": [
+            "closed_form"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "无参照（如无标签）。",
+          "enum": [
+            "missing"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "ReliabilityBin": {
+      "description": "可靠性图的一个非空 bin。",
+      "properties": {
+        "accuracy": {
+          "description": "平均正确率。",
+          "format": "double",
+          "type": "number"
+        },
+        "confidence": {
+          "description": "平均 confidence。",
+          "format": "double",
+          "type": "number"
+        },
+        "count": {
+          "description": "样本数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "index": {
+          "description": "bin 序号。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "accuracy",
+        "confidence",
+        "count",
+        "index"
+      ],
+      "type": "object"
+    },
+    "Status": {
+      "description": "诚实执行状态（`needs_backend` 是延迟状态，不是错误）。",
+      "oneOf": [
+        {
+          "description": "契约 / 公式骨架已定义、未接 backend。",
+          "enum": [
+            "defined"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "输入齐，读数已算出。",
+          "enum": [
+            "ready"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "缺精度界或缺参照进入比较。",
+          "enum": [
+            "undetermined"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "L1 无参照如实记（如无标签 ⇒ ECE / conformal `Reference::Missing`）。",
+          "enum": [
+            "missing"
+          ],
+          "type": "string"
+        },
+        {
+          "additionalProperties": false,
+          "description": "缺生成 / 聚类 / ensemble / 标签 backend，携带 {缺什么, 补上能走到哪, 已算出什么}。",
+          "properties": {
+            "needs_backend": {
+              "properties": {
+                "already_computed": {
+                  "description": "已经算出的东西。",
+                  "type": "string"
+                },
+                "missing": {
+                  "description": "缺的东西。",
+                  "type": "string"
+                },
+                "would_reach": {
+                  "description": "补上之后能走到哪。",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "already_computed",
+                "missing",
+                "would_reach"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "needs_backend"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "Uncertainty": {
+      "description": "精度声明。`Undetermined` 界 ⇒ 结论只能如实记为不可判定。",
+      "oneOf": [
+        {
+          "description": "解析 / 精确（有限闭式和）。",
+          "enum": [
+            "exact"
+          ],
+          "type": "string"
+        },
+        {
+          "additionalProperties": false,
+          "description": "蒙特卡洛标准误（如采样 / conformal 试验）。",
+          "properties": {
+            "standard_error": {
+              "format": "double",
+              "type": "number"
+            }
+          },
+          "required": [
+            "standard_error"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "无界可用 —— 从不静默替换为 0。",
+          "enum": [
+            "undetermined"
+          ],
+          "type": "string"
+        }
+      ]
+    }
+  },
+  "description": "读数（产物 `atlas.predictive_uncertainty/1`）。\n\n四元组 `(value, reference, uncertainty, provenance)` + 身份 + 状态 + 单位。 `unit` 是类型：nats 与 bits 从不隐式换算。",
+  "properties": {
+    "decomposition": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/Decomposition"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "`decompose` 的完整三元 + `pbar`（仅 decompose 填充）。"
+    },
+    "expected_coverage": {
+      "description": "`conformal` 的期望覆盖 `k/(n+1)`（仅 conformal 填充）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "prediction_set": {
+      "description": "`conformal` 的预测集（仅给齐 `query_probs` 时填充）。",
+      "items": {
+        "format": "uint",
+        "minimum": 0.0,
+        "type": "integer"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "provenance": {
+      "description": "溯源（含 synthetic-only 声明）。",
+      "type": "string"
+    },
+    "quantity": {
+      "description": "量名（`semantic_entropy` / `epistemic_mi` / `ece` / `conformal_threshold`）。",
+      "type": "string"
+    },
+    "reference": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Reference"
+        }
+      ],
+      "description": "比较锚。"
+    },
+    "reliability": {
+      "description": "`calibration` 的可靠性图（仅 calibration 填充）。",
+      "items": {
+        "$ref": "#/definitions/ReliabilityBin"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "产物 schema 标识。",
+      "type": "string"
+    },
+    "status": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Status"
+        }
+      ],
+      "description": "诚实状态。"
+    },
+    "uncertainty": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Uncertainty"
+        }
+      ],
+      "description": "精度声明。"
+    },
+    "unit": {
+      "description": "单位（`nats` / `probability`）。",
+      "type": "string"
+    },
+    "value": {
+      "description": "读数。",
+      "format": "double",
+      "type": "number"
+    }
+  },
+  "required": [
+    "provenance",
+    "quantity",
+    "reference",
+    "schema",
+    "status",
+    "uncertainty",
+    "unit",
+    "value"
+  ],
+  "title": "Reading",
+  "type": "object"
+}

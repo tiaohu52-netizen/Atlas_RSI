@@ -1,0 +1,99 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "ModelBinding": {
+      "description": "A model identity bound into a view or session.",
+      "properties": {
+        "adapter": {
+          "description": "Adapter name, when relevant.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "fingerprint": {
+          "description": "Content fingerprint, when the producer has one.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "model": {
+          "description": "Model spec or id.",
+          "type": "string"
+        },
+        "revision": {
+          "description": "Optional immutable revision.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "model"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "Result of revalidating a session after one binding changed.",
+  "properties": {
+    "affected_entries": {
+      "default": [],
+      "description": "Entries whose evidence depends on the binding.",
+      "items": {
+        "format": "uint64",
+        "minimum": 0.0,
+        "type": "integer"
+      },
+      "type": "array"
+    },
+    "binding": {
+      "description": "Binding name whose model changed.",
+      "type": "string"
+    },
+    "from": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ModelBinding"
+        }
+      ],
+      "description": "Previous model identity."
+    },
+    "reason": {
+      "description": "Why the status was chosen.",
+      "type": "string"
+    },
+    "schema": {
+      "description": "Schema id.",
+      "type": "string"
+    },
+    "session": {
+      "description": "Session id.",
+      "type": "string"
+    },
+    "status": {
+      "description": "`unaffected` / `must_remeasure` / `undetermined`.",
+      "type": "string"
+    },
+    "to": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ModelBinding"
+        }
+      ],
+      "description": "New model identity."
+    }
+  },
+  "required": [
+    "binding",
+    "from",
+    "reason",
+    "schema",
+    "session",
+    "status",
+    "to"
+  ],
+  "title": "SessionRevalidation",
+  "type": "object"
+}

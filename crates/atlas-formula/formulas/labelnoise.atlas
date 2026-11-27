@@ -1,0 +1,2 @@
+/// 对称噪声下的经验风险 `R_η = (1−η)·R + η·(1−R)`。
+formula labelnoise_risk(eta: scalar, risk: scalar) -> scalar = (1.0 - eta) * risk + eta * (1.0 - risk)

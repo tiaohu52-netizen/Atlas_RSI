@@ -1,0 +1,67 @@
+{
+  "schema": "atlas.backend/1",
+  "id": "gguf-parameter",
+  "kind": "python",
+  "available": true,
+  "transport": {
+    "kind": "exec",
+    "command": [
+      "$ATLAS_PYTHON",
+      "python/atlas_worker.py"
+    ],
+    "timeout_ms": 120000
+  },
+  "capabilities": [
+    {
+      "quantity": "parameter.norm",
+      "pathways": [
+        "gguf"
+      ],
+      "units": [
+        "scalar"
+      ],
+      "required_parameters": [
+        "tensors"
+      ],
+      "models": [
+        {
+          "format": "gguf"
+        }
+      ]
+    },
+    {
+      "quantity": "vector.cos",
+      "pathways": [
+        "gguf"
+      ],
+      "units": [
+        "cosine"
+      ],
+      "required_parameters": [
+        "tensor",
+        "rows"
+      ],
+      "models": [
+        {
+          "format": "gguf"
+        }
+      ]
+    }
+  ],
+  "models": [],
+  "corpora": [],
+  "limits": {
+    "timeout_ms": 120000
+  },
+  "provenance": {
+    "author": "atlas",
+    "note": "Generic GGUF parameter/vector backend; tensor names come from the model declaration. Unsupported quant types return needs_backend."
+  },
+  "meta": {
+    "languages": [
+      "python"
+    ],
+    "note": "uses the generic gguf reader; frames are supplied by the caller and never inferred",
+    "transport_note": "exec 传输指向唯一的 Python 进程入口 python/atlas_worker.py；本后端的能力实现是 worker 按 quantity 声明找到的处理函数（PY-8：不存在每个后端一个 __main__ 的第二入口）"
+  }
+}

@@ -1,0 +1,212 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "MeasurementArtifact": {
+      "description": "One immutable L1 artifact captured from a session.",
+      "properties": {
+        "digest": {
+          "description": "Content digest of the retained payload, when one was retained.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "dtype": {
+          "default": "",
+          "description": "Observed dtype, when available.",
+          "type": "string"
+        },
+        "id": {
+          "description": "Stable artifact id, normally the declared tap id.",
+          "type": "string"
+        },
+        "meta": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "Open executor metadata (`phase`, applied interventions, ...).",
+          "type": "object"
+        },
+        "payload_path": {
+          "description": "Local payload path, when the executor retained tensor bytes.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "shape": {
+          "default": [],
+          "description": "Observed shape, when available.",
+          "items": {
+            "format": "uint64",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "status": {
+          "description": "One of [`ARTIFACT_STATUSES`].",
+          "type": "string"
+        },
+        "summary": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "Device-side or Rust-folded summary. Values stay JSON because shape facts and scalar statistics share this slot.",
+          "type": "object"
+        },
+        "tap": {
+          "description": "Declared tap id that produced this artifact.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "status",
+        "tap"
+      ],
+      "type": "object"
+    },
+    "ModelBinding": {
+      "description": "A model identity bound into a view or session.",
+      "properties": {
+        "adapter": {
+          "description": "Adapter name, when relevant.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "fingerprint": {
+          "description": "Content fingerprint, when the producer has one.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "model": {
+          "description": "Model spec or id.",
+          "type": "string"
+        },
+        "revision": {
+          "description": "Optional immutable revision.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "model"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "One model extraction shared by every consumer in the session.",
+  "properties": {
+    "adapter": {
+      "default": "",
+      "description": "Adapter that loaded the model.",
+      "type": "string"
+    },
+    "artifacts": {
+      "default": [],
+      "description": "Immutable captured artifacts.",
+      "items": {
+        "$ref": "#/definitions/MeasurementArtifact"
+      },
+      "type": "array"
+    },
+    "capture_digest": {
+      "description": "Digest of the capture declaration.",
+      "type": "string"
+    },
+    "created_at": {
+      "description": "Creation timestamp (ISO-8601 or an opaque stable timestamp).",
+      "type": "string"
+    },
+    "device": {
+      "default": "",
+      "description": "Execution device.",
+      "type": "string"
+    },
+    "dtype": {
+      "default": "",
+      "description": "Execution dtype.",
+      "type": "string"
+    },
+    "forwards": {
+      "description": "Number of model executions performed for this session.",
+      "format": "uint64",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "id": {
+      "description": "Stable session id.",
+      "type": "string"
+    },
+    "input_digest": {
+      "description": "Digest of `input_ids` and any declared input framing.",
+      "type": "string"
+    },
+    "input_ids": {
+      "description": "Token ids sent to the model.",
+      "items": {
+        "format": "int64",
+        "type": "integer"
+      },
+      "type": "array"
+    },
+    "kind": {
+      "default": "forward",
+      "description": "`forward` or `generate`.",
+      "type": "string"
+    },
+    "meta": {
+      "additionalProperties": true,
+      "default": {},
+      "description": "Open session metadata.",
+      "type": "object"
+    },
+    "model": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ModelBinding"
+        }
+      ],
+      "description": "Bound model identity."
+    },
+    "schema": {
+      "description": "Schema id; must equal [`SCHEMA_MEASUREMENT_SESSION`].",
+      "type": "string"
+    },
+    "seed": {
+      "description": "Optional seed used by the extraction.",
+      "format": "int64",
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "spec": {
+      "description": "Full model spec used for this extraction.",
+      "type": "string"
+    },
+    "status": {
+      "description": "One of [`SESSION_STATUSES`].",
+      "type": "string"
+    }
+  },
+  "required": [
+    "capture_digest",
+    "created_at",
+    "forwards",
+    "id",
+    "input_digest",
+    "input_ids",
+    "model",
+    "schema",
+    "spec",
+    "status"
+  ],
+  "title": "MeasurementSession",
+  "type": "object"
+}

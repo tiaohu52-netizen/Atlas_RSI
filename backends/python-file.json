@@ -1,0 +1,122 @@
+{
+  "schema": "atlas.backend/1",
+  "id": "python-file",
+  "kind": "python",
+  "available": true,
+  "transport": {
+    "kind": "exec",
+    "command": [
+      "$ATLAS_PYTHON",
+      "python/atlas_worker.py"
+    ],
+    "timeout_ms": 30000
+  },
+  "capabilities": [
+    {
+      "quantity": "corpus.utf8_bytes",
+      "pathways": [
+        "file"
+      ],
+      "units": [
+        "count"
+      ],
+      "required_parameters": [],
+      "corpora": [
+        {
+          "format": "text_utf8"
+        }
+      ]
+    },
+    {
+      "quantity": "corpus.line_count",
+      "pathways": [
+        "file"
+      ],
+      "units": [
+        "count"
+      ],
+      "required_parameters": [],
+      "corpora": [
+        {
+          "format": "text_utf8"
+        }
+      ]
+    },
+    {
+      "quantity": "corpus.utf8_chars",
+      "pathways": [
+        "file"
+      ],
+      "units": [
+        "count"
+      ],
+      "required_parameters": [],
+      "corpora": [
+        {
+          "format": "text_utf8"
+        }
+      ]
+    },
+    {
+      "quantity": "corpus.distinct_lines",
+      "pathways": [
+        "file"
+      ],
+      "units": [
+        "count"
+      ],
+      "required_parameters": [],
+      "corpora": [
+        {
+          "format": "text_utf8"
+        }
+      ]
+    },
+    {
+      "quantity": "model.parameter_count",
+      "pathways": [
+        "file"
+      ],
+      "units": [
+        "count"
+      ],
+      "required_parameters": [],
+      "models": [
+        {
+          "format": "safetensors"
+        }
+      ]
+    },
+    {
+      "quantity": "model.artifact_bytes",
+      "pathways": [
+        "file"
+      ],
+      "units": [
+        "count"
+      ],
+      "required_parameters": [],
+      "models": [
+        {
+          "format": "safetensors"
+        }
+      ]
+    }
+  ],
+  "models": [],
+  "corpora": [],
+  "limits": {
+    "timeout_ms": 30000
+  },
+  "provenance": {
+    "author": "atlas",
+    "note": "示例外部后端；Atlas 不内置任何模型或语料专用逻辑"
+  },
+  "meta": {
+    "languages": [
+      "python"
+    ],
+    "note": "只用标准库；HF / torch / 远端服务可按同一协议注册为其他后端",
+    "transport_note": "exec 传输指向唯一的 Python 进程入口 python/atlas_worker.py；本后端的能力实现是 worker 按 quantity 声明找到的处理函数（PY-8：不存在每个后端一个 __main__ 的第二入口）"
+  }
+}

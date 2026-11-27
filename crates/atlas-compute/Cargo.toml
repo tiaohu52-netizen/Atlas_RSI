@@ -1,0 +1,21 @@
+[package]
+name = "atlas-compute"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "atlas 计算语言：atlas.computation/1 带类型算术 DAG 的契约、校验与内部求值"
+
+# 算术描述（DAG + 单位 + 测量身份）与求值都在 Rust 侧；
+# 外部后端只接收整包算术，不接收「一个量名」。
+[dependencies]
+atlas-core = { path = "../atlas-core" }
+atlas-formula = { path = "../atlas-formula" }
+atlas-nla-core = { path = "../atlas-nla-core" }
+atlas-backend = { path = "../atlas-backend" }
+atlas-store = { path = "../atlas-store" }
+serde = { workspace = true }
+serde_json = { workspace = true }
+schemars = { workspace = true }
+sha2 = { workspace = true }
+hex = { workspace = true }

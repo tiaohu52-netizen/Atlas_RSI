@@ -1,0 +1,16 @@
+[package]
+name = "atlas-specdecode"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "投机解码测量（G3）：接受率剖面 / 草稿-目标分歧 / 窗口截断影响；纯算术，不加载模型、不执行前向"
+
+[features]
+default = ["schema"]
+schema = ["dep:schemars"]
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+schemars = { workspace = true, optional = true }

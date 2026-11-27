@@ -1,0 +1,154 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": true,
+  "definitions": {
+    "RowStats": {
+      "description": "Token 长度分布的汇总。",
+      "properties": {
+        "max": {
+          "description": "最大值。",
+          "format": "double",
+          "type": "number"
+        },
+        "median": {
+          "description": "中位数。",
+          "format": "double",
+          "type": "number"
+        },
+        "min": {
+          "description": "最小值。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "max",
+        "median",
+        "min"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "行集元数据。\n\n这个契约只描述“行从哪里来、怎样切分、规模多大”，不内联行内容。 行内容仍由独立文件承载；缺失事实保持 `None`，不补 0。",
+  "properties": {
+    "body_tokens": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/RowStats"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "正文 token 长度统计。"
+    },
+    "max_tokens": {
+      "description": "单行最大 token 数。",
+      "format": "uint64",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "min_body_tokens": {
+      "description": "正文最少 token 数。",
+      "format": "uint64",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "min_chosen_chars": {
+      "description": "chosen 文本最少字符数。",
+      "format": "uint64",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "n_books": {
+      "description": "原书数。",
+      "format": "uint64",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "n_rows": {
+      "description": "行数。",
+      "format": "uint64",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "name": {
+      "description": "行集名称。",
+      "type": "string"
+    },
+    "per_book_cap": {
+      "description": "每本书最多保留的章数。",
+      "format": "uint64",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "schema": {
+      "default": "atlas.rows/1",
+      "description": "Schema id.",
+      "type": "string"
+    },
+    "skipped": {
+      "additionalProperties": true,
+      "default": {},
+      "description": "被跳过条目的开放计数/原因。",
+      "type": "object"
+    },
+    "source": {
+      "description": "原始语料或行集来源。",
+      "type": "string"
+    },
+    "template": {
+      "default": "",
+      "description": "chat template 路径。",
+      "type": "string"
+    },
+    "template_style": {
+      "default": "",
+      "description": "template 风格。",
+      "type": "string"
+    },
+    "tokenizer": {
+      "description": "tokenizer 路径或 id。",
+      "type": "string"
+    },
+    "tokenizer_sha256_16": {
+      "default": "",
+      "description": "短 tokenizer 摘要，用于排除 tok/meta 错配。",
+      "type": "string"
+    },
+    "tokens": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/RowStats"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "全行 token 长度统计。"
+    }
+  },
+  "required": [
+    "n_rows",
+    "name",
+    "source",
+    "tokenizer"
+  ],
+  "title": "RowsMeta",
+  "type": "object"
+}

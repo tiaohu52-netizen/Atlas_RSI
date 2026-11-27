@@ -1,0 +1,366 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "AffineLens": {
+      "description": "仿射 tuned lens：`z ≈ h W + b`，`weights[h_feature][vocab]` 即 `d × V`。",
+      "properties": {
+        "bias": {
+          "description": "偏置 `V`。",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "weights": {
+          "description": "权重 `d × V`。",
+          "items": {
+            "items": {
+              "format": "double",
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "bias",
+        "weights"
+      ],
+      "type": "object"
+    },
+    "LayerMetrics": {
+      "description": "一个站点的逐层指标。",
+      "properties": {
+        "layer": {
+          "description": "站点序号（声明顺序）。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "mean_kl": {
+          "description": "平均 `KL(p_L || p_l)`（nats）。",
+          "format": "double",
+          "type": "number"
+        },
+        "n": {
+          "description": "probe 样本数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "top1_agreement": {
+          "description": "top-1 一致率 `mean[argmax p_L = argmax p_l]`。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "layer",
+        "mean_kl",
+        "n",
+        "top1_agreement"
+      ],
+      "type": "object"
+    },
+    "Payload": {
+      "description": "读数载荷：标量或向量。",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "description": "标量（如平均 KL、收敛层号）。",
+          "properties": {
+            "scalar": {
+              "format": "double",
+              "type": "number"
+            }
+          },
+          "required": [
+            "scalar"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "向量（如逐层摘要）。",
+          "properties": {
+            "vector": {
+              "items": {
+                "format": "double",
+                "type": "number"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "vector"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "Reference": {
+      "description": "比较锚。L3 的最终分布可以诚实地是 `Missing`。",
+      "oneOf": [
+        {
+          "description": "模型最终层分布（L3 读数）。",
+          "enum": [
+            "final_distribution"
+          ],
+          "type": "string"
+        },
+        {
+          "additionalProperties": false,
+          "description": "闭式参照值（如可逆仿射夹具的精确恢复）。",
+          "properties": {
+            "closed_form": {
+              "format": "double",
+              "type": "number"
+            }
+          },
+          "required": [
+            "closed_form"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "无参照（如无 final logits）。",
+          "enum": [
+            "missing"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "Status": {
+      "description": "诚实执行状态（`needs_backend` 是延迟状态，不是错误）。",
+      "oneOf": [
+        {
+          "description": "输入齐，读数已算出。",
+          "enum": [
+            "ready"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "L3 无参照如实记（如无 final logits）。",
+          "enum": [
+            "missing"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "数学不适用 / 前提不成立（如无层满足阈值、Gram 奇异）。",
+          "enum": [
+            "undetermined"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "校准/评估不可比（如分布外或温标不一致）。",
+          "enum": [
+            "incomparable"
+          ],
+          "type": "string"
+        },
+        {
+          "additionalProperties": false,
+          "description": "缺隐藏状态 / unembedding / 最终分布 / 校准划分 backend， 携带 `{缺什么, 补上能走到哪, 已算出什么}`。",
+          "properties": {
+            "needs_backend": {
+              "properties": {
+                "already_computed": {
+                  "description": "已经算出的东西。",
+                  "type": "string"
+                },
+                "missing": {
+                  "description": "缺的东西。",
+                  "type": "string"
+                },
+                "would_reach": {
+                  "description": "补上之后能走到哪。",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "already_computed",
+                "missing",
+                "would_reach"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "needs_backend"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "Uncertainty": {
+      "description": "精度声明。`Undetermined` 界 ⇒ 结论只能如实记为不可判定。",
+      "oneOf": [
+        {
+          "description": "解析 / 精确（有限闭式和）。",
+          "enum": [
+            "exact"
+          ],
+          "type": "string"
+        },
+        {
+          "additionalProperties": false,
+          "description": "bootstrap 置信区间（以 probe 样本为重采样单位；本卷不实现，故不出现）。",
+          "properties": {
+            "bootstrap_ci": {
+              "properties": {
+                "draws": {
+                  "description": "重采样次数。",
+                  "format": "uint",
+                  "minimum": 0.0,
+                  "type": "integer"
+                },
+                "hi": {
+                  "description": "上界。",
+                  "format": "double",
+                  "type": "number"
+                },
+                "lo": {
+                  "description": "下界。",
+                  "format": "double",
+                  "type": "number"
+                }
+              },
+              "required": [
+                "draws",
+                "hi",
+                "lo"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "bootstrap_ci"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "无界可用 —— 从不静默替换为 0。",
+          "enum": [
+            "undetermined"
+          ],
+          "type": "string"
+        }
+      ]
+    }
+  },
+  "description": "读数（产物 `atlas.layerwise_prediction/1`）。\n\n四元组 `(value, reference, uncertainty, provenance)` + 身份 + 状态 + 单位。 `unit` 是类型：nats / probability / layer_index 从不隐式换算。",
+  "properties": {
+    "affine": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/AffineLens"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "拟合出的仿射 lens（仅 tuned_lens 填充）。"
+    },
+    "earliest_layer": {
+      "description": "首个满足双阈值的层号（仅 convergence 填充）。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "layers": {
+      "description": "逐层指标（logit_lens / tuned_lens / convergence 填充）。",
+      "items": {
+        "$ref": "#/definitions/LayerMetrics"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "no_layer_reason": {
+      "description": "无层满足阈值时的事实说明（不补 0、不补最后一层）。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "provenance": {
+      "description": "溯源（含 synthetic-only 声明）。",
+      "type": "string"
+    },
+    "quantity": {
+      "description": "量名（`logit_lens` / `tuned_lens` / `convergence_layer`）。",
+      "type": "string"
+    },
+    "reason": {
+      "description": "非 ready 或精度缺失时的原因。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "reference": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Reference"
+        }
+      ],
+      "description": "比较锚。"
+    },
+    "schema": {
+      "description": "产物 schema 标识。",
+      "type": "string"
+    },
+    "status": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Status"
+        }
+      ],
+      "description": "诚实状态。"
+    },
+    "uncertainty": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Uncertainty"
+        }
+      ],
+      "description": "精度声明。"
+    },
+    "unit": {
+      "description": "单位（`nats` / `probability` / `layer_index`）。",
+      "type": "string"
+    },
+    "value": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/Payload"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "读数。"
+    }
+  },
+  "required": [
+    "provenance",
+    "quantity",
+    "reference",
+    "schema",
+    "status",
+    "uncertainty",
+    "unit"
+  ],
+  "title": "Reading",
+  "type": "object"
+}

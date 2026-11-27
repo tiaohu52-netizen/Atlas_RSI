@@ -1,0 +1,46 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "逐位置接受率读数（L1；由 worker/执行器产出）。\n\n每个请求产出 `K` 个草稿位置；每位置记录草稿 token 是否被目标接受 （`accepted: bool`）与目标模型的 logprob（可选）。",
+  "properties": {
+    "accepted": {
+      "description": "逐位置是否接受（长度 = draft_len）。",
+      "items": {
+        "type": "boolean"
+      },
+      "type": "array"
+    },
+    "draft_len": {
+      "description": "草稿长度 `K`（每请求的投机 token 数）。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "request_id": {
+      "description": "请求/批次 id。",
+      "type": "string"
+    },
+    "schema": {
+      "description": "契约标识。",
+      "type": "string"
+    },
+    "target_logprobs": {
+      "description": "逐位置目标 logprob（可选；长度 = draft_len）。",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "accepted",
+    "draft_len",
+    "request_id",
+    "schema"
+  ],
+  "title": "AcceptanceReading",
+  "type": "object"
+}

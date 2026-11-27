@@ -1,0 +1,2 @@
+/// 近似计数样本量（leading 阶 `1/(ε²δ)`）。
+formula appcount_sample_size(epsilon: scalar, delta: scalar) -> scalar = 1.0 / (epsilon * epsilon * delta)

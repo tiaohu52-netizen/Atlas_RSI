@@ -1,0 +1,16 @@
+[package]
+name = "atlas-space"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "atlas 模型空间：接受任意架构 / 参数 / 向量 / 变量 / 条件 / 理想 / 轨迹 / 投影的开放契约"
+
+# 只依赖契约 crate：空间是纯声明，不含任何模型、硬件或探针专用分支。
+[dependencies]
+atlas-core = { path = "../atlas-core" }
+atlas-compute = { path = "../atlas-compute" }
+serde = { workspace = true }
+serde_json = { workspace = true }
+schemars = { workspace = true }
+thiserror = { workspace = true }

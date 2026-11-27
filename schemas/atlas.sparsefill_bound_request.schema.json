@@ -1,0 +1,31 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "请求（输入端口 `atlas.sparsefill_bound_request/1`）。",
+  "properties": {
+    "grid_dim": {
+      "default": 0,
+      "description": "网格维数（本模块只支持 2）。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "n": {
+      "description": "网格边长 `n`（`n×n` 网格）。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "ordering": {
+      "description": "排序策略（`nested_dissection` / `amd` / `naive`）。",
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "n"
+  ],
+  "title": "SparseFillRequest",
+  "type": "object"
+}

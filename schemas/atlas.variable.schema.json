@@ -1,0 +1,80 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "ObjectProvenance": {
+      "description": "对象溯源。",
+      "properties": {
+        "digest": {
+          "description": "内容指纹（哈希 / 版本 / 任意稳定标识）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "meta": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "自由补充。",
+          "type": "object"
+        },
+        "source": {
+          "description": "来源 / 定位符。",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "Visibility": {
+      "type": "string"
+    }
+  },
+  "description": "`atlas.variable/1`：变量自述（训练算子 / 干预）。\n\n最少 facet：`operator`、`targets`（pathways / modules）、`budget`、 `support`、`matched_null`、`authority`。",
+  "properties": {
+    "id": {
+      "description": "对象 id；在产物集合内唯一。",
+      "type": "string"
+    },
+    "identity": {
+      "additionalProperties": true,
+      "default": {},
+      "description": "facet 表（开放词表）。",
+      "type": "object"
+    },
+    "meta": {
+      "additionalProperties": true,
+      "default": {},
+      "description": "自由补充。",
+      "type": "object"
+    },
+    "provenance": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ObjectProvenance"
+        }
+      ],
+      "default": {
+        "meta": {}
+      },
+      "description": "溯源。"
+    },
+    "schema": {
+      "description": "schema 标识。",
+      "type": "string"
+    },
+    "visibility": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Visibility"
+        }
+      ],
+      "default": "unknown",
+      "description": "对象对 Atlas 的可见度。"
+    }
+  },
+  "required": [
+    "id",
+    "schema"
+  ],
+  "title": "VariableObject",
+  "type": "object"
+}

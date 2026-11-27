@@ -1,0 +1,132 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "SubstitutionRow": {
+      "description": "一个量的替代性判据证据 + 重算判定。",
+      "properties": {
+        "anchor_expected": {
+          "description": "判据 3：真实锚点期望值（缺 = 无参照）。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "anchor_measured": {
+          "description": "判据 3：真实锚点留出测量值（缺 = 没测到）。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "anchor_tolerance": {
+          "description": "判据 3：锚点对账容差（缺 / 非正 = 无有效容差）。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "axis": {
+          "description": "判据 2：支配该量的轴名（缺 = 未声明轴）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "axis_realized": {
+          "description": "判据 2：该轴孪生指纹是否生效（来自 axis_twins 重算；缺 = 未测）。",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "domain": {
+          "description": "判据 4：显式适用域声明（缺 = 域未声明）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "in_domain": {
+          "description": "该量是否落在声明域内（域外一律 undetermined，不外推）。",
+          "type": "boolean"
+        },
+        "location": {
+          "description": "位置（张量名 / 模块名）。",
+          "type": "string"
+        },
+        "provenance": {
+          "description": "证据出处（session / artifact / 组件调用）。",
+          "type": "string"
+        },
+        "quantity": {
+          "description": "量的名字（与种植真值 / 回收报告一致）。",
+          "type": "string"
+        },
+        "tolerance_source": {
+          "description": "判据 1：容差来源（独立于测量；缺 = 真值无独立根据）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "truth_ref": {
+          "description": "判据 1：独立真值指针（`<truth_path>#/<row>`；缺 = 没有真值）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "verdict": {
+          "description": "判定（`recovered` / `refuted` / `undetermined`，由判据重算）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "in_domain",
+        "location",
+        "provenance",
+        "quantity",
+        "verdict"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "替代性证书请求。",
+  "properties": {
+    "anchor_digest": {
+      "description": "真实锚点摘要。",
+      "type": "string"
+    },
+    "generator": {
+      "description": "生产者脚本。",
+      "type": "string"
+    },
+    "generator_version": {
+      "description": "生产者版本。",
+      "type": "string"
+    },
+    "rows": {
+      "description": "逐量判据证据（verdict 由生产者重算覆盖）。",
+      "items": {
+        "$ref": "#/definitions/SubstitutionRow"
+      },
+      "type": "array"
+    },
+    "spec_digest": {
+      "description": "虚构族规格摘要。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "anchor_digest",
+    "generator",
+    "generator_version",
+    "rows",
+    "spec_digest"
+  ],
+  "title": "SubstitutionRequest",
+  "type": "object"
+}

@@ -1,0 +1,126 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "读数（产物 `atlas.adcost/1`）。",
+  "properties": {
+    "checkpoint_time_factor": {
+      "description": "最优 checkpointing 的时间开销因子（2）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "checkpointing": {
+      "description": "checkpointing 策略。",
+      "type": "string"
+    },
+    "forward_flops": {
+      "description": "前向模式乘法代价 `Σ op_costs`。",
+      "format": "double",
+      "type": "number"
+    },
+    "full_jacobian_forward_flops": {
+      "description": "完整 Jacobian 的前向模式代价 `n_inputs × forward_flops`。",
+      "format": "double",
+      "type": "number"
+    },
+    "full_jacobian_reverse_flops": {
+      "description": "完整 Jacobian 的反向模式代价 `4 × n_outputs × forward_flops`。",
+      "format": "double",
+      "type": "number"
+    },
+    "memory_words_no_checkpoint": {
+      "description": "无 checkpointing 的内存（字）。",
+      "format": "double",
+      "type": "number"
+    },
+    "memory_words_optimal_checkpoint": {
+      "description": "最优 checkpointing 的内存（字，`2√n_levels`）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "n_inputs": {
+      "description": "输入个数。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "n_ops": {
+      "description": "算子数。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "n_outputs": {
+      "description": "输出个数。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "optimal_mode": {
+      "description": "最优模式（`forward` / `reverse`）。",
+      "type": "string"
+    },
+    "provenance": {
+      "description": "输入来源与级别。"
+    },
+    "reason": {
+      "description": "非 ready 时必填。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "reverse_flops_bound": {
+      "description": "反向模式乘法代价上界（Griewank `≤ 4×`）。",
+      "format": "double",
+      "type": "number"
+    },
+    "reverse_over_forward_factor": {
+      "description": "反向/前向因子（4）。",
+      "format": "double",
+      "type": "number"
+    },
+    "reverse_tape_io_bytes": {
+      "description": "反向模式 tape 的 I/O 字节下界。",
+      "format": "double",
+      "type": "number"
+    },
+    "reverse_tape_io_words": {
+      "description": "反向模式 tape 的 I/O 字数下界（每中间量写一次、读一次）。",
+      "format": "double",
+      "type": "number"
+    },
+    "schema": {
+      "description": "产物 schema 标识。",
+      "type": "string"
+    },
+    "status": {
+      "description": "`ready` / `missing` / `undetermined` / `needs_backend`。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "checkpointing",
+    "forward_flops",
+    "full_jacobian_forward_flops",
+    "full_jacobian_reverse_flops",
+    "memory_words_no_checkpoint",
+    "n_inputs",
+    "n_ops",
+    "n_outputs",
+    "optimal_mode",
+    "provenance",
+    "reverse_flops_bound",
+    "reverse_over_forward_factor",
+    "reverse_tape_io_bytes",
+    "reverse_tape_io_words",
+    "schema",
+    "status"
+  ],
+  "title": "AdCost",
+  "type": "object"
+}

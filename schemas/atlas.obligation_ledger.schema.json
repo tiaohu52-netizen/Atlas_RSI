@@ -1,0 +1,185 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "ExplanationObligation": {
+      "description": "One obligation record.",
+      "properties": {
+        "candidate_digest": {
+          "description": "Subject content digest.",
+          "type": "string"
+        },
+        "counterexample_refs": {
+          "default": [],
+          "description": "Counterexample refs.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "dependency_obligation_refs": {
+          "default": [],
+          "description": "Dependency obligation ids.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "evidence_bindings": {
+          "additionalProperties": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "default": {},
+          "description": "Bound evidence refs keyed by observation kind/relation/`counterfactual`/`negative_cases`.",
+          "type": "object"
+        },
+        "id": {
+          "description": "Obligation id.",
+          "type": "string"
+        },
+        "owner": {
+          "description": "Producing operation/session id.",
+          "type": "string"
+        },
+        "proposition_kind": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/OpenName"
+            }
+          ],
+          "description": "Open proposition kind."
+        },
+        "provenance": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "Open provenance.",
+          "type": "object"
+        },
+        "required_evidence": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/RequiredEvidence"
+            }
+          ],
+          "description": "Required evidence."
+        },
+        "schema": {
+          "description": "Schema id.",
+          "type": "string"
+        },
+        "status": {
+          "description": "Declared status.",
+          "type": "string"
+        },
+        "subject_id": {
+          "description": "Subject (function candidate, unit, claim, session).",
+          "type": "string"
+        },
+        "unavailable_authority": {
+          "default": [],
+          "description": "Authorities that are needed but unavailable.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "unlock_condition": {
+          "description": "Minimal condition to become `locally_closed`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "unresolved": {
+          "default": [],
+          "description": "Known unresolved items.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "verifier_refs": {
+          "default": [],
+          "description": "Independent verifier refs.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "candidate_digest",
+        "id",
+        "owner",
+        "proposition_kind",
+        "required_evidence",
+        "schema",
+        "status",
+        "subject_id"
+      ],
+      "type": "object"
+    },
+    "OpenName": {
+      "type": "string"
+    },
+    "RequiredEvidence": {
+      "description": "Required evidence for an obligation.",
+      "properties": {
+        "comparison_relations": {
+          "default": [],
+          "description": "Comparison relations that must be bound.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "counterfactual_required": {
+          "default": false,
+          "description": "Whether a counterfactual observation is required.",
+          "type": "boolean"
+        },
+        "independent_verifier_required": {
+          "default": false,
+          "description": "Whether an independent verifier is required.",
+          "type": "boolean"
+        },
+        "negative_cases_required": {
+          "default": false,
+          "description": "Whether negative cases are required.",
+          "type": "boolean"
+        },
+        "observation_kinds": {
+          "default": [],
+          "description": "Observation kinds that must be bound.",
+          "items": {
+            "$ref": "#/definitions/OpenName"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    }
+  },
+  "description": "A set of obligations.",
+  "properties": {
+    "obligations": {
+      "default": [],
+      "description": "Obligations.",
+      "items": {
+        "$ref": "#/definitions/ExplanationObligation"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "description": "Schema id.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema"
+  ],
+  "title": "ObligationLedger",
+  "type": "object"
+}

@@ -1,0 +1,45 @@
+{
+  "source": "唯一协议事实源（PROTOCOL.md §1.2 / crates/atlas-core/src/protocol.rs）：Rust 类型层与 Python worker 共同消费本文件；版本、接口名、通道名、响应变体、共享引用字段、值状态都只在这里写一次，任何一侧不得再写字面量。",
+  "version": "1",
+  "interface": "atlas.worker",
+  "channels": {
+    "stdout": "worker.stdout",
+    "stream": "worker.stream"
+  },
+  "variants": {
+    "bundle": "bundle",
+    "done": "done",
+    "error": "error",
+    "observe": "observe"
+  },
+  "referenced_variants": ["done", "error", "observe"],
+  "stream_ref_fields": [
+    "version",
+    "interface",
+    "operation",
+    "channel",
+    "evidence_refs",
+    "caliber_ref",
+    "provenance_ref"
+  ],
+  "operation_fallback": "worker.stream",
+  "operation_prefix": "worker.",
+  "format_tags": {
+    "pure_contracts": "atlas.pure_contracts/1",
+    "weight_chain": "atlas.weight_chain/1"
+  },
+  "tables": {
+    "value_states": {
+      "kind": "tuple",
+      "value": ["ready", "missing", "undetermined", "error"]
+    }
+  },
+  "discipline": {
+    "single_source_values": [
+      "interface",
+      "channels",
+      "operation_fallback",
+      "format_tags"
+    ]
+  }
+}

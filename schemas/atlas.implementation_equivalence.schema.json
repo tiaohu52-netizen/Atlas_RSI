@@ -1,0 +1,288 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "BootstrapParams": {
+      "description": "bootstrap 参数。",
+      "properties": {
+        "alpha": {
+          "description": "置信水平 `1−α`。",
+          "format": "double",
+          "type": "number"
+        },
+        "draws": {
+          "description": "重抽样次数 `B`。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "seed": {
+          "description": "随机种子（可复算）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "alpha",
+        "draws",
+        "seed"
+      ],
+      "type": "object"
+    },
+    "ConditionManifest": {
+      "description": "condition 清单（声明对象，L0）。",
+      "properties": {
+        "backend": {
+          "description": "后端。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "compile_flags": {
+          "default": [],
+          "description": "编译标志。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "dtype": {
+          "description": "dtype。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reduction_order": {
+          "description": "归约顺序。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "schema": {
+          "description": "固定为 [`crate::SCHEMA_CONDITION_MANIFEST`]。",
+          "type": "string"
+        },
+        "version": {
+          "description": "版本。",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "schema"
+      ],
+      "type": "object"
+    },
+    "LinearSystem": {
+      "description": "一条显式输入（含两条路径的输出）。",
+      "properties": {
+        "a": {
+          "description": "矩阵 `A`（行主序）。",
+          "items": {
+            "items": {
+              "format": "double",
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "type": "array"
+        },
+        "b": {
+          "description": "右端 `b`。",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "xp": {
+          "description": "路径 A 的输出 `x_p`。",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "xq": {
+          "description": "路径 B 的输出 `x_q`。",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "xstar": {
+          "description": "精确解 `x*`（参照类型为 exact_solution 时）。",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "a",
+        "b",
+        "xp",
+        "xq"
+      ],
+      "type": "object"
+    },
+    "PathDeclaration": {
+      "description": "一条实现路径的算法声明（数据字段，不是算子分支）。",
+      "properties": {
+        "algorithm": {
+          "description": "算法名。",
+          "type": "string"
+        },
+        "forms_gram": {
+          "description": "是否形成 Gram 矩阵。",
+          "type": "boolean"
+        },
+        "orthogonalization": {
+          "description": "正交化方式。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "algorithm",
+        "forms_gram",
+        "orthogonalization"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "实现等价性声明（`atlas.implementation_equivalence/1`，L0 对象）。",
+  "properties": {
+    "alpha": {
+      "description": "检验水平 `α`（输入）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "bootstrap": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/BootstrapParams"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "bootstrap 重抽样次数 `B`。"
+    },
+    "condition_manifest": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/ConditionManifest"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "condition 清单。"
+    },
+    "definition": {
+      "description": "被实现的数学定义（公式语言引用）。",
+      "type": "string"
+    },
+    "eps_eq": {
+      "description": "等价界 `ε_eq`（输入；缺失 ⇒ 等价结论 `undetermined`）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "input_set": {
+      "description": "显式输入集（含两条路径的输出）。",
+      "items": {
+        "$ref": "#/definitions/LinearSystem"
+      },
+      "type": "array"
+    },
+    "path_a": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/PathDeclaration"
+        }
+      ],
+      "description": "路径 A 声明。"
+    },
+    "path_b": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/PathDeclaration"
+        }
+      ],
+      "description": "路径 B 声明。"
+    },
+    "reference_kind": {
+      "description": "参照类型（`exact_solution` / `second_implementation` / `metamorphic_relation` / `absent`）。",
+      "type": "string"
+    },
+    "reference_locator": {
+      "description": "参照定位符。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "固定为 [`crate::SCHEMA_IMPLEMENTATION_EQUIVALENCE`]。",
+      "type": "string"
+    },
+    "tau_eta": {
+      "description": "后向误差阈值 `τ_η`（输入，不是常量）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "tau_fd": {
+      "description": "分歧阈值 `τ_fd`（输入）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "tol_relations": {
+      "description": "变形关系容差（输入）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "vary_context": {
+      "default": [],
+      "description": "允许变化的 condition 维度。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "definition",
+    "input_set",
+    "path_a",
+    "path_b",
+    "reference_kind",
+    "schema"
+  ],
+  "title": "ImplementationEquivalence",
+  "type": "object"
+}

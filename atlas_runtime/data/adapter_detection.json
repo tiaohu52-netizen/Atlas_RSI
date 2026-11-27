@@ -1,0 +1,74 @@
+{
+  "source": "atlas_runtime/adapters/registry.py 的适配器发现表：2026-11-05 由 PY-4/PY-5 纪律搬出代码。认领条件（kinds / claims_artifact）仍由各适配器类自己声明；这里只登记「本机有哪些可选适配器模块」，避免模块名与类名字面量留在代码里。",
+  "note": "此表描述随 Atlas 分发的适配器。其他包可以通过 atlas.model_adapters 入口点提供适配器。可选依赖导入失败时记录为 unavailable。",
+  "adapters": [
+    {
+      "module": "rational_state",
+      "class": "RationalStateAdapter",
+      "why": "执行可独立重放的有理数状态迁移与读出"
+    },
+    {
+      "module": "executable",
+      "class": "PolynomialAdapter",
+      "why": "由实测输入输出构造的可执行标本"
+    },
+    {
+      "module": "executable",
+      "class": "TorchScriptAdapter",
+      "why": "从文件内的 TorchScript 图识别可执行模型"
+    },
+    {
+      "module": "executable",
+      "class": "ExportedProgramAdapter",
+      "why": "从归档内容识别并执行 PyTorch 导出图"
+    },
+    {
+      "module": "onnx_graph",
+      "class": "OnnxAdapter",
+      "why": "从 ONNX 图及图引用的外部张量执行多输入和多输出"
+    },
+    {
+      "module": "open_families",
+      "class": "BlackBoxAdapter",
+      "why": "零依赖合成表面",
+      "required": true
+    },
+    {
+      "module": "open_families",
+      "class": "StatefulAdapter",
+      "why": "零依赖有状态表面",
+      "required": true
+    },
+    {
+      "module": "open_families",
+      "class": "SpecimenAdapter",
+      "why": "Atlas 虚构模型替身（非 Torch 白箱 Transformer，支持 Hook 与权重编辑）",
+      "required": true
+    },
+    {
+      "module": "gguf",
+      "class": "GGUFAdapter",
+      "why": "GGUF 容器索引（stdlib）"
+    },
+    {
+      "module": "hf_generic",
+      "class": "HFGenericAdapter",
+      "why": "transformers 通用装载"
+    },
+    {
+      "module": "foundry",
+      "class": "FoundryAdapter",
+      "why": "Atlas 虚构模型（atlas.model_spec/1 工件，transformers 装载）"
+    },
+    {
+      "module": "synth",
+      "class": "SynthAdapter",
+      "why": "合成夹具（torch）"
+    },
+    {
+      "module": "ternary_gguf",
+      "class": "TernaryGGUFAdapter",
+      "why": "三值 GGUF 解码 + LoRA"
+    }
+  ]
+}

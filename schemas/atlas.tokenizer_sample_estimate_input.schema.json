@@ -1,0 +1,36 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "Renderer 样本估算请求。",
+  "properties": {
+    "renderer_token_count": {
+      "description": "Renderer 给出的 token count，若有。",
+      "format": "uint64",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "sample_text": {
+      "description": "对应样本文字。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "token_ids": {
+      "description": "调用方已产生的 token IDs；不由本模块编码。",
+      "items": {
+        "format": "uint32",
+        "minimum": 0.0,
+        "type": "integer"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    }
+  },
+  "title": "SampleEstimateRequest",
+  "type": "object"
+}

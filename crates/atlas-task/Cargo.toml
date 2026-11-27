@@ -1,0 +1,12 @@
+[package]
+name = "atlas-task"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "任务级答案规范化与比较：原始输出 → 规范答案（保留歧义），跨任务/跨规则拒绝静默对齐"
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+schemars = { workspace = true }

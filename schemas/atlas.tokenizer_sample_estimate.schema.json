@@ -1,0 +1,84 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "ArtifactStatus": {
+      "description": "统计项状态；缺少输入不会被解释为零。",
+      "oneOf": [
+        {
+          "description": "所需输入已提供并已统计。",
+          "enum": [
+            "available"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "输入未提供，相关统计字段保持为空。",
+          "enum": [
+            "missing_input"
+          ],
+          "type": "string"
+        }
+      ]
+    }
+  },
+  "description": "样本 token 数统计结果，不代表本 crate 精确编码。",
+  "properties": {
+    "observed_minus_renderer": {
+      "description": "已观察 token 数减 renderer token 数；任一缺失时为空。",
+      "format": "int128",
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "observed_token_count": {
+      "description": "已给定 token IDs 的长度。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "renderer_token_count": {
+      "description": "Renderer 给出的 token 数；缺失时为空。",
+      "format": "uint64",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "sample_char_count": {
+      "description": "Unicode scalar value 数量，不等同于 grapheme 数。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "sample_utf8_bytes": {
+      "description": "样本文字的 UTF-8 byte 长度。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "status": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ArtifactStatus"
+        }
+      ],
+      "description": "Token IDs 与样本文字均提供时为 `available`。"
+    }
+  },
+  "required": [
+    "status"
+  ],
+  "title": "SampleEstimateReport",
+  "type": "object"
+}

@@ -1,0 +1,551 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "CapturePolicy": {
+      "type": "string"
+    },
+    "CostSpec": {
+      "description": "成本声明与预算。",
+      "properties": {
+        "basis": {
+          "description": "估算依据；开放词表（`analytic` / `measured` / `backend` / 任意）。",
+          "type": "string"
+        },
+        "budget": {
+          "description": "预算上限；必须 ≥ 0。超出时观测应被丢弃（记 `dropped`）而不是静默照跑。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "estimated": {
+          "description": "预估成本；必须 ≥ 0 的有限数。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "meta": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "自由补充。",
+          "type": "object"
+        },
+        "unit": {
+          "description": "成本单位；开放词表（`forward` / `flops` / `ms` / 任意）。空 = 未声明。",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "Level": {
+      "type": "string"
+    },
+    "NodeArg": {
+      "description": "节点的一条输入绑定。\n\n恰好填 `input` / `node` / `object` 之一： - `input`：引用一份输入（端口名只作为该 op 的角色名）； - `node`：引用另一个节点的输出端口（`output` 为空 = 该节点唯一输出）； - `object`：直接引用一个 L0 对象（结构 facet 查询用；对象是坐标，不是值）。\n\n`object` 是 P4 对象层的最小入口：模型 / 语料 / 变量 / 任务 / 条件可以不 经过 input 数值绑定就被查询结构声明。也可以让 `input` 指向 `ComputationInput.object`，从而把这层引用纳入查询绑定（free / domain）。",
+      "properties": {
+        "input": {
+          "description": "引用输入 id。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "meta": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "自由补充。",
+          "type": "object"
+        },
+        "node": {
+          "description": "引用节点 id。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "object": {
+          "description": "引用 L0 对象 id（objects[].id）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "output": {
+          "description": "从被引节点取哪个输出端口；空 = 该节点唯一输出。",
+          "type": "string"
+        },
+        "port": {
+          "description": "这份操作数在 op 里的角色名（`x` / `y` / `corpus` / 任意）；开放词表。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "port"
+      ],
+      "type": "object"
+    },
+    "NodeTarget": {
+      "description": "模块 / 角色 / 路径寻址。\n\n`value` 是寻址主键（模块名 / 角色名 / 路径串），`port` 是目标上的子位置 （`weight` / `bias` / `out` / 空表示整体），`selector` 是附加过滤条件 （层号范围、名字正则、轴……）。全部开放，由后端解释。",
+      "properties": {
+        "kind": {
+          "description": "寻址方式；开放词表（`module` / `role` / `path`）。",
+          "type": "string"
+        },
+        "port": {
+          "description": "目标上的子位置；空 = 整体。",
+          "type": "string"
+        },
+        "selector": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "附加过滤条件（开放）。",
+          "type": "object"
+        },
+        "value": {
+          "description": "寻址主键。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "value"
+      ],
+      "type": "object"
+    },
+    "ObservationMode": {
+      "type": "string"
+    },
+    "ObservationNode": {
+      "description": "观测节点：一条「在哪个阶段、对哪个对象、做什么」的声明。",
+      "properties": {
+        "args": {
+          "default": [],
+          "description": "操作数绑定；复用 [`atlas_compute::NodeArg`]（引用输入 / 节点 / L0 对象）。",
+          "items": {
+            "$ref": "#/definitions/NodeArg"
+          },
+          "type": "array"
+        },
+        "capture": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/CapturePolicy"
+            }
+          ],
+          "default": "stats_only",
+          "description": "采集 / 保留策略；默认 `stats_only`。"
+        },
+        "cost": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/CostSpec"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "成本声明；省略 = 未声明（不等于免费）。"
+        },
+        "every": {
+          "default": 1,
+          "description": "每几拍观测一次；默认 1。必须 > 0。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "id": {
+          "description": "节点 id；在整包内唯一。",
+          "type": "string"
+        },
+        "level": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Level"
+            }
+          ],
+          "description": "级别：L1 原始测量 / L2 派生 / L3 复合 / unknown。"
+        },
+        "meta": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "自由补充。",
+          "type": "object"
+        },
+        "mode": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/ObservationMode"
+            }
+          ],
+          "default": "observe",
+          "description": "观测模式；默认 `observe`。"
+        },
+        "op": {
+          "description": "观测算子；开放词表（`observe.activation_norm` / 任意）。",
+          "type": "string"
+        },
+        "outputs": {
+          "default": [],
+          "description": "输出端口；至少一个。",
+          "items": {
+            "$ref": "#/definitions/ObservationPort"
+          },
+          "type": "array"
+        },
+        "params": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "算子参数（开放）。",
+          "type": "object"
+        },
+        "phase": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/ObservationPhase"
+            }
+          ],
+          "default": "forward",
+          "description": "阶段；默认 `forward`。"
+        },
+        "sampling": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/SamplingPolicy"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "采样策略；不采样时省略。"
+        },
+        "state": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/StateSpec"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "状态声明；读 / 写流式状态时给出。"
+        },
+        "target": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/NodeTarget"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "观测目标；L1 与 transform 必须有。"
+        },
+        "window": {
+          "default": 1,
+          "description": "窗口长度；默认 1。必须 > 0。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "level",
+        "op"
+      ],
+      "type": "object"
+    },
+    "ObservationPhase": {
+      "type": "string"
+    },
+    "ObservationPort": {
+      "description": "观测端口：一次观测产出的一个值。\n\n`identity` 是可选的：event / artifact 端口通常没有值身份（它们不是测量量）； 若声明了，单位必须是非量纲的 [`Unit::Scalar`] —— 见 [`Self::violations`]。",
+      "properties": {
+        "identity": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/ValueIdentity"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "值身份；primary 必须给出；event / artifact 可省略。"
+        },
+        "kind": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/PortKind"
+            }
+          ],
+          "default": "primary",
+          "description": "端口种类；默认 `primary`。"
+        },
+        "meta": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "自由补充。",
+          "type": "object"
+        },
+        "name": {
+          "description": "端口名；同一节点内唯一。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "type": "object"
+    },
+    "ObservationProvenance": {
+      "description": "观测计划的作者溯源。",
+      "properties": {
+        "authored_by": {
+          "description": "谁写的（人 / 模型 / 脚本 / 上游组件）。",
+          "type": "string"
+        },
+        "meta": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "自由补充。",
+          "type": "object"
+        },
+        "reason": {
+          "description": "为什么需要这些观测。",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "PortKind": {
+      "type": "string"
+    },
+    "SamplingPolicy": {
+      "description": "采样策略：抽哪个子集、抽多少、什么时候停。",
+      "properties": {
+        "count": {
+          "default": 0,
+          "description": "采样条数上限；必须 > 0。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "meta": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "自由补充。",
+          "type": "object"
+        },
+        "method": {
+          "description": "采样方法；开放词表（`uniform` / `every_n` / `reservoir` / 任意）。",
+          "type": "string"
+        },
+        "seed": {
+          "description": "随机种子（可复现要求）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "stopping": {
+          "description": "停止条件；开放词表（`count` / `budget` / `manual` / 任意）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "method"
+      ],
+      "type": "object"
+    },
+    "Scope": {
+      "type": "string"
+    },
+    "StateSpec": {
+      "description": "流式 / 可变状态的声明。\n\n观测可以在时间上连续（逐 step、逐 token）：这时每条记录读的是同一份状态的 某一个版本。`shape` 必须**显式声明**（空 shape 视为违规），否则跨记录对齐 只能靠猜；`checkpoint` 为真时，带 ok 值的记录必须回填 `freshness`。",
+      "properties": {
+        "checkpoint": {
+          "default": false,
+          "description": "是否要求检查点（可回到某个版本重放）。",
+          "type": "boolean"
+        },
+        "dtype": {
+          "description": "元素类型；开放词表。空 = 未声明。",
+          "type": "string"
+        },
+        "id": {
+          "description": "状态 id；标识一份状态。",
+          "type": "string"
+        },
+        "meta": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "自由补充。",
+          "type": "object"
+        },
+        "shape": {
+          "default": [],
+          "description": "形状；空数组视为违规（必须显式声明，标量写 `[1]`）。",
+          "items": {
+            "format": "uint64",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "version": {
+          "default": 0,
+          "description": "起始版本号。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    },
+    "Unit": {
+      "type": "string"
+    },
+    "ValueIdentity": {
+      "description": "值的身份八元组；`quantity` 可在端口上留空，由终端输出命名。",
+      "properties": {
+        "condition": {
+          "description": "条件对象 id（C）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "corpus": {
+          "description": "语料对象 id（D）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "estimator": {
+          "description": "估计器 / 口径名；必须能指向可复跑的实现。\n\n设计 §2.3 的身份规则：这个字段可以写成**定义摘要**（`sha256:…`，由 IR 定义规范化算出）， 也可以只是一个名字。前者身份强度 `defined`，可以按摘要判定可比；后者是 `name_only`， 同名比较最多 `undetermined`——「同名不同义」不能当成可比。 [`ValueIdentity::estimator_identity`] 负责把这两种写法分开。",
+          "type": "string"
+        },
+        "frame": {
+          "description": "坐标帧 id；未知时不参与拒绝。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "model": {
+          "description": "模型对象 id（M）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "pathway": {
+          "default": "",
+          "description": "通路；空 = 模型级 / 与通路无关。",
+          "type": "string"
+        },
+        "quantity": {
+          "description": "量名；端口上可为空（由输出登记），输出身份上必须非空。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "scope": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Scope"
+            }
+          ],
+          "default": "n/a",
+          "description": "作用域。"
+        },
+        "task": {
+          "description": "任务对象 id（T）；未知时不参与拒绝。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "unit": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Unit"
+            }
+          ],
+          "description": "单位。"
+        },
+        "variable": {
+          "description": "变量对象 id（A）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "estimator",
+        "unit"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "`atlas.observation_graph/1`：一组观测节点。",
+  "properties": {
+    "id": {
+      "description": "计划 id。",
+      "type": "string"
+    },
+    "meta": {
+      "additionalProperties": true,
+      "default": {},
+      "description": "自由补充。",
+      "type": "object"
+    },
+    "model": {
+      "description": "被观测的 L0 模型对象 id；可省略（跨模型计划或尚未绑定）。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "nodes": {
+      "default": [],
+      "description": "观测节点。",
+      "items": {
+        "$ref": "#/definitions/ObservationNode"
+      },
+      "type": "array"
+    },
+    "provenance": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ObservationProvenance"
+        }
+      ],
+      "default": {
+        "meta": {}
+      },
+      "description": "作者溯源。"
+    },
+    "schema": {
+      "description": "schema 标识（必须是 `atlas.observation_graph/1`）。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "schema"
+  ],
+  "title": "ObservationPlan",
+  "type": "object"
+}

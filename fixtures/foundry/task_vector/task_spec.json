@@ -1,0 +1,87 @@
+{
+  "schema": "atlas.model_spec/1",
+  "meta": {
+    "id": "task_vector_task",
+    "version": "1",
+    "seed": 20261109,
+    "generator_version": "model_foundry/1",
+    "tolerances": {
+      "zero_abs": 1e-09,
+      "oracle_abs": 1e-09,
+      "spectrum_abs": 1e-06
+    },
+    "description": "任务向量 task：planted.task_vector = c*u*v^T（c=3,u=e0,v=e0）"
+  },
+  "architecture": {
+    "blocks": [
+      {
+        "kind": "dense",
+        "d_model": 32,
+        "heads": 4,
+        "kv_heads": 4,
+        "norm_kind": "rmsnorm",
+        "norm_placement": "pre",
+        "attention_kind": "mha",
+        "activation": "silu",
+        "mlp_ratio": 2.0
+      },
+      {
+        "kind": "dense",
+        "d_model": 32,
+        "heads": 4,
+        "kv_heads": 4,
+        "norm_kind": "rmsnorm",
+        "norm_placement": "pre",
+        "attention_kind": "mha",
+        "activation": "silu",
+        "mlp_ratio": 2.0
+      }
+    ],
+    "vocab_size": 64,
+    "ctx_len": 32,
+    "tie_embeddings": false,
+    "lm_head_bias": false
+  },
+  "weights": {
+    "rules": [
+      {
+        "target": "*norm.weight",
+        "dist": "constant",
+        "params": {
+          "value": 1.0
+        }
+      },
+      {
+        "target": "*",
+        "dist": "normal",
+        "params": {
+          "std": 0.02
+        }
+      }
+    ],
+    "default_dist": "normal",
+    "default_params": {
+      "std": 0.02
+    }
+  },
+  "planted": {
+    "structures": [
+      {
+        "kind": "planted_buffer",
+        "location": "planted.task_vector",
+        "params": {
+          "matrix": [
+            [
+              3.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0
+            ]
+          ]
+        }
+      }
+    ]
+  }
+}

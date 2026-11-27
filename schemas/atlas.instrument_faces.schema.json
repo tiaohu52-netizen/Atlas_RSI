@@ -1,0 +1,61 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "`atlas.instrument_faces/1` 根对象：采集到的仪器面（生产者输入）。",
+  "properties": {
+    "catalog": {
+      "description": "catalog manifest（组件 / operation / 端口面）。"
+    },
+    "code_version": {
+      "description": "构建版本。",
+      "type": "string"
+    },
+    "compositions": {
+      "default": [],
+      "description": "已批准组合 id。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "formulas": {
+      "default": [],
+      "description": "公式库内容（规范声明文本）。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "kernel_version": {
+      "description": "递归核版本。",
+      "type": "string"
+    },
+    "laws": {
+      "default": [],
+      "description": "已批准规律台账（id 或摘要）。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "rules": {
+      "default": [],
+      "description": "check 规则 id 集。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "description": "格式版本。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "catalog",
+    "code_version",
+    "kernel_version",
+    "schema"
+  ],
+  "title": "InstrumentFaces",
+  "type": "object"
+}

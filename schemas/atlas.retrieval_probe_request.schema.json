@@ -1,0 +1,96 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "definitions": {
+    "Prompt": {
+      "additionalProperties": false,
+      "description": "Ordered writes, followed by a query and a separate terminal cue. Values/cues are ±1.",
+      "properties": {
+        "hint": {
+          "format": "int8",
+          "type": "integer"
+        },
+        "keys": {
+          "items": {
+            "format": "uint32",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "query": {
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "values": {
+          "items": {
+            "format": "int8",
+            "type": "integer"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "hint",
+        "keys",
+        "query",
+        "values"
+      ],
+      "type": "object"
+    }
+  },
+  "properties": {
+    "batch_examples": {
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "candidates": {
+      "items": {
+        "$ref": "#/definitions/Prompt"
+      },
+      "type": "array"
+    },
+    "development": {
+      "items": {
+        "$ref": "#/definitions/Prompt"
+      },
+      "type": "array"
+    },
+    "hint_scale": {
+      "format": "double",
+      "type": "number"
+    },
+    "parent_state_id": {
+      "type": "string"
+    },
+    "parent_weights": {
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "maxItems": 2,
+      "minItems": 2,
+      "type": "array"
+    },
+    "provenance": {
+      "type": "string"
+    },
+    "schema": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "batch_examples",
+    "candidates",
+    "development",
+    "hint_scale",
+    "parent_state_id",
+    "parent_weights",
+    "provenance",
+    "schema"
+  ],
+  "title": "ProbeRequest",
+  "type": "object"
+}

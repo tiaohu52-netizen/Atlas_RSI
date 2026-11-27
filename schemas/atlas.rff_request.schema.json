@@ -1,0 +1,25 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "description": "请求（输入端口 `atlas.rff_request/2`）。\n\n`/2` 删除了调用方自报的 `undetermined_flag`：状态由输入校验与公式求值派生， 不由调用方声明。未知字段一律拒绝（旧 `/1` 载荷带 flag 会被 serde 拒）， 不给同 id 第二份形状。",
+  "properties": {
+    "features": {
+      "description": "特征维数。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "n": {
+      "description": "规模参数。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "features",
+    "n"
+  ],
+  "title": "RffRequest",
+  "type": "object"
+}

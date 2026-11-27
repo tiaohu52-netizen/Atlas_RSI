@@ -1,0 +1,119 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "StructureDeclaration": {
+      "description": "结构声明：各字段可缺失；读不到记 `missing`，不按矩阵名字或来源猜。",
+      "properties": {
+        "bandwidth": {
+          "description": "带宽（声明或实测）。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "diag_dominant": {
+          "description": "行对角占优（声明或实测）。",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "spd": {
+          "description": "对称正定（声明或实测）。",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "symmetric": {
+          "description": "对称性（声明或实测）。",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    }
+  },
+  "description": "证书请求（输入端口 `atlas.nla_certificate_request/1`）。\n\n每个字段都是显式输入；`None` 表示缺失并被如实报告，绝不用默认值顶替。",
+  "properties": {
+    "dtype": {
+      "description": "dtype 名（IEEE 754）；`u` 由定义换算，非常量。",
+      "type": "string"
+    },
+    "eta_measured": {
+      "description": "实测后向误差（若有）；前向界优先用它。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "kappa": {
+      "description": "条件数 κ（声明或实测）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "m": {
+      "description": "维数 `m`（最小二乘等问题需要）。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "method_id": {
+      "description": "表行键；未知 ⇒ `Missing`。",
+      "type": "string"
+    },
+    "n": {
+      "description": "维数 `n`。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "problem_class": {
+      "description": "问题类（开放枚举）；与表行不一致 ⇒ `undetermined(problem_class_mismatch)`。",
+      "type": "string"
+    },
+    "rho": {
+      "description": "growth factor ρ（实测或结构界）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "structure_decl": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/StructureDeclaration"
+        }
+      ],
+      "description": "结构声明。"
+    },
+    "target": {
+      "description": "实例化目标：`declared`（声明显式矩阵，默认）或 `real_weights`（真实权重矩阵）。\n\n只有**显式声明** `real_weights` 且 κ/ρ 未测时才产出 `needs_backend`； Atlas 不按矩阵名字或来源猜目标（禁止项 4）。",
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "dtype",
+    "method_id",
+    "n",
+    "problem_class",
+    "structure_decl"
+  ],
+  "title": "CertificateRequest",
+  "type": "object"
+}

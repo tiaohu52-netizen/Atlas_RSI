@@ -1,0 +1,59 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "One input and both revisions of the parameter fixture. No implicit model defaults.",
+  "properties": {
+    "base_version": {
+      "format": "uint64",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "edited_version": {
+      "format": "uint64",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "expert_weights": {
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "maxItems": 2,
+      "minItems": 2,
+      "type": "array"
+    },
+    "input": {
+      "format": "double",
+      "type": "number"
+    },
+    "shared_weight": {
+      "format": "double",
+      "type": "number"
+    },
+    "threshold": {
+      "format": "double",
+      "type": "number"
+    },
+    "tolerance": {
+      "description": "Absolute tolerance for the composition verdict, not for the gate or predictions.",
+      "format": "double",
+      "type": "number"
+    },
+    "weight_delta": {
+      "description": "Additive physical edit; copied to each edited slot when unrolled.",
+      "format": "double",
+      "type": "number"
+    }
+  },
+  "required": [
+    "base_version",
+    "edited_version",
+    "expert_weights",
+    "input",
+    "shared_weight",
+    "threshold",
+    "tolerance",
+    "weight_delta"
+  ],
+  "title": "RoutingCase",
+  "type": "object"
+}

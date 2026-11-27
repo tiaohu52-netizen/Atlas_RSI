@@ -1,0 +1,64 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "请求（输入端口 `atlas.adcost_request/1`）。",
+  "properties": {
+    "checkpointing": {
+      "description": "checkpointing 策略：`\"none\"` / `\"optimal\"`（缺省 `\"none\"`）。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "n_inputs": {
+      "description": "输入个数。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "n_levels": {
+      "description": "用于 checkpointing 律的层数（缺省取 `n_ops`）。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "n_ops": {
+      "description": "计算图里的初等算子数。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "n_outputs": {
+      "description": "输出个数。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "op_costs": {
+      "description": "逐算子乘法代价（长度必须等于 `n_ops`）。",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": "array"
+    },
+    "word_size_bytes": {
+      "description": "字长（字节），缺省 8。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "n_inputs",
+    "n_ops",
+    "n_outputs",
+    "op_costs"
+  ],
+  "title": "AdCostRequest",
+  "type": "object"
+}

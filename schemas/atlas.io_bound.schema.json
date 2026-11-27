@@ -1,0 +1,60 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "I/O 下界产物（`atlas.io_bound/1`）。",
+  "properties": {
+    "gap_ratio": {
+      "description": "上界/下界比。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "model": {
+      "description": "`matmul_classical` / `general_dag_estimate`。",
+      "type": "string"
+    },
+    "provenance": {
+      "description": "公式 id + 输入来源。"
+    },
+    "q_min": {
+      "description": "Hong–Kung 下界。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "q_upper": {
+      "description": "具体算法的 I/O 上界。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "reason": {
+      "description": "非 ready 时的原因。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "固定为 [`crate::SCHEMA_IO_BOUND`]。",
+      "type": "string"
+    },
+    "status": {
+      "description": "`ready` / `missing` / `undetermined`。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "model",
+    "provenance",
+    "schema",
+    "status"
+  ],
+  "title": "IoBound",
+  "type": "object"
+}

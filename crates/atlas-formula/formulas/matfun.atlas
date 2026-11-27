@@ -1,0 +1,22 @@
+// 矩阵函数的计算与条件数公式（K17 接入）。
+//
+// 这里是**纯公式数据**：exp 范数上界与矩阵函数条件数写成公式，由通用求值器执行，
+// Rust 侧没有逐项分支。
+//
+// 单位：所有参数与返回都是无量纲标量（`scalar`）。
+//
+// 与 atlas-matfun 的分工：公式行是**闭式登记**；`sign(A)` 的 Newton 收敛域（需要谱）
+// 与域外判定落在 `atlas-matfun` 的纯函数里。
+//
+// 不在公式语言里的部分（如实登记，不冒充已登记）：
+// - `sign(A)` 的 Newton 迭代收敛域：当且仅当 A 无虚轴特征值，需要**谱** ⇒ 在 Rust 里；
+// - scaling-and-squaring 的**精确误差常数**与 Padé [p/p] 误差阶 `2p+1` 是已发表结论，
+//   但依赖具体实现参数 ⇒ 只登记在 Rust 侧注释，不进公式；
+// - 域外分支（‖A‖ < 0 / ‖f(A)‖ ≤ 0）：由 crate 产出 `undetermined`。
+
+/// `exp` 范数上界 `exp(‖A‖)`（Higham）。
+formula matfun_exp_norm_bound(a_norm: scalar) -> scalar = exp(a_norm)
+
+/// 矩阵函数条件数 `‖L_f(A)‖·‖A‖/‖f(A)‖`。
+formula matfun_condition_number(l_norm: scalar, a_norm: scalar, f_norm: scalar) -> scalar =
+  l_norm * a_norm / f_norm

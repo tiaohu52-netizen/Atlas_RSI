@@ -1,0 +1,256 @@
+{
+  "schema": "atlas.math_method_manifest/1",
+  "formula_sources": [
+    "formula decoder_row_span_residual(a: scalar[anchor, feature], x: scalar[train, feature], t: scalar) -> scalar[train, feature] =\n  row_span_residual(a, x, t)\n\nformula decoder_forgetting_forecast(h: scalar[candidate, feature], d: scalar[train, feature], g: scalar[train, action], z: scalar[candidate, action], y: scalar[candidate, action]) -> scalar[candidate] =\n  let dz = matmul(contract(h, d, feature), g) in\n  sum((log_softmax(z, action) - log_softmax(z + dz, action)) .* y, action)\n\nformula decoder_conditional_distribution(z: scalar[action], accepted: scalar[action]) -> scalar[action] =\n  let p = softmax(z, action) .* accepted in p / sum(p, action)\n\nformula decoder_next_probabilities(z: scalar[action]) -> scalar[action] =\n  softmax(z, action)\n"
+  ],
+  "methods": [
+    {
+      "id": "math.decoder_row_span_residual",
+      "formula": "decoder_row_span_residual",
+      "ports": {
+        "observation": {
+          "schema": "research.decoder_observation/1",
+          "subject_pointer": "/subject",
+          "context_pointers": {
+            "study": "/study"
+          }
+        }
+      },
+      "args": [
+        {
+          "port": "observation",
+          "pointer": "/anchors",
+          "role": "anchors",
+          "quantity": "old_prompt_activation",
+          "estimator": "causal_decoder_terminal_state",
+          "unit": "scalar",
+          "rank": 2,
+          "axes": [
+            "anchor",
+            "feature"
+          ]
+        },
+        {
+          "port": "observation",
+          "pointer": "/queries",
+          "role": "queries",
+          "quantity": "new_prompt_activation",
+          "estimator": "causal_decoder_terminal_state",
+          "unit": "scalar",
+          "rank": 2,
+          "axes": [
+            "train",
+            "feature"
+          ]
+        },
+        {
+          "port": "observation",
+          "pointer": "/relativeCutoff",
+          "role": "relativeCutoff",
+          "quantity": "svd_relative_threshold",
+          "estimator": "causal_decoder_terminal_state",
+          "unit": "scalar",
+          "rank": 0,
+          "axes": []
+        }
+      ],
+      "output": {
+        "schema": "research.decoder_row_span_residual/1",
+        "quantity": "prompt_activation_outside_old_span",
+        "estimator": "truncated_svd",
+        "unit": "scalar",
+        "rank": 2,
+        "axes": [
+          "train",
+          "feature"
+        ]
+      }
+    },
+    {
+      "id": "math.decoder_forgetting_forecast",
+      "formula": "decoder_forgetting_forecast",
+      "ports": {
+        "observation": {
+          "schema": "research.decoder_observation/1",
+          "subject_pointer": "/subject",
+          "context_pointers": {
+            "study": "/study"
+          }
+        },
+        "projection": {
+          "schema": "research.decoder_row_span_residual/1",
+          "subject_pointer": "/subject",
+          "context_pointers": {
+            "study": "/context/study"
+          },
+          "source_digests": {
+            "observation": "/lineage/inputs/observation/digest"
+          }
+        }
+      },
+      "args": [
+        {
+          "port": "observation",
+          "pointer": "/candidates",
+          "role": "candidates",
+          "quantity": "old_prompt_activation",
+          "estimator": "causal_decoder_terminal_state",
+          "unit": "scalar",
+          "rank": 2,
+          "axes": [
+            "candidate",
+            "feature"
+          ]
+        },
+        {
+          "port": "projection",
+          "pointer": "/value",
+          "role": "projected_features",
+          "quantity": "prompt_activation_outside_old_span",
+          "estimator": "truncated_svd",
+          "unit": "scalar",
+          "rank": 2,
+          "axes": [
+            "train",
+            "feature"
+          ]
+        },
+        {
+          "port": "observation",
+          "pointer": "/logitSteps",
+          "role": "logitSteps",
+          "quantity": "logit_score_update",
+          "estimator": "causal_decoder_terminal_state",
+          "unit": "scalar",
+          "rank": 2,
+          "axes": [
+            "train",
+            "action"
+          ]
+        },
+        {
+          "port": "observation",
+          "pointer": "/candidateLogits",
+          "role": "candidateLogits",
+          "quantity": "old_prompt_logits",
+          "estimator": "causal_decoder_terminal_state",
+          "unit": "scalar",
+          "rank": 2,
+          "axes": [
+            "candidate",
+            "action"
+          ]
+        },
+        {
+          "port": "observation",
+          "pointer": "/accepts",
+          "role": "accepts",
+          "quantity": "old_answer_one_hot",
+          "estimator": "causal_decoder_terminal_state",
+          "unit": "scalar",
+          "rank": 2,
+          "axes": [
+            "candidate",
+            "action"
+          ]
+        }
+      ],
+      "output": {
+        "schema": "research.decoder_forgetting_forecast/1",
+        "quantity": "old_task_log_probability_loss",
+        "estimator": "fixed_head_update_counterfactual",
+        "unit": "scalar",
+        "rank": 1,
+        "axes": [
+          "candidate"
+        ]
+      }
+    },
+    {
+      "id": "math.decoder_conditional_distribution",
+      "formula": "decoder_conditional_distribution",
+      "ports": {
+        "observation": {
+          "schema": "research.decoder_observation/1",
+          "subject_pointer": "/subject",
+          "context_pointers": {
+            "study": "/study"
+          }
+        }
+      },
+      "args": [
+        {
+          "port": "observation",
+          "pointer": "/logits",
+          "role": "logits",
+          "quantity": "new_prompt_logits",
+          "estimator": "causal_decoder_terminal_state",
+          "unit": "scalar",
+          "rank": 1,
+          "axes": [
+            "action"
+          ]
+        },
+        {
+          "port": "observation",
+          "pointer": "/accepted",
+          "role": "accepted",
+          "quantity": "action_event_membership",
+          "estimator": "causal_decoder_terminal_state",
+          "unit": "scalar",
+          "rank": 1,
+          "axes": [
+            "action"
+          ]
+        }
+      ],
+      "output": {
+        "schema": "research.decoder_conditional_distribution/1",
+        "quantity": "conditional_action_probability",
+        "estimator": "event_conditioning",
+        "unit": "scalar",
+        "rank": 1,
+        "axes": [
+          "action"
+        ]
+      }
+    },
+    {
+      "id": "math.decoder_next_probabilities",
+      "formula": "decoder_next_probabilities",
+      "ports": {
+        "observation": {
+          "schema": "research.decoder_observation/1",
+          "subject_pointer": "/subject",
+          "context_pointers": {
+            "study": "/study"
+          }
+        }
+      },
+      "args": [
+        {
+          "port": "observation",
+          "pointer": "/logits",
+          "role": "logits",
+          "quantity": "generated_prefix_logits",
+          "estimator": "causal_decoder_terminal_state",
+          "unit": "scalar",
+          "rank": 1,
+          "axes": [
+            "action"
+          ]
+        }
+      ],
+      "output": {
+        "schema": "research.decoder_next_probabilities/1",
+        "quantity": "next_action_probabilities",
+        "estimator": "categorical_softmax",
+        "unit": "scalar",
+        "rank": 1,
+        "axes": [
+          "action"
+        ]
+      }
+    }
+  ]
+}

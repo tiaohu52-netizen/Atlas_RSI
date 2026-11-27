@@ -1,0 +1,380 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "AbstractionSpec": {
+      "description": "抽象对齐读数（`abstraction_check` 输入）。",
+      "properties": {
+        "high_readouts": {
+          "default": [],
+          "description": "高层因果模型读数。",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "low_readouts": {
+          "default": [],
+          "description": "低层模型对齐干预读数。",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "tol": {
+          "description": "对齐容差。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "tol"
+      ],
+      "type": "object"
+    },
+    "ControlSpec": {
+      "description": "控制参照与不确定度（verdict 前提）。缺失 ⇒ reference/uncertainty 诚实为 Missing/Undetermined。",
+      "properties": {
+        "ci_hi": {
+          "description": "95% CI 上界。",
+          "format": "double",
+          "type": "number"
+        },
+        "ci_lo": {
+          "description": "95% CI 下界。",
+          "format": "double",
+          "type": "number"
+        },
+        "control_value": {
+          "description": "控制干预读数。",
+          "format": "double",
+          "type": "number"
+        },
+        "method": {
+          "description": "CI 方法（可选）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "null_half_width": {
+          "description": "零假设半宽（来自控制测量，不是常量）。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "ci_hi",
+        "ci_lo",
+        "control_value",
+        "null_half_width"
+      ],
+      "type": "object"
+    },
+    "EffectTriple": {
+      "description": "效应三元组（`decompose` 输入）。",
+      "properties": {
+        "direct": {
+          "description": "自然直接效应 `NDE`。",
+          "format": "double",
+          "type": "number"
+        },
+        "indirect": {
+          "description": "自然间接效应 `NIE`。",
+          "format": "double",
+          "type": "number"
+        },
+        "interaction_tol": {
+          "description": "交互余项容差；缺失 ⇒ `undetermined`（不补 0）。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "total": {
+          "description": "总效应 `TE`。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "direct",
+        "indirect",
+        "total"
+      ],
+      "type": "object"
+    },
+    "FaithfulnessSpec": {
+      "description": "忠实度输入（`circuit_faithfulness` 输入）。",
+      "properties": {
+        "circuit_effect": {
+          "description": "电路模型效应 `Y_circuit(src) - Y_circuit(base)`。",
+          "format": "double",
+          "type": "number"
+        },
+        "full_effect": {
+          "description": "完整模型效应 `Y_full(src) - Y_full(base)`。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "circuit_effect",
+        "full_effect"
+      ],
+      "type": "object"
+    },
+    "LinearCircuit": {
+      "description": "线性电路声明（闭式代数输入）：系数 + 干预量。缺失 ⇒ `needs_backend`。",
+      "properties": {
+        "a": {
+          "description": "`x -> m` 系数。",
+          "format": "double",
+          "type": "number"
+        },
+        "b": {
+          "description": "`x -> y` 直连系数。",
+          "format": "double",
+          "type": "number"
+        },
+        "c": {
+          "description": "`m -> y` 系数。",
+          "format": "double",
+          "type": "number"
+        },
+        "dx": {
+          "description": "干预量 `dx = x_src - x_base`。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "a",
+        "b",
+        "c",
+        "dx"
+      ],
+      "type": "object"
+    },
+    "PatchEdge": {
+      "description": "一条有向边 `src -> dst`。",
+      "properties": {
+        "dst": {
+          "description": "终点节点。",
+          "type": "string"
+        },
+        "src": {
+          "description": "起点节点。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "dst",
+        "src"
+      ],
+      "type": "object"
+    },
+    "PatchKind": {
+      "description": "patch 种类。",
+      "oneOf": [
+        {
+          "description": "节点互换：替换节点激活到所有下游（interchange intervention）。",
+          "enum": [
+            "node_interchange"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "路径特异：只替换 src 节点对 dst 边的贡献；冻结其它路径。",
+          "enum": [
+            "path_specific"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "PatchSpec": {
+      "description": "patch 声明。",
+      "properties": {
+        "base_input": {
+          "description": "clean 输入声明。",
+          "type": "string"
+        },
+        "edge": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/PatchEdge"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "`(src, dst)` 边：PathSpecific 必填；NodeInterchange 为 `None`。"
+        },
+        "kind": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/PatchKind"
+            }
+          ],
+          "description": "patch 种类。"
+        },
+        "source_input": {
+          "description": "counterfactual 输入声明。",
+          "type": "string"
+        },
+        "source_node": {
+          "description": "源节点。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "base_input",
+        "kind",
+        "source_input",
+        "source_node"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "请求（输入端口 `atlas.causal_effect_request/1`）。\n\n五个 operation 共用一份请求类型；每个 operation 只消费自己声明的字段，未声明 的字段保持 `None`。L1 身份八元组是任何效应读数的坐标前提，必须显式给出。",
+  "properties": {
+    "abstraction": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/AbstractionSpec"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "抽象对齐读数（`abstraction_check` 输入）。"
+    },
+    "artifacts": {
+      "default": [],
+      "description": "产物引用（provenance）。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "circuit": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/LinearCircuit"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "线性电路系数（闭式代数输入；缺失 ⇒ `needs_backend`）。"
+    },
+    "condition": {
+      "description": "L1 身份：条件。",
+      "type": "string"
+    },
+    "control": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/ControlSpec"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "控制参照与不确定度（verdict 前提）。"
+    },
+    "effects": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/EffectTriple"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "效应三元组（`decompose` 输入）。"
+    },
+    "estimator": {
+      "description": "L1 身份：估计量。",
+      "type": "string"
+    },
+    "faithfulness": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/FaithfulnessSpec"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "忠实度输入（`circuit_faithfulness` 输入）。"
+    },
+    "model": {
+      "description": "L1 身份：模型。",
+      "type": "string"
+    },
+    "patch": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/PatchSpec"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "patch 声明（node interchange / path specific）。"
+    },
+    "pathway": {
+      "description": "L1 身份：通路。",
+      "type": "string"
+    },
+    "quantity": {
+      "description": "L1 身份：量。",
+      "type": "string"
+    },
+    "readout_node": {
+      "description": "读出节点（patch/path 的读出位置）。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "scope": {
+      "description": "L1 身份：范围。",
+      "type": "string"
+    },
+    "seeds": {
+      "default": [],
+      "description": "随机种子（provenance）。",
+      "items": {
+        "format": "uint64",
+        "minimum": 0.0,
+        "type": "integer"
+      },
+      "type": "array"
+    },
+    "unit": {
+      "description": "L1 身份：单位。",
+      "type": "string"
+    },
+    "variable": {
+      "description": "L1 身份：变量。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "condition",
+    "estimator",
+    "model",
+    "pathway",
+    "quantity",
+    "scope",
+    "unit",
+    "variable"
+  ],
+  "title": "CausalEffectRequest",
+  "type": "object"
+}

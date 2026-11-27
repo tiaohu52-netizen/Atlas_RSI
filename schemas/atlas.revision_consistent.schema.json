@@ -1,0 +1,106 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "最大一致子集读数（`atlas.revision_consistent/1`）。",
+  "properties": {
+    "belief_size": {
+      "description": "保留子集的模型大小。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "belief_worlds": {
+      "description": "保留子集的模型世界。",
+      "items": {
+        "format": "uint",
+        "minimum": 0.0,
+        "type": "integer"
+      },
+      "type": "array"
+    },
+    "criterion": {
+      "description": "选择判据回显。",
+      "type": "string"
+    },
+    "exhaustive": {
+      "description": "枚举是否穷尽。",
+      "type": "boolean"
+    },
+    "gaps": {
+      "default": [],
+      "description": "具名缺口。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "kept": {
+      "description": "保留的承诺 id。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "kept_size": {
+      "description": "保留子集的大小。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "kept_tier_counts": {
+      "default": [],
+      "description": "tier-leximax 的保留计数向量（降序层级）。",
+      "items": {
+        "format": "uint32",
+        "minimum": 0.0,
+        "type": "integer"
+      },
+      "type": "array"
+    },
+    "provenance": {
+      "description": "输入来源与级别。"
+    },
+    "reason": {
+      "description": "非 ready 时必填。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "retracted": {
+      "description": "撤回的承诺 id。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "description": "产物 schema 标识。",
+      "type": "string"
+    },
+    "status": {
+      "description": "`ready` / `undetermined` / `needs_backend`。",
+      "type": "string"
+    },
+    "subsets_examined": {
+      "description": "检查的子集数。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "belief_size",
+    "belief_worlds",
+    "criterion",
+    "exhaustive",
+    "kept",
+    "kept_size",
+    "provenance",
+    "retracted",
+    "schema",
+    "status",
+    "subsets_examined"
+  ],
+  "title": "ConsistentReading",
+  "type": "object"
+}

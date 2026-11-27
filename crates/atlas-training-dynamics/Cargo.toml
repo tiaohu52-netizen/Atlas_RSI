@@ -1,0 +1,19 @@
+[package]
+name = "atlas-training-dynamics"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "已测训练轨迹的只读动力学反映：grokking 时滞、λ_max 相对 2/η 的稳定轨迹、neural collapse 几何、Hessian 谱摘要；不训练、不加载模型、只消费已测轨迹"
+
+[features]
+default = ["schema"]
+schema = ["dep:schemars"]
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+schemars = { workspace = true, optional = true }
+
+[dev-dependencies]
+serde_json = { workspace = true }

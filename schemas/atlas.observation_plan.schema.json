@@ -1,0 +1,191 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "PlanItem": {
+      "additionalProperties": true,
+      "description": "一条观测计划项：量 × 通路 × 口径。\n\n计划项**必须参数化**（哪条通路、哪一层、什么口径）， 不能是\"现象名\" —— 否则换模型家族就得改代码（SELFMEASURE §3）。",
+      "properties": {
+        "axis": {
+          "default": [],
+          "description": "轴。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "computes": {
+          "description": "人话：怎么算。",
+          "type": "string"
+        },
+        "condition": {
+          "description": "数据条件 `D` 的 id；未指定表示声明默认条件。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "depends_on": {
+          "description": "依赖的前置量。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "estimator": {
+          "description": "估计器（口径的一部分）。",
+          "type": "string"
+        },
+        "invocation": {
+          "description": "同一通路在一次前向中的调用序号；缺省时要求该通路恰好调用一次。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "path": {
+          "description": "声明里写的通路模式（如 `attention-like:L`）。",
+          "type": "string"
+        },
+        "pathway_id": {
+          "description": "展开到的具体通路 id（如 `model.layers.3.attn`）。\n\n为空表示「模式没匹配到任何通路」⇒ 这一项是 `missing`。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "quantity": {
+          "description": "量的名字（如 `attn.entropy`）。",
+          "type": "string"
+        },
+        "reason": {
+          "description": "取不到时的原因。**必含「该通路不提供此量」**。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "scope": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Scope"
+            }
+          ],
+          "description": "作用域（口径的一部分）。"
+        },
+        "status": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/PlanStatus"
+            }
+          ],
+          "description": "状态。"
+        },
+        "unit": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Unit"
+            }
+          ],
+          "description": "单位。"
+        },
+        "variable": {
+          "description": "变量 `A` 的 id；未指定表示基座。",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "computes",
+        "estimator",
+        "path",
+        "quantity",
+        "scope",
+        "status",
+        "unit"
+      ],
+      "type": "object"
+    },
+    "PlanStatus": {
+      "description": "计划项的状态。",
+      "oneOf": [
+        {
+          "description": "可以执行。",
+          "enum": [
+            "ready"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "*取不到**：声明了，但该通路不提供此量。",
+          "enum": [
+            "missing"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "Scope": {
+      "type": "string"
+    },
+    "Unit": {
+      "type": "string"
+    }
+  },
+  "description": "观测计划产物：`atlas.observation_plan/1`。\n\n这是 Rust 控制面交给 Python 通用执行器的**唯一**计划格式。 `items` 与 `dropped` 都保留：预算截断必须看得见（SELFMEASURE §3）。",
+  "properties": {
+    "dropped": {
+      "description": "被预算截掉的项。",
+      "items": {
+        "$ref": "#/definitions/PlanItem"
+      },
+      "type": "array"
+    },
+    "items": {
+      "description": "计划项（依赖序在前）。",
+      "items": {
+        "$ref": "#/definitions/PlanItem"
+      },
+      "type": "array"
+    },
+    "model": {
+      "default": "",
+      "description": "声明里的模型 spec（计划要发给谁）。",
+      "type": "string"
+    },
+    "n_items": {
+      "description": "本轮计划项总数。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "n_missing": {
+      "description": "缺失项数（`status == missing`）。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "n_ready": {
+      "description": "可执行项数。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "schema": {
+      "default": "atlas.observation_plan/1",
+      "description": "格式版本（`atlas.observation_plan/1`）。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "items",
+    "n_items",
+    "n_missing",
+    "n_ready"
+  ],
+  "title": "ObservationPlan",
+  "type": "object"
+}

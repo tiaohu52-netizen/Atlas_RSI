@@ -1,0 +1,214 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "definitions": {
+    "DevObservation": {
+      "additionalProperties": false,
+      "properties": {
+        "conflict": {
+          "type": "boolean"
+        },
+        "decision": {
+          "format": "int8",
+          "type": "integer"
+        },
+        "index": {
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "missed": {
+          "type": "boolean"
+        },
+        "score": {
+          "format": "double",
+          "type": "number"
+        },
+        "task_value": {
+          "format": "int8",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "conflict",
+        "decision",
+        "index",
+        "missed",
+        "score",
+        "task_value"
+      ],
+      "type": "object"
+    },
+    "ProbeRequest": {
+      "additionalProperties": false,
+      "properties": {
+        "batch_examples": {
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "candidates": {
+          "items": {
+            "$ref": "#/definitions/Prompt"
+          },
+          "type": "array"
+        },
+        "development": {
+          "items": {
+            "$ref": "#/definitions/Prompt"
+          },
+          "type": "array"
+        },
+        "hint_scale": {
+          "format": "double",
+          "type": "number"
+        },
+        "parent_state_id": {
+          "type": "string"
+        },
+        "parent_weights": {
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": "array"
+        },
+        "provenance": {
+          "type": "string"
+        },
+        "schema": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "batch_examples",
+        "candidates",
+        "development",
+        "hint_scale",
+        "parent_state_id",
+        "parent_weights",
+        "provenance",
+        "schema"
+      ],
+      "type": "object"
+    },
+    "ProbeWork": {
+      "additionalProperties": false,
+      "properties": {
+        "candidates_examined": {
+          "description": "Task labels read to identify candidate strata, not candidate model forwards.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "parent_forwards": {
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "proposed_examples": {
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "candidates_examined",
+        "parent_forwards",
+        "proposed_examples"
+      ],
+      "type": "object"
+    },
+    "Prompt": {
+      "additionalProperties": false,
+      "description": "Ordered writes, followed by a query and a separate terminal cue. Values/cues are ±1.",
+      "properties": {
+        "hint": {
+          "format": "int8",
+          "type": "integer"
+        },
+        "keys": {
+          "items": {
+            "format": "uint32",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "query": {
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "values": {
+          "items": {
+            "format": "int8",
+            "type": "integer"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "hint",
+        "keys",
+        "query",
+        "values"
+      ],
+      "type": "object"
+    }
+  },
+  "properties": {
+    "authority": {
+      "type": "string"
+    },
+    "indices": {
+      "description": "Index into the supplied ordered pool; no training is performed by this operation.",
+      "items": {
+        "format": "uint",
+        "minimum": 0.0,
+        "type": "integer"
+      },
+      "type": "array"
+    },
+    "observations": {
+      "description": "Each row is bound by index to `request.development` in input order.",
+      "items": {
+        "$ref": "#/definitions/DevObservation"
+      },
+      "type": "array"
+    },
+    "parent_state_id": {
+      "type": "string"
+    },
+    "proposal_digest": {
+      "type": "string"
+    },
+    "request": {
+      "$ref": "#/definitions/ProbeRequest"
+    },
+    "request_digest": {
+      "type": "string"
+    },
+    "schema": {
+      "type": "string"
+    },
+    "work": {
+      "$ref": "#/definitions/ProbeWork"
+    }
+  },
+  "required": [
+    "authority",
+    "indices",
+    "observations",
+    "parent_state_id",
+    "proposal_digest",
+    "request",
+    "request_digest",
+    "schema",
+    "work"
+  ],
+  "title": "SelectionProposal",
+  "type": "object"
+}

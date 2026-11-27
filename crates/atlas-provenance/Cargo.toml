@@ -1,0 +1,14 @@
+[package]
+name = "atlas-provenance"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "身份与见证解析：引用 → 身份/强度/见证；同名不证明同一，短哈希不升级为完整权重身份，缺见证只能 unknown"
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+schemars = { workspace = true }
+sha2 = { workspace = true }
+hex = { workspace = true }

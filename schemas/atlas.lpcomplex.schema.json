@@ -1,0 +1,73 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "读数（产物 `atlas.lpcomplex/1`）。",
+  "properties": {
+    "duality_gap": {
+      "description": "对偶间隙 `c^T x − b^T y`。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "ill_conditioned": {
+      "description": "是否病态（`cond > 1/u`）。",
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "interior_point_complexity": {
+      "description": "内点法复杂度 `√n·L`。",
+      "format": "double",
+      "type": "number"
+    },
+    "klee_minty_worst_case": {
+      "description": "Klee–Minty 最坏情形迭代数 `2^n`。",
+      "format": "double",
+      "type": "number"
+    },
+    "n": {
+      "description": "变量数。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "provenance": {
+      "description": "输入来源与级别。"
+    },
+    "reason": {
+      "description": "非 ready 时必填。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "renegar_condition": {
+      "description": "Renegar 条件数（调用方声明）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "产物 schema 标识。",
+      "type": "string"
+    },
+    "status": {
+      "description": "`ready` / `missing` / `undetermined` / `needs_backend`。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "interior_point_complexity",
+    "klee_minty_worst_case",
+    "n",
+    "provenance",
+    "schema",
+    "status"
+  ],
+  "title": "LpComplex",
+  "type": "object"
+}

@@ -1,0 +1,554 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "OpenName": {
+      "type": "string"
+    },
+    "Scope": {
+      "type": "string"
+    },
+    "Unit": {
+      "type": "string"
+    },
+    "UnitBoundary": {
+      "description": "Declared boundary of a unit.",
+      "properties": {
+        "bypass_undeclared": {
+          "default": false,
+          "description": "Whether an unobserved bypass may exist.",
+          "type": "boolean"
+        },
+        "bypasses": {
+          "default": [],
+          "description": "Known bypass unit/node ids.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "downstream_units": {
+          "default": [],
+          "description": "Downstream unit ids.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "in_ports": {
+          "default": [],
+          "description": "Input ports.",
+          "items": {
+            "$ref": "#/definitions/UnitPort"
+          },
+          "type": "array"
+        },
+        "out_ports": {
+          "default": [],
+          "description": "Output ports.",
+          "items": {
+            "$ref": "#/definitions/UnitPort"
+          },
+          "type": "array"
+        },
+        "upstream_units": {
+          "default": [],
+          "description": "Upstream unit ids.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "UnitBudget": {
+      "description": "Optional unit budget and coverage declaration.",
+      "properties": {
+        "coverage_fraction": {
+          "description": "Estimated input coverage.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "failure_domain": {
+          "description": "Known failure domain.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "max_observations": {
+          "description": "Maximum observations.",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "uncertainty_bound": {
+          "description": "Declared uncertainty bound.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "UnitDecl": {
+      "description": "A local unit of the model: region + input domain + history + observation functional.",
+      "properties": {
+        "boundary": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/UnitBoundary"
+            }
+          ],
+          "description": "Declared boundary."
+        },
+        "budget": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/UnitBudget"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Optional budget."
+        },
+        "history_window": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/OpenName"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "History window (open name)."
+        },
+        "id": {
+          "description": "Stable unit id.",
+          "type": "string"
+        },
+        "input_domain": {
+          "description": "Input domain (condition id or explicit declaration).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "kind": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/OpenName"
+            }
+          ],
+          "description": "Open kind (structure/state/process/function/domain/implementation/...)."
+        },
+        "label": {
+          "description": "Human label; not part of identity.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "meta": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "Open metadata.",
+          "type": "object"
+        },
+        "observation_quantity": {
+          "description": "Observation quantity name.",
+          "type": "string"
+        },
+        "observation_unit": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Unit"
+            }
+          ],
+          "description": "Observation unit."
+        },
+        "region": {
+          "description": "Referenced node/parameter/vector ids.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "schema": {
+          "description": "Schema id.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "boundary",
+        "id",
+        "kind",
+        "observation_quantity",
+        "observation_unit",
+        "region",
+        "schema"
+      ],
+      "type": "object"
+    },
+    "UnitPort": {
+      "description": "One unit port.",
+      "properties": {
+        "id": {
+          "description": "Port id.",
+          "type": "string"
+        },
+        "schema": {
+          "description": "Value schema id.",
+          "type": "string"
+        },
+        "unit": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Unit"
+            }
+          ],
+          "description": "Unit of the value."
+        }
+      },
+      "required": [
+        "id",
+        "schema",
+        "unit"
+      ],
+      "type": "object"
+    },
+    "UnitResponse": {
+      "description": "The observed functional difference, when the baseline and signals exist.",
+      "properties": {
+        "provenance": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "Open provenance.",
+          "type": "object"
+        },
+        "reference": {
+          "description": "Baseline observation `Q(f_U)`.",
+          "format": "double",
+          "type": "number"
+        },
+        "uncertainty": {
+          "description": "Optional uncertainty.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "value": {
+          "description": "`Q(f_U ∘ I) − Q(f_U)`.",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "reference",
+        "value"
+      ],
+      "type": "object"
+    },
+    "UnitResult": {
+      "description": "Result of evaluating one local unit.",
+      "properties": {
+        "bypass_unresolved": {
+          "default": false,
+          "description": "Whether the unit declared an unobserved bypass.",
+          "type": "boolean"
+        },
+        "history_window": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/OpenName"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Declared history window, when one exists."
+        },
+        "identity": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/ValueIdentity"
+            }
+          ],
+          "description": "Full value identity. It is part of the result so downstream operations never have to re-derive an identity from a name."
+        },
+        "missing_baseline": {
+          "default": [],
+          "description": "Region ids without a measured baseline signal.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "missing_signals": {
+          "default": [],
+          "description": "Region ids without a measured current signal.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "provenance": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "Open provenance.",
+          "type": "object"
+        },
+        "reason": {
+          "description": "Why the result is not ok.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "region": {
+          "description": "Declared region at evaluation time.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "response": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/UnitResponse"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Response, only when the declared functional was actually evaluated."
+        },
+        "schema": {
+          "description": "Schema id.",
+          "type": "string"
+        },
+        "status": {
+          "description": "`ok` / `partial` / `needs_backend` / `undetermined` / `error`.",
+          "type": "string"
+        },
+        "unit_id": {
+          "description": "Unit id.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "identity",
+        "region",
+        "schema",
+        "status",
+        "unit_id"
+      ],
+      "type": "object"
+    },
+    "UnitTransport": {
+      "description": "Declared mapping between two units.",
+      "properties": {
+        "domain": {
+          "description": "Domain where the mapping is claimed.",
+          "type": "string"
+        },
+        "from_unit": {
+          "description": "Source unit id.",
+          "type": "string"
+        },
+        "id": {
+          "description": "Transport id.",
+          "type": "string"
+        },
+        "kind": {
+          "description": "Open kind (`identity` / `linear_map` / `rotation` / `learned` / ...).",
+          "type": "string"
+        },
+        "status": {
+          "description": "`proposed` / `validated` / `invalidated`.",
+          "type": "string"
+        },
+        "to_unit": {
+          "description": "Target unit id.",
+          "type": "string"
+        },
+        "tolerance": {
+          "description": "Declared tolerance.",
+          "format": "double",
+          "type": "number"
+        },
+        "validation_refs": {
+          "default": [],
+          "description": "Validation evidence references.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "domain",
+        "from_unit",
+        "id",
+        "kind",
+        "status",
+        "to_unit",
+        "tolerance"
+      ],
+      "type": "object"
+    },
+    "ValueIdentity": {
+      "description": "值的身份八元组；`quantity` 可在端口上留空，由终端输出命名。",
+      "properties": {
+        "condition": {
+          "description": "条件对象 id（C）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "corpus": {
+          "description": "语料对象 id（D）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "estimator": {
+          "description": "估计器 / 口径名；必须能指向可复跑的实现。\n\n设计 §2.3 的身份规则：这个字段可以写成**定义摘要**（`sha256:…`，由 IR 定义规范化算出）， 也可以只是一个名字。前者身份强度 `defined`，可以按摘要判定可比；后者是 `name_only`， 同名比较最多 `undetermined`——「同名不同义」不能当成可比。 [`ValueIdentity::estimator_identity`] 负责把这两种写法分开。",
+          "type": "string"
+        },
+        "frame": {
+          "description": "坐标帧 id；未知时不参与拒绝。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "model": {
+          "description": "模型对象 id（M）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "pathway": {
+          "default": "",
+          "description": "通路；空 = 模型级 / 与通路无关。",
+          "type": "string"
+        },
+        "quantity": {
+          "description": "量名；端口上可为空（由输出登记），输出身份上必须非空。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "scope": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Scope"
+            }
+          ],
+          "default": "n/a",
+          "description": "作用域。"
+        },
+        "task": {
+          "description": "任务对象 id（T）；未知时不参与拒绝。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "unit": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Unit"
+            }
+          ],
+          "description": "单位。"
+        },
+        "variable": {
+          "description": "变量对象 id（A）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "estimator",
+        "unit"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "Request to compare two unit responses through a declared transport.",
+  "properties": {
+    "result_a": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/UnitResult"
+        }
+      ],
+      "description": "Result A."
+    },
+    "result_b": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/UnitResult"
+        }
+      ],
+      "description": "Result B."
+    },
+    "schema": {
+      "description": "Schema id.",
+      "type": "string"
+    },
+    "transport": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/UnitTransport"
+        }
+      ],
+      "description": "Declared transport."
+    },
+    "unit_a": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/UnitDecl"
+        }
+      ],
+      "description": "Unit A."
+    },
+    "unit_b": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/UnitDecl"
+        }
+      ],
+      "description": "Unit B."
+    }
+  },
+  "required": [
+    "result_a",
+    "result_b",
+    "schema",
+    "transport",
+    "unit_a",
+    "unit_b"
+  ],
+  "title": "UnitTransportRequest",
+  "type": "object"
+}

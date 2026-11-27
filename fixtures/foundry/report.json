@@ -1,0 +1,263 @@
+{
+  "schema": "atlas.foundry_report/1",
+  "generator": "model_foundry.py",
+  "generator_version": "1",
+  "spec_digest": "sha256:e9da435e3482e287e43b7cdbcd2f7feb5b4b6b340c490f3110d53e348fb4d7ef",
+  "truth_digest": "sha256:c8e8f6ce0150b4c7588d6079f42e5bcc65e2723e627c01527ffdb8e43142d32f",
+  "cases": [
+    {
+      "case_id": "causal_head",
+      "mode": "planted",
+      "null_of": null,
+      "relationship": "planted_structure_recovery",
+      "sessions": [
+        "measurement-ae71a19a1d135294"
+      ],
+      "rows": [
+        {
+          "quantity": "layer0_attn_input_norm",
+          "location": "layer0.self_attn.o_proj/input",
+          "measured": 0.0,
+          "expected": 0.0,
+          "tolerance": 1e-06,
+          "tolerance_source": "causal_head#/meta/tolerances/zero_abs",
+          "status": "recovered",
+          "truth_ref": "fixtures/foundry/causal_head/truth.json#/rows/0",
+          "provenance": "measurement:measurement-ae71a19a1d135294#artifacts/attn0",
+          "evidence_surface": "worker_capture",
+          "session": "measurement-ae71a19a1d135294"
+        },
+        {
+          "quantity": "layer1_attn_input_norm",
+          "location": "layer1.self_attn.o_proj/input",
+          "measured": 0.020808956180574233,
+          "expected": 0.02080895508325182,
+          "tolerance": 0.0001,
+          "tolerance_source": "causal_head#/meta/tolerances/oracle_abs",
+          "status": "recovered",
+          "truth_ref": "fixtures/foundry/causal_head/truth.json#/rows/1",
+          "provenance": "measurement:measurement-ae71a19a1d135294#artifacts/attn1",
+          "evidence_surface": "worker_capture",
+          "session": "measurement-ae71a19a1d135294"
+        }
+      ],
+      "assessment": {
+        "request_id": "foundry.causal_head",
+        "envelope": "foundry.causal_head.envelope",
+        "id": "foundry.causal_head.assessment",
+        "status": "answerable",
+        "satisfied": [
+          "req_0",
+          "req_1"
+        ],
+        "missing": [],
+        "blocked": []
+      }
+    },
+    {
+      "case_id": "causal_head_null",
+      "mode": "null",
+      "null_of": "causal_head",
+      "relationship": "planted_structure_recovery",
+      "sessions": [
+        "measurement-3601685ec324b88d"
+      ],
+      "rows": [
+        {
+          "quantity": "layer0_attn_input_norm",
+          "location": "layer0_attn_input_norm",
+          "measured": 0.020809054614231607,
+          "expected": null,
+          "tolerance": null,
+          "tolerance_source": null,
+          "status": "undetermined",
+          "truth_ref": null,
+          "provenance": "measurement:measurement-3601685ec324b88d#artifacts/attn0",
+          "evidence_surface": "worker_capture",
+          "session": "measurement-3601685ec324b88d"
+        },
+        {
+          "quantity": "layer1_attn_input_norm",
+          "location": "layer1_attn_input_norm",
+          "measured": 0.02075351669108125,
+          "expected": null,
+          "tolerance": null,
+          "tolerance_source": null,
+          "status": "undetermined",
+          "truth_ref": null,
+          "provenance": "measurement:measurement-3601685ec324b88d#artifacts/attn1",
+          "evidence_surface": "worker_capture",
+          "session": "measurement-3601685ec324b88d"
+        }
+      ]
+    },
+    {
+      "case_id": "task_vector",
+      "mode": "planted",
+      "null_of": null,
+      "relationship": "planted_structure_recovery",
+      "sessions": [],
+      "rows": [
+        {
+          "quantity": "task_vector_top_singular_value",
+          "location": "planted.task_vector",
+          "measured": 3.0,
+          "expected": 3.0,
+          "tolerance": 1e-06,
+          "tolerance_source": "task_vector_task#/meta/tolerances/spectrum_abs",
+          "status": "recovered",
+          "truth_ref": "fixtures/foundry/task_vector/truth.json#/rows/0",
+          "provenance": "component:weights.spectrum#planted.task_vector",
+          "evidence_surface": "static_tensor",
+          "session": null
+        },
+        {
+          "quantity": "task_vector_second_singular_value",
+          "location": "planted.task_vector",
+          "measured": 0.0,
+          "expected": 0.0,
+          "tolerance": 1e-06,
+          "tolerance_source": "task_vector_task#/meta/tolerances/spectrum_abs",
+          "status": "recovered",
+          "truth_ref": "fixtures/foundry/task_vector/truth.json#/rows/1",
+          "provenance": "component:weights.spectrum#planted.task_vector",
+          "evidence_surface": "static_tensor",
+          "session": null
+        }
+      ],
+      "assessment": {
+        "request_id": "foundry.task_vector",
+        "envelope": "foundry.task_vector.envelope",
+        "id": "foundry.task_vector.assessment",
+        "status": "answerable",
+        "satisfied": [
+          "req_0",
+          "req_1"
+        ],
+        "missing": [],
+        "blocked": []
+      }
+    },
+    {
+      "case_id": "known_spectrum",
+      "mode": "planted",
+      "null_of": null,
+      "relationship": "planted_structure_recovery",
+      "sessions": [],
+      "rows": [
+        {
+          "quantity": "spectrum_top_singular_value",
+          "location": "planted.spectrum",
+          "measured": 5.0,
+          "expected": 5.0,
+          "tolerance": 1e-06,
+          "tolerance_source": "known_spectrum#/meta/tolerances/spectrum_abs",
+          "status": "recovered",
+          "truth_ref": "fixtures/foundry/known_spectrum/truth.json#/rows/0",
+          "provenance": "component:weights.spectrum#planted.spectrum",
+          "evidence_surface": "static_tensor",
+          "session": null
+        },
+        {
+          "quantity": "spectrum_second_singular_value",
+          "location": "planted.spectrum",
+          "measured": 0.0,
+          "expected": 0.0,
+          "tolerance": 1e-06,
+          "tolerance_source": "known_spectrum#/meta/tolerances/spectrum_abs",
+          "status": "recovered",
+          "truth_ref": "fixtures/foundry/known_spectrum/truth.json#/rows/1",
+          "provenance": "component:weights.spectrum#planted.spectrum",
+          "evidence_surface": "static_tensor",
+          "session": null
+        },
+        {
+          "quantity": "spectrum_large_top_singular_value",
+          "location": "planted.spectrum_large",
+          "measured": 5.0,
+          "expected": 5.0,
+          "tolerance": 1e-06,
+          "tolerance_source": "known_spectrum#/meta/tolerances/spectrum_abs",
+          "status": "recovered",
+          "truth_ref": "fixtures/foundry/known_spectrum/truth.json#/rows/2",
+          "provenance": "component:weights.spectrum#planted.spectrum_large",
+          "evidence_surface": "static_tensor",
+          "session": null
+        }
+      ],
+      "assessment": {
+        "request_id": "foundry.known_spectrum",
+        "envelope": "foundry.known_spectrum.envelope",
+        "id": "foundry.known_spectrum.assessment",
+        "status": "answerable",
+        "satisfied": [
+          "req_0",
+          "req_1",
+          "req_2"
+        ],
+        "missing": [],
+        "blocked": []
+      }
+    },
+    {
+      "case_id": "merge",
+      "mode": "planted",
+      "null_of": null,
+      "relationship": "planted_structure_recovery",
+      "sessions": [],
+      "rows": [
+        {
+          "quantity": "merge_delta_top_singular_value",
+          "location": "planted.merge_source",
+          "measured": 2.0,
+          "expected": 2.0,
+          "tolerance": 1e-06,
+          "tolerance_source": "merge_merged#/meta/tolerances/spectrum_abs",
+          "status": "recovered",
+          "truth_ref": "fixtures/foundry/merge/truth.json#/rows/0",
+          "provenance": "component:weights.spectrum#planted.merge_source",
+          "evidence_surface": "static_tensor",
+          "session": null
+        },
+        {
+          "quantity": "merge_delta_second_singular_value",
+          "location": "planted.merge_source",
+          "measured": 0.0,
+          "expected": 0.0,
+          "tolerance": 1e-06,
+          "tolerance_source": "merge_merged#/meta/tolerances/spectrum_abs",
+          "status": "recovered",
+          "truth_ref": "fixtures/foundry/merge/truth.json#/rows/1",
+          "provenance": "component:weights.spectrum#planted.merge_source",
+          "evidence_surface": "static_tensor",
+          "session": null
+        }
+      ],
+      "assessment": {
+        "request_id": "foundry.merge",
+        "envelope": "foundry.merge.envelope",
+        "id": "foundry.merge.assessment",
+        "status": "answerable",
+        "satisfied": [
+          "req_0",
+          "req_1"
+        ],
+        "missing": [],
+        "blocked": []
+      }
+    }
+  ],
+  "counts": {
+    "planted_cases": 4,
+    "null_cases": 1,
+    "rows": 11,
+    "recovered": 9,
+    "mismatch": 0,
+    "undetermined": 2,
+    "needs_backend": 0,
+    "refuted": 0,
+    "session_backed_rows": 4,
+    "no_session_rows": 7
+  },
+  "note": "种植真值回收；null 对照全 undetermined；4x4 谱如实 needs_backend；\nsession_backed_rows 只计真实前向回收的行，static_tensor 行不冒充执行证据"
+}

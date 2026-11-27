@@ -1,0 +1,412 @@
+{
+  "operation": "structure.pattern.match",
+  "id": "structure-producer-shaped-fixture",
+  "inputs": {
+    "graph": {
+      "kind": "inline",
+      "value": {
+        "schema": "atlas.model_graph/1",
+        "value": {
+          "schema": "atlas.model_graph/1",
+          "model_digest": "sha256:producer-shaped",
+          "axes": [
+            {
+              "len": 8,
+              "uses": 12
+            },
+            {
+              "len": 4,
+              "uses": 6
+            },
+            {
+              "len": 2,
+              "uses": 10
+            }
+          ],
+          "nodes": [
+            {
+              "id": "n0",
+              "kind": "constant",
+              "inputs": [],
+              "attrs": {
+                "role": "input",
+                "graph_name": "placeholder_0",
+                "target": "x",
+                "fx_kind": "placeholder"
+              },
+              "shape": [
+                2,
+                4,
+                8
+              ],
+              "origin": "placeholder_0"
+            },
+            {
+              "id": "n1",
+              "kind": "parameter",
+              "inputs": [],
+              "attrs": {
+                "param": "blocks.0.mix0",
+                "fx_kind": "get_attr"
+              },
+              "shape": [
+                8,
+                8
+              ],
+              "origin": "n1"
+            },
+            {
+              "id": "n2",
+              "kind": "parameter",
+              "inputs": [],
+              "attrs": {
+                "param": "blocks.0.mix1",
+                "fx_kind": "get_attr"
+              },
+              "shape": [
+                8,
+                8
+              ],
+              "origin": "n2"
+            },
+            {
+              "id": "n3",
+              "kind": "parameter",
+              "inputs": [],
+              "attrs": {
+                "param": "blocks.0.mix2",
+                "fx_kind": "get_attr"
+              },
+              "shape": [
+                8,
+                8
+              ],
+              "origin": "n3"
+            },
+            {
+              "id": "n4",
+              "kind": "contract",
+              "inputs": [
+                "n0",
+                "n1"
+              ],
+              "attrs": {
+                "op": "aten.mm.default",
+                "graph_name": "blocks.0.mix0",
+                "fx_kind": "call_function"
+              },
+              "shape": [
+                2,
+                4,
+                8
+              ],
+              "origin": "n4"
+            },
+            {
+              "id": "n5",
+              "kind": "contract",
+              "inputs": [
+                "n0",
+                "n2"
+              ],
+              "attrs": {
+                "op": "aten.mm.default",
+                "graph_name": "blocks.0.mix1",
+                "fx_kind": "call_function"
+              },
+              "shape": [
+                2,
+                4,
+                8
+              ],
+              "origin": "n5"
+            },
+            {
+              "id": "n6",
+              "kind": "contract",
+              "inputs": [
+                "n0",
+                "n3"
+              ],
+              "attrs": {
+                "op": "aten.mm.default",
+                "graph_name": "blocks.0.mix2",
+                "fx_kind": "call_function"
+              },
+              "shape": [
+                2,
+                4,
+                8
+              ],
+              "origin": "n6"
+            },
+            {
+              "id": "n7",
+              "kind": "contract",
+              "inputs": [
+                "n4",
+                "n5"
+              ],
+              "attrs": {
+                "op": "aten.matmul",
+                "graph_name": "blocks.0.hold"
+              },
+              "shape": [
+                2,
+                4,
+                4
+              ],
+              "origin": "n7"
+            },
+            {
+              "id": "n8",
+              "kind": "softmax",
+              "inputs": [
+                "n7"
+              ],
+              "attrs": {
+                "op": "aten.softmax"
+              },
+              "shape": [
+                2,
+                4,
+                4
+              ],
+              "origin": "n8"
+            },
+            {
+              "id": "n9",
+              "kind": "contract",
+              "inputs": [
+                "n8",
+                "n6"
+              ],
+              "attrs": {
+                "op": "aten.matmul",
+                "container": "blocks.0"
+              },
+              "shape": [
+                2,
+                4,
+                8
+              ],
+              "origin": "n9"
+            },
+            {
+              "id": "n10",
+              "kind": "element_wise",
+              "inputs": [
+                "n9",
+                "n1"
+              ],
+              "attrs": {
+                "op": "aten.add",
+                "container": "blocks.0"
+              },
+              "shape": [
+                2,
+                4,
+                8
+              ],
+              "origin": "n10"
+            },
+            {
+              "id": "n11",
+              "kind": "parameter",
+              "inputs": [],
+              "attrs": {
+                "param": "blocks.1.mix0",
+                "fx_kind": "get_attr"
+              },
+              "shape": [
+                8,
+                8
+              ],
+              "origin": "n11"
+            },
+            {
+              "id": "n12",
+              "kind": "parameter",
+              "inputs": [],
+              "attrs": {
+                "param": "blocks.1.mix1",
+                "fx_kind": "get_attr"
+              },
+              "shape": [
+                8,
+                8
+              ],
+              "origin": "n12"
+            },
+            {
+              "id": "n13",
+              "kind": "parameter",
+              "inputs": [],
+              "attrs": {
+                "param": "blocks.1.mix2",
+                "fx_kind": "get_attr"
+              },
+              "shape": [
+                8,
+                8
+              ],
+              "origin": "n13"
+            },
+            {
+              "id": "n14",
+              "kind": "contract",
+              "inputs": [
+                "n8",
+                "n11"
+              ],
+              "attrs": {
+                "op": "aten.mm.default",
+                "graph_name": "blocks.1.mix0",
+                "fx_kind": "call_function"
+              },
+              "shape": [
+                2,
+                4,
+                8
+              ],
+              "origin": "n14"
+            },
+            {
+              "id": "n15",
+              "kind": "contract",
+              "inputs": [
+                "n9",
+                "n12"
+              ],
+              "attrs": {
+                "op": "aten.mm.default",
+                "graph_name": "blocks.1.mix1",
+                "fx_kind": "call_function"
+              },
+              "shape": [
+                2,
+                4,
+                8
+              ],
+              "origin": "n15"
+            },
+            {
+              "id": "n16",
+              "kind": "contract",
+              "inputs": [
+                "n10",
+                "n13"
+              ],
+              "attrs": {
+                "op": "aten.mm.default",
+                "graph_name": "blocks.1.mix2",
+                "fx_kind": "call_function"
+              },
+              "shape": [
+                2,
+                4,
+                8
+              ],
+              "origin": "n16"
+            },
+            {
+              "id": "n17",
+              "kind": "contract",
+              "inputs": [
+                "n14",
+                "n15"
+              ],
+              "attrs": {
+                "op": "aten.matmul",
+                "graph_name": "blocks.1.hold"
+              },
+              "shape": [
+                2,
+                4,
+                4
+              ],
+              "origin": "n17"
+            },
+            {
+              "id": "n18",
+              "kind": "softmax",
+              "inputs": [
+                "n17"
+              ],
+              "attrs": {
+                "op": "aten.softmax"
+              },
+              "shape": [
+                2,
+                4,
+                4
+              ],
+              "origin": "n18"
+            },
+            {
+              "id": "n19",
+              "kind": "contract",
+              "inputs": [
+                "n18",
+                "n16"
+              ],
+              "attrs": {
+                "op": "aten.matmul",
+                "container": "blocks.1"
+              },
+              "shape": [
+                2,
+                4,
+                8
+              ],
+              "origin": "n19"
+            },
+            {
+              "id": "n20",
+              "kind": "element_wise",
+              "inputs": [
+                "n19",
+                "n10"
+              ],
+              "attrs": {
+                "op": "aten.add",
+                "container": "blocks.1"
+              },
+              "shape": [
+                2,
+                4,
+                8
+              ],
+              "origin": "n20"
+            }
+          ],
+          "parameters": [],
+          "buffers": [],
+          "missing": [
+            {
+              "what": "subgraph",
+              "expected": "模块树上的 opaque_block",
+              "found": "取不到对象"
+            }
+          ],
+          "dtype_default": "torch.float32"
+        }
+      }
+    },
+    "patterns": {
+      "kind": "inline",
+      "value": {
+        "schema": "atlas.pattern_set/1",
+        "value": {
+          "schema": "atlas.pattern_set/1",
+          "patterns": [],
+          "shipped": [
+            "attention_like",
+            "feed_forward_like",
+            "norm_like"
+          ]
+        }
+      }
+    }
+  }
+}

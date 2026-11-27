@@ -1,0 +1,43 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": true,
+  "description": "Measured per-coordinate categorical negative log probabilities under named temperatures.",
+  "properties": {
+    "class_count": {
+      "default": 0,
+      "description": "Class vocabulary cardinality.",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "log_base": {
+      "default": "",
+      "description": "Logarithm base (`\"e\"`).",
+      "type": "string"
+    },
+    "observations": {
+      "default": [],
+      "description": "Coordinate loss observations.",
+      "items": true,
+      "type": "array"
+    },
+    "schema": {
+      "description": "Contract schema ID (`atlas.expert_log_losses/1`).",
+      "type": "string"
+    },
+    "temperatures": {
+      "additionalProperties": {
+        "format": "double",
+        "type": "number"
+      },
+      "default": {},
+      "description": "Named positive temperatures.",
+      "type": "object"
+    }
+  },
+  "required": [
+    "schema"
+  ],
+  "title": "ExpertLogLosses",
+  "type": "object"
+}

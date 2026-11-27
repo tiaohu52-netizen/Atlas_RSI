@@ -1,0 +1,19 @@
+[package]
+name = "atlas-alignment-state"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "安全/对齐内态测量（X7）：带行为标签对比的方向估计、方向消融/加性 steering 效应、clean/trigger 条件差距与有限 probe 边界；零模型、零 payload、只测不判"
+
+[features]
+default = ["schema"]
+schema = ["dep:schemars"]
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+schemars = { workspace = true, optional = true }
+
+[dev-dependencies]
+serde_json = { workspace = true }

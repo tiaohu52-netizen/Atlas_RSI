@@ -1,0 +1,108 @@
+{
+  "source": "GGUF v2/v3 容器格式事实（ggml 类型号、struct 码、块量化布局、默认对齐、metadata 值类型号）。2026-11-03 由 PY-D 从 atlas_runtime/weights.py 的 _GGUF_SCALARS 与 atlas_runtime/weights_families.py 的 _FILE_TYPE/_QUANT_BLOCK/_w_value 类型号搬出：Python 侧不再持有类型名字面量（设计 docs/DESIGN_IR_AND_PYTHON_STANDARD_20261101.md §3.2 PY-5/PY-6；§2.5 目标段「名单是数据」）。",
+  "note": "本表说的是**容器自己怎么编码一个值**，不是模型内部对象的名字。读取器与写入器都从这里取格式码：字节宽度一律由 struct.calcsize 核对（不在数据里重复写死），量化张量的每块字节数 = nibble 字节 + 缩放因子宽度。缺这张表就是缺格式事实 ⇒ 具名报错，不退回硬编码。",
+  "magic": "GGUF",
+  "supported_versions": [
+    2,
+    3
+  ],
+  "string_type": 8,
+  "array_type": 9,
+  "array_element_type": 4,
+  "default_alignment": 32,
+  "value_types": [
+    {
+      "ggml_type": 0,
+      "struct_code": "B"
+    },
+    {
+      "ggml_type": 1,
+      "struct_code": "b"
+    },
+    {
+      "ggml_type": 2,
+      "struct_code": "H"
+    },
+    {
+      "ggml_type": 3,
+      "struct_code": "h"
+    },
+    {
+      "ggml_type": 4,
+      "struct_code": "I"
+    },
+    {
+      "ggml_type": 5,
+      "struct_code": "i"
+    },
+    {
+      "ggml_type": 6,
+      "struct_code": "f"
+    },
+    {
+      "ggml_type": 7,
+      "struct_code": "?"
+    },
+    {
+      "ggml_type": 10,
+      "struct_code": "Q"
+    },
+    {
+      "ggml_type": 11,
+      "struct_code": "q"
+    },
+    {
+      "ggml_type": 12,
+      "struct_code": "d"
+    }
+  ],
+  "metadata_value_types": {
+    "boolean": 0,
+    "uint32": 4,
+    "float32": 6,
+    "string": 8,
+    "array": 9,
+    "uint64": 10
+  },
+  "metadata_int_switch": {
+    "unsigned32_below": 4294967296
+  },
+  "tensor_types": [
+    {
+      "id": "f32",
+      "ggml_type": 0,
+      "element_struct": "f",
+      "note": "逐元素定宽：每元素 calcsize(element_struct) 字节"
+    },
+    {
+      "id": "f16",
+      "ggml_type": 1,
+      "element_struct": "e"
+    },
+    {
+      "id": "q4_0",
+      "ggml_type": 2,
+      "block_elements": 32,
+      "nibble_bytes": 16,
+      "scale_struct": "e",
+      "note": "块量化：每 32 个值 = 16 字节 nibble + 一个 fp16 缩放因子；行长（ne[0]）必须能被 block_elements 整除，否则该张量按 quant_fallback 落回定宽类型"
+    },
+    {
+      "id": "bf16",
+      "ggml_type": 30,
+      "element_struct": "u2",
+      "note": "每元素 2 字节小端无符号；解码 = uint16 << 16 后按 float32 读",
+      "bf16_shift": true
+    },
+    {
+      "id": "q8_0",
+      "ggml_type": 8,
+      "block_elements": 32,
+      "quant_struct": "b",
+      "scale_struct": "e",
+      "note": "块量化：每 32 个值 = 32 字节 int8 + 一个 fp16 缩放因子；行长必须能被 block_elements 整除",
+      "scale_first": true
+    }
+  ],
+  "quant_fallback": "f32"
+}

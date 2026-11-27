@@ -1,0 +1,52 @@
+{
+  "schema": "atlas.computation/2",
+  "id": "ir.model_metrics.l2",
+  "meta": {
+    "doc_role": "spec",
+    "purpose": "原 Python 指标 DSL 的 ``l2``（‖x‖₂）改写成**按公式名引用的 IR 公式**：slice_norm。这里带的载荷是一份可复核样例（x=(3,4) ⇒ 5），用来证明这条 IR 现在就能被 atlas 求值；真实读数由 worker/后端在同一节点上换掉 input 的 tensor 引用。",
+    "note": "算术只有一份，在 crates/atlas-formula/formulas/slice.atlas 的 `slice_norm<u>(x: u[]) -> u = sqrt(sum(x .* x))`。本文档不重述它，只按名字引用。",
+    "replaces": "atlas_runtime/selfdirect.py:_l2（已删除，PY-4）",
+    "source_design": "docs/DESIGN_IR_AND_PYTHON_STANDARD_20261101.md §3.2 PY-4 / §5 阶段 3"
+  },
+  "objects": [
+    {
+      "id": "M",
+      "kind": "model",
+      "identity": {"architecture": "unspecified", "readout": "sample-vector"},
+      "visibility": "white"
+    }
+  ],
+  "inputs": [
+    {
+      "id": "x.sample",
+      "role": "readout",
+      "object": "M",
+      "unit": "scalar",
+      "value": [3, 4],
+      "meta": {"why": "样例载荷；证明公式名引用可求值，不是把 3/4 当成模型事实"}
+    }
+  ],
+  "nodes": [
+    {
+      "id": "l2.x",
+      "op": "atlas.slice_norm",
+      "level": "l2",
+      "args": [{"port": "x", "input": "x.sample"}],
+      "outputs": [
+        {"name": "n", "identity": {"unit": "scalar", "estimator": "atlas.slice_norm", "model": "M"}}
+      ]
+    }
+  ],
+  "outputs": [
+    {
+      "id": "o.l2",
+      "node": "l2.x",
+      "port": "n",
+      "quantity": "l2",
+      "scope": "n/a",
+      "unit": "scalar",
+      "estimator": "atlas.slice_norm",
+      "model": "M"
+    }
+  ]
+}

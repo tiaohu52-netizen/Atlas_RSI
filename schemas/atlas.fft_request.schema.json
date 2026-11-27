@@ -1,0 +1,25 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "请求（输入端口 `atlas.fft_request/1`）。",
+  "properties": {
+    "n": {
+      "description": "维数 `n`。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "rate_constant": {
+      "description": "谱方法指数率常数 `c`（缺省不报指数收敛率）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "n"
+  ],
+  "title": "FftRequest",
+  "type": "object"
+}

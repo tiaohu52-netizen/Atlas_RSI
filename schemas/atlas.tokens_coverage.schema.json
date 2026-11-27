@@ -1,0 +1,201 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "BigramCount": {
+      "description": "一个 bigram 的计数。",
+      "properties": {
+        "a": {
+          "description": "前一个 token。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "b": {
+          "description": "后一个 token。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "count": {
+          "description": "出现次数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "a",
+        "b",
+        "count"
+      ],
+      "type": "object"
+    },
+    "Comparison": {
+      "description": "训练集 vs 留出集的覆盖比较。",
+      "properties": {
+        "holdout_unseen_in_train": {
+          "description": "留出集出现、训练集从未出现的不同 token 数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "holdout_unseen_rate": {
+          "description": "上述数量 / 留出集不同 token 数（分母为 0 时为 0）。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "holdout_unseen_in_train",
+        "holdout_unseen_rate"
+      ],
+      "type": "object"
+    },
+    "SplitStats": {
+      "description": "单个切分（train / holdout）的统计。",
+      "properties": {
+        "files": {
+          "description": "输入流（文件）个数；bigram 在文件边界处断开。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "hapax_count": {
+          "description": "只出现一次的 token 数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "hapax_ratio": {
+          "description": "hapax_count / n_unique（n_unique=0 时为 0）。",
+          "format": "double",
+          "type": "number"
+        },
+        "n_bigrams": {
+          "description": "bigram 总数（跨文件不连，故 = Σ(len(file)-1)）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "n_tokens": {
+          "description": "token 总数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "n_unique": {
+          "description": "不同 token 数（type 数）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "top_bigram_share": {
+          "description": "最高频 bigram 占全部 bigram 的比例。",
+          "format": "double",
+          "type": "number"
+        },
+        "top_bigrams": {
+          "description": "高频 bigram（降序，同频按 a,b 升序）。",
+          "items": {
+            "$ref": "#/definitions/BigramCount"
+          },
+          "type": "array"
+        },
+        "top_tokens": {
+          "description": "高频 token（降序，同频按 id 升序）。",
+          "items": {
+            "$ref": "#/definitions/TokenCount"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "files",
+        "hapax_count",
+        "hapax_ratio",
+        "n_bigrams",
+        "n_tokens",
+        "n_unique",
+        "top_bigram_share",
+        "top_bigrams",
+        "top_tokens"
+      ],
+      "type": "object"
+    },
+    "TokenCount": {
+      "description": "一个 token 的计数。",
+      "properties": {
+        "count": {
+          "description": "出现次数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "id": {
+          "description": "token id。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "count",
+        "id"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "完整覆盖报告。",
+  "properties": {
+    "comparison": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Comparison"
+        }
+      ],
+      "description": "覆盖比较。"
+    },
+    "holdout": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/SplitStats"
+        }
+      ],
+      "description": "留出流统计。"
+    },
+    "schema": {
+      "description": "schema 标识。",
+      "type": "string"
+    },
+    "top_k": {
+      "description": "top-k 的 k。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "train": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/SplitStats"
+        }
+      ],
+      "description": "训练流统计。"
+    },
+    "vocab_size": {
+      "description": "词表大小。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "comparison",
+    "holdout",
+    "schema",
+    "top_k",
+    "train",
+    "vocab_size"
+  ],
+  "title": "CoverageReport",
+  "type": "object"
+}

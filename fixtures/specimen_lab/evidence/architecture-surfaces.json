@@ -1,0 +1,1532 @@
+{
+  "method": "Windows CPU, seeded constructed weights. Before uses the existing exploration worker; after uses native agent research. Direct comparisons are source-model outputs at the exact inputs and coordinates, including held-out observations. Frozen audit errors measure predictions by the fitted model and are separate.",
+  "software": {
+    "torch": "2.8.0+cpu",
+    "transformers": "5.12.1",
+    "onnx": "1.22.0",
+    "numpy": "2.4.6",
+    "safetensors": "0.8.0"
+  },
+  "reproduce": "python -m examples.study_architecture_surfaces --atlas PATH --out NEW_DIRECTORY --with-onnx",
+  "before": {
+    "mlp.artifact": {
+      "target": "model",
+      "calls": 24,
+      "outcome": null,
+      "readout": {
+        "path": [],
+        "shape": [
+          1,
+          3
+        ],
+        "last_position": false,
+        "indices": [
+          0,
+          1,
+          2
+        ]
+      },
+      "axes": [
+        "samples[0]",
+        "samples[1]",
+        "samples[2]",
+        "samples[3]",
+        "samples[4]"
+      ],
+      "error": null
+    },
+    "mtp.artifact": {
+      "target": "model",
+      "calls": 24,
+      "outcome": null,
+      "readout": {
+        "path": [
+          "offset_1"
+        ],
+        "shape": [
+          1,
+          5,
+          11
+        ],
+        "last_position": false,
+        "indices": [
+          0,
+          3,
+          7,
+          10,
+          14,
+          18,
+          21,
+          25,
+          28,
+          32,
+          36,
+          39,
+          43,
+          46,
+          50,
+          54
+        ]
+      },
+      "axes": [
+        "symbols[0]",
+        "symbols[1]",
+        "symbols[2]",
+        "symbols[3]",
+        "symbols[4]"
+      ],
+      "error": null
+    },
+    "multimodal.artifact": {
+      "target": null,
+      "calls": 6,
+      "outcome": "undetermined",
+      "readout": null,
+      "axes": null,
+      "error": "needs_backend: two input examples or an experiment surface for forward('codes', 'field')"
+    },
+    "portable.graph": {
+      "target": null,
+      "calls": 0,
+      "outcome": "undetermined",
+      "readout": null,
+      "axes": null,
+      "error": null
+    },
+    "precision.artifact": {
+      "target": "model",
+      "calls": 24,
+      "outcome": null,
+      "readout": {
+        "path": [
+          "products"
+        ],
+        "shape": [
+          5
+        ],
+        "last_position": false,
+        "indices": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "axes": [
+        "x[0]"
+      ],
+      "error": null
+    },
+    "vision.artifact": {
+      "target": null,
+      "calls": 6,
+      "outcome": "undetermined",
+      "readout": null,
+      "axes": null,
+      "error": "needs_backend: two input examples or an experiment surface for forward('plane',)"
+    }
+  },
+  "before_hf_precision": {
+    "original": [
+      "torch.bfloat16",
+      "torch.float32"
+    ],
+    "loaded": [
+      "torch.bfloat16"
+    ],
+    "mismatched_names": [
+      "embeddings.LayerNorm.weight",
+      "embeddings.LayerNorm.bias",
+      "encoder.layer.0.attention.output.LayerNorm.weight",
+      "encoder.layer.0.attention.output.LayerNorm.bias",
+      "encoder.layer.0.output.LayerNorm.weight",
+      "encoder.layer.0.output.LayerNorm.bias"
+    ],
+    "response_error": 0.00390625
+  },
+  "native": {
+    "seed": 23,
+    "device": "cpu",
+    "trials": 24,
+    "torch": "2.8.0+cpu",
+    "cases": {
+      "mlp": {
+        "adapter": "torchscript",
+        "target": "model",
+        "calls": 24,
+        "raw_sha256": "4a8c501bb34d49568a8d3ca6b4f026970a8e19beed67bfa839b5a71c019945d2",
+        "axes": [
+          "samples[0]",
+          "samples[1]",
+          "samples[2]",
+          "samples[3]",
+          "samples[4]"
+        ],
+        "inputs": {
+          "samples": {
+            "dtype": "torch.float32",
+            "path": [
+              "samples"
+            ],
+            "shape": [
+              1,
+              5
+            ],
+            "values": [
+              [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            ]
+          }
+        },
+        "input_source": "accepted runtime input probe",
+        "leaves": [
+          {
+            "dtype": "torch.float32",
+            "indices": [
+              0,
+              1,
+              2
+            ],
+            "last_position": false,
+            "offset": 0,
+            "path": [],
+            "shape": [
+              1,
+              3
+            ]
+          }
+        ],
+        "direct_comparisons": 23,
+        "max_direct_error": 0.0,
+        "storage": {
+          "torch.float32": {
+            "elements": 66,
+            "parameters": 4
+          }
+        },
+        "external": null,
+        "frozen_audit": 0.03724923895522751,
+        "replay": {
+          "consistent": true,
+          "fitting_readouts": 21,
+          "frozen_forecasts": 2,
+          "max_fitting_error": 2.7755575615628914e-17,
+          "max_forecast_difference": 0.0,
+          "specimen_forward_calls": 23
+        }
+      },
+      "mtp": {
+        "adapter": "torchscript",
+        "target": "model",
+        "calls": 7,
+        "raw_sha256": "6ca5746ae0002e49a7818dd1b2b2b523b174ef3e4b0b6d7dbbfb048498b9ec4a",
+        "axes": [
+          "symbols[0]",
+          "symbols[1]"
+        ],
+        "inputs": {
+          "symbols": {
+            "dtype": "torch.int64",
+            "path": [
+              "symbols"
+            ],
+            "shape": [
+              1,
+              2
+            ],
+            "values": [
+              [
+                0,
+                0
+              ]
+            ]
+          }
+        },
+        "input_source": "accepted runtime input probe",
+        "leaves": [
+          {
+            "dtype": "torch.float32",
+            "indices": [
+              0,
+              4,
+              8,
+              12,
+              16,
+              21
+            ],
+            "last_position": false,
+            "offset": 0,
+            "path": [
+              "offset_1"
+            ],
+            "shape": [
+              1,
+              2,
+              11
+            ]
+          },
+          {
+            "dtype": "torch.float32",
+            "indices": [
+              0,
+              5,
+              10,
+              15,
+              21
+            ],
+            "last_position": false,
+            "offset": 6,
+            "path": [
+              "offset_2"
+            ],
+            "shape": [
+              1,
+              2,
+              11
+            ]
+          },
+          {
+            "dtype": "torch.float32",
+            "indices": [
+              0,
+              5,
+              10,
+              15,
+              21
+            ],
+            "last_position": false,
+            "offset": 11,
+            "path": [
+              "offset_3"
+            ],
+            "shape": [
+              1,
+              2,
+              11
+            ]
+          }
+        ],
+        "direct_comparisons": 6,
+        "max_direct_error": 0.0,
+        "storage": {
+          "torch.float32": {
+            "elements": 343,
+            "parameters": 13
+          }
+        },
+        "external": null,
+        "frozen_audit": null,
+        "replay": {
+          "consistent": true,
+          "fitting_readouts": 6,
+          "frozen_forecasts": 0,
+          "max_fitting_error": 0.0,
+          "max_forecast_difference": null,
+          "specimen_forward_calls": 6
+        }
+      },
+      "vision": {
+        "adapter": "torchscript",
+        "target": "model",
+        "calls": 24,
+        "raw_sha256": "5b19b15597a58d5eb3630195c5eae75317c7cd2cb22855af36bb56c22823a052",
+        "axes": [
+          "plane[2]",
+          "plane[16]",
+          "plane[24]",
+          "plane[26]",
+          "plane[32]"
+        ],
+        "inputs": {
+          "plane": {
+            "dtype": "torch.float32",
+            "path": [
+              "plane"
+            ],
+            "shape": [
+              1,
+              3,
+              4,
+              4
+            ],
+            "values": [
+              [
+                [
+                  [
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0
+                  ]
+                ],
+                [
+                  [
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0
+                  ]
+                ],
+                [
+                  [
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0
+                  ]
+                ]
+              ]
+            ]
+          }
+        },
+        "input_source": "accepted runtime input probe",
+        "leaves": [
+          {
+            "dtype": "torch.float32",
+            "indices": [
+              0,
+              1,
+              3,
+              5,
+              7,
+              9,
+              11,
+              13,
+              15,
+              17,
+              19
+            ],
+            "last_position": false,
+            "offset": 0,
+            "path": [
+              "patches"
+            ],
+            "shape": [
+              1,
+              4,
+              5
+            ]
+          },
+          {
+            "dtype": "torch.float32",
+            "indices": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "last_position": false,
+            "offset": 11,
+            "path": [
+              "pooled"
+            ],
+            "shape": [
+              1,
+              5
+            ]
+          }
+        ],
+        "direct_comparisons": 23,
+        "max_direct_error": 0.0,
+        "storage": {
+          "torch.float32": {
+            "elements": 65,
+            "parameters": 2
+          }
+        },
+        "external": null,
+        "frozen_audit": 0.05461841726662986,
+        "replay": {
+          "consistent": true,
+          "fitting_readouts": 21,
+          "frozen_forecasts": 2,
+          "max_fitting_error": 6.938893903907228e-17,
+          "max_forecast_difference": 0.0,
+          "specimen_forward_calls": 23
+        }
+      },
+      "multimodal": {
+        "adapter": "torchscript",
+        "target": "model",
+        "calls": 24,
+        "raw_sha256": "fffbe5df1076da6d0c46496a8a3988e512c57d7ceb1748eb6eb4e854b5e6ef6f",
+        "axes": [
+          "codes[0]",
+          "codes[1]",
+          "field[1]",
+          "field[8]",
+          "field[16]"
+        ],
+        "inputs": {
+          "codes": {
+            "dtype": "torch.int64",
+            "path": [
+              "codes"
+            ],
+            "shape": [
+              1,
+              2
+            ],
+            "values": [
+              [
+                0,
+                0
+              ]
+            ]
+          },
+          "field": {
+            "dtype": "torch.float32",
+            "path": [
+              "field"
+            ],
+            "shape": [
+              1,
+              3,
+              3,
+              3
+            ],
+            "values": [
+              [
+                [
+                  [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    0.0,
+                    0.0,
+                    0.0
+                  ]
+                ],
+                [
+                  [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    0.0,
+                    0.0,
+                    0.0
+                  ]
+                ],
+                [
+                  [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    0.0,
+                    0.0,
+                    0.0
+                  ]
+                ]
+              ]
+            ]
+          }
+        },
+        "input_source": "accepted runtime input probe",
+        "leaves": [
+          {
+            "dtype": "torch.float32",
+            "indices": [
+              0
+            ],
+            "last_position": false,
+            "offset": 0,
+            "path": [
+              "first"
+            ],
+            "shape": []
+          },
+          {
+            "dtype": "torch.float32",
+            "indices": [
+              0
+            ],
+            "last_position": false,
+            "offset": 1,
+            "path": [
+              "second"
+            ],
+            "shape": []
+          },
+          {
+            "dtype": "torch.float32",
+            "indices": [
+              0
+            ],
+            "last_position": false,
+            "offset": 2,
+            "path": [
+              "joint"
+            ],
+            "shape": []
+          }
+        ],
+        "direct_comparisons": 23,
+        "max_direct_error": 0.0,
+        "storage": {
+          "torch.float32": {
+            "elements": 19,
+            "parameters": 2
+          }
+        },
+        "external": null,
+        "frozen_audit": 0.19136103664937765,
+        "replay": {
+          "consistent": true,
+          "fitting_readouts": 21,
+          "frozen_forecasts": 2,
+          "max_fitting_error": 6.661338147750939e-16,
+          "max_forecast_difference": 0.0,
+          "specimen_forward_calls": 23
+        }
+      },
+      "precision": {
+        "adapter": "torchscript",
+        "target": "model",
+        "calls": 24,
+        "raw_sha256": "ca90c9435ce9f50a3c2e4ccf42e50ba41f01b5c125d244ecc8072a327c6bb346",
+        "axes": [
+          "x[0]",
+          "x[1]",
+          "x[2]",
+          "x[3]",
+          "x[4]"
+        ],
+        "inputs": {
+          "x": {
+            "dtype": "torch.float32",
+            "path": [
+              "x"
+            ],
+            "shape": [
+              5
+            ],
+            "values": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "input_source": "accepted runtime input probe",
+        "leaves": [
+          {
+            "dtype": "torch.bfloat16",
+            "indices": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "last_position": false,
+            "offset": 0,
+            "path": [
+              "products"
+            ],
+            "shape": [
+              5
+            ]
+          },
+          {
+            "dtype": "torch.float64",
+            "indices": [
+              0
+            ],
+            "last_position": false,
+            "offset": 5,
+            "path": [
+              "sum"
+            ],
+            "shape": []
+          }
+        ],
+        "direct_comparisons": 23,
+        "max_direct_error": 0.0,
+        "storage": {
+          "torch.bfloat16": {
+            "buffers": 1,
+            "elements": 5
+          },
+          "torch.float64": {
+            "elements": 1,
+            "parameters": 1
+          },
+          "torch.int8": {
+            "buffers": 1,
+            "elements": 5
+          }
+        },
+        "external": null,
+        "frozen_audit": 0.07931646977525908,
+        "replay": {
+          "consistent": true,
+          "fitting_readouts": 21,
+          "frozen_forecasts": 2,
+          "max_fitting_error": 8.326672684688674e-17,
+          "max_forecast_difference": 0.0,
+          "specimen_forward_calls": 23
+        }
+      },
+      "last-head-edit": {
+        "adapter": "torchscript",
+        "target": "model",
+        "calls": 7,
+        "raw_sha256": "7c95082211f69d4c1a9577f265ef6bb0d3be3a39cb394f2f04617abc7aee2068",
+        "axes": [
+          "symbols[0]",
+          "symbols[1]"
+        ],
+        "inputs": {
+          "symbols": {
+            "dtype": "torch.int64",
+            "path": [
+              "symbols"
+            ],
+            "shape": [
+              1,
+              2
+            ],
+            "values": [
+              [
+                0,
+                0
+              ]
+            ]
+          }
+        },
+        "input_source": "accepted runtime input probe",
+        "leaves": [
+          {
+            "dtype": "torch.float32",
+            "indices": [
+              0,
+              4,
+              8,
+              12,
+              16,
+              21
+            ],
+            "last_position": false,
+            "offset": 0,
+            "path": [
+              "offset_1"
+            ],
+            "shape": [
+              1,
+              2,
+              11
+            ]
+          },
+          {
+            "dtype": "torch.float32",
+            "indices": [
+              0,
+              5,
+              10,
+              15,
+              21
+            ],
+            "last_position": false,
+            "offset": 6,
+            "path": [
+              "offset_2"
+            ],
+            "shape": [
+              1,
+              2,
+              11
+            ]
+          },
+          {
+            "dtype": "torch.float32",
+            "indices": [
+              0,
+              5,
+              10,
+              15,
+              21
+            ],
+            "last_position": false,
+            "offset": 11,
+            "path": [
+              "offset_3"
+            ],
+            "shape": [
+              1,
+              2,
+              11
+            ]
+          }
+        ],
+        "direct_comparisons": 6,
+        "max_direct_error": 0.0,
+        "storage": {
+          "torch.float32": {
+            "elements": 343,
+            "parameters": 13
+          }
+        },
+        "external": null,
+        "frozen_audit": null,
+        "replay": {
+          "consistent": true,
+          "fitting_readouts": 6,
+          "frozen_forecasts": 0,
+          "max_fitting_error": 0.0,
+          "max_forecast_difference": null,
+          "specimen_forward_calls": 6
+        }
+      },
+      "two-input-interaction": {
+        "adapter": "torchscript",
+        "target": "model",
+        "calls": 24,
+        "raw_sha256": "42725c4cefae5565ba27d81339dd327d87cdfe9214c69d4772d6cd72bb98b380",
+        "axes": [
+          "codes[1]",
+          "field[24]"
+        ],
+        "inputs": {
+          "codes": {
+            "dtype": "torch.int64",
+            "path": [
+              "codes"
+            ],
+            "shape": [
+              1,
+              2
+            ],
+            "values": [
+              [
+                0,
+                0
+              ]
+            ]
+          },
+          "field": {
+            "dtype": "torch.float32",
+            "path": [
+              "field"
+            ],
+            "shape": [
+              1,
+              3,
+              3,
+              3
+            ],
+            "values": [
+              [
+                [
+                  [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    0.0,
+                    0.0,
+                    0.0
+                  ]
+                ],
+                [
+                  [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    0.0,
+                    0.0,
+                    0.0
+                  ]
+                ],
+                [
+                  [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    0.0,
+                    0.0,
+                    0.0
+                  ]
+                ]
+              ]
+            ]
+          }
+        },
+        "input_source": "accepted runtime input probe",
+        "leaves": [
+          {
+            "dtype": "torch.float32",
+            "indices": [
+              0
+            ],
+            "last_position": false,
+            "offset": 0,
+            "path": [
+              "first"
+            ],
+            "shape": []
+          },
+          {
+            "dtype": "torch.float32",
+            "indices": [
+              0
+            ],
+            "last_position": false,
+            "offset": 1,
+            "path": [
+              "second"
+            ],
+            "shape": []
+          },
+          {
+            "dtype": "torch.float32",
+            "indices": [
+              0
+            ],
+            "last_position": false,
+            "offset": 2,
+            "path": [
+              "joint"
+            ],
+            "shape": []
+          }
+        ],
+        "direct_comparisons": 23,
+        "max_direct_error": 0.0,
+        "storage": {
+          "torch.float32": {
+            "elements": 19,
+            "parameters": 2
+          }
+        },
+        "external": null,
+        "frozen_audit": 4.3798587257004584e-09,
+        "replay": {
+          "consistent": true,
+          "fitting_readouts": 19,
+          "frozen_forecasts": 4,
+          "max_fitting_error": 0.0,
+          "max_forecast_difference": 0.0,
+          "specimen_forward_calls": 23
+        },
+        "joint_mixed_difference": 0.125
+      },
+      "torch-export": {
+        "adapter": "torch_export",
+        "target": "model",
+        "calls": 24,
+        "raw_sha256": "cbd76688bd8ccd18da6570cd785e186659cc42ee125834e3aef215bf68e118af",
+        "axes": [
+          "samples[0]",
+          "samples[1]",
+          "samples[2]",
+          "samples[3]",
+          "samples[4]"
+        ],
+        "inputs": {
+          "samples": {
+            "dtype": "torch.float32",
+            "path": [
+              "samples"
+            ],
+            "shape": [
+              1,
+              5
+            ],
+            "values": [
+              [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            ]
+          }
+        },
+        "input_source": "saved graph example inputs",
+        "leaves": [
+          {
+            "dtype": "torch.float32",
+            "indices": [
+              0,
+              1,
+              2
+            ],
+            "last_position": false,
+            "offset": 0,
+            "path": [],
+            "shape": [
+              1,
+              3
+            ]
+          }
+        ],
+        "direct_comparisons": 24,
+        "max_direct_error": 0.0,
+        "storage": {
+          "torch.float32": {
+            "elements": 66,
+            "parameters": 4
+          }
+        },
+        "external": null,
+        "frozen_audit": 0.013206732209249825,
+        "replay": {
+          "consistent": true,
+          "fitting_readouts": 22,
+          "frozen_forecasts": 2,
+          "max_fitting_error": 8.326672684688674e-17,
+          "max_forecast_difference": 0.0,
+          "specimen_forward_calls": 24
+        }
+      },
+      "onnx": {
+        "adapter": "onnx",
+        "target": "model",
+        "calls": 24,
+        "raw_sha256": "f3b19177de005c5af5322b950b308a0ab001c039d6089afd7b68d54b248e6f5b",
+        "axes": [
+          "samples[0]",
+          "samples[1]",
+          "samples[2]",
+          "samples[3]",
+          "samples[4]"
+        ],
+        "inputs": {
+          "samples": {
+            "dtype": "torch.float32",
+            "path": [
+              "samples"
+            ],
+            "shape": [
+              1,
+              5
+            ],
+            "values": [
+              [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            ]
+          }
+        },
+        "input_source": "ONNX graph input types and dimensions",
+        "leaves": [
+          {
+            "dtype": "torch.float32",
+            "indices": [
+              0,
+              1,
+              2
+            ],
+            "last_position": false,
+            "offset": 0,
+            "path": [
+              "response"
+            ],
+            "shape": [
+              1,
+              3
+            ]
+          }
+        ],
+        "direct_comparisons": 24,
+        "max_direct_error": 7.450580596923828e-09,
+        "storage": null,
+        "external": [
+          "coefficients.data"
+        ],
+        "frozen_audit": 0.01320673222725852,
+        "replay": {
+          "consistent": true,
+          "fitting_readouts": 22,
+          "frozen_forecasts": 2,
+          "max_fitting_error": 5.551115123125783e-17,
+          "max_forecast_difference": 0.0,
+          "specimen_forward_calls": 24
+        }
+      },
+      "missing-external": {
+        "adapter": "onnx",
+        "target": null,
+        "calls": 0,
+        "raw_sha256": "4e1456c1f026afeb61e96f213929ecb829aa052a8a11fe0864405e0ec309f00e",
+        "missing_external_data": true
+      }
+    },
+    "head_edit": {
+      "matched_inputs": 4,
+      "delta_range_by_head": {
+        "offset_1": [
+          0.0,
+          0.0
+        ],
+        "offset_2": [
+          0.0,
+          0.0
+        ],
+        "offset_3": [
+          0.25,
+          0.2500000149011612
+        ]
+      }
+    },
+    "equivalent_encodings": {
+      "matched_inputs": 14,
+      "max_abs_error": {
+        "mlp": 0.0,
+        "torch-export": 0.0,
+        "onnx": 7.450580596923828e-09
+      }
+    }
+  },
+  "additional": {
+    "composition": {
+      "graph_sha256": "1cd5adee227f3ce7ccce0d274c027fbb1f9fcba4678fb43ba5e09c851717038b",
+      "added_outputs": [
+        "negated",
+        "selected"
+      ],
+      "readout": [
+        {
+          "dtype": "torch.float64",
+          "indices": [
+            0
+          ],
+          "last_position": false,
+          "offset": 0,
+          "path": [
+            "sum"
+          ],
+          "shape": []
+        },
+        {
+          "dtype": "torch.float64",
+          "indices": [
+            0,
+            1
+          ],
+          "last_position": false,
+          "offset": 1,
+          "path": [
+            "negated"
+          ],
+          "shape": [
+            2
+          ]
+        },
+        {
+          "dtype": "torch.float64",
+          "indices": [
+            0,
+            1
+          ],
+          "last_position": false,
+          "offset": 3,
+          "path": [
+            "selected"
+          ],
+          "shape": [
+            2
+          ]
+        }
+      ],
+      "direct_comparisons": 16,
+      "actual_forwards": 24,
+      "replay": {
+        "consistent": true,
+        "fitting_readouts": 22,
+        "frozen_forecasts": 2,
+        "max_fitting_error": 3.3306690738754696e-16,
+        "max_forecast_difference": 0.0,
+        "specimen_forward_calls": 24
+      },
+      "report_sha256": "e66e7d486869a295589f84e672e0a704d1cf8e23e1e68f4d4e4d6b7d3d7d19f0"
+    },
+    "teacher_forcing": {
+      "horizons": [
+        1,
+        2,
+        3
+      ],
+      "reference_tokens": [
+        [
+          1,
+          3,
+          4,
+          7,
+          2
+        ]
+      ],
+      "paired_positions": [
+        4,
+        3,
+        2
+      ],
+      "forwards": 24,
+      "checked_inputs": 20,
+      "max_log_probability_error": 8.881784197001252e-16,
+      "report_sha256": "c9264ab728cc9486bb8221bf83d65e90ba5b8af0a0669c5d70434ac12ab1c075"
+    },
+    "hf_mixed": {
+      "tensors_compared": 23,
+      "mismatched_tensors": [],
+      "max_hidden_error": 0.0,
+      "restored": {
+        "stored_floating_dtypes": [
+          "BF16",
+          "F32"
+        ],
+        "restored_dtypes": [
+          "embeddings.LayerNorm.weight",
+          "embeddings.LayerNorm.bias",
+          "encoder.layer.0.attention.output.LayerNorm.weight",
+          "encoder.layer.0.attention.output.LayerNorm.bias",
+          "encoder.layer.0.output.LayerNorm.weight",
+          "encoder.layer.0.output.LayerNorm.bias"
+        ],
+        "unmatched_floating_tensors": []
+      }
+    },
+    "independent_clip": {
+      "seed": 141,
+      "model": "randomly initialized transformers.CLIPModel",
+      "forwards": 24,
+      "inputs": {
+        "input_ids": {
+          "shape": [
+            1,
+            4
+          ],
+          "dtype": "torch.int64"
+        },
+        "pixel_values": {
+          "shape": [
+            1,
+            3,
+            8,
+            8
+          ],
+          "dtype": "torch.float32"
+        }
+      },
+      "outputs": [
+        {
+          "dtype": "torch.float32",
+          "indices": [
+            0
+          ],
+          "last_position": false,
+          "offset": 0,
+          "path": [
+            "logits_per_image"
+          ],
+          "shape": [
+            1,
+            1
+          ]
+        },
+        {
+          "dtype": "torch.float32",
+          "indices": [
+            0
+          ],
+          "last_position": false,
+          "offset": 1,
+          "path": [
+            "logits_per_text"
+          ],
+          "shape": [
+            1,
+            1
+          ]
+        },
+        {
+          "dtype": "torch.float32",
+          "indices": [
+            0,
+            3,
+            6
+          ],
+          "last_position": false,
+          "offset": 2,
+          "path": [
+            "text_embeds"
+          ],
+          "shape": [
+            1,
+            7
+          ]
+        },
+        {
+          "dtype": "torch.float32",
+          "indices": [
+            0,
+            6
+          ],
+          "last_position": false,
+          "offset": 5,
+          "path": [
+            "image_embeds"
+          ],
+          "shape": [
+            1,
+            7
+          ]
+        },
+        {
+          "dtype": "torch.float32",
+          "indices": [
+            0,
+            47
+          ],
+          "last_position": false,
+          "offset": 7,
+          "path": [
+            "text_model_output",
+            "last_hidden_state"
+          ],
+          "shape": [
+            1,
+            4,
+            12
+          ]
+        },
+        {
+          "dtype": "torch.float32",
+          "indices": [
+            0,
+            6
+          ],
+          "last_position": false,
+          "offset": 9,
+          "path": [
+            "text_model_output",
+            "pooler_output"
+          ],
+          "shape": [
+            1,
+            7
+          ]
+        },
+        {
+          "dtype": "torch.float32",
+          "indices": [
+            0,
+            203
+          ],
+          "last_position": false,
+          "offset": 11,
+          "path": [
+            "vision_model_output",
+            "last_hidden_state"
+          ],
+          "shape": [
+            1,
+            17,
+            12
+          ]
+        },
+        {
+          "dtype": "torch.float32",
+          "indices": [
+            0,
+            3,
+            6
+          ],
+          "last_position": false,
+          "offset": 13,
+          "path": [
+            "vision_model_output",
+            "pooler_output"
+          ],
+          "shape": [
+            1,
+            7
+          ]
+        }
+      ],
+      "checked_inputs": 16,
+      "max_direct_error": 9.5367431640625e-07,
+      "report_sha256": "f0031d767c6035fc87a55720d4ce39582f4a0618c2f07fe3bf743aa345c475ba"
+    },
+    "mtp_probability_edits": {
+      "seed": 23,
+      "device": "cpu",
+      "reference_tokens": [
+        [
+          1,
+          3,
+          4,
+          7,
+          2
+        ]
+      ],
+      "edited_head": 3,
+      "edited_class": 7,
+      "bias_change": 0.5,
+      "common_distinct_inputs": 12,
+      "forwards": {
+        "original": 24,
+        "common": 24,
+        "one_class": 24
+      },
+      "delta_log_probability_ranges": {
+        "common": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            -3.215962784963722e-08,
+            5.724733931344872e-08
+          ]
+        ],
+        "one_class": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            -0.08773438331934136,
+            0.4209394015649215
+          ]
+        ]
+      },
+      "third_head_reference_delta_log_probability": {
+        "common": [
+          5.724733931344872e-08,
+          -1.3994643666137563e-08
+        ],
+        "one_class": [
+          0.4122656762853034,
+          -0.07906065803972329
+        ]
+      },
+      "max_abs_error_vs_analytic": {
+        "common": 5.724733931344872e-08,
+        "one_class": 4.8089355331182304e-08
+      },
+      "raw_sha256": {
+        "original": "cbc45c9ed962fd18c05cbfb337dbdce24e1377fcc5ad399fad348a7f92cc8052",
+        "common": "608407cd782ca856b54d528a6563e721f55e4a6adc8cadeb9beb4e2def900868",
+        "one_class": "0546305233d6391e373dcaadd5a6541b1720f2da7c60c4d64677fba7a18878b7"
+      }
+    }
+  }
+}

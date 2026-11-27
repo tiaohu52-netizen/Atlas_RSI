@@ -1,0 +1,102 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "definitions": {
+    "PatchBlock": {
+      "additionalProperties": false,
+      "properties": {
+        "after_digest": {
+          "type": "string"
+        },
+        "before_digest": {
+          "type": "string"
+        },
+        "cols": {
+          "items": {
+            "format": "uint",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": "array"
+        },
+        "data": {
+          "description": "Standard base64 of little-endian, logical row-major stored tensor bytes.",
+          "type": "string"
+        },
+        "dtype": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "parameter": {
+          "type": "string"
+        },
+        "rows": {
+          "items": {
+            "format": "uint",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": "array"
+        }
+      },
+      "required": [
+        "after_digest",
+        "before_digest",
+        "cols",
+        "data",
+        "dtype",
+        "id",
+        "parameter",
+        "rows"
+      ],
+      "type": "object"
+    }
+  },
+  "properties": {
+    "base_model_digest": {
+      "description": "Exact fingerprint of the initial named weights, buffers and aliases.",
+      "type": "string"
+    },
+    "blocks": {
+      "items": {
+        "$ref": "#/definitions/PatchBlock"
+      },
+      "type": "array"
+    },
+    "child_chain": {
+      "type": "string"
+    },
+    "id": {
+      "description": "SHA-256 of the canonical object with this field omitted.",
+      "type": "string"
+    },
+    "parent_chain": {
+      "description": "Content identities of the ordered update history.",
+      "type": "string"
+    },
+    "proposal": {
+      "description": "Identity of the proposal adopted at the source session.",
+      "type": "string"
+    },
+    "schema": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "base_model_digest",
+    "blocks",
+    "child_chain",
+    "id",
+    "parent_chain",
+    "proposal",
+    "schema"
+  ],
+  "title": "CooperativePatch",
+  "type": "object"
+}

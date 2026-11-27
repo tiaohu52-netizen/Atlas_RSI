@@ -1,0 +1,81 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "WindowImpactReading": {
+      "description": "窗口截断影响读数（L1）：同一草稿模型在 window ∈ {w₁, w₂, …} 下的接受率。",
+      "properties": {
+        "acceptance": {
+          "description": "该窗口下的总体接受率。",
+          "format": "double",
+          "type": "number"
+        },
+        "n_samples": {
+          "description": "该窗口下的样本数。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "schema": {
+          "description": "契约标识。",
+          "type": "string"
+        },
+        "window": {
+          "description": "窗口大小（上下文 token 数）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "acceptance",
+        "n_samples",
+        "schema",
+        "window"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "窗口截断影响产物（`atlas.window_impact/1`）。",
+  "properties": {
+    "monotone_nondecreasing": {
+      "description": "单调性判定：接受率是否随窗口非降（调用方声明的方向）。",
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "provenance": {
+      "description": "出处。"
+    },
+    "reason": {
+      "description": "非 ready 的原因。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "契约标识。",
+      "type": "string"
+    },
+    "status": {
+      "description": "状态。",
+      "type": "string"
+    },
+    "windows": {
+      "description": "逐窗口读数（按 window 排序）。",
+      "items": {
+        "$ref": "#/definitions/WindowImpactReading"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "provenance",
+    "schema",
+    "status",
+    "windows"
+  ],
+  "title": "WindowImpact",
+  "type": "object"
+}

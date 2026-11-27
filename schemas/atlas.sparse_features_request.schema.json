@@ -1,0 +1,219 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "请求（输入端口 `atlas.sparse_features_request/1`）。\n\n四个 operation 共用一份请求；每个 operation 只消费自己需要的字段，缺字段按三态 语义处理（见各 `evaluate_*`）。所有阈值、字典、读出与 planted 真值均为显式输入。",
+  "properties": {
+    "activations": {
+      "description": "激活矩阵 `H`（n×d）。",
+      "items": {
+        "items": {
+          "format": "double",
+          "type": "number"
+        },
+        "type": "array"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "algorithm": {
+      "description": "编码算法声明（如 `linear_relu`）。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "atom": {
+      "description": "选定的字典原子（feature_effect）。",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "codes": {
+      "description": "预计算稀疏码（n×m）。",
+      "items": {
+        "items": {
+          "format": "double",
+          "type": "number"
+        },
+        "type": "array"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "decoder": {
+      "description": "解码器 `W_d`（m×d）。",
+      "items": {
+        "items": {
+          "format": "double",
+          "type": "number"
+        },
+        "type": "array"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "decoder_bias": {
+      "description": "解码器偏置 `b_d`（d）。",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "delta": {
+      "description": "code 编辑量 `Δ`（feature_effect）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "encoder": {
+      "description": "编码器 `W_e`（m×d）。",
+      "items": {
+        "items": {
+          "format": "double",
+          "type": "number"
+        },
+        "type": "array"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "encoder_bias": {
+      "description": "编码器偏置 `b_e`（m）。",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "lambda": {
+      "description": "SAE 正则 `λ`（仅作溯源声明；本 crate 不训练）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "learned_atoms": {
+      "description": "学到的字典原子（identify / coherence）。",
+      "items": {
+        "items": {
+          "format": "double",
+          "type": "number"
+        },
+        "type": "array"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "norm_convention": {
+      "description": "范数约定（如 `l2` / `l1`；尺度不可识别时如实声明）。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "operation": {
+      "description": "选择的 operation（统一入口用；端口路由会覆盖）。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "planted_atoms": {
+      "description": "planted 真值原子（identify；缺 ⇒ `undetermined`）。",
+      "items": {
+        "items": {
+          "format": "double",
+          "type": "number"
+        },
+        "type": "array"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "readout_bias": {
+      "description": "行为读出偏置（仅作声明，不进入 Δy 算术）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "readout_weights": {
+      "description": "行为读出权重 `w`（feature_effect）。",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "seed": {
+      "description": "随机种子（仅作溯源声明）。",
+      "format": "uint64",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "source": {
+      "description": "字典来源（如 `synthetic_sim` / `external_sae`）。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "synthetic_only": {
+      "description": "synthetic-only 声明（缺省不升级为 `real_evidence`）。",
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "threshold": {
+      "description": "L0 阈值 `τ`（显式输入，不是常量）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "unit": {
+      "description": "单位声明（feature_effect 的 Δy 单位）。",
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "title": "SparseFeaturesRequest",
+  "type": "object"
+}

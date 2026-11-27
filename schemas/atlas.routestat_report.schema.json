@@ -1,0 +1,238 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "LayerMetrics": {
+      "description": "单层度量。",
+      "properties": {
+        "dead_experts": {
+          "description": "死专家数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "dead_fraction": {
+          "description": "死专家占比。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "effective_experts": {
+          "description": "有效专家数 `exp(H)`。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "layer": {
+          "description": "层号。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "load_cv": {
+          "description": "负载变异系数。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "max_share": {
+          "description": "最大使用占比。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "min_share": {
+          "description": "最小使用占比。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "missing": {
+          "description": "无法计算的量名（例如 `usage_histogram`、`load_cv`）。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "n_experts": {
+          "description": "专家数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "schema": {
+          "description": "契约标识。",
+          "type": "string"
+        },
+        "source": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/MetricsSource"
+            }
+          ],
+          "description": "数据来源。"
+        },
+        "usage_entropy_nats": {
+          "description": "使用熵（nat）。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "usage_entropy_norm": {
+          "description": "归一化使用熵。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "layer",
+        "n_experts",
+        "schema",
+        "source"
+      ],
+      "type": "object"
+    },
+    "MetricsSource": {
+      "description": "单层度量的来源。",
+      "oneOf": [
+        {
+          "description": "由完整直方图计算。",
+          "enum": [
+            "histogram"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "只由后端摘要降级计算。",
+          "enum": [
+            "summary"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "两项都没有，无法计算。",
+          "enum": [
+            "absent"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "ReportStatus": {
+      "description": "整报完整性。",
+      "oneOf": [
+        {
+          "description": "每层都有熵、有效专家与死专家。",
+          "enum": [
+            "complete"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "至少一层缺字段；`missing` 里有清单。",
+          "enum": [
+            "partial"
+          ],
+          "type": "string"
+        }
+      ]
+    }
+  },
+  "description": "整报。",
+  "properties": {
+    "mean_effective_experts": {
+      "description": "有效专家数均值（只对有值的层求平均）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "mean_entropy_norm": {
+      "description": "归一化熵均值（只对有值的层求平均）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "model": {
+      "description": "模型。",
+      "type": "string"
+    },
+    "n_layers": {
+      "description": "层数。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "per_layer": {
+      "description": "逐层度量。",
+      "items": {
+        "$ref": "#/definitions/LayerMetrics"
+      },
+      "type": "array"
+    },
+    "run": {
+      "description": "run 名。",
+      "type": "string"
+    },
+    "schema": {
+      "description": "契约标识。",
+      "type": "string"
+    },
+    "status": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ReportStatus"
+        }
+      ],
+      "description": "完整性状态。"
+    },
+    "total_dead_experts": {
+      "description": "死专家总数；只有所有层都给出死专家数时才填。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "worst_layer": {
+      "description": "有效专家数最少的层（并列取层号小者）。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "model",
+    "n_layers",
+    "per_layer",
+    "run",
+    "schema",
+    "status"
+  ],
+  "title": "RouteReport",
+  "type": "object"
+}

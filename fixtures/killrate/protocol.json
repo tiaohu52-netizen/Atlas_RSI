@@ -1,0 +1,55 @@
+{
+  "rule_family": "protocol",
+  "rules": [
+    "protocol.line_top_level_key",
+    "protocol.response_single_layer",
+    "protocol.error_location_key"
+  ],
+  "covered_rules": [
+    "protocol.response_single_layer",
+    "protocol.error_location_key"
+  ],
+  "killrate_families": [
+    "protocol"
+  ],
+  "default_baseline": "crates/atlas-check/src/tests.rs::sample_done_line() / sample_error_line()（protocol_line_has_exactly_one_layer / protocol_error_line_uses_where_key 的合法行）",
+  "mutations": [
+    {
+      "check": "protocol.done_double_wrapped",
+      "family": "protocol",
+      "pointer": "/done",
+      "replacement": {
+        "done": {
+          "n_rows": 32,
+          "n_skipped": 0,
+          "n_errors": 0
+        }
+      },
+      "mutation": "把 done 行多包一层（externally tagged 形状）",
+      "rationale": "响应行必须只有一层；{\"done\":{\"done\":{...}}} 必红",
+      "source_test": "crates/atlas-check/src/tests.rs::negative_protocol_response_double_wrapped",
+      "baseline": "crates/atlas-check/src/tests.rs::sample_done_line()"
+    },
+    {
+      "check": "protocol.error_location_key",
+      "family": "protocol",
+      "pointer": "/error",
+      "replacement": {
+        "type": "ValueError",
+        "message": "boom",
+        "location": "probe inner / row 12"
+      },
+      "mutation": "把出错位置键写成 location（线上键名是 where）",
+      "rationale": "error 行的位置键必须是 where；整对象替换即该负例的篡改",
+      "source_test": "crates/atlas-check/src/tests.rs::negative_protocol_error_uses_location_key",
+      "baseline": "crates/atlas-check/src/tests.rs::sample_error_line()"
+    }
+  ],
+  "uncovered_rules": [
+    {
+      "rule": "protocol.line_top_level_key",
+      "reason": "负例 negative_protocol_line_flattened 的篡改是「删掉顶层 done/error 键、把内容摊平」，属根级键删除；KillrateMutation 只能替换已存在的 pointer（且 producer 拒绝空 pointer），无法表达。需调用方补充可注入的变异声明或扩展声明形状。"
+    }
+  ],
+  "notes": []
+}

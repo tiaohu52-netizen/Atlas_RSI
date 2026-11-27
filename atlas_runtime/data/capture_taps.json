@@ -1,0 +1,29 @@
+{
+  "source": "atlas_runtime/capture_taps.py 的执行器词表：2026-11-03 从源码里的模块级名单与 if 链搬出（PY-4/PY-5 数据化；设计 docs/DESIGN_IR_AND_PYTHON_STANDARD_20261101.md §2.5 目标段「模式是数据，新增一条 = 新增一份 JSON」）。改这份文件不改 Python。",
+  "note": "本表只说**有哪些取值**与**每个取值带哪些数值参数**，不含任何算术：抽头读数的统计量走 summary_formulas.json 的 IR 公式，干预的仿射系数在这里是**声明的数**（口径参数，PY-6），不是代码里的常量。",
+  "allowed_status": ["observed", "needs_backend", "error", "missing"],
+  "after_intervention_phase": "after_intervention",
+  "known_phases": ["before", "after_intervention"],
+  "default_summary": ["mean", "norm", "shape", "numel"],
+  "intervention_kinds": {
+    "zero": {
+      "required_meta": [],
+      "a": 0.0,
+      "b": 0.0,
+      "note": "x -> 0：整段置零（消融）"
+    },
+    "scale": {
+      "required_meta": ["factor"],
+      "a": {"meta": "factor"},
+      "b": 0.0,
+      "note": "x -> factor * x：缩放"
+    },
+    "replace": {
+      "required_meta": ["value"],
+      "a": 0.0,
+      "b": {"meta": "value"},
+      "note": "x -> value：常数替换"
+    }
+  },
+  "affine_source": "declaration.meta（数值由声明方给，执行器不补默认值）"
+}

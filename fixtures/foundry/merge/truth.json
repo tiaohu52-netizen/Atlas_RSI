@@ -1,0 +1,25 @@
+{
+  "schema": "atlas.planted_truth/1",
+  "spec_id": "merge_merged",
+  "spec_digest": "sha256:f07a1721e2de2a314dd8c57e2985a135a869b6c3faff711b135725ea2ab6bb99",
+  "generator": "model_foundry.py",
+  "generator_version": "1",
+  "rows": [
+    {
+      "quantity": "merge_delta_top_singular_value",
+      "location": "planted.merge_source",
+      "expected_value": 2.0,
+      "tolerance": 1e-06,
+      "tolerance_source": "merge_merged#/meta/tolerances/spectrum_abs",
+      "derivation": "种植张量（或 base→task 差）的 float64 SVD"
+    },
+    {
+      "quantity": "merge_delta_second_singular_value",
+      "location": "planted.merge_source",
+      "expected_value": 0.0,
+      "tolerance": 1e-06,
+      "tolerance_source": "merge_merged#/meta/tolerances/spectrum_abs",
+      "derivation": "种植张量（或 base→task 差）的 float64 SVD"
+    }
+  ]
+}

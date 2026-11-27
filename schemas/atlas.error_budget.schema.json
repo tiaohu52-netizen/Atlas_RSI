@@ -1,0 +1,328 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "BudgetIssue": {
+      "description": "一条具名预算缺陷。",
+      "properties": {
+        "code": {
+          "description": "机器可读码：`missing_component` / `independence_not_declared` / `no_distribution` / `not_analyzable` / `unit_mismatch` / `cycle` / …",
+          "type": "string"
+        },
+        "message": {
+          "description": "说明。",
+          "type": "string"
+        },
+        "path": {
+          "description": "位置。",
+          "type": "string"
+        },
+        "unlock": {
+          "description": "解锁条件。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "path",
+        "unlock"
+      ],
+      "type": "object"
+    },
+    "Contribution": {
+      "description": "一条贡献（某个分量对目标量的量级贡献）。",
+      "properties": {
+        "basis": {
+          "description": "依据说明。",
+          "type": "string"
+        },
+        "kind": {
+          "description": "分量种类回显。",
+          "type": "string"
+        },
+        "magnitude": {
+          "description": "一阶贡献量级 `|∂f/∂x|·σ`；不可算时为 `None`（不编造）。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "name": {
+          "description": "名字（分量名或输入/节点名）。",
+          "type": "string"
+        },
+        "share": {
+          "description": "占总方差的比例；只在方差可算时给出。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "basis",
+        "kind",
+        "name"
+      ],
+      "type": "object"
+    },
+    "DistributionRecord": {
+      "description": "分布记录。",
+      "properties": {
+        "family": {
+          "description": "分布族（来自声明）。",
+          "type": "string"
+        },
+        "level": {
+          "description": "覆盖水平（若声明）。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "method": {
+          "description": "方法。",
+          "type": "string"
+        },
+        "sd": {
+          "description": "组合标准差；未声明相关性时是 `None`，不给伪值。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "sd_upper_bound": {
+          "description": "对任意相关结构都成立的标准差上界（Minkowski）。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "family",
+        "method"
+      ],
+      "type": "object"
+    },
+    "ExcludedTerm": {
+      "description": "未计入项。",
+      "properties": {
+        "name": {
+          "description": "名字。",
+          "type": "string"
+        },
+        "reason": {
+          "description": "为什么没进组合。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "reason"
+      ],
+      "type": "object"
+    },
+    "IntervalRecord": {
+      "description": "区间记录。",
+      "properties": {
+        "assumptions": {
+          "default": [],
+          "description": "方法成立所需的假设（未声明的假设不会出现在这里）。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "high": {
+          "description": "上界。",
+          "format": "double",
+          "type": "number"
+        },
+        "low": {
+          "description": "下界。",
+          "format": "double",
+          "type": "number"
+        },
+        "method": {
+          "description": "得到该区间的方法（`ast_interval` / `declared_interval_bounds` / …）。",
+          "type": "string"
+        },
+        "unit": {
+          "description": "单位回显。",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "high",
+        "low",
+        "method"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "误差预算（`atlas.error_budget/1`）。",
+  "properties": {
+    "applicability": {
+      "description": "适用域回显。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "claim_boundary": {
+      "description": "结论边界。",
+      "type": "string"
+    },
+    "contributions": {
+      "default": [],
+      "description": "逐条贡献。",
+      "items": {
+        "$ref": "#/definitions/Contribution"
+      },
+      "type": "array"
+    },
+    "distribution": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/DistributionRecord"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "组合分布。"
+    },
+    "dominant": {
+      "default": [],
+      "description": "主导来源（只有贡献量级可算时才给）。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "dominant_unknown": {
+      "default": [],
+      "description": "主导来源不可判定时点名原因。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "excluded": {
+      "default": [],
+      "description": "未计入项。",
+      "items": {
+        "$ref": "#/definitions/ExcludedTerm"
+      },
+      "type": "array"
+    },
+    "id": {
+      "description": "预算 id。",
+      "type": "string"
+    },
+    "independence": {
+      "description": "相关性口径：`declared` / `not_assumed`（缺声明时绝不假设独立）。",
+      "type": "string"
+    },
+    "interval": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/IntervalRecord"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "组合区间。"
+    },
+    "issues": {
+      "default": [],
+      "description": "具名缺陷。",
+      "items": {
+        "$ref": "#/definitions/BudgetIssue"
+      },
+      "type": "array"
+    },
+    "meta": {
+      "additionalProperties": true,
+      "default": {},
+      "description": "自由补充。",
+      "type": "object"
+    },
+    "missing_components": {
+      "default": [],
+      "description": "没有声明任何误差分量的名字。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "precision_claim": {
+      "description": "精确性声明：`not_exact` / `bounded` / `exact_within_declared_inputs`。",
+      "type": "string"
+    },
+    "qualitative": {
+      "description": "定性等级组合（只有声明了刻度时才可能给出）。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "契约标识。",
+      "type": "string"
+    },
+    "status": {
+      "description": "状态：`combined` / `partial` / `undetermined` / `declared` / `invalid`。",
+      "type": "string"
+    },
+    "target": {
+      "description": "目标量名。",
+      "type": "string"
+    },
+    "undeclared_pairs": {
+      "default": [],
+      "description": "缺相关性的具体名字对。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "unidentifiable": {
+      "default": [],
+      "description": "不可识别项。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "value": {
+      "description": "目标值（由 DAG 求值；缺输入不补 0）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "claim_boundary",
+    "id",
+    "independence",
+    "precision_claim",
+    "schema",
+    "status",
+    "target"
+  ],
+  "title": "ErrorBudget",
+  "type": "object"
+}

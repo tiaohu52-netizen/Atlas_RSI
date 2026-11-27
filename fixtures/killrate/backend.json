@@ -1,0 +1,82 @@
+{
+  "rule_family": "backend",
+  "rules": [
+    "backend.manifest_semantic_contract",
+    "backend.request_semantic_contract",
+    "backend.result_semantic_contract",
+    "backend.selection_semantic_contract",
+    "backend.route_sound"
+  ],
+  "covered_rules": [
+    "backend.manifest_semantic_contract",
+    "backend.result_semantic_contract",
+    "backend.route_sound"
+  ],
+  "killrate_families": [
+    "backend"
+  ],
+  "default_baseline": "crates/atlas-check/tests/backend_semantics.rs::result_with(Some(\"count\"))（ok_result_with_value_and_unit_passes_the_semantic_gate）；route 类用 capability_backend/tests.rs::resolution_value()（replayed_backend_resolution_passes）",
+  "mutations": [
+    {
+      "check": "backend.ok_result_without_unit",
+      "family": "backend",
+      "pointer": "/unit",
+      "replacement": null,
+      "mutation": "status=ok 的结果抹掉单位",
+      "rationale": "ok 必须带 unit；Option 字段置 null 等价于负例的不写该键",
+      "source_test": "crates/atlas-check/tests/backend_semantics.rs::ok_result_without_unit_is_rejected_by_the_semantic_gate",
+      "baseline": "crates/atlas-check/tests/backend_semantics.rs::result_with(Some(\"count\"))"
+    },
+    {
+      "check": "backend.manifest_without_capabilities",
+      "family": "backend",
+      "pointer": "/capabilities",
+      "replacement": [],
+      "mutation": "后端清单清空能力表",
+      "rationale": "清单必须声明至少一项能力；负例直接构造 capabilities=[]",
+      "source_test": "crates/atlas-check/tests/backend_semantics.rs::manifest_without_capabilities_is_rejected",
+      "baseline": "该负例的同一 manifest（id toy / kind python / transport exec），capabilities 非空形态；atlas-check 内没有它的正例，干净基线可取 backends/ 下真实清单"
+    },
+    {
+      "check": "backend.route_upgraded_without_row",
+      "family": "backend",
+      "pointer": "/map/rows",
+      "replacement": [],
+      "mutation": "清空可执行性地图却仍声称 answerable",
+      "rationale": "状态必须与地图重放一致；没有行不得升级（负例同时把 status 写成 answerable）",
+      "source_test": "crates/atlas-check/src/rules/capability_backend/tests.rs::backend_resolution_cannot_be_upgraded_without_a_row",
+      "baseline": "crates/atlas-check/src/rules/capability_backend/tests.rs::resolution_value()"
+    },
+    {
+      "check": "backend.route_claims_execution",
+      "family": "backend",
+      "pointer": "/executed",
+      "replacement": true,
+      "mutation": "路由判定自称已执行",
+      "rationale": "executed 必须恒为 false（路由只判可执行性，不执行）",
+      "source_test": "crates/atlas-check/src/rules/capability_backend/tests.rs::backend_resolution_cannot_claim_execution",
+      "baseline": "crates/atlas-check/src/rules/capability_backend/tests.rs::resolution_value()"
+    },
+    {
+      "check": "backend.row_without_receipt",
+      "family": "backend",
+      "pointer": "/map/rows/0/evidence",
+      "replacement": "",
+      "mutation": "地图行抹掉回收据",
+      "rationale": "每行必须指回一份回执，evidence 不能为空",
+      "source_test": "crates/atlas-check/src/rules/capability_backend/tests.rs::backend_rows_must_point_back_to_a_receipt",
+      "baseline": "crates/atlas-check/src/rules/capability_backend/tests.rs::resolution_value()"
+    }
+  ],
+  "uncovered_rules": [
+    {
+      "rule": "backend.request_semantic_contract",
+      "reason": "atlas-check 内未找到该规则的篡改必红负例（backend_semantics.rs 只钉 result/manifest，capability_backend/tests.rs 只钉 route_sound），需调用方补充变异声明。"
+    },
+    {
+      "rule": "backend.selection_semantic_contract",
+      "reason": "atlas-check 内未找到该规则的篡改必红负例，需调用方补充变异声明。"
+    }
+  ],
+  "notes": []
+}

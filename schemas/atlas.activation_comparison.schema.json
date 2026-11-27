@@ -1,0 +1,118 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "ComparisonStatus": {
+      "description": "每个比较量的计算状态。",
+      "oneOf": [
+        {
+          "description": "统计量成功计算。",
+          "enum": [
+            "computed"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "输入结构或对齐声明无效。",
+          "enum": [
+            "invalid_input"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "中心化后至少一侧无方差，统计量未定义。",
+          "enum": [
+            "zero_variance"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "linalg helper 无法计算统计量。",
+          "enum": [
+            "calculation_error"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "StatisticResult": {
+      "description": "一个统计量及其独立状态。",
+      "properties": {
+        "reason": {
+          "description": "状态说明；成功时为空。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "similarity": {
+          "description": "相似度；未定义或失败时为 `None`，绝不以 0 替代。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "statistic": {
+          "description": "原始统计量值（CKA 的 HSIC 分子、Procrustes 的核范数）。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "status": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/ComparisonStatus"
+            }
+          ],
+          "description": "计算状态。"
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "线性 CKA 与正交 Procrustes 相似度的结果。",
+  "properties": {
+    "linear_cka": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/StatisticResult"
+        }
+      ],
+      "description": "线性 CKA：`||XᵀY||²_F / (||XᵀX||_F ||YᵀY||_F)`，输入先按列中心化。"
+    },
+    "procrustes": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/StatisticResult"
+        }
+      ],
+      "description": "最优正交映射的归一化核范数相似度，输入先按列中心化。"
+    },
+    "provenance": {
+      "description": "对输入来源的原样声明。",
+      "type": "string"
+    },
+    "provenance_declaration": {
+      "description": "明确说明本结果只基于调用方输入，不代表模型行为已采集。",
+      "type": "string"
+    },
+    "schema": {
+      "description": "schema 标识。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "linear_cka",
+    "procrustes",
+    "provenance",
+    "provenance_declaration",
+    "schema"
+  ],
+  "title": "ActivationComparison",
+  "type": "object"
+}

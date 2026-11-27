@@ -1,0 +1,39 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": true,
+  "description": "Local cache sensitivity bound and paired comparison controls from atomic kernel events.",
+  "properties": {
+    "condition": {
+      "default": "",
+      "description": "Analytical bound condition statement.",
+      "type": "string"
+    },
+    "context_l2_upper": {
+      "default": null,
+      "description": "Context L2 upper bound.",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "Contract schema ID (`atlas.attention_cache_bound/1`).",
+      "type": "string"
+    },
+    "tv_upper": {
+      "default": null,
+      "description": "Total variation upper bound.",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "schema"
+  ],
+  "title": "AttentionCacheBound",
+  "type": "object"
+}

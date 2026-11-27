@@ -1,0 +1,92 @@
+{
+  "schema": "atlas.computation/2",
+  "id": "ir.probe.lexicon_ratio",
+  "meta": {
+    "doc_role": "spec",
+    "purpose": "chars_per_token 原来在 probes/lexicon.py:40-41 由 Python 除出来 ⇒ 两端计数是 L1 读数，比值是公式 ratio，由 Rust 求值。",
+    "replaces": "atlas_runtime/probes/lexicon.py:40-41",
+    "source_design": "docs/DESIGN_IR_AND_PYTHON_STANDARD_20261101.md §3.2 PY-1 / PY-6 / §5 阶段 1 与阶段 3",
+    "l1_inputs": [
+      "readout.n_chars",
+      "readout.n_tokens"
+    ],
+    "caliber_inputs": [],
+    "caliber_extra": {
+      "rowset": "被评测真实行",
+      "tokenizer": "行集自带"
+    },
+    "needs_formula": {},
+    "note": "算术只有一份：crates/atlas-formula/formulas/*.atlas。本文档只**点名公式**并把 L1 读数接上，不内嵌算式；数值护栏（clamp 下限 / 缩放因子）作为输入进来（PY-6），不进 Python 字面量。"
+  },
+  "objects": [
+    {
+      "id": "M",
+      "kind": "model",
+      "identity": {
+        "architecture": "unspecified"
+      },
+      "visibility": "white"
+    }
+  ],
+  "inputs": [
+    {
+      "id": "readout.n_chars",
+      "role": "readout",
+      "unit": "count",
+      "value": 120,
+      "meta": {
+        "why": "被评测真实行的字符数（计数）"
+      }
+    },
+    {
+      "id": "readout.n_tokens",
+      "role": "readout",
+      "unit": "count",
+      "value": 40,
+      "meta": {
+        "why": "同一批行切出的 token 数（计数）"
+      }
+    }
+  ],
+  "nodes": [
+    {
+      "id": "lexicon.ratio",
+      "op": "atlas.ratio",
+      "level": "l2",
+      "args": [
+        {
+          "port": "x",
+          "input": "readout.n_chars"
+        },
+        {
+          "port": "y",
+          "input": "readout.n_tokens"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "v",
+          "identity": {
+            "unit": "ratio",
+            "estimator": "atlas.ratio",
+            "model": "M"
+          }
+        }
+      ]
+    }
+  ],
+  "outputs": [
+    {
+      "id": "o.chars_per_token",
+      "node": "lexicon.ratio",
+      "port": "v",
+      "quantity": "chars_per_token",
+      "scope": "n/a",
+      "unit": "ratio",
+      "estimator": "atlas.ratio",
+      "meta": {
+        "note": "两端计数共享同一条计数口径名（同一批行、同一个分词器），差别只在 quantity"
+      }
+    }
+  ]
+}

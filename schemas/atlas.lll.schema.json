@@ -1,0 +1,50 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "读数（产物 `atlas.lll/1`）。",
+  "properties": {
+    "approximation_factor_bound": {
+      "description": "第一逐次极小逼近因子上界 `2^{(n−1)/2}`。",
+      "format": "double",
+      "type": "number"
+    },
+    "n": {
+      "description": "格维数。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "orthogonality_defect_bound": {
+      "description": "正交性缺陷上界 `2^{n(n−1)/4}`。",
+      "format": "double",
+      "type": "number"
+    },
+    "provenance": {
+      "description": "输入来源与级别。"
+    },
+    "reason": {
+      "description": "非 ready 时必填。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "产物 schema 标识。",
+      "type": "string"
+    },
+    "status": {
+      "description": "`ready` / `missing` / `undetermined` / `needs_backend`。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "approximation_factor_bound",
+    "n",
+    "orthogonality_defect_bound",
+    "provenance",
+    "schema",
+    "status"
+  ],
+  "title": "Lll",
+  "type": "object"
+}

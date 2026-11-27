@@ -1,0 +1,211 @@
+{
+  "schema": "atlas.computation/2",
+  "id": "functions.low_rank_rewrite",
+  "meta": {
+    "purpose": "P2 函数测试集：把读数投到坐标方向上，检查投影恒等式与可表示份额",
+    "ground_truth": "a=(3,4), d=(1,0)：‖a‖=5、‖proj‖=3、‖a−proj‖=4、cos=0.6、align=2/√5",
+    "trap": "范数份额 0.6 + 0.8 = 1.4，不互补到 1；互补的是平方份额（3² + 4² = 5²）",
+    "note": "align 是正交对齐残差的**上界**（|⟨A,B⟩| 作 σ 下界），不冒充精确 Procrustes"
+  },
+  "inputs": [
+    {
+      "id": "reading",
+      "role": "value",
+      "unit": "scalar",
+      "value": [3.0, 4.0]
+    },
+    {
+      "id": "direction",
+      "role": "direction",
+      "unit": "scalar",
+      "value": [1.0, 0.0]
+    }
+  ],
+  "nodes": [
+    {
+      "id": "norm.full",
+      "op": "atlas.slice_norm",
+      "level": "l2",
+      "args": [{ "port": "x", "input": "reading" }],
+      "outputs": [
+        { "name": "n", "identity": { "unit": "scalar", "estimator": "atlas.slice_norm" } }
+      ]
+    },
+    {
+      "id": "proj",
+      "op": "atlas.slice_proj",
+      "level": "l2",
+      "args": [
+        { "port": "x", "input": "reading" },
+        { "port": "d", "input": "direction" }
+      ],
+      "outputs": [
+        { "name": "p", "identity": { "unit": "scalar", "estimator": "atlas.slice_proj" } }
+      ]
+    },
+    {
+      "id": "norm.proj",
+      "op": "atlas.slice_norm",
+      "level": "l2",
+      "args": [{ "port": "x", "node": "proj", "output": "p" }],
+      "outputs": [
+        { "name": "n", "identity": { "unit": "scalar", "estimator": "atlas.slice_norm" } }
+      ]
+    },
+    {
+      "id": "residual",
+      "op": "atlas.slice_diff",
+      "level": "l2",
+      "args": [
+        { "port": "x", "input": "reading" },
+        { "port": "y", "node": "proj", "output": "p" }
+      ],
+      "outputs": [
+        { "name": "r", "identity": { "unit": "scalar", "estimator": "atlas.slice_diff" } }
+      ]
+    },
+    {
+      "id": "norm.residual",
+      "op": "atlas.slice_norm",
+      "level": "l2",
+      "args": [{ "port": "x", "node": "residual", "output": "r" }],
+      "outputs": [
+        { "name": "n", "identity": { "unit": "scalar", "estimator": "atlas.slice_norm" } }
+      ]
+    },
+    {
+      "id": "represented.share",
+      "op": "atlas.ratio",
+      "level": "l2",
+      "args": [
+        { "port": "x", "node": "norm.proj", "output": "n" },
+        { "port": "y", "node": "norm.full", "output": "n" }
+      ],
+      "outputs": [
+        { "name": "q", "identity": { "unit": "ratio", "estimator": "atlas.ratio" } }
+      ]
+    },
+    {
+      "id": "unrepresented.share",
+      "op": "atlas.ratio",
+      "level": "l2",
+      "args": [
+        { "port": "x", "node": "norm.residual", "output": "n" },
+        { "port": "y", "node": "norm.full", "output": "n" }
+      ],
+      "outputs": [
+        { "name": "q", "identity": { "unit": "ratio", "estimator": "atlas.ratio" } }
+      ]
+    },
+    {
+      "id": "direction.cos",
+      "op": "atlas.slice_cos",
+      "level": "l2",
+      "args": [
+        { "port": "x", "input": "reading" },
+        { "port": "y", "input": "direction" }
+      ],
+      "outputs": [
+        { "name": "c", "identity": { "unit": "cosine", "estimator": "atlas.slice_cos" } }
+      ]
+    },
+    {
+      "id": "direction.align",
+      "op": "atlas.slice_align",
+      "level": "l2",
+      "args": [
+        { "port": "x", "input": "reading" },
+        { "port": "y", "input": "direction" }
+      ],
+      "outputs": [
+        { "name": "r", "identity": { "unit": "ratio", "estimator": "atlas.slice_align" } }
+      ]
+    },
+    {
+      "id": "budget.affordance",
+      "op": "atlas.slice_affordance",
+      "level": "l2",
+      "args": [
+        { "port": "available", "node": "norm.full", "output": "n" },
+        { "port": "needed", "node": "norm.proj", "output": "n" }
+      ],
+      "outputs": [
+        { "name": "s", "identity": { "unit": "share", "estimator": "atlas.slice_affordance" } }
+      ]
+    }
+  ],
+  "outputs": [
+    {
+      "id": "o.norm.full",
+      "node": "norm.full",
+      "port": "n",
+      "quantity": "reading_norm",
+      "scope": "n/a",
+      "unit": "scalar",
+      "estimator": "atlas.slice_norm"
+    },
+    {
+      "id": "o.norm.proj",
+      "node": "norm.proj",
+      "port": "n",
+      "quantity": "projected_norm",
+      "scope": "n/a",
+      "unit": "scalar",
+      "estimator": "atlas.slice_norm"
+    },
+    {
+      "id": "o.norm.residual",
+      "node": "norm.residual",
+      "port": "n",
+      "quantity": "residual_norm",
+      "scope": "n/a",
+      "unit": "scalar",
+      "estimator": "atlas.slice_norm"
+    },
+    {
+      "id": "o.represented.share",
+      "node": "represented.share",
+      "port": "q",
+      "quantity": "represented_share_of_norm",
+      "scope": "n/a",
+      "unit": "ratio",
+      "estimator": "atlas.ratio"
+    },
+    {
+      "id": "o.unrepresented.share",
+      "node": "unrepresented.share",
+      "port": "q",
+      "quantity": "unrepresented_share_of_norm",
+      "scope": "n/a",
+      "unit": "ratio",
+      "estimator": "atlas.ratio"
+    },
+    {
+      "id": "o.direction.cos",
+      "node": "direction.cos",
+      "port": "c",
+      "quantity": "reading_direction_cosine",
+      "scope": "n/a",
+      "unit": "cosine",
+      "estimator": "atlas.slice_cos"
+    },
+    {
+      "id": "o.direction.align",
+      "node": "direction.align",
+      "port": "r",
+      "quantity": "direction_alignment_residual_bound",
+      "scope": "n/a",
+      "unit": "ratio",
+      "estimator": "atlas.slice_align"
+    },
+    {
+      "id": "o.budget.affordance",
+      "node": "budget.affordance",
+      "port": "s",
+      "quantity": "saturated_affordance_share",
+      "scope": "n/a",
+      "unit": "share",
+      "estimator": "atlas.slice_affordance"
+    }
+  ]
+}

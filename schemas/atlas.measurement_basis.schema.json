@@ -1,0 +1,250 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "Approximation": {
+      "description": "How the basis was computed and what guarantee it carries.",
+      "properties": {
+        "exact_limit": {
+          "description": "Candidate count above which exact search is skipped.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "max_cover": {
+          "description": "Largest number of wants any single candidate tap covers.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "method": {
+          "description": "`exact` or `greedy`.",
+          "type": "string"
+        },
+        "ratio_symbol": {
+          "description": "Symbolic bound; `H(max_cover)` for greedy, `1` for exact.",
+          "type": "string"
+        },
+        "ratio_value": {
+          "description": "Numeric value of the bound (harmonic number for greedy, 1.0 for exact).",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "exact_limit",
+        "max_cover",
+        "method",
+        "ratio_symbol",
+        "ratio_value"
+      ],
+      "type": "object"
+    },
+    "BasisGap": {
+      "description": "One wanted schema that the basis does not cover, with the reason.",
+      "properties": {
+        "reason": {
+          "description": "`no_producer_chain`, `greedy_local_optimum` or `exact_search_limit`.",
+          "type": "string"
+        },
+        "schema": {
+          "description": "Wanted schema left uncovered.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "reason",
+        "schema"
+      ],
+      "type": "object"
+    },
+    "CapabilityPlan": {
+      "description": "A deterministic multi-hop plan from caller-provided schemas to one target.",
+      "properties": {
+        "complete": {
+          "description": "True when every required input was resolved.",
+          "type": "boolean"
+        },
+        "id": {
+          "description": "Stable plan id.",
+          "type": "string"
+        },
+        "inputs": {
+          "description": "Caller-provided inputs.",
+          "items": {
+            "$ref": "#/definitions/PlanInput"
+          },
+          "type": "array"
+        },
+        "meta": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "Open metadata.",
+          "type": "object"
+        },
+        "missing": {
+          "default": [],
+          "description": "Unresolved schemas; empty only when `complete`.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "nodes": {
+          "description": "Operation nodes in dependency order.",
+          "items": {
+            "$ref": "#/definitions/PlanNode"
+          },
+          "type": "array"
+        },
+        "roots": {
+          "description": "Target source (`cell:<id>` or `input:<name>`).",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "schema": {
+          "description": "Schema id; must equal [`SCHEMA_CAPABILITY_PLAN`].",
+          "type": "string"
+        },
+        "target_schema": {
+          "description": "Wanted output schema.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "complete",
+        "id",
+        "inputs",
+        "nodes",
+        "roots",
+        "schema",
+        "target_schema"
+      ],
+      "type": "object"
+    },
+    "PlanInput": {
+      "description": "One required caller-provided input.",
+      "properties": {
+        "name": {
+          "description": "Stable input name used by plan sources (`input:<name>`).\n\nLegacy plans use the schema id as the name. Named-value plans may use any distinct name (e.g. `before`/`after`) for the same schema.",
+          "type": "string"
+        },
+        "schema": {
+          "description": "Required schema.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "schema"
+      ],
+      "type": "object"
+    },
+    "PlanNode": {
+      "description": "One operation node in the plan.",
+      "properties": {
+        "component": {
+          "description": "Owning component.",
+          "type": "string"
+        },
+        "id": {
+          "description": "Stable local node id.",
+          "type": "string"
+        },
+        "inputs": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Operation role -> `input:<name>` or `cell:<id>`.",
+          "type": "object"
+        },
+        "operation": {
+          "description": "Catalog operation id.",
+          "type": "string"
+        },
+        "output_schema": {
+          "description": "Output schema.",
+          "type": "string"
+        },
+        "semantic_key": {
+          "description": "Content identity for the shared-plan cache.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "component",
+        "id",
+        "inputs",
+        "operation",
+        "output_schema",
+        "semantic_key"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "Minimal (or bounded-approximate) L1 measurement basis.",
+  "properties": {
+    "approximation": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Approximation"
+        }
+      ],
+      "description": "Computation guarantee."
+    },
+    "complete": {
+      "description": "True when every want is covered.",
+      "type": "boolean"
+    },
+    "covered_q": {
+      "description": "Wants covered from `required_l1` through L2 derivation.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "meta": {
+      "additionalProperties": true,
+      "default": {},
+      "description": "Open metadata.",
+      "type": "object"
+    },
+    "plan": {
+      "additionalProperties": {
+        "$ref": "#/definitions/CapabilityPlan"
+      },
+      "description": "One derivation plan per covered want, from `required_l1` to that want.",
+      "type": "object"
+    },
+    "required_l1": {
+      "description": "Chosen L1 measurement schemas.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "description": "Schema id; must equal [`SCHEMA_MEASUREMENT_BASIS`].",
+      "type": "string"
+    },
+    "uncovered_q": {
+      "description": "Wants left uncovered, each with a reason.",
+      "items": {
+        "$ref": "#/definitions/BasisGap"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "approximation",
+    "complete",
+    "covered_q",
+    "plan",
+    "required_l1",
+    "schema",
+    "uncovered_q"
+  ],
+  "title": "MeasurementBasis",
+  "type": "object"
+}

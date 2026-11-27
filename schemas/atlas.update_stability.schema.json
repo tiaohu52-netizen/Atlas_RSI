@@ -1,0 +1,79 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "JuryCondition": {
+      "description": "一条 Jury 条件。",
+      "properties": {
+        "holds": {
+          "description": "是否成立。",
+          "type": "boolean"
+        },
+        "id": {
+          "description": "条件 id。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "holds",
+        "id"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "稳定域判定产物（`atlas.update_stability/1`）。",
+  "properties": {
+    "critical": {
+      "description": "是否落在临界边界上。",
+      "type": "boolean"
+    },
+    "jury_conditions": {
+      "default": [],
+      "description": "Jury 条件（逐条）。",
+      "items": {
+        "$ref": "#/definitions/JuryCondition"
+      },
+      "type": "array"
+    },
+    "margin": {
+      "description": "到最近边界的距离。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "provenance": {
+      "description": "公式 id + 输入来源；不写「来自模型测量」。"
+    },
+    "reason": {
+      "description": "非 ready 时的原因。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "固定为 [`crate::SCHEMA_UPDATE_STABILITY`]。",
+      "type": "string"
+    },
+    "stable": {
+      "description": "是否稳定。",
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "status": {
+      "description": "`ready` / `marginal` / `undetermined` / `missing`。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "critical",
+    "provenance",
+    "schema",
+    "status"
+  ],
+  "title": "UpdateStability",
+  "type": "object"
+}

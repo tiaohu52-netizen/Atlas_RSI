@@ -1,0 +1,61 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "谱端口的调用方声明（E2 接线）：谱来自 `weights.spectrum`，`k`/`p`/`q` 是调用方决策。",
+  "properties": {
+    "jl_constant": {
+      "description": "JL 常数 `c`（输入，不写死）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "jl_dim": {
+      "description": "JL 投影维数 `m`。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "jl_epsilon": {
+      "description": "JL 引理参数 `ε`。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "k": {
+      "description": "目标秩 `k`。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "oversampling": {
+      "description": "oversampling `p`。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "power_iterations": {
+      "default": 0,
+      "description": "幂迭代次数 `q`。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "schema": {
+      "default": "atlas.randnla_bound_params/1",
+      "description": "契约标识（serde default：装配层不必手填）。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "k",
+    "oversampling"
+  ],
+  "title": "RandnlaParams",
+  "type": "object"
+}

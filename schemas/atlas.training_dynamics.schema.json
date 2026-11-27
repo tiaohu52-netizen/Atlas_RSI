@@ -1,0 +1,211 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "Status": {
+      "description": "读数的诚实状态（ATLAS.md 状态纪律）。",
+      "oneOf": [
+        {
+          "description": "四元组齐备，读数可用。",
+          "enum": [
+            "ready"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "输入事实缺失。",
+          "enum": [
+            "missing"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "数学不可识别 / 缺参照或界。",
+          "enum": [
+            "undetermined"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "建边条件不满足（网格错位、估计器不混等）。",
+          "enum": [
+            "incomparable"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "缺 L4/L5 实测后端。",
+          "enum": [
+            "needs_backend"
+          ],
+          "type": "string"
+        }
+      ]
+    }
+  },
+  "description": "训练动力学读数（产物 `atlas.training_dynamics/1`）。\n\n恒含四元组 `(status, reason?, reference?, uncertainty?, provenance)`； 值字段按 operation 填充，未适用的字段为 `None`。",
+  "properties": {
+    "drift": {
+      "description": "`spectral_summary`：谱漂移 `last - first`。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "frac_above": {
+      "description": "`stability_track`：越阈步占比。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "frac_near": {
+      "description": "`stability_track`：参照带内步占比。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "gd_verdict": {
+      "description": "`stability_track`：由 `max_ratio` 推出的二次 GD 裁定（stable/marginal/unstable）。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "lag": {
+      "description": "`grok_lag`：时滞 `t_test - t_train`。",
+      "format": "int64",
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "lambda_top_last": {
+      "description": "`spectral_summary`：末 checkpoint 顶特征值。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "lambda_top_max": {
+      "description": "`spectral_summary`：顶特征值最大值。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "loss_increases": {
+      "description": "`stability_track`：loss 相邻上升次数（描述性诊断）。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "max_cos_dev": {
+      "description": "`collapse`：两两夹角最大偏差。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "max_ratio": {
+      "description": "`stability_track`：最大比值 `max lambda_max / (2/eta)`。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "nc1_trace_ratio": {
+      "description": "`collapse`：trace-ratio 代理（不是 Papyan NC1）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "nc2_err": {
+      "description": "`collapse`：simplex ETF 相对误差。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "operation": {
+      "description": "实际求值的估计量。",
+      "type": "string"
+    },
+    "provenance": {
+      "description": "来源与级别。",
+      "type": "string"
+    },
+    "reason": {
+      "description": "非 ready 时必填。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "reference": {
+      "description": "比较前提；缺则不宣称。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "产物 schema 标识。",
+      "type": "string"
+    },
+    "status": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Status"
+        }
+      ],
+      "description": "诚实状态。"
+    },
+    "t_test": {
+      "description": "`grok_lag`：测试首次越阈步号。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "t_train": {
+      "description": "`grok_lag`：训练首次越阈步号。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "uncertainty": {
+      "description": "精度前提；缺则不宣称。",
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "operation",
+    "provenance",
+    "schema",
+    "status"
+  ],
+  "title": "TrainingDynamics",
+  "type": "object"
+}

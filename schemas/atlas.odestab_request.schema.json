@@ -1,0 +1,108 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "请求（输入端口 `atlas.odestab_request/1`）。",
+  "properties": {
+    "butcher_a": {
+      "description": "Butcher 表的 `A`（s×s 行优先；显式表下三角为 0）。",
+      "items": {
+        "items": {
+          "format": "double",
+          "type": "number"
+        },
+        "type": "array"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "butcher_b": {
+      "description": "Butcher 表的权重 `b`（长度 s）。",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "butcher_c": {
+      "description": "Butcher 表的节点 `c`（长度 s）。",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "lambda_fast": {
+      "description": "刚性比：快/慢特征值模。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "lambda_slow": {
+      "description": "慢特征值模。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "order_tolerance": {
+      "description": "阶条件残差的判满容差（必须显式给出，Atlas 不预置数值阈值）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "request_order_conditions": {
+      "default": false,
+      "description": "是否请求 Butcher 阶条件（显式表 `(A, b, c)` + `order_tolerance` 齐全时逐树判定）。",
+      "type": "boolean"
+    },
+    "stability_coeffs": {
+      "description": "稳定函数 `R(z)` 的多项式系数（升幂）。",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "step_constant": {
+      "description": "显式方法的步长上限常数（Euler 为 2）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "z_imag": {
+      "description": "查询点虚部。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "z_real": {
+      "description": "查询点实部。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    }
+  },
+  "title": "OdeStabRequest",
+  "type": "object"
+}

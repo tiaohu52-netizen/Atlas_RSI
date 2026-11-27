@@ -1,0 +1,41 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "硬件参数（**输入，不是常量**）。",
+  "properties": {
+    "b_fast": {
+      "description": "快速内存带宽 `B_fast`（byte/s）。",
+      "format": "double",
+      "type": "number"
+    },
+    "p_io": {
+      "description": "I/O 并行度 `P_io`。",
+      "format": "uint64",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "p_peak": {
+      "description": "峰值算力 `P_peak`（flops/s）。",
+      "format": "double",
+      "type": "number"
+    },
+    "s_fast": {
+      "description": "快速内存容量 `S_fast`（word）。",
+      "format": "uint64",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "schema": {
+      "description": "固定为 [`crate::SCHEMA_HARDWARE_PARAMS`]。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "b_fast",
+    "p_io",
+    "p_peak",
+    "s_fast",
+    "schema"
+  ],
+  "title": "HardwareParams",
+  "type": "object"
+}

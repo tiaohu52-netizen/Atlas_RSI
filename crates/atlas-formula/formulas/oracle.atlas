@@ -1,0 +1,5 @@
+/// 非光滑凸一阶 Oracle 下界 `1/ε²`。
+formula oracle_nonsmooth(epsilon: scalar) -> scalar = 1.0 / (epsilon * epsilon)
+
+/// 光滑强凸一阶 Oracle 下界 `√κ·log(1/ε)`。
+formula oracle_smooth(kappa: scalar, epsilon: scalar) -> scalar = sqrt(kappa) * log(1.0 / epsilon)

@@ -1,0 +1,131 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "MinDistance": {
+      "description": "最小成对距离。",
+      "properties": {
+        "d_min": {
+          "description": "最小距离 `d_min`。",
+          "format": "double",
+          "type": "number"
+        },
+        "n": {
+          "description": "样本数 `N`。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "d_min",
+        "n"
+      ],
+      "type": "object"
+    },
+    "TRes": {
+      "description": "分辨率极限。",
+      "properties": {
+        "eps": {
+          "description": "声明的 `ε`。",
+          "format": "double",
+          "type": "number"
+        },
+        "t": {
+          "description": "对应的最小可分辨位置差 `T`。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "eps",
+        "t"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "位置分辨率产物（`atlas.position_resolution/1`）。",
+  "properties": {
+    "cycles_period": {
+      "description": "cycles 约定的周期（位置单位，`2π·factor`；不是整数四舍五入）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "exact_alias_set": {
+      "default": [],
+      "description": "精确混叠集（标准 RoPE 约定下为空）。",
+      "items": {
+        "format": "uint64",
+        "minimum": 0.0,
+        "type": "integer"
+      },
+      "type": "array"
+    },
+    "min_pairwise_distance": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/MinDistance"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "最小成对距离。"
+    },
+    "nyquist": {
+      "description": "Nyquist 频率。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "provenance": {
+      "description": "公式 id + 输入来源。"
+    },
+    "reason": {
+      "description": "非 ready 时的原因。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "固定为 [`crate::SCHEMA_POSITION_RESOLUTION`]。",
+      "type": "string"
+    },
+    "status": {
+      "description": "`ready` / `undetermined` / `missing`。",
+      "type": "string"
+    },
+    "t_res": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/TRes"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "分辨率极限 `T_res`（`ε` 声明时）。"
+    },
+    "theta_max": {
+      "description": "最大角频率。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "provenance",
+    "schema",
+    "status"
+  ],
+  "title": "PositionResolution",
+  "type": "object"
+}

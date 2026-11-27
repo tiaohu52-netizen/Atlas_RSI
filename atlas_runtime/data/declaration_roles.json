@@ -1,0 +1,103 @@
+{
+  "source": "atlas_runtime/declaration.py 的角色判定词表：2026-11-05 由 PY-4/PY-5 纪律搬出。角色名是声明层词汇；各家族 config 的专家数键名与 experts 容器判定属于数据。",
+  "note": "改这里不改 Python。role_order 是角色优先级（高 → 低）；expert_count_keys 按顺序尝试；experts_child_regex 匹配 experts 容器的直接子块。",
+  "tables": {
+    "role_order": {
+      "kind": "list",
+      "value": [
+        "lm_head",
+        "embed-like",
+        "norm-like",
+        "attention-like",
+        "ssm-like",
+        "mlp-like",
+        "moe-block",
+        "moe-router",
+        "moe-expert"
+      ]
+    },
+    "expert_count_keys": {
+      "kind": "list",
+      "value": [
+        "num_experts",
+        "num_local_experts",
+        "n_routed_experts",
+        "moe_num_experts",
+        "num_experts_per_layer",
+        "n_expert"
+      ]
+    }
+  },
+  "experts_child_regex": "(^|\\.)experts\\.\\d+$",
+  "role_equations": {
+    "attention-like": {
+      "expr": "h ← h + o_proj( Attn(q_proj(h), k_proj(h), v_proj(h)) )",
+      "note": "softmax(QKᵀ/√d)V",
+      "carry": [
+        "heads",
+        "hidden"
+      ]
+    },
+    "ssm-like": {
+      "expr": "h ← h + out_proj( Δ_t ⊙ ( A ⊙ h_{t-1} + B_t x_t ) )",
+      "note": "线性注意力 / 状态空间递推（Δ 为门控，conv1d 为短程卷积）",
+      "carry": [
+        "hidden"
+      ]
+    },
+    "mlp-like": {
+      "expr": "h ← h + down_proj( up_proj(h) )",
+      "expr_gated": "h ← h + down_proj( silu(gate_proj(h)) ⊙ up_proj(h) )",
+      "gate_probe": "gate_proj",
+      "note": "稠密前馈",
+      "carry": [
+        "hidden"
+      ]
+    },
+    "moe-router": {
+      "expr": "r = softmax( router(h) )  # r ∈ ℝ^{tokens×E}",
+      "note": "专家路由分布（可测：熵/负载/专家命中）",
+      "carry": [
+        "n_experts"
+      ]
+    },
+    "moe-expert": {
+      "expr": "y_e = expert_e(h)",
+      "note": "专家",
+      "carry": []
+    },
+    "norm-like": {
+      "expr": "h ← rmsnorm(h) ⊙ γ",
+      "carry": []
+    },
+    "embed-like": {
+      "expr": "e = E[token]",
+      "carry": [
+        "vocab"
+      ]
+    },
+    "lm_head": {
+      "expr": "logits = W_lm h",
+      "carry": [
+        "vocab"
+      ]
+    }
+  },
+  "structure_roles": [
+    "attention-like",
+    "ssm-like",
+    "mlp-like",
+    "moe-block",
+    "moe-router",
+    "moe-expert",
+    "norm-like"
+  ],
+  "router_tail_names": [
+    "router",
+    "gate",
+    "routing",
+    "gating",
+    "moe_gate"
+  ],
+  "experts_marker": "experts"
+}

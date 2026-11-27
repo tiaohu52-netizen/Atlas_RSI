@@ -1,0 +1,179 @@
+{
+  "schema": "atlas.math_method_manifest/1",
+  "formula_sources": [
+    "formula decoder_coverage_residual(a: scalar[anchor, feature], x: scalar[candidate, feature], cutoff: scalar) -> scalar[candidate, feature] =\n  row_span_residual(a, x, cutoff)\n\nformula decoder_coverage_radius(r: scalar[candidate, feature]) -> scalar[candidate] =\n  norm(r, feature)\n\nformula decoder_coverage_exposure(r: scalar[candidate, feature], d: scalar[action, feature]) -> scalar[candidate] =\n  let dz = contract(r, d, feature) in max(dz, action) - min(dz, action)"
+  ],
+  "methods": [
+    {
+      "id": "math.decoder_coverage_residual",
+      "formula": "decoder_coverage_residual",
+      "ports": {
+        "observation": {
+          "schema": "research.decoder_observation/1",
+          "subject_pointer": "/subject",
+          "context_pointers": {
+            "study": "/study"
+          }
+        }
+      },
+      "args": [
+        {
+          "port": "observation",
+          "pointer": "/coverageAnchors",
+          "role": "protected",
+          "quantity": "protected_prompt_activation",
+          "estimator": "causal_decoder_terminal_state",
+          "unit": "scalar",
+          "rank": 2,
+          "axes": [
+            "anchor",
+            "feature"
+          ]
+        },
+        {
+          "port": "observation",
+          "pointer": "/coverageCandidates",
+          "role": "candidates",
+          "quantity": "old_prompt_activation",
+          "estimator": "causal_decoder_terminal_state",
+          "unit": "scalar",
+          "rank": 2,
+          "axes": [
+            "candidate",
+            "feature"
+          ]
+        },
+        {
+          "port": "observation",
+          "pointer": "/relativeCutoff",
+          "role": "cutoff",
+          "quantity": "svd_relative_threshold",
+          "estimator": "declared_threshold",
+          "unit": "scalar",
+          "rank": 0,
+          "axes": []
+        }
+      ],
+      "output": {
+        "schema": "research.decoder_coverage_residual/1",
+        "quantity": "old_prompt_outside_protected_span",
+        "estimator": "truncated_svd",
+        "unit": "scalar",
+        "rank": 2,
+        "axes": [
+          "candidate",
+          "feature"
+        ]
+      }
+    },
+    {
+      "id": "math.decoder_coverage_radius",
+      "formula": "decoder_coverage_radius",
+      "ports": {
+        "observation": {
+          "schema": "research.decoder_observation/1",
+          "subject_pointer": "/subject",
+          "context_pointers": {
+            "study": "/study"
+          }
+        },
+        "residual": {
+          "schema": "research.decoder_coverage_residual/1",
+          "subject_pointer": "/subject",
+          "context_pointers": {
+            "study": "/context/study"
+          },
+          "source_digests": {
+            "observation": "/lineage/inputs/observation/digest"
+          }
+        }
+      },
+      "args": [
+        {
+          "port": "residual",
+          "pointer": "/value",
+          "role": "residual",
+          "quantity": "old_prompt_outside_protected_span",
+          "estimator": "truncated_svd",
+          "unit": "scalar",
+          "rank": 2,
+          "axes": [
+            "candidate",
+            "feature"
+          ]
+        }
+      ],
+      "output": {
+        "schema": "research.decoder_coverage_radius/1",
+        "quantity": "old_prompt_span_distance",
+        "estimator": "euclidean_norm",
+        "unit": "scalar",
+        "rank": 1,
+        "axes": [
+          "candidate"
+        ]
+      }
+    },
+    {
+      "id": "math.decoder_coverage_exposure",
+      "formula": "decoder_coverage_exposure",
+      "ports": {
+        "observation": {
+          "schema": "research.decoder_observation/1",
+          "subject_pointer": "/subject",
+          "context_pointers": {
+            "study": "/study"
+          }
+        },
+        "residual": {
+          "schema": "research.decoder_coverage_residual/1",
+          "subject_pointer": "/subject",
+          "context_pointers": {
+            "study": "/context/study"
+          },
+          "source_digests": {
+            "observation": "/lineage/inputs/observation/digest"
+          }
+        }
+      },
+      "args": [
+        {
+          "port": "residual",
+          "pointer": "/value",
+          "role": "residual",
+          "quantity": "old_prompt_outside_protected_span",
+          "estimator": "truncated_svd",
+          "unit": "scalar",
+          "rank": 2,
+          "axes": [
+            "candidate",
+            "feature"
+          ]
+        },
+        {
+          "port": "observation",
+          "pointer": "/headDirection",
+          "role": "direction",
+          "quantity": "readout_weight_direction",
+          "estimator": "committed_candidate_update",
+          "unit": "scalar",
+          "rank": 2,
+          "axes": [
+            "action",
+            "feature"
+          ]
+        }
+      ],
+      "output": {
+        "schema": "research.decoder_coverage_exposure/1",
+        "quantity": "event_nll_increase_upper_bound",
+        "estimator": "logit_oscillation",
+        "unit": "scalar",
+        "rank": 1,
+        "axes": [
+          "candidate"
+        ]
+      }
+    }
+  ]
+}

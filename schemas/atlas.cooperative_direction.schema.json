@@ -1,0 +1,144 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "DirectionStatus": {
+      "description": "Whether a descent component survives the declared cutoff.",
+      "oneOf": [
+        {
+          "description": "At least one retained singular direction.",
+          "enum": [
+            "ready"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "The measured projected gradient supplies no resolved direction.",
+          "enum": [
+            "no_direction"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "RankOneTerm": {
+      "description": "一条低秩外积项：`c · u vᵀ`。",
+      "properties": {
+        "coefficient": {
+          "description": "系数 c（可为负；任务向量减法用负系数）。",
+          "format": "double",
+          "type": "number"
+        },
+        "u": {
+          "description": "左向量 u，长度 = 目标张量行数。",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "v": {
+          "description": "右向量 v，长度 = 目标张量列数。",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "coefficient",
+        "u",
+        "v"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "Local edit factors and the numerical evidence from their construction.",
+  "properties": {
+    "gradient_frobenius": {
+      "description": "Norm of the measured gradient before protection.",
+      "format": "double",
+      "type": "number"
+    },
+    "max_abs_protected_response": {
+      "description": "Maximum absolute output change over supplied anchor activations at unit step.",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "projected_frobenius": {
+      "description": "Norm after anchor projection, before rank truncation.",
+      "format": "double",
+      "type": "number"
+    },
+    "protected_rows": {
+      "description": "Number of measured retained inputs used in the projection.",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "reference": {
+      "description": "Comparison update.",
+      "type": "string"
+    },
+    "region": {
+      "description": "Measured region from the request.",
+      "type": "string"
+    },
+    "request_digest": {
+      "description": "Digest of all supplied gradient, anchor and numerical inputs.",
+      "type": "string"
+    },
+    "schema": {
+      "description": "Result schema ID.",
+      "type": "string"
+    },
+    "shape": {
+      "description": "Output rows and input columns in the bounded block.",
+      "items": {
+        "format": "uint",
+        "minimum": 0.0,
+        "type": "integer"
+      },
+      "maxItems": 2,
+      "minItems": 2,
+      "type": "array"
+    },
+    "status": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/DirectionStatus"
+        }
+      ],
+      "description": "Availability of a resolved update."
+    },
+    "terms": {
+      "description": "Sum of coefficient * u * v^T at unit step. Negative coefficients descend the fit loss.",
+      "items": {
+        "$ref": "#/definitions/RankOneTerm"
+      },
+      "type": "array"
+    },
+    "uncertainty": {
+      "description": "Scope and limitations of the numerical proposal.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "gradient_frobenius",
+    "projected_frobenius",
+    "protected_rows",
+    "reference",
+    "region",
+    "request_digest",
+    "schema",
+    "shape",
+    "status",
+    "terms",
+    "uncertainty"
+  ],
+  "title": "Direction",
+  "type": "object"
+}

@@ -1,0 +1,258 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "请求（输入端口 `atlas.context_task_request/1`）。\n\n四个 operation 共用一份请求；每个 operation 只消费自己声明的字段，未声明的字段保持 `None`（缺失），不填默认值。",
+  "properties": {
+    "absent": {
+      "description": "matched task-absent 激活见证（N × d）。",
+      "items": {
+        "items": {
+          "format": "double",
+          "type": "number"
+        },
+        "type": "array"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "alpha": {
+      "description": "注入系数 `α`。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "attention_row": {
+      "description": "注意力行见证。",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "b": {
+      "description": "线性读出偏置 `b`（缺省全零）。",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "beta": {
+      "description": "匹配键 logit `β`。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "ci_alpha": {
+      "description": "bootstrap 区间水平 `α`。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "condition": {
+      "description": "条件声明（task_id/skeleton/split/seed）。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "control": {
+      "description": "是否声明了 visibility control 对照。",
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "controls": {
+      "description": "控制组位置。",
+      "items": {
+        "format": "uint",
+        "minimum": 0.0,
+        "type": "integer"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "h": {
+      "description": "受体站点激活 `h`。",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "injection_witness": {
+      "description": "是否声明了 additive do 注入执行器见证。",
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "k_shot": {
+      "description": "k-shot 读数。",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "logits": {
+      "description": "next-token logits 见证。",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "model_ref": {
+      "description": "模型引用（声明用，不加载）。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "n_nonmatching": {
+      "description": "非匹配键个数 `m`。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "pathway_ref": {
+      "description": "pathway/readout 声明引用。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "positions": {
+      "description": "声明的注意力位置（previous occurrence 或 successor）。",
+      "items": {
+        "format": "uint",
+        "minimum": 0.0,
+        "type": "integer"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "present": {
+      "description": "matched task-present 激活见证（N × d）。",
+      "items": {
+        "items": {
+          "format": "double",
+          "type": "number"
+        },
+        "type": "array"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "quantity": {
+      "default": "",
+      "description": "请求的估计量（`function_vector` / `function_vector_effect` / `induction_score` / `icl_shift`）。仅作 provenance 记录，分派由 operation id 决定。",
+      "type": "string"
+    },
+    "realization": {
+      "description": "实现/realization 声明（同一冻结模型的 identity）。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "samples": {
+      "description": "bootstrap 样本（示例集级效应）。",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "site": {
+      "description": "站点坐标（层/位置/frame 的声明引用）。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "target": {
+      "description": "读出目标坐标。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "v": {
+      "description": "注入向量 `v`。",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "w": {
+      "description": "线性读出权重 `W`（d_out × d）。",
+      "items": {
+        "items": {
+          "format": "double",
+          "type": "number"
+        },
+        "type": "array"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "zero_shot": {
+      "description": "0-shot 同口径读数（参照）。",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    }
+  },
+  "title": "ContextTaskRequest",
+  "type": "object"
+}

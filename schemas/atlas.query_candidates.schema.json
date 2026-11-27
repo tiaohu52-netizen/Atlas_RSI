@@ -1,0 +1,138 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "Cost": {
+      "description": "计量成本。",
+      "properties": {
+        "n": {
+          "description": "数量。",
+          "format": "double",
+          "type": "number"
+        },
+        "unit": {
+          "description": "单位：`forward` / `backward` / `hvp` / `step` / …",
+          "type": "string"
+        }
+      },
+      "required": [
+        "n",
+        "unit"
+      ],
+      "type": "object"
+    },
+    "QueryCandidate": {
+      "description": "候选查询。",
+      "properties": {
+        "cost": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Cost"
+            }
+          ],
+          "description": "成本。"
+        },
+        "id": {
+          "description": "查询 id。",
+          "type": "string"
+        },
+        "kind": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/QueryKind"
+            }
+          ],
+          "description": "查询类型。"
+        },
+        "note": {
+          "default": null,
+          "description": "备注。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "report": {
+          "default": null,
+          "description": "只作用于该 report id；缺省表示适用于所有决策。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "seeds": {
+          "default": null,
+          "description": "追加的 seed 数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "shrink": {
+          "description": "区间半宽收缩比例，必须在 (0, 1]。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "cost",
+        "id",
+        "kind",
+        "shrink"
+      ],
+      "type": "object"
+    },
+    "QueryKind": {
+      "description": "查询类型。",
+      "oneOf": [
+        {
+          "description": "再测一次。",
+          "enum": [
+            "measurement"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "加 seed。",
+          "enum": [
+            "seed"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "加扰动。",
+          "enum": [
+            "perturbation"
+          ],
+          "type": "string"
+        }
+      ]
+    }
+  },
+  "description": "候选查询集合。",
+  "properties": {
+    "queries": {
+      "description": "候选查询。",
+      "items": {
+        "$ref": "#/definitions/QueryCandidate"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "default": "atlas.query_candidates/1",
+      "description": "schema 标识。",
+      "type": "string"
+    },
+    "unit": {
+      "description": "成本单位；所有查询必须一致。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "queries",
+    "unit"
+  ],
+  "title": "QueryCandidates",
+  "type": "object"
+}

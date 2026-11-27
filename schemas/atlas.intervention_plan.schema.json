@@ -1,0 +1,94 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "ResolvedInterventionSpec": {
+      "description": "One execution-level intervention.",
+      "properties": {
+        "id": {
+          "description": "Arm label.",
+          "type": "string"
+        },
+        "module": {
+          "description": "Exact module path accepted by `named_modules()`.",
+          "type": "string"
+        },
+        "primitive": {
+          "description": "Execution primitive (`ablate`).",
+          "type": "string"
+        },
+        "slice": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/ResolvedSlice"
+            }
+          ],
+          "description": "Last-dimension slice."
+        },
+        "where": {
+          "description": "`input` or `output`.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "module",
+        "primitive",
+        "slice",
+        "where"
+      ],
+      "type": "object"
+    },
+    "ResolvedSlice": {
+      "description": "Last-dimension slice.",
+      "properties": {
+        "dim": {
+          "description": "`[lo, hi)`.",
+          "items": {
+            "format": "uint",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": "array"
+        }
+      },
+      "required": [
+        "dim"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "A plan produced by the control plane before sending a worker request.",
+  "properties": {
+    "model": {
+      "description": "Model identity.",
+      "type": "string"
+    },
+    "primitives": {
+      "description": "Resolved execution-level primitives.",
+      "items": {
+        "$ref": "#/definitions/ResolvedInterventionSpec"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "description": "Schema id.",
+      "type": "string"
+    },
+    "source_geometry": {
+      "description": "Source geometry digest or path, when available.",
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "model",
+    "primitives",
+    "schema"
+  ],
+  "title": "InterventionPlan",
+  "type": "object"
+}

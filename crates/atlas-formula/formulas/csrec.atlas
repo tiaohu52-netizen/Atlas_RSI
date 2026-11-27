@@ -1,0 +1,22 @@
+// 压缩感知与稀疏恢复的精确恢复条件公式（K32 接入）。
+//
+// 这里是**纯公式数据**：spark 型唯一性界与 RIP 的 l1 充分条件阈值写成公式，
+// 由通用求值器执行，Rust 侧没有逐项分支。
+//
+// 单位：所有参数与返回都是无量纲标量（`scalar`）。
+//
+// 与 atlas-csrec 的分工：公式行是**闭式登记**；互相干（需要列归一化与两两内积）、
+// 模式判定与域外分支都落在 `atlas-csrec` 的纯函数里。两者在 `atlas-csrec` 的
+// `csrec::tests` 里逐条对照。
+//
+// 不在公式语言里的部分（如实登记，不冒充已登记）：
+// - 互相干 `μ = max_{i≠j}|a_iᵀa_j|/(‖a_i‖‖a_j‖)`：需要列归一化与两两内积 ⇒ 在 Rust 里；
+// - RIP 常数 `δ_2k` 的一般计算：组合问题（NP-hard），crate 一律产出 `undetermined`；
+// - Donoho–Tanner 相变曲线：渐近经验结果，**未登记为公式**，请求即 `undetermined`；
+// - 域外分支（列数 < 2 / 零列 / μ = 0 / 负 δ_2k）：由 crate 产出 `undetermined`。
+
+/// spark 型唯一性界 `k < (1 + 1/μ)/2`（Elad–Bruckstein）。
+formula csrec_l0_uniqueness_bound(mu: scalar) -> scalar = (1.0 + 1.0 / mu) / 2.0
+
+/// RIP 的 `ℓ1` 恢复充分条件阈值 `√2 − 1`（Candès）。
+formula csrec_rip_l1_threshold() -> scalar = sqrt(2.0) - 1.0

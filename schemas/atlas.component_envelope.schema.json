@@ -1,0 +1,979 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "CapabilityClaim": {
+      "description": "A claim about a component capability and its evidence boundary.",
+      "properties": {
+        "authority": {
+          "description": "Authority boundary stated by the component.",
+          "type": "string"
+        },
+        "component": {
+          "description": "Component making the claim.",
+          "type": "string"
+        },
+        "evidence": {
+          "default": [],
+          "description": "Evidence receipt ids supporting this claim.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "id": {
+          "description": "Stable claim identity.",
+          "type": "string"
+        },
+        "inputs": {
+          "default": [],
+          "description": "Declared input ports.",
+          "items": {
+            "$ref": "#/definitions/Port"
+          },
+          "type": "array"
+        },
+        "operation": {
+          "description": "Claimed operation, if scoped to one operation.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "output": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Port"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Declared output port."
+        }
+      },
+      "required": [
+        "authority",
+        "component",
+        "id"
+      ],
+      "type": "object"
+    },
+    "ChannelMessage": {
+      "description": "A message sent over a named component channel.",
+      "properties": {
+        "channel": {
+          "description": "Channel carrying this message.",
+          "type": "string"
+        },
+        "extensions": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "Open message metadata.",
+          "type": "object"
+        },
+        "id": {
+          "description": "Idempotency or correlation identity.",
+          "type": "string"
+        },
+        "inputs": {
+          "additionalProperties": {
+            "$ref": "#/definitions/ValueEnvelope"
+          },
+          "default": {},
+          "description": "Named input values.",
+          "type": "object"
+        },
+        "operation": {
+          "description": "Operation addressed by the message.",
+          "type": "string"
+        },
+        "outputs": {
+          "additionalProperties": {
+            "$ref": "#/definitions/ValueEnvelope"
+          },
+          "default": {},
+          "description": "Named output values, populated in responses.",
+          "type": "object"
+        },
+        "schema": {
+          "description": "Schema id of the message.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "channel",
+        "id",
+        "operation",
+        "schema"
+      ],
+      "type": "object"
+    },
+    "ClaimBoundary": {
+      "description": "结论边界：明确这条结果最多支持到哪一级 claim。",
+      "properties": {
+        "level": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Level"
+            }
+          ],
+          "description": "L1 / L2 / L3 / unknown。"
+        },
+        "statement": {
+          "description": "面向消费方的边界说明。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "level",
+        "statement"
+      ],
+      "type": "object"
+    },
+    "ComponentError": {
+      "description": "A typed error carried by a component response.",
+      "properties": {
+        "code": {
+          "description": "Machine-readable error code.",
+          "type": "string"
+        },
+        "details": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "Structured error details.",
+          "type": "object"
+        },
+        "message": {
+          "description": "Human-readable diagnostic.",
+          "type": "string"
+        },
+        "path": {
+          "description": "Location in the request or channel contract.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "retryable": {
+          "description": "Whether retrying the same request may succeed.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "retryable"
+      ],
+      "type": "object"
+    },
+    "Derivation": {
+      "description": "一条轻量、可回放的解释闭包。",
+      "properties": {
+        "claim_boundary": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/ClaimBoundary"
+            }
+          ],
+          "description": "这条结果允许支持的 claim 边界。"
+        },
+        "inputs": {
+          "default": [],
+          "description": "回放所需的直接输入快照。",
+          "items": {
+            "$ref": "#/definitions/DerivationInput"
+          },
+          "type": "array"
+        },
+        "local_formulas_digest": {
+          "description": "本次求值用到的本地公式源摘要（`sha256:<hex>`）；没有本地公式时省略。\n\n结果不复制公式源全文：原文在计算包里，两者合起来可复算； 摘要让「这条读数是不是用那份公式算的」可以被独立核对。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "method": {
+          "description": "可执行算子及参数的稳定 JSON 表示。",
+          "type": "string"
+        },
+        "provenance": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/DerivationProvenance"
+            }
+          ],
+          "description": "计算来源定位。"
+        },
+        "reference": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Reference"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "L3 裁定参照（若声明）。"
+        },
+        "uncertainty": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Uncertainty"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "值的不确定性（若声明）。"
+        },
+        "value": {
+          "description": "该派生声明对应的输出值；不可用时为空。"
+        }
+      },
+      "required": [
+        "claim_boundary",
+        "method",
+        "provenance"
+      ],
+      "type": "object"
+    },
+    "DerivationInput": {
+      "description": "可回放的一个直接派生输入。",
+      "properties": {
+        "id": {
+          "description": "输入在 method 中的稳定定位（`input:<id>` 或 `node:<id>:<port>`）。",
+          "type": "string"
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Unit"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "输入单位。"
+        },
+        "value": {
+          "description": "回放时使用的值；缺失值不会被补成 0。"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    },
+    "DerivationProvenance": {
+      "description": "派生声明的 provenance。",
+      "properties": {
+        "computation": {
+          "description": "计算包 id。",
+          "type": "string"
+        },
+        "evaluator": {
+          "description": "求值器或后端身份。",
+          "type": "string"
+        },
+        "node": {
+          "description": "产出该值的节点 id。",
+          "type": "string"
+        },
+        "port": {
+          "description": "产出该值的端口。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "computation",
+        "evaluator",
+        "node",
+        "port"
+      ],
+      "type": "object"
+    },
+    "EvidenceReceipt": {
+      "description": "A receipt binding an emitted value to derivation and execution provenance.",
+      "properties": {
+        "derivation": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Derivation"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Reproducible derivation, when available."
+        },
+        "execution": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/ExecutionReceipt"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Independent execution witness, when available."
+        },
+        "id": {
+          "description": "Stable receipt identity.",
+          "type": "string"
+        },
+        "producer": {
+          "description": "Component that produced the evidence.",
+          "type": "string"
+        },
+        "schema": {
+          "description": "Schema id of the receipt.",
+          "type": "string"
+        },
+        "value": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/ValueEnvelope"
+            }
+          ],
+          "description": "Emitted evidence value, when available."
+        }
+      },
+      "required": [
+        "id",
+        "producer",
+        "schema",
+        "value"
+      ],
+      "type": "object"
+    },
+    "ExecutionReceipt": {
+      "description": "外部执行一次尝试的可核验回执。\n\n这些字段不是“后端自述”的装饰：合并器只有在回执明确声明独立执行并绑定 到本次计算包、输入和输出时，才把结果记为独立佐证。缺回执仍可保留数值， 但只能标记为 unverified。",
+      "properties": {
+        "attempt": {
+          "description": "一次执行尝试的 nonce 或不可复用 id。",
+          "type": "string"
+        },
+        "backend": {
+          "description": "后端或传输实现的稳定身份。",
+          "type": "string"
+        },
+        "computation": {
+          "description": "计算包身份。",
+          "type": "string"
+        },
+        "independent": {
+          "description": "是否声明为独立执行；false 不能作为独立佐证。",
+          "type": "boolean"
+        },
+        "inputs_digest": {
+          "description": "外部执行实际消费的 resolved input 摘要。",
+          "type": "string"
+        },
+        "meta": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "自由补充（签名、证明系统版本等）。",
+          "type": "object"
+        },
+        "outputs_digest": {
+          "description": "外部回传载荷摘要。",
+          "type": "string"
+        },
+        "request_digest": {
+          "description": "本次 dispatch / shard 请求的内容摘要。",
+          "type": "string"
+        },
+        "shard": {
+          "description": "分片身份；整包执行时为空。",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "attempt",
+        "backend",
+        "computation",
+        "independent",
+        "inputs_digest",
+        "outputs_digest",
+        "request_digest"
+      ],
+      "type": "object"
+    },
+    "Level": {
+      "type": "string"
+    },
+    "NullBandEntry": {
+      "description": "匹配零假设带里的一臂。",
+      "properties": {
+        "mean": {
+          "description": "均值。",
+          "format": "double",
+          "type": "number"
+        },
+        "n": {
+          "description": "样本数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "sd": {
+          "description": "标准差。",
+          "format": "double",
+          "type": "number"
+        },
+        "source": {
+          "default": "",
+          "description": "这一臂的来源 / 冻结口径。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "mean",
+        "n",
+        "sd"
+      ],
+      "type": "object"
+    },
+    "Port": {
+      "description": "An operation input/output socket.",
+      "properties": {
+        "description": {
+          "description": "What this value means and how it may be consumed.",
+          "type": "string"
+        },
+        "name": {
+          "description": "Name used in an operation invocation.",
+          "type": "string"
+        },
+        "required": {
+          "description": "Whether the operation can return needs_input without it.",
+          "type": "boolean"
+        },
+        "schema": {
+          "description": "Required value schema id; a version is part of identity.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "description",
+        "name",
+        "required",
+        "schema"
+      ],
+      "type": "object"
+    },
+    "Reference": {
+      "description": "一条 L3 裁定的参照。缺失参照不是「默认 0」，而是 `undetermined`。",
+      "oneOf": [
+        {
+          "description": "训练前基线。",
+          "properties": {
+            "kind": {
+              "enum": [
+                "baseline"
+              ],
+              "type": "string"
+            },
+            "source": {
+              "description": "来源 / 冻结口径。",
+              "type": "string"
+            },
+            "unit": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/Unit"
+                }
+              ],
+              "description": "单位；必须等于被裁定的值。"
+            },
+            "value": {
+              "description": "参照值。",
+              "format": "double",
+              "type": "number"
+            }
+          },
+          "required": [
+            "kind",
+            "source",
+            "unit",
+            "value"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "同口径实测参照。",
+          "properties": {
+            "kind": {
+              "enum": [
+                "measured"
+              ],
+              "type": "string"
+            },
+            "source": {
+              "description": "来源 / 可复跑命令。",
+              "type": "string"
+            },
+            "unit": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/Unit"
+                }
+              ],
+              "description": "单位。"
+            },
+            "value": {
+              "description": "参照值。",
+              "format": "double",
+              "type": "number"
+            }
+          },
+          "required": [
+            "kind",
+            "source",
+            "unit",
+            "value"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "理想参照（零训练构造、冻结在 t=0）。",
+          "properties": {
+            "kind": {
+              "enum": [
+                "ideal"
+              ],
+              "type": "string"
+            },
+            "source": {
+              "description": "构造口径。",
+              "type": "string"
+            },
+            "unit": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/Unit"
+                }
+              ],
+              "description": "单位。"
+            },
+            "value": {
+              "description": "参照值。",
+              "format": "double",
+              "type": "number"
+            }
+          },
+          "required": [
+            "kind",
+            "source",
+            "unit",
+            "value"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "匹配零假设带：按臂给 mean / sd / n。",
+          "properties": {
+            "arms": {
+              "additionalProperties": {
+                "$ref": "#/definitions/NullBandEntry"
+              },
+              "description": "臂名 → 带。",
+              "type": "object"
+            },
+            "kind": {
+              "enum": [
+                "null_band"
+              ],
+              "type": "string"
+            },
+            "source": {
+              "description": "冻结口径 / 多 seed 来源。",
+              "type": "string"
+            },
+            "unit": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/Unit"
+                }
+              ],
+              "description": "单位。"
+            }
+          },
+          "required": [
+            "arms",
+            "kind",
+            "source",
+            "unit"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "外部参照：Atlas 不认识其结构，但不丢。",
+          "properties": {
+            "kind": {
+              "enum": [
+                "external"
+              ],
+              "type": "string"
+            },
+            "meta": {
+              "additionalProperties": true,
+              "default": {},
+              "description": "自由补充。",
+              "type": "object"
+            },
+            "source": {
+              "description": "来源 / 定位符。",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "source"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "TypedValue": {
+      "description": "A named JSON evidence value with a stable schema identity.",
+      "properties": {
+        "schema": {
+          "description": "Stable schema id, including version.",
+          "type": "string"
+        },
+        "value": {
+          "description": "Actual evidence value. Missing is a separate ValueState."
+        }
+      },
+      "required": [
+        "schema",
+        "value"
+      ],
+      "type": "object"
+    },
+    "Uncertainty": {
+      "description": "不确定性的估计口径。",
+      "oneOf": [
+        {
+          "description": "标准差。",
+          "properties": {
+            "kind": {
+              "enum": [
+                "sd"
+              ],
+              "type": "string"
+            },
+            "method": {
+              "description": "估计方法。",
+              "type": "string"
+            },
+            "n": {
+              "description": "样本数。",
+              "format": "uint64",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "unit": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/Unit"
+                }
+              ],
+              "description": "单位；必须等于值单位。"
+            },
+            "value": {
+              "description": "标准差。",
+              "format": "double",
+              "type": "number"
+            }
+          },
+          "required": [
+            "kind",
+            "method",
+            "n",
+            "unit",
+            "value"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "区间。",
+          "properties": {
+            "high": {
+              "description": "上界。",
+              "format": "double",
+              "type": "number"
+            },
+            "kind": {
+              "enum": [
+                "interval"
+              ],
+              "type": "string"
+            },
+            "level": {
+              "description": "置信水平（0–1）。",
+              "format": "double",
+              "type": "number"
+            },
+            "low": {
+              "description": "下界。",
+              "format": "double",
+              "type": "number"
+            },
+            "method": {
+              "description": "估计方法。",
+              "type": "string"
+            },
+            "unit": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/Unit"
+                }
+              ],
+              "description": "单位。"
+            }
+          },
+          "required": [
+            "high",
+            "kind",
+            "level",
+            "low",
+            "method",
+            "unit"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "分位点。",
+          "properties": {
+            "kind": {
+              "enum": [
+                "quantiles"
+              ],
+              "type": "string"
+            },
+            "method": {
+              "description": "估计方法。",
+              "type": "string"
+            },
+            "unit": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/Unit"
+                }
+              ],
+              "description": "单位。"
+            },
+            "values": {
+              "additionalProperties": {
+                "format": "double",
+                "type": "number"
+              },
+              "description": "分位名（如 `p05`）→ 值。",
+              "type": "object"
+            }
+          },
+          "required": [
+            "kind",
+            "method",
+            "unit",
+            "values"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "外部不确定性：结构不归 Atlas 解释，但不丢。",
+          "properties": {
+            "kind": {
+              "enum": [
+                "external"
+              ],
+              "type": "string"
+            },
+            "meta": {
+              "additionalProperties": true,
+              "default": {},
+              "description": "自由补充。",
+              "type": "object"
+            },
+            "source": {
+              "description": "来源 / 定位符。",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "source"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "Unit": {
+      "type": "string"
+    },
+    "ValueEnvelope": {
+      "description": "A typed value transported between component channels.",
+      "properties": {
+        "derivation": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Derivation"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Reproducible derivation, when the producer can provide one."
+        },
+        "reason": {
+          "description": "Why a non-ready value can be unlocked.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "receipt": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/ExecutionReceipt"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Independent execution witness, when one exists."
+        },
+        "schema": {
+          "description": "Schema id of the envelope.",
+          "type": "string"
+        },
+        "state": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/ValueState"
+            }
+          ],
+          "description": "Availability state; absence is never encoded as a successful null."
+        },
+        "value": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/TypedValue"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Typed value when state is `ready`."
+        }
+      },
+      "required": [
+        "schema",
+        "state"
+      ],
+      "type": "object"
+    },
+    "ValueState": {
+      "description": "A value availability state used by the unified component protocol.",
+      "oneOf": [
+        {
+          "description": "A value is present and may be consumed.",
+          "enum": [
+            "ready"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "A value is expected but not currently available.",
+          "enum": [
+            "missing"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "The producer could not determine a value from its evidence.",
+          "enum": [
+            "undetermined"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Producing the value failed with a typed component error.",
+          "enum": [
+            "error"
+          ],
+          "type": "string"
+        }
+      ]
+    }
+  },
+  "description": "The common wire envelope for component requests and responses.",
+  "properties": {
+    "capabilities": {
+      "default": [],
+      "description": "Capabilities asserted for this interaction.",
+      "items": {
+        "$ref": "#/definitions/CapabilityClaim"
+      },
+      "type": "array"
+    },
+    "component": {
+      "description": "Component identity.",
+      "type": "string"
+    },
+    "error": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/ComponentError"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Typed component error for failed interactions."
+    },
+    "evidence": {
+      "default": [],
+      "description": "Evidence receipts attached to the interaction.",
+      "items": {
+        "$ref": "#/definitions/EvidenceReceipt"
+      },
+      "type": "array"
+    },
+    "extensions": {
+      "additionalProperties": true,
+      "default": {},
+      "description": "Open envelope metadata.",
+      "type": "object"
+    },
+    "message": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ChannelMessage"
+        }
+      ],
+      "description": "Message carried by this envelope."
+    },
+    "schema": {
+      "description": "Schema id of the envelope.",
+      "type": "string"
+    },
+    "version": {
+      "description": "Component protocol version.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "component",
+    "message",
+    "schema",
+    "version"
+  ],
+  "title": "ComponentEnvelope",
+  "type": "object"
+}

@@ -1,0 +1,42 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "读数（产物 `atlas.ssm/1`）。",
+  "properties": {
+    "provenance": {
+      "description": "输入来源与级别。"
+    },
+    "reason": {
+      "description": "非 ready 时必填。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "产物 schema 标识。",
+      "type": "string"
+    },
+    "stable_discretization": {
+      "description": "零阶保持离散化是否稳定。",
+      "type": "boolean"
+    },
+    "state_dim": {
+      "description": "状态维数。",
+      "format": "double",
+      "type": "number"
+    },
+    "status": {
+      "description": "`ready` / `missing` / `undetermined` / `needs_backend`。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "provenance",
+    "schema",
+    "stable_discretization",
+    "state_dim",
+    "status"
+  ],
+  "title": "Ssm",
+  "type": "object"
+}

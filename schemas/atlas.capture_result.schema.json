@@ -1,0 +1,137 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "PayloadMode": {
+      "description": "Payload retention mode.",
+      "oneOf": [
+        {
+          "description": "Only summary statistics are returned.",
+          "enum": [
+            "summary"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "An addressed slice is retained.",
+          "enum": [
+            "slice"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "The addressed tensor is retained in full.",
+          "enum": [
+            "full"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "ResultPayload": {
+      "description": "What a result actually retained.",
+      "properties": {
+        "mode": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/PayloadMode"
+            }
+          ],
+          "description": "Retention mode actually used."
+        },
+        "reason": {
+          "description": "Why the payload was downgraded or not retained; required for `summary`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "mode"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "One resolved tap result.\n\n`status` 保持字符串并在此处按封闭集合校验， 因为结果由外部执行器写出，未知状态不能被静默接受。",
+  "properties": {
+    "digest": {
+      "description": "Digest of the retained payload bytes, when one was retained.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "dtype": {
+      "default": "",
+      "description": "Tensor dtype as reported by the executor.",
+      "type": "string"
+    },
+    "frame": {
+      "description": "Frame of the observed tensor, when the executor can state one.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "meta": {
+      "additionalProperties": true,
+      "default": {},
+      "description": "Executor metadata (applied intervention ids, phase, ...).",
+      "type": "object"
+    },
+    "payload": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ResultPayload"
+        }
+      ],
+      "description": "What was actually retained, and why."
+    },
+    "schema": {
+      "description": "Schema id; must equal [`SCHEMA_CAPTURE_RESULT`].",
+      "type": "string"
+    },
+    "sequence": {
+      "description": "Execution sequence within the run.",
+      "format": "uint64",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "shape": {
+      "default": [],
+      "description": "Tensor shape as reported by the executor.",
+      "items": {
+        "format": "uint64",
+        "minimum": 0.0,
+        "type": "integer"
+      },
+      "type": "array"
+    },
+    "status": {
+      "description": "One of [`RESULT_STATUSES`].",
+      "type": "string"
+    },
+    "summary": {
+      "additionalProperties": {
+        "format": "double",
+        "type": "number"
+      },
+      "default": {},
+      "description": "Device-side summary statistics.",
+      "type": "object"
+    },
+    "tap": {
+      "description": "Declared tap id this result belongs to.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "payload",
+    "schema",
+    "sequence",
+    "status",
+    "tap"
+  ],
+  "title": "TapResult",
+  "type": "object"
+}

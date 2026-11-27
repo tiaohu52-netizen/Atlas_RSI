@@ -1,0 +1,316 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "ImprovementProposal": {
+      "description": "`atlas.improvement_proposal/1` 根对象：一份外部 / 内核改进提案。",
+      "properties": {
+        "authority": {
+          "description": "权威：永远是 `proposal`。",
+          "type": "string"
+        },
+        "claimed_effect": {
+          "description": "声明效果（人话，提案者主张）。",
+          "type": "string"
+        },
+        "equivalence_risk": {
+          "description": "等价性风险（可能破坏什么）。",
+          "type": "string"
+        },
+        "evidence_requirements": {
+          "description": "证据需求（证据检查要收集哪些证据；非空）。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "id": {
+          "description": "提案 id。",
+          "type": "string"
+        },
+        "provenance": {
+          "description": "出处。",
+          "type": "string"
+        },
+        "schema": {
+          "description": "格式版本。",
+          "type": "string"
+        },
+        "target": {
+          "description": "改进对象（artifact / 内核组件 id）。",
+          "type": "string"
+        },
+        "target_kind": {
+          "description": "对象种类（[`TARGET_KINDS`] 之一）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "authority",
+        "claimed_effect",
+        "equivalence_risk",
+        "evidence_requirements",
+        "id",
+        "provenance",
+        "schema",
+        "target",
+        "target_kind"
+      ],
+      "type": "object"
+    },
+    "InstrumentState": {
+      "description": "`atlas.instrument_state/1` 根对象：仪器的七面自述。",
+      "properties": {
+        "catalog_digest": {
+          "description": "组件 / operation / 端口面的内容哈希。",
+          "type": "string"
+        },
+        "code_version": {
+          "description": "构建版本。",
+          "type": "string"
+        },
+        "composition_digest": {
+          "description": "已批准组合面哈希。",
+          "type": "string"
+        },
+        "formula_digest": {
+          "description": "公式库内容哈希。",
+          "type": "string"
+        },
+        "kernel_version": {
+          "description": "递归核版本。",
+          "type": "string"
+        },
+        "law_registry_digest": {
+          "description": "已批准规律台账哈希。",
+          "type": "string"
+        },
+        "rule_digest": {
+          "description": "check 规则集哈希。",
+          "type": "string"
+        },
+        "schema": {
+          "description": "格式版本。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "catalog_digest",
+        "code_version",
+        "composition_digest",
+        "formula_digest",
+        "kernel_version",
+        "law_registry_digest",
+        "rule_digest",
+        "schema"
+      ],
+      "type": "object"
+    },
+    "KernelImproveRequest": {
+      "description": "内核改进回路请求。",
+      "properties": {
+        "evidence": {
+          "default": [],
+          "description": "逐阶段证据（调用方供给；核不发明证据）。",
+          "items": {
+            "$ref": "#/definitions/StageEvidence"
+          },
+          "type": "array"
+        },
+        "instrument": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/InstrumentState"
+            }
+          ],
+          "description": "当前仪器自述（七面摘要 + kernel_version/code_version）。"
+        },
+        "proposal": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/ImprovementProposal"
+            }
+          ],
+          "description": "内核改进提案（target_kind 必须是 kernel）。"
+        },
+        "provenance": {
+          "description": "出处。",
+          "type": "string"
+        },
+        "ratification": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Ratification"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "用户裁定（缺 = 尚未裁定）。"
+        },
+        "schema": {
+          "description": "格式版本。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "instrument",
+        "proposal",
+        "provenance",
+        "schema"
+      ],
+      "type": "object"
+    },
+    "Ratification": {
+      "description": "用户裁定（外部执行的输入，不是 Atlas 的判定）。",
+      "properties": {
+        "adjudicator": {
+          "description": "裁定者（人/角色，不得为空）。",
+          "type": "string"
+        },
+        "approved": {
+          "description": "是否批准。",
+          "type": "boolean"
+        },
+        "code_version": {
+          "description": "批准后发布的新 code_version（必须不同于当前仪器自述）。",
+          "type": "string"
+        },
+        "reference": {
+          "description": "裁定记录指针。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "adjudicator",
+        "approved",
+        "code_version",
+        "reference"
+      ],
+      "type": "object"
+    },
+    "StageEvidence": {
+      "description": "调用方供给的一条阶段证据（证据检查的产物指针）。",
+      "properties": {
+        "reference": {
+          "default": "",
+          "description": "证据指针（session / artifact / 组件调用产物）；satisfied/refuted 必须非空。",
+          "type": "string"
+        },
+        "stage": {
+          "description": "阶段名（[`KERNEL_IMPROVEMENT_STAGES`] 中由 Atlas 执行的那些）。",
+          "type": "string"
+        },
+        "status": {
+          "description": "证据状态（[`EVIDENCE_STATUSES`] 之一）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "stage",
+        "status"
+      ],
+      "type": "object"
+    },
+    "StageLine": {
+      "description": "一个阶段的编排读数。",
+      "properties": {
+        "declared_status": {
+          "description": "调用方声明的状态（缺证据 = missing）。",
+          "type": "string"
+        },
+        "executor": {
+          "description": "执行者（atlas / user / external）。",
+          "type": "string"
+        },
+        "handler": {
+          "description": "处理者：真实 operation id，或 `user:` / `external:` 边界。",
+          "type": "string"
+        },
+        "reason": {
+          "description": "非 satisfied 时的具名原因；satisfied 时为空。",
+          "type": "string"
+        },
+        "reference": {
+          "description": "证据指针。",
+          "type": "string"
+        },
+        "stage": {
+          "description": "阶段名。",
+          "type": "string"
+        },
+        "status": {
+          "description": "生效状态（前序未满足 ⇒ blocked）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "declared_status",
+        "executor",
+        "handler",
+        "reason",
+        "reference",
+        "stage",
+        "status"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "`atlas.kernel_improvement_plan/1` 根对象：内嵌请求，使规则可独立复算。",
+  "properties": {
+    "action_boundary": {
+      "description": "外部执行：executor 不是 atlas 的阶段名。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "authority": {
+      "description": "权威：恒 `proposal`。",
+      "type": "string"
+    },
+    "complete": {
+      "description": "是否全部阶段满足（仍不是执行）。",
+      "type": "boolean"
+    },
+    "next_stage": {
+      "description": "下一个未满足的阶段；全满足时为空串。",
+      "type": "string"
+    },
+    "provenance": {
+      "description": "出处。",
+      "type": "string"
+    },
+    "request": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/KernelImproveRequest"
+        }
+      ],
+      "description": "内嵌请求（复算依据）。"
+    },
+    "schema": {
+      "description": "格式版本。",
+      "type": "string"
+    },
+    "stages": {
+      "description": "八个阶段的编排读数（按回路顺序）。",
+      "items": {
+        "$ref": "#/definitions/StageLine"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "action_boundary",
+    "authority",
+    "complete",
+    "next_stage",
+    "provenance",
+    "request",
+    "schema",
+    "stages"
+  ],
+  "title": "KernelImprovementPlan",
+  "type": "object"
+}

@@ -1,0 +1,55 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "ModelCase": {
+      "properties": {
+        "expected_class": {
+          "description": "Expected class index, or next-token ID for a decoder.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "id": {
+          "type": "string"
+        },
+        "tokens": {
+          "items": {
+            "format": "uint",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "tokens"
+      ],
+      "type": "object"
+    }
+  },
+  "properties": {
+    "cases": {
+      "items": {
+        "$ref": "#/definitions/ModelCase"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "type": "string"
+    },
+    "target": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "cases",
+    "schema",
+    "target"
+  ],
+  "title": "ModelCaptureRequest",
+  "type": "object"
+}

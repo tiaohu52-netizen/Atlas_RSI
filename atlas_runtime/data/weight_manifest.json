@@ -1,0 +1,76 @@
+{
+  "source": "atlas_runtime/weights.py:structure_to_declaration 的输出字段映射表：2026-11-03 由 PY-D 搬出（设计 docs/DESIGN_IR_AND_PYTHON_STANDARD_20261101.md §3.2 PY-5/PY-6、§5 阶段 4 验收 1）。字段名属于契约，属于数据，不属于代码：改这份文件不改 Python。",
+  "note": "把 Rust `atlas.weight_structure/1` 的结构读数装配成 `atlas.model_manifest/1` 声明。\n  * `path` 用点号分隔的**目标字段名**（测试 test_weight_manifest_fields.py 逐个核对它们确实存在于 `schemas/atlas.model_manifest.schema.json`——数据漂移会在闸上失败，不是在运行时被静默补全）。\n  * `source` 是读数里的键；`rule` 只有五种形态：copy（原样搬运）、basename（取路径基名）、prefix（加声明前缀）、lookup（按容器类型查表，表在这里而不是 if 链里）、artifact（契约 id 取自生成契约）。\n  * `on_missing`：`require` = 这个事实没有就说不出清单 ⇒ 具名报错（不补 0）；`null` = 契约允许 null 的可选事实 ⇒ 保持 missing 并传播；`default` = 用这里声明的值（声明的口径，不是代码里的兜底）。\n  * 聚合（roles / role_params / role_tensors / n_modules）由 `aggregations` 段声明：`id_template` 是**清单条目 id 的形状**（不是家族名），Python 只做通用展开。",
+  "artifact": {"name": "model_manifest", "version": 1},
+  "output_order": ["schema", "name", "class", "n_params", "n_layers", "n_modules", "roles",
+                   "role_params", "capabilities", "role_tensors", "structure", "weight_hash"],
+  "fields": [
+    {"path": "schema", "rule": "artifact"},
+    {"path": "name", "source": "origin", "rule": "basename", "on_missing": "default", "default": "model"},
+    {"path": "class", "source": "architecture", "rule": "prefix", "prefix": "weights:", "on_missing": "default", "default": "weights:?"},
+    {"path": "n_params", "source": "n_params", "rule": "copy", "on_missing": "require"},
+    {"path": "n_layers", "source": "n_layers", "rule": "copy", "on_missing": "require"},
+    {"path": "capabilities.is_moe", "source": "is_moe", "rule": "copy", "on_missing": "null"},
+    {"path": "capabilities.n_experts", "source": "n_experts", "rule": "copy", "on_missing": "null"},
+    {"path": "capabilities.vocab_size", "source": "vocab_size", "rule": "copy", "on_missing": "null"},
+    {
+      "path": "capabilities.dtype",
+      "source": "kind",
+      "rule": "lookup",
+      "on_missing": "null",
+      "table": {"gguf": "quantized", "safetensors": "float"},
+      "why_table": "容器类型 ⇒ 数值形态的声明。量化容器里的权重以 ggml 块格式存放，不是 float：这是容器自己说的事实，不是 Python 的分支。"
+    },
+    {"path": "capabilities.weight_kind", "source": "kind", "rule": "copy", "on_missing": "null"},
+    {"path": "capabilities.architecture", "source": "architecture", "rule": "copy", "on_missing": "null"},
+    {"path": "capabilities.width", "source": "width", "rule": "copy", "on_missing": "null"},
+    {"path": "capabilities.heads", "source": "heads", "rule": "copy", "on_missing": "null"},
+    {"path": "capabilities.kv_heads", "source": "kv_heads", "rule": "copy", "on_missing": "null"},
+    {"path": "capabilities.context_length", "source": "context_length", "rule": "copy", "on_missing": "null"},
+    {"path": "capabilities.layer_kinds", "source": "layer_kinds", "rule": "copy", "on_missing": "null"},
+    {"path": "structure.layers", "source": "layers", "rule": "copy", "on_missing": "require"},
+    {"path": "structure.unmapped", "source": "unmapped", "rule": "copy", "on_missing": "require"},
+    {"path": "structure.n_unmapped", "source": "n_unmapped", "rule": "copy", "on_missing": "require"},
+    {"path": "weight_hash", "source": "weight_hash", "rule": "copy", "on_missing": "null",
+     "why_null": "结构读数不带权重摘要 ⇒ 清单这里是 null（未知），不是空串冒充已知。契约把该字段类型定为 string|null。"}
+  ],
+  "aggregations": [
+    {
+      "path": "roles",
+      "kind": "role_index",
+      "layer_source": "layers",
+      "block_source": "blocks",
+      "index_source": "index",
+      "role_source": "role",
+      "root_source": "root_blocks",
+      "id_template": "layer{index}.{block}",
+      "note": "角色 ⇒ 该角色的模块 id；root 级块（嵌入/输出头/末级 norm）以角色本身为 id。"
+    },
+    {
+      "path": "role_params",
+      "kind": "role_sum",
+      "layer_source": "layers",
+      "block_source": "blocks",
+      "role_source": "role",
+      "params_source": "params",
+      "root_source": "root_blocks",
+      "note": "按角色求和：求和的每一项都是读数，空集合的和是 0（这是求和的定义，不是把缺失折成 0）。"
+    },
+    {
+      "path": "role_tensors",
+      "kind": "tensor_index",
+      "layer_source": "layers",
+      "block_source": "blocks",
+      "index_source": "index",
+      "tensors_source": "tensors",
+      "id_template": "layer{index}.{block}",
+      "note": "模块 id ⇒ 该模块的张量名清单（逐层，不跨层合并）。"
+    },
+    {
+      "path": "n_modules",
+      "kind": "count_entries",
+      "source_path": "roles",
+      "note": "模块数 = roles 里各角色条目数之和（不是参数量，也不是层数）。"
+    }
+  ]
+}

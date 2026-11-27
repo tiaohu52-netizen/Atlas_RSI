@@ -1,0 +1,51 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "CheckEntry": {
+      "description": "One check result inside a [`CheckReport`].",
+      "properties": {
+        "details": {
+          "description": "Violation messages or downgrade warnings.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "name": {
+          "description": "Check name: `contract:<kind>`, `lint:<id>` or `infer:<id>`.",
+          "type": "string"
+        },
+        "ok": {
+          "description": "Whether this check passed.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "details",
+        "name",
+        "ok"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "`atlas.check_report/1`: contract, semantic and re-derivation results.",
+  "properties": {
+    "checks": {
+      "description": "Per-check results in evaluation order.",
+      "items": {
+        "$ref": "#/definitions/CheckEntry"
+      },
+      "type": "array"
+    },
+    "ok": {
+      "description": "True only when every check passed.",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "checks",
+    "ok"
+  ],
+  "title": "CheckReport",
+  "type": "object"
+}

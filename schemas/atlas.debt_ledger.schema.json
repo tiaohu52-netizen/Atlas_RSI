@@ -1,0 +1,396 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "CapabilityClosureRequest": {
+      "description": "A closure request: already-held schemas plus the declared operation surface.",
+      "properties": {
+        "available": {
+          "description": "Schemas already available as values.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "max_depth": {
+          "default": 8,
+          "description": "Maximum derivation depth from `available` (0 means only inputs).",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "max_nodes": {
+          "default": 1024,
+          "description": "Maximum number of reachable schemas.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "operations": {
+          "default": [],
+          "description": "Declared operations; every port is data, no implicit catalog lookup.",
+          "items": {
+            "$ref": "#/definitions/OperationSpec"
+          },
+          "type": "array"
+        },
+        "schema": {
+          "description": "Schema id; must equal [`SCHEMA_CLOSURE_REQUEST`].",
+          "type": "string"
+        }
+      },
+      "required": [
+        "available",
+        "schema"
+      ],
+      "type": "object"
+    },
+    "DebtBurn": {
+      "description": "债务燃烧读数：消除是否划算、还剩多少。",
+      "properties": {
+        "burn_rate": {
+          "description": "燃烧率 = burned / total（total=0 时为 1.0：无债即完全燃烧）。",
+          "format": "double",
+          "type": "number"
+        },
+        "burned": {
+          "description": "已消除（resolved + boundary_proven）。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "open": {
+          "description": "未消除。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "witness": {
+          "description": "人话见证：由计数派生。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "burn_rate",
+        "burned",
+        "open",
+        "witness"
+      ],
+      "type": "object"
+    },
+    "DebtCounts": {
+      "description": "台账计数：全部从工单重算，不接受外部数字。",
+      "properties": {
+        "boundary_proven": {
+          "description": "数学边界已证数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "missing": {
+          "description": "事实债数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "needs_backend": {
+          "description": "工程债数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "open": {
+          "description": "未消除数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "reachable": {
+          "description": "闭包可达 schema 数（当前可穷尽计算的面）。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "resolved": {
+          "description": "已消除数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "total": {
+          "description": "工单总数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "undetermined": {
+          "description": "参照 / 界债数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "boundary_proven",
+        "missing",
+        "needs_backend",
+        "open",
+        "reachable",
+        "resolved",
+        "total",
+        "undetermined"
+      ],
+      "type": "object"
+    },
+    "DebtTicket": {
+      "description": "一张债务工单：一个三态出现点 + 它的解决路径。",
+      "properties": {
+        "evidence": {
+          "description": "消除证据摘要（resolved / boundary_proven 必具）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "id": {
+          "description": "稳定身份（`<kind>:<schema>`）。",
+          "type": "string"
+        },
+        "kind": {
+          "description": "债务种类（[`DEBT_KINDS`] 之一）。",
+          "type": "string"
+        },
+        "locus": {
+          "description": "出现点：组件 / operation / schema。",
+          "type": "string"
+        },
+        "missing": {
+          "description": "缺什么（非空人话描述）。",
+          "type": "string"
+        },
+        "resolution": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/ResolutionPath"
+            }
+          ],
+          "description": "解决路径（必须有，否则工单非法）。"
+        },
+        "schema": {
+          "description": "契约 id。",
+          "type": "string"
+        },
+        "status": {
+          "description": "状态（[`STATUSES`] 之一）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "locus",
+        "missing",
+        "resolution",
+        "schema",
+        "status"
+      ],
+      "type": "object"
+    },
+    "OperationConstraint": {
+      "description": "One declared cross-port constraint over operation input roles.",
+      "properties": {
+        "kind": {
+          "description": "One of `at_least_one`, `at_most_one`, `exactly_one`, `all_or_none`.",
+          "type": "string"
+        },
+        "ports": {
+          "description": "Port roles participating in the constraint.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "kind",
+        "ports"
+      ],
+      "type": "object"
+    },
+    "OperationPort": {
+      "description": "One declared operation input port.",
+      "properties": {
+        "required": {
+          "default": true,
+          "description": "Whether the operation can run when this port is absent.",
+          "type": "boolean"
+        },
+        "role": {
+          "description": "Port role.",
+          "type": "string"
+        },
+        "schema": {
+          "description": "Required schema.",
+          "type": "string"
+        },
+        "value": {
+          "description": "Explicit named-value binding (T2-13). When set, this port consumes the caller-provided value with exactly this name; the name must be declared with a matching schema. When absent, a unique value of the schema binds directly, and multiple values bind by `role == name` or fail as ambiguous.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "role",
+        "schema"
+      ],
+      "type": "object"
+    },
+    "OperationSpec": {
+      "description": "One declared operation usable by the planner.",
+      "properties": {
+        "component": {
+          "description": "Owning component.",
+          "type": "string"
+        },
+        "constraints": {
+          "default": [],
+          "description": "Cross-port constraints over input roles.",
+          "items": {
+            "$ref": "#/definitions/OperationConstraint"
+          },
+          "type": "array"
+        },
+        "deterministic": {
+          "description": "The planner only admits deterministic operations.",
+          "type": "boolean"
+        },
+        "id": {
+          "description": "Operation id.",
+          "type": "string"
+        },
+        "inputs": {
+          "description": "Required input ports.",
+          "items": {
+            "$ref": "#/definitions/OperationPort"
+          },
+          "type": "array"
+        },
+        "output_schema": {
+          "description": "Output schema.",
+          "type": "string"
+        },
+        "read_only": {
+          "description": "The planner only admits read-only operations.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "component",
+        "deterministic",
+        "id",
+        "inputs",
+        "output_schema",
+        "read_only"
+      ],
+      "type": "object"
+    },
+    "ResolutionPath": {
+      "description": "一条解决路径：缺什么、谁来补、补上能走到哪。每一项都必须非空可执行。",
+      "properties": {
+        "kind": {
+          "description": "消除路径种类（[`RESOLVE_KINDS`] 之一）。",
+          "type": "string"
+        },
+        "missing_inputs": {
+          "description": "需要取 / 建的输入 schema（缺失的边）。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "producer": {
+          "description": "已知能产出缺失值的生产者 operation id（若存在）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reachable_after": {
+          "description": "消除后变得可算的量（schema 或描述）。",
+          "type": "string"
+        },
+        "remedy_action": {
+          "description": "补救动作种类（对应 `atlas.action_registry/1` 的动作，如 `extend_producer` / `measure_spec`）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "missing_inputs",
+        "reachable_after",
+        "remedy_action"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "一份可复算的债务台账。",
+  "properties": {
+    "burn": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/DebtBurn"
+        }
+      ],
+      "description": "燃烧读数（重算）。"
+    },
+    "counts": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/DebtCounts"
+        }
+      ],
+      "description": "计数（重算）。"
+    },
+    "entry_ports": {
+      "default": 0,
+      "description": "识别出的调用入口 schema 数（不是工单，不进燃烧率）。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "ledger_digest": {
+      "description": "台账摘要。",
+      "type": "string"
+    },
+    "request": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/CapabilityClosureRequest"
+        }
+      ],
+      "description": "内嵌闭包请求：台账只靠它重算。"
+    },
+    "schema": {
+      "description": "契约 id。",
+      "type": "string"
+    },
+    "tickets": {
+      "description": "工单（按 id 排序、去重）。",
+      "items": {
+        "$ref": "#/definitions/DebtTicket"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "burn",
+    "counts",
+    "ledger_digest",
+    "request",
+    "schema",
+    "tickets"
+  ],
+  "title": "DebtLedger",
+  "type": "object"
+}

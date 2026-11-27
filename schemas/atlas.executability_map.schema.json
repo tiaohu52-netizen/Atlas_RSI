@@ -1,0 +1,118 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "ExecutabilityRow": {
+      "description": "地图的一行：一次真实协商/执行留下的可执行性事实。",
+      "properties": {
+        "catalog_digest": {
+          "description": "catalog 摘要。",
+          "type": "string"
+        },
+        "code_version": {
+          "description": "代码版本。",
+          "type": "string"
+        },
+        "cost": {
+          "additionalProperties": {
+            "format": "double",
+            "type": "number"
+          },
+          "default": {},
+          "description": "成本声明（开放维度）。",
+          "type": "object"
+        },
+        "environment": {
+          "description": "环境指纹。",
+          "type": "string"
+        },
+        "estimators": {
+          "default": [],
+          "description": "该路线能提供的估计器。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "evidence": {
+          "description": "回收据指针；每行必须指向一次真实协商/执行。",
+          "type": "string"
+        },
+        "evidence_grade": {
+          "default": "",
+          "description": "观测到的证据等级；空 = 未声明。",
+          "type": "string"
+        },
+        "meta": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "自由补充。",
+          "type": "object"
+        },
+        "operation": {
+          "description": "实际（准备）执行的 operation id。",
+          "type": "string"
+        },
+        "produces": {
+          "default": [],
+          "description": "该路线能产出的 schema。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "provider": {
+          "description": "provider id。",
+          "type": "string"
+        },
+        "status": {
+          "description": "观测状态：`answerable` / `partial` / `needs_backend` / `undetermined`。",
+          "type": "string"
+        },
+        "surfaces": {
+          "default": [],
+          "description": "该路线需要的访问面。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "catalog_digest",
+        "code_version",
+        "environment",
+        "evidence",
+        "operation",
+        "provider",
+        "status"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "`atlas.executability_map/1`：版本化的可执行性事实。",
+  "properties": {
+    "meta": {
+      "additionalProperties": true,
+      "default": {},
+      "description": "自由补充。",
+      "type": "object"
+    },
+    "rows": {
+      "default": [],
+      "description": "行；空 = 没有任何实测。",
+      "items": {
+        "$ref": "#/definitions/ExecutabilityRow"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "description": "Schema id; must equal [`SCHEMA_EXECUTABILITY_MAP`].",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema"
+  ],
+  "title": "ExecutabilityMap",
+  "type": "object"
+}

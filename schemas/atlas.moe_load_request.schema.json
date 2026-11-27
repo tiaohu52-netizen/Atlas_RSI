@@ -1,0 +1,135 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "证书请求（输入端口 `atlas.moe_load_request/1`）。\n\n每个字段都是显式输入；`None` 表示缺失并被如实报告，绝不用默认值顶替。",
+  "properties": {
+    "alpha": {
+      "description": "aux-loss 系数 `α`。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "capacity_convention": {
+      "description": "容量约定（`per_expert_real` / `per_expert_floor` / `global_floor`）。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "capacity_factor": {
+      "description": "容量因子 `c`；`≤ 0` ⇒ `undetermined`。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "layer": {
+      "description": "层号（供 routestat 投影）。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "load_weighting": {
+      "description": "负载加权方式（`count` / `gate_weight`）。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "loads": {
+      "description": "显式负载直方图 `L ∈ N^E`；与 `logits` 同时给出时须一致。",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "logits": {
+      "description": "显式 router logits 矩阵 `R ∈ R^{T×E}`（行 = token，列 = 专家）。",
+      "items": {
+        "items": {
+          "format": "double",
+          "type": "number"
+        },
+        "type": "array"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "model": {
+      "description": "模型 / 实验对象（供 routestat 投影）。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "n_experts": {
+      "description": "专家数 `E`；缺 `logits` 时必填。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "n_tokens": {
+      "description": "token 数 `T`；缺 `logits` 时必填。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "run": {
+      "description": "run 名（供 routestat 投影）。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "selections": {
+      "description": "显式 token→专家下标集合（token 级丢弃率用；只有负载向量时该率不可识别）。",
+      "items": {
+        "items": {
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "type": "array"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "target": {
+      "description": "实例化目标：`declared`（默认）或 `real_weights`（真实权重矩阵，需 L2 logits）。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "top_k": {
+      "description": "top-k；`> E` ⇒ `undetermined`。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    }
+  },
+  "title": "MoeRequest",
+  "type": "object"
+}

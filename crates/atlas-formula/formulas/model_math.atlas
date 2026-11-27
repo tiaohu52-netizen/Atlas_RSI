@@ -1,0 +1,349 @@
+// 模型数学量：熵、NLL、KL、余弦相似度矩阵、注意力分布、掩码。
+//
+// 这里是**纯公式数据**（设计 §2.1 / §5 阶段 1 的验收）：新增 Rust 分支为零。
+// 命名轴由形状声明绑定（`p: scalar[vocab]`），归约 / 缩并内核在体内用裸名字引用
+// （`sum(…, vocab)`）。数值护栏写成显式参数（口径进声明，不进实现）：
+// 熵 / KL 的 clamp 下限 `floor` 是参数；softmax / log_softmax 的分母用 log-sum-exp
+// （先减轴最大值再指数归一，最大值元素贡献 exp(0)=1，分母严格为正，不需要隐藏 epsilon）。
+// log / exp / softmax 的输入必须无量纲：这条约束由类型检查拒绝（kind `unit`），不靠约定。
+
+// 离散分布的香农熵（自然对数）。p = 概率向量（无量纲，由类型保证）；
+// floor = 显式 clamp 下限（口径参数），防止 log(0)。
+formula entropy(p: scalar[vocab], floor: scalar) -> scalar =
+  -sum(p .* log(clamp(p, floor, 1.0)), vocab)
+
+// 从 logits 出发的注意力熵：先 softmax 再按 log_softmax 取对数概率，
+// 数值诚实（log-sum-exp 写法），不引入未声明的 epsilon。
+// 返回单位用 `nat` / `nll` / `count` / `probability` 这些**具名标签**（见
+// `crates/atlas-formula/src/check.rs::ascribe_dimensionless_tag`）：
+// 体在代数里是无量纲的（`log` 只给无量纲结果，`count_true/size` 的 count 相消），
+// 但这些数不是「随便一个无量纲数」—— `nat` 与 `scalar` 与 `probability` 在比较时互不相等，
+// 声明层（`atlas.declaration` 的 observable.unit）与真实产物用的也是这组名字。
+// 以前这里只能写 `scalar`，两套单位各说各话、也没有规则比对，比较时就停在 `undetermined`。
+formula softmax_entropy(logits: scalar[vocab]) -> nat =
+  -sum(softmax(logits, vocab) .* log_softmax(logits, vocab), vocab)
+
+// 逐位置负对数似然（perplexity 的基元）：沿 vocab 轴做 log_softmax，
+// 再用 index 单位的 target 在 vocab 轴上 gather。返回逐位置向量（pos 轴保留）。
+formula nll(logits: scalar[pos, vocab], target: index[pos]) -> nll[pos] =
+  -gather(log_softmax(logits, vocab), target, vocab)
+
+// NLL 的全体均值读数（标量公式复用同一条 gather / log_softmax 数据）。
+formula nll_mean(logits: scalar[pos, vocab], target: index[pos]) -> nll =
+  mean(-gather(log_softmax(logits, vocab), target, vocab))
+
+// Caller-declared positive case weights. Normalize before multiplying to keep the mean
+// invariant to a common scale, including when the unscaled sum of weights would overflow.
+formula weighted_observation_mean<u>(x: u[], weights: scalar[]) -> u =
+  let w = weights / max(weights) in
+  sum(x .* (w / sum(w)))
+
+// Frozen linear readout geometry. The feature rows need not come from the same architecture.
+formula readout_span_residual(a: scalar[anchor, feature], d: scalar[row, feature], cutoff: scalar) -> scalar[row, feature] =
+  row_span_residual(a, d, cutoff)
+
+formula readout_target_score(z: scalar[vocab], y: scalar[vocab]) -> scalar[vocab] =
+  y - softmax(z, vocab)
+
+formula readout_target_slope(z: scalar[vocab], y: scalar[vocab], velocity: scalar[vocab]) -> scalar =
+  -dot(readout_target_score(z, y), velocity)
+
+// The caller centers the two groups at their own maxima and supplies the peak gap.
+// This preserves the group-size term even when the logits share a large offset.
+formula readout_event_nll(good: scalar[accepted], bad: scalar[rejected], peak_gap: scalar) -> nat =
+  let odds = peak_gap + (log(sum(exp(bad))) - log(sum(exp(good)))) in
+  max(odds, 0.0) + log1p(exp(-abs(odds)))
+
+formula readout_event_conditional(good: scalar[accepted]) -> scalar[accepted] =
+  softmax(good, accepted)
+
+formula readout_rank_one(g: scalar[vocab, k], x: scalar[k, feature], rate: scalar) -> scalar[vocab, feature] =
+  matmul(g, x) * rate
+
+formula readout_logit_velocity(x: scalar[pos, feature], d: scalar[vocab, feature]) -> scalar[pos, vocab] =
+  contract(x, d, feature)
+
+formula readout_line_logits(z: scalar[pos, vocab], velocity: scalar[pos, vocab], step: scalar) -> scalar[pos, vocab] =
+  z + step * velocity
+
+// Development utility for a measured child with a declared tolerance of old-task loss.
+formula specimen_retention_utility(gain: scalar, loss: scalar, band: scalar, cost: scalar) -> scalar =
+  gain - cost * max(loss - band, 0.0)
+
+// KL(p‖q)：p 保持原值，比值两端各带显式下限（口径参数 floor），
+// 沿 vocab 轴归约为标量。
+formula kl(p: scalar[vocab], q: scalar[vocab], floor: scalar) -> scalar =
+  sum(p .* log(clamp(p, floor, 1.0) / clamp(q, floor, 1.0)), vocab)
+
+// 余弦相似度矩阵：行 x 的每一条与 y 的每一条在共享特征轴 feat 上缩并。
+// 归一化沿 feat 取 L2 后用「按名字的广播」除法（小侧轴全部命名且在大侧同名）；
+// 结果带两条命名轴 [row, col]，秩 2 且不可展平。
+formula cos_matrix(x: scalar[row, feat], y: scalar[col, feat]) -> scalar[row, col] =
+  contract(x / norm(x, feat), y / norm(y, feat), feat)
+
+// 自相似（同一载荷的行两两余弦）在**调用点**表达：`cos_matrix(x, y)` 的两侧
+// 各带自己的行轴名；同一个 `Ty` 内不允许重复轴名（重复会让按名查找歧义化），
+// 所以不另写一条 `[row, row]` 的公式。
+
+// 注意力分布：缩放点积 q·k^T 沿共享 head 轴缩并（einsum-lite，绝不广播），
+// 再沿 key 轴 softmax 保持 [query, key] 完整形状；scale 是显式口径参数。
+formula attn(q: scalar[query, head_dim], k: scalar[key, head_dim], scale: scalar) -> scalar[query, key] =
+  softmax(contract(q, k, head_dim) * scale, key)
+
+// 掩码：where(cond, x, 0) 的公式定义（掩码不是内核，是数据）。
+// keep 是比较产生的 flag 载荷；pos 轴按名字广播到 [pos, vocab]。
+formula mask_row(x: scalar[pos, vocab], keep: flag[pos]) -> scalar[pos, vocab] =
+  where(keep, x, 0)
+
+// 秩 1 情形：对分布向量直接掩码。
+formula mask(x: scalar[vocab], keep: flag[vocab]) -> scalar[vocab] =
+  where(keep, x, 0)
+
+// —— 执行器 L1 读数的折叠（`atlas_runtime/measure.py` 契约表点名的量）——
+//
+// `op=measure` 只交原始激活 / logits 张量（设计 §3.2 PY-1），这些量过去在 Python 里
+// 现算。把它们写成**分发数据**而不是 Rust 分支：新增一个量 = 这里加一行，
+// 执行器只需把 `ir_formula` 指到下面某个名字。归约顺序与旧实现一致：
+// 先沿特征轴（`feat` / `vocab`）折成逐位置读数，再沿位置（`pos`）取均值。
+// `floor` 是显式口径参数（clamp 下限），由计算包作为输入给出，不藏在实现里。
+
+/// 逐元素绝对值的均值（激活的 L1 尺度）。
+formula mean_abs<u>(x: u[pos, feat]) -> u = mean(abs(x))
+
+/// 逐行 L2 范数的均值：`norm` 沿 feat 归约留下 pos，`mean` 再把 pos 折成标量。
+formula l2_mean<u>(x: u[pos, feat]) -> u = mean(norm(x, feat))
+
+/// RMS：平方的轴均值再开方。全程非负，所以没有 `E[x²] - E[x]²` 那类灾难性抵消
+/// （那条一步法写法当初被明确否掉，这里不用它）。
+formula rms<u>(x: u[pos, feat]) -> u = sqrt(mean(x .* x))
+
+/// 输出分布的熵（按行 |x| 归一后的香农熵，再对行取均值）。
+/// 归一化、`sum` 归约与 clamp 下限都在式子里，不再是 Python 里的隐藏口径。
+formula output_entropy<u>(x: u[pos, feat], floor: scalar) -> nat =
+  mean(-sum(abs(x) / sum(abs(x), feat) .* log(clamp(abs(x) / sum(abs(x), feat), floor, 1.0)), feat), pos)
+
+/// 坐标能量有效份数（历史名 `effective_rank`，它从来不是矩阵的奇异值有效秩）：
+/// 每行 `|x|²` 归一后的 exp(H(p))（H 用 `sum`，不是 `mean`——熵是求和量），再对行取均值。
+// PROTOCOL §1.4 记着这个改名理由。
+formula coordinate_energy_effective_count<u>(x: u[pos, vocab], floor: scalar) -> count =
+  mean(exp(-sum((x .* x) / sum(x .* x, vocab) .* log(clamp((x .* x) / sum(x .* x, vocab), floor, 1.0)), vocab)), pos)
+
+// Top-1 命中率（执行器契约表里最后一条 `needs_formula`）。
+//
+// 为什么不写成 `mean(where(argmax(...) == target, 1, 0))`：`where` 要求分支与条件同形，
+// 标量 1/0 广播不到 `[pos]`（这不是名字问题，是语言规则）。也不用
+// `count_zero(argmax(...) - target)` 那种算术绕法 —— 把「相等」藏进下标相减，
+// 既没有单位含义（下标不是可比量的差），也让意图从声明里消失。
+// `count_true` 与 `where` 共用同一条布尔口径：非零即真，NaN/Inf 直接拒（让 NaN 算命中
+// 会把命中率抬上去，那是「看着像数」的假读数）。
+formula top1_hit(logits: scalar[pos, vocab], target: index[pos]) -> probability =
+  count_true(argmax(logits, vocab) == target) / size(target)
+
+
+// —— 掩码折叠：`ir/probe_masked_means.json` 与 `ir/probe_readout_nll.json` 的 needs_formula 收口 ——
+//
+// 原来记下的障碍是「除掉 `count_true(keep)` 那个具名量纲 `count`，结果类型就成了 `u/count`，
+// 声明拿不回 `u`」。收口既不需要改单位代数，也不需要新内核：掩码自己带 `flag` 单位，
+// 分子分母各乘一次就相消 —— `sum(x .* keep)` 是 `u*flag`，`sum(keep)` 是 `flag`，商回到 `u`。
+// 这条式子就是掩码均值的定义（保留位置的数量在分子分母里同单位，天然约掉），
+// 不是「先按全位置平均再修正」。
+// 一个位置都不保留时分母为 0 ⇒ 除零，不补 0：那条量本来就没有数据
+// （PROTOCOL §1.3 不变量 6：没有数据就不产出这个 bundle）。
+
+/// 只在 `keep` 为真的位置上取均值（载荷单位任意，一维）。
+formula masked_mean<u>(x: u[], keep: flag[]) -> u = sum(x .* keep) / sum(keep)
+
+/// 只在评测位置上取 NLL 均值：逐位置 NLL 复用 `nll` 那条定义，掩码与它同轴（`pos`）。
+formula masked_nll_mean(logits: scalar[pos, vocab], target: index[pos], keep: flag[pos]) -> nll =
+  sum(nll(logits, target) .* keep) / sum(keep)
+
+// —— 命名轴的嵌套归约：三条「以为要 map-over-axis」的缺口实测不需要 ——
+//
+// 2026-11-03 实测：`ir/` 里三条 `needs_formula`（`cos_mean_over_axes`、
+// `entropy_mean_over_positions`、`head_mean`）当时记成「computation/2 还没有 map-over-axis」。
+// 但沿**具名轴**的归约本来就能嵌套使用，把逐行公式就地展开成轴显式的式子也是同一条数学 ——
+// 缺的不是 map，而是当初没有把归约写成两次。下面三条就是这个更正；类型检查都过，
+// 数值有独立参照（`atlas_runtime/tests/test_measure_formula_oracle.py`）。
+
+/// 矩阵全体均值：先沿 `col` 折成逐行均值，再沿 `row` 折成一个数。
+/// 与「把所有元素一次求平均」同值，但每一步的轴都在式子里点名，不靠展平。
+formula mean_over_axes<u>(c: u[row, col]) -> u = mean(mean(c, col), row)
+
+/// 逐位置熵的均值（从 logits）：`softmax_entropy` 的两步沿 `vocab` 展开，再按 `pos` 归约。
+/// 这就是原来要 map-over-axis 才写得出的那条量 —— 展开后只需要具名轴的 `sum` 与 `mean`。
+formula softmax_entropy_mean(x: scalar[pos, vocab]) -> nat =
+  mean(-sum(softmax(x, vocab) .* log_softmax(x, vocab), vocab), pos)
+
+/// 多头注意力的头均值分布：把 [query, key, head] 沿 `head` 归约回 [query, key]。
+/// 归约后仍是**分布载荷**（不是标量），所以单位随载荷泛化、形状在签名里写明。
+formula head_mean<u>(a: u[query, key, head]) -> u[query, key] = mean(a, head)
+
+/// 注意力分布的逐 query 熵的均值：`attn` 的两步（缩并 + 缩放 + 沿 key 的 softmax）就地展开，
+/// 沿 key 求熵后再沿 query 取均值。
+///
+/// 为什么要展开写成一条，而不是 `softmax_entropy_mean(attn(q, k, scale))`：
+/// 公式**复合**时命名轴必须对得上 —— `softmax_entropy_mean` 用 `pos/vocab` 命名，
+/// 而 `attn` 产出 `scalar[query, key]`，复合处的命名轴判定就拒。
+/// 缺的是轴名 alpha-renaming / 轴泛型（阶段 5）；在那之前，这条量的写法就是把它就地展开，
+/// 数学与 `attn` 逐字相同（同一个 `contract` / `softmax` 数据）。
+formula attn_entropy_mean(q: scalar[query, head_dim], k: scalar[key, head_dim], scale: scalar) -> nat =
+  mean(-sum(softmax(contract(q, k, head_dim) * scale, key)
+            .* log_softmax(contract(q, k, head_dim) * scale, key), key), query)
+
+// —— 按值分组与距离加权：又一批「以为要新语言」的缺口实测是式子没写对 ——
+//
+// `readout.py` / `ir/probe_masked_means.json` 把 `seg_mean_by_label` 记成
+// 「需要 where + mean 的复合公式（未分发）」，把 `per_axis_mean` 记成「要 rank≥2 的带轴归约」。
+// 2026-11-03 实测两者都不需要新能力：
+//   * 分组就是「与该段标签比较产生的 flag 载荷上的掩码均值」，而 `==` 允许一侧标量按广播参与
+//     （`atlas formula check` 认，运行时 `eval.rs:369` 也认），于是比较产出 `flag[]` 直接喂
+//     `masked_mean` 的那条单位相消写法；
+//   * 沿一条具名轴归约留下另一条，本来就是 `mean(x, row)` 的既有的能力（`norm(x, feat)` 同族）。
+// 注意分母：`sum(x .* (label == s)) / sum(x)` 的单位会留在 `flag`（分子带着 flag、分母不带），
+// 那不是份额。份额要两端同单位 ⇒ 分子用 `where(...)`（结果与 x 同单位）而不是 `.* flag`。
+// 这条差异不是文字游戏：`share` 与 `flag` 都是具名标签，图闸不做隐式换算。
+
+/// 按标签取值分组求均值（group-by 的一个组）：`segment` 是**运行时给的值**，
+/// 不是写死在公式里的常数 ⇒ 一份定义服务所有段；要各段就逐段实例化（与 `nll_row` 同一做法）。
+formula segment_mean<u>(x: u[], label: index[], segment: index) -> u =
+  sum(x .* (label == segment)) / sum((label == segment))
+
+/// 某一组占的量值份额：分子 `where(label == segment, x, 0)` 与分母 `sum(x)` 同单位 ⇒ 无量纲，
+/// 打成具名标签 `share`（不是 `scalar`，也不是 `flag`）。
+formula segment_share(x: scalar[], label: index[], segment: index) -> share =
+  sum(where(label == segment, x, 0)) / sum(x)
+
+/// 沿一条具名轴归约、留下另一条：矩阵的「逐列均值」。单位泛化，轴名在签名里写明。
+formula row_mean<u>(x: u[row, col]) -> u[col] = mean(x, row)
+
+/// 注意力分布按回看距离加权（历史缺口名 `head_reach`）：`p` 是分布载荷 ——
+/// 在计算文档里它可以是上游 `atlas.attn` 节点的输出，不需要把两条公式复合成一条。
+formula attn_distance_mean(p: scalar[query, key], distance: scalar[query, key]) -> scalar =
+  mean(sum(p .* distance, key), query)
+
+/// 距离不超过阈值的注意力质量（历史缺口名 `head_local_mass`）：`where` 是分发公式，
+/// 归约沿 `key`，再沿 `query` 取均值。
+formula attn_mass_within(p: scalar[query, key], distance: scalar[query, key], limit: scalar) -> scalar =
+  mean(sum(where(distance <= limit, p, 0), key), query)
+
+// —— 谱量：此前挂在 `needs_formula` 上的真正原因是引擎没有特征值内核，不是公式名没起好 ——
+//
+// `space_geom` 探针把 `embed_energy` / `embed_eff_rank` 记成「要特征值谱；Rust 侧还没有
+// eigvalsh 公式」。内核补上之后，这两条就是**数据**：主方向能量是谱的最大值，
+// 谱参与比是归一谱的 exp(香农熵)。注意它们与「坐标能量有效份数」
+// （`coordinate_energy_effective_count`）是两个不同的量：一个看 Gram 的谱，一个看坐标能量，
+// 互不顶替（探针的原文就是这么写的）。
+
+/// 谱本身（升序）：给文档留一条能直接交出整条谱的公式，下游量都从它出发。
+formula spectrum<u>(x: u[a, b]) -> u[] = eigvalsh(x)
+
+/// 主方向能量：谱的最大值（`u` 是矩阵元素的单位，Gram 的元素是平方单位 ⇒ 能量单位一致）。
+formula principal_energy<u>(x: u[a, b]) -> u = max(eigvalsh(x))
+
+/// 谱参与比（历史名 `spectral participation ratio`）：把谱归一成 p 后取 exp(-Σ p·log p)。
+/// `floor` 是显式口径参数（与 `output_entropy` 同一条 clamp 下限纪律）；
+/// 数值上谱可能带极小负值（Jacobi 的舍入），clamp 到下限而不是当作 0 或悄悄取绝对值。
+formula spectral_participation_ratio<u>(x: u[a, b], floor: scalar) -> count =
+  let p = eigvalsh(x) / sum(eigvalsh(x)) in
+  exp(-sum(p .* log(clamp(p, floor, 1.0))))
+
+/// Gram（`Xᵀ X`）：沿**样本轴**缩并，留下两条特征轴。
+/// 这就是谱量的入口 —— 对称性由构造保证（同一份载荷两侧缩并），
+/// 而 `eigvalsh` 自己会检查输入是否对称，不对称就点名拒。
+formula gram<u,v>(x: u[sample, feat], y: v[sample, feat2]) -> u*v[feat, feat2] = contract(x, y, sample)
+
+/// 降序谱（`spec` 是这条新轴的声明名）：`sort_desc` 内核把「有序」变成数据可用的事实。
+formula sorted_spectrum<u>(x: u[a, b]) -> u[spec] = sort_desc(eigvalsh(x))
+
+/// 谱间隙 λ1 − λ2：两个名次由**口径输入**给出（`first` / `second`），不写死在公式里。
+/// 为什么必须排序：`max(e)` 只给最大者，而「把最大值置零再取 max」的绕法在**重根**上会算错 ——
+/// λ1 = λ2 时真间隙是 0，置零法会把所有相等值一起跳过、取到 λ3，给出虚高的间隙。
+formula spectral_gap<u>(e: u[spec], first: index, second: index) -> u =
+  gather(sort_desc(e), first, spec) - gather(sort_desc(e), second, spec)
+
+/// 前两个主方向的能量占比：(λ1 + λ2) / Σλ。同样的重根理由 ⇒ 走有序谱取名次。
+formula top2_spectral_share<u>(e: u[spec], first: index, second: index) -> share =
+  (gather(sort_desc(e), first, spec) + gather(sort_desc(e), second, spec)) / sum(e)
+
+// —— 在线统计汇（`atlas_runtime/nodes/stream.py`）折叠的两步 ——
+//
+// `GradientMoments` 用 Kahan 补偿求和拿到「逐组范数的平方和 S」与「元素数 n」，
+// 过去在 Python 里直接 `math.sqrt(S)` / `math.sqrt(S / n)`（设计 §3.2 PY-1：那是 L2）。
+// 累加本身留在 Python（它是**常内存**的求和，不是算术结论），开方与归一写在这里。
+// 为什么不能写成 `sqrt(mean((x - mean(x)) .* (x - mean(x))))` 那样的两趟标准差：
+// 求值器只给乘 / 除 / 比较做标量广播（`crates/atlas-formula/src/eval.rs` 的 `binary`），
+// 加减要求两侧同形 ⇒ 总体标准差还缺语言支持，登记在 `needs_formula`，不在 Python 代算。
+
+/// 标量平方根：把已经求得的平方和折成范数 `sqrt(S)`。
+formula scalar_sqrt(x: scalar) -> scalar = sqrt(x)
+
+/// 标量平方：`x * x`（L2，供能量等派生量交公式库求值，Python 不写 `**`）。
+formula square(x: scalar) -> scalar = x * x
+
+/// 均方根，从平方和与元素数：`sqrt(S / n)`。除的是**计数**，不是另一个范数。
+formula root_mean_of_sum_sq(sum_sq: scalar, n: scalar) -> scalar = sqrt(sum_sq / n)
+
+/// 总体方差，从平方和与元素数：`S / n`（不加根号）。与 `root_mean_of_sum_sq` 同源，
+/// 供在线 Welford 汇的 `m2 / n` 交公式库求值（PY-1：Python 不做派生算术）。
+formula population_variance(sum_sq: scalar, n: scalar) -> scalar = sum_sq / n
+
+/// 总体标准差（除以 n，不是 n-1）：两趟算法在 `var_axis0` 内核里，**不**写成
+/// `sqrt(mean(x.*x) - mean(x)^2)` —— 那条一步式写法当初在 `rms` 的注释里被明确否掉
+/// （灾难性抵消）。列向量的列方差就是这批读数的总体方差，再开一次方。
+/// 加减不做标量广播（`eval.rs` 的 `binary`），所以只能借 `var_axis0` 完成去均值那一步。
+formula population_std(x: scalar[,]) -> scalar = sqrt(mean(var_axis0(x, 0)))
+
+// —— 逐位置轨迹测量（`atlas_runtime/traj_trace.py`）——
+// 训练侧在既有 eval 节奏上记「逐位置 NLL / 逐位置熵 / 逐位置命中位」。过去这三步都在
+// Python 里做（log_softmax、-Σp·log p / ln2、topk 比较），是 L2（设计 §3.2 PY-1）。
+// 对数底 `base` 与日志里的「bit」都是**声明进来的口径**（PY-6：换算因子进 IR，不藏在实现里），
+// 熵的自然对数值本身由上面那条 `softmax_entropy` 的同一条式子给出。
+
+/// 逐位置的分布熵（`[pos, vocab]` 的 logits ⇒ 每个位置一条），**自然对数**（nats）。
+/// 与 `softmax_entropy` 同一条式子，只是保留 pos 轴不折成标量。
+formula softmax_entropy_rows(logits: scalar[pos, vocab]) -> scalar[pos] =
+  -sum(softmax(logits, vocab) .* log_softmax(logits, vocab), vocab)
+
+/// 把一组以 nats 计的熵换算成以 `base` 为底（`base = 2` ⇒ bit）。
+/// 换算因子是**声明进来的口径**（PY-6），不是实现里的 `math.log(2)`。
+formula entropy_rows_in_base(x: scalar[pos], base: scalar) -> scalar[pos] = x / log(base)
+
+/// 标量 nats → bits 换算：`x / log(base)`。换算因子是声明进来的口径（PY-6）。
+formula nats_to_bits(x: scalar, base: scalar) -> scalar = x / log(base)
+
+/// 逐位置 top-1 命中位：`argmax` 与目标相等 ⇒ flag 载荷（名次比较，不是算术）。
+/// `top1_hit` 已经把这一步折成 share；这里保留**逐位置**那一份，因为轨迹审计要按位对齐。
+formula hit_flags(logits: scalar[pos, vocab], target: index[pos]) -> flag[pos] =
+  argmax(logits, vocab) == target
+
+/// flag 向量的真值份额（宏平均里的「命中率」）。分母是**计数** `size`，不是另一个 flag。
+formula flag_share(flags: flag[pos]) -> share = count_true(flags) / size(flags)
+
+/// 带口径缩放因子的比值：`x / y * scale`（判据「每 1%% 注意力换多少 pp 命中」就是这条）。
+/// `scale` 是声明进来的数（例如 100 表示百分点），所以 Python 里没有 `* 100.0`。
+formula scaled_ratio(x: scalar, y: scalar, scale: scalar) -> scalar = x / y * scale
+
+/// 百分点换算：`x * factor`，与 `scaled_ratio` 同一份乘法口径，只是没有分母。
+/// `factor` 同样是调用方声明进来的数（100 ⇒ pp），不是实现里的字面量（PY-6）。
+formula scaled_value(x: scalar, factor: scalar) -> scalar = x * factor
+
+/// 同上但只报幅度：`abs(x) * factor`。判据「掉了多少个百分点」用这条，
+/// 不把方向信息塞进一个取绝对值的 Python 表达式。
+formula scaled_abs(x: scalar, factor: scalar) -> scalar = abs(x) * factor
+
+// 逐位置 top-k 累积命中位（`hit_bits_at_k`，轨迹审计与理想轨迹 R0 集合值同口径的那一条）
+// 还没有分发公式：它需要「观测 token 的值排在第几名」，而比较内核不做按名字的广播
+// （`scalar[pos,vocab] > scalar[pos]` 被判 `unit` 秩不成立 —— Atlas 不展平也不重塑）。
+// 缺的是语言/内核支持，不是公式名字：登记在 atlas_runtime/data/summary_formulas.json
+// 的 needs_formula 里，Python 侧不代替它算（设计 §3.2 PY-1）。
+
+
+/// 有效秩（Roy–Vetterli）：归一**奇异值**的 exp(香农熵)，任意 m×n 矩阵可用。
+/// 为什么现在写得出来：`svdvals` 内核（R7）补上了此前缺的谱原语——这正是
+/// 登记 in `needs_formula` 的具名缺口。与 `spectral_participation_ratio`（同一
+/// 数学形式作用在**对称矩阵的特征谱**上）是两个口径，互不顶替：奇异谱对任意
+/// 矩阵有定义，特征谱要求实对称。`floor` 是显式口径参数（同一条 clamp 纪律）。
+formula effective_rank<u>(x: u[a, b], floor: scalar) -> count =
+  let s = svdvals(x) in
+  let p = s / sum(s) in
+  exp(-sum(p .* log(clamp(p, floor, 1.0))))

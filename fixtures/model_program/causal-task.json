@@ -1,0 +1,363 @@
+{
+  "schema": "atlas.agent_task_request/1",
+  "id": "program:causal",
+  "goal": "比较两种参数编辑对合格续写总概率的影响，并检查旧任务",
+  "budget": 7,
+  "steps": [
+    {
+      "id": "base",
+      "kind": "invoke",
+      "actor": "specimen-study",
+      "reason": "初始化一个 BF16 因果自注意力标本",
+      "invocation": {
+        "operation": "model.create",
+        "inputs": {
+          "request": {
+            "kind": "inline",
+            "value": {
+              "schema": "atlas.model_create_request/1",
+              "value": {
+                "schema": "atlas.model_create_request/1",
+                "config": {
+                  "kind": "bf16_decoder",
+                  "seed": 19,
+                  "vocab": 3,
+                  "width": 3,
+                  "context": 5,
+                  "init_scale": 0.7
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "address",
+      "kind": "invoke",
+      "actor": "specimen-study",
+      "reason": "把输出张量地址绑定到这次初始化的父版本",
+      "invocation": {
+        "operation": "model.tensor",
+        "inputs": {
+          "model": {
+            "kind": "step",
+            "step": "base",
+            "pointer": "",
+            "schema": "atlas.model_ref/1"
+          },
+          "request": {
+            "kind": "inline",
+            "value": {
+              "schema": "atlas.model_tensor_address_request/1",
+              "value": {
+                "schema": "atlas.model_tensor_address_request/1",
+                "key": "unembed"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "preserve",
+      "kind": "invoke",
+      "actor": "specimen-study",
+      "reason": "测量旧任务每个共有前缀上的输出层输入",
+      "invocation": {
+        "operation": "model.capture",
+        "inputs": {
+          "model": {
+            "kind": "step",
+            "step": "base",
+            "pointer": "",
+            "schema": "atlas.model_ref/1"
+          },
+          "request": {
+            "kind": "inline",
+            "value": {
+              "schema": "atlas.model_capture_request/1",
+              "value": {
+                "schema": "atlas.model_capture_request/1",
+                "target": "unembed",
+                "cases": [
+                  {
+                    "id": "old-first",
+                    "tokens": [
+                      0
+                    ]
+                  },
+                  {
+                    "id": "old-second",
+                    "tokens": [
+                      0,
+                      0
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "positive",
+      "kind": "invoke",
+      "actor": "specimen-study",
+      "reason": "从同一父版本试正向编辑",
+      "invocation": {
+        "operation": "model.edit",
+        "inputs": {
+          "model": {
+            "kind": "step",
+            "step": "base",
+            "pointer": "",
+            "schema": "atlas.model_ref/1"
+          },
+          "target": {
+            "kind": "step",
+            "step": "address",
+            "pointer": "",
+            "schema": "atlas.model_tensor_ref/1"
+          },
+          "preserve": {
+            "kind": "step",
+            "step": "preserve",
+            "pointer": "",
+            "schema": "atlas.model_input_rows/1"
+          },
+          "request": {
+            "kind": "inline",
+            "value": {
+              "schema": "atlas.model_edit_request/2",
+              "value": {
+                "schema": "atlas.model_edit_request/2",
+                "id": "positive-edit",
+                "edits": [
+                  {
+                    "id": "rank-one",
+                    "target": "unembed",
+                    "alpha": 4,
+                    "terms": [
+                      {
+                        "coefficient": 1,
+                        "u": [
+                          0,
+                          1,
+                          0
+                        ],
+                        "v": [
+                          1,
+                          0,
+                          0
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "drift_tolerance": 0.004,
+                "numeric_tolerance": 1e-12
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "negative",
+      "kind": "invoke",
+      "actor": "specimen-study",
+      "reason": "从同一父版本试反向编辑",
+      "invocation": {
+        "operation": "model.edit",
+        "inputs": {
+          "model": {
+            "kind": "step",
+            "step": "base",
+            "pointer": "",
+            "schema": "atlas.model_ref/1"
+          },
+          "target": {
+            "kind": "step",
+            "step": "address",
+            "pointer": "",
+            "schema": "atlas.model_tensor_ref/1"
+          },
+          "preserve": {
+            "kind": "step",
+            "step": "preserve",
+            "pointer": "",
+            "schema": "atlas.model_input_rows/1"
+          },
+          "request": {
+            "kind": "inline",
+            "value": {
+              "schema": "atlas.model_edit_request/2",
+              "value": {
+                "schema": "atlas.model_edit_request/2",
+                "id": "negative-edit",
+                "edits": [
+                  {
+                    "id": "rank-one",
+                    "target": "unembed",
+                    "alpha": -4,
+                    "terms": [
+                      {
+                        "coefficient": 1,
+                        "u": [
+                          0,
+                          1,
+                          0
+                        ],
+                        "v": [
+                          1,
+                          0,
+                          0
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "drift_tolerance": 0.004,
+                "numeric_tolerance": 1e-12
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "positive-score",
+      "kind": "invoke",
+      "actor": "specimen-study",
+      "reason": "读取正向编辑后两组成套续写的总概率",
+      "invocation": {
+        "operation": "model.trajectory",
+        "inputs": {
+          "model": {
+            "kind": "step",
+            "step": "positive",
+            "pointer": "/model",
+            "schema": "atlas.model_ref/1"
+          },
+          "baseline": {
+            "kind": "step",
+            "step": "base",
+            "pointer": "",
+            "schema": "atlas.model_ref/1"
+          },
+          "request": {
+            "kind": "inline",
+            "value": {
+              "schema": "atlas.model_trajectory_request/1",
+              "value": {
+                "schema": "atlas.model_trajectory_request/1",
+                "cases": [
+                  {
+                    "id": "old",
+                    "prefix": [
+                      0
+                    ],
+                    "accepted": [
+                      [
+                        0,
+                        0
+                      ],
+                      [
+                        0,
+                        2
+                      ]
+                    ]
+                  },
+                  {
+                    "id": "new",
+                    "prefix": [
+                      2
+                    ],
+                    "accepted": [
+                      [
+                        1,
+                        1
+                      ],
+                      [
+                        1,
+                        2
+                      ]
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "negative-score",
+      "kind": "invoke",
+      "actor": "specimen-study",
+      "reason": "读取反向编辑后两组成套续写的总概率",
+      "invocation": {
+        "operation": "model.trajectory",
+        "inputs": {
+          "model": {
+            "kind": "step",
+            "step": "negative",
+            "pointer": "/model",
+            "schema": "atlas.model_ref/1"
+          },
+          "baseline": {
+            "kind": "step",
+            "step": "base",
+            "pointer": "",
+            "schema": "atlas.model_ref/1"
+          },
+          "request": {
+            "kind": "inline",
+            "value": {
+              "schema": "atlas.model_trajectory_request/1",
+              "value": {
+                "schema": "atlas.model_trajectory_request/1",
+                "cases": [
+                  {
+                    "id": "old",
+                    "prefix": [
+                      0
+                    ],
+                    "accepted": [
+                      [
+                        0,
+                        0
+                      ],
+                      [
+                        0,
+                        2
+                      ]
+                    ]
+                  },
+                  {
+                    "id": "new",
+                    "prefix": [
+                      2
+                    ],
+                    "accepted": [
+                      [
+                        1,
+                        1
+                      ],
+                      [
+                        1,
+                        2
+                      ]
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,213 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "BigramPolicy": {
+      "description": "一个固定词表的 bigram 序列提案器；logits 是可训练参数。",
+      "properties": {
+        "logits": {
+          "additionalProperties": {
+            "items": {
+              "format": "double",
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "description": "上一动作 → 下一动作 logits；包含特殊的序列起点。",
+          "type": "object"
+        },
+        "vocabulary": {
+          "description": "动作词表，顺序与每个 logits 向量一致。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "logits",
+        "vocabulary"
+      ],
+      "type": "object"
+    },
+    "ProjectionRequest": {
+      "description": "一次轨迹投影与 SFT 请求。",
+      "properties": {
+        "expert_trajectory": {
+          "description": "离策略专家轨迹。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "learning_rate": {
+          "description": "SFT 学习率。",
+          "format": "double",
+          "type": "number"
+        },
+        "mcmc_steps": {
+          "description": "对称 MH 的迭代数。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "prior_trajectories": {
+          "description": "base 提案器的已有轨迹，用于估计初始转移分布与能力保持读数。",
+          "items": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "type": "array"
+        },
+        "schema": {
+          "description": "契约 id。",
+          "type": "string"
+        },
+        "seed": {
+          "description": "MCMC 种子。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "sft_steps": {
+          "description": "投影后轨迹上的全批量 SFT 步数。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "smoothing": {
+          "description": "base bigram 的加平滑量（必须为正，不许用零概率屏蔽专家动作）。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "expert_trajectory",
+        "learning_rate",
+        "mcmc_steps",
+        "prior_trajectories",
+        "schema",
+        "seed",
+        "sft_steps",
+        "smoothing"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "投影与 SFT 的完整读数。似然增益不自动等价为能力增益。",
+  "properties": {
+    "accepted_transitions": {
+      "description": "MH 接受次数（包括对称自环）。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "attempted_transitions": {
+      "description": "MH 迭代次数。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "base_policy": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/BigramPolicy"
+        }
+      ],
+      "description": "训练前 base。"
+    },
+    "equivalence": {
+      "description": "实际使用的语义等价契约。",
+      "type": "string"
+    },
+    "expert_base_log_likelihood": {
+      "description": "专家轨迹在 base 下的对数似然。",
+      "format": "double",
+      "type": "number"
+    },
+    "likelihood_evaluations": {
+      "description": "实际轨迹似然求值次数。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "prior_base_log_likelihood": {
+      "description": "既有轨迹在 base 下的总对数似然。",
+      "format": "double",
+      "type": "number"
+    },
+    "prior_trained_log_likelihood": {
+      "description": "既有轨迹在 SFT 后提案器下的总对数似然。",
+      "format": "double",
+      "type": "number"
+    },
+    "projected_base_log_likelihood": {
+      "description": "投影轨迹在 base 下的对数似然。",
+      "format": "double",
+      "type": "number"
+    },
+    "projected_trained_log_likelihood": {
+      "description": "投影轨迹在 SFT 后提案器下的对数似然。",
+      "format": "double",
+      "type": "number"
+    },
+    "projected_trajectory": {
+      "description": "MH 链的末态轨迹。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "projection_digest": {
+      "description": "报告摘要。",
+      "type": "string"
+    },
+    "request": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ProjectionRequest"
+        }
+      ],
+      "description": "内嵌请求。"
+    },
+    "schema": {
+      "description": "契约 id。",
+      "type": "string"
+    },
+    "semantic_rejections": {
+      "description": "语义闸拒绝次数；对称换位下应为零。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "trained_policy": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/BigramPolicy"
+        }
+      ],
+      "description": "投影轨迹 SFT 后的提案器。"
+    }
+  },
+  "required": [
+    "accepted_transitions",
+    "attempted_transitions",
+    "base_policy",
+    "equivalence",
+    "expert_base_log_likelihood",
+    "likelihood_evaluations",
+    "prior_base_log_likelihood",
+    "prior_trained_log_likelihood",
+    "projected_base_log_likelihood",
+    "projected_trained_log_likelihood",
+    "projected_trajectory",
+    "projection_digest",
+    "request",
+    "schema",
+    "semantic_rejections",
+    "trained_policy"
+  ],
+  "title": "ProjectionReport",
+  "type": "object"
+}

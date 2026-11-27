@@ -1,0 +1,119 @@
+// MoE 路由负载分布与容量算术公式（K69 接入）。
+//
+// 这里是**纯公式数据**：负载占比、熵、CV、死专家、占比、容量—丢弃率、最小零丢弃容量、
+// iid-null 的 CV 参照与均匀路由 aux 参照写成公式，由通用求值器执行，Rust 侧没有逐项分支。
+//
+// 单位：`loads` 带 `token`；`shares` 与所有占比/界都是无量纲（`ratio` / `scalar`）；
+// `n_experts` / `top_k` / `n_tokens` / `balanced` / `capacity` 是 `scalar` 或 `token`。
+//
+// 与 atlas-moe 的分工：公式行是**闭式登记**（可复算、可导出）；top-k 组合、二项有限和、
+// aux-loss 概率平均与 routestat 投影是**矩阵/组合算术**，落在 `atlas-moe` 的纯函数里。
+// 两者在 `atlas-moe` 的 `moe::tests` 里逐条对照，防止漂移。
+//
+// 不在公式语言里的部分（如实登记，不冒充已登记）：
+// - top-k 组合（需要逐行排序 / nth_element，是组合算术不是闭式数值公式）；
+// - `E[δ(c)]` 的二项有限和（需要循环与对数空间递推，语言无循环）；
+// - `E[dead] = E·(1−k/E)^T`（`pow` 的指数必须是数字字面量，变量指数无法表达）；
+// - token 级丢弃率（依赖联合选择矩阵，只有负载向量时**不可识别**，由 crate 产 `undetermined`）；
+// - `logits`/`loads`/容量约定/加权方式缺失、`k > E`、`c ≤ 0` 的域外分支：由 crate 产出
+//   `missing` / `undetermined`，公式只表达定义域内的数学。
+
+/// 负载占比 `q_e = L_e/(T·k)`。
+formula moe_load_share(loads: token[], total: token) -> ratio[] = loads / total
+
+/// 使用熵 `H = −Σ q_e ln q_e`（nat）；`q_e = 0` 的项由 clamp 归零。
+formula moe_entropy_nats(shares: scalar[], floor: scalar) -> scalar =
+  -sum(shares .* log(clamp(shares, floor, 1.0)))
+
+/// 归一化熵 `H / ln E`。
+formula moe_entropy_norm(shares: scalar[], n_experts: scalar, floor: scalar) -> ratio =
+  moe_entropy_nats(shares, floor) / log(n_experts)
+
+/// 有效专家数 `exp(H)`。
+formula moe_effective_experts(shares: scalar[], floor: scalar) -> scalar =
+  exp(moe_entropy_nats(shares, floor))
+
+/// 负载 `CV = sqrt(max(0, E·Σ q_e² − 1))`（与 routestat `load_cv` 同公式）。
+formula moe_load_cv(shares: scalar[], n_experts: scalar) -> scalar =
+  sqrt(n_experts * sum(shares .* shares) - 1.0)
+
+/// 死专家数 `#{e : L_e = 0}`。
+formula moe_dead_experts(loads: token[]) -> count = count_zero(loads)
+
+/// 死专家占比。
+formula moe_dead_fraction(loads: token[]) -> ratio = count_zero(loads) / size(loads)
+
+/// 最大占比。
+formula moe_max_share(loads: token[]) -> ratio = max(loads) / sum(loads)
+
+/// 最小占比。
+formula moe_min_share(loads: token[]) -> ratio = min(loads) / sum(loads)
+
+/// 最大负载相对均衡负载的比值 `max L / (T·k/E)`。
+formula moe_max_load_ratio(loads: token[], balanced: token) -> ratio = max(loads) / balanced
+
+/// 最小零丢弃容量因子 `E·max L/(T·k)`（与 `max_load_ratio` 同值，不同 estimator）。
+formula moe_min_zero_drop_capacity(loads: token[], balanced: token) -> ratio =
+  max(loads) / balanced
+
+/// 分配级丢弃率 `δ = Σ_e max(0, L_e − C_e) / (T·k)`。
+///
+/// 容量取**逐专家数组**（均匀容量 `C_e = C` 是其特例）：语言里 `+`/`-` 两侧必须同秩，
+/// 标量对数组不广播，所以容量以数组进入公式。
+formula moe_drop_rate(loads: token[], capacities: token[]) -> ratio =
+  sum(where(loads > capacities, loads - capacities, 0.0 * loads)) / sum(loads)
+
+/// 每专家容量（实容量口径）`C(c) = c·T·k/E`。
+formula moe_capacity_per_expert(
+  capacity_factor: scalar, n_tokens: scalar, top_k: scalar, n_experts: scalar
+) -> scalar = capacity_factor * n_tokens * top_k / n_experts
+
+/// iid-null 参照 `CV_null = sqrt((E−k)/(T·k))`（精确恒等式对**平方**成立）。
+formula moe_null_cv(n_experts: scalar, top_k: scalar, n_tokens: scalar) -> scalar =
+  sqrt((n_experts - top_k) / (n_tokens * top_k))
+
+/// 均匀路由 aux-loss 参照 `α·k`。**这是参照值，不是下界**（见 kernel.md 定理 4.4）。
+formula moe_aux_uniform_reference(top_k: scalar, alpha: scalar) -> scalar = alpha * top_k
+
+// ---------------------------------------------------------------------------
+// P0-B 公式单一实现迁移追加（2026-11-11）：以下公式是 atlas-moe 生产路径的唯一
+// 数学实现；只追加，不改上面任何既有行。
+//
+// 对文件头「不在公式语言里的部分」的一处更正（原文保留）：`E[dead] = E·(1−k/E)^T`
+// 当时按 `pow` 的变量指数判定不可表达；exp∘log 写法 `E·exp(T·ln(1−k/E))` 不需要
+// 变量指数幂，可以登记，即下面的 `moe_null_dead_expectation`。`pow` 变量指数本身
+// 的限制不变。`k ≥ E` 的边界（ln 0 无定义）仍由 crate 的域分支产精确 0。
+// ---------------------------------------------------------------------------
+
+/// 负载 CV 的完整登记定义 `CV = sqrt(max(0, E·Σ q_e² − 1))`（含浮点护栏）。
+///
+/// `moe_load_cv` 是精确算术下的严格形式；求值器的 `sqrt` 拒绝负操作数，而完全
+/// 均衡负载在浮点左 fold 下可能给出 ~−1e-16 的 radicand（如 E=17 均匀负载），
+/// 生产路径因此用这条带 `max(0, ·)` 护栏的登记定义（与 crate 文档逐字一致）。
+formula moe_load_cv_clamped(shares: scalar[], n_experts: scalar) -> scalar =
+  sqrt(max(n_experts * sum(shares .* shares) - 1.0, 0.0))
+
+/// iid-null 参照 `E[dead] = E·(1−k/E)^T = E·exp(T·ln(1−k/E))`（exp∘log 防下溢）。
+///
+/// 定义域 `E > 0`、`1 ≤ k < E` 由 crate 校验；`k ≥ E` 时每个专家都被每个 token
+/// 选中，死专家期望精确为 0，由 crate 的域分支给出（ln 0 不在公式定义域）。
+formula moe_null_dead_expectation(n_experts: scalar, top_k: scalar, n_tokens: scalar) -> scalar =
+  n_experts * exp(n_tokens * log(1.0 - top_k / n_experts))
+
+/// 丢弃的分配数 `D(c) = Σ_e max(0, L_e − C_e)`（逐专家容量数组；均匀容量是特例）。
+formula moe_dropped_assignments(loads: token[], capacities: token[]) -> token =
+  sum(where(loads > capacities, loads - capacities, 0.0 * loads))
+
+/// 分配级丢弃率 `δ(c) = D(c)/(T·k)`，总分配数 `total = T·k` 显式进入公式。
+///
+/// `moe_drop_rate` 以 `sum(loads)` 归一，依赖恒等式 Σ_e L_e = T·k；生产路径对
+/// 声明直方图必须按声明的 T·k 归一，所以用这条显式 total 的登记定义。
+formula moe_drop_rate_total(loads: token[], capacities: token[], total: token) -> ratio =
+  sum(where(loads > capacities, loads - capacities, 0.0 * loads)) / total
+
+/// iid-null 参照 `E[δ(c)] = (E/(T·k))·E[max(0, L − C)]` 的外层标量换算。
+///
+/// `excess = E[max(0, L − C)]`（`L ~ Bin(T, k/E)`）是精确二项有限和，需要循环与
+/// 对数空间递推，语言无循环，仍由 atlas-moe 单一实现；这条公式只登记外层换算。
+formula moe_null_drop_expectation(n_experts: scalar, total: token, excess: token) -> ratio =
+  n_experts * excess / total

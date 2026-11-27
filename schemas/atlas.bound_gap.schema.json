@@ -1,0 +1,67 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "界 vs 实测差距产物（`atlas.bound_gap/1`）。",
+  "properties": {
+    "bound_holds": {
+      "description": "界是否成立（`measured ≤ bound`）。",
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "bound_value": {
+      "description": "界值（L2）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "gap": {
+      "description": "差距 `bound − measured`（L3 派生量）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "measured_gap": {
+      "description": "实测泛化差（L1）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "provenance": {
+      "description": "公式 id + 输入来源；界与实测分槽登记。"
+    },
+    "reason": {
+      "description": "非 ready 时的原因。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "固定为 [`crate::SCHEMA_BOUND_GAP`]。",
+      "type": "string"
+    },
+    "status": {
+      "description": "`ready` / `missing` / `undetermined`。",
+      "type": "string"
+    },
+    "vacuous": {
+      "description": "界是否空泛。",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "provenance",
+    "schema",
+    "status",
+    "vacuous"
+  ],
+  "title": "BoundGap",
+  "type": "object"
+}

@@ -1,0 +1,26 @@
+{
+  "schema": "atlas.projection_request/1",
+  "seed": 13854602973977509894,
+  "expert_trajectory": [
+    "family=dense",
+    "width=Some(4)",
+    "median_rule=median_mean",
+    "spectral_spread=1.5",
+    "representation=bf16_nonlinear",
+    "seal:virtual_model"
+  ],
+  "prior_trajectories": [
+    [
+      "representation=bf16_nonlinear",
+      "spectral_spread=1.5",
+      "median_rule=median_mean",
+      "width=Some(4)",
+      "family=dense",
+      "seal:virtual_model"
+    ]
+  ],
+  "mcmc_steps": 128,
+  "sft_steps": 20,
+  "learning_rate": 0.2,
+  "smoothing": 0.1
+}

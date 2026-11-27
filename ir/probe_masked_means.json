@@ -1,0 +1,167 @@
+{
+  "schema": "atlas.computation/2",
+  "id": "ir.probe.masked_means",
+  "meta": {
+    "doc_role": "spec",
+    "purpose": "probes/readout.py:60-66 的 masked means 与 :81-82 的段聚合。**这份文档按掩码取均值**：读 `readout.per_position` 与 `readout.keep`（flag 载荷），交给公式 `masked_mean`。原来记的障碍是「除掉 `count_true(keep)` 的 `count` 单位拿不回 `scalar`」——收口不需要改单位代数：掩码带 `flag` 单位，`sum(x .* keep)/sum(keep)` 的分子分母同单位即相消（见 `crates/atlas-formula/formulas/model_math.atlas` 的 masked_mean）。段聚合（按标签分组、沿命名轴）仍在 needs_formula 里。 **按标签分组与沿一条命名轴的均值都已分发**：`segment_mean`（与段标签比较产生的 flag 载荷上的掩码均值，`segment` 是运行时给的值而不是写死的常数）与 `row_mean`（`mean(x, row)` 沿一条具名轴归约留下另一条）。 原先记的「需要 where + mean 的复合公式」与「需要 rank≥2 的带轴归约」都不是新语言需求。",
+    "replaces": "atlas_runtime/probes/readout.py:60-66,81-82",
+    "source_design": "docs/DESIGN_IR_AND_PYTHON_STANDARD_20261101.md §3.2 PY-1 / PY-6 / §5 阶段 1 与阶段 3",
+    "l1_inputs": [
+      "readout.per_position",
+      "readout.keep",
+      "readout.segment_labels"
+    ],
+    "caliber_inputs": [
+      "caliber.segment"
+    ],
+    "caliber_extra": {
+      "aggregation": "mean_over_evaluated_positions"
+    },
+    "needs_formula": {},
+    "note": "算术只有一份：crates/atlas-formula/formulas/*.atlas。本文档只**点名公式**并把 L1 读数接上，不内嵌算式；数值护栏（clamp 下限 / 缩放因子）作为输入进来（PY-6），不进 Python 字面量。"
+  },
+  "objects": [
+    {
+      "id": "M",
+      "kind": "model",
+      "identity": {
+        "architecture": "unspecified"
+      },
+      "visibility": "white"
+    }
+  ],
+  "inputs": [
+    {
+      "id": "readout.per_position",
+      "role": "readout",
+      "unit": "scalar",
+      "value": [
+        0.3,
+        1.2,
+        0.0
+      ],
+      "meta": {
+        "axis": "pos"
+      }
+    },
+    {
+      "id": "readout.keep",
+      "role": "readout",
+      "unit": "flag",
+      "value": [
+        1,
+        1,
+        0
+      ],
+      "meta": {
+        "axis": "pos",
+        "note": "评测位置标记（非零即真，与 where/count_true 同一条口径）"
+      }
+    },
+    {
+      "id": "readout.segment_labels",
+      "role": "readout",
+      "unit": "index",
+      "value": [
+        1,
+        2,
+        1
+      ],
+      "meta": {
+        "axis": "pos",
+        "why": "每个位置的段标签（index 单位）：分组按**值**比较，标签不是布尔掩码"
+      }
+    },
+    {
+      "id": "caliber.segment",
+      "role": "caliber",
+      "unit": "index",
+      "value": 1,
+      "meta": {
+        "why": "要取哪一段：运行时给的值，同一份定义服务所有段"
+      }
+    }
+  ],
+  "nodes": [
+    {
+      "id": "mean.masked",
+      "op": "atlas.masked_mean",
+      "level": "l2",
+      "args": [
+        {
+          "port": "x",
+          "input": "readout.per_position"
+        },
+        {
+          "port": "keep",
+          "input": "readout.keep"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "v",
+          "identity": {
+            "unit": "scalar",
+            "estimator": "atlas.masked_mean",
+            "model": "M"
+          }
+        }
+      ]
+    },
+    {
+      "id": "mean.segment",
+      "op": "atlas.segment_mean",
+      "level": "l2",
+      "args": [
+        {
+          "port": "x",
+          "input": "readout.per_position"
+        },
+        {
+          "port": "label",
+          "input": "readout.segment_labels"
+        },
+        {
+          "port": "segment",
+          "input": "caliber.segment"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "v",
+          "identity": {
+            "unit": "scalar",
+            "estimator": "atlas.segment_mean",
+            "model": "M"
+          }
+        }
+      ]
+    }
+  ],
+  "outputs": [
+    {
+      "id": "o.masked_mean",
+      "node": "mean.masked",
+      "port": "v",
+      "quantity": "masked_mean",
+      "scope": "n/a",
+      "unit": "scalar",
+      "estimator": "atlas.masked_mean",
+      "meta": {
+        "note": "掩码均值由公式 masked_mean 产出：分子 `sum(x .* keep)`、分母 `sum(keep)`，单位 `flag` 相消回到 `scalar`。掩码是 flag 载荷（数据），不是 Python 过滤。"
+      }
+    },
+    {
+      "id": "o.segment_mean",
+      "node": "mean.segment",
+      "port": "v",
+      "quantity": "segment_mean",
+      "scope": "n/a",
+      "unit": "scalar",
+      "estimator": "atlas.segment_mean",
+      "meta": {
+        "note": "段 1 的均值：位置 0 与 2 ⇒ (0.3 + 0.0)/2 = 0.15，与掩码均值 0.75（位置 0、1）不同"
+      }
+    }
+  ]
+}

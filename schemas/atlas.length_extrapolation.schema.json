@@ -1,0 +1,109 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "外推声明（`atlas.length_extrapolation/1`，L0 声明对象）。",
+  "properties": {
+    "beta_fast": {
+      "description": "YaRN `beta_fast`。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "beta_slow": {
+      "description": "YaRN `beta_slow`。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "deltas": {
+      "default": [],
+      "description": "可判别性扫描的距离格。",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": "array"
+    },
+    "eps_sat": {
+      "description": "ALiBi 饱和阈值 `ε`。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "l_test": {
+      "description": "测试长度。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "l_train": {
+      "description": "训练长度。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "method": {
+      "description": "外推方法。",
+      "type": "string"
+    },
+    "n_heads": {
+      "description": "头数（K3 架构声明字段）。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "rope_dim": {
+      "description": "RoPE 维数 `d`（偶数）。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "rope_theta": {
+      "description": "RoPE 基数 `b`（K3 架构声明字段）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "scale": {
+      "description": "拉伸比 `= l_test/l_train`（可声明或由两者推导）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "window": {
+      "description": "质量窗 `D`。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "method"
+  ],
+  "title": "LengthExtrapolation",
+  "type": "object"
+}

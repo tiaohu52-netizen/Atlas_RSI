@@ -1,0 +1,44 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "可算性分级（产物 `atlas.complexity_profile/1`）。",
+  "properties": {
+    "already_computed": {
+      "description": "只到 KA0/KA1 时已算出的部分。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "grade": {
+      "description": "`computable_from_KA0_KA1` / `needs_backend` / `undetermined`。",
+      "type": "string"
+    },
+    "reason": {
+      "description": "分级理由。",
+      "type": "string"
+    },
+    "required_level": {
+      "description": "`needs_backend` 时必填。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "产物 schema 标识。",
+      "type": "string"
+    },
+    "term": {
+      "description": "被分级的项。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "grade",
+    "reason",
+    "schema",
+    "term"
+  ],
+  "title": "ComplexityProfile",
+  "type": "object"
+}

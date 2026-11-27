@@ -1,0 +1,24 @@
+[package]
+name = "atlas-lowrank"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "低秩近似与扰动理论最优性界：Eckart–Young 尾部界、Weyl 秩区间与 Davis–Kahan 子空间判据；零模型、零 payload"
+
+# 依赖纪律与 atlas-weights / atlas-spectral / atlas-numeric 一致：serde / serde_json / schemars。
+# 能表达的闭式量登记在公式语言（crates/atlas-formula/formulas/lowrank.atlas）；
+# 需要秩区间扫描 / 尾求和的量落在本 crate 的纯函数里。不读任何矩阵 payload。
+[features]
+default = ["schema"]
+schema = ["dep:schemars"]
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+schemars = { workspace = true, optional = true }
+atlas-formula = { path = "../atlas-formula" }
+atlas-compute = { path = "../atlas-compute" }
+
+[dev-dependencies]
+serde_json = { workspace = true }

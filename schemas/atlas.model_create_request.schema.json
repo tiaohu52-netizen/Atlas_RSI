@@ -1,0 +1,143 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "ModelConfig": {
+      "oneOf": [
+        {
+          "description": "合成 BF16 模型的配置。",
+          "properties": {
+            "batch": {
+              "description": "每步批大小。",
+              "format": "uint",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "classes": {
+              "description": "分类数。",
+              "format": "uint",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "hidden": {
+              "description": "隐藏维（谱任务要求奇数）。",
+              "format": "uint",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "init_scale": {
+              "description": "初始化幅度。",
+              "format": "double",
+              "type": "number"
+            },
+            "kind": {
+              "enum": [
+                "bf16_classifier"
+              ],
+              "type": "string"
+            },
+            "learning_rate": {
+              "description": "学习率。",
+              "format": "double",
+              "type": "number"
+            },
+            "seed": {
+              "description": "初始化种子。",
+              "format": "uint64",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "seq_len": {
+              "description": "序列长度。",
+              "format": "uint",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "steps": {
+              "description": "训练步数。",
+              "format": "uint32",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "vocab": {
+              "description": "词表大小。",
+              "format": "uint",
+              "minimum": 0.0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "batch",
+            "classes",
+            "hidden",
+            "init_scale",
+            "kind",
+            "learning_rate",
+            "seed",
+            "seq_len",
+            "steps",
+            "vocab"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "context": {
+              "description": "Number of learned positions, and the maximum prefix length.",
+              "format": "uint",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "init_scale": {
+              "format": "double",
+              "type": "number"
+            },
+            "kind": {
+              "enum": [
+                "bf16_decoder"
+              ],
+              "type": "string"
+            },
+            "seed": {
+              "format": "uint64",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "vocab": {
+              "format": "uint",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "width": {
+              "format": "uint",
+              "minimum": 0.0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "context",
+            "init_scale",
+            "kind",
+            "seed",
+            "vocab",
+            "width"
+          ],
+          "type": "object"
+        }
+      ]
+    }
+  },
+  "properties": {
+    "config": {
+      "$ref": "#/definitions/ModelConfig"
+    },
+    "schema": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "config",
+    "schema"
+  ],
+  "title": "ModelCreateRequest",
+  "type": "object"
+}

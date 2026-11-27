@@ -1,0 +1,124 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "AdamParams": {
+      "description": "Adam 参数。",
+      "properties": {
+        "beta1": {
+          "description": "一阶动量系数。",
+          "format": "double",
+          "type": "number"
+        },
+        "beta2": {
+          "description": "二阶动量系数。",
+          "format": "double",
+          "type": "number"
+        },
+        "epsilon": {
+          "description": "数值稳定项 `ε`（缺失 ⇒ `missing`）。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "beta1",
+        "beta2",
+        "epsilon"
+      ],
+      "type": "object"
+    },
+    "CurvatureBounds": {
+      "description": "曲率区间 `{mu, L}`（强凸常数与光滑常数）。",
+      "properties": {
+        "l": {
+          "description": "光滑常数 `L >= mu`。",
+          "format": "double",
+          "type": "number"
+        },
+        "mu": {
+          "description": "强凸常数 `mu > 0`。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "l",
+        "mu"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "曲率谱 / 区间声明（`atlas.curvature_spectrum/1`，L0 对象）。",
+  "properties": {
+    "adam": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/AdamParams"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Adam 参数（`adam_diag` 时必填）。"
+    },
+    "beta": {
+      "description": "动量系数 `β`。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "bounds": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/CurvatureBounds"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "曲率区间 `{mu, L}`（与 `lambdas` 二选一）。"
+    },
+    "eta": {
+      "description": "步长 `η`。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "lambdas": {
+      "description": "显式谱 `λ_i`（与 `bounds` 二选一，缺失 ⇒ `missing`）。",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "linearization_valid": {
+      "description": "线性化有效性假设声明（`true` / `false` / `\"unknown\"`）。",
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "recurrence_form": {
+      "description": "递推形式（`gd` / `heavy_ball` / `nesterov` / `adam_diag` / `declared`）；数据，不是算子分支。",
+      "type": "string"
+    },
+    "schema": {
+      "description": "固定为 [`crate::SCHEMA_CURVATURE_SPECTRUM`]。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "recurrence_form",
+    "schema"
+  ],
+  "title": "CurvatureSpectrum",
+  "type": "object"
+}

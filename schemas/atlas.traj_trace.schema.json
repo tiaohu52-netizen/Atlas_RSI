@@ -1,0 +1,304 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "TraceBindings": {
+      "description": "轨迹与参照产物的绑定。",
+      "properties": {
+        "corpus_id": {
+          "description": "语料标识。",
+          "type": "string"
+        },
+        "holdout_chapters": {
+          "description": "留出章数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "model_id": {
+          "description": "模型标识。",
+          "type": "string"
+        },
+        "n_positions": {
+          "description": "目标位置数（每章去掉首个 token）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "probe_sha256": {
+          "description": "测量所用 probe 文件字节的 sha256；审计据此锁定切分与基线。",
+          "type": "string"
+        },
+        "stream_sha256": {
+          "description": "token 流文件字节的 sha256。",
+          "type": "string"
+        },
+        "train_chapters": {
+          "description": "训练章数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "vocab_size": {
+          "description": "词表大小。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "weight_hash": {
+          "description": "t=0 权重指纹；必须与 probe/ideal 的基座一致。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "corpus_id",
+        "holdout_chapters",
+        "model_id",
+        "n_positions",
+        "probe_sha256",
+        "stream_sha256",
+        "train_chapters",
+        "vocab_size",
+        "weight_hash"
+      ],
+      "type": "object"
+    },
+    "TraceChapter": {
+      "description": "单章聚合读数。",
+      "properties": {
+        "hit": {
+          "description": "该章目标 token 的 top-1 命中率。",
+          "format": "double",
+          "type": "number"
+        },
+        "n_tokens": {
+          "description": "该章目标 token 数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "nll": {
+          "description": "该章目标 token 的平均 NLL。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "hit",
+        "n_tokens",
+        "nll"
+      ],
+      "type": "object"
+    },
+    "TraceMeta": {
+      "description": "轨迹产物的元信息。",
+      "properties": {
+        "atlas_version": {
+          "description": "Atlas 版本。",
+          "type": "string"
+        },
+        "construction": {
+          "description": "构造方式；训练侧测量固定为 `training_trace`。",
+          "type": "string"
+        },
+        "created_at": {
+          "description": "创建时间（ISO 8601）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "atlas_version",
+        "construction",
+        "created_at"
+      ],
+      "type": "object"
+    },
+    "TraceRun": {
+      "description": "训练运行的描述（只作记录，不参与判定）。",
+      "properties": {
+        "best_step": {
+          "description": "训练侧记录的最优 step（如果运行时做了回滚选择）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "eval_every": {
+          "description": "eval 间隔步数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "lr": {
+          "description": "学习率；无梯度方法为 null。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "method": {
+          "description": "训练方法/算子：`delta_lora` / `lora` / `qlora` / `ngram` 等。",
+          "type": "string"
+        },
+        "note": {
+          "description": "备注。",
+          "type": "string"
+        },
+        "rank": {
+          "description": "LoRA/适配器秩；无秩方法为 null。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "seed": {
+          "description": "随机种子。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "steps": {
+          "description": "计划训练步数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "eval_every",
+        "method",
+        "note",
+        "seed",
+        "steps"
+      ],
+      "type": "object"
+    },
+    "TraceStep": {
+      "description": "一个 eval step 的完整测量。",
+      "properties": {
+        "entropy_bits": {
+          "description": "逐位置预测熵（bits），长度 = `n_positions`。",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "hit": {
+          "description": "按章宏平均的 top-1 命中率。",
+          "format": "double",
+          "type": "number"
+        },
+        "hit_bits": {
+          "description": "逐位置命中位，长度 = `n_positions`，按留出章顺序拼接。",
+          "type": "string"
+        },
+        "hit_bits_at_k": {
+          "description": "逐 k 的累积集合命中位（`k=1..=K`）；缺测为 null，第 1 档必须等于 `hit_bits`。",
+          "items": {
+            "type": "string"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "nll": {
+          "description": "按章宏平均的 NLL，与 probe 基线同口径。",
+          "format": "double",
+          "type": "number"
+        },
+        "nll_per_position": {
+          "description": "逐位置观测 token 的 NLL，长度 = `n_positions`。",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "per_chapter": {
+          "description": "逐章读数。",
+          "items": {
+            "$ref": "#/definitions/TraceChapter"
+          },
+          "type": "array"
+        },
+        "step": {
+          "description": "训练步数；`t=0` 表示训练前。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "train_loss": {
+          "description": "训练损失；`t=0` 或未记录时为 null。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "entropy_bits",
+        "hit",
+        "hit_bits",
+        "nll",
+        "nll_per_position",
+        "per_chapter",
+        "step"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "完整轨迹测量产物。",
+  "properties": {
+    "bindings": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/TraceBindings"
+        }
+      ],
+      "description": "绑定。"
+    },
+    "meta": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/TraceMeta"
+        }
+      ],
+      "description": "元信息。"
+    },
+    "run": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/TraceRun"
+        }
+      ],
+      "description": "运行描述。"
+    },
+    "schema": {
+      "description": "schema 标识。",
+      "type": "string"
+    },
+    "steps": {
+      "description": "按 step 升序排列的测量。",
+      "items": {
+        "$ref": "#/definitions/TraceStep"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "bindings",
+    "meta",
+    "run",
+    "schema",
+    "steps"
+  ],
+  "title": "TrajectoryTrace",
+  "type": "object"
+}

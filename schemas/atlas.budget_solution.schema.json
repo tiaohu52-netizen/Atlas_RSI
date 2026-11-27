@@ -1,0 +1,272 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "BudgetBound": {
+      "description": "下界/上界/间隙。",
+      "properties": {
+        "gap": {
+          "description": "`lp_upper - lower`，不会为负。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "gap_ratio": {
+          "description": "`gap / lp_upper`；上界为 0 时为 `None`。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "lower": {
+          "description": "可行解收益（下界）。",
+          "format": "double",
+          "type": "number"
+        },
+        "lp_upper": {
+          "description": "LP 松弛收益（上界）。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "lower",
+        "lp_upper"
+      ],
+      "type": "object"
+    },
+    "ExcludeReason": {
+      "description": "排除原因。",
+      "oneOf": [
+        {
+          "description": "`benefit <= 0`：选了不会更好。",
+          "enum": [
+            "non_positive_benefit"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "单件成本超过总预算。",
+          "enum": [
+            "over_budget"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "有正收益、也未超预算，但未被解选中。",
+          "enum": [
+            "not_selected"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "ExcludedItem": {
+      "description": "被排除条目。",
+      "properties": {
+        "id": {
+          "description": "条目 id。",
+          "type": "string"
+        },
+        "reason": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/ExcludeReason"
+            }
+          ],
+          "description": "原因。"
+        }
+      },
+      "required": [
+        "id",
+        "reason"
+      ],
+      "type": "object"
+    },
+    "SelectedItem": {
+      "description": "选中条目。",
+      "properties": {
+        "benefit": {
+          "description": "收益。",
+          "format": "double",
+          "type": "number"
+        },
+        "cost_bytes": {
+          "description": "成本（字节）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "id": {
+          "description": "条目 id。",
+          "type": "string"
+        },
+        "ratio": {
+          "description": "收益/成本；零成本条目为 `None`。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "benefit",
+        "cost_bytes",
+        "id"
+      ],
+      "type": "object"
+    },
+    "SolveMethod": {
+      "description": "求解方法。",
+      "oneOf": [
+        {
+          "description": "精确 0/1 DP。",
+          "enum": [
+            "dp_exact"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "比值贪心 + LP 松弛。",
+          "enum": [
+            "greedy_plus_lp"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "无需权衡（例如只有零成本正收益条目）。",
+          "enum": [
+            "trivial"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "SolveStatus": {
+      "description": "求解状态。",
+      "oneOf": [
+        {
+          "description": "已证明最优（精确 DP，或无需权衡的直选）。",
+          "enum": [
+            "optimal"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "只给出可行解与上界，未证明最优。",
+          "enum": [
+            "heuristic"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "没有可选中的条目。",
+          "enum": [
+            "empty"
+          ],
+          "type": "string"
+        }
+      ]
+    }
+  },
+  "description": "求解结果。",
+  "properties": {
+    "bound": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/BudgetBound"
+        }
+      ],
+      "description": "下界/上界/间隙。"
+    },
+    "budget_bytes": {
+      "description": "总预算。",
+      "format": "uint64",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "excluded": {
+      "description": "被排除条目。",
+      "items": {
+        "$ref": "#/definitions/ExcludedItem"
+      },
+      "type": "array"
+    },
+    "method": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/SolveMethod"
+        }
+      ],
+      "description": "方法。"
+    },
+    "scaled_capacity": {
+      "description": "DP 使用的容量刻度 `budget_bytes / scaled_unit_bytes`。",
+      "format": "uint64",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "scaled_unit_bytes": {
+      "description": "DP 使用的成本单位（所有成本的最大公约数）；启发路径为 `None`。",
+      "format": "uint64",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "契约标识。",
+      "type": "string"
+    },
+    "selected": {
+      "description": "选中条目（零成本条目在前，其后按比值降序）。",
+      "items": {
+        "$ref": "#/definitions/SelectedItem"
+      },
+      "type": "array"
+    },
+    "status": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/SolveStatus"
+        }
+      ],
+      "description": "状态。"
+    },
+    "subject": {
+      "description": "主体。",
+      "type": "string"
+    },
+    "total_benefit": {
+      "description": "选中条目的收益合计。",
+      "format": "double",
+      "type": "number"
+    },
+    "total_cost_bytes": {
+      "description": "选中条目的成本合计。",
+      "format": "uint64",
+      "minimum": 0.0,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "bound",
+    "budget_bytes",
+    "method",
+    "schema",
+    "selected",
+    "status",
+    "subject",
+    "total_benefit",
+    "total_cost_bytes"
+  ],
+  "title": "BudgetSolution",
+  "type": "object"
+}

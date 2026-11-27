@@ -1,0 +1,175 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "BackendMatch": {
+      "description": "一条匹配：某个后端的一条 capability 能接这条请求。",
+      "properties": {
+        "available": {
+          "description": "后端声明的可用性。",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "backend": {
+          "description": "后端 id。",
+          "type": "string"
+        },
+        "kind": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/OpenName"
+            }
+          ],
+          "description": "后端种类。"
+        },
+        "pathway": {
+          "description": "命中的通路。",
+          "type": "string"
+        },
+        "quantity": {
+          "description": "命中的量名。",
+          "type": "string"
+        },
+        "required_parameters": {
+          "default": [],
+          "description": "后端要求的请求参数。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "source": {
+          "description": "manifest 来源（文件路径 / `<memory>`）。",
+          "type": "string"
+        },
+        "transport": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/OpenName"
+            }
+          ],
+          "description": "传输种类。"
+        },
+        "units": {
+          "description": "后端声明的可返回单位。",
+          "items": {
+            "$ref": "#/definitions/Unit"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "backend",
+        "kind",
+        "pathway",
+        "quantity",
+        "source",
+        "transport",
+        "units"
+      ],
+      "type": "object"
+    },
+    "BackendMiss": {
+      "description": "一个不能接这条请求的后端及原因。",
+      "properties": {
+        "backend": {
+          "description": "后端 id。",
+          "type": "string"
+        },
+        "reason": {
+          "description": "为什么不能接。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "backend",
+        "reason"
+      ],
+      "type": "object"
+    },
+    "OpenName": {
+      "type": "string"
+    },
+    "RequestIdentity": {
+      "description": "结果回显的请求身份；必须与请求逐字段一致。",
+      "properties": {
+        "backend": {
+          "description": "目标后端 id。",
+          "type": "string"
+        },
+        "corpus": {
+          "description": "语料 id；模型级量为 null。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "model": {
+          "description": "模型 id。",
+          "type": "string"
+        },
+        "pathway": {
+          "default": "",
+          "description": "通路。",
+          "type": "string"
+        },
+        "quantity": {
+          "description": "量名。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "backend",
+        "model",
+        "quantity"
+      ],
+      "type": "object"
+    },
+    "Unit": {
+      "type": "string"
+    }
+  },
+  "description": "`atlas.backend_selection/1`：解析结果（能接的 + 不能接的与原因）。",
+  "properties": {
+    "identity": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/RequestIdentity"
+        }
+      ],
+      "description": "请求身份。"
+    },
+    "matches": {
+      "description": "能接的后端（按 manifest 顺序）。",
+      "items": {
+        "$ref": "#/definitions/BackendMatch"
+      },
+      "type": "array"
+    },
+    "misses": {
+      "description": "不能接的后端及原因（请求显式指定 backend 时只报那一个）。",
+      "items": {
+        "$ref": "#/definitions/BackendMiss"
+      },
+      "type": "array"
+    },
+    "ok": {
+      "description": "是否至少有一个后端能接。",
+      "type": "boolean"
+    },
+    "schema": {
+      "description": "schema 标识（必须是 `atlas.backend_selection/1`）。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "identity",
+    "matches",
+    "misses",
+    "ok",
+    "schema"
+  ],
+  "title": "BackendSelection",
+  "type": "object"
+}

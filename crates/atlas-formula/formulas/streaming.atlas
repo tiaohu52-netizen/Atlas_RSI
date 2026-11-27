@@ -1,0 +1,5 @@
+/// heavy hitter 空间下界（leading 阶 `1/ε`）。
+formula streaming_heavy_hitter_space(epsilon: scalar) -> scalar = 1.0 / epsilon
+
+/// 竞争比 `alg/opt`。
+formula streaming_competitive_ratio(alg: scalar, opt: scalar) -> scalar = alg / opt

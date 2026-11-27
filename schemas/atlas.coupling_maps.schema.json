@@ -1,0 +1,155 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "SiteMap": {
+      "description": "一个格点的可执行算子。",
+      "properties": {
+        "big_tap": {
+          "description": "大塔读取 tap。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "block": {
+          "description": "特征块。",
+          "type": "string"
+        },
+        "dim_b": {
+          "description": "输入维数（降维基坐标）。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "dim_g": {
+          "description": "输出维数（降维基坐标）。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "operator": {
+          "description": "行主序 `dim_b × dim_g`：`d_proj = b_proj @ W`。\n\n坐标系是测量侧的降维基：`b_proj = (b - mu_b) @ Phi^T`， `d = d_proj @ Psi`。没有 `Phi/Psi/mu_b` 就无法把这个算子还原到权重空间， 因此导出必须与基一起落盘（测量侧 `--save-bases`）。",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "path_binding": {
+          "description": "路径约束是否显著生效（生效时算子是投影后的 `W_c`）。",
+          "type": "boolean"
+        },
+        "small_layer": {
+          "description": "小塔注入层。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "status": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/SiteStatus"
+            }
+          ],
+          "description": "该格点的判定。"
+        }
+      },
+      "required": [
+        "big_tap",
+        "block",
+        "dim_b",
+        "dim_g",
+        "operator",
+        "path_binding",
+        "small_layer",
+        "status"
+      ],
+      "type": "object"
+    },
+    "SiteStatus": {
+      "description": "逐格点判定。",
+      "oneOf": [
+        {
+          "description": "增益超出置换零分布，且路径约束（若生效）后仍可辨识，秩预算内仍可辨识。",
+          "enum": [
+            "solved"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "有增益，但只在违反路径约束时存在。",
+          "enum": [
+            "path_conflict"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "有增益，但秩预算内达不到零分布之外。",
+          "enum": [
+            "rank_limited"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "增益落在置换零分布内。",
+          "enum": [
+            "not_identifiable"
+          ],
+          "type": "string"
+        }
+      ]
+    }
+  },
+  "description": "`atlas.coupling_maps/1`。",
+  "properties": {
+    "basis": {
+      "description": "算子坐标系说明。",
+      "type": "string"
+    },
+    "created_at": {
+      "description": "创建时间。",
+      "type": "string"
+    },
+    "evidence": {
+      "description": "证据回执。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "maps": {
+      "description": "逐格点算子（与解的 `sites` 一一对应，顺序相同）。",
+      "items": {
+        "$ref": "#/definitions/SiteMap"
+      },
+      "type": "array"
+    },
+    "model": {
+      "description": "联合模型 id。",
+      "type": "string"
+    },
+    "objective": {
+      "description": "主目标 id。",
+      "type": "string"
+    },
+    "run": {
+      "description": "run 标识。",
+      "type": "string"
+    },
+    "schema": {
+      "description": "schema 标识。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "basis",
+    "created_at",
+    "evidence",
+    "maps",
+    "model",
+    "objective",
+    "run",
+    "schema"
+  ],
+  "title": "CouplingMaps",
+  "type": "object"
+}

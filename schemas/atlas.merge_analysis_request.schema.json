@@ -1,0 +1,98 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "DenseTensor": {
+      "description": "A dense tensor represented by an explicit shape and row-major values.",
+      "properties": {
+        "shape": {
+          "description": "Tensor dimensions. Scalars use an empty shape and one value.",
+          "items": {
+            "format": "uint",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "values": {
+          "description": "Row-major finite values; length must equal the shape product.",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "shape",
+        "values"
+      ],
+      "type": "object"
+    },
+    "NamedTensorMap": {
+      "description": "Caller-supplied parameter map with a stable task identifier.",
+      "properties": {
+        "id": {
+          "description": "Caller-chosen identifier.",
+          "type": "string"
+        },
+        "tensors": {
+          "additionalProperties": {
+            "$ref": "#/definitions/DenseTensor"
+          },
+          "description": "Explicit tensor key/value map.",
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "tensors"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "Caller-supplied tensors and parameters for merge analysis.",
+  "properties": {
+    "base": {
+      "additionalProperties": {
+        "$ref": "#/definitions/DenseTensor"
+      },
+      "type": "object"
+    },
+    "dare_drop_probability": {
+      "format": "double",
+      "type": "number"
+    },
+    "seed": {
+      "format": "uint64",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "tasks": {
+      "items": {
+        "$ref": "#/definitions/NamedTensorMap"
+      },
+      "type": "array"
+    },
+    "ties_density": {
+      "format": "double",
+      "type": "number"
+    },
+    "weights": {
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "base",
+    "dare_drop_probability",
+    "seed",
+    "tasks",
+    "ties_density",
+    "weights"
+  ],
+  "title": "MergeAnalysisRequest",
+  "type": "object"
+}

@@ -1,0 +1,15 @@
+[package]
+name = "atlas-core"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "atlas 契约类型与 JSON Schema 唯一源头（PROTOCOL.md §1/§2）"
+
+# 只允许 serde / serde_json / schemars / thiserror。
+# 依赖版本全部继承 workspace，本 crate 不单独定版本 —— 避免同一个 serde 出现两套。
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+schemars = { workspace = true }
+thiserror = { workspace = true }

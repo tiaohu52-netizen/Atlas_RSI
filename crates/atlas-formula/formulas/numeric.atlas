@@ -1,0 +1,35 @@
+// 浮点语义与归约可重现性公式（K0 接入）。
+//
+// 这里是**纯公式数据**：γ_k、串行深度记账、绝对界、求和条件数与结合律破缺度上界
+// 写成公式，由通用求值器执行，Rust 侧没有逐算子分支。
+//
+// 单位：`k`（归约深度）与 `ur`（单位舍入 u）都是无量纲标量；`sum_abs` / `abs_sum`
+// 带元素单位 `u`。κ 与 BAD 无量纲（比值）。
+//
+// 不在公式语言里的部分（如实登记，不冒充已登记）：
+// - `u = 2^-p`：`pow` 的指数必须是数字字面量（变量指数无法在类型层折进单位代数）；
+// - pairwise / blocked / lane 的深度记账：需要 `ceil(log2(n))`，语言无 `ceil` / `log2` 内核；
+// - 位级可重现证书的条件合取：是声明数据的合取判定，不是数值公式。
+// 这三类落在 `atlas-numeric` crate 的纯函数里。
+
+/// `gamma_k = ku / (1 - ku)`，仅当 `ku < 1` 有定义（Higham 2002, Lemma 3.1）。
+/// 定义域由类型层之外的调用方声明保证；`ku ≥ 1` 时 `atlas-numeric` 产出 `undetermined`。
+formula numeric_gamma(k: scalar, ur: scalar) -> scalar = (k * ur) / (1 - k * ur)
+
+/// 串行归约深度 `k = n - 1`。
+formula numeric_depth_serial(n: scalar) -> scalar = n - 1
+
+/// 绝对最坏情形求和界 `gamma_k · Σ|x|`（Higham 定理 2.1）。
+formula numeric_sum_abs_bound<u>(k: scalar, ur: scalar, sum_abs: u) -> u =
+  numeric_gamma(k, ur) * sum_abs
+
+/// 求和条件数 `κ = Σ|x| / |Σx|`（cancellation 指标）；`Σx = 0` 时无定义。
+formula numeric_sum_condition<u>(sum_abs: u, abs_sum: u) -> ratio = sum_abs / abs_sum
+
+/// 结合律破缺度上界 `BAD = (gamma_ka + gamma_kb) · κ`（kernel.md §3，L2 派生量）。
+formula numeric_bad_bound(k_a: scalar, k_b: scalar, ur: scalar, kappa: ratio) -> ratio =
+  (numeric_gamma(k_a, ur) + numeric_gamma(k_b, ur)) * kappa
+
+/// 实测绝对误差与最坏情形界的比值 `measured / bound`（> 1 表示实测超出界）。
+/// `bound = 0` 时比值无定义，由求值器拒绝，调用方产出 `undetermined`，不补 inf。
+formula numeric_measured_ratio<u>(measured: u, bound: u) -> ratio = measured / bound

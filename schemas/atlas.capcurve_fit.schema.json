@@ -1,0 +1,306 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "CurveCoefficients": {
+      "description": "参数族的系数。",
+      "properties": {
+        "basis": {
+          "description": "自变量基：`bpw` 或 `ln(bpw)`；等距回归为 `pava_blocks`。",
+          "type": "string"
+        },
+        "blocks": {
+          "description": "等距回归的单调块；参数族为空。",
+          "items": {
+            "$ref": "#/definitions/IsotonicBlock"
+          },
+          "type": "array"
+        },
+        "intercept": {
+          "description": "截距；等距回归（isotonic）时为 `None`。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "slope": {
+          "description": "斜率；等距回归时为 `None`。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "basis"
+      ],
+      "type": "object"
+    },
+    "CurveFamily": {
+      "description": "拟合族：由调用方声明，不在代码里替模型挑曲线。",
+      "oneOf": [
+        {
+          "description": "`δ(b) = a + c·b`。",
+          "enum": [
+            "linear"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "`δ(b) = a + c·ln(b)`。",
+          "enum": [
+            "log_linear"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "加权保序回归（PAVA，对 bpw 非增）。",
+          "enum": [
+            "isotonic"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "FitStatus": {
+      "description": "拟合状态。",
+      "oneOf": [
+        {
+          "description": "拟合成立，目标（若有）可预测。",
+          "enum": [
+            "fit"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "去重后有效点少于 3 个，不给出目标预测。",
+          "enum": [
+            "insufficient"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "设计矩阵退化（例如所有点同一 bpw），退化为常数但不出系数。",
+          "enum": [
+            "degenerate"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "IsotonicBlock": {
+      "description": "等距回归的一段常数块。",
+      "properties": {
+        "first_bpw": {
+          "description": "块覆盖的 bpw 下界。",
+          "format": "double",
+          "type": "number"
+        },
+        "first_index": {
+          "description": "块内首个点的下标（按去重后的顺序）。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "last_bpw": {
+          "description": "块覆盖的 bpw 上界。",
+          "format": "double",
+          "type": "number"
+        },
+        "last_index": {
+          "description": "块内末个点的下标。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "value": {
+          "description": "块的加权均值。",
+          "format": "double",
+          "type": "number"
+        },
+        "weight": {
+          "description": "块的权重和。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "first_bpw",
+        "first_index",
+        "last_bpw",
+        "last_index",
+        "value",
+        "weight"
+      ],
+      "type": "object"
+    },
+    "PredictionStatus": {
+      "description": "目标点的预测状态：绝不把外推伪装成插值。",
+      "oneOf": [
+        {
+          "description": "目标落在观测区间内。",
+          "enum": [
+            "interpolated"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "目标落在观测区间外；`distance_bpw` 给出到最近端点的距离。",
+          "enum": [
+            "extrapolated"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "TargetPrediction": {
+      "description": "目标点的预测。",
+      "properties": {
+        "bits_per_weight": {
+          "description": "目标 bpw。",
+          "format": "double",
+          "type": "number"
+        },
+        "distance_bpw": {
+          "description": "到最近观测端点的 bpw 距离；内插时为 0。",
+          "format": "double",
+          "type": "number"
+        },
+        "nearest_observed_bpw": {
+          "description": "最近的观测端点 bpw。",
+          "format": "double",
+          "type": "number"
+        },
+        "predicted_delta_nll": {
+          "description": "预测的 ΔNLL。",
+          "format": "double",
+          "type": "number"
+        },
+        "status": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/PredictionStatus"
+            }
+          ],
+          "description": "内插 / 外推。"
+        }
+      },
+      "required": [
+        "bits_per_weight",
+        "distance_bpw",
+        "nearest_observed_bpw",
+        "predicted_delta_nll",
+        "status"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "拟合结果。",
+  "properties": {
+    "coefficients": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/CurveCoefficients"
+        }
+      ],
+      "description": "系数。"
+    },
+    "family": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/CurveFamily"
+        }
+      ],
+      "description": "拟合族。"
+    },
+    "loo_rmse": {
+      "description": "留一交叉验证 RMSE；点太少时为 `None`。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "model": {
+      "description": "模型或实验对象。",
+      "type": "string"
+    },
+    "monotone_violations": {
+      "description": "原始相邻点里「bpw 增大但 ΔNLL 也增大」的次数。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "n_points_in": {
+      "description": "输入点数。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "n_points_used": {
+      "description": "去重后参与拟合的点数。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "notes": {
+      "description": "诊断备注（去重、非单调斜率等），不是判定。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "r2": {
+      "description": "加权 R²；总平方和为 0 时为 `None`。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "residual_rmse": {
+      "description": "拟合残差 RMSE（描述量，不是置信区间）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "契约标识。",
+      "type": "string"
+    },
+    "status": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/FitStatus"
+        }
+      ],
+      "description": "拟合状态。"
+    },
+    "target": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/TargetPrediction"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "目标预测；无目标或状态不可预测时为 `None`。"
+    }
+  },
+  "required": [
+    "coefficients",
+    "family",
+    "model",
+    "monotone_violations",
+    "n_points_in",
+    "n_points_used",
+    "schema",
+    "status"
+  ],
+  "title": "CurveFit",
+  "type": "object"
+}

@@ -1,0 +1,41 @@
+{
+  "rule_family": "assembly",
+  "rules": [
+    "assembly.composition_definition_consistent",
+    "assembly.capability_graph_consistent"
+  ],
+  "covered_rules": [
+    "assembly.composition_definition_consistent",
+    "assembly.capability_graph_consistent"
+  ],
+  "killrate_families": [
+    "assembly"
+  ],
+  "default_baseline": "crates/atlas-check/src/tests/consistency_registration.rs::component_definition_json() / capability_graph_json()（两个 legal_result_is_quiet 正例）",
+  "mutations": [
+    {
+      "check": "assembly.dangling_output",
+      "family": "assembly",
+      "pointer": "/outputs",
+      "replacement": [
+        "s9"
+      ],
+      "mutation": "组合输出指向不存在的步骤 s9",
+      "rationale": "outputs 必须引用已声明的 step id",
+      "source_test": "crates/atlas-check/src/tests/consistency_registration.rs::component_definition_dangling_output_is_flagged",
+      "baseline": "crates/atlas-check/src/tests/consistency_registration.rs::component_definition_json()"
+    },
+    {
+      "check": "assembly.dangling_edge",
+      "family": "assembly",
+      "pointer": "/edges/0/to",
+      "replacement": "operation:no_such/1",
+      "mutation": "能力图边指向不存在的节点",
+      "rationale": "边两端必须是已声明节点",
+      "source_test": "crates/atlas-check/src/tests/consistency_registration.rs::capability_graph_dangling_edge_is_flagged",
+      "baseline": "crates/atlas-check/src/tests/consistency_registration.rs::capability_graph_json()"
+    }
+  ],
+  "uncovered_rules": [],
+  "notes": []
+}

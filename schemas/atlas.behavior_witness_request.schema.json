@@ -1,0 +1,541 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "AccessDeclaration": {
+      "description": "访问面声明容器。",
+      "properties": {
+        "surfaces": {
+          "description": "声明的访问面清单。",
+          "items": {
+            "$ref": "#/definitions/AccessSurfaceDecl"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "surfaces"
+      ],
+      "type": "object"
+    },
+    "AccessSurfaceDecl": {
+      "description": "访问面声明：模型工件实际暴露了什么。未声明 ⇒ `undetermined`（不假定可用）。",
+      "properties": {
+        "cost": {
+          "additionalProperties": {
+            "format": "double",
+            "type": "number"
+          },
+          "default": {},
+          "description": "成本声明；未知不补 0。",
+          "type": "object"
+        },
+        "evidence_grades": {
+          "default": [],
+          "description": "该面能支持的证据等级名单。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "level": {
+          "description": "开放层级名（L0..L5 约定，但任何声明值都接受；未知 ⇒ undetermined）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "origin": {
+          "description": "声明者（adapter/backend id）；未声明 = 来源不明，不当成已确认。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "status": {
+          "description": "开放状态字符串；只有 `available` / `ready` / `ok` 算可用。",
+          "type": "string"
+        },
+        "surface": {
+          "description": "开放面名（declaration / weights / activations / io_generation / gradients / training / state / native_interface / any）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "status",
+        "surface"
+      ],
+      "type": "object"
+    },
+    "Assertion": {
+      "description": "行为断言：metamorphic / invariant / state_postcondition。",
+      "properties": {
+        "family": {
+          "description": "开放分类标签：metamorphic / invariant / state_postcondition / any。",
+          "type": "string"
+        },
+        "input_port": {
+          "description": "源输入绑定的端口。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "name": {
+          "description": "断言名。",
+          "type": "string"
+        },
+        "on_unproven": {
+          "default": "undetermined",
+          "description": "未证明时必须为 `undetermined`；默认 `undetermined`（禁止默认 supported）。",
+          "type": "string"
+        },
+        "output_port": {
+          "description": "模型输出绑定的端口。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "predicate": {
+          "description": "公式布尔表达式（invariant / state_postcondition）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "quantifiers": {
+          "description": "开放量词：forall_valid_inputs / exists / on_probes；forall 只给 bounded evidence。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "relation": {
+          "description": "公式表达式：产数值残差（应 ~0，metamorphic）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tolerance": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/ExprOrNumber"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "声明的残差界；缺 ⇒ undetermined（**不补 0**）。"
+        },
+        "transform": {
+          "description": "公式表达式：由输入变量 + 常数产 follow-up 输入（metamorphic）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "witness_kind": {
+          "description": "见证 kind，默认 `atlas.io_witness/1`。",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "family",
+        "name"
+      ],
+      "type": "object"
+    },
+    "BehaviorContract": {
+      "description": "黑盒行为契约（canonical JSON kind `atlas.behavior_contract/1`）。",
+      "properties": {
+        "access": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/AccessDeclaration"
+            }
+          ],
+          "description": "访问面声明。"
+        },
+        "assertions": {
+          "default": [],
+          "description": "行为断言。",
+          "items": {
+            "$ref": "#/definitions/Assertion"
+          },
+          "type": "array"
+        },
+        "authority": {
+          "description": "开放权威声明；缺省 `proposal`。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "evidence_class": {
+          "description": "证据类别；LP1 为 synthetic-only。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "id": {
+          "description": "契约标识。",
+          "type": "string"
+        },
+        "model": {
+          "description": "模型对象引用（开放；核心里没有硬编码模型名）。",
+          "type": "string"
+        },
+        "non_authorities": {
+          "default": [],
+          "description": "本契约不主张什么。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "ports": {
+          "description": "I/O + state 端口签名。",
+          "items": {
+            "$ref": "#/definitions/Port"
+          },
+          "type": "array"
+        },
+        "probes": {
+          "default": [],
+          "description": "有限探针。",
+          "items": {
+            "$ref": "#/definitions/Probe"
+          },
+          "type": "array"
+        },
+        "representation": {
+          "description": "开放标签，区分 IR 白盒图；`black_box_io` 表示只断言 I/O。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "schema": {
+          "description": "产物 schema 标识。",
+          "type": "string"
+        },
+        "state_ops": {
+          "default": [],
+          "description": "状态操作契约。",
+          "items": {
+            "$ref": "#/definitions/StateOp"
+          },
+          "type": "array"
+        },
+        "status": {
+          "description": "defined / registered / enforced / real_evidence；LP1 最高 defined。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "targets": {
+          "default": [],
+          "description": "目标量。",
+          "items": {
+            "$ref": "#/definitions/Target"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "access",
+        "id",
+        "model",
+        "ports",
+        "schema"
+      ],
+      "type": "object"
+    },
+    "ExprOrNumber": {
+      "anyOf": [
+        {
+          "description": "公式语言表达式（由 atlas-formula 或探针 adapter 求值）。",
+          "type": "string"
+        },
+        {
+          "description": "具体数值。",
+          "format": "double",
+          "type": "number"
+        }
+      ],
+      "description": "公式表达式或具体数值：文本表达式（公式语言）或数值。\n\n`transform` / `relation` / `predicate` / `tolerance` / `determinism_bound` 都是 **数据**（G2）：本 crate 不逐算子分支，也不实现公式求值。"
+    },
+    "Port": {
+      "description": "I/O + state 端口签名。`unit` 是类型：边兼容需严格相等，无隐式换算。",
+      "properties": {
+        "direction": {
+          "description": "开放方向：input / output / state / control / any。",
+          "type": "string"
+        },
+        "dtype": {
+          "description": "开放 dtype；`opaque` / `any` 兼容但不携带精度主张。",
+          "type": "string"
+        },
+        "name": {
+          "description": "端口名。",
+          "type": "string"
+        },
+        "observability": {
+          "description": "开放可观测性：io_only / observable / undetermined。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "role": {
+          "description": "开放角色：data / state / control / parameter / any。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "shape": {
+          "description": "形状（命名轴 / 固定维；空 = 标量）。",
+          "items": {
+            "$ref": "#/definitions/ShapeAxis"
+          },
+          "type": "array"
+        },
+        "unit": {
+          "description": "开放 unit 字符串；边兼容需严格相等。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "direction",
+        "dtype",
+        "name",
+        "shape",
+        "unit"
+      ],
+      "type": "object"
+    },
+    "Probe": {
+      "description": "有限 I/O 探针输入。探针走 adapter/backend；LP1 本身不执行模型。",
+      "properties": {
+        "bindings": {
+          "additionalProperties": true,
+          "description": "输入端口名 → 具体值（嵌套列表 / 数值）。",
+          "type": "object"
+        },
+        "constants": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "符号 → 值，供 transform/relation 表达式使用。",
+          "type": "object"
+        },
+        "name": {
+          "description": "探针名。",
+          "type": "string"
+        },
+        "seed": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Seed"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "随机探针的种子；缺 + 随机盒子 ⇒ undetermined。"
+        }
+      },
+      "required": [
+        "bindings",
+        "name"
+      ],
+      "type": "object"
+    },
+    "ProbeResult": {
+      "description": "预计算的逐探针结果（由 adapter/backend 用公式语言求值后喂入）。",
+      "properties": {
+        "assertion": {
+          "description": "断言名。",
+          "type": "string"
+        },
+        "detail": {
+          "description": "备注。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "predicate_value": {
+          "description": "invariant / postcondition 谓词值。",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "probe": {
+          "description": "探针名。",
+          "type": "string"
+        },
+        "residual": {
+          "description": "metamorphic 残差（数值）。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "assertion",
+        "probe"
+      ],
+      "type": "object"
+    },
+    "Seed": {
+      "anyOf": [
+        {
+          "description": "整数值。",
+          "format": "int64",
+          "type": "integer"
+        },
+        {
+          "description": "字符串值。",
+          "type": "string"
+        }
+      ],
+      "description": "探针种子：整数或字符串。"
+    },
+    "ShapeAxis": {
+      "anyOf": [
+        {
+          "description": "命名轴（符号字符串；`*` / `?` 为通配）。",
+          "type": "string"
+        },
+        {
+          "description": "固定整数维。",
+          "format": "int64",
+          "type": "integer"
+        }
+      ],
+      "description": "形状轴：命名轴（含 `*` / `?` 通配）或固定整数维。rank 开放。"
+    },
+    "StateOp": {
+      "description": "状态操作契约（reset/fork/replay 等的行为承诺）。\n\nLP1 **声明承诺、不执行 op、不产 process_batch**；`process.compare_fork` 后续按真实 batch 校验。io_only 黑盒的 `internal_state_equality` 为 `undetermined`。",
+      "properties": {
+        "determinism_bound": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/ExprOrNumber"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "声明的 replay 确定性界；缺 ⇒ undetermined，**不补 0**。"
+        },
+        "internal_state_equality": {
+          "description": "黑盒为 `undetermined`：I/O 探针无法见证内部状态身份（G3/G4）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "observability": {
+          "description": "io_only / observable / undetermined。",
+          "type": "string"
+        },
+        "op": {
+          "description": "开放 op 名：reset / fork / replay / step / any。",
+          "type": "string"
+        },
+        "postcondition": {
+          "description": "断言名（在 assertions[] 中）表达 I/O 可见后置条件。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "requires": {
+          "default": [],
+          "description": "该 op 需要的访问层级 / 面；不可用 ⇒ needs_backend。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "observability",
+        "op"
+      ],
+      "type": "object"
+    },
+    "Target": {
+      "description": "目标量：投影到访问面，演示 contract → capability.negotiate 数据流。",
+      "properties": {
+        "identifiability": {
+          "description": "identifiable / unidentifiable / unknown；unidentifiable ⇒ undetermined。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "quantity": {
+          "description": "开放量名。",
+          "type": "string"
+        },
+        "required_level": {
+          "description": "需要的最低访问层级（L0..L5 / 开放面）。",
+          "type": "string"
+        },
+        "requires_model_access": {
+          "description": "是否需要触达模型；`None` = 未声明。",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "quantity",
+        "required_level"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "见证请求（`atlas.behavior_witness_request/1`）。",
+  "properties": {
+    "adapter_available": {
+      "default": false,
+      "description": "是否声明了可用的 I/O 探针 adapter/backend。",
+      "type": "boolean"
+    },
+    "contract": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/BehaviorContract"
+        }
+      ],
+      "description": "被见证的契约。"
+    },
+    "probe_results": {
+      "default": [],
+      "description": "预计算的逐探针结果。",
+      "items": {
+        "$ref": "#/definitions/ProbeResult"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "contract"
+  ],
+  "title": "WitnessRequest",
+  "type": "object"
+}

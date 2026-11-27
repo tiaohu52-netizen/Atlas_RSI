@@ -1,0 +1,159 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "TensorBudget": {
+      "description": "Per-tensor deterministic storage and logical interval.",
+      "properties": {
+        "block_aligned": {
+          "description": "Whether all shape dimensions align to the explicitly declared block shape.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "id": {
+          "description": "Caller-supplied tensor identifier and role.",
+          "type": "string"
+        },
+        "logical_numel": {
+          "description": "Inclusive logical element interval represented by the tensor.",
+          "items": {
+            "format": "uint64",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": "array"
+        },
+        "role": {
+          "description": "Caller-supplied role label.",
+          "type": "string"
+        },
+        "storage_bytes": {
+          "description": "Stored bytes, absent when dtype bytes were not supplied or arithmetic overflowed.",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "storage_numel": {
+          "description": "Product of shape dimensions, if representable.",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "logical_numel",
+        "role"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "A budget report, with evidence-dependent estimates kept explicitly optional.",
+  "properties": {
+    "activated_expected": {
+      "description": "Expected active logical elements, absent without usable route evidence.",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "activated_range": {
+      "description": "Inclusive conservative active logical element interval.",
+      "items": {
+        "format": "uint64",
+        "minimum": 0.0,
+        "type": "integer"
+      },
+      "maxItems": 2,
+      "minItems": 2,
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "kind": {
+      "description": "Output kind.",
+      "type": "string"
+    },
+    "logical_numel": {
+      "description": "Sum of inclusive logical element lower and upper bounds.",
+      "items": {
+        "format": "uint64",
+        "minimum": 0.0,
+        "type": "integer"
+      },
+      "maxItems": 2,
+      "minItems": 2,
+      "type": "array"
+    },
+    "pairing_closure": {
+      "description": "IDs in the transitive closure of explicitly required pairings.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "route_gated_upper_bound": {
+      "description": "Route-gated upper bound; deliberately None without a route histogram.",
+      "format": "uint64",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "route_status": {
+      "description": "`ready` or `needs_route_evidence`.",
+      "type": "string"
+    },
+    "schema": {
+      "description": "Output contract identifier.",
+      "type": "string"
+    },
+    "storage_bytes": {
+      "description": "Sum of known storage bytes; None unless every tensor has known bytes and sums fit.",
+      "format": "uint64",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "storage_numel": {
+      "description": "Sum of known storage element counts; None if any tensor product overflowed.",
+      "format": "uint64",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "tensors": {
+      "description": "Per-tensor storage and logical metrics.",
+      "items": {
+        "$ref": "#/definitions/TensorBudget"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "kind",
+    "logical_numel",
+    "pairing_closure",
+    "route_status",
+    "schema",
+    "tensors"
+  ],
+  "title": "BudgetResult",
+  "type": "object"
+}

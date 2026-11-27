@@ -1,0 +1,226 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "OpenName": {
+      "type": "string"
+    },
+    "Unit": {
+      "type": "string"
+    },
+    "UnitBoundary": {
+      "description": "Declared boundary of a unit.",
+      "properties": {
+        "bypass_undeclared": {
+          "default": false,
+          "description": "Whether an unobserved bypass may exist.",
+          "type": "boolean"
+        },
+        "bypasses": {
+          "default": [],
+          "description": "Known bypass unit/node ids.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "downstream_units": {
+          "default": [],
+          "description": "Downstream unit ids.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "in_ports": {
+          "default": [],
+          "description": "Input ports.",
+          "items": {
+            "$ref": "#/definitions/UnitPort"
+          },
+          "type": "array"
+        },
+        "out_ports": {
+          "default": [],
+          "description": "Output ports.",
+          "items": {
+            "$ref": "#/definitions/UnitPort"
+          },
+          "type": "array"
+        },
+        "upstream_units": {
+          "default": [],
+          "description": "Upstream unit ids.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "UnitBudget": {
+      "description": "Optional unit budget and coverage declaration.",
+      "properties": {
+        "coverage_fraction": {
+          "description": "Estimated input coverage.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "failure_domain": {
+          "description": "Known failure domain.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "max_observations": {
+          "description": "Maximum observations.",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "uncertainty_bound": {
+          "description": "Declared uncertainty bound.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "UnitPort": {
+      "description": "One unit port.",
+      "properties": {
+        "id": {
+          "description": "Port id.",
+          "type": "string"
+        },
+        "schema": {
+          "description": "Value schema id.",
+          "type": "string"
+        },
+        "unit": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Unit"
+            }
+          ],
+          "description": "Unit of the value."
+        }
+      },
+      "required": [
+        "id",
+        "schema",
+        "unit"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "A local unit of the model: region + input domain + history + observation functional.",
+  "properties": {
+    "boundary": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/UnitBoundary"
+        }
+      ],
+      "description": "Declared boundary."
+    },
+    "budget": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/UnitBudget"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Optional budget."
+    },
+    "history_window": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/OpenName"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "History window (open name)."
+    },
+    "id": {
+      "description": "Stable unit id.",
+      "type": "string"
+    },
+    "input_domain": {
+      "description": "Input domain (condition id or explicit declaration).",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "kind": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/OpenName"
+        }
+      ],
+      "description": "Open kind (structure/state/process/function/domain/implementation/...)."
+    },
+    "label": {
+      "description": "Human label; not part of identity.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "meta": {
+      "additionalProperties": true,
+      "default": {},
+      "description": "Open metadata.",
+      "type": "object"
+    },
+    "observation_quantity": {
+      "description": "Observation quantity name.",
+      "type": "string"
+    },
+    "observation_unit": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Unit"
+        }
+      ],
+      "description": "Observation unit."
+    },
+    "region": {
+      "description": "Referenced node/parameter/vector ids.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "description": "Schema id.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "boundary",
+    "id",
+    "kind",
+    "observation_quantity",
+    "observation_unit",
+    "region",
+    "schema"
+  ],
+  "title": "UnitDecl",
+  "type": "object"
+}

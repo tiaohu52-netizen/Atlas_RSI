@@ -1,0 +1,42 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "读数（产物 `atlas.rewrite/1`）。",
+  "properties": {
+    "critical_pairs_bound": {
+      "description": "临界对数上界。",
+      "format": "double",
+      "type": "number"
+    },
+    "locally_confluent": {
+      "description": "局部合流判定。",
+      "type": "string"
+    },
+    "provenance": {
+      "description": "输入来源与级别。"
+    },
+    "reason": {
+      "description": "非 ready 时必填。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "产物 schema 标识。",
+      "type": "string"
+    },
+    "status": {
+      "description": "`ready` / `missing` / `undetermined` / `needs_backend`。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "critical_pairs_bound",
+    "locally_confluent",
+    "provenance",
+    "schema",
+    "status"
+  ],
+  "title": "Rewrite",
+  "type": "object"
+}

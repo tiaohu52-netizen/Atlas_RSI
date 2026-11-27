@@ -1,0 +1,271 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "definitions": {
+    "Anchor": {
+      "additionalProperties": false,
+      "description": "Old probe with a fixed reference distribution and a one-sided loss allowance.",
+      "properties": {
+        "loss_limit": {
+          "description": "Maximum increase in negative log probability, in nats.",
+          "format": "double",
+          "type": "number"
+        },
+        "probe": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Probe"
+            }
+          ],
+          "description": "Current reading for this probe."
+        },
+        "reference_logits": {
+          "description": "Logits of the same probe at the reference checkpoint.",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "loss_limit",
+        "probe",
+        "reference_logits"
+      ],
+      "type": "object"
+    },
+    "Answer": {
+      "anyOf": [
+        {
+          "description": "The original integer representation for a one-action event.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        {
+          "description": "An event with explicitly enumerated accepted actions.",
+          "items": {
+            "format": "uint",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "type": "array"
+        }
+      ],
+      "description": "An accepted action or a nonempty set of accepted actions, by index."
+    },
+    "Probe": {
+      "additionalProperties": false,
+      "description": "Terminal feature row and logits measured in the same checkpoint and action order.",
+      "properties": {
+        "answer": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Answer"
+            }
+          ],
+          "description": "The action or nonempty set of actions whose combined probability is measured."
+        },
+        "features": {
+          "description": "Frozen input to the readout.",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "id": {
+          "description": "Stable observation identity, including the prompt/condition when produced by a backend.",
+          "type": "string"
+        },
+        "logits": {
+          "description": "Observed logits in the declared frame.",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "answer",
+        "features",
+        "id",
+        "logits"
+      ],
+      "type": "object"
+    },
+    "ReadoutCaliber": {
+      "additionalProperties": false,
+      "description": "Caller controls for evaluating the proposed line and comparing it to observations.",
+      "properties": {
+        "logit_tolerance": {
+          "description": "Maximum absolute logit drift at the selected step for protected rows. Also the declared tolerance for a forecast versus a measured child logit.",
+          "format": "double",
+          "type": "number"
+        },
+        "loss_error_bound": {
+          "description": "Declared absolute error bound in nats for a difference of two NLLs.",
+          "format": "double",
+          "type": "number"
+        },
+        "max_bisections": {
+          "description": "Maximum midpoint evaluations per scalar search (boundary, minimum or event intervals).",
+          "format": "uint16",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "max_step": {
+          "description": "Positive line endpoint. The search starts from zero.",
+          "format": "double",
+          "type": "number"
+        },
+        "rate": {
+          "description": "Scale for a newly constructed target score direction.",
+          "format": "double",
+          "type": "number"
+        },
+        "relative_cutoff": {
+          "description": "Relative cutoff for the row span projection.",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "logit_tolerance",
+        "loss_error_bound",
+        "max_bisections",
+        "max_step",
+        "rate",
+        "relative_cutoff"
+      ],
+      "type": "object"
+    },
+    "RepairSplit": {
+      "description": "Partition of probes admitted to the repair calculation.",
+      "oneOf": [
+        {
+          "description": "A development panel.",
+          "enum": [
+            "dev"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "An opened panel explicitly repurposed for repair.",
+          "enum": [
+            "post_unseal"
+          ],
+          "type": "string"
+        }
+      ]
+    }
+  },
+  "description": "Pure calculation with evidence supplied for a frozen encoder and affine head.",
+  "properties": {
+    "anchors": {
+      "description": "Old probes, with per-probe limits relative to the original checkpoint.",
+      "items": {
+        "$ref": "#/definitions/Anchor"
+      },
+      "type": "array"
+    },
+    "caliber": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ReadoutCaliber"
+        }
+      ],
+      "description": "Step limits and numerical caliber."
+    },
+    "checkpoint": {
+      "description": "Checkpoint that supplied all current logits.",
+      "type": "string"
+    },
+    "direction": {
+      "description": "Proposed weight direction, in action-by-feature order. Absent uses the current target score.",
+      "items": {
+        "items": {
+          "format": "double",
+          "type": "number"
+        },
+        "type": "array"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "fixed_anchors": {
+      "description": "IDs of old probes whose features have been added to the protected span.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "frame": {
+      "description": "Frozen encoder identity and feature/action coordinate frame.",
+      "type": "string"
+    },
+    "preserve_rows": {
+      "description": "Rows whose logits should remain fixed. Can encode a relation such as `[I I]`.",
+      "items": {
+        "items": {
+          "format": "double",
+          "type": "number"
+        },
+        "type": "array"
+      },
+      "type": "array"
+    },
+    "provenance": {
+      "description": "Origin of the supplied logits, features, and frozen-readout assumptions.",
+      "type": "string"
+    },
+    "reference_checkpoint": {
+      "description": "Checkpoint for the original old-task tolerance bands.",
+      "type": "string"
+    },
+    "run_id": {
+      "description": "Run or experiment identity.",
+      "type": "string"
+    },
+    "schema": {
+      "description": "Must equal [`SCHEMA_READOUT_STEP_REQUEST`].",
+      "type": "string"
+    },
+    "split": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/RepairSplit"
+        }
+      ],
+      "description": "Development or explicitly opened study partition."
+    },
+    "target": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Probe"
+        }
+      ],
+      "description": "Probe to improve."
+    }
+  },
+  "required": [
+    "anchors",
+    "caliber",
+    "checkpoint",
+    "fixed_anchors",
+    "frame",
+    "preserve_rows",
+    "provenance",
+    "reference_checkpoint",
+    "run_id",
+    "schema",
+    "split",
+    "target"
+  ],
+  "title": "ReadoutStepRequest",
+  "type": "object"
+}

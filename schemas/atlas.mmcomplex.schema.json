@@ -1,0 +1,74 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "读数（产物 `atlas.mmcomplex/1`）。",
+  "properties": {
+    "classical_flops": {
+      "description": "经典算法乘法代价 `2n³`。",
+      "format": "double",
+      "type": "number"
+    },
+    "n": {
+      "description": "矩阵阶。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "omega_best_known": {
+      "description": "当前最好的指数上界 `ω`（发表数据）。",
+      "format": "double",
+      "type": "number"
+    },
+    "provenance": {
+      "description": "输入来源与级别。"
+    },
+    "reason": {
+      "description": "非 ready 时必填。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "产物 schema 标识。",
+      "type": "string"
+    },
+    "speedup_ratio": {
+      "description": "快速/经典运算比。",
+      "format": "double",
+      "type": "number"
+    },
+    "status": {
+      "description": "`ready` / `missing` / `undetermined` / `needs_backend`。",
+      "type": "string"
+    },
+    "strassen_error_factor": {
+      "description": "Strassen 后向误差增长因子（相对标准算法的多项式因子）。",
+      "format": "double",
+      "type": "number"
+    },
+    "strassen_exponent": {
+      "description": "Strassen 指数 `log₂7`。",
+      "format": "double",
+      "type": "number"
+    },
+    "strassen_order": {
+      "description": "Strassen 运算量级 `n^{log₂7}`。",
+      "format": "double",
+      "type": "number"
+    }
+  },
+  "required": [
+    "classical_flops",
+    "n",
+    "omega_best_known",
+    "provenance",
+    "schema",
+    "speedup_ratio",
+    "status",
+    "strassen_error_factor",
+    "strassen_exponent",
+    "strassen_order"
+  ],
+  "title": "MmComplex",
+  "type": "object"
+}

@@ -1,0 +1,36 @@
+// 长度外推的注意力衰减与分布位移公式（K71 接入）。
+//
+// 这里是**纯公式数据**：均匀零模型的熵 / 质量 / TV、渐近半质量距离与 PI / NTK 的
+// 几何平均拉伸写成公式，由通用求值器执行，Rust 侧没有逐项分支。
+//
+// 单位：所有参数与返回都是无量纲标量（`scalar` / `ratio` / `nat` / `length`）。
+//
+// 与 atlas-extrap 的分工：公式行是**可注册的闭式子集**；ALiBi 斜率梯、截断几何的
+// E[Δ]/H/M(D)/D_{1/2}/L_sat/TV、RoPE 的谱与可判别性都含**变量指数**，`pow` 只收数字
+// 字面量 ⇒ 不能进公式语言，只能作为纯函数落在 crate（K3 的 `atlas-attention` 已是此先例）。
+//
+// 不在公式语言里的部分（如实登记，不冒充已登记）：
+// - `2^{−8h/n}`、`r^Δ`、`r^{i+1}`、`θ_j=b^{−2j/d}`、`s^{2j/(d−2)}`、`s^{−4j/(d−2)}`：
+//   变量指数；
+// - `d(Δ)=2√(Σ sin²(θ_jΔ/2))`：需要 `sin` 内核与求和里的逐元素平方；
+// - `d` 奇 / `b≤0` / `s≤0` / NTK `d≤2` / `L_test<L_train` / YaRN `β_fast≤β_slow` /
+//   `ε∉(0,2)` 的域外分支：由 crate 产出 `undetermined`。
+
+/// 均匀零模型熵 `ln L`。
+formula length_null_entropy(l: scalar) -> nat = log(l)
+
+/// 均匀零模型窗内质量 `(D+1)/L`。
+formula length_null_mass(d: scalar, l: scalar) -> ratio = (d + 1.0) / l
+
+/// 均匀零模型 TV `2(1 − L_t/L_x)`。
+formula length_tv_null(l_train: scalar, l_test: scalar) -> ratio =
+  2.0 * (1.0 - l_train / l_test)
+
+/// 渐近半质量距离 `ln2/m − 1`（`i → ∞` 的闭式端点）。
+formula length_half_mass_asymptotic(m: scalar) -> length = log(2.0) / m - 1.0
+
+/// PI 的几何平均拉伸：恒为 `s`（均匀压缩）。
+formula length_geo_mean_stretch_pi(s: ratio) -> ratio = s
+
+/// NTK 的几何平均拉伸：恒为 `√s`（**与 d 无关**，K71 定理 4）。
+formula length_geo_mean_stretch_ntk(s: ratio) -> ratio = sqrt(s)

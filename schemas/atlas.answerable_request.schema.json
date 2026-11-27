@@ -1,0 +1,660 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "AnswerableEnvelope": {
+      "description": "证据范围声明：问题族、要求、谓词与失效条件。",
+      "properties": {
+        "assumptions": {
+          "default": [],
+          "description": "声明所依赖的假设；只登记，不由 Atlas 判断真假。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "id": {
+          "description": "声明 id。",
+          "type": "string"
+        },
+        "invalidation": {
+          "default": [],
+          "description": "哪类变化会使这份声明失效。",
+          "items": {
+            "$ref": "#/definitions/DependencyFacet"
+          },
+          "type": "array"
+        },
+        "predicate": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Predicate"
+            }
+          ],
+          "description": "判定用的谓词；只能引用已声明的统计量。"
+        },
+        "problem_family": {
+          "description": "问题族（`ppl` / `alignment` / 任意自报名）。",
+          "type": "string"
+        },
+        "requirements": {
+          "default": [],
+          "description": "必须采到的统计量清单。",
+          "items": {
+            "$ref": "#/definitions/StatisticRequirement"
+          },
+          "type": "array"
+        },
+        "schema": {
+          "description": "契约 id；必须是 `atlas.answerable_envelope/1`。",
+          "type": "string"
+        },
+        "target_question": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/TargetQuestion"
+            }
+          ],
+          "description": "这份声明要回答的问题。"
+        }
+      },
+      "required": [
+        "id",
+        "predicate",
+        "problem_family",
+        "schema",
+        "target_question"
+      ],
+      "type": "object"
+    },
+    "CompareOp": {
+      "description": "数值比较算子；由调用方在谓词里点名，不是 Rust 侧的算子白名单。",
+      "oneOf": [
+        {
+          "description": "大于。",
+          "enum": [
+            "gt"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "大于等于。",
+          "enum": [
+            "ge"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "小于。",
+          "enum": [
+            "lt"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "小于等于。",
+          "enum": [
+            "le"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "等于。",
+          "enum": [
+            "eq"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "不等于。",
+          "enum": [
+            "ne"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "ContentRef": {
+      "description": "外部输入的内容身份：`kind` 是自报的摘要种类，`value` 是摘要本身。\n\n两者都来自声明方。Atlas 从不伪造摘要，也从不因为缺少摘要就假设内容不变； 读不到内容时把 `value` 声明成 [`ContentRef::UNKNOWN`]。",
+      "properties": {
+        "kind": {
+          "description": "内容身份的种类（`weights_sha256` / `state_dict_sha256` / 任意自报名）。",
+          "type": "string"
+        },
+        "value": {
+          "description": "内容身份的值；未知时写 [`ContentRef::UNKNOWN`]，不得留空冒充已知。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "value"
+      ],
+      "type": "object"
+    },
+    "DependencyFacet": {
+      "description": "一个依赖面：某个 facet 指向某个对象，并带它声明时的内容身份。\n\n结论的依赖记录与变更的 `changed` 名单共用这个类型，「相交」判定因此只写一遍， 两侧不会各抄一份字段。",
+      "properties": {
+        "content": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/ContentRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "依赖方声明的内容身份；缺失表示「不知道变没变」，按变化处理。"
+        },
+        "id": {
+          "description": "被依赖对象的 id。",
+          "type": "string"
+        },
+        "kind": {
+          "description": "facet 种类（`model` / `corpus` / `condition` / 任意自报名）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "kind"
+      ],
+      "type": "object"
+    },
+    "EvidenceRef": {
+      "description": "一份外部产物的引用：谁产的、按什么契约、摘要是什么。",
+      "properties": {
+        "digest": {
+          "description": "产物内容摘要；缺失表示这条引用不可核对。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "id": {
+          "description": "产物定位符（路径 / id / uri）。",
+          "type": "string"
+        },
+        "schema": {
+          "description": "产物契约 id（`atlas.backend_result/1` 等）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "schema"
+      ],
+      "type": "object"
+    },
+    "EvidenceSummary": {
+      "description": "已经采到的证据摘要。",
+      "properties": {
+        "id": {
+          "description": "摘要 id。",
+          "type": "string"
+        },
+        "model": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/ContentRef"
+            }
+          ],
+          "description": "这些读数属于哪个模型内容。"
+        },
+        "schema": {
+          "description": "契约 id；必须是 `atlas.evidence_summary/1`。",
+          "type": "string"
+        },
+        "statistics": {
+          "default": [],
+          "description": "读数清单。",
+          "items": {
+            "$ref": "#/definitions/StatisticValue"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "model",
+        "schema"
+      ],
+      "type": "object"
+    },
+    "NumberRef": {
+      "description": "调用方声明的一个数：值 + 单位 + 出处。\n\n界、margin、精度要求都用它。Atlas 不推断数值界，所以每个数都要带上是谁声明的 （`declared_by`）和从哪儿来的（`reference`），否则它只是一个裸数字。",
+      "properties": {
+        "declared_by": {
+          "description": "谁声明的（人 / 脚本 / 上游组件）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reference": {
+          "description": "这个数从哪份产物 / 哪个引用读来。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "unit": {
+          "description": "单位标签；无量纲时省略。两侧单位可比才允许比较。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "value": {
+          "description": "声明的数值。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "value"
+      ],
+      "type": "object"
+    },
+    "Predicate": {
+      "description": "声明级谓词：只能引用 envelope 自己声明的统计量。\n\nJSON 形状是外部标签的结构体变体（`{\"has\": {\"statistic\": \"ppl\"}}`），与当日真跑过 的载荷一致。引用未声明的统计量是声明错误（`invalid`），不是「无法判定」。",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "description": "该统计量已声明，且它的要求已被证据满足。",
+          "properties": {
+            "has": {
+              "properties": {
+                "statistic": {
+                  "description": "统计量 id。",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "statistic"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "has"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "该统计量的状态等于声明值。",
+          "properties": {
+            "status_is": {
+              "properties": {
+                "statistic": {
+                  "description": "统计量 id。",
+                  "type": "string"
+                },
+                "status": {
+                  "description": "期望状态。",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "statistic",
+                "status"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "status_is"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "该统计量的读数与声明的界比较。",
+          "properties": {
+            "compare": {
+              "properties": {
+                "bound": {
+                  "allOf": [
+                    {
+                      "$ref": "#/definitions/NumberRef"
+                    }
+                  ],
+                  "description": "调用方声明的界。"
+                },
+                "op": {
+                  "allOf": [
+                    {
+                      "$ref": "#/definitions/CompareOp"
+                    }
+                  ],
+                  "description": "比较算子。"
+                },
+                "statistic": {
+                  "description": "统计量 id。",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "bound",
+                "op",
+                "statistic"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "compare"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "全部子谓词为真。",
+          "properties": {
+            "all": {
+              "properties": {
+                "items": {
+                  "description": "子谓词。",
+                  "items": {
+                    "$ref": "#/definitions/Predicate"
+                  },
+                  "type": "array"
+                }
+              },
+              "required": [
+                "items"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "all"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "至少一个子谓词为真。",
+          "properties": {
+            "any": {
+              "properties": {
+                "items": {
+                  "description": "子谓词。",
+                  "items": {
+                    "$ref": "#/definitions/Predicate"
+                  },
+                  "type": "array"
+                }
+              },
+              "required": [
+                "items"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "any"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "取反；无法判定的子谓词不会翻转成「真」。",
+          "properties": {
+            "not": {
+              "properties": {
+                "item": {
+                  "allOf": [
+                    {
+                      "$ref": "#/definitions/Predicate"
+                    }
+                  ],
+                  "description": "子谓词。"
+                }
+              },
+              "required": [
+                "item"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "not"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "StatisticIdentity": {
+      "description": "统计量身份：一条读数「是什么」。\n\n只有 `id` 与 `quantity` 必填；其余维度是**调用方声明了才比对**——没声明表示 不限制，不表示匹配成功。声明出来的维度必须一致，否则这条证据不是所要求的那条读数。",
+      "properties": {
+        "condition": {
+          "description": "条件（基线 / 干预臂 / 训练阶段等）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "estimator": {
+          "description": "估计器 / 口径名，必须能指向可复跑的实现。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "id": {
+          "description": "统计量 id；谓词的 `has` / `status_is` / `compare` 按它匹配（不是 requirement id）。",
+          "type": "string"
+        },
+        "model": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/ContentRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "模型内容身份；声明了就必须由证据给出同一内容。"
+        },
+        "pathway": {
+          "description": "通路（模型内部通路；与通路无关时省略）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "quantity": {
+          "description": "量名（`model.perplexity` / `intervene.nll` / 任意自报名）。",
+          "type": "string"
+        },
+        "scope": {
+          "description": "作用域（窗口、切片、上下文长度等，由声明方命名）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "unit": {
+          "description": "单位标签；声明了就必须按单位代数一致。",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "quantity"
+      ],
+      "type": "object"
+    },
+    "StatisticRequirement": {
+      "description": "一条统计量要求：为回答这个问题必须采到什么。\n\n`accepted_statuses` 是**调用方声明的**可接受状态名单，不是 Atlas 的状态机； `min_precision` / `truncation` 同样是声明，Atlas 只检查证据是否满足它。",
+      "properties": {
+        "accepted_statuses": {
+          "default": [],
+          "description": "调用方可接受的状态名单；空名单表示任何状态都不被接受。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "id": {
+          "description": "要求 id（在 envelope 内唯一）。",
+          "type": "string"
+        },
+        "identity": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/StatisticIdentity"
+            }
+          ],
+          "description": "要求的统计量身份。"
+        },
+        "min_precision": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/NumberRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "精度要求：证据必须声明 uncertainty、单位可比且不确定度不超过它。"
+        },
+        "required": {
+          "description": "是否必需。`false` 的缺失与不满足只登记，不阻塞回答。",
+          "type": "boolean"
+        },
+        "role": {
+          "description": "角色（`measurement` / `control` / `baseline` / 任意自报名）。",
+          "type": "string"
+        },
+        "truncation": {
+          "description": "截断口径要求；证据必须声明同一个口径。",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "identity",
+        "required",
+        "role"
+      ],
+      "type": "object"
+    },
+    "StatisticValue": {
+      "description": "证据摘要里的一条统计量读数。\n\n它是**测量方交来的读数**，本 crate 从不生成它。`value` / `uncertainty` 缺失就按 缺失处理，绝不补 0；`status` 由测量方声明（`ok` / `needs_backend` / `missing` / 任意自报名）。",
+      "properties": {
+        "evidence": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/EvidenceRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "产生这条读数的产物引用。"
+        },
+        "identity": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/StatisticIdentity"
+            }
+          ],
+          "description": "这条读数的身份。"
+        },
+        "status": {
+          "description": "测量方声明的状态。",
+          "type": "string"
+        },
+        "truncation": {
+          "description": "声明的截断口径。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "uncertainty": {
+          "description": "声明的不确定度，与 `identity.unit` 同单位。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "value": {
+          "description": "读数；没有读数就留空，不用 0 冒充。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "identity",
+        "status"
+      ],
+      "type": "object"
+    },
+    "TargetQuestion": {
+      "description": "目标问题：一句话声明「这次要回答什么」。",
+      "properties": {
+        "id": {
+          "description": "问题 id（在所属 envelope 内唯一）。",
+          "type": "string"
+        },
+        "statement": {
+          "description": "问题的自然语言陈述；Atlas 只登记，不解析。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "statement"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "`envelope.assess` 的请求。",
+  "properties": {
+    "envelope": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/AnswerableEnvelope"
+        }
+      ],
+      "description": "待检查的声明。"
+    },
+    "evidence": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/EvidenceSummary"
+        }
+      ],
+      "description": "待检查的证据。"
+    },
+    "id": {
+      "description": "请求 id。",
+      "type": "string"
+    },
+    "schema": {
+      "description": "契约 id；必须是 `atlas.answerable_request/1`。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "envelope",
+    "evidence",
+    "id",
+    "schema"
+  ],
+  "title": "AnswerableRequest",
+  "type": "object"
+}

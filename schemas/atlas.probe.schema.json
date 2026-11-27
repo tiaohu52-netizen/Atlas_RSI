@@ -1,0 +1,547 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "ChapterEval": {
+      "description": "单章评测读数。",
+      "properties": {
+        "hit": {
+          "description": "该章目标 token 的 top-1 命中率。",
+          "format": "double",
+          "type": "number"
+        },
+        "n_chars": {
+          "description": "该章截断后 token 解码的字符数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "n_tokens": {
+          "description": "该章参与统计的目标 token 数（= 截断后长度 - 1）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "nll": {
+          "description": "该章目标 token 的平均 NLL（nats）。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "hit",
+        "n_chars",
+        "n_tokens",
+        "nll"
+      ],
+      "type": "object"
+    },
+    "Estimate": {
+      "description": "单个估计值 + 90% 区间。",
+      "properties": {
+        "interval": {
+          "description": "`[q05, q95]`。",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": "array"
+        },
+        "value": {
+          "description": "点估计。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "interval",
+        "value"
+      ],
+      "type": "object"
+    },
+    "EvalSummary": {
+      "description": "baseline 评测汇总。",
+      "properties": {
+        "aggregation": {
+          "description": "聚合口径；M1 固定为 `macro_by_chapter`。",
+          "type": "string"
+        },
+        "baseline_bpc": {
+          "description": "`baseline_nll × tokens_per_char / ln 2`。",
+          "format": "double",
+          "type": "number"
+        },
+        "baseline_hit": {
+          "description": "16 章 hit 的再平均。",
+          "format": "double",
+          "type": "number"
+        },
+        "baseline_nll": {
+          "description": "16 章 NLL 的再平均（macro by chapter），与训练脚本口径一致。",
+          "format": "double",
+          "type": "number"
+        },
+        "holdout_hits": {
+          "description": "逐目标 token 的命中位，按章顺序拼接（`0`/`1`）。",
+          "type": "string"
+        },
+        "holdout_hits_at_k": {
+          "description": "逐 k 的累积集合命中位（`k=1..=K`；每串与 `holdout_hits` 同长同序）。\n\n第 k 行表示「观测 token 位于模型 top-k 候选集」；k=1 必须等于 `holdout_hits`。缺测时为 null，消费方必须显式回退到 top-1，不得补造。",
+          "items": {
+            "type": "string"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "n_tokens": {
+          "description": "留出段目标 token 总数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "per_chapter": {
+          "description": "逐章读数。",
+          "items": {
+            "$ref": "#/definitions/ChapterEval"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "aggregation",
+        "baseline_bpc",
+        "baseline_hit",
+        "baseline_nll",
+        "holdout_hits",
+        "n_tokens",
+        "per_chapter"
+      ],
+      "type": "object"
+    },
+    "GradientSummary": {
+      "description": "梯度测量汇总。",
+      "properties": {
+        "full_gain": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Estimate"
+            }
+          ],
+          "description": "全梯度方向的线性化可降 loss（每 token，nats）；与上者之差＝秩截断 tax。"
+        },
+        "layers": {
+          "description": "逐层响应。",
+          "items": {
+            "$ref": "#/definitions/LayerGradient"
+          },
+          "type": "array"
+        },
+        "linearized_gain": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Estimate"
+            }
+          ],
+          "description": "rank-r 子空间的线性化可降 loss（每 token，nats）＝ headroom。"
+        },
+        "modules": {
+          "description": "逐模块响应。",
+          "items": {
+            "$ref": "#/definitions/ModuleGradient"
+          },
+          "type": "array"
+        },
+        "n_batches": {
+          "description": "实际参与的 batch 数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "null_gain": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Estimate"
+            }
+          ],
+          "description": "同秩随机子空间的线性化 gain（每 token，nats）。"
+        },
+        "null_seeds": {
+          "description": "随机 null 子空间的 seed 数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "rank": {
+          "description": "低秩算子的秩。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "role_energy": {
+          "additionalProperties": {
+            "format": "double",
+            "type": "number"
+          },
+          "description": "按角色汇总的 t=0 梯度平方和；分母用所有非 lm_head 角色。",
+          "type": "object"
+        },
+        "snr": {
+          "description": "总梯度范数的 `mean / std`。",
+          "format": "double",
+          "type": "number"
+        },
+        "total_norm": {
+          "description": "跨 batch 的平均总梯度范数。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "full_gain",
+        "layers",
+        "linearized_gain",
+        "modules",
+        "n_batches",
+        "null_gain",
+        "null_seeds",
+        "rank",
+        "role_energy",
+        "snr",
+        "total_norm"
+      ],
+      "type": "object"
+    },
+    "LayerGradient": {
+      "description": "逐层梯度响应。",
+      "properties": {
+        "grad_norm": {
+          "description": "跨 batch 的平均梯度范数。",
+          "format": "double",
+          "type": "number"
+        },
+        "layer": {
+          "description": "层号（从模型名解析；解析不到时用序号）。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "snr": {
+          "description": "`mean / std`（std=0 时用 1e-12 兜底）。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "grad_norm",
+        "layer",
+        "snr"
+      ],
+      "type": "object"
+    },
+    "ModelInfo": {
+      "description": "模型标识与结构摘要。",
+      "properties": {
+        "declaration_hash": {
+          "description": "模型清单（`atlas.model_manifest/1`）的 sha256。\n\n这份产物历史上曾挂 `atlas.declaration/1` / `/2`（自测量声明的版本号）， 2026-11-02 起有自己的契约类型 `atlas_core::ModelManifest`；锚点里存的值按 产物当时的实际字节哈希，与它挂哪个 id 无关。",
+          "type": "string"
+        },
+        "family": {
+          "description": "`config.model_type`，用于区分 tokenizer/架构家族。",
+          "type": "string"
+        },
+        "id": {
+          "description": "模型 spec（如 `hf:/models/gpt2` 或裸路径 `/models/gpt2`；认领靠读工件内容，不靠前缀）。",
+          "type": "string"
+        },
+        "n_layers": {
+          "description": "transformer 层数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "n_params": {
+          "description": "参数量。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "targetable_roles": {
+          "description": "低秩目标模块实际覆盖的角色。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "vocab_size": {
+          "description": "词表大小。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "weight_hash": {
+          "description": "声明层给出的权重指纹（短哈希）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "declaration_hash",
+        "family",
+        "id",
+        "n_layers",
+        "n_params",
+        "targetable_roles",
+        "vocab_size",
+        "weight_hash"
+      ],
+      "type": "object"
+    },
+    "ModuleGradient": {
+      "description": "单个候选目标模块的梯度几何。",
+      "properties": {
+        "fisher_mean": {
+          "description": "对角 Fisher 近似的均值（审计用；闸门用 HVP 曲率）。",
+          "format": "double",
+          "type": "number"
+        },
+        "grad_norm": {
+          "description": "平均梯度的 Frobenius 范数。",
+          "format": "double",
+          "type": "number"
+        },
+        "kind": {
+          "description": "角色（`attention-like` / `mlp-like`）。",
+          "type": "string"
+        },
+        "layer": {
+          "description": "层号。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "name": {
+          "description": "模块全名。",
+          "type": "string"
+        },
+        "null_energy": {
+          "description": "同秩随机正交子空间的能量占比（多 seed 均值）。",
+          "format": "double",
+          "type": "number"
+        },
+        "rank_energy": {
+          "description": "平均梯度矩阵的前 `r` 个奇异值能量占比。",
+          "format": "double",
+          "type": "number"
+        },
+        "target": {
+          "description": "是否属于候选算子（低秩）的目标集合。",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "fisher_mean",
+        "grad_norm",
+        "kind",
+        "layer",
+        "name",
+        "null_energy",
+        "rank_energy",
+        "target"
+      ],
+      "type": "object"
+    },
+    "ProbeCorpus": {
+      "description": "探针侧的语料与 token 流定位。",
+      "properties": {
+        "fingerprint": {
+          "description": "原始语料文件字节的 sha256（`sha256:<hex>`）。",
+          "type": "string"
+        },
+        "holdout_chapters": {
+          "description": "留出章数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "holdout_chars": {
+          "description": "留出段字符数（解码后）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "holdout_tokens": {
+          "description": "留出段 token 总数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "id": {
+          "description": "语料名（与训练矩阵一致，如 `commonsense_hellaswag`）。",
+          "type": "string"
+        },
+        "n_chapters": {
+          "description": "流里的章节数（train + holdout，已按最小长度过滤）。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "n_chapters_total": {
+          "description": "原始语料文件里的章节总数（未过滤）。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "path": {
+          "description": "原始章级文本 JSON 的路径。",
+          "type": "string"
+        },
+        "seq_len": {
+          "description": "每章截断的 token 数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "stream": {
+          "description": "token 流路径（相对工作区或绝对路径）。",
+          "type": "string"
+        },
+        "stream_sha256": {
+          "description": "token 流文件字节的 sha256（小写 hex）。",
+          "type": "string"
+        },
+        "tokens_per_char": {
+          "description": "留出段 tokens / chars。",
+          "format": "double",
+          "type": "number"
+        },
+        "train_chapters": {
+          "description": "训练章数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "train_chars": {
+          "description": "训练段字符数（解码后）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "train_tokens": {
+          "description": "训练段 token 总数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "fingerprint",
+        "holdout_chapters",
+        "holdout_chars",
+        "holdout_tokens",
+        "id",
+        "n_chapters",
+        "n_chapters_total",
+        "path",
+        "seq_len",
+        "stream",
+        "stream_sha256",
+        "tokens_per_char",
+        "train_chapters",
+        "train_chars",
+        "train_tokens"
+      ],
+      "type": "object"
+    },
+    "ProbeTokenizer": {
+      "description": "tokenizer 摘要。",
+      "properties": {
+        "eos_id": {
+          "description": "EOS id（没有则 null）。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "id": {
+          "description": "tokenizer 标识。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "完整探针产物。",
+  "properties": {
+    "corpus": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ProbeCorpus"
+        }
+      ],
+      "description": "语料与流定位。"
+    },
+    "created_at": {
+      "description": "创建时间（ISO 8601）。",
+      "type": "string"
+    },
+    "eval": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/EvalSummary"
+        }
+      ],
+      "description": "baseline 评测。"
+    },
+    "gradient": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/GradientSummary"
+        }
+      ],
+      "description": "梯度几何。"
+    },
+    "model": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ModelInfo"
+        }
+      ],
+      "description": "模型摘要。"
+    },
+    "schema": {
+      "description": "schema 标识。",
+      "type": "string"
+    },
+    "script": {
+      "description": "产出脚本。",
+      "type": "string"
+    },
+    "tokenizer": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ProbeTokenizer"
+        }
+      ],
+      "description": "tokenizer 摘要。"
+    }
+  },
+  "required": [
+    "corpus",
+    "created_at",
+    "eval",
+    "gradient",
+    "model",
+    "schema",
+    "script",
+    "tokenizer"
+  ],
+  "title": "ProbeArtifact",
+  "type": "object"
+}

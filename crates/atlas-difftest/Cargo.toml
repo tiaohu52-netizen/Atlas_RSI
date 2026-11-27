@@ -1,0 +1,21 @@
+[package]
+name = "atlas-difftest"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "差分测试的统计功效与样本量；零模型、零 payload"
+
+[features]
+default = ["schema"]
+schema = ["dep:schemars"]
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+schemars = { workspace = true, optional = true }
+atlas-compute = { path = "../atlas-compute" }
+atlas-formula = { path = "../atlas-formula" }
+
+[dev-dependencies]
+serde_json = { workspace = true }

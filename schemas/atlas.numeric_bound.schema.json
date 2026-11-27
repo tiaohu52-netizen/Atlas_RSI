@@ -1,0 +1,348 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "Condition": {
+      "description": "一条可重现条件。",
+      "properties": {
+        "id": {
+          "description": "条件 id（`C1`..`C5`）。",
+          "type": "string"
+        },
+        "state": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/ConditionState"
+            }
+          ],
+          "description": "声明状态。"
+        }
+      },
+      "required": [
+        "id",
+        "state"
+      ],
+      "type": "object"
+    },
+    "ConditionState": {
+      "description": "一条可重现条件（C1..C5）的声明状态；`Unknown` 不被静默当成成立。",
+      "oneOf": [
+        {
+          "description": "条件成立。",
+          "enum": [
+            "holds"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "条件被违反。",
+          "enum": [
+            "violated"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "条件未知（缺声明或需执行侧核验）。",
+          "enum": [
+            "unknown"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "NumericScheme": {
+      "description": "dtype 与算术语义声明（`atlas.numeric_scheme/1`）。",
+      "properties": {
+        "fma_contraction": {
+          "description": "FMA 收缩策略（`on` / `off` / `declared_unknown`）。",
+          "type": "string"
+        },
+        "overflow_observed": {
+          "description": "是否观测到溢出（`null` = 未声明）。",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "rounding": {
+          "description": "舍入模式（`nearest_even` / `toward_zero` / ...）。",
+          "type": "string"
+        },
+        "schema": {
+          "description": "固定为 [`crate::SCHEMA_NUMERIC_SCHEME`]。",
+          "type": "string"
+        },
+        "significand_bits": {
+          "description": "有效位数 `p`（含隐式位）；`u = 2^-p`。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "underflow_ftz": {
+          "description": "下溢/FTZ 语义声明（`null` = 未声明）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "fma_contraction",
+        "rounding",
+        "schema",
+        "significand_bits"
+      ],
+      "type": "object"
+    },
+    "ReductionTopology": {
+      "description": "归约树产物（`atlas.reduction_topology/1`）：声明 + 由公式算出的深度 `k`。",
+      "properties": {
+        "depth_k": {
+          "description": "由公式算出的深度记账 `k`（L2）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "kind": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/TopologyKind"
+            }
+          ],
+          "description": "拓扑种类与参数。"
+        },
+        "leaf_order_digest": {
+          "description": "叶序摘要。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "n": {
+          "description": "元素数 `n`。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "schema": {
+          "description": "固定为 [`crate::SCHEMA_REDUCTION_TOPOLOGY`]。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "depth_k",
+        "kind",
+        "n",
+        "schema"
+      ],
+      "type": "object"
+    },
+    "ReproCertificate": {
+      "description": "证书判定：声明条件的合取。空声明不证明任何事（`undetermined`），不是默认通过。",
+      "properties": {
+        "conditions": {
+          "description": "声明条件。",
+          "items": {
+            "$ref": "#/definitions/Condition"
+          },
+          "type": "array"
+        },
+        "reasons": {
+          "default": [],
+          "description": "非 certified 时的原因（违反/未知的条件 id）。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "schema": {
+          "description": "固定为 [`crate::SCHEMA_REPRO_CERTIFICATE`]。",
+          "type": "string"
+        },
+        "verdict": {
+          "description": "`certified` / `not_certified` / `undetermined`。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "conditions",
+        "schema",
+        "verdict"
+      ],
+      "type": "object"
+    },
+    "TopologyKind": {
+      "description": "归约拓扑种类（拓扑参数是数据，不是算子分支）。",
+      "oneOf": [
+        {
+          "description": "串行。",
+          "properties": {
+            "kind": {
+              "enum": [
+                "serial"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "二叉树（pairwise）。",
+          "properties": {
+            "kind": {
+              "enum": [
+                "pairwise"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "分块：块内串行 + 块间串行。",
+          "properties": {
+            "block": {
+              "description": "块长 `b`。",
+              "format": "uint64",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "kind": {
+              "enum": [
+                "blocked"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "block",
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "lane：lane 内串行 + lane 间二叉树。",
+          "properties": {
+            "kind": {
+              "enum": [
+                "lane"
+              ],
+              "type": "string"
+            },
+            "lanes": {
+              "description": "lane 数 `L`。",
+              "format": "uint64",
+              "minimum": 0.0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "kind",
+            "lanes"
+          ],
+          "type": "object"
+        }
+      ]
+    }
+  },
+  "description": "归约误差界产物（`atlas.numeric_bound/1`）。",
+  "properties": {
+    "abs_bound": {
+      "description": "绝对界 `gamma_k · Σ|x|`。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "bad_bound": {
+      "description": "结合律破缺度上界 `BAD`。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "certificate": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ReproCertificate"
+        }
+      ],
+      "description": "可重现证书。"
+    },
+    "condition_number": {
+      "description": "求和条件数 `κ`（`Σx = 0` 时为 `null`）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "gamma_k": {
+      "description": "`gamma_k`（`ku ≥ 1` 时为 `null`）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "measured_ratio": {
+      "description": "实测误差与界的比值（给定时）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "provenance": {
+      "description": "公式 id + 输入来源；不写「来自模型测量」。"
+    },
+    "reason": {
+      "description": "非 ready 时的原因。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "固定为 [`crate::SCHEMA_NUMERIC_BOUND`]。",
+      "type": "string"
+    },
+    "scheme": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/NumericScheme"
+        }
+      ],
+      "description": "算术方案声明。"
+    },
+    "status": {
+      "description": "`ready` / `undetermined`（界语言失效时）。",
+      "type": "string"
+    },
+    "topology": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ReductionTopology"
+        }
+      ],
+      "description": "归约拓扑（含深度 `k`）。"
+    }
+  },
+  "required": [
+    "certificate",
+    "provenance",
+    "schema",
+    "scheme",
+    "status",
+    "topology"
+  ],
+  "title": "NumericBound",
+  "type": "object"
+}

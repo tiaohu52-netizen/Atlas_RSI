@@ -1,0 +1,826 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "CandidateCoverage": {
+      "description": "逐候选算子的结构读数。",
+      "properties": {
+        "budget": {
+          "additionalProperties": {
+            "format": "double",
+            "type": "number"
+          },
+          "description": "算子预算参数。",
+          "type": "object"
+        },
+        "capacity": {
+          "description": "秩-r 容量读数；未测为 null。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "capacity_null": {
+          "description": "同秩随机容量均值；未测为 null。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "cost": {
+          "description": "归一化成本。",
+          "format": "double",
+          "type": "number"
+        },
+        "coverage": {
+          "description": "目标角色能量覆盖；支撑算子没有这个口径，写 null。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "covered_roles": {
+          "description": "覆盖到的目标代数角色。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "kind": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/OperatorKind"
+            }
+          ],
+          "description": "算子类型。"
+        },
+        "missing_measurements": {
+          "description": "该算子自身缺的测量。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "operator": {
+          "description": "算子 id。",
+          "type": "string"
+        },
+        "path_conflict": {
+          "description": "响应与路径的能量加权 cos；未测为 null。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "selectable": {
+          "description": "是否能进入结构集合覆盖。",
+          "type": "boolean"
+        },
+        "support_reach": {
+          "description": "支撑可达率；只对支撑算子测量。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "uncovered_roles": {
+          "additionalProperties": {
+            "format": "double",
+            "type": "number"
+          },
+          "description": "未覆盖的目标角色 → 占目标能量比例。",
+          "type": "object"
+        }
+      },
+      "required": [
+        "budget",
+        "cost",
+        "covered_roles",
+        "kind",
+        "missing_measurements",
+        "operator",
+        "selectable",
+        "uncovered_roles"
+      ],
+      "type": "object"
+    },
+    "CoverMeasure": {
+      "description": "覆盖口径。",
+      "properties": {
+        "basis": {
+          "description": "固定为 `structural_only`；函数/支撑层未测。",
+          "type": "string"
+        },
+        "denominator": {
+          "description": "固定为 `target_role_energy`。",
+          "type": "string"
+        },
+        "field_energy": {
+          "description": "全部非 head/norm 目标能量。",
+          "format": "double",
+          "type": "number"
+        },
+        "measured_rungs": {
+          "description": "投影场已测的档位。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "target_energy": {
+          "description": "需求目标角色的能量。",
+          "format": "double",
+          "type": "number"
+        },
+        "target_roles": {
+          "description": "可测的代数角色。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "target_share": {
+          "description": "目标能量占全场能量的比例。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "basis",
+        "denominator",
+        "field_energy",
+        "measured_rungs",
+        "target_energy",
+        "target_roles",
+        "target_share"
+      ],
+      "type": "object"
+    },
+    "CoverOption": {
+      "description": "一个可行算子集合。",
+      "properties": {
+        "cost": {
+          "description": "总成本。",
+          "format": "double",
+          "type": "number"
+        },
+        "coverage": {
+          "description": "目标角色能量覆盖率。",
+          "format": "double",
+          "type": "number"
+        },
+        "covered_roles": {
+          "description": "覆盖到的目标角色。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "fully_covered": {
+          "description": "是否覆盖全部目标角色能量。",
+          "type": "boolean"
+        },
+        "operators": {
+          "description": "算子 id，按字典序。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "uncovered_roles": {
+          "additionalProperties": {
+            "format": "double",
+            "type": "number"
+          },
+          "description": "未覆盖目标角色 → 占目标能量比例。",
+          "type": "object"
+        }
+      },
+      "required": [
+        "cost",
+        "coverage",
+        "covered_roles",
+        "fully_covered",
+        "operators",
+        "uncovered_roles"
+      ],
+      "type": "object"
+    },
+    "CoverSelection": {
+      "description": "选中集合。",
+      "properties": {
+        "cost": {
+          "description": "总成本。",
+          "format": "double",
+          "type": "number"
+        },
+        "coverage": {
+          "description": "目标角色能量覆盖率。",
+          "format": "double",
+          "type": "number"
+        },
+        "covered_roles": {
+          "description": "覆盖到的目标角色。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "fully_covered": {
+          "description": "是否覆盖全部目标角色能量。",
+          "type": "boolean"
+        },
+        "interaction": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/MeasuredInteraction"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "选中组合的实测交互；单算子或未测为 null。"
+        },
+        "operators": {
+          "description": "算子 id，按字典序。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "uncovered_roles": {
+          "additionalProperties": {
+            "format": "double",
+            "type": "number"
+          },
+          "description": "未覆盖目标角色 → 占目标能量比例。",
+          "type": "object"
+        }
+      },
+      "required": [
+        "cost",
+        "coverage",
+        "covered_roles",
+        "fully_covered",
+        "operators",
+        "uncovered_roles"
+      ],
+      "type": "object"
+    },
+    "CoverStatus": {
+      "description": "求解状态；肯定性状态也只在结构层成立。",
+      "oneOf": [
+        {
+          "description": "目标角色能量在候选集合覆盖内；多算子时还要求实测 `ΔΔ`。",
+          "enum": [
+            "structurally_covered"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "候选集合只能覆盖部分目标能量。",
+          "enum": [
+            "insufficient_coverage"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "没有任何注册算子能碰到目标角色。",
+          "enum": [
+            "structurally_excluded"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "选中算子与 A/B 路径冲突，不能推荐。",
+          "enum": [
+            "path_conflict"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "结构覆盖够，但组合缺实测 `ΔΔ`。",
+          "enum": [
+            "needs_interaction_measurement"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "多个覆盖/成本组合互不支配，需要用户裁定。",
+          "enum": [
+            "pareto"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "CoverageConstraint": {
+      "description": "全局覆盖约束。",
+      "properties": {
+        "max_cost": {
+          "default": null,
+          "description": "总成本上限；缺省表示不限制。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "max_operators": {
+          "default": null,
+          "description": "最多选几个算子；缺省表示不限制。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "Diagnostic": {
+      "description": "一条诊断。",
+      "properties": {
+        "kind": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/DiagnosticKind"
+            }
+          ],
+          "description": "诊断类型。"
+        },
+        "message": {
+          "description": "人话说明。",
+          "type": "string"
+        },
+        "subject": {
+          "description": "诊断对象：角色、算子或组合。",
+          "type": "string"
+        },
+        "value": {
+          "description": "关联数值；没有就写 null。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "message",
+        "subject"
+      ],
+      "type": "object"
+    },
+    "DiagnosticKind": {
+      "description": "诊断类型。",
+      "oneOf": [
+        {
+          "description": "有注册算子能覆盖该角色，但没被选中。",
+          "enum": [
+            "uncovered_role"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "没有任何注册算子能覆盖该角色。",
+          "enum": [
+            "unreachable_role"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "选中算子与路径冲突。",
+          "enum": [
+            "path_conflict"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "组合低于可加预期。",
+          "enum": [
+            "subadditive_combination"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "多算子组合缺实测 `ΔΔ`。",
+          "enum": [
+            "missing_interaction"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "目标档位未测。",
+          "enum": [
+            "unmeasured_rung"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "不许退化的档位未测。",
+          "enum": [
+            "guard_unmeasured"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "支撑算子覆盖率不足。",
+          "enum": [
+            "support_unreachable"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "预算约束排除了可覆盖的算子。",
+          "enum": [
+            "budget_excluded"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "选中算子的容量未测。",
+          "enum": [
+            "capacity_unmeasured"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "EvidenceLevel": {
+      "description": "证据等级；与 §9 的三级证据链一致。",
+      "oneOf": [
+        {
+          "description": "只有架构声明，没有投影场。",
+          "enum": [
+            "prior_only"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "50–200 条探针得到的局部场。",
+          "enum": [
+            "local_probe"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "完整语料的投影场。",
+          "enum": [
+            "corpus"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "MeasuredInteraction": {
+      "description": "实测组合交互；原始 `delta_ce` 的符号约定由测量保留，不做翻转。",
+      "properties": {
+        "combined_delta_ce": {
+          "description": "组合臂的整体 `delta_ce`。",
+          "format": "double",
+          "type": "number"
+        },
+        "component_delta_ce": {
+          "additionalProperties": {
+            "format": "double",
+            "type": "number"
+          },
+          "description": "各组成算子的整体 `delta_ce`；键是算子 id。",
+          "type": "object"
+        },
+        "components": {
+          "description": "组合算子 id。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "delta_delta": {
+          "description": "`ΔΔ = combined − Σ components`；负值表示低于可加预期。",
+          "format": "double",
+          "type": "number"
+        },
+        "source": {
+          "description": "证据来源，例如 `atlas.fitness_test/1:<model>:lora_embed`。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "combined_delta_ce",
+        "component_delta_ce",
+        "components",
+        "delta_delta",
+        "source"
+      ],
+      "type": "object"
+    },
+    "Objective": {
+      "description": "目标泛函；不同度量不可直接比较。",
+      "properties": {
+        "kind": {
+          "description": "`sft` / `rl` / `dpo` / `distill`。",
+          "type": "string"
+        },
+        "metric": {
+          "description": "`fisher` / `kl` / `preference` 等度量口径。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "metric"
+      ],
+      "type": "object"
+    },
+    "OperatorKind": {
+      "description": "算子类型：决定 reach 的哪一层是主口径。",
+      "oneOf": [
+        {
+          "description": "切空间低秩更新（LoRA、向量、软混合）。",
+          "enum": [
+            "tangent"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "支撑改变（n-gram 表、硬 mask、三值编辑）。",
+          "enum": [
+            "support"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "函数类扩张（adapter、第二模型、路由）。",
+          "enum": [
+            "function_class"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "ProjectionAssumptions": {
+      "description": "求解假设。",
+      "properties": {
+        "constraint": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/CoverageConstraint"
+            }
+          ],
+          "description": "全局预算约束。"
+        },
+        "coverage_basis": {
+          "description": "覆盖口径。",
+          "type": "string"
+        },
+        "measured_rungs": {
+          "description": "已测档位。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "metric": {
+          "description": "目标度量。",
+          "type": "string"
+        },
+        "objective_kind": {
+          "description": "目标泛函类型。",
+          "type": "string"
+        },
+        "path_conflict_floor": {
+          "description": "路径冲突下限。",
+          "format": "double",
+          "type": "number"
+        },
+        "support_floor": {
+          "description": "支撑可达下限。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "constraint",
+        "coverage_basis",
+        "measured_rungs",
+        "metric",
+        "objective_kind",
+        "path_conflict_floor",
+        "support_floor"
+      ],
+      "type": "object"
+    },
+    "Requirement": {
+      "description": "能力需求。",
+      "properties": {
+        "capability_vector": {
+          "description": "语义能力向量；人读，求解不猜它的含义。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "must_not_degrade": {
+          "default": [],
+          "description": "不许退化的档位；当前只能报「未测」。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "target_roles": {
+          "description": "能力向量在投影场上的可测绑定：代数角色名。\n\n必须显式给出；求解器不会把自然语言能力名猜成角色。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "target_rungs": {
+          "description": "期望改变的分辨率档位。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "capability_vector",
+        "target_roles",
+        "target_rungs"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "`atlas.projection_solution/1`。",
+  "properties": {
+    "assumptions": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ProjectionAssumptions"
+        }
+      ],
+      "description": "判定假设。"
+    },
+    "base": {
+      "description": "基座 id。",
+      "type": "string"
+    },
+    "base_weight_hash": {
+      "description": "基座权重哈希；问题未给时为 null。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "candidates": {
+      "description": "逐候选读数。",
+      "items": {
+        "$ref": "#/definitions/CandidateCoverage"
+      },
+      "type": "array"
+    },
+    "created_at": {
+      "description": "创建时间（ISO 8601）。",
+      "type": "string"
+    },
+    "data": {
+      "description": "语料 id。",
+      "type": "string"
+    },
+    "data_fingerprint": {
+      "description": "语料指纹；问题未给时为 null。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "diagnostics": {
+      "description": "诊断。",
+      "items": {
+        "$ref": "#/definitions/Diagnostic"
+      },
+      "type": "array"
+    },
+    "evidence": {
+      "description": "用了哪些证据。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "evidence_level": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/EvidenceLevel"
+        }
+      ],
+      "description": "证据等级。"
+    },
+    "interactions": {
+      "description": "测量文件里的全部组合交互。",
+      "items": {
+        "$ref": "#/definitions/MeasuredInteraction"
+      },
+      "type": "array"
+    },
+    "measure": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/CoverMeasure"
+        }
+      ],
+      "description": "覆盖口径与分母。"
+    },
+    "missing_measurements": {
+      "description": "还缺什么测量。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "objective": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Objective"
+        }
+      ],
+      "description": "目标泛函。"
+    },
+    "pareto": {
+      "description": "Pareto 前沿；只有一个非支配点时为空。",
+      "items": {
+        "$ref": "#/definitions/CoverOption"
+      },
+      "type": "array"
+    },
+    "requirement": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Requirement"
+        }
+      ],
+      "description": "能力需求。"
+    },
+    "run": {
+      "description": "run 标识。",
+      "type": "string"
+    },
+    "schema": {
+      "description": "schema 标识，固定为 [`SCHEMA_PROJECTION_SOLUTION`]。",
+      "type": "string"
+    },
+    "selection": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/CoverSelection"
+        }
+      ],
+      "description": "选中集合。"
+    },
+    "status": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/CoverStatus"
+        }
+      ],
+      "description": "判定状态。"
+    },
+    "why": {
+      "description": "人话理由。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "assumptions",
+    "base",
+    "candidates",
+    "created_at",
+    "data",
+    "diagnostics",
+    "evidence",
+    "evidence_level",
+    "interactions",
+    "measure",
+    "missing_measurements",
+    "objective",
+    "pareto",
+    "requirement",
+    "run",
+    "schema",
+    "selection",
+    "status",
+    "why"
+  ],
+  "title": "ProjectionSolution",
+  "type": "object"
+}

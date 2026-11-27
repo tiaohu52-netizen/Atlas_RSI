@@ -1,0 +1,55 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "读数（产物 `atlas.invreg/1`）。",
+  "properties": {
+    "bias": {
+      "description": "源条件偏差 `λ^α`（若给 λ 与 α）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "provenance": {
+      "description": "输入来源与级别。"
+    },
+    "reason": {
+      "description": "非 ready 时必填。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "产物 schema 标识。",
+      "type": "string"
+    },
+    "status": {
+      "description": "`ready` / `missing` / `undetermined` / `needs_backend`。",
+      "type": "string"
+    },
+    "total_error": {
+      "description": "总误差 `偏差² + 方差`（若两者可读）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "variance": {
+      "description": "噪声方差（若给）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "provenance",
+    "schema",
+    "status"
+  ],
+  "title": "InvReg",
+  "type": "object"
+}

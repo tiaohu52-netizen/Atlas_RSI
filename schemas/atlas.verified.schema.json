@@ -1,0 +1,55 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "读数（产物 `atlas.verified/1`）。",
+  "properties": {
+    "backward_error": {
+      "description": "后向误差 `η = ‖r‖/(‖A‖‖x‖+‖b‖)`。",
+      "format": "double",
+      "type": "number"
+    },
+    "existence_uniqueness": {
+      "description": "解的存在唯一性判定是否可读（需区间内核）。",
+      "type": "string"
+    },
+    "interval_radius": {
+      "description": "区间包含半径（若声明）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "provenance": {
+      "description": "输入来源与级别。"
+    },
+    "reason": {
+      "description": "非 ready 时必填。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "产物 schema 标识。",
+      "type": "string"
+    },
+    "status": {
+      "description": "`ready` / `missing` / `undetermined` / `needs_backend`。",
+      "type": "string"
+    },
+    "verified": {
+      "description": "验证是否通过（`η < 1`）。",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "backward_error",
+    "existence_uniqueness",
+    "provenance",
+    "schema",
+    "status",
+    "verified"
+  ],
+  "title": "Verified",
+  "type": "object"
+}

@@ -1,0 +1,45 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "符号一致性：同向 / 反向的比例。",
+  "properties": {
+    "n_negative": {
+      "description": "负号出现次数。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "n_positions": {
+      "description": "参与统计的位置数。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "n_positive": {
+      "description": "正号出现次数。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "n_unanimous": {
+      "description": "全部非零差分同号的位置数。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "n_zero": {
+      "description": "零出现次数。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "n_negative",
+    "n_positions",
+    "n_positive",
+    "n_unanimous",
+    "n_zero"
+  ],
+  "title": "SignConsistency",
+  "type": "object"
+}

@@ -1,0 +1,18 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "properties": {
+    "digest": {
+      "description": "Digest of the model manifest in the task's content-addressed store.",
+      "type": "string"
+    },
+    "schema": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "digest",
+    "schema"
+  ],
+  "title": "ModelRef",
+  "type": "object"
+}

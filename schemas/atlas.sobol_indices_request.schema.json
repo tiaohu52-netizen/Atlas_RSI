@@ -1,0 +1,240 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "InputDecl": {
+      "description": "输入维声明。",
+      "properties": {
+        "family": {
+          "description": "分布族（**只支持 `uniform`**；其他族 ⇒ `undetermined`）。",
+          "type": "string"
+        },
+        "hi": {
+          "description": "上界。",
+          "format": "double",
+          "type": "number"
+        },
+        "lo": {
+          "description": "下界。",
+          "format": "double",
+          "type": "number"
+        },
+        "name": {
+          "description": "输入名。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "family",
+        "hi",
+        "lo",
+        "name"
+      ],
+      "type": "object"
+    },
+    "PceCoefficient": {
+      "description": "PCE 系数项。",
+      "properties": {
+        "multi_index": {
+          "description": "多重指标。",
+          "items": {
+            "format": "uint32",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "value": {
+          "description": "系数值。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "multi_index",
+        "value"
+      ],
+      "type": "object"
+    },
+    "PceExpansion": {
+      "description": "PCE 展开（产物 `atlas.pce_expansion/1`）。",
+      "properties": {
+        "coefficients": {
+          "description": "系数（含 `c_0 = E[f]`）。",
+          "items": {
+            "$ref": "#/definitions/PceCoefficient"
+          },
+          "type": "array"
+        },
+        "provenance": {
+          "description": "输入来源与级别。"
+        },
+        "reason": {
+          "description": "非 ready 时必填。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reference": {
+          "description": "解析参照（闭式恒等式）。"
+        },
+        "schema": {
+          "description": "产物 schema 标识。",
+          "type": "string"
+        },
+        "status": {
+          "description": "`ready` / `missing` / `undetermined` / `needs_backend`。",
+          "type": "string"
+        },
+        "truncation": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Truncation"
+            }
+          ],
+          "description": "截断读数。"
+        },
+        "variance": {
+          "description": "方差 `Σ_{α≠0} c_α²`。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "coefficients",
+        "provenance",
+        "reference",
+        "schema",
+        "status",
+        "truncation",
+        "variance"
+      ],
+      "type": "object"
+    },
+    "Polynomial": {
+      "description": "显式多项式函数 `f(x) = Σ coeff · Π_j x_j^{multi_index[j]}`。",
+      "properties": {
+        "terms": {
+          "description": "`(multi_index, coeff)` 项。",
+          "items": {
+            "items": [
+              {
+                "items": {
+                  "format": "uint32",
+                  "minimum": 0.0,
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              {
+                "format": "double",
+                "type": "number"
+              }
+            ],
+            "maxItems": 2,
+            "minItems": 2,
+            "type": "array"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "terms"
+      ],
+      "type": "object"
+    },
+    "Truncation": {
+      "description": "PCE 截断读数。",
+      "properties": {
+        "captured": {
+          "description": "已捕获方差。",
+          "format": "double",
+          "type": "number"
+        },
+        "degree": {
+          "description": "截断次数。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "residual": {
+          "description": "残差方差。",
+          "format": "double",
+          "type": "number"
+        },
+        "residual_share": {
+          "description": "残差占比。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "captured",
+        "degree",
+        "residual",
+        "residual_share"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "Sobol 请求（输入端口 `atlas.sobol_indices_request/1`）。",
+  "properties": {
+    "degree": {
+      "description": "总次数与求积节点数（直接给多项式时用）。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "function": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/Polynomial"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "直接给定的多项式（`source=pce` 时可选，缺省用 `pce`）。"
+    },
+    "inputs": {
+      "default": [],
+      "description": "输入维声明。",
+      "items": {
+        "$ref": "#/definitions/InputDecl"
+      },
+      "type": "array"
+    },
+    "pce": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/PceExpansion"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "PCE 展开（`source=pce` 时必填）。"
+    },
+    "quadrature_nodes": {
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "zero_tol": {
+      "description": "零方差容差。",
+      "format": "double",
+      "type": "number"
+    }
+  },
+  "required": [
+    "zero_tol"
+  ],
+  "title": "SobolRequest",
+  "type": "object"
+}

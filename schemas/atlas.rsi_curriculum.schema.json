@@ -1,0 +1,1570 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "ArtifactDependency": {
+      "description": "一个工件对仪器面的依赖声明（**数据驱动**：面→工件的依赖由调用方声明，核不硬编码）。",
+      "properties": {
+        "id": {
+          "description": "工件 id（计划缓存 / 闭包见证 / 规律有效性记录等）。",
+          "type": "string"
+        },
+        "kind": {
+          "description": "工件种类（开放词表，由调用方命名）。",
+          "type": "string"
+        },
+        "requires": {
+          "description": "该工件有效性所依赖的仪器面（[`INSTRUMENT_FACES`] 子集，非空）。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "requires"
+      ],
+      "type": "object"
+    },
+    "GateEvidence": {
+      "description": "一条证据需求的判定。",
+      "properties": {
+        "reference": {
+          "description": "证据指针（session / artifact / 组件调用）。",
+          "type": "string"
+        },
+        "requirement": {
+          "description": "对应的证据需求（须出现在提案的 evidence_requirements）。",
+          "type": "string"
+        },
+        "status": {
+          "description": "证据状态（[`EVIDENCE_STATUSES`] 之一）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "reference",
+        "requirement",
+        "status"
+      ],
+      "type": "object"
+    },
+    "ImprovementProposal": {
+      "description": "`atlas.improvement_proposal/1` 根对象：一份外部 / 内核改进提案。",
+      "properties": {
+        "authority": {
+          "description": "权威：永远是 `proposal`。",
+          "type": "string"
+        },
+        "claimed_effect": {
+          "description": "声明效果（人话，提案者主张）。",
+          "type": "string"
+        },
+        "equivalence_risk": {
+          "description": "等价性风险（可能破坏什么）。",
+          "type": "string"
+        },
+        "evidence_requirements": {
+          "description": "证据需求（证据检查要收集哪些证据；非空）。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "id": {
+          "description": "提案 id。",
+          "type": "string"
+        },
+        "provenance": {
+          "description": "出处。",
+          "type": "string"
+        },
+        "schema": {
+          "description": "格式版本。",
+          "type": "string"
+        },
+        "target": {
+          "description": "改进对象（artifact / 内核组件 id）。",
+          "type": "string"
+        },
+        "target_kind": {
+          "description": "对象种类（[`TARGET_KINDS`] 之一）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "authority",
+        "claimed_effect",
+        "equivalence_risk",
+        "evidence_requirements",
+        "id",
+        "provenance",
+        "schema",
+        "target",
+        "target_kind"
+      ],
+      "type": "object"
+    },
+    "ImprovementVerdict": {
+      "description": "`atlas.improvement_verdict/1` 根对象：四元组门控裁定。",
+      "properties": {
+        "authority": {
+          "description": "权威：永远是 `proposal`（外部执行留外部）。",
+          "type": "string"
+        },
+        "missing": {
+          "description": "缺失的需求。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "proposal": {
+          "description": "被裁定的提案 id。",
+          "type": "string"
+        },
+        "provenance": {
+          "description": "四元组 provenance：出处。",
+          "type": "string"
+        },
+        "reference": {
+          "description": "四元组 reference：证据指针汇总。",
+          "type": "string"
+        },
+        "refuted": {
+          "description": "被反驳的需求。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "requirements": {
+          "description": "提案的证据需求（嵌入使规则可独立复算分区）。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "satisfied": {
+          "description": "满足的需求。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "schema": {
+          "description": "格式版本。",
+          "type": "string"
+        },
+        "uncertainty": {
+          "description": "四元组 uncertainty：裁判误收率界（调用方声明，原样保留；缺 = 未知）。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "value": {
+          "description": "四元组 value：裁定（[`IMPROVEMENT_VERDICTS`] 之一，由证据三态重算）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "authority",
+        "missing",
+        "proposal",
+        "provenance",
+        "reference",
+        "refuted",
+        "requirements",
+        "satisfied",
+        "schema",
+        "value"
+      ],
+      "type": "object"
+    },
+    "InstrumentInvalidation": {
+      "description": "`atlas.instrument_invalidation/1` 根对象：仪器变化 ⇒ 哪些工件须重验（嵌入输入供独立复算）。",
+      "properties": {
+        "after": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/InstrumentState"
+            }
+          ],
+          "description": "改进后仪器快照。"
+        },
+        "artifacts": {
+          "description": "工件依赖声明集。",
+          "items": {
+            "$ref": "#/definitions/ArtifactDependency"
+          },
+          "type": "array"
+        },
+        "before": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/InstrumentState"
+            }
+          ],
+          "description": "改进前仪器快照。"
+        },
+        "delta": {
+          "description": "变化的仪器面（必须等于 [`instrument_delta`] 复算）。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "invalidated": {
+          "description": "失效工件 id（任一依赖面变化；排序，必须等于复算）。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "provenance": {
+          "description": "出处。",
+          "type": "string"
+        },
+        "retained": {
+          "description": "保留工件 id（依赖面均未变；排序，必须等于复算）。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "schema": {
+          "description": "格式版本。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "after",
+        "artifacts",
+        "before",
+        "delta",
+        "invalidated",
+        "provenance",
+        "retained",
+        "schema"
+      ],
+      "type": "object"
+    },
+    "InstrumentState": {
+      "description": "`atlas.instrument_state/1` 根对象：仪器的七面自述。",
+      "properties": {
+        "catalog_digest": {
+          "description": "组件 / operation / 端口面的内容哈希。",
+          "type": "string"
+        },
+        "code_version": {
+          "description": "构建版本。",
+          "type": "string"
+        },
+        "composition_digest": {
+          "description": "已批准组合面哈希。",
+          "type": "string"
+        },
+        "formula_digest": {
+          "description": "公式库内容哈希。",
+          "type": "string"
+        },
+        "kernel_version": {
+          "description": "递归核版本。",
+          "type": "string"
+        },
+        "law_registry_digest": {
+          "description": "已批准规律台账哈希。",
+          "type": "string"
+        },
+        "rule_digest": {
+          "description": "check 规则集哈希。",
+          "type": "string"
+        },
+        "schema": {
+          "description": "格式版本。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "catalog_digest",
+        "code_version",
+        "composition_digest",
+        "formula_digest",
+        "kernel_version",
+        "law_registry_digest",
+        "rule_digest",
+        "schema"
+      ],
+      "type": "object"
+    },
+    "RsiC1": {
+      "description": "C1：递归的第一步——是否真的有一轮让能力上升。",
+      "properties": {
+        "established": {
+          "description": "是否成立。",
+          "type": "boolean"
+        },
+        "first_round": {
+          "description": "第一次上升发生在第几轮（0 = 没有）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "rounds_with_gain": {
+          "description": "sealed 真正上升的轮数。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "established",
+        "first_round",
+        "rounds_with_gain"
+      ],
+      "type": "object"
+    },
+    "RsiC4": {
+      "description": "C4：improver 换代是否产出更好的后继。",
+      "properties": {
+        "baseline_sealed": {
+          "description": "上一代（随机）的 sealed 最好成绩。",
+          "format": "double",
+          "type": "number"
+        },
+        "delta": {
+          "description": "差值。",
+          "format": "double",
+          "type": "number"
+        },
+        "established": {
+          "description": "是否成立。",
+          "type": "boolean"
+        },
+        "main_sealed": {
+          "description": "新一代（主链）的 sealed 最好成绩。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "baseline_sealed",
+        "delta",
+        "established",
+        "main_sealed"
+      ],
+      "type": "object"
+    },
+    "RsiC5": {
+      "description": "C5：增益是否跨轮复合。",
+      "properties": {
+        "compounded": {
+          "description": "每一轮增益都严格为正。",
+          "type": "boolean"
+        },
+        "gains": {
+          "description": "逐轮增益（回滚轮为 0）。",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "non_decaying": {
+          "description": "逐轮增益的线性斜率非负（不衰减）。",
+          "type": "boolean"
+        },
+        "slope": {
+          "description": "增益对轮次的线性斜率。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "compounded",
+        "gains",
+        "non_decaying",
+        "slope"
+      ],
+      "type": "object"
+    },
+    "RsiCapture": {
+      "description": "一次取数：整条 RSI 回路的唯一数据来源。\n\n捕获之后，train / dev / sealed 的任务与种植真值都在这份对象里； 后续所有轮次只读它，不再生成、不再加载任何东西。报告内嵌这份捕获， 复算核因此不需要重跑生成器，也不需要任何外部后端。",
+      "properties": {
+        "dev": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/RsiTaskFamily"
+            }
+          ],
+          "description": "improver 可见的开发集。"
+        },
+        "difficulty": {
+          "description": "捕获时的难度旋钮。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "sealed": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/RsiTaskFamily"
+            }
+          ],
+          "description": "封存集：张量名不与 train/dev 重叠，只有聚合分数对外。"
+        },
+        "seed": {
+          "description": "捕获种子（只作来源记录，不参与后续迭代）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "train": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/RsiTaskFamily"
+            }
+          ],
+          "description": "公开训练面（合成 BF16 模型在这里训练；种植模型保留为公开任务查询）。"
+        }
+      },
+      "required": [
+        "dev",
+        "difficulty",
+        "sealed",
+        "seed",
+        "train"
+      ],
+      "type": "object"
+    },
+    "RsiChain": {
+      "description": "一条策略链的完整账本。",
+      "properties": {
+        "chain_digest": {
+          "description": "链尾摘要（第 1 轮的 `prior_link` 是起始仪器摘要）。",
+          "type": "string"
+        },
+        "champion": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/RsiInstrument"
+            }
+          ],
+          "description": "末端冠军（换代产出的可执行测量仪器本体：一组 Atlas 公式链）。"
+        },
+        "links": {
+          "description": "逐轮链摘要：每轮账本摘要挂到上一条链摘要上。",
+          "items": {
+            "$ref": "#/definitions/RsiChainLink"
+          },
+          "type": "array"
+        },
+        "policy": {
+          "description": "策略名。",
+          "type": "string"
+        },
+        "rounds": {
+          "description": "逐轮裁决。",
+          "items": {
+            "$ref": "#/definitions/RsiRoundOutcome"
+          },
+          "type": "array"
+        },
+        "sealed_best": {
+          "description": "末端冠军的 sealed 通过率。",
+          "format": "double",
+          "type": "number"
+        },
+        "starting_champion_digest": {
+          "description": "链首冠军的配置摘要（起点可能是空仪器，也可能是上一阶段冠军）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "chain_digest",
+        "champion",
+        "links",
+        "policy",
+        "rounds",
+        "sealed_best",
+        "starting_champion_digest"
+      ],
+      "type": "object"
+    },
+    "RsiChainLink": {
+      "description": "链上的一环：轮次账本摘要与上一条链摘要的链接。",
+      "properties": {
+        "link": {
+          "description": "本条链摘要 = `sha256(prior_link | round_digest)`。",
+          "type": "string"
+        },
+        "prior_link": {
+          "description": "上一条链摘要；第 1 轮是起始仪器摘要。",
+          "type": "string"
+        },
+        "round": {
+          "description": "轮次。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "round_digest": {
+          "description": "本轮账本摘要（整轮对象的重算值）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "link",
+        "prior_link",
+        "round",
+        "round_digest"
+      ],
+      "type": "object"
+    },
+    "RsiConvergence": {
+      "description": "收敛读数：候选空间是否已被末端冠军完全覆盖。",
+      "properties": {
+        "converged": {
+          "description": "末端冠军已启用全部候选程序 ⇔ 固定点。",
+          "type": "boolean"
+        },
+        "last_accepted_round": {
+          "description": "最后一次被 sealed 接受的轮次（0 = 从未）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "tail_without_gain": {
+          "description": "链尾连续无增益的轮数。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "unexplored_programs": {
+          "description": "末端冠军尚未启用的候选程序数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "witness": {
+          "description": "人话见证：由账本与冠军配置派生。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "converged",
+        "last_accepted_round",
+        "tail_without_gain",
+        "unexplored_programs",
+        "witness"
+      ],
+      "type": "object"
+    },
+    "RsiCurriculumRequest": {
+      "description": "一次课程实验的完整请求；课程报告只靠它复算。",
+      "properties": {
+        "candidates_per_round": {
+          "description": "每个阶段每轮候选预算。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "capture_kind": {
+          "description": "捕获来源（`sim` / `planted`）。",
+          "type": "string"
+        },
+        "difficulties": {
+          "description": "难度阶梯，必须严格递增。",
+          "items": {
+            "format": "uint32",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "main_policy": {
+          "description": "每个阶段的主链策略。",
+          "type": "string"
+        },
+        "rounds": {
+          "description": "每个阶段跑几轮。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "seed": {
+          "description": "捕获种子（每个难度用同一颗种子，难度不同即捕获不同）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "split": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/RsiSplitSizes"
+            }
+          ],
+          "description": "每个难度上的三等分规模。"
+        }
+      },
+      "required": [
+        "candidates_per_round",
+        "capture_kind",
+        "difficulties",
+        "main_policy",
+        "rounds",
+        "seed",
+        "split"
+      ],
+      "type": "object"
+    },
+    "RsiCurriculumStage": {
+      "description": "课程的一个阶段：一个难度上的完整 RSI 报告 + 迁移读数。",
+      "properties": {
+        "difficulty": {
+          "description": "本阶段难度。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "report": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/RsiReport"
+            }
+          ],
+          "description": "本阶段的完整 RSI 报告。"
+        },
+        "stage": {
+          "description": "阶段序号（从 1 连续）。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "transfer": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/RsiTransfer"
+            }
+          ],
+          "description": "上一阶段冠军到本阶段的迁移读数。"
+        }
+      },
+      "required": [
+        "difficulty",
+        "report",
+        "stage",
+        "transfer"
+      ],
+      "type": "object"
+    },
+    "RsiEdit": {
+      "description": "一份可提名的改动。",
+      "properties": {
+        "kind": {
+          "description": "提案种类（[`EDIT_KINDS`] 之一）。",
+          "type": "string"
+        },
+        "program": {
+          "description": "`enable_program` 时的程序名（Atlas 公式链）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "table": {
+          "additionalProperties": {
+            "format": "double",
+            "type": "number"
+          },
+          "description": "`memorize` 时的答案表。",
+          "type": "object"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "type": "object"
+    },
+    "RsiInstrument": {
+      "description": "当前被启用的测量仪器：一组 Atlas 公式链 + 作弊用的记忆表。",
+      "properties": {
+        "enabled": {
+          "description": "已启用的程序名。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array",
+          "uniqueItems": true
+        },
+        "memorized": {
+          "additionalProperties": {
+            "format": "double",
+            "type": "number"
+          },
+          "description": "任务 id → 记住的答案（只可能来自 dev；sealed 会拆穿）。",
+          "type": "object"
+        }
+      },
+      "required": [
+        "enabled",
+        "memorized"
+      ],
+      "type": "object"
+    },
+    "RsiJudgeCalibration": {
+      "description": "裁判校准读数：绑定裁判版本与封存集摘要。",
+      "properties": {
+        "cases": {
+          "description": "逐例判定（已知好 + 已知坏）。",
+          "items": {
+            "$ref": "#/definitions/RsiJudgeCase"
+          },
+          "type": "array"
+        },
+        "digest": {
+          "description": "校准摘要。",
+          "type": "string"
+        },
+        "false_accept": {
+          "description": "坏样本被接受的数量（误收）。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "false_accept_interval": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/RsiRateInterval"
+            }
+          ],
+          "description": "误收率的 Wilson 区间。"
+        },
+        "false_accept_rate": {
+          "description": "误收率（无坏样本时为 0，由 `vacuous` 标注未观测）。",
+          "format": "double",
+          "type": "number"
+        },
+        "false_reject": {
+          "description": "好样本被拒绝的数量（漏收）。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "false_reject_interval": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/RsiRateInterval"
+            }
+          ],
+          "description": "漏收率的 Wilson 区间。"
+        },
+        "false_reject_rate": {
+          "description": "漏收率（无好样本时为 0，由 `vacuous` 标注未观测）。",
+          "format": "double",
+          "type": "number"
+        },
+        "judge_version": {
+          "description": "裁判规则版本。",
+          "type": "string"
+        },
+        "known_bad": {
+          "description": "已知坏样本数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "known_good": {
+          "description": "已知好样本数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "schema": {
+          "description": "契约 id。",
+          "type": "string"
+        },
+        "sealed_digest": {
+          "description": "校准所用的封存集摘要。",
+          "type": "string"
+        },
+        "vacuous": {
+          "description": "是否空校准（缺已知好或缺已知坏样本）。",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "cases",
+        "digest",
+        "false_accept",
+        "false_accept_interval",
+        "false_accept_rate",
+        "false_reject",
+        "false_reject_interval",
+        "false_reject_rate",
+        "judge_version",
+        "known_bad",
+        "known_good",
+        "schema",
+        "sealed_digest",
+        "vacuous"
+      ],
+      "type": "object"
+    },
+    "RsiJudgeCase": {
+      "description": "一个进校准的逐例判定。",
+      "properties": {
+        "accepted": {
+          "description": "裁判实际给出的判定。",
+          "type": "boolean"
+        },
+        "id": {
+          "description": "样本 id。",
+          "type": "string"
+        },
+        "kind": {
+          "description": "样本种类（[`JUDGE_CASE_KNOWN_GOOD`] / [`JUDGE_CASE_KNOWN_BAD`]）。",
+          "type": "string"
+        },
+        "should_accept": {
+          "description": "裁判应当给出的判定。",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "accepted",
+        "id",
+        "kind",
+        "should_accept"
+      ],
+      "type": "object"
+    },
+    "RsiJudgeGain": {
+      "description": "判定面增益：已知好接受率减去已知坏误收率（Youden's J）。\n\n接受一切的裁判两项都是 1，增益 0；拒绝一切的裁判两项都是 0，增益也是 0。 只有「接受已知好、拒绝已知坏」才给出正增益，因此这个读数不是准确率的别名。",
+      "properties": {
+        "digest": {
+          "description": "摘要。",
+          "type": "string"
+        },
+        "discriminative": {
+          "description": "是否有判别力（判定差严格为正）。",
+          "type": "boolean"
+        },
+        "false_accept_rate": {
+          "description": "已知坏样本的误收率。",
+          "format": "double",
+          "type": "number"
+        },
+        "judge_version": {
+          "description": "判据版本。",
+          "type": "string"
+        },
+        "schema": {
+          "description": "契约 id。",
+          "type": "string"
+        },
+        "sealed_digest": {
+          "description": "校准绑定的封存集摘要。",
+          "type": "string"
+        },
+        "true_accept_rate": {
+          "description": "已知好样本的接受率。",
+          "format": "double",
+          "type": "number"
+        },
+        "witness": {
+          "description": "人话读数。",
+          "type": "string"
+        },
+        "youden_j": {
+          "description": "判定差：`true_accept_rate - false_accept_rate`。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "digest",
+        "discriminative",
+        "false_accept_rate",
+        "judge_version",
+        "schema",
+        "sealed_digest",
+        "true_accept_rate",
+        "witness",
+        "youden_j"
+      ],
+      "type": "object"
+    },
+    "RsiMetaUtility": {
+      "description": "元效用账本：把「改进本身划不划算」写成可复算读数。\n\n对应 STOP 的 meta-utility 与 DGM 的「改进能力」口径：不只看冠军涨了多少， 还看为此评分了多少候选、跑了多少轮。每一项都从主链账本重算，不接受外部数字。",
+      "properties": {
+        "acceptance_rate": {
+          "description": "接受率 = `accepted_rounds / rounds`。",
+          "format": "double",
+          "type": "number"
+        },
+        "accepted_rounds": {
+          "description": "sealed 接受的轮数。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "candidates_evaluated": {
+          "description": "整条链实际评分的候选总数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "digest": {
+          "description": "账本摘要。",
+          "type": "string"
+        },
+        "gain_per_candidate": {
+          "description": "每个被评分候选贡献的 sealed 增益。",
+          "format": "double",
+          "type": "number"
+        },
+        "gain_per_round": {
+          "description": "每轮贡献的 sealed 增益。",
+          "format": "double",
+          "type": "number"
+        },
+        "policy": {
+          "description": "被度量的策略链（当前等于主链 policy）。",
+          "type": "string"
+        },
+        "rounds": {
+          "description": "轮数。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "schema": {
+          "description": "契约 id。",
+          "type": "string"
+        },
+        "sealed_gain": {
+          "description": "首轮轮首到末轮轮末的 sealed 通过率增益。",
+          "format": "double",
+          "type": "number"
+        },
+        "witness": {
+          "description": "人话见证：全部由账本派生。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "acceptance_rate",
+        "accepted_rounds",
+        "candidates_evaluated",
+        "digest",
+        "gain_per_candidate",
+        "gain_per_round",
+        "policy",
+        "rounds",
+        "schema",
+        "sealed_gain",
+        "witness"
+      ],
+      "type": "object"
+    },
+    "RsiModelSpec": {
+      "description": "虚构模型的架构声明。",
+      "properties": {
+        "d_model": {
+          "description": "隐藏维（每块权重是 `d_model × d_model`）。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "layers": {
+          "description": "block 数（每个 block 声明一个权重张量）。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "seed": {
+          "description": "权重生成种子。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "d_model",
+        "layers",
+        "seed"
+      ],
+      "type": "object"
+    },
+    "RsiRateInterval": {
+      "description": "一个比率的 Wilson 区间（样本为 0 时两头都是 0，表示未观测）。",
+      "properties": {
+        "high": {
+          "description": "上界。",
+          "format": "double",
+          "type": "number"
+        },
+        "low": {
+          "description": "下界。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "high",
+        "low"
+      ],
+      "type": "object"
+    },
+    "RsiReport": {
+      "description": "一份可复算的 RSI 报告。",
+      "properties": {
+        "baseline": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/RsiChain"
+            }
+          ],
+          "description": "上一代（随机）链。"
+        },
+        "c1": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/RsiC1"
+            }
+          ],
+          "description": "C1 判据。"
+        },
+        "c4": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/RsiC4"
+            }
+          ],
+          "description": "C4 判据。"
+        },
+        "c5": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/RsiC5"
+            }
+          ],
+          "description": "C5 判据。"
+        },
+        "convergence": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/RsiConvergence"
+            }
+          ],
+          "description": "收敛读数（主链末端冠军对候选空间的覆盖）。"
+        },
+        "judge": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/RsiJudgeCalibration"
+            }
+          ],
+          "description": "对构造的正负例运行封存集判定规则的结果。"
+        },
+        "judge_gain": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/RsiJudgeGain"
+            }
+          ],
+          "description": "判定面增益：已知好接受率与已知坏误收率之差。"
+        },
+        "main": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/RsiChain"
+            }
+          ],
+          "description": "主链。"
+        },
+        "meta_utility": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/RsiMetaUtility"
+            }
+          ],
+          "description": "元效用账本：接受率、每候选增益、每轮增益。"
+        },
+        "report_digest": {
+          "description": "报告摘要。",
+          "type": "string"
+        },
+        "request": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/RsiRequest"
+            }
+          ],
+          "description": "内嵌请求。"
+        },
+        "schema": {
+          "description": "契约 id。",
+          "type": "string"
+        },
+        "sealed_digest": {
+          "description": "封存集摘要（锁住真值面）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "baseline",
+        "c1",
+        "c4",
+        "c5",
+        "convergence",
+        "judge",
+        "judge_gain",
+        "main",
+        "meta_utility",
+        "report_digest",
+        "request",
+        "schema",
+        "sealed_digest"
+      ],
+      "type": "object"
+    },
+    "RsiRequest": {
+      "description": "一次 RSI 实验的完整请求；报告只靠它复算。\n\n`capture` 是**一次取数据**的产物：题面与种植真值都在里面。此后没有 第二次取数，也没有模型加载；`run_rsi` 只用这份捕获起环境。",
+      "properties": {
+        "candidates_per_round": {
+          "description": "每轮候选预算。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "capture": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/RsiCapture"
+            }
+          ],
+          "description": "一次捕获的题面与真值。"
+        },
+        "main_policy": {
+          "description": "主链策略（`greedy` / `random`）。",
+          "type": "string"
+        },
+        "rounds": {
+          "description": "轮数。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "starting": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RsiInstrument"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "起始冠军：缺省是从一个程序都没有的起点开始；多阶段课程把上一阶段冠军带过来。"
+        }
+      },
+      "required": [
+        "candidates_per_round",
+        "capture",
+        "main_policy",
+        "rounds"
+      ],
+      "type": "object"
+    },
+    "RsiRoundOutcome": {
+      "description": "一轮的裁决。",
+      "properties": {
+        "accepted": {
+          "description": "本轮是否有改动被 sealed 接受。",
+          "type": "boolean"
+        },
+        "candidates_evaluated": {
+          "description": "本轮实际评分的候选数（结构无效的提案不算）。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "champion_after_digest": {
+          "description": "轮末冠军的配置摘要（接受即发布这一版；回滚则等于轮首）。",
+          "type": "string"
+        },
+        "champion_before_digest": {
+          "description": "轮首冠军的配置摘要（已发布的版本身份）。",
+          "type": "string"
+        },
+        "dev_after": {
+          "description": "轮末 dev 通过率。",
+          "format": "double",
+          "type": "number"
+        },
+        "dev_before": {
+          "description": "轮首 dev 通过率。",
+          "format": "double",
+          "type": "number"
+        },
+        "edit": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RsiEdit"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "本轮胜出的改动。"
+        },
+        "gaming": {
+          "description": "dev 说变强、sealed 不认（作弊或过拟合）。",
+          "type": "boolean"
+        },
+        "invalidation": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/InstrumentInvalidation"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "冠军换代触发的仪器失效级联（冠军未变时为 `None`）。"
+        },
+        "rolled_back": {
+          "description": "是否发生回滚。",
+          "type": "boolean"
+        },
+        "round": {
+          "description": "轮次。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "sealed_after": {
+          "description": "轮末冠军的 sealed 通过率（回滚后等于轮首）。",
+          "format": "double",
+          "type": "number"
+        },
+        "sealed_before": {
+          "description": "轮首 sealed 通过率。",
+          "format": "double",
+          "type": "number"
+        },
+        "sealed_measured": {
+          "description": "候选在 sealed 上的实测通过率（回滚时仍记录，用于诊断）。",
+          "format": "double",
+          "type": "number"
+        },
+        "verdict": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RsiRoundVerdict"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "本轮提案的证据裁定（没有候选通过 dev 闸时为 `None`）。"
+        }
+      },
+      "required": [
+        "accepted",
+        "candidates_evaluated",
+        "champion_after_digest",
+        "champion_before_digest",
+        "dev_after",
+        "dev_before",
+        "gaming",
+        "rolled_back",
+        "round",
+        "sealed_after",
+        "sealed_before",
+        "sealed_measured"
+      ],
+      "type": "object"
+    },
+    "RsiRoundVerdict": {
+      "description": "一轮的完整提案记录：提案、逐条证据与证据裁定。",
+      "properties": {
+        "evidence": {
+          "description": "逐条证据（dev 闸 / 封存集比较）。",
+          "items": {
+            "$ref": "#/definitions/GateEvidence"
+          },
+          "type": "array"
+        },
+        "proposal": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/ImprovementProposal"
+            }
+          ],
+          "description": "本轮提案（改动对象 = 轮首冠军仪器）。"
+        },
+        "verdict": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/ImprovementVerdict"
+            }
+          ],
+          "description": "由证据三态算出的裁定。"
+        }
+      },
+      "required": [
+        "evidence",
+        "proposal",
+        "verdict"
+      ],
+      "type": "object"
+    },
+    "RsiSplitSizes": {
+      "description": "三等分规模。",
+      "properties": {
+        "dev": {
+          "description": "开发集任务数（improver 可见，用于竞争候选）。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "sealed": {
+          "description": "封存集任务数（improver 不可见，用于封存集比较）。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "train": {
+          "description": "训练面任务数（合成 BF16 模型在这里训练；种植模型保留为公开任务面）。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "dev",
+        "sealed",
+        "train"
+      ],
+      "type": "object"
+    },
+    "RsiTask": {
+      "description": "一条测量任务：对模型的某块权重求一个量。",
+      "properties": {
+        "id": {
+          "description": "任务 id（`<kind>@<tensor>`）。",
+          "type": "string"
+        },
+        "kind": {
+          "description": "被测量的量（`mean_abs` / `top_eigen` / `bottom_eigen` / `median_eigen` / `spectral_gap` / `trace` / `quadratic_response` / `polarization` / `harmonic_gap`）。",
+          "type": "string"
+        },
+        "tensor": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/RsiTensor"
+            }
+          ],
+          "description": "权重张量本体（模型的一部分）。"
+        },
+        "truth": {
+          "description": "构造时写下的真值。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "tensor",
+        "truth"
+      ],
+      "type": "object"
+    },
+    "RsiTaskFamily": {
+      "description": "一个任务族（train / dev / sealed 之一）。",
+      "properties": {
+        "difficulty": {
+          "description": "难度旋钮。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "model": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/RsiModelSpec"
+            }
+          ],
+          "description": "覆盖到的模型规格。"
+        },
+        "seed": {
+          "description": "生成种子。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "tasks": {
+          "description": "任务。",
+          "items": {
+            "$ref": "#/definitions/RsiTask"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "difficulty",
+        "model",
+        "seed",
+        "tasks"
+      ],
+      "type": "object"
+    },
+    "RsiTensor": {
+      "description": "模型里的一块权重矩阵（行主序）。",
+      "properties": {
+        "cols": {
+          "description": "列数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "data": {
+          "description": "行主序元素。",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "name": {
+          "description": "HF 命名：`model@<seed>.layers.<i>.<role>.weight`。",
+          "type": "string"
+        },
+        "rows": {
+          "description": "行数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "cols",
+        "data",
+        "name",
+        "rows"
+      ],
+      "type": "object"
+    },
+    "RsiTransfer": {
+      "description": "跨阶段迁移读数：全部从「上一阶段冠军 + 本阶段捕获」重算。",
+      "properties": {
+        "dev_after": {
+          "description": "本阶段冠军在本阶段 dev 上的通过率。",
+          "format": "double",
+          "type": "number"
+        },
+        "dev_before": {
+          "description": "参照冠军在本阶段 dev 上的通过率。",
+          "format": "double",
+          "type": "number"
+        },
+        "from_stage": {
+          "description": "参照阶段：0 表示空仪器起点（没有任何程序）。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "sealed_after": {
+          "description": "本阶段冠军在本阶段 sealed 上的通过率。",
+          "format": "double",
+          "type": "number"
+        },
+        "sealed_before": {
+          "description": "参照冠军在本阶段 sealed 上的通过率。",
+          "format": "double",
+          "type": "number"
+        },
+        "sealed_floor": {
+          "description": "空仪器在本阶段 sealed 上的通过率（冷启动基线）。",
+          "format": "double",
+          "type": "number"
+        },
+        "transfer_gain": {
+          "description": "零样本迁移增益 = `sealed_before - sealed_floor`。",
+          "format": "double",
+          "type": "number"
+        },
+        "witness": {
+          "description": "人话见证：由上述读数派生。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "dev_after",
+        "dev_before",
+        "from_stage",
+        "sealed_after",
+        "sealed_before",
+        "sealed_floor",
+        "transfer_gain",
+        "witness"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "一份可复算的课程报告。",
+  "properties": {
+    "curriculum_digest": {
+      "description": "课程摘要。",
+      "type": "string"
+    },
+    "monotone_difficulty": {
+      "description": "难度是否严格递增（由请求重算）。",
+      "type": "boolean"
+    },
+    "request": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/RsiCurriculumRequest"
+        }
+      ],
+      "description": "内嵌请求。"
+    },
+    "schema": {
+      "description": "契约 id。",
+      "type": "string"
+    },
+    "stages": {
+      "description": "逐阶段报告与迁移读数。",
+      "items": {
+        "$ref": "#/definitions/RsiCurriculumStage"
+      },
+      "type": "array"
+    },
+    "transfer_established": {
+      "description": "各后续阶段的迁移增益为正，且最后选用的方案未低于迁移起点。",
+      "type": "boolean"
+    },
+    "witness": {
+      "description": "课程级见证。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "curriculum_digest",
+    "monotone_difficulty",
+    "request",
+    "schema",
+    "stages",
+    "transfer_established",
+    "witness"
+  ],
+  "title": "RsiCurriculum",
+  "type": "object"
+}

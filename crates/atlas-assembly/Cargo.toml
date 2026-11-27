@@ -1,0 +1,531 @@
+[package]
+name = "atlas-assembly"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Atlas 组件目录、操作路由与确定性组合计算；不含模型执行权限"
+
+[features]
+default = ["math_methods", "process", "semantic", "core_components", "ledger_components", "prescribe_components", "session_components", "envelope_components", "structure_components", "normalize_components", "weights_components", "experiment_components", "task_components", "witness_components", "inquiry_components", "capability_components", "uncertainty_components", "provenance_components", "aux_components", "jseries_components", "spectral_components", "numeric_components", "lowrank_components", "normdyn_components", "learning_components", "optimizer_components", "attention_components", "cost_components", "equivalence_components", "moe_components", "localrad_components", "extrap_components", "uq_components", "eig_components", "randnla_components", "mixprec_components", "adcost_components", "iterconv_components", "matconc_components", "csrec_components", "sparsefill_components", "mmcomplex_components", "tensorrank_components", "lpcomplex_components", "matfun_components", "mg_components", "nystrom_components", "lll_components", "verified_components", "odestab_components", "pdestab_components", "quad_components", "qmc_components", "fmm_components", "fem_components", "covshrink_components", "mixing_components", "fft_components", "sde_components", "invreg_components", "approxratio_components", "streaming_components", "parallel_components", "cacheio_components", "oracle_components", "amortized_components", "online_components", "netflow_components", "rwalk_components", "appcount_components", "typesys_components", "progver_components", "modelcheck_components", "optlegit_components", "rewrite_components", "bisim_components", "symexec_components", "ssa_components", "allocator_components", "format_components", "repro_components", "race_components", "synth_components", "difftest_components", "analysis_components", "circuit_components", "ssm_components", "posenc_components", "onlinesoftmax_components", "init_components", "lipschitz_components", "depthsep_components", "rff_components", "sparseatt_components", "distill_components", "qtrain_components", "ntk_components", "actsparsity_components", "jacspec_components", "regret_components", "rlsample_components", "bayes_components", "stationary_components", "dp_components", "causal_components", "game_components", "query_components", "csbound_components", "tensorid_components", "gnn_components", "mi_components", "labelnoise_components", "causal_effect_components", "context_task_components", "predictive_uncertainty_components", "training_dynamics_components", "attribution_components", "alignment_state_components", "layerwise_prediction_components", "sparse_features_components", "input_attribution_components", "aderr_components", "krylov_components", "fftcount_components", "sketch_components", "order_components", "spectrum_components", "revision_components", "sufficiency_components", "errorbudget_components", "behavior_contract_components", "access_level_components", "proposition_components", "composition_components", "specdecode_components", "foundry_components"]
+core_components = ["dep:atlas-compute", "dep:atlas-space", "dep:atlas-explore", "dep:atlas-selfmeasure", "dep:atlas-recursion", "dep:atlas-flow", "dep:atlas-tokens", "dep:atlas-backend", "dep:atlas-check"]
+ledger_components = ["dep:atlas-ledger", "dep:atlas-role"]
+prescribe_components = ["dep:atlas-prescribe"]
+process = ["dep:atlas-process"]
+semantic = ["dep:atlas-semantic"]
+session_components = ["dep:atlas-session"]
+# 证据范围、更新有效性、可执行见证与方法敏感性。
+envelope_components = ["dep:atlas-envelope"]
+# IR 模型描述 + 开放结构模式 → 对象与角色标注（设计 §2.5 / §4 pattern）。
+structure_components = ["dep:atlas-structure"]
+# Narrow structure-only build for isolated component contract tests.
+structure_j0 = ["structure_components"]
+# IR 定义 → 规范形与内容摘要（设计 §4 normalize、§2.3 定义身份的生产者）。
+normalize_components = ["dep:atlas-formula"]
+# 实验预注册计划与协议复核（不执行模型）。
+experiment_components = ["dep:atlas-experiment"]
+# 任务级答案规范化与比较（规则由输入声明）。
+task_components = ["dep:atlas-task"]
+# 见证候选搜索（证据来源由输入声明；不执行前向）。
+witness_components = ["dep:atlas-witness"]
+# 权重容器结构声明（过渡组件：名称模式表数据化的通用匹配器）。
+weights_components = ["dep:atlas-weights", "core_components"]
+# 原先无消费者的四个纯算术 crate：预算 / 曲线 / 路由统计 / 能力账本。
+aux_components = ["dep:atlas-budget", "dep:atlas-capcurve", "dep:atlas-routestat", "dep:atlas-capability-ledger", "dep:atlas-moe"]
+# J 系列研究裁决（J2–J8）接入：每个裁决一个独立组件，全部纯算术、不加载模型。
+jseries_components = ["dep:atlas-weights", "dep:atlas-tokens", "dep:atlas-capcurve", "dep:atlas-prescribe", "dep:atlas-representation-geometry", "core_components", "prescribe_components"]
+# K 系列研究裁决（K9）接入：解析谱参照与观测谱偏离判定，纯算术、不加载模型。
+spectral_components = ["dep:atlas-spectral"]
+# K 系列研究裁决（K0）接入：浮点语义与归约可重现性，纯算术、不加载模型。
+numeric_components = ["dep:atlas-numeric"]
+# K 系列研究裁决（K2）接入：低秩近似与扰动理论最优性界，纯算术、不加载模型。
+lowrank_components = ["dep:atlas-lowrank", "dep:atlas-weights"]
+# K 系列研究裁决（K4）接入：归一化与残差流动力学，纯算术、不加载模型。
+normdyn_components = ["dep:atlas-normdyn"]
+# K 系列研究裁决（K8）接入：学习理论界的可算化，纯算术、不加载模型。
+learning_components = ["dep:atlas-learning"]
+# K 系列研究裁决（K7）接入：优化器离散动力系统分析，纯算术、不加载模型。
+optimizer_components = ["dep:atlas-optimizer"]
+# K 系列研究裁决（K3）接入：注意力与位置编码闭式机理，纯算术、不加载模型。
+attention_components = ["dep:atlas-attention"]
+# K 系列研究裁决（K5）接入：算子代价与 I/O 下界，纯算术、不选择执行后端。
+cost_components = ["dep:atlas-cost"]
+# K 系列研究裁决（K6）接入：实现等价性与差分/变形测试算术，纯算术、不执行两条路径。
+equivalence_components = ["dep:atlas-equivalence"]
+# K 系列研究裁决（K69）接入：MoE 路由负载与容量算术，纯算术、不读 router 权重 payload。
+# 裁决是「边」：operation 落在既有 routestat 组件内，不新增组件。
+moe_components = ["aux_components"]
+# K 系列研究裁决（K83）接入：局部 Rademacher 与快速率，纯算术、不训练。
+# 裁决是「schema」：operation 落在既有 learning 组件内，不新增组件。
+localrad_components = ["dep:atlas-localrad"]
+# K 系列研究裁决（K71）接入：长度外推的注意力衰减与分布位移，纯算术、不执行前向。
+# 裁决是「边」：operation 落在既有 attention 组件内，不新增组件。
+extrap_components = ["dep:atlas-extrap"]
+# K 系列研究裁决（K28）接入：PCE / Sobol / Morris，纯算术、不读 payload。
+# 裁决是「schema」：operation 落在既有 uncertainty 组件内，不新增组件。
+uq_components = ["dep:atlas-uq"]
+# K 系列研究裁决（K11）接入：特征值条件数/伪谱/非正规性，纯算术、不读 payload。
+# 裁决是「边」：operation 落在既有 spectral 组件内，不新增组件。
+eig_components = ["dep:atlas-eig"]
+# K 系列研究裁决（K12）接入：随机化 NLA 概率界（HMT / JL），纯算术、不读 payload。
+# 裁决是「schema」：operation 落在既有 lowrank 组件内，不新增组件。
+randnla_components = ["dep:atlas-randnla", "lowrank_components"]
+# K 系列研究裁决（K18）接入：混合精度迭代精化的收敛/精度选择，纯算术、不读 payload。
+# 裁决是「schema」：operation 落在既有 compute 组件内，不新增组件。
+mixprec_components = ["dep:atlas-mixprec", "core_components"]
+# K 系列研究裁决（K29）接入：AD 前向/反向模式代价与 checkpointing 内存律，纯算术、不读 payload。
+# 裁决是「边」：operation 落在既有 cost 组件内，不新增组件。
+adcost_components = ["dep:atlas-adcost", "cost_components"]
+# K 系列研究裁决（K10）接入：迭代法收敛谱理论，纯算术、不读 payload。
+# 裁决是「边」：operation 落在既有 compute 组件内，不新增组件。
+iterconv_components = ["dep:atlas-iterconv", "core_components"]
+# K 系列研究裁决（K20）接入：矩阵 Bernstein / Hoeffding 尾界，纯算术、不读 payload。
+# 裁决是「边」：operation 落在既有 uncertainty 组件内，不新增组件。
+matconc_components = ["dep:atlas-matconc", "uncertainty_components"]
+# K 系列研究裁决（K32）接入：压缩感知的互相干/唯一性界/RIP 充分条件，纯算术、不读 payload。
+# 裁决是「schema」：operation 落在既有 lowrank 组件内，不新增组件。
+csrec_components = ["dep:atlas-csrec", "lowrank_components"]
+# K 系列研究裁决（K96）接入：数据质量与标签噪声的算术，纯算术、不读 payload。
+# 裁决是「schema」：operation 落在既有 learning 组件内，不新增组件。
+labelnoise_components = ["dep:atlas-labelnoise", "learning_components"]
+# K 系列研究裁决（K95）接入：互信息估计与熵率的可算化，纯算术、不读 payload。
+# 裁决是「schema」：operation 落在既有 learning 组件内，不新增组件。
+mi_components = ["dep:atlas-mi", "learning_components"]
+# K 系列研究裁决（K94）接入：图神经网络表达力与 WL 检验，纯算术、不读 payload。
+# 裁决是「schema」：operation 落在既有 learning 组件内，不新增组件。
+gnn_components = ["dep:atlas-gnn", "learning_components"]
+# K 系列研究裁决（K93）接入：张量分解的可辨识性与秩（ML 理论轴），纯算术、不读 payload。
+# 裁决是「schema」：operation 落在既有 lowrank 组件内，不新增组件。
+tensorid_components = ["dep:atlas-tensorid", "lowrank_components"]
+# K 系列研究裁决（K92）接入：压缩感知的恢复界（ML 理论轴），纯算术、不读 payload。
+# 裁决是「schema」：operation 落在既有 lowrank 组件内，不新增组件。
+csbound_components = ["dep:atlas-csbound", "lowrank_components"]
+# K 系列研究裁决（K91）接入：通信复杂度与查询复杂度的下界，纯算术、不读 payload。
+# 裁决是「schema」：operation 落在既有 learning 组件内，不新增组件。
+query_components = ["dep:atlas-query", "learning_components"]
+# K 系列研究裁决（K90）接入：博弈论与机制设计的计算，纯算术、不读 payload。
+# 裁决是「schema」：operation 落在既有 learning 组件内，不新增组件。
+game_components = ["dep:atlas-game", "learning_components"]
+# K 系列研究裁决（K89）接入：因果图的可辨识性与 do-演算，纯算术、不读 payload。
+# 裁决是「schema」：operation 落在既有 learning 组件内，不新增组件。
+causal_components = ["dep:atlas-causal", "learning_components"]
+# K 系列研究裁决（K88）接入：差分隐私的预算合成算术，纯算术、不读 payload。
+# 裁决是「边」：operation 落在既有 learning 组件内，不新增组件。
+dp_components = ["dep:atlas-dp", "learning_components"]
+# K 系列研究裁决（K87）接入：非凸优化的驻点界与加速收敛，纯算术、不读 payload。
+# 裁决是「schema」：operation 落在既有 optimizer 组件内，不新增组件。
+stationary_components = ["dep:atlas-stationary", "optimizer_components"]
+# K 系列研究裁决（K86）接入：贝叶斯后验收缩率，纯算术、不读 payload。
+# 裁决是「schema」：operation 落在既有 learning 组件内，不新增组件。
+bayes_components = ["dep:atlas-bayes", "learning_components"]
+# K 系列研究裁决（K85）接入：强化学习的样本复杂度，纯算术、不读 payload。
+# 裁决是「schema」：operation 落在既有 learning 组件内，不新增组件。
+rlsample_components = ["dep:atlas-rlsample", "learning_components"]
+# K 系列研究裁决（K84）接入：在线学习的遗憾界（ML 理论轴），纯算术、不读 payload。
+# 裁决是「边」：operation 落在既有 learning 组件内，不新增组件。
+regret_components = ["dep:atlas-regret", "learning_components"]
+# K 系列研究裁决（K82）接入：残差网络的动态等距与 Jacobian 谱，纯算术、不读 payload。
+# 裁决是「schema」：operation 落在既有 normdyn 组件内，不新增组件。
+jacspec_components = ["dep:atlas-jacspec", "normdyn_components"]
+# K 系列研究裁决（K81）接入：激活稀疏性与死神经元分数，纯算术、不读 payload。
+# 裁决是「schema」：operation 落在既有 normdyn 组件内，不新增组件。
+actsparsity_components = ["dep:atlas-actsparsity", "normdyn_components"]
+# K 系列研究裁决（K80）接入：NTK / 梯度流动力学的核谱，纯算术、不读 payload。
+# 裁决是「schema」：operation 落在既有 learning 组件内，不新增组件。
+ntk_components = ["dep:atlas-ntk", "learning_components"]
+# K 系列研究裁决（K79）接入：量化训练的梯度偏差与误差传播，纯算术、不读 payload。
+# 裁决是「schema」：operation 落在既有 attention 组件内，不新增组件。
+qtrain_components = ["dep:atlas-qtrain", "attention_components"]
+# K 系列研究裁决（K78）接入：知识蒸馏的误差界，纯算术、不读 payload。
+# 裁决是「schema」：operation 落在既有 learning 组件内，不新增组件。
+distill_components = ["dep:atlas-distill", "learning_components"]
+# K 系列研究裁决（K77）接入：稀疏注意力模式的表达力，纯算术、不读 payload。
+# 裁决是「schema」：operation 落在既有 attention 组件内，不新增组件。
+sparseatt_components = ["dep:atlas-sparseatt", "attention_components"]
+# K 系列研究裁决（K76）接入：随机特征注意力的近似误差界，纯算术、不读 payload。
+# 裁决是「schema」：operation 落在既有 attention 组件内，不新增组件。
+rff_components = ["dep:atlas-rff", "attention_components"]
+# K 系列研究裁决（K75）接入：深度分离定理的定量形式，纯算术、不读 payload。
+# 裁决是「schema」：operation 落在既有 normdyn 组件内，不新增组件。
+depthsep_components = ["dep:atlas-depthsep", "normdyn_components"]
+# K 系列研究裁决（K74）接入：Transformer 的 Lipschitz 常数与算子范数，纯算术、不读 payload。
+# 裁决是「schema」：operation 落在既有 attention 组件内，不新增组件。
+lipschitz_components = ["dep:atlas-lipschitz", "attention_components"]
+# K 系列研究裁决（K73）接入：初始化方案的谱条件与信号传播，纯算术、不读 payload。
+# 裁决是「schema」：operation 落在既有 normdyn 组件内，不新增组件。
+init_components = ["dep:atlas-init", "normdyn_components"]
+# K 系列研究裁决（K72）接入：在线 softmax 的舍入误差累积界，纯算术、不读 payload。
+# 裁决是「边」：operation 落在既有 attention 组件内，不新增组件。
+onlinesoftmax_components = ["dep:atlas-onlineSoftmax", "attention_components"]
+# K 系列研究裁决（K70）接入：位置编码的代数结构与等价类，纯算术、不读 payload。
+# 裁决是「schema」：operation 落在既有 attention 组件内，不新增组件。
+posenc_components = ["dep:atlas-posenc", "attention_components"]
+# K 系列研究裁决（K68）接入：状态空间模型的离散化稳定性与状态维数，纯算术、不读 payload。
+# 裁决是「schema」：operation 落在既有 attention 组件内，不新增组件。
+ssm_components = ["dep:atlas-ssm", "attention_components"]
+# K 系列研究裁决（K67）接入：Transformer 表达力的电路复杂度界，纯算术、不读 payload。
+# 裁决是「schema」：operation 落在既有 attention 组件内，不新增组件。
+circuit_components = ["dep:atlas-circuit", "attention_components"]
+# K 系列研究裁决（K52）接入：静态分析与抽象解释，纯算术、不读 payload。
+# 裁决是「组件」：87 个候选里唯一新增组件（按用户口径允许新增）。
+analysis_components = ["dep:atlas-analysis", "structure_components"]
+# K 系列研究裁决（K66）接入：差分测试的统计功效与样本量，纯算术、不读 payload。
+# 裁决是「边」：operation 落在既有 numeric 组件内，不新增组件。
+difftest_components = ["dep:atlas-difftest", "numeric_components"]
+# K 系列研究裁决（K65）接入：程序综合（SyGuS / 构造即正确），纯算术、不读 payload。
+# 裁决是「schema」：operation 落在既有 structure 组件内，不新增组件。
+synth_components = ["dep:atlas-synth", "structure_components"]
+# K 系列研究裁决（K64）接入：并发与数据竞争检测，纯算术、不读 payload。
+# 裁决是「边」：operation 落在既有 structure 组件内，不新增组件。
+race_components = ["dep:atlas-race", "structure_components"]
+# K 系列研究裁决（K63）接入：可复现性与构建系统，纯算术、不读 payload。
+# 裁决是「schema」：operation 落在既有 numeric 组件内，不新增组件。
+repro_components = ["dep:atlas-repro", "numeric_components"]
+# K 系列研究裁决（K62）接入：配置/格式语义与解析器歧义，纯算术、不读 payload。
+# 裁决是「schema」：operation 落在既有 structure 组件内，不新增组件。
+format_components = ["dep:atlas-format", "structure_components"]
+# K 系列研究裁决（K61）接入：内存管理与分配器碎片界，纯算术、不读 payload。
+# 裁决是「边」：operation 落在既有 cost 组件内，不新增组件。
+allocator_components = ["dep:atlas-allocator", "cost_components"]
+# K 系列研究裁决（K60）接入：IR 设计与静态单赋值形式（SSA/支配/数据流），纯算术、不读 payload。
+# 裁决是「schema」：operation 落在既有 structure 组件内，不新增组件。
+ssa_components = ["dep:atlas-ssa", "structure_components"]
+# K 系列研究裁决（K59）接入：符号执行与路径约束，纯算术、不读 payload。
+# 裁决是「边」：operation 落在既有 structure 组件内，不新增组件。
+symexec_components = ["dep:atlas-symexec", "structure_components"]
+# K 系列研究裁决（K58）接入：程序语义等价与互模拟，纯算术、不读 payload。
+# 裁决是「schema」：operation 落在既有 structure 组件内，不新增组件。
+bisim_components = ["dep:atlas-bisim", "structure_components"]
+# K 系列研究裁决（K57）接入：程序变换与重写：合流与终止，纯算术、不读 payload。
+# 裁决是「schema」：operation 落在既有 structure 组件内，不新增组件。
+rewrite_components = ["dep:atlas-rewrite", "structure_components"]
+# K 系列研究裁决（K56）接入：编译器优化的合法性：依赖与别名分析，纯算术、不读 payload。
+# 裁决是「边」：operation 落在既有 structure 组件内，不新增组件。
+optlegit_components = ["dep:atlas-optlegit", "structure_components"]
+# K 系列研究裁决（K55）接入：模型检验与时序逻辑，纯算术、不读 payload。
+# 裁决是「schema」：operation 落在既有 structure 组件内，不新增组件。
+modelcheck_components = ["dep:atlas-modelcheck", "structure_components"]
+# K 系列研究裁决（K54）接入：程序验证与程序逻辑（Hoare/分离逻辑/WP），纯算术、不读 payload。
+# 裁决是「边」：operation 落在既有 structure 组件内，不新增组件。
+progver_components = ["dep:atlas-progver", "structure_components"]
+# K 系列研究裁决（K53）接入：类型系统与效应系统，纯算术、不读 payload。
+# 裁决是「schema」：operation 落在既有 structure 组件内，不新增组件。
+typesys_components = ["dep:atlas-typesys", "structure_components"]
+# K 系列研究裁决（K51）接入：近似计数与随机采样，纯算术、不读 payload。
+# 裁决是「schema」：operation 落在既有 compute 组件内，不新增组件。
+appcount_components = ["dep:atlas-appcount", "core_components"]
+# K 系列研究裁决（K50）接入：随机游走的混合时间与谱隙，纯算术、不读 payload。
+# 裁决是「schema」：operation 落在既有 uncertainty 组件内，不新增组件。
+rwalk_components = ["dep:atlas-rwalk", "uncertainty_components"]
+# K 系列研究裁决（K49）接入：网络流与匹配的对偶性，纯算术、不读 payload。
+# 裁决是「边」：operation 落在既有 compute 组件内，不新增组件。
+netflow_components = ["dep:atlas-netflow", "core_components"]
+# K 系列研究裁决（K48）接入：在线学习的遗憾界，纯算术、不读 payload。
+# 裁决是「边」：operation 落在既有 learning 组件内，不新增组件。
+online_components = ["dep:atlas-online", "learning_components"]
+# K 系列研究裁决（K47）接入：动态与摊还分析，纯算术、不读 payload。
+# 裁决是「schema」：operation 落在既有 compute 组件内，不新增组件。
+amortized_components = ["dep:atlas-amortized", "core_components"]
+# K 系列研究裁决（K46）接入：数值优化的 Oracle 复杂度下界，纯算术、不读 payload。
+# 裁决是「schema」：operation 落在既有 compute 组件内，不新增组件。
+oracle_components = ["dep:atlas-oracle", "core_components"]
+# K 系列研究裁决（K45）接入：缓存无关算法的 I/O 计数，纯算术、不读 payload。
+# 裁决是「边」：operation 落在既有 cost 组件内，不新增组件。
+cacheio_components = ["dep:atlas-cacheio", "cost_components"]
+# K 系列研究裁决（K44）接入：并行与分布式算法的 work-span 与通信复杂度，纯算术、不读 payload。
+# 裁决是「边」：operation 落在既有 cost 组件内，不新增组件。
+parallel_components = ["dep:atlas-parallel", "cost_components"]
+# K 系列研究裁决（K43）接入：在线/流式算法的空间下界与竞争比，纯算术、不读 payload。
+# 裁决是「schema」：operation 落在既有 compute 组件内，不新增组件。
+streaming_components = ["dep:atlas-streaming", "core_components"]
+# K 系列研究裁决（K42）接入：近似算法与松弛的近似比、积分间隙、对偶证书，纯算术、不读 payload。
+# 裁决是「schema」：operation 落在既有 compute 组件内，不新增组件。
+approxratio_components = ["dep:atlas-approxratio", "core_components"]
+# K 系列研究裁决（K37）接入：反问题正则化与误差界，纯算术、不读 payload。
+# 裁决是「边」：operation 落在既有 uncertainty 组件内，不新增组件。
+invreg_components = ["dep:atlas-invreg", "uncertainty_components"]
+# K 系列研究裁决（K36）接入：随机微分方程数值方法，纯算术、不读 payload。
+# 裁决是「schema」：operation 落在既有 numeric 组件内，不新增组件。
+sde_components = ["dep:atlas-sde", "numeric_components"]
+# K 系列研究裁决（K35）接入：谱方法与 FFT 的误差与代价，纯算术、不读 payload。
+# 裁决是「边」：operation 落在既有 cost 组件内，不新增组件。
+fft_components = ["dep:atlas-fft", "cost_components"]
+# K 系列研究裁决（K34）接入：马尔可夫链混合时间与谱隙，纯算术、不读 payload。
+# 裁决是「边」：operation 落在既有 uncertainty 组件内，不新增组件。
+mixing_components = ["dep:atlas-mixing", "uncertainty_components"]
+# K 系列研究裁决（K33）接入：高维协方差估计与收缩，纯算术、不读 payload。
+# 裁决是「边」：operation 落在既有 uncertainty 组件内，不新增组件。
+covshrink_components = ["dep:atlas-covshrink", "uncertainty_components"]
+# K 系列研究裁决（K31）接入：有限元方法的数学基础，纯算术、不读 payload。
+# 裁决是「边」：operation 落在既有 uncertainty 组件内，不新增组件。
+fem_components = ["dep:atlas-fem", "uncertainty_components"]
+# K 系列研究裁决（K30）接入：快速多极子方法与 N 体问题复杂度，纯算术、不读 payload。
+# 裁决是「边」：operation 落在既有 cost 组件内，不新增组件。
+fmm_components = ["dep:atlas-fmm", "cost_components"]
+# K 系列研究裁决（K27）接入：拟蒙特卡洛与差异度理论，纯算术、不读 payload。
+# 裁决是「边」：operation 落在既有 uncertainty 组件内，不新增组件。
+qmc_components = ["dep:atlas-qmc", "uncertainty_components"]
+# K 系列研究裁决（K26）接入：数值积分与高斯求积的误差理论，纯算术、不读 payload。
+# 裁决是「边」：operation 落在既有 uncertainty 组件内，不新增组件。
+quad_components = ["dep:atlas-quad", "uncertainty_components"]
+# K 系列研究裁决（K25）接入：偏微分方程离散化的稳定性（von Neumann / CFL / Lax），纯算术、不读 payload。
+# 裁决是「边」：operation 落在既有 compute 组件内，不新增组件。
+pdestab_components = ["dep:atlas-pdestab", "core_components"]
+# K 系列研究裁决（K24）接入：常微分方程数值方法的稳定域与刚性，纯算术、不读 payload。
+# 裁决是「schema」：operation 落在既有 compute 组件内，不新增组件。
+odestab_components = ["dep:atlas-odestab", "core_components"]
+# K 系列研究裁决（K23）接入：验证数值线性代数与后验误差界，纯算术、不读 payload。
+# 裁决是「改现有实现」：operation 落在既有 numeric 组件内，不新增组件。
+verified_components = ["dep:atlas-verified", "numeric_components"]
+# K 系列研究裁决（K22）接入：格基约化与 LLL 算法的逼近界，纯算术、不读 payload。
+# 裁决是「schema」：operation 落在既有 numeric 组件内，不新增组件。
+lll_components = ["dep:atlas-lll", "numeric_components"]
+# K 系列研究裁决（K21）接入：核方法与 Nyström 近似的误差界，纯算术、不读 payload。
+# 裁决是「边」：operation 落在既有 uncertainty 组件内，不新增组件。
+nystrom_components = ["dep:atlas-nystrom", "uncertainty_components"]
+# K 系列研究裁决（K19）接入：多重网格方法与多重网格复杂度，纯算术、不读 payload。
+# 裁决是「边」：operation 落在既有 cost 组件内，不新增组件。
+mg_components = ["dep:atlas-mg", "cost_components"]
+# K 系列研究裁决（K17）接入：矩阵函数的计算与条件数，纯算术、不读 payload。
+# 裁决是「边」：operation 落在既有 spectral 组件内，不新增组件。
+matfun_components = ["dep:atlas-matfun", "spectral_components"]
+# K 系列研究裁决（K16）接入：线性规划的复杂度与条件数，纯算术、不读 payload。
+# 裁决是「schema」：operation 落在既有 compute 组件内，不新增组件。
+lpcomplex_components = ["dep:atlas-lpcomplex", "core_components"]
+# K 系列研究裁决（K15）接入：张量分解的秩、唯一性与不可判定性，纯算术、不读 payload。
+# 裁决是「边（含 no-go）」：operation 落在既有 lowrank 组件内，不新增组件。
+tensorrank_components = ["dep:atlas-tensorrank", "lowrank_components"]
+# K 系列研究裁决（K14）接入：矩阵乘法的算术复杂度与快速算法，纯算术、不读 payload。
+# 裁决是「schema」：operation 落在既有 cost 组件内，不新增组件。
+mmcomplex_components = ["dep:atlas-mmcomplex", "cost_components"]
+# K 系列研究裁决（K17）接入：矩阵函数的计算与条件数，纯算术、不读 payload。
+# 裁决是「边」：operation 落在既有 spectral 组件内，不新增组件。
+# K 系列研究裁决（K16）接入：线性规划的复杂度与条件数，纯算术、不读 payload。
+# 裁决是「schema」：operation 落在既有 compute 组件内，不新增组件。
+# K 系列研究裁决（K15）接入：张量分解的秩、唯一性与不可判定性，纯算术、不读 payload。
+# 裁决是「边（含 no-go）」：operation 落在既有 lowrank 组件内，不新增组件。
+# K 系列研究裁决（K14）接入：矩阵乘法的算术复杂度与快速算法，纯算术、不读 payload。
+# 裁决是「schema」：operation 落在既有 cost 组件内，不新增组件。
+# K 系列研究裁决（K13）接入：稀疏矩阵消去法与填充（fill-in）的图理论，纯算术、不读 payload。
+# 裁决是「边」：operation 落在既有 cost 组件内，不新增组件。
+sparsefill_components = ["dep:atlas-sparsefill", "cost_components"]
+# 问题编译器：开放问题 → 引用已注册 operation 的计划 → 部分答案 / needs_backend。
+inquiry_components = ["dep:atlas-inquiry"]
+# 能力协商：具体问题 × 声明的访问面 ⇒ 能答到哪一步（缺边逐条点名）。
+capability_components = ["dep:atlas-capability"]
+math_methods = ["dep:atlas-formula"]
+# 误差预算：沿推导 DAG 组合不确定度（算术复用 atlas-formula，不另立口径）。
+uncertainty_components = ["dep:atlas-uncertainty", "errorbudget_components"]
+# 身份与见证解析：引用 → 身份 / 强度 / 见证 / 歧义（同名不证明同一）。
+provenance_components = ["dep:atlas-provenance"]
+# X 系列研究裁决接入（X1）：因果干预 / 机制测量，纯算术、不加载模型、不执行前向。
+causal_effect_components = ["dep:atlas-causal-effect"]
+# X 系列研究裁决接入（X2）：上下文学习与任务向量，纯算术、不加载模型、不执行前向。
+context_task_components = ["dep:atlas-context-task"]
+# X 系列研究裁决接入（X3）：模型自身预测分布的不确定度 / 校准，纯算术、不生成采样。
+predictive_uncertainty_components = ["dep:atlas-predictive-uncertainty"]
+# X 系列研究裁决接入（X4）：已测训练轨迹的只读动力学反映，纯算术、不训练、不加载模型。
+training_dynamics_components = ["dep:atlas-training-dynamics"]
+# X 系列研究裁决接入（X5）：知识定位与影响函数，纯算术、不训练、不加载模型。
+attribution_components = ["dep:atlas-attribution"]
+# X 系列研究裁决接入（X7）：安全 / 对齐内态测量，纯算术、不加载模型、只测不判。
+alignment_state_components = ["dep:atlas-alignment-state"]
+# X 系列研究裁决接入（X8）：中间层预测解码（logit lens / tuned lens / 收敛），纯算术。
+layerwise_prediction_components = ["dep:atlas-layerwise-prediction"]
+# X 系列研究裁决接入（X9）：稀疏特征字典的编码 / 健康度 / 特征效应 / planted 匹配。
+sparse_features_components = ["dep:atlas-sparse-features"]
+# X 系列研究裁决接入（X10）：输入 / token 归因（saliency / IG / occlusion / Shapley），纯算术。
+input_attribution_components = ["dep:atlas-input-attribution"]
+# K 系列研究裁决（K38）接入：AD 舍入误差算术，纯算术、不读 payload。
+# 裁决是「边」：operation 落在既有 cost 组件内，不新增组件。
+aderr_components = ["dep:atlas-aderr", "cost_components"]
+# K 系列研究裁决（K39）接入：Krylov 谱收敛界，纯算术、不读 payload。
+# 裁决是「边」：operation 落在既有 compute 组件内，不新增组件。
+krylov_components = ["dep:atlas-krylov", "core_components"]
+# K 系列研究裁决（K40）接入：FFT/WHT/NTT 精确计数，纯算术、不读 payload。
+# 与 K38 同组件：复用 K38 扩展后的 cost 声明，避免整组替换时丢失 K38 路由。
+fftcount_components = ["dep:atlas-fftcount", "aderr_components"]
+# K 系列研究裁决（K41）接入：JL 维数与随机 SVD 样本量，纯算术、不读 payload。
+# 裁决是「边」：operation 落在既有 lowrank 组件内，不新增组件。
+sketch_components = ["dep:atlas-sketch", "lowrank_components"]
+# M 系列研究裁决接入（M4 / M6 / M13 / M16 / M19）：信息充分性 / 多轴偏序 / 信念修正 /
+# 图谱谱方法 / 随机化错误预算。全部为纯算术；缺真实后端时如实 needs_backend。
+order_components = ["dep:atlas-order"]
+spectrum_components = ["dep:atlas-spectrum"]
+revision_components = ["dep:atlas-revision"]
+sufficiency_components = ["dep:atlas-sufficiency"]
+errorbudget_components = ["dep:atlas-errorbudget"]
+# langplane 研究裁决接入（LP1）：黑盒行为契约语言（canonical JSON kind），纯算术。
+behavior_contract_components = ["dep:atlas-behavior-contract"]
+# langplane 研究裁决接入（LP3）：访问面 / 能力类型演算（L0–L5），纯算术。
+access_level_components = ["dep:atlas-access-level"]
+# RSI 基座（P1）：命题器官（命题/反例/规律/参照），纯算术、不替用户批准规律。
+proposition_components = ["dep:atlas-proposition"]
+composition_components = ["dep:atlas-composition"]
+specdecode_components = ["dep:atlas-specdecode"]
+# RSI 基座（P4）：裁判自校准 calibrate_judge，纯算术、只聚合已收集的裁判判定。
+foundry_components = ["dep:atlas-foundry"]
+
+[dependencies]
+atlas-core = { path = "../atlas-core" }
+atlas-assembly-contract = { path = "../atlas-assembly-contract" }
+atlas-registry = { path = "../atlas-registry" }
+atlas-store = { path = "../atlas-store" }
+atlas-process = { path = "../atlas-process", optional = true }
+atlas-session = { path = "../atlas-session", optional = true }
+atlas-semantic = { path = "../atlas-semantic", optional = true }
+atlas-compute = { path = "../atlas-compute", optional = true }
+atlas-space = { path = "../atlas-space", optional = true }
+atlas-explore = { path = "../atlas-explore", optional = true }
+atlas-selfmeasure = { path = "../atlas-selfmeasure", optional = true }
+atlas-recursion = { path = "../atlas-recursion", optional = true }
+atlas-flow = { path = "../atlas-flow", optional = true }
+atlas-tokens = { path = "../atlas-tokens", optional = true }
+atlas-backend = { path = "../atlas-backend", optional = true }
+atlas-budget = { path = "../atlas-budget", optional = true }
+atlas-capcurve = { path = "../atlas-capcurve", optional = true }
+atlas-routestat = { path = "../atlas-routestat", optional = true }
+atlas-capability-ledger = { path = "../atlas-capability-ledger", optional = true }
+atlas-check = { path = "../atlas-check", optional = true }
+atlas-ledger = { path = "../atlas-ledger", optional = true }
+atlas-role = { path = "../atlas-role", optional = true }
+atlas-prescribe = { path = "../atlas-prescribe", optional = true }
+atlas-envelope = { path = "../atlas-envelope", optional = true }
+atlas-structure = { path = "../atlas-structure", optional = true }
+# 权重容器结构声明（过渡组件；数据文件是名单唯一处）。
+atlas-weights = { path = "../atlas-weights", optional = true }
+atlas-spectral = { path = "../atlas-spectral", optional = true }
+atlas-numeric = { path = "../atlas-numeric", optional = true }
+atlas-lowrank = { path = "../atlas-lowrank", optional = true }
+atlas-normdyn = { path = "../atlas-normdyn", optional = true }
+atlas-learning = { path = "../atlas-learning", optional = true }
+atlas-optimizer = { path = "../atlas-optimizer", optional = true }
+atlas-attention = { path = "../atlas-attention", optional = true }
+atlas-cost = { path = "../atlas-cost", optional = true }
+atlas-equivalence = { path = "../atlas-equivalence", optional = true }
+atlas-moe = { path = "../atlas-moe", optional = true }
+atlas-localrad = { path = "../atlas-localrad", optional = true }
+atlas-extrap = { path = "../atlas-extrap", optional = true }
+atlas-uq = { path = "../atlas-uq", optional = true }
+atlas-eig = { path = "../atlas-eig", optional = true }
+atlas-randnla = { path = "../atlas-randnla", optional = true }
+atlas-mixprec = { path = "../atlas-mixprec", optional = true }
+atlas-adcost = { path = "../atlas-adcost", optional = true }
+atlas-iterconv = { path = "../atlas-iterconv", optional = true }
+atlas-matconc = { path = "../atlas-matconc", optional = true }
+atlas-csrec = { path = "../atlas-csrec", optional = true }
+atlas-labelnoise = { path = "../atlas-labelnoise", optional = true }
+atlas-mi = { path = "../atlas-mi", optional = true }
+atlas-gnn = { path = "../atlas-gnn", optional = true }
+atlas-tensorid = { path = "../atlas-tensorid", optional = true }
+atlas-csbound = { path = "../atlas-csbound", optional = true }
+atlas-query = { path = "../atlas-query", optional = true }
+atlas-game = { path = "../atlas-game", optional = true }
+atlas-causal = { path = "../atlas-causal", optional = true }
+atlas-dp = { path = "../atlas-dp", optional = true }
+atlas-stationary = { path = "../atlas-stationary", optional = true }
+atlas-bayes = { path = "../atlas-bayes", optional = true }
+atlas-rlsample = { path = "../atlas-rlsample", optional = true }
+atlas-regret = { path = "../atlas-regret", optional = true }
+atlas-jacspec = { path = "../atlas-jacspec", optional = true }
+atlas-actsparsity = { path = "../atlas-actsparsity", optional = true }
+atlas-ntk = { path = "../atlas-ntk", optional = true }
+atlas-qtrain = { path = "../atlas-qtrain", optional = true }
+atlas-distill = { path = "../atlas-distill", optional = true }
+atlas-sparseatt = { path = "../atlas-sparseatt", optional = true }
+atlas-rff = { path = "../atlas-rff", optional = true }
+atlas-depthsep = { path = "../atlas-depthsep", optional = true }
+atlas-lipschitz = { path = "../atlas-lipschitz", optional = true }
+atlas-init = { path = "../atlas-init", optional = true }
+atlas-onlineSoftmax = { path = "../atlas-onlineSoftmax", optional = true }
+atlas-posenc = { path = "../atlas-posenc", optional = true }
+atlas-ssm = { path = "../atlas-ssm", optional = true }
+atlas-circuit = { path = "../atlas-circuit", optional = true }
+atlas-analysis = { path = "../atlas-analysis", optional = true }
+atlas-difftest = { path = "../atlas-difftest", optional = true }
+atlas-synth = { path = "../atlas-synth", optional = true }
+atlas-race = { path = "../atlas-race", optional = true }
+atlas-repro = { path = "../atlas-repro", optional = true }
+atlas-format = { path = "../atlas-format", optional = true }
+atlas-allocator = { path = "../atlas-allocator", optional = true }
+atlas-ssa = { path = "../atlas-ssa", optional = true }
+atlas-symexec = { path = "../atlas-symexec", optional = true }
+atlas-bisim = { path = "../atlas-bisim", optional = true }
+atlas-rewrite = { path = "../atlas-rewrite", optional = true }
+atlas-optlegit = { path = "../atlas-optlegit", optional = true }
+atlas-modelcheck = { path = "../atlas-modelcheck", optional = true }
+atlas-progver = { path = "../atlas-progver", optional = true }
+atlas-typesys = { path = "../atlas-typesys", optional = true }
+atlas-appcount = { path = "../atlas-appcount", optional = true }
+atlas-rwalk = { path = "../atlas-rwalk", optional = true }
+atlas-netflow = { path = "../atlas-netflow", optional = true }
+atlas-online = { path = "../atlas-online", optional = true }
+atlas-amortized = { path = "../atlas-amortized", optional = true }
+atlas-oracle = { path = "../atlas-oracle", optional = true }
+atlas-cacheio = { path = "../atlas-cacheio", optional = true }
+atlas-parallel = { path = "../atlas-parallel", optional = true }
+atlas-streaming = { path = "../atlas-streaming", optional = true }
+atlas-approxratio = { path = "../atlas-approxratio", optional = true }
+atlas-invreg = { path = "../atlas-invreg", optional = true }
+atlas-sde = { path = "../atlas-sde", optional = true }
+atlas-fft = { path = "../atlas-fft", optional = true }
+atlas-mixing = { path = "../atlas-mixing", optional = true }
+atlas-covshrink = { path = "../atlas-covshrink", optional = true }
+atlas-fem = { path = "../atlas-fem", optional = true }
+atlas-fmm = { path = "../atlas-fmm", optional = true }
+atlas-qmc = { path = "../atlas-qmc", optional = true }
+atlas-quad = { path = "../atlas-quad", optional = true }
+atlas-pdestab = { path = "../atlas-pdestab", optional = true }
+atlas-odestab = { path = "../atlas-odestab", optional = true }
+atlas-verified = { path = "../atlas-verified", optional = true }
+atlas-lll = { path = "../atlas-lll", optional = true }
+atlas-nystrom = { path = "../atlas-nystrom", optional = true }
+atlas-mg = { path = "../atlas-mg", optional = true }
+atlas-matfun = { path = "../atlas-matfun", optional = true }
+atlas-lpcomplex = { path = "../atlas-lpcomplex", optional = true }
+atlas-tensorrank = { path = "../atlas-tensorrank", optional = true }
+atlas-mmcomplex = { path = "../atlas-mmcomplex", optional = true }
+atlas-sparsefill = { path = "../atlas-sparsefill", optional = true }
+atlas-experiment = { path = "../atlas-experiment", optional = true }
+atlas-task = { path = "../atlas-task", optional = true }
+atlas-witness = { path = "../atlas-witness", optional = true }
+# 问题编译器 / 能力协商 / 误差预算 / 身份与见证解析（2026-11-03 接入唯一 CLI）。
+atlas-inquiry = { path = "../atlas-inquiry", optional = true }
+atlas-capability = { path = "../atlas-capability", optional = true }
+atlas-uncertainty = { path = "../atlas-uncertainty", optional = true }
+atlas-provenance = { path = "../atlas-provenance", optional = true }
+atlas-causal-effect = { path = "../atlas-causal-effect", optional = true }
+atlas-context-task = { path = "../atlas-context-task", optional = true }
+atlas-predictive-uncertainty = { path = "../atlas-predictive-uncertainty", optional = true }
+atlas-training-dynamics = { path = "../atlas-training-dynamics", optional = true }
+atlas-attribution = { path = "../atlas-attribution", optional = true }
+atlas-representation-geometry = { path = "../atlas-representation-geometry", optional = true }
+atlas-alignment-state = { path = "../atlas-alignment-state", optional = true }
+atlas-layerwise-prediction = { path = "../atlas-layerwise-prediction", optional = true }
+atlas-sparse-features = { path = "../atlas-sparse-features", optional = true }
+atlas-input-attribution = { path = "../atlas-input-attribution", optional = true }
+atlas-aderr = { path = "../atlas-aderr", optional = true }
+atlas-krylov = { path = "../atlas-krylov", optional = true }
+atlas-fftcount = { path = "../atlas-fftcount", optional = true }
+atlas-sketch = { path = "../atlas-sketch", optional = true }
+atlas-order = { path = "../atlas-order", optional = true }
+atlas-spectrum = { path = "../atlas-spectrum", optional = true }
+atlas-revision = { path = "../atlas-revision", optional = true }
+atlas-sufficiency = { path = "../atlas-sufficiency", optional = true }
+atlas-errorbudget = { path = "../atlas-errorbudget", optional = true }
+atlas-behavior-contract = { path = "../atlas-behavior-contract", optional = true }
+atlas-access-level = { path = "../atlas-access-level", optional = true }
+atlas-proposition = { path = "../atlas-proposition", optional = true }
+atlas-composition = { path = "../atlas-composition", optional = true }
+atlas-specdecode = { path = "../atlas-specdecode", optional = true }
+atlas-foundry = { path = "../atlas-foundry", optional = true }
+atlas-formula = { path = "../atlas-formula", optional = true }
+serde = { workspace = true, features = ["derive"] }
+serde_json = { workspace = true }
+schemars = { workspace = true }
+sha2 = { workspace = true }
+hex = { workspace = true }
+
+[dev-dependencies]
+atlas-semantic = { path = "../atlas-semantic" }
+atlas-role = { path = "../atlas-role" }

@@ -1,0 +1,73 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "ExecutionRecord": {
+      "description": "一条实际执行记录。",
+      "properties": {
+        "arm_id": {
+          "description": "对应的实验臂 id。",
+          "type": "string"
+        },
+        "samples": {
+          "description": "实际样本数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "seed": {
+          "description": "实际随机化种子。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "statistic": {
+          "description": "该记录报告的是哪个统计量。",
+          "type": "string"
+        },
+        "unit": {
+          "description": "单位。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "value": {
+          "description": "统计量值；取不到时为 `None`（记 missing，不补 0）。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "arm_id",
+        "samples",
+        "seed",
+        "statistic"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "实际执行集合。",
+  "properties": {
+    "executed": {
+      "default": [],
+      "description": "执行记录。",
+      "items": {
+        "$ref": "#/definitions/ExecutionRecord"
+      },
+      "type": "array"
+    },
+    "reported_statistics": {
+      "default": [],
+      "description": "调用方声明「本次报告了哪些统计量」，用于发现事后改端点。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    }
+  },
+  "title": "ExecutionSet",
+  "type": "object"
+}

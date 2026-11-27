@@ -1,0 +1,74 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "Grade": {
+      "description": "可算性分级。",
+      "oneOf": [
+        {
+          "description": "只凭 KA0/KA1 声明即可算。",
+          "enum": [
+            "computable_from_ka0_ka1"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "需要 L1/L2/L5 的后端产物。",
+          "enum": [
+            "needs_backend"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "数学上不可判定 / 不可识别。",
+          "enum": [
+            "undetermined"
+          ],
+          "type": "string"
+        }
+      ]
+    }
+  },
+  "description": "可算性分级产物（`atlas.computability_grade/1`）。",
+  "properties": {
+    "already_computed": {
+      "description": "只到 KA0/KA1 时已算出的部分。",
+      "type": "string"
+    },
+    "grade": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Grade"
+        }
+      ],
+      "description": "分级。"
+    },
+    "reason": {
+      "description": "分级理由。",
+      "type": "string"
+    },
+    "required_level": {
+      "description": "`needs_backend` 时必填的所需级别。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "固定为 [`crate::SCHEMA_COMPUTABILITY_GRADE`]。",
+      "type": "string"
+    },
+    "term": {
+      "description": "被分级的项（如 `empirical_rademacher`）。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "already_computed",
+    "grade",
+    "reason",
+    "schema",
+    "term"
+  ],
+  "title": "ComputabilityGrade",
+  "type": "object"
+}

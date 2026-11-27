@@ -1,0 +1,265 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "Issue": {
+      "description": "一条具名问题/计划缺陷：`code` + 位置 + 解锁条件。缺什么必须说得出名字。",
+      "properties": {
+        "code": {
+          "description": "机器可读码：`unregistered_operation` / `deferred_by_budget` / `missing_cost` / `cycle` / `needs_backend` / `no_evidence` / ……",
+          "type": "string"
+        },
+        "message": {
+          "description": "说明。",
+          "type": "string"
+        },
+        "path": {
+          "description": "出问题的位置（`steps[eval_a].inputs[out]` 这类可寻址路径）。",
+          "type": "string"
+        },
+        "unlock": {
+          "description": "解锁条件：补什么才能让这一步成立。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "path",
+        "unlock"
+      ],
+      "type": "object"
+    },
+    "PlanEdge": {
+      "description": "计划里的一条依赖边。",
+      "properties": {
+        "from": {
+          "description": "上游步骤 id。",
+          "type": "string"
+        },
+        "port": {
+          "description": "下游消费该边的端口。",
+          "type": "string"
+        },
+        "state": {
+          "description": "该边状态；plan 阶段一律 `unexecuted`（计划不执行任何东西）。",
+          "type": "string"
+        },
+        "to": {
+          "description": "下游步骤 id。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "from",
+        "port",
+        "state",
+        "to"
+      ],
+      "type": "object"
+    },
+    "PlanStep": {
+      "description": "计划里的一条已解析步骤。",
+      "properties": {
+        "catalog_availability": {
+          "description": "operation 在目录里的可用性实测（`ready` / `not_ready` / `absent`）。",
+          "type": "string"
+        },
+        "cost": {
+          "additionalProperties": {
+            "format": "double",
+            "type": "number"
+          },
+          "default": {},
+          "description": "声明成本；预算声明了某维度而这里缺该维度 ⇒ 记 `missing_cost`，不假设免费。",
+          "type": "object"
+        },
+        "depth": {
+          "description": "拓扑深度（0 = 无上游依赖）；不可定序（成环）时为 `None` 并具名原因。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "id": {
+          "description": "步骤 id。",
+          "type": "string"
+        },
+        "inputs": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {},
+          "description": "端口绑定（来源引用原样保留）。",
+          "type": "object"
+        },
+        "issues": {
+          "default": [],
+          "description": "本步骤的具名缺陷。",
+          "items": {
+            "$ref": "#/definitions/Issue"
+          },
+          "type": "array"
+        },
+        "operation": {
+          "description": "引用的 operation id（原样保留，即便未注册）。",
+          "type": "string"
+        },
+        "predicted": {
+          "description": "计划阶段的预测；永不作为证据。"
+        },
+        "required": {
+          "default": false,
+          "description": "是否为必需步骤（沿用问题声明）。",
+          "type": "boolean"
+        },
+        "required_evidence": {
+          "description": "要求的证据等级。",
+          "type": "string"
+        },
+        "serves": {
+          "description": "本步骤服务的未知量。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "status": {
+          "description": "步骤状态：`planned` / `deferred` / `unregistered_operation` / `needs_backend` / `invalid_binding`。",
+          "type": "string"
+        },
+        "stop_condition": {
+          "description": "停止条件。",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "catalog_availability",
+        "id",
+        "operation",
+        "required_evidence",
+        "status"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "计划（`atlas.inquiry_plan/1`）。",
+  "properties": {
+    "catalog_operations": {
+      "description": "目录条目数（可核对「引用的是真目录，不是内置名单」）。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "catalog_origin": {
+      "description": "目录来源（`registered_catalog` / `declared`）。",
+      "type": "string"
+    },
+    "declared_cost": {
+      "additionalProperties": {
+        "format": "double",
+        "type": "number"
+      },
+      "default": {},
+      "description": "计划层声明成本合计。",
+      "type": "object"
+    },
+    "deferred_steps": {
+      "description": "被预算截断的步骤。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "edges": {
+      "description": "依赖边。",
+      "items": {
+        "$ref": "#/definitions/PlanEdge"
+      },
+      "type": "array"
+    },
+    "evidence_note": {
+      "description": "证据义务声明：计划里的预测不是证据。",
+      "type": "string"
+    },
+    "execution": {
+      "description": "执行状态：计划本身从不执行任何东西。",
+      "type": "string"
+    },
+    "inquiry": {
+      "description": "所属问题 id。",
+      "type": "string"
+    },
+    "issues": {
+      "default": [],
+      "description": "计划层缺陷。",
+      "items": {
+        "$ref": "#/definitions/Issue"
+      },
+      "type": "array"
+    },
+    "meta": {
+      "additionalProperties": true,
+      "default": {},
+      "description": "自由补充。",
+      "type": "object"
+    },
+    "schema": {
+      "description": "契约标识。",
+      "type": "string"
+    },
+    "status": {
+      "description": "计划状态：`planned` / `partial` / `needs_backend` / `undetermined`。",
+      "type": "string"
+    },
+    "steps": {
+      "description": "已解析步骤（含被预算挡掉的；定义不因预算缩小）。",
+      "items": {
+        "$ref": "#/definitions/PlanStep"
+      },
+      "type": "array"
+    },
+    "unknown_cost_dimensions": {
+      "default": [],
+      "description": "存在未知成本的资源维度（有维度但某些步骤没给成本）。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "unregistered_operations": {
+      "description": "未注册的 operation（点名，不静默替换）。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "unserved_unknowns": {
+      "description": "没有步骤服务的未知量（点名缺哪条边）。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "catalog_operations",
+    "catalog_origin",
+    "deferred_steps",
+    "edges",
+    "evidence_note",
+    "execution",
+    "inquiry",
+    "schema",
+    "status",
+    "steps",
+    "unregistered_operations",
+    "unserved_unknowns"
+  ],
+  "title": "InquiryPlan",
+  "type": "object"
+}

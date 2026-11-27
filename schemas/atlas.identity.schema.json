@@ -1,0 +1,123 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "IdentityPart": {
+      "description": "一个分片身份。",
+      "properties": {
+        "algorithm": {
+          "description": "算法。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "digest": {
+          "description": "摘要。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "issues": {
+          "default": [],
+          "description": "具名问题。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "name": {
+          "description": "分片名。",
+          "type": "string"
+        },
+        "strength": {
+          "description": "强度档位。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "strength"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "一个身份（`atlas.identity/1`）。",
+  "properties": {
+    "algorithm": {
+      "description": "摘要算法。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "applicability": {
+      "description": "适用域。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "basis": {
+      "description": "依据：`computed` / `declared` / `extracted` / `name_only` / `missing`。",
+      "type": "string"
+    },
+    "digest": {
+      "description": "摘要文本（原样保留）。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "issues": {
+      "default": [],
+      "description": "具名问题（强度降级、路径找不到……）。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "kind": {
+      "description": "对象种类。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "parts": {
+      "default": [],
+      "description": "分片身份。",
+      "items": {
+        "$ref": "#/definitions/IdentityPart"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "description": "契约标识。",
+      "type": "string"
+    },
+    "source": {
+      "description": "来源（文档 id + 路径）。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "strength": {
+      "description": "强度档位。",
+      "type": "string"
+    },
+    "subject": {
+      "description": "subject 名。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "basis",
+    "schema",
+    "strength",
+    "subject"
+  ],
+  "title": "Identity",
+  "type": "object"
+}

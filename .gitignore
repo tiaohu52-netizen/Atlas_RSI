@@ -1,0 +1,55 @@
+# Cargo 构建产物和可选的本地 target 链接
+target/
+/target
+target-win/
+.atlas-bin/
+
+# 本地 Agent 依赖
+
+# —— Python 缓存与虚拟环境 ——
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+.venv/
+venv/
+
+# 模型权重由运行者指定位置
+# 注意：atlas_runtime/fixtures/ 下的小型 GGUF 夹具是测试资产，**要**入库，故不全局排除 *.gguf
+
+# —— 本地实验产物 ——
+# 历史快照已从索引移除（文件保留在磁盘）；work/ 不再入库。
+work/
+
+# —— 崩溃转储（core.175469 等）——
+# 只匹配数字后缀的转储；core.py 是源码，不能被 core.* 一并忽略。
+core.[0-9]*
+
+# —— 系统与编辑器 ——
+.DS_Store
+.idea/
+.vscode/
+.codeartsdoer/
+.security/
+.dsh-project-memory/
+.zwork/
+*.swp
+*~
+
+# 实验与研究使用的构建缓存
+.triton/
+cargo_target_*/
+*.o
+*.bc
+*.rlib
+*.rmeta
+
+# —— 运行时状态 ——
+*.lock
+# 但依赖清单不是运行时状态：Cargo.lock 必须入库，否则干净检出无法复算验收 ——
+# 没有 lock 时 cargo 从索引重新解析，会选到需要 edition2024 的新版本，本机 cargo 1.75 直接建不起来。
+!Cargo.lock
+.sqlite-maintenance.lock

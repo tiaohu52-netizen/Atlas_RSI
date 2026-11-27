@@ -1,0 +1,21 @@
+[package]
+name = "atlas-structure"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "IR 模型描述 + 开放结构模式 → 对象与角色标注；识别只读数据流结构，不读名字（设计 §2.5 / §2.6 / §4 pattern）"
+
+# 依赖纪律与 atlas-role 一致：只有 serde / serde_json / schemars / thiserror，
+# 外加零语义的叶子工具 atlas-digest（sha256 惯用法，无传递领域依赖）。
+# **不依赖 atlas-formula**：公式语言是 IR 的表达式子语言（设计 §1.1），
+# 若本 crate 反过来依赖它，识别路径就会被编译器的算子名单绑住——那正是 §2.5 要拆的东西。
+[dependencies]
+atlas-digest = { path = "../atlas-digest" }
+serde = { workspace = true }
+serde_json = { workspace = true }
+schemars = { workspace = true }
+thiserror = { workspace = true }
+
+[dev-dependencies]
+atlas-assembly = { path = "../atlas-assembly" }

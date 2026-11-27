@@ -1,0 +1,84 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "RowAlignment": {
+      "description": "显式声明两份矩阵逐行配对，并由样本 ID 验证行语义一致。",
+      "properties": {
+        "declaration": {
+          "description": "必须明确为 `same_sample_ids_same_order`。",
+          "type": "string"
+        },
+        "left_sample_ids": {
+          "description": "左侧矩阵每一行对应的样本 ID。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "right_sample_ids": {
+          "description": "右侧矩阵每一行对应的样本 ID。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "declaration",
+        "left_sample_ids",
+        "right_sample_ids"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "需要比较的两份激活矩阵及行对齐声明。",
+  "properties": {
+    "left": {
+      "description": "左侧矩阵，行是样本，列是特征。",
+      "items": {
+        "items": {
+          "format": "double",
+          "type": "number"
+        },
+        "type": "array"
+      },
+      "type": "array"
+    },
+    "provenance": {
+      "description": "输入来源声明；不得暗示未发生的模型采集。",
+      "type": "string"
+    },
+    "right": {
+      "description": "右侧矩阵，行是样本，列是特征。",
+      "items": {
+        "items": {
+          "format": "double",
+          "type": "number"
+        },
+        "type": "array"
+      },
+      "type": "array"
+    },
+    "row_alignment": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/RowAlignment"
+        }
+      ],
+      "description": "显式行对齐信息。"
+    },
+    "schema": {
+      "description": "schema 标识。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "left",
+    "provenance",
+    "right",
+    "row_alignment",
+    "schema"
+  ],
+  "title": "ActivationComparisonInput",
+  "type": "object"
+}

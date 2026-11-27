@@ -1,0 +1,81 @@
+{
+  "schema": "atlas.model_spec/1",
+  "meta": {
+    "id": "causal_head",
+    "version": "1",
+    "seed": 20261109,
+    "generator_version": "model_foundry/1",
+    "tolerances": {
+      "zero_abs": 1e-06,
+      "oracle_abs": 0.0001,
+      "spectrum_abs": 1e-06
+    },
+    "description": "2 层 dense Llama 家族；layer0 的 V/O 清零（死头），layer1 保留（活头）。同一 seed 与 null 规格共享其余权重。"
+  },
+  "architecture": {
+    "blocks": [
+      {
+        "kind": "dense",
+        "d_model": 32,
+        "heads": 4,
+        "kv_heads": 4,
+        "norm_kind": "rmsnorm",
+        "norm_placement": "pre",
+        "attention_kind": "mha",
+        "activation": "silu",
+        "mlp_ratio": 2.0
+      },
+      {
+        "kind": "dense",
+        "d_model": 32,
+        "heads": 4,
+        "kv_heads": 4,
+        "norm_kind": "rmsnorm",
+        "norm_placement": "pre",
+        "attention_kind": "mha",
+        "activation": "silu",
+        "mlp_ratio": 2.0
+      }
+    ],
+    "vocab_size": 64,
+    "ctx_len": 32,
+    "tie_embeddings": false,
+    "lm_head_bias": false
+  },
+  "weights": {
+    "rules": [
+      {
+        "target": "*norm.weight",
+        "dist": "constant",
+        "params": {
+          "value": 1.0
+        }
+      },
+      {
+        "target": "*",
+        "dist": "normal",
+        "params": {
+          "std": 0.02
+        }
+      }
+    ],
+    "default_dist": "normal",
+    "default_params": {
+      "std": 0.02
+    }
+  },
+  "planted": {
+    "structures": [
+      {
+        "kind": "dead_attention",
+        "location": "layer0",
+        "params": {
+          "zero": [
+            "v_proj.weight",
+            "o_proj.weight"
+          ]
+        }
+      }
+    ]
+  }
+}

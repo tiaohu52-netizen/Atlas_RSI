@@ -1,0 +1,19 @@
+[package]
+name = "atlas-krylov"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Krylov 子空间迭代的谱收敛界：CG 的 A-范数误差界，GMRES 诚实 undetermined；零模型、零 payload"
+
+[features]
+default = ["schema"]
+schema = ["dep:schemars"]
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+schemars = { workspace = true, optional = true }
+
+[dev-dependencies]
+serde_json = { workspace = true }

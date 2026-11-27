@@ -1,0 +1,15 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "可算性分级请求（`atlas.computability_grade_request/1`）。",
+  "properties": {
+    "term": {
+      "description": "被分级的项（如 `empirical_rademacher`）。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "term"
+  ],
+  "title": "ComputabilityGradeRequest",
+  "type": "object"
+}

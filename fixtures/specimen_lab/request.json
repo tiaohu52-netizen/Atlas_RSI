@@ -1,0 +1,22 @@
+{
+  "schema": "atlas.specimen_lab_request/1",
+  "provenance": "Atlas specimen lab; synthetic causal attention and two-pass routing, independent planted spectra. No pretrained-model claim.",
+  "arena": {"rounds": 4, "candidates_per_round": 2, "max_protocol_units_per_arm": 100000, "absolute_tolerance": 1e-8, "calibration_z": 1.96},
+  "theories": {
+    "sources": ["formula partial_transport(local: scalar, joint: scalar) -> scalar = (local + joint) / 2.0"],
+    "definitions": [{"theory":"partial_transport", "target":"physical_edit_delta", "formula":"partial_transport", "arguments":["local_only","binding_transport"]}]
+  },
+  "cases": [
+    {"case_id":"dev-a","cohort":"attention","split":"dev","specimen":{"family":"attention","parameters":{"input":[1,-1,1],"query":[[0,0],[0.9802581434685472,0],[0,0],[0.9802581434685472,0]],"key":[[1,0],[-1,0]],"value":[[1,0],[2,0]],"readout":[[1,0],[1,0],[1,0],[1,0]],"position":2,"edit_head":0,"edit_coordinate":0,"edit_delta":1,"parameter_dtype":"f64","abs_tolerance":1e-12}}},
+    {"case_id":"dev-m1","cohort":"spectrum","split":"dev","specimen":{"family":"median","parameters":{"spectrum":[1,2,6,20],"median_rule":"median_mean","programs":["mean_abs","top_eigen","spectral_mean","median_upper","median_mean"]}}},
+    {"case_id":"dev-b","cohort":"attention","split":"dev","specimen":{"family":"attention","parameters":{"input":[-1,1,1,1],"query":[[0,0],[0.5,0]],"key":[[1,0]],"value":[[2,0]],"readout":[[1,0],[1,0]],"position":3,"edit_head":1,"edit_coordinate":0,"edit_delta":0.75,"parameter_dtype":"f64","abs_tolerance":1e-12}}},
+    {"case_id":"dev-m2","cohort":"spectrum","split":"dev","specimen":{"family":"median","parameters":{"spectrum":[0,3,7,23],"median_rule":"median_mean","programs":["mean_abs","top_eigen","spectral_mean","median_upper","median_mean"]}}},
+    {"case_id":"dev-m3","cohort":"spectrum","split":"dev","specimen":{"family":"median","parameters":{"spectrum":[-3,1,4,24],"median_rule":"median_mean","programs":["mean_abs","top_eigen","spectral_mean","median_upper","median_mean"]}}},
+    {"case_id":"dev-m4","cohort":"spectrum","split":"dev","specimen":{"family":"median","parameters":{"spectrum":[0,4,8,21],"median_rule":"median_mean","programs":["mean_abs","top_eigen","spectral_mean","median_upper","median_mean"]}}},
+    {"case_id":"old-singleton","cohort":"attention","split":"regression","specimen":{"family":"attention","parameters":{"input":[-1,1,1],"query":[[0,0],[0.5,0]],"key":[[1,0],[-1,0]],"value":[[1,0],[2,0]],"readout":[[1,0],[1,0]],"position":2,"edit_head":0,"edit_coordinate":0,"edit_delta":1,"parameter_dtype":"f64","abs_tolerance":1e-12}}},
+    {"case_id":"new-spectrum","cohort":"spectrum","split":"sealed","specimen":{"family":"median","parameters":{"spectrum":[-2,1,8,30],"median_rule":"median_mean","programs":["mean_abs","top_eigen","spectral_mean","median_upper","median_mean"]}}},
+    {"case_id":"new-twins","cohort":"attention","split":"sealed","specimen":{"family":"attention","parameters":{"input":[1,-1,1,1,-1],"query":[[0.1,0],[0.8,0]],"key":[[-1,0]],"value":[[1.5,0]],"readout":[[1,0],[2,0]],"position":3,"edit_head":0,"edit_coordinate":0,"edit_delta":0.5,"parameter_dtype":"f64","abs_tolerance":1e-12}}},
+    {"case_id":"new-loop-crossing","cohort":"unseen-routing","split":"sealed","specimen":{"family":"routing","parameters":{"input":1.0,"shared_weight":1.0,"weight_delta":2.0,"expert_weights":[1.0,4.0],"threshold":3.0,"base_version":1,"edited_version":2,"tolerance":0.0}}},
+    {"case_id":"new-loop-stays","cohort":"unseen-routing","split":"sealed","specimen":{"family":"routing","parameters":{"input":0.5,"shared_weight":1.0,"weight_delta":2.0,"expert_weights":[1.0,4.0],"threshold":3.0,"base_version":1,"edited_version":2,"tolerance":0.0}}}
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "规划阈值；全部可被 CLI 覆盖。",
+  "properties": {
+    "budget": {
+      "description": "最多选几座桥。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "cka_floor": {
+      "description": "可接桥的最低 CKA；低于它只能记为 `needs_probe`。",
+      "format": "double",
+      "type": "number"
+    },
+    "min_tap": {
+      "description": "big tap 的最早允许层；0 是 embedding，不携带上下文。",
+      "format": "int32",
+      "type": "integer"
+    },
+    "path_floor": {
+      "description": "供给方向与 A/B 路径的 cos 下限；低于它禁止直通。",
+      "format": "double",
+      "type": "number"
+    },
+    "path_veto_floor": {
+      "description": "低于该 cos 直接判 `excluded`（方向与理想轨迹相反且幅度大）。",
+      "format": "double",
+      "type": "number"
+    },
+    "probe_floor": {
+      "description": "低于该 CKA 直接判 `excluded`，连探针都不值得。",
+      "format": "double",
+      "type": "number"
+    },
+    "sensitivity_floors": {
+      "description": "敏感度分析使用的 CKA 门限序列；由调用方显式给出。",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": "array"
+    },
+    "top": {
+      "description": "输出候选上限。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "budget",
+    "cka_floor",
+    "min_tap",
+    "path_floor",
+    "path_veto_floor",
+    "probe_floor",
+    "sensitivity_floors",
+    "top"
+  ],
+  "title": "FusionThresholds",
+  "type": "object"
+}

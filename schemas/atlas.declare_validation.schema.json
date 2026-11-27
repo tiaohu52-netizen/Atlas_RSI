@@ -1,0 +1,193 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "Reading": {
+      "anyOf": [
+        {
+          "description": "数值。",
+          "format": "double",
+          "type": "number"
+        },
+        {
+          "description": "文本。",
+          "type": "string"
+        },
+        {
+          "description": "布尔。",
+          "type": "boolean"
+        }
+      ],
+      "description": "读数：数值、文本或布尔。声明验证里既有「命中数 ≥ 期望」的计数， 也有「契约 id 必须相同」的文本比较，不能强行都当数值。"
+    },
+    "ValidationCounts": {
+      "description": "报告计数。",
+      "properties": {
+        "mismatch": {
+          "description": "不符数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "models": {
+          "description": "模型数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "needs_backend": {
+          "default": 0,
+          "description": "需后端数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "recovered": {
+          "description": "回收数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "rows": {
+          "description": "行数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "undetermined": {
+          "description": "未判定数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "mismatch",
+        "models",
+        "recovered",
+        "rows",
+        "undetermined"
+      ],
+      "type": "object"
+    },
+    "ValidationRow": {
+      "description": "一行回收判定。",
+      "properties": {
+        "comparison": {
+          "default": "exact",
+          "description": "比较方式：`exact`（默认，|差| ≤ 容差）、`at_least`（measured ≥ reference）、 `identity`（两侧必须完全相同）。",
+          "type": "string"
+        },
+        "location": {
+          "description": "量所在位置（模型 / 张量 / target）。",
+          "type": "string"
+        },
+        "measured": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Reading"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Atlas 测得值；未判定行可以没有测量。"
+        },
+        "provenance": {
+          "default": null,
+          "description": "证据指针；至少要有 spec_digest。"
+        },
+        "quantity": {
+          "description": "被比较的量。",
+          "type": "string"
+        },
+        "reason": {
+          "default": null,
+          "description": "未判定原因。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reference": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Reading"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "独立参照值；未判定行可以没有参照。"
+        },
+        "status": {
+          "description": "`recovered` / `mismatch` / `undetermined` / `needs_backend`。",
+          "type": "string"
+        },
+        "tolerance": {
+          "default": null,
+          "description": "判定容差（绝对）；`exact` 比较使用，未判定行可以没有。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "tolerance_source": {
+          "default": null,
+          "description": "容差来源（规格里的路径）；未判定行可以没有。",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "location",
+        "quantity",
+        "status"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "`atlas.foundry_math_validation/1` 与 `atlas.foundry_declare_validation/1` 根对象。",
+  "properties": {
+    "counts": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ValidationCounts"
+        }
+      ],
+      "description": "计数。"
+    },
+    "generator": {
+      "description": "产者脚本。",
+      "type": "string"
+    },
+    "generator_version": {
+      "description": "产者版本。",
+      "type": "string"
+    },
+    "rows": {
+      "description": "逐行判定。",
+      "items": {
+        "$ref": "#/definitions/ValidationRow"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "description": "格式版本。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "counts",
+    "generator",
+    "generator_version",
+    "rows",
+    "schema"
+  ],
+  "title": "ValidationReport",
+  "type": "object"
+}

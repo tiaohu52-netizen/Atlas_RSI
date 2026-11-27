@@ -1,0 +1,38 @@
+{
+  "id": "inspect-signed-sum",
+  "goal": "构造一个带条件分支的模型，观察求和前的张量及最终输出",
+  "budget": 2,
+  "steps": [
+    {
+      "id": "compose",
+      "kind": "worker",
+      "request": {
+        "op": "onnx_model",
+        "intermediates": 2,
+        "definition": {
+          "irVersion": "8",
+          "opsetImport": [{"version": "13"}],
+          "graph": {
+            "name": "signed sum",
+            "input": [
+              {"name": "values", "type": {"tensorType": {"elemType": 11, "shape": {"dim": [{"dimValue": "2"}]}}}},
+              {"name": "switch", "type": {"tensorType": {"elemType": 9, "shape": {"dim": [{"dimValue": "2"}]}}}}
+            ],
+            "node": [
+              {"opType": "Neg", "input": ["values"], "output": ["negated"]},
+              {"opType": "Where", "input": ["switch", "values", "negated"], "output": ["selected"]},
+              {"opType": "ReduceSum", "input": ["selected"], "output": ["sum"], "attribute": [{"name": "keepdims", "i": "0", "type": "INT"}]}
+            ],
+            "output": [{"name": "sum", "type": {"tensorType": {"elemType": 11, "shape": {}}}}]
+          }
+        }
+      }
+    },
+    {
+      "id": "observe",
+      "kind": "worker",
+      "request": {"op": "explore_model", "id": "signed-sum-observations", "trials": 24},
+      "bindings": {"model": {"kind": "step", "step": "compose", "schema": "application/json", "pointer": "/model"}}
+    }
+  ]
+}

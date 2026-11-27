@@ -1,0 +1,44 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "请求（输入端口 `atlas.mg_request/1`）。",
+  "properties": {
+    "cycle": {
+      "description": "循环类型（`v` / `w`，缺省 `v`）。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "kappa": {
+      "description": "条件数 `κ`。",
+      "format": "double",
+      "type": "number"
+    },
+    "n": {
+      "description": "未知量规模 `n`。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "smoother_factor": {
+      "description": "光滑算子的收敛因子 `μ`（缺省不报平滑性质）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "smoothing_constant": {
+      "description": "光滑常数 `C`。",
+      "format": "double",
+      "type": "number"
+    }
+  },
+  "required": [
+    "kappa",
+    "n",
+    "smoothing_constant"
+  ],
+  "title": "MgRequest",
+  "type": "object"
+}

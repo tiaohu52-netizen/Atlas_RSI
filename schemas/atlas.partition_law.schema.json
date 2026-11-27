@@ -1,0 +1,56 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": true,
+  "description": "Normalized log-probability law over a measured partition (`atlas.partition_law/1`).",
+  "properties": {
+    "labels": {
+      "default": [],
+      "description": "Ordered partition labels.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "log_probabilities": {
+      "default": [],
+      "description": "Normalized log probabilities per row.",
+      "items": {
+        "items": {
+          "format": "double",
+          "type": "number"
+        },
+        "type": "array"
+      },
+      "type": "array"
+    },
+    "partition_sha256": {
+      "default": "",
+      "description": "Partition definition digest.",
+      "type": "string"
+    },
+    "row_shape": {
+      "default": [],
+      "description": "Row shape.",
+      "items": {
+        "format": "uint",
+        "minimum": 0.0,
+        "type": "integer"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "description": "Contract schema ID (`atlas.partition_law/1`).",
+      "type": "string"
+    },
+    "subject": {
+      "default": "",
+      "description": "Subject digest linking back to `PartitionOdds`.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema"
+  ],
+  "title": "PartitionLaw",
+  "type": "object"
+}

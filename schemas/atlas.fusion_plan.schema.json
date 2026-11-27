@@ -1,0 +1,668 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "BridgeCandidate": {
+      "description": "单座桥的结构候选。",
+      "properties": {
+        "big_tap": {
+          "description": "big 读取 tap。",
+          "format": "int32",
+          "type": "integer"
+        },
+        "cka": {
+          "description": "该配对的 CKA。",
+          "format": "double",
+          "type": "number"
+        },
+        "downstream_deficit_share": {
+          "description": "下游不可达欠能占比（不加几何折扣）。",
+          "format": "double",
+          "type": "number"
+        },
+        "interface": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/InterfaceClass"
+            }
+          ],
+          "description": "接口函数类建议。"
+        },
+        "marginal_reach_frac": {
+          "description": "相对 LoRA-only 的结构增量。",
+          "format": "double",
+          "type": "number"
+        },
+        "matched_deficit_share": {
+          "description": "该桥位自身的欠能覆盖（同层、按供给与 CKA 折算）。",
+          "format": "double",
+          "type": "number"
+        },
+        "reasons": {
+          "description": "理由。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "role_share": {
+          "additionalProperties": {
+            "format": "double",
+            "type": "number"
+          },
+          "description": "覆盖欠能的角色构成（占总目标能量）。",
+          "type": "object"
+        },
+        "small_layer": {
+          "description": "small 注入层。",
+          "format": "int32",
+          "type": "integer"
+        },
+        "status": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/CandidateStatus"
+            }
+          ],
+          "description": "判定状态。"
+        },
+        "supply_path_cos": {
+          "description": "big 累计响应与路径的 cos。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "supply_share": {
+          "additionalProperties": {
+            "format": "double",
+            "type": "number"
+          },
+          "description": "big tap 的累计角色供给份额。",
+          "type": "object"
+        },
+        "union_reach_frac": {
+          "description": "LoRA ∪ 桥 的结构上限。",
+          "format": "double",
+          "type": "number"
+        },
+        "weighted_reach_frac": {
+          "description": "按供给份额与 CKA 折算的期望覆盖。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "big_tap",
+        "cka",
+        "downstream_deficit_share",
+        "interface",
+        "marginal_reach_frac",
+        "matched_deficit_share",
+        "reasons",
+        "role_share",
+        "small_layer",
+        "status",
+        "supply_share",
+        "union_reach_frac",
+        "weighted_reach_frac"
+      ],
+      "type": "object"
+    },
+    "CandidateStatus": {
+      "description": "候选状态。",
+      "oneOf": [
+        {
+          "description": "几何与路径都过门。",
+          "enum": [
+            "eligible"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "结构上可行，但缺测量或路径需要翻转/非线性接口。",
+          "enum": [
+            "needs_probe"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "几何或路径明确不允许。",
+          "enum": [
+            "excluded"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "FusionAssumptions": {
+      "description": "规划写入的阈值快照。",
+      "properties": {
+        "budget": {
+          "description": "桥预算。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "cka_floor": {
+          "description": "可接桥的最低 CKA。",
+          "format": "double",
+          "type": "number"
+        },
+        "min_tap": {
+          "description": "big tap 最早允许层。",
+          "format": "int32",
+          "type": "integer"
+        },
+        "path_floor": {
+          "description": "路径方向下限。",
+          "format": "double",
+          "type": "number"
+        },
+        "path_veto_floor": {
+          "description": "路径方向否决线。",
+          "format": "double",
+          "type": "number"
+        },
+        "probe_floor": {
+          "description": "低于该 CKA 直接排除。",
+          "format": "double",
+          "type": "number"
+        },
+        "reach_basis": {
+          "description": "覆盖口径：`downstream_unreachable_target`。",
+          "type": "string"
+        },
+        "supply_basis": {
+          "description": "供给份额的累计口径：`layers_0_to_tap`。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "budget",
+        "cka_floor",
+        "min_tap",
+        "path_floor",
+        "path_veto_floor",
+        "probe_floor",
+        "reach_basis",
+        "supply_basis"
+      ],
+      "type": "object"
+    },
+    "FusionModel": {
+      "description": "单个模型的场摘要。",
+      "properties": {
+        "deficit_frac": {
+          "description": "LoRA 够不到的能量占比。",
+          "format": "double",
+          "type": "number"
+        },
+        "id": {
+          "description": "模型 spec。",
+          "type": "string"
+        },
+        "lora_reach_frac": {
+          "description": "LoRA 结构掩码覆盖的能量占比。",
+          "format": "double",
+          "type": "number"
+        },
+        "n_layers": {
+          "description": "层数（不含 embed）。",
+          "format": "int32",
+          "type": "integer"
+        },
+        "target_energy_total": {
+          "description": "目标能量总量。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "deficit_frac",
+        "id",
+        "lora_reach_frac",
+        "n_layers",
+        "target_energy_total"
+      ],
+      "type": "object"
+    },
+    "InterfaceClass": {
+      "description": "接口函数类建议；只由结构条件推导，不含训练收益。",
+      "oneOf": [
+        {
+          "description": "门控残差即可：覆盖欠能只落在可被 LoRA 覆盖的角色上，且路径不反。",
+          "enum": [
+            "gated_residual"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "因果 cross-attention：欠能落在 SSM/embed 等状态介导的角色上。",
+          "enum": [
+            "causal_cross_attention"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "角色条件 cross-attention：多个角色/方向冲突，需要按 token 与角色选择。",
+          "enum": [
+            "role_conditioned_cross_attention"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "Possibility": {
+      "description": "可能性汇总。",
+      "properties": {
+        "conditional_reach_frac": {
+          "description": "仅缺路径/几何确认的最大覆盖。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "conditional_site": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/SiteRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "条件最优桥位。"
+        },
+        "deficit_by_role": {
+          "additionalProperties": {
+            "format": "double",
+            "type": "number"
+          },
+          "description": "欠能的角色构成。",
+          "type": "object"
+        },
+        "deficit_frac": {
+          "description": "不可达欠能总量占比。",
+          "format": "double",
+          "type": "number"
+        },
+        "gate_pass_reach_frac": {
+          "description": "所有门都过的最大覆盖。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "gate_pass_site": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/SiteRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "门内最优桥位。"
+        },
+        "lora_reach_frac": {
+          "description": "LoRA-only 达到的覆盖。",
+          "format": "double",
+          "type": "number"
+        },
+        "max_structural_reach_frac": {
+          "description": "结构上可达的最大覆盖（含 needs_probe）。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "max_structural_site": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/SiteRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "最大结构覆盖对应的桥位。"
+        }
+      },
+      "required": [
+        "deficit_by_role",
+        "deficit_frac",
+        "lora_reach_frac"
+      ],
+      "type": "object"
+    },
+    "RegionCell": {
+      "description": "逐 (层, 角色) 的区域读数。",
+      "properties": {
+        "bridge_covered": {
+          "description": "是否被选中的桥在结构上覆盖（仅层 >= 桥位、且角色不可被 LoRA 覆盖的格子）。",
+          "type": "boolean"
+        },
+        "deficit_energy": {
+          "description": "LoRA 够不到的目标能量（绝对值）。",
+          "format": "double",
+          "type": "number"
+        },
+        "deficit_share": {
+          "description": "欠能占该模型总量的比例。",
+          "format": "double",
+          "type": "number"
+        },
+        "layer": {
+          "description": "层；embed 为 -1。",
+          "format": "int32",
+          "type": "integer"
+        },
+        "path_cos": {
+          "description": "响应与 A/B 路径的能量加权 cos；未测为 null。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "reach_lora": {
+          "description": "LoRA 结构掩码覆盖的目标能量比例。",
+          "format": "double",
+          "type": "number"
+        },
+        "response_share": {
+          "description": "响应能量占该模型总量的比例。",
+          "format": "double",
+          "type": "number"
+        },
+        "role": {
+          "description": "角色。",
+          "type": "string"
+        },
+        "target_energy": {
+          "description": "目标能量（绝对值）。",
+          "format": "double",
+          "type": "number"
+        },
+        "target_share": {
+          "description": "目标能量占该模型总量的比例。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "bridge_covered",
+        "deficit_energy",
+        "deficit_share",
+        "layer",
+        "reach_lora",
+        "response_share",
+        "role",
+        "target_energy",
+        "target_share"
+      ],
+      "type": "object"
+    },
+    "SelectedBridge": {
+      "description": "选中桥。",
+      "properties": {
+        "big_tap": {
+          "description": "big 读取 tap。",
+          "format": "int32",
+          "type": "integer"
+        },
+        "cka": {
+          "description": "CKA。",
+          "format": "double",
+          "type": "number"
+        },
+        "interface": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/InterfaceClass"
+            }
+          ],
+          "description": "接口函数类。"
+        },
+        "newly_covered_share": {
+          "description": "该步新增的覆盖（占总目标能量）。",
+          "format": "double",
+          "type": "number"
+        },
+        "role_share": {
+          "additionalProperties": {
+            "format": "double",
+            "type": "number"
+          },
+          "description": "覆盖的角色构成。",
+          "type": "object"
+        },
+        "small_layer": {
+          "description": "small 注入层。",
+          "format": "int32",
+          "type": "integer"
+        },
+        "supply_path_cos": {
+          "description": "big 累计路径 cos。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "union_reach_frac": {
+          "description": "该步后的结构上限。",
+          "format": "double",
+          "type": "number"
+        },
+        "weighted_reach_frac": {
+          "description": "该步后的期望覆盖。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "big_tap",
+        "cka",
+        "interface",
+        "newly_covered_share",
+        "role_share",
+        "small_layer",
+        "union_reach_frac",
+        "weighted_reach_frac"
+      ],
+      "type": "object"
+    },
+    "SensitivityRow": {
+      "description": "CKA 门限敏感度的一行。",
+      "properties": {
+        "best_site": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/SiteRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "该门限下最大结构覆盖对应的桥位。"
+        },
+        "cka_floor": {
+          "description": "该行使用的 CKA 下限。",
+          "format": "double",
+          "type": "number"
+        },
+        "n_candidates": {
+          "description": "过线的桥位数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "union_reach_frac": {
+          "description": "最大结构覆盖。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "cka_floor",
+        "n_candidates"
+      ],
+      "type": "object"
+    },
+    "SiteRef": {
+      "description": "桥位引用。",
+      "properties": {
+        "big_tap": {
+          "description": "big 读取 tap。",
+          "format": "int32",
+          "type": "integer"
+        },
+        "cka": {
+          "description": "该配对的 CKA。",
+          "format": "double",
+          "type": "number"
+        },
+        "marginal_reach_frac": {
+          "description": "结构上最多能多覆盖的欠能占比。",
+          "format": "double",
+          "type": "number"
+        },
+        "small_layer": {
+          "description": "small 注入层。",
+          "format": "int32",
+          "type": "integer"
+        },
+        "status": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/CandidateStatus"
+            }
+          ],
+          "description": "判定状态。"
+        }
+      },
+      "required": [
+        "big_tap",
+        "cka",
+        "marginal_reach_frac",
+        "small_layer",
+        "status"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "`atlas.fusion.plan/1` 顶层产物。",
+  "properties": {
+    "assumptions": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/FusionAssumptions"
+        }
+      ],
+      "description": "阈值快照。"
+    },
+    "big": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/FusionModel"
+        }
+      ],
+      "description": "big 模型摘要。"
+    },
+    "candidates": {
+      "description": "结构候选（按状态与覆盖排序）。",
+      "items": {
+        "$ref": "#/definitions/BridgeCandidate"
+      },
+      "type": "array"
+    },
+    "corpus": {
+      "description": "语料 id。",
+      "type": "string"
+    },
+    "created_at": {
+      "description": "创建时间（ISO 8601）。",
+      "type": "string"
+    },
+    "missing_measurements": {
+      "description": "还缺的测量。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "possibility": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Possibility"
+        }
+      ],
+      "description": "可能性边界。"
+    },
+    "regions": {
+      "description": "逐区域读数。",
+      "items": {
+        "$ref": "#/definitions/RegionCell"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "description": "schema 标识。",
+      "type": "string"
+    },
+    "selected": {
+      "description": "预算内选中的桥。",
+      "items": {
+        "$ref": "#/definitions/SelectedBridge"
+      },
+      "type": "array"
+    },
+    "sensitivity": {
+      "description": "CKA 门限敏感度。",
+      "items": {
+        "$ref": "#/definitions/SensitivityRow"
+      },
+      "type": "array"
+    },
+    "small": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/FusionModel"
+        }
+      ],
+      "description": "small 模型摘要。"
+    },
+    "why": {
+      "description": "人话理由。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "assumptions",
+    "big",
+    "candidates",
+    "corpus",
+    "created_at",
+    "missing_measurements",
+    "possibility",
+    "regions",
+    "schema",
+    "selected",
+    "sensitivity",
+    "small",
+    "why"
+  ],
+  "title": "FusionPlan",
+  "type": "object"
+}

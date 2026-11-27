@@ -1,0 +1,321 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "AccessLevelGap": {
+      "description": "演算缺口：缺什么、补什么。",
+      "properties": {
+        "detail": {
+          "description": "说明。",
+          "type": "string"
+        },
+        "edge": {
+          "description": "具体位置或名称。",
+          "type": "string"
+        },
+        "kind": {
+          "description": "`undeclared_level` / `missing_surface` / `schema_not_producible` / `unidentifiable`。",
+          "type": "string"
+        },
+        "unlock": {
+          "description": "解锁条件。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "detail",
+        "edge",
+        "kind",
+        "unlock"
+      ],
+      "type": "object"
+    },
+    "CapabilityRequestFragment": {
+      "description": "`atlas.capability_request/1` 片段（结构兼容；真实 verdict 属 capability.negotiate）。",
+      "properties": {
+        "id": {
+          "description": "协商 id。",
+          "type": "string"
+        },
+        "meta": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "自由补充。",
+          "type": "object"
+        },
+        "question": {
+          "description": "关联问题。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "schema": {
+          "description": "固定为 `atlas.capability_request/1`。",
+          "type": "string"
+        },
+        "surfaces": {
+          "default": [],
+          "description": "声明的访问面清单（status 已归一化）。",
+          "items": {
+            "$ref": "#/definitions/FragmentSurface"
+          },
+          "type": "array"
+        },
+        "targets": {
+          "default": [],
+          "description": "目标量清单。",
+          "items": {
+            "$ref": "#/definitions/FragmentTarget"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "schema"
+      ],
+      "type": "object"
+    },
+    "FragmentSurface": {
+      "description": "片段访问面。",
+      "properties": {
+        "evidence_grades": {
+          "default": [],
+          "description": "证据等级名单。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "origin": {
+          "description": "声明者。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "status": {
+          "description": "归一化后的状态。",
+          "type": "string"
+        },
+        "surface": {
+          "description": "面名。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "status",
+        "surface"
+      ],
+      "type": "object"
+    },
+    "FragmentTarget": {
+      "description": "片段目标量。",
+      "properties": {
+        "identifiability": {
+          "description": "可识别性声明。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "quantity": {
+          "description": "量名。",
+          "type": "string"
+        },
+        "required_surfaces": {
+          "default": [],
+          "description": "需要的访问面。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "requires_model_access": {
+          "description": "是否需要触达模型。",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "quantity"
+      ],
+      "type": "object"
+    },
+    "LevelVerdict": {
+      "description": "单层级的可答性结论。",
+      "properties": {
+        "blocked_schemas": {
+          "default": [],
+          "description": "声明了但因不可用而阻塞的 schema。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "evidence_ceiling": {
+          "description": "该层级能达到的最高证据等级；无则 `none`。",
+          "type": "string"
+        },
+        "gaps": {
+          "default": [],
+          "description": "具名缺口。",
+          "items": {
+            "$ref": "#/definitions/AccessLevelGap"
+          },
+          "type": "array"
+        },
+        "implies": {
+          "default": [],
+          "description": "该层级隐含的更低层级（回显）。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "level": {
+          "description": "层级名（原样回显）。",
+          "type": "string"
+        },
+        "producible_schemas": {
+          "default": [],
+          "description": "该层级实际可产的 schema；不可用时为空。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "status": {
+          "description": "归一化后的状态（`available` → `ready`）。",
+          "type": "string"
+        },
+        "surface": {
+          "description": "capability 面名（层级 → 面名）。",
+          "type": "string"
+        },
+        "usable": {
+          "description": "是否可用。",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "evidence_ceiling",
+        "level",
+        "status",
+        "surface",
+        "usable"
+      ],
+      "type": "object"
+    },
+    "TargetVerdict": {
+      "description": "单目标量的可答性结论。",
+      "properties": {
+        "evidence_ceiling": {
+          "description": "证据天花板。",
+          "type": "string"
+        },
+        "explanation": {
+          "description": "人话解释。",
+          "type": "string"
+        },
+        "gaps": {
+          "default": [],
+          "description": "具名缺口。",
+          "items": {
+            "$ref": "#/definitions/AccessLevelGap"
+          },
+          "type": "array"
+        },
+        "producible_schemas": {
+          "default": [],
+          "description": "实际可产的 schema。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "quantity": {
+          "description": "量名（原样回显）。",
+          "type": "string"
+        },
+        "required_level": {
+          "description": "需要的最低访问层级。",
+          "type": "string"
+        },
+        "status": {
+          "description": "`answerable` / `partial` / `undetermined` / `needs_backend`。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "evidence_ceiling",
+        "explanation",
+        "quantity",
+        "required_level",
+        "status"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "访问层级演算报告（`atlas.access_level_report/1`）。",
+  "properties": {
+    "capability_request": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/CapabilityRequestFragment"
+        }
+      ],
+      "description": "喂给 `capability.negotiate` 的片段。"
+    },
+    "id": {
+      "description": "报告 id。",
+      "type": "string"
+    },
+    "levels": {
+      "default": [],
+      "description": "逐层级结论。",
+      "items": {
+        "$ref": "#/definitions/LevelVerdict"
+      },
+      "type": "array"
+    },
+    "non_authorities": {
+      "default": [],
+      "description": "本产物不主张什么。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "provenance": {
+      "description": "来源。"
+    },
+    "schema": {
+      "description": "产物 schema 标识。",
+      "type": "string"
+    },
+    "status": {
+      "description": "整体状态。",
+      "type": "string"
+    },
+    "targets": {
+      "default": [],
+      "description": "逐目标量结论。",
+      "items": {
+        "$ref": "#/definitions/TargetVerdict"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "capability_request",
+    "id",
+    "provenance",
+    "schema",
+    "status"
+  ],
+  "title": "AccessLevelReport",
+  "type": "object"
+}

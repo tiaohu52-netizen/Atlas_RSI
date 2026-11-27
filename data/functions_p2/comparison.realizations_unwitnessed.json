@@ -1,0 +1,91 @@
+{
+  "schema": "atlas.comparison/1",
+  "id": "comparison.8385df25f169486f",
+  "attempted_operation": "atlas.compare.equal_within_tolerance",
+  "left": {
+    "artifact": "work/functions_p2/realization_a.result.json",
+    "output": "o.coordinate.share",
+    "identity": {
+      "quantity": "coordinate_share",
+      "pathway": "",
+      "scope": "n/a",
+      "unit": "ratio",
+      "estimator": "atlas.ratio",
+      "model": "M",
+      "corpus": "D"
+    },
+    "value": 0.6
+  },
+  "right": {
+    "artifact": "work/functions_p2/realization_b.result.json",
+    "output": "o.coordinate.share",
+    "identity": {
+      "quantity": "coordinate_share",
+      "pathway": "",
+      "scope": "n/a",
+      "unit": "ratio",
+      "estimator": "atlas.ratio",
+      "model": "M",
+      "corpus": "D"
+    },
+    "value": 0.8
+  },
+  "relation": {
+    "relation": "equal_within_tolerance",
+    "domain": "同一架构两个参数抽取的坐标可表示份额（未见证）",
+    "tolerance": 0.05,
+    "meta": {}
+  },
+  "execution_status": "undetermined",
+  "payload_kind": "point",
+  "relation_outcome": "undetermined",
+  "transport_candidate": "not_required",
+  "transport_validation": "not_applicable",
+  "reason": "跨产物比较缺少身份见证；同名引用不能当成同一个对象",
+  "unexplained": [
+    "model 两侧都写作 `M`，但缺少一侧的身份见证；同名引用不能当成同一个对象",
+    "corpus 两侧都写作 `D`，但缺少一侧的身份见证；同名引用不能当成同一个对象"
+  ],
+  "provenance": {
+    "produced_by": "atlas compute compare",
+    "argv": [
+      "work/functions_p2/realization_a.result.json",
+      "--left-output",
+      "o.coordinate.share",
+      "work/functions_p2/realization_b.result.json",
+      "--right-output",
+      "o.coordinate.share",
+      "--relation",
+      "equal_within_tolerance",
+      "--tolerance",
+      "0.05",
+      "--domain",
+      "同一架构两个参数抽取的坐标可表示份额（未见证）"
+    ],
+    "generated_at_unix": 1793206180,
+    "meta": {
+      "derivation": {
+        "method": "atlas.compute.compare",
+        "left": {
+          "artifact": "work/functions_p2/realization_a.result.json",
+          "output": "o.coordinate.share",
+          "value": 0.6
+        },
+        "right": {
+          "artifact": "work/functions_p2/realization_b.result.json",
+          "output": "o.coordinate.share",
+          "value": 0.8
+        },
+        "relation": "equal_within_tolerance",
+        "tolerance": 0.05,
+        "domain": "同一架构两个参数抽取的坐标可表示份额（未见证）"
+      },
+      "claim_boundary": {
+        "level": "l3",
+        "statement": "比较只覆盖两侧已登记读数在声明的关系与领域内的结论；不重新测量，也不把差值外推到其他 scope/estimator",
+        "domain": "同一架构两个参数抽取的坐标可表示份额（未见证）"
+      }
+    }
+  },
+  "meta": {}
+}

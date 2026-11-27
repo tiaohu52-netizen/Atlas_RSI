@@ -1,0 +1,80 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "`atlas.improvement_verdict/1` 根对象：四元组门控裁定。",
+  "properties": {
+    "authority": {
+      "description": "权威：永远是 `proposal`（外部执行留外部）。",
+      "type": "string"
+    },
+    "missing": {
+      "description": "缺失的需求。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "proposal": {
+      "description": "被裁定的提案 id。",
+      "type": "string"
+    },
+    "provenance": {
+      "description": "四元组 provenance：出处。",
+      "type": "string"
+    },
+    "reference": {
+      "description": "四元组 reference：证据指针汇总。",
+      "type": "string"
+    },
+    "refuted": {
+      "description": "被反驳的需求。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "requirements": {
+      "description": "提案的证据需求（嵌入使规则可独立复算分区）。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "satisfied": {
+      "description": "满足的需求。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "description": "格式版本。",
+      "type": "string"
+    },
+    "uncertainty": {
+      "description": "四元组 uncertainty：裁判误收率界（调用方声明，原样保留；缺 = 未知）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "value": {
+      "description": "四元组 value：裁定（[`IMPROVEMENT_VERDICTS`] 之一，由证据三态重算）。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "authority",
+    "missing",
+    "proposal",
+    "provenance",
+    "reference",
+    "refuted",
+    "requirements",
+    "satisfied",
+    "schema",
+    "value"
+  ],
+  "title": "ImprovementVerdict",
+  "type": "object"
+}

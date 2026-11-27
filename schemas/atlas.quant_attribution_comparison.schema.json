@@ -1,0 +1,16 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": true,
+  "description": "Quantization audit, attribution, or logit carrier payload.",
+  "properties": {
+    "schema": {
+      "description": "Contract schema ID.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema"
+  ],
+  "title": "WeightsWorkerPayload",
+  "type": "object"
+}

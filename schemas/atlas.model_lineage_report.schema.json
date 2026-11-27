@@ -1,0 +1,226 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "AppliedEdit": {
+      "properties": {
+        "after": {
+          "type": "string"
+        },
+        "before": {
+          "type": "string"
+        },
+        "delta_frobenius": {
+          "format": "double",
+          "type": "number"
+        },
+        "drift_tolerance": {
+          "format": "double",
+          "type": "number"
+        },
+        "dtype": {
+          "type": "string"
+        },
+        "input_measurement": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "program": {
+          "type": "string"
+        },
+        "projected_within_tolerance": {
+          "type": "boolean"
+        },
+        "protected_rows": {
+          "items": {
+            "$ref": "#/definitions/MeasuredDrift"
+          },
+          "type": "array"
+        },
+        "target": {
+          "type": "string"
+        },
+        "within_tolerance": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "after",
+        "before",
+        "delta_frobenius",
+        "drift_tolerance",
+        "dtype",
+        "program",
+        "projected_within_tolerance",
+        "protected_rows",
+        "target",
+        "within_tolerance"
+      ],
+      "type": "object"
+    },
+    "MeasuredDrift": {
+      "properties": {
+        "constraint": {
+          "type": "string"
+        },
+        "value": {
+          "description": "L2 norm of the actual stored update applied to each protected input row.",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "constraint",
+        "value"
+      ],
+      "type": "object"
+    },
+    "ModelRef": {
+      "properties": {
+        "digest": {
+          "description": "Digest of the model manifest in the task's content-addressed store.",
+          "type": "string"
+        },
+        "schema": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "digest",
+        "schema"
+      ],
+      "type": "object"
+    },
+    "ModelVersion": {
+      "properties": {
+        "backend": {
+          "description": "Backend-defined architecture and execution semantics.",
+          "type": "string"
+        },
+        "configuration": true,
+        "edit": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/AppliedEdit"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "parent": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/ModelRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "schema": {
+          "type": "string"
+        },
+        "tensors": {
+          "additionalProperties": {
+            "$ref": "#/definitions/TensorRef"
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "backend",
+        "configuration",
+        "schema",
+        "tensors"
+      ],
+      "type": "object"
+    },
+    "TensorRef": {
+      "description": "一个张量地址；不含载荷本身。",
+      "properties": {
+        "digest": {
+          "description": "载荷摘要；没有摘要就无法证明读的是同一份数据。",
+          "type": "string"
+        },
+        "dtype": {
+          "description": "元素类型（开放词表，如 `f32` / `bf16` / `int64`）。",
+          "type": "string"
+        },
+        "frame": {
+          "description": "坐标帧身份。",
+          "type": "string"
+        },
+        "key": {
+          "description": "容器内的张量名。",
+          "type": "string"
+        },
+        "meta": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "自由补充（分片、offset、gauge 提示……）。",
+          "type": "object"
+        },
+        "shape": {
+          "description": "形状；维度语义由 `frame` 与宿主产物解释，Atlas 不猜。",
+          "items": {
+            "format": "uint64",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "source": {
+          "description": "载荷容器定位符（safetensors / blob / store key / 任意）。",
+          "type": "string"
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Unit"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "单位；与承载它的输入或端口单位一致，不做隐式换算。"
+        }
+      },
+      "required": [
+        "digest",
+        "dtype",
+        "frame",
+        "key",
+        "shape",
+        "source"
+      ],
+      "type": "object"
+    },
+    "Unit": {
+      "type": "string"
+    }
+  },
+  "description": "Lineage report: every manifest from the chain root to the requested version.",
+  "properties": {
+    "schema": {
+      "type": "string"
+    },
+    "value": {
+      "description": "Manifests ordered root first, requested version last.",
+      "items": {
+        "$ref": "#/definitions/ModelVersion"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema",
+    "value"
+  ],
+  "title": "ModelLineageReport",
+  "type": "object"
+}

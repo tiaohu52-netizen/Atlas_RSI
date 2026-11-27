@@ -1,0 +1,29 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "界差距请求（`atlas.bound_gap_request/1`）。",
+  "properties": {
+    "bound_value": {
+      "description": "界值（L2；`null` = 未产出）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "measured_gap": {
+      "description": "实测泛化差（L1；`null` = 未产出）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "vacuous": {
+      "default": false,
+      "description": "界是否空泛。",
+      "type": "boolean"
+    }
+  },
+  "title": "BoundGapRequest",
+  "type": "object"
+}

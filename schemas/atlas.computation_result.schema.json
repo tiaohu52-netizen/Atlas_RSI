@@ -1,0 +1,966 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "BackendStatus": {
+      "type": "string"
+    },
+    "ClaimBoundary": {
+      "description": "结论边界：明确这条结果最多支持到哪一级 claim。",
+      "properties": {
+        "level": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Level"
+            }
+          ],
+          "description": "L1 / L2 / L3 / unknown。"
+        },
+        "statement": {
+          "description": "面向消费方的边界说明。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "level",
+        "statement"
+      ],
+      "type": "object"
+    },
+    "ComputeStatus": {
+      "type": "string"
+    },
+    "Derivation": {
+      "description": "一条轻量、可回放的解释闭包。",
+      "properties": {
+        "claim_boundary": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/ClaimBoundary"
+            }
+          ],
+          "description": "这条结果允许支持的 claim 边界。"
+        },
+        "inputs": {
+          "default": [],
+          "description": "回放所需的直接输入快照。",
+          "items": {
+            "$ref": "#/definitions/DerivationInput"
+          },
+          "type": "array"
+        },
+        "local_formulas_digest": {
+          "description": "本次求值用到的本地公式源摘要（`sha256:<hex>`）；没有本地公式时省略。\n\n结果不复制公式源全文：原文在计算包里，两者合起来可复算； 摘要让「这条读数是不是用那份公式算的」可以被独立核对。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "method": {
+          "description": "可执行算子及参数的稳定 JSON 表示。",
+          "type": "string"
+        },
+        "provenance": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/DerivationProvenance"
+            }
+          ],
+          "description": "计算来源定位。"
+        },
+        "reference": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Reference"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "L3 裁定参照（若声明）。"
+        },
+        "uncertainty": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Uncertainty"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "值的不确定性（若声明）。"
+        },
+        "value": {
+          "description": "该派生声明对应的输出值；不可用时为空。"
+        }
+      },
+      "required": [
+        "claim_boundary",
+        "method",
+        "provenance"
+      ],
+      "type": "object"
+    },
+    "DerivationInput": {
+      "description": "可回放的一个直接派生输入。",
+      "properties": {
+        "id": {
+          "description": "输入在 method 中的稳定定位（`input:<id>` 或 `node:<id>:<port>`）。",
+          "type": "string"
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Unit"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "输入单位。"
+        },
+        "value": {
+          "description": "回放时使用的值；缺失值不会被补成 0。"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    },
+    "DerivationProvenance": {
+      "description": "派生声明的 provenance。",
+      "properties": {
+        "computation": {
+          "description": "计算包 id。",
+          "type": "string"
+        },
+        "evaluator": {
+          "description": "求值器或后端身份。",
+          "type": "string"
+        },
+        "node": {
+          "description": "产出该值的节点 id。",
+          "type": "string"
+        },
+        "port": {
+          "description": "产出该值的端口。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "computation",
+        "evaluator",
+        "node",
+        "port"
+      ],
+      "type": "object"
+    },
+    "EvaluationProvenance": {
+      "description": "求值溯源：实际算了哪些节点、哪些交出去了。",
+      "properties": {
+        "elapsed_ms": {
+          "description": "实际耗时（毫秒）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "evaluator": {
+          "description": "执行器名（如 `atlas.internal`）。",
+          "type": "string"
+        },
+        "meta": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "自由补充。",
+          "type": "object"
+        },
+        "needs_backend": {
+          "default": [],
+          "description": "需要外部后端的节点（按 DAG 顺序）。",
+          "items": {
+            "$ref": "#/definitions/NeedsBackend"
+          },
+          "type": "array"
+        },
+        "nodes_evaluated": {
+          "default": 0,
+          "description": "内部求值器实际执行（且产出值）的节点数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "nodes_total": {
+          "default": 0,
+          "description": "DAG 里的节点总数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "receipt": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/ExecutionReceipt"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "外部执行回执；缺失表示结果未被独立执行见证。"
+        }
+      },
+      "type": "object"
+    },
+    "ExecutionReceipt": {
+      "description": "外部执行一次尝试的可核验回执。\n\n这些字段不是“后端自述”的装饰：合并器只有在回执明确声明独立执行并绑定 到本次计算包、输入和输出时，才把结果记为独立佐证。缺回执仍可保留数值， 但只能标记为 unverified。",
+      "properties": {
+        "attempt": {
+          "description": "一次执行尝试的 nonce 或不可复用 id。",
+          "type": "string"
+        },
+        "backend": {
+          "description": "后端或传输实现的稳定身份。",
+          "type": "string"
+        },
+        "computation": {
+          "description": "计算包身份。",
+          "type": "string"
+        },
+        "independent": {
+          "description": "是否声明为独立执行；false 不能作为独立佐证。",
+          "type": "boolean"
+        },
+        "inputs_digest": {
+          "description": "外部执行实际消费的 resolved input 摘要。",
+          "type": "string"
+        },
+        "meta": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "自由补充（签名、证明系统版本等）。",
+          "type": "object"
+        },
+        "outputs_digest": {
+          "description": "外部回传载荷摘要。",
+          "type": "string"
+        },
+        "request_digest": {
+          "description": "本次 dispatch / shard 请求的内容摘要。",
+          "type": "string"
+        },
+        "shard": {
+          "description": "分片身份；整包执行时为空。",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "attempt",
+        "backend",
+        "computation",
+        "independent",
+        "inputs_digest",
+        "outputs_digest",
+        "request_digest"
+      ],
+      "type": "object"
+    },
+    "Level": {
+      "type": "string"
+    },
+    "NeedsBackend": {
+      "description": "一个需要外部能力的节点：整包算术里的哪一段要交出去。",
+      "properties": {
+        "already_computed": {
+          "description": "已经算出的部分（上游节点 / 直接输入），延迟状态不折叠已完成的算术。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "node": {
+          "description": "节点 id。",
+          "type": "string"
+        },
+        "op": {
+          "description": "算子名。",
+          "type": "string"
+        },
+        "ports": {
+          "default": [],
+          "description": "该节点的输出端口名。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "reason": {
+          "description": "为什么内部求值器不接。",
+          "type": "string"
+        },
+        "unlock": {
+          "description": "补什么才能继续：缺的能力 / 数据 / 上游值。空 = 未说明，结果自洽性检查会拒绝。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "node",
+        "op",
+        "reason"
+      ],
+      "type": "object"
+    },
+    "NullBandEntry": {
+      "description": "匹配零假设带里的一臂。",
+      "properties": {
+        "mean": {
+          "description": "均值。",
+          "format": "double",
+          "type": "number"
+        },
+        "n": {
+          "description": "样本数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "sd": {
+          "description": "标准差。",
+          "format": "double",
+          "type": "number"
+        },
+        "source": {
+          "default": "",
+          "description": "这一臂的来源 / 冻结口径。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "mean",
+        "n",
+        "sd"
+      ],
+      "type": "object"
+    },
+    "OutputResult": {
+      "description": "一个节点的输出算出了什么。测量身份逐字段回显，结果可以单独被消费。",
+      "properties": {
+        "condition": {
+          "description": "条件输入 id。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "corpus": {
+          "description": "语料输入 id。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "derivation": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Derivation"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "生产方可附带用于回放的派生过程。"
+        },
+        "estimator": {
+          "description": "估计器 / 口径名。",
+          "type": "string"
+        },
+        "frame": {
+          "description": "回显声明的坐标帧。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "id": {
+          "description": "回显的输出 id。",
+          "type": "string"
+        },
+        "kind": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/ValueKind"
+            }
+          ],
+          "default": "point",
+          "description": "解形态；默认 `point`，因此旧的 `value` 语义不变。"
+        },
+        "level": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Level"
+            }
+          ],
+          "default": "unknown",
+          "description": "回显节点级别。"
+        },
+        "max": {
+          "description": "区间上界（`kind=interval`）。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "meta": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "自由补充。",
+          "type": "object"
+        },
+        "min": {
+          "description": "区间下界（`kind=interval`）。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "model": {
+          "description": "模型输入 id。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "pathway": {
+          "default": "",
+          "description": "通路。",
+          "type": "string"
+        },
+        "quantity": {
+          "description": "量名。",
+          "type": "string"
+        },
+        "reason": {
+          "description": "非 `ok` 的原因；`ok` 时只有 `kind=region` 允许有原因。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reference": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Reference"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "回显裁定参照（若有）。"
+        },
+        "scope": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Scope"
+            }
+          ],
+          "default": "n/a",
+          "description": "作用域。"
+        },
+        "status": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/BackendStatus"
+            }
+          ],
+          "description": "状态。"
+        },
+        "task": {
+          "description": "回显声明的任务对象 id。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "uncertainty": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Uncertainty"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "回显不确定性（若有）。"
+        },
+        "undetermined": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Undetermined"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "不能下结论时的类型化记录；与 `status` 非 `ok` 配套。"
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Unit"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "单位；`ok` 时必须给出且等于声明单位。"
+        },
+        "value": {
+          "description": "点值；只有 `ok` 且 `kind=point` 允许出现。"
+        },
+        "values": {
+          "description": "集合元素（`kind=set`）或锥生成元（`kind=cone`）；其余形态必须为空。",
+          "items": true,
+          "type": "array"
+        },
+        "variable": {
+          "description": "变量输入 id。",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "estimator",
+        "id",
+        "quantity",
+        "status"
+      ],
+      "type": "object"
+    },
+    "Reference": {
+      "description": "一条 L3 裁定的参照。缺失参照不是「默认 0」，而是 `undetermined`。",
+      "oneOf": [
+        {
+          "description": "训练前基线。",
+          "properties": {
+            "kind": {
+              "enum": [
+                "baseline"
+              ],
+              "type": "string"
+            },
+            "source": {
+              "description": "来源 / 冻结口径。",
+              "type": "string"
+            },
+            "unit": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/Unit"
+                }
+              ],
+              "description": "单位；必须等于被裁定的值。"
+            },
+            "value": {
+              "description": "参照值。",
+              "format": "double",
+              "type": "number"
+            }
+          },
+          "required": [
+            "kind",
+            "source",
+            "unit",
+            "value"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "同口径实测参照。",
+          "properties": {
+            "kind": {
+              "enum": [
+                "measured"
+              ],
+              "type": "string"
+            },
+            "source": {
+              "description": "来源 / 可复跑命令。",
+              "type": "string"
+            },
+            "unit": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/Unit"
+                }
+              ],
+              "description": "单位。"
+            },
+            "value": {
+              "description": "参照值。",
+              "format": "double",
+              "type": "number"
+            }
+          },
+          "required": [
+            "kind",
+            "source",
+            "unit",
+            "value"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "理想参照（零训练构造、冻结在 t=0）。",
+          "properties": {
+            "kind": {
+              "enum": [
+                "ideal"
+              ],
+              "type": "string"
+            },
+            "source": {
+              "description": "构造口径。",
+              "type": "string"
+            },
+            "unit": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/Unit"
+                }
+              ],
+              "description": "单位。"
+            },
+            "value": {
+              "description": "参照值。",
+              "format": "double",
+              "type": "number"
+            }
+          },
+          "required": [
+            "kind",
+            "source",
+            "unit",
+            "value"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "匹配零假设带：按臂给 mean / sd / n。",
+          "properties": {
+            "arms": {
+              "additionalProperties": {
+                "$ref": "#/definitions/NullBandEntry"
+              },
+              "description": "臂名 → 带。",
+              "type": "object"
+            },
+            "kind": {
+              "enum": [
+                "null_band"
+              ],
+              "type": "string"
+            },
+            "source": {
+              "description": "冻结口径 / 多 seed 来源。",
+              "type": "string"
+            },
+            "unit": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/Unit"
+                }
+              ],
+              "description": "单位。"
+            }
+          },
+          "required": [
+            "arms",
+            "kind",
+            "source",
+            "unit"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "外部参照：Atlas 不认识其结构，但不丢。",
+          "properties": {
+            "kind": {
+              "enum": [
+                "external"
+              ],
+              "type": "string"
+            },
+            "meta": {
+              "additionalProperties": true,
+              "default": {},
+              "description": "自由补充。",
+              "type": "object"
+            },
+            "source": {
+              "description": "来源 / 定位符。",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "source"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "Scope": {
+      "type": "string"
+    },
+    "Uncertainty": {
+      "description": "不确定性的估计口径。",
+      "oneOf": [
+        {
+          "description": "标准差。",
+          "properties": {
+            "kind": {
+              "enum": [
+                "sd"
+              ],
+              "type": "string"
+            },
+            "method": {
+              "description": "估计方法。",
+              "type": "string"
+            },
+            "n": {
+              "description": "样本数。",
+              "format": "uint64",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "unit": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/Unit"
+                }
+              ],
+              "description": "单位；必须等于值单位。"
+            },
+            "value": {
+              "description": "标准差。",
+              "format": "double",
+              "type": "number"
+            }
+          },
+          "required": [
+            "kind",
+            "method",
+            "n",
+            "unit",
+            "value"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "区间。",
+          "properties": {
+            "high": {
+              "description": "上界。",
+              "format": "double",
+              "type": "number"
+            },
+            "kind": {
+              "enum": [
+                "interval"
+              ],
+              "type": "string"
+            },
+            "level": {
+              "description": "置信水平（0–1）。",
+              "format": "double",
+              "type": "number"
+            },
+            "low": {
+              "description": "下界。",
+              "format": "double",
+              "type": "number"
+            },
+            "method": {
+              "description": "估计方法。",
+              "type": "string"
+            },
+            "unit": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/Unit"
+                }
+              ],
+              "description": "单位。"
+            }
+          },
+          "required": [
+            "high",
+            "kind",
+            "level",
+            "low",
+            "method",
+            "unit"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "分位点。",
+          "properties": {
+            "kind": {
+              "enum": [
+                "quantiles"
+              ],
+              "type": "string"
+            },
+            "method": {
+              "description": "估计方法。",
+              "type": "string"
+            },
+            "unit": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/Unit"
+                }
+              ],
+              "description": "单位。"
+            },
+            "values": {
+              "additionalProperties": {
+                "format": "double",
+                "type": "number"
+              },
+              "description": "分位名（如 `p05`）→ 值。",
+              "type": "object"
+            }
+          },
+          "required": [
+            "kind",
+            "method",
+            "unit",
+            "values"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "外部不确定性：结构不归 Atlas 解释，但不丢。",
+          "properties": {
+            "kind": {
+              "enum": [
+                "external"
+              ],
+              "type": "string"
+            },
+            "meta": {
+              "additionalProperties": true,
+              "default": {},
+              "description": "自由补充。",
+              "type": "object"
+            },
+            "source": {
+              "description": "来源 / 定位符。",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "source"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "Undetermined": {
+      "description": "不能下结论时的类型化记录。",
+      "properties": {
+        "missing": {
+          "default": [],
+          "description": "缺了哪些输入 / 参照 / 测量。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "reason": {
+          "description": "为什么不能下结论。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "reason"
+      ],
+      "type": "object"
+    },
+    "Unit": {
+      "type": "string"
+    },
+    "ValueKind": {
+      "type": "string"
+    }
+  },
+  "description": "`atlas.computation_result/2`：一盘算术的求值结果。",
+  "properties": {
+    "computation": {
+      "description": "回显的计算包 id。",
+      "type": "string"
+    },
+    "meta": {
+      "additionalProperties": true,
+      "default": {},
+      "description": "自由补充。",
+      "type": "object"
+    },
+    "outputs": {
+      "description": "逐输出结果（顺序与计算包一致）。",
+      "items": {
+        "$ref": "#/definitions/OutputResult"
+      },
+      "type": "array"
+    },
+    "provenance": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/EvaluationProvenance"
+        }
+      ],
+      "default": {
+        "meta": {},
+        "needs_backend": [],
+        "nodes_evaluated": 0,
+        "nodes_total": 0
+      },
+      "description": "求值溯源。"
+    },
+    "schema": {
+      "description": "schema 标识（必须是 `atlas.computation_result/2`）。",
+      "type": "string"
+    },
+    "status": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ComputeStatus"
+        }
+      ],
+      "description": "整包状态。"
+    }
+  },
+  "required": [
+    "computation",
+    "outputs",
+    "schema",
+    "status"
+  ],
+  "title": "ComputationResult",
+  "type": "object"
+}

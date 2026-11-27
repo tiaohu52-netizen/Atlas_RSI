@@ -1,0 +1,76 @@
+// 学习理论界公式（K8 接入）。
+//
+// 这里是**纯公式数据**：VC / Massart / 范数 Rademacher / PAC-Bayes / 稳定性 /
+// Fano / Le Cam / NFL / VC 维上界 / 泛化差写成公式，由通用求值器执行，
+// Rust 侧没有逐算子分支。
+//
+// 单位：样本量、维数、类大小在界公式里是**纯数字**（`scalar`）——它们与对数项相加，
+// 带 `count` 会让 `count + 无量纲` 在类型层不成立；`x_max` 带元素单位 `u`；
+// KL / 互信息按仓库既有的 `kl` 公式口径记 `scalar`（`kl` 公式返回 `scalar`，不引入 `nat` 标签，
+// 因为 `nat` 与无量纲字面量相加会被类型检查拒绝）。
+//
+// 不在公式语言里的部分（如实登记，不冒充已登记）：
+// - 可算性分级（`computable_from_KA0_KA1` / `needs_backend` / `undetermined`）：
+//   是声明数据的分级判定，不是数值公式；
+// - 界空泛标记（`vacuous`）：是条件判定；
+// - `d_vc > 2n`、`kl = ∞`、`λ = 0`、`β_TV > 1`、`M < 2` 的域外分支：
+//   由 `atlas-learning` 产出 `undetermined` / `missing`，公式只表达定义域内的数学。
+
+/// VC 一致收敛界 `ε_VC = sqrt((8/n)(d_VC(ln(2e·n/d_VC) + 1) + ln(4/δ)))`。
+/// `ln(2e·x) = ln(2x) + 1`，避免在公式里引入 `e` 的具名常量。
+formula learn_vc_bound(n: scalar, d_vc: scalar, delta: ratio) -> scalar =
+  sqrt(8.0 / n * (d_vc * (log(2.0 * n / d_vc) + 1.0) + log(4.0 / delta)))
+
+/// Massart 有限类 Rademacher 上界 `R_n(F) ≤ c·sqrt(2 ln(2N) / n)`（两尾联合界形式）。
+///
+/// **修正记录（2026-11-08，K83 接入时发现）**：原登记为 `c·sqrt(2 ln N/n)`，
+/// 对一般有限类**不是**上界：`N=2, n=2`、`F={(1,1),(1,-1)}`、`c=1` 的精确
+/// Rademacher 复杂度为 `1.0`，而 `sqrt(2 ln 2/2) = 0.8326 < 1.0`（精确枚举，
+/// K83 §7 实测 60/300 随机违反）。两尾联合界要求 `ln(2N)`；修正后 0 违反。
+formula learn_massart_rademacher_bound(num_hypotheses: scalar, c: ratio, n: scalar) -> ratio =
+  c * sqrt(2.0 * log(2.0 * num_hypotheses) / n)
+
+/// 范数 Rademacher 上界 `R_n(F) ≤ B·X_max/sqrt(n)`（Khintchine–Kahane）。
+formula learn_norm_rademacher_bound<u>(b: ratio, x_max: u, n: scalar) -> u =
+  b * x_max / sqrt(n)
+
+/// 标量高斯 KL 散度 `KL(Q‖P)`，`Q=N(μ,σ²)`、`P=N(μ0,σ0²)`（口径同既有 `kl` 公式）。
+///
+/// **修正记录（2026-11-12，T1 审查）**：log 项原写作 `log(σ0²/σ2)`，是正确值
+/// `0.5·log(σ0²/σ2)` 的 2 倍；同分布（KL=0）时该项恰为 0，原 oracle 因此掩盖了偏差。
+formula learn_kl_gaussian<u>(mu: u, sigma2: u*u, mu0: u, sigma0_2: u*u) -> scalar =
+  (sigma2 + (mu - mu0) * (mu - mu0)) / (2.0 * sigma0_2) - 0.5 + 0.5 * log(sigma0_2 / sigma2)
+
+/// PAC-Bayes 界 `sqrt((KL(Q‖P) + ln(2n/δ))/(2n))`。
+formula learn_pac_bayes_bound(n: scalar, kl: scalar, delta: ratio) -> ratio =
+  sqrt((kl + log(2.0 * n / delta)) / (2.0 * n))
+
+/// λ-正则 ERM 的一致稳定性系数 `β ≤ L²/(λn)`。
+formula learn_stability_beta(lipschitz: ratio, lambda: ratio, n: scalar) -> ratio =
+  lipschitz * lipschitz / (lambda * n)
+
+/// 一致稳定性界 `R ≤ R_hat + 2β + (4nβ + L_max)·sqrt(ln(1/δ)/(2n))`。
+formula learn_stability_bound(
+  lipschitz: ratio, lambda: ratio, n: scalar, l_max: ratio, delta: ratio
+) -> ratio =
+  2.0 * learn_stability_beta(lipschitz, lambda, n) +
+  (4.0 * n * learn_stability_beta(lipschitz, lambda, n) + l_max) *
+  sqrt(log(1.0 / delta) / (2.0 * n))
+
+/// Fano 极小极大下界 `P_e ≥ 1 − (I(X;J) + 1)/ln M`。
+formula learn_fano_lower_bound(num_hypotheses: scalar, mutual_info: scalar) -> ratio =
+  1.0 - (mutual_info + 1.0) / log(num_hypotheses)
+
+/// Le Cam 两点下界 `(1 − β_TV)/2`。
+formula learn_le_cam_lower_bound(total_variation: ratio) -> ratio =
+  (1.0 - total_variation) / 2.0
+
+/// No-free-lunch 平均误差（Wolpert 1996）：精确恒等式 `1/2`。
+formula learn_nfl_average_error() -> ratio = 0.5
+
+/// 分段线性网络 VC 维上界 `d_VC ≤ C·W·L·ln(W·L)`（C 由定理声明，是输入不是默认值）。
+formula learn_vc_dimension_upper_bound(weights: scalar, layers: scalar, constant: ratio) -> scalar =
+  constant * weights * layers * log(weights * layers)
+
+/// 界 vs 实测差距 `gap = bound − measured`（L3 派生量；任一侧缺失由 crate 产出 missing）。
+formula learn_generalization_gap(bound: ratio, measured: ratio) -> ratio = bound - measured

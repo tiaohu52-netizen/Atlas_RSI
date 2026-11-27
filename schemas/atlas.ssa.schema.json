@@ -1,0 +1,43 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "读数（产物 `atlas.ssa/1`）。",
+  "properties": {
+    "dominance_complexity": {
+      "description": "支配边界计算复杂度（leading 阶）。",
+      "format": "double",
+      "type": "number"
+    },
+    "phi_bound": {
+      "description": "φ 函数数上界。",
+      "format": "double",
+      "type": "number"
+    },
+    "provenance": {
+      "description": "输入来源与级别。"
+    },
+    "reason": {
+      "description": "非 ready 时必填。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "产物 schema 标识。",
+      "type": "string"
+    },
+    "status": {
+      "description": "`ready` / `missing` / `undetermined` / `needs_backend`。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "dominance_complexity",
+    "phi_bound",
+    "provenance",
+    "schema",
+    "status"
+  ],
+  "title": "Ssa",
+  "type": "object"
+}

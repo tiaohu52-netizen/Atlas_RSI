@@ -1,0 +1,125 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "UnitPoint": {
+      "description": "One point in a unit series.",
+      "properties": {
+        "at": {
+          "description": "Checkpoint/time label.",
+          "type": "string"
+        },
+        "reason": {
+          "description": "Why the point is not ok.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "result_ref": {
+          "description": "Optional evidence artifact reference.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "status": {
+          "description": "Status of the underlying unit result.",
+          "type": "string"
+        },
+        "value": {
+          "description": "Response value, only when the source result is `ok`.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "at",
+        "status"
+      ],
+      "type": "object"
+    },
+    "UnitSeries": {
+      "description": "One unit series.",
+      "properties": {
+        "gaps": {
+          "default": [],
+          "description": "Points that did not produce an ok response.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "points": {
+          "default": [],
+          "description": "Points in ascending `at` order.",
+          "items": {
+            "$ref": "#/definitions/UnitPoint"
+          },
+          "type": "array"
+        },
+        "status": {
+          "description": "`ok` / `partial` / `undetermined` / `error`.",
+          "type": "string"
+        },
+        "unit_id": {
+          "description": "Unit id.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "status",
+        "unit_id"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "Trajectory result.",
+  "properties": {
+    "gaps": {
+      "default": [],
+      "description": "Cross-series gaps.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "provenance": {
+      "additionalProperties": true,
+      "default": {},
+      "description": "Open provenance.",
+      "type": "object"
+    },
+    "reason": {
+      "description": "Why the trajectory is not ok.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "Schema id.",
+      "type": "string"
+    },
+    "series": {
+      "default": [],
+      "description": "Per-unit series; there is deliberately no total score.",
+      "items": {
+        "$ref": "#/definitions/UnitSeries"
+      },
+      "type": "array"
+    },
+    "status": {
+      "description": "`ok` / `partial` / `undetermined` / `error`.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema",
+    "status"
+  ],
+  "title": "UnitTrajectoryResult",
+  "type": "object"
+}

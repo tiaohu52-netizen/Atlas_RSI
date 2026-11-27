@@ -1,0 +1,63 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "RegistryEntry": {
+      "description": "一个登记的种类。",
+      "properties": {
+        "builtin": {
+          "default": false,
+          "description": "是否内置种类（内置种类由核直接产出，注册表为其登记处理者与契约）。",
+          "type": "boolean"
+        },
+        "category": {
+          "description": "类别（[`CATEGORIES`] 之一）。",
+          "type": "string"
+        },
+        "handler": {
+          "description": "处理者：动作是执行 operation（或 `external:<producer>`）；缺口是补救它的动作种类。",
+          "type": "string"
+        },
+        "kind": {
+          "description": "种类名（如 `cast_spec` / `axis_coverage` / `attack_proposition`）。",
+          "type": "string"
+        },
+        "remedy_schema": {
+          "description": "补救 / 动作所遵循的契约 schema id。",
+          "type": "string"
+        },
+        "rule": {
+          "description": "治理该种类产物的 check 规则 id（种类的可审计证明）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "category",
+        "handler",
+        "kind",
+        "remedy_schema",
+        "rule"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "`atlas.action_registry/1` 根对象。",
+  "properties": {
+    "entries": {
+      "description": "登记的种类。",
+      "items": {
+        "$ref": "#/definitions/RegistryEntry"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "description": "格式版本。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "entries",
+    "schema"
+  ],
+  "title": "ActionRegistry",
+  "type": "object"
+}

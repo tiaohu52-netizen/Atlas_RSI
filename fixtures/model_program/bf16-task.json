@@ -1,0 +1,233 @@
+{
+  "schema": "atlas.agent_task_request/1",
+  "id": "program:bf16",
+  "goal": "派生一个 BF16 分类标本，在保留旧样本的同时提升新样本的目标概率",
+  "budget": 6,
+  "steps": [
+    {
+      "id": "base",
+      "kind": "invoke",
+      "actor": "specimen-study",
+      "reason": "用同一份 BF16 权重作为对照和派生起点",
+      "invocation": {
+        "operation": "model.create",
+        "inputs": {
+          "request": {
+            "kind": "inline",
+            "value": {
+              "schema": "atlas.model_create_request/1",
+              "value": {
+                "schema": "atlas.model_create_request/1",
+                "config": {
+                "kind": "bf16_classifier",
+                  "seed": 7,
+                  "vocab": 4,
+                  "seq_len": 2,
+                  "hidden": 3,
+                  "classes": 2,
+                  "learning_rate": 0.25,
+                  "steps": 1,
+                  "batch": 2,
+                  "init_scale": 1
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "parameters",
+      "kind": "invoke",
+      "actor": "specimen-study",
+      "reason": "查阅实际保存的权重和坐标",
+      "invocation": {
+        "operation": "model.inspect",
+        "inputs": {
+          "model": {
+            "kind": "step",
+            "step": "base",
+            "pointer": "",
+            "schema": "atlas.model_ref/1"
+          }
+        }
+      }
+    },
+    {
+      "id": "address",
+      "kind": "invoke",
+      "actor": "specimen-study",
+      "reason": "把待编辑张量定位到准确的父模型版本",
+      "invocation": {
+        "operation": "model.tensor",
+        "inputs": {
+          "model": {
+            "kind": "step",
+            "step": "base",
+            "pointer": "",
+            "schema": "atlas.model_ref/1"
+          },
+          "request": {
+            "kind": "inline",
+            "value": {
+              "schema": "atlas.model_tensor_address_request/1",
+              "value": {
+                "schema": "atlas.model_tensor_address_request/1",
+                "key": "w2"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "preserve",
+      "kind": "invoke",
+      "actor": "specimen-study",
+      "reason": "取得旧样本进入分类头的实际激活",
+      "invocation": {
+        "operation": "model.capture",
+        "inputs": {
+          "model": {
+            "kind": "step",
+            "step": "base",
+            "pointer": "",
+            "schema": "atlas.model_ref/1"
+          },
+          "request": {
+            "kind": "inline",
+            "value": {
+              "schema": "atlas.model_capture_request/1",
+              "value": {
+                "schema": "atlas.model_capture_request/1",
+                "target": "w2",
+                "cases": [
+                  {
+                    "id": "old",
+                    "tokens": [
+                      0,
+                      0
+                    ],
+                    "expected_class": 0
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "edit",
+      "kind": "invoke",
+      "actor": "specimen-study",
+      "reason": "向分类头提交秩一编辑并测量 BF16 写回误差",
+      "invocation": {
+        "operation": "model.edit",
+        "inputs": {
+          "model": {
+            "kind": "step",
+            "step": "base",
+            "pointer": "",
+            "schema": "atlas.model_ref/1"
+          },
+          "target": {
+            "kind": "step",
+            "step": "address",
+            "pointer": "",
+            "schema": "atlas.model_tensor_ref/1"
+          },
+          "preserve": {
+            "kind": "step",
+            "step": "preserve",
+            "pointer": "",
+            "schema": "atlas.model_input_rows/1"
+          },
+          "request": {
+            "kind": "inline",
+            "value": {
+              "schema": "atlas.model_edit_request/2",
+              "value": {
+                "schema": "atlas.model_edit_request/2",
+                "id": "output-direction",
+                "edits": [
+                  {
+                    "id": "rank-one",
+                    "target": "w2",
+                    "alpha": 4,
+                    "terms": [
+                      {
+                        "coefficient": 1,
+                        "u": [
+                          1,
+                          0
+                        ],
+                        "v": [
+                          1,
+                          0,
+                          0
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "drift_tolerance": 0.003,
+                "numeric_tolerance": 1e-12
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "compare",
+      "kind": "invoke",
+      "actor": "specimen-study",
+      "reason": "用父子版本对同一组新旧样本做前向",
+      "invocation": {
+        "operation": "model.measure",
+        "inputs": {
+          "model": {
+            "kind": "step",
+            "step": "edit",
+            "pointer": "/model",
+            "schema": "atlas.model_ref/1"
+          },
+          "baseline": {
+            "kind": "step",
+            "step": "base",
+            "pointer": "",
+            "schema": "atlas.model_ref/1"
+          },
+          "request": {
+            "kind": "inline",
+            "value": {
+              "schema": "atlas.model_measure_request/1",
+              "value": {
+                "schema": "atlas.model_measure_request/1",
+                "cases": [
+                  {
+                    "id": "old",
+                    "tokens": [
+                      0,
+                      0
+                    ],
+                    "expected_class": 0
+                  },
+                  {
+                    "id": "new",
+                    "tokens": [
+                      3,
+                      3
+                    ],
+                    "expected_class": 1
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

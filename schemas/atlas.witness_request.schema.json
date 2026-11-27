@@ -1,0 +1,156 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "HypothesisClass": {
+      "description": "声明出来的候选类 H。",
+      "properties": {
+        "assumptions": {
+          "default": [],
+          "description": "这个类声称覆盖的范围与假设；只登记，不由 Atlas 判断真假。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "candidates": {
+          "default": [],
+          "description": "候选清单。",
+          "items": {
+            "$ref": "#/definitions/WitnessCandidate"
+          },
+          "type": "array"
+        },
+        "id": {
+          "description": "候选类 id。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    },
+    "ObservationConstraint": {
+      "description": "一条观测约束 O：在某个输入上，预测必须落在期望值的容差内。\n\n`tolerance` 由调用方声明；Atlas 不推断它，也不用默认值代替它。",
+      "properties": {
+        "expected": {
+          "description": "期望值。",
+          "format": "double",
+          "type": "number"
+        },
+        "id": {
+          "description": "观测 id。",
+          "type": "string"
+        },
+        "input": {
+          "description": "输入。",
+          "format": "double",
+          "type": "number"
+        },
+        "tolerance": {
+          "description": "声明容差。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "expected",
+        "id",
+        "input",
+        "tolerance"
+      ],
+      "type": "object"
+    },
+    "WitnessCandidate": {
+      "description": "候选类里的一个候选：一段 Atlas 公式源。\n\n候选不是 Rust 分支。`formula` 是 `.atlas` 源文本，由 `atlas-formula` 的通用编译器 解析、检查并求值；新增候选 = 新增一段数据。",
+      "properties": {
+        "formula": {
+          "description": "公式源文本。",
+          "type": "string"
+        },
+        "id": {
+          "description": "候选 id。",
+          "type": "string"
+        },
+        "name": {
+          "description": "公式名（必须出现在 `formula` 源里）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "formula",
+        "id",
+        "name"
+      ],
+      "type": "object"
+    },
+    "WitnessTarget": {
+      "description": "目标输入 Q：希望两个可采纳候选在这里分歧。",
+      "properties": {
+        "id": {
+          "description": "目标 id。",
+          "type": "string"
+        },
+        "input": {
+          "description": "目标输入。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "id",
+        "input"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "`envelope.witness` 的请求。",
+  "properties": {
+    "hypothesis": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/HypothesisClass"
+        }
+      ],
+      "description": "候选类 H。"
+    },
+    "id": {
+      "description": "请求 id。",
+      "type": "string"
+    },
+    "mismatch_tolerance": {
+      "description": "最小分歧容差：超过它才算分歧。由调用方声明，Atlas 不发明它。",
+      "format": "double",
+      "type": "number"
+    },
+    "observations": {
+      "default": [],
+      "description": "观测约束 O。",
+      "items": {
+        "$ref": "#/definitions/ObservationConstraint"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "description": "契约 id；必须是 `atlas.witness_request/1`。",
+      "type": "string"
+    },
+    "target": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/WitnessTarget"
+        }
+      ],
+      "description": "目标输入 Q。"
+    }
+  },
+  "required": [
+    "hypothesis",
+    "id",
+    "mismatch_tolerance",
+    "schema",
+    "target"
+  ],
+  "title": "WitnessRequest",
+  "type": "object"
+}

@@ -1,0 +1,222 @@
+{
+  "schema": "atlas.computation/2",
+  "id": "functions.architecture_narrow",
+  "meta": {
+    "purpose": "P2 跨架构测试集：窄架构（rank-1 投影读出）下的读出范数、可表示份额与同一个读数方向余弦",
+    "ground_truth": "a=(3,4)、d=(1,0)：投影读出 ‖proj‖=3；份额 3/5=0.6；cos(a,d)=0.6 —— 数值相同但口径与单位不同（一个是 ratio，一个是 cosine）",
+    "note": "与 architecture_broad 同一份 analytic 语料 `D`、同样的包内模型 id `M`（架构不同）。跨产物比较必须先见证，才能说 `M` 是不是同一个对象。"
+  },
+  "objects": [
+    {
+      "id": "M",
+      "kind": "model",
+      "identity": {
+        "architecture": "rank-1-projection-readout",
+        "readout": "[1,0]",
+        "rank": 1
+      },
+      "visibility": "white"
+    },
+    {
+      "id": "D",
+      "kind": "corpus",
+      "identity": {
+        "source": "synthetic-reading-3-4",
+        "split": "analytic"
+      },
+      "provenance": {
+        "digest": "sha256:f8ea94b84c82c4121ae255fac7d2fd9eb15c956e49ad083f92587f3b24fc3a78"
+      },
+      "visibility": "white"
+    }
+  ],
+  "inputs": [
+    {
+      "id": "reading",
+      "role": "value",
+      "unit": "scalar",
+      "value": [
+        3,
+        4
+      ]
+    },
+    {
+      "id": "direction",
+      "role": "direction",
+      "unit": "scalar",
+      "value": [
+        1,
+        0
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "id": "norm.reading",
+      "op": "atlas.slice_norm",
+      "level": "l2",
+      "args": [
+        {
+          "port": "x",
+          "input": "reading"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "n",
+          "identity": {
+            "unit": "scalar",
+            "estimator": "atlas.slice_norm",
+            "corpus": "D"
+          }
+        }
+      ]
+    },
+    {
+      "id": "proj",
+      "op": "atlas.slice_proj",
+      "level": "l2",
+      "args": [
+        {
+          "port": "x",
+          "input": "reading"
+        },
+        {
+          "port": "d",
+          "input": "direction"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "p",
+          "identity": {
+            "unit": "scalar",
+            "estimator": "atlas.slice_proj",
+            "model": "M",
+            "corpus": "D"
+          }
+        }
+      ]
+    },
+    {
+      "id": "norm.projection",
+      "op": "atlas.slice_norm",
+      "level": "l2",
+      "args": [
+        {
+          "port": "x",
+          "node": "proj",
+          "output": "p"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "n",
+          "identity": {
+            "unit": "scalar",
+            "estimator": "atlas.slice_norm",
+            "model": "M",
+            "corpus": "D"
+          }
+        }
+      ]
+    },
+    {
+      "id": "coordinate.share",
+      "op": "atlas.ratio",
+      "level": "l2",
+      "args": [
+        {
+          "port": "x",
+          "node": "norm.projection",
+          "output": "n"
+        },
+        {
+          "port": "y",
+          "node": "norm.reading",
+          "output": "n"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "q",
+          "identity": {
+            "unit": "ratio",
+            "estimator": "atlas.ratio",
+            "model": "M",
+            "corpus": "D"
+          }
+        }
+      ]
+    },
+    {
+      "id": "reading.cos",
+      "op": "atlas.slice_cos",
+      "level": "l2",
+      "args": [
+        {
+          "port": "x",
+          "input": "reading"
+        },
+        {
+          "port": "y",
+          "input": "direction"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "c",
+          "identity": {
+            "unit": "cosine",
+            "estimator": "atlas.slice_cos",
+            "corpus": "D"
+          }
+        }
+      ]
+    }
+  ],
+  "outputs": [
+    {
+      "id": "o.reading.norm",
+      "node": "norm.reading",
+      "port": "n",
+      "quantity": "reading_norm",
+      "scope": "n/a",
+      "unit": "scalar",
+      "estimator": "atlas.slice_norm",
+      "corpus": "D"
+    },
+    {
+      "id": "o.out.norm",
+      "node": "norm.projection",
+      "port": "n",
+      "quantity": "readout_norm",
+      "scope": "n/a",
+      "unit": "scalar",
+      "estimator": "atlas.slice_norm",
+      "model": "M",
+      "corpus": "D"
+    },
+    {
+      "id": "o.coordinate.share",
+      "node": "coordinate.share",
+      "port": "q",
+      "quantity": "coordinate_share",
+      "scope": "n/a",
+      "unit": "ratio",
+      "estimator": "atlas.ratio",
+      "model": "M",
+      "corpus": "D"
+    },
+    {
+      "id": "o.reading.cosine",
+      "node": "reading.cos",
+      "port": "c",
+      "quantity": "reading_direction_cosine",
+      "scope": "n/a",
+      "unit": "cosine",
+      "estimator": "atlas.slice_cos",
+      "corpus": "D"
+    }
+  ]
+}

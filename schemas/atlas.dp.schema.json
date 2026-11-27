@@ -1,0 +1,43 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "读数（产物 `atlas.dp/1`）。",
+  "properties": {
+    "advanced_composition": {
+      "description": "高级合成预算（leading 阶）。",
+      "format": "double",
+      "type": "number"
+    },
+    "basic_composition": {
+      "description": "线性合成预算。",
+      "format": "double",
+      "type": "number"
+    },
+    "provenance": {
+      "description": "输入来源与级别。"
+    },
+    "reason": {
+      "description": "非 ready 时必填。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "产物 schema 标识。",
+      "type": "string"
+    },
+    "status": {
+      "description": "`ready` / `missing` / `undetermined` / `needs_backend`。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "advanced_composition",
+    "basic_composition",
+    "provenance",
+    "schema",
+    "status"
+  ],
+  "title": "Dp",
+  "type": "object"
+}

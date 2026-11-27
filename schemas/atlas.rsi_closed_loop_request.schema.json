@@ -1,0 +1,690 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "Accounting": {
+      "description": "比特记账口径：全部来自请求声明（不同存储方案给不同口径，不写成代码常数）。",
+      "properties": {
+        "opcode_bits": {
+          "description": "每个原语 op 的 opcode 比特数。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "scale_bits": {
+          "description": "每个常数因子的比特数。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "seed_bits": {
+          "description": "随机基座种子的比特数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "weight_bits": {
+          "description": "每个权重字的比特数（bf16 口径 = 16）。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "opcode_bits",
+        "scale_bits",
+        "seed_bits",
+        "weight_bits"
+      ],
+      "type": "object"
+    },
+    "ArtifactRef": {
+      "description": "一次工件消费的类型化引用。\n\n`digest` 是内容寻址，`id` 是运行标识；两者一起唯一定位一次产物。",
+      "properties": {
+        "digest": {
+          "description": "内容地址；必须是 `sha256:` 前缀加 64 位小写十六进制。",
+          "type": "string"
+        },
+        "id": {
+          "description": "生成方给的对象或运行标识；去首尾空白后必须非空。",
+          "type": "string"
+        },
+        "kind": {
+          "description": "生成方自述的稳定种类名：去首尾空白后非空、无控制字符、不超过 64 个字符。",
+          "type": "string"
+        },
+        "level": {
+          "description": "证据层级；必须是 [`LEVEL_OBJECT`]、[`LEVEL_MEASUREMENT`]、 [`LEVEL_DERIVED`]、[`LEVEL_VERDICT`] 之一。",
+          "type": "string"
+        },
+        "precision": {
+          "description": "虚构模型精度合同层级；`Some` 时必须是 P0–P4 之一， `None` 表示该引用不参与精度合同。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "schema": {
+          "description": "产物契约 id；去首尾空白后必须非空。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "digest",
+        "id",
+        "kind",
+        "level",
+        "schema"
+      ],
+      "type": "object"
+    },
+    "Caliber": {
+      "properties": {
+        "counterexample_weight": {
+          "format": "double",
+          "type": "number"
+        },
+        "log_mass_error_nats": {
+          "description": "Caller-declared absolute error bound of each independently measured log mass.",
+          "format": "double",
+          "type": "number"
+        },
+        "minimum_old_parent_mass": {
+          "format": "double",
+          "type": "number"
+        },
+        "retention_band_nats": {
+          "format": "double",
+          "type": "number"
+        },
+        "retention_cost": {
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "counterexample_weight",
+        "log_mass_error_nats",
+        "minimum_old_parent_mass",
+        "retention_band_nats",
+        "retention_cost"
+      ],
+      "type": "object"
+    },
+    "CapabilityClosureRequest": {
+      "description": "A closure request: already-held schemas plus the declared operation surface.",
+      "properties": {
+        "available": {
+          "description": "Schemas already available as values.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "max_depth": {
+          "default": 8,
+          "description": "Maximum derivation depth from `available` (0 means only inputs).",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "max_nodes": {
+          "default": 1024,
+          "description": "Maximum number of reachable schemas.",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "operations": {
+          "default": [],
+          "description": "Declared operations; every port is data, no implicit catalog lookup.",
+          "items": {
+            "$ref": "#/definitions/OperationSpec"
+          },
+          "type": "array"
+        },
+        "schema": {
+          "description": "Schema id; must equal [`SCHEMA_CLOSURE_REQUEST`].",
+          "type": "string"
+        }
+      },
+      "required": [
+        "available",
+        "schema"
+      ],
+      "type": "object"
+    },
+    "OperationConstraint": {
+      "description": "One declared cross-port constraint over operation input roles.",
+      "properties": {
+        "kind": {
+          "description": "One of `at_least_one`, `at_most_one`, `exactly_one`, `all_or_none`.",
+          "type": "string"
+        },
+        "ports": {
+          "description": "Port roles participating in the constraint.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "kind",
+        "ports"
+      ],
+      "type": "object"
+    },
+    "OperationPort": {
+      "description": "One declared operation input port.",
+      "properties": {
+        "required": {
+          "default": true,
+          "description": "Whether the operation can run when this port is absent.",
+          "type": "boolean"
+        },
+        "role": {
+          "description": "Port role.",
+          "type": "string"
+        },
+        "schema": {
+          "description": "Required schema.",
+          "type": "string"
+        },
+        "value": {
+          "description": "Explicit named-value binding (T2-13). When set, this port consumes the caller-provided value with exactly this name; the name must be declared with a matching schema. When absent, a unique value of the schema binds directly, and multiple values bind by `role == name` or fail as ambiguous.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "role",
+        "schema"
+      ],
+      "type": "object"
+    },
+    "OperationSpec": {
+      "description": "One declared operation usable by the planner.",
+      "properties": {
+        "component": {
+          "description": "Owning component.",
+          "type": "string"
+        },
+        "constraints": {
+          "default": [],
+          "description": "Cross-port constraints over input roles.",
+          "items": {
+            "$ref": "#/definitions/OperationConstraint"
+          },
+          "type": "array"
+        },
+        "deterministic": {
+          "description": "The planner only admits deterministic operations.",
+          "type": "boolean"
+        },
+        "id": {
+          "description": "Operation id.",
+          "type": "string"
+        },
+        "inputs": {
+          "description": "Required input ports.",
+          "items": {
+            "$ref": "#/definitions/OperationPort"
+          },
+          "type": "array"
+        },
+        "output_schema": {
+          "description": "Output schema.",
+          "type": "string"
+        },
+        "read_only": {
+          "description": "The planner only admits read-only operations.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "component",
+        "deterministic",
+        "id",
+        "inputs",
+        "output_schema",
+        "read_only"
+      ],
+      "type": "object"
+    },
+    "PlaceboAxis": {
+      "description": "F3 安慰剂维度：构造期锁死真值为零。",
+      "properties": {
+        "kind": {
+          "description": "V1 结构零、V2 零权重通路或 V3 容差效应。",
+          "type": "string"
+        },
+        "name": {
+          "description": "人读名称。",
+          "type": "string"
+        },
+        "tolerance": {
+          "description": "V3 允许的绝对效应容差；V1/V2 不使用。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "name"
+      ],
+      "type": "object"
+    },
+    "ProjectionConfig": {
+      "description": "两条轨迹提案器共用的投影与 SFT 配置。",
+      "properties": {
+        "learning_rate": {
+          "description": "SFT 学习率。",
+          "format": "double",
+          "type": "number"
+        },
+        "mcmc_steps": {
+          "description": "MH 迭代数。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "sft_steps": {
+          "description": "SFT 全批量梯度步数。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "smoothing": {
+          "description": "base bigram 加平滑。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "learning_rate",
+        "mcmc_steps",
+        "sft_steps",
+        "smoothing"
+      ],
+      "type": "object"
+    },
+    "RsiSplitSizes": {
+      "description": "三等分规模。",
+      "properties": {
+        "dev": {
+          "description": "开发集任务数（improver 可见，用于竞争候选）。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "sealed": {
+          "description": "封存集任务数（improver 不可见，用于封存集比较）。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "train": {
+          "description": "训练面任务数（合成 BF16 模型在这里训练；种植模型保留为公开任务面）。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "dev",
+        "sealed",
+        "train"
+      ],
+      "type": "object"
+    },
+    "SimConfig": {
+      "description": "合成 BF16 模型的配置。",
+      "properties": {
+        "batch": {
+          "description": "每步批大小。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "classes": {
+          "description": "分类数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "hidden": {
+          "description": "隐藏维（谱任务要求奇数）。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "init_scale": {
+          "description": "初始化幅度。",
+          "format": "double",
+          "type": "number"
+        },
+        "learning_rate": {
+          "description": "学习率。",
+          "format": "double",
+          "type": "number"
+        },
+        "seed": {
+          "description": "初始化种子。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "seq_len": {
+          "description": "序列长度。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "steps": {
+          "description": "训练步数。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "vocab": {
+          "description": "词表大小。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "batch",
+        "classes",
+        "hidden",
+        "init_scale",
+        "learning_rate",
+        "seed",
+        "seq_len",
+        "steps",
+        "vocab"
+      ],
+      "type": "object"
+    },
+    "SubstrateRequest": {
+      "description": "一次载体对照实验的请求。",
+      "properties": {
+        "accounting": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Accounting"
+            }
+          ],
+          "description": "比特记账口径。"
+        },
+        "basis": {
+          "description": "随机基座的特征宽度。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "difficulty": {
+          "description": "虚构模型的难度旋钮（透传 [`generate_family_kinds`]）。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "family": {
+          "description": "虚构矩阵族：`block`（种植块结构，内在维度低）或 `dense`（随机正交阵 + 已知谱， 内在维度高）。未知族是显式错误，不静默近似。",
+          "type": "string"
+        },
+        "grammar": {
+          "description": "公式语法层：`library`（只枚举程序库）或 `scaled`（程序库 × 请求声明的常数网格， 真值同样按网格缩放）。未知层是显式错误。",
+          "type": "string"
+        },
+        "hidden": {
+          "description": "参数载体的隐层宽度。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "lr": {
+          "description": "参数载体的学习率。",
+          "format": "double",
+          "type": "number"
+        },
+        "median_rule": {
+          "default": "median_upper",
+          "description": "`median_eigen` 的排序口径；历史缺省为 `median_upper`，不再靠排除偶数宽度回避定义。",
+          "type": "string"
+        },
+        "ridge_lambda": {
+          "description": "岭回归正则系数（随机基座载体）。",
+          "format": "double",
+          "type": "number"
+        },
+        "scales": {
+          "default": [],
+          "description": "常数网格（`scaled` 层的搜索空间与真值缩放都只来自它；`library` 层忽略）。",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "sealed_n": {
+          "description": "sealed 矩阵数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "seed": {
+          "description": "种子（生成、初始化、随机基全部由它决定）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "spectral_spread": {
+          "description": "稠密谱族的谱间距（`λ_k = scale·(1 + spread·k)`；`block` 族忽略）。",
+          "format": "double",
+          "type": "number"
+        },
+        "steering_steps": {
+          "description": "转向微调步数。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "steps": {
+          "description": "参数载体的训练步数。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "train_n": {
+          "description": "每个族 arm 的训练矩阵数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "width": {
+          "default": null,
+          "description": "稠密族的矩阵宽度（内在维度旋钮）；`None` ⇒ 沿用虚构任务的默认形状。 只对 `dense` 有效：`block` 族宽度由虚构任务固定（声明后不静默忽略）。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "accounting",
+        "basis",
+        "difficulty",
+        "family",
+        "grammar",
+        "hidden",
+        "lr",
+        "ridge_lambda",
+        "sealed_n",
+        "seed",
+        "spectral_spread",
+        "steering_steps",
+        "steps",
+        "train_n"
+      ],
+      "type": "object"
+    },
+    "VirtualModelSpec": {
+      "description": "一个可读、可改、可控的虚构模型声明。",
+      "properties": {
+        "name": {
+          "description": "人读名称。",
+          "type": "string"
+        },
+        "placebo_axes": {
+          "default": [],
+          "description": "F3 安慰剂维度；F3 必须至少一条。",
+          "items": {
+            "$ref": "#/definitions/PlaceboAxis"
+          },
+          "type": "array"
+        },
+        "role": {
+          "default": "F2",
+          "description": "功能角色：F1 / F2 / F3（默认 F2）。",
+          "type": "string"
+        },
+        "substrate": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/SubstrateRequest"
+            }
+          ],
+          "description": "可控矩阵对象与三载体实验声明。"
+        },
+        "trained_representation": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/SimConfig"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "可选的真实 BF16 非线性表征模型；缺席时只有种植矩阵对象。"
+        }
+      },
+      "required": [
+        "name",
+        "substrate"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "一次多轮闭环 RSI 实验的完整请求。",
+  "properties": {
+    "auto_dispatch_lab": {
+      "default": false,
+      "description": "当注入了 `LabDispatcher` 时，是否每轮主动向实验室派单验证并收集 `ArtifactRef`。",
+      "type": "boolean"
+    },
+    "calibration_budget": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Caliber"
+        }
+      ],
+      "description": "specimen_round 的口径与保留误差界。"
+    },
+    "candidates_per_round": {
+      "description": "每轮候选程序预算（1..=16）。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "closure": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/CapabilityClosureRequest"
+        }
+      ],
+      "description": "活体 catalog 能力闭包请求（连接全目录债务台账与排序提案）。"
+    },
+    "difficulty": {
+      "description": "公式发现与跳跃难度（0..=16）。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "initial_model": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/VirtualModelSpec"
+        }
+      ],
+      "description": "初始虚构模型声明。"
+    },
+    "lab_artifacts": {
+      "description": "可选挂载的外部实验室（符号/连续等价）类型化工件引用。",
+      "items": {
+        "$ref": "#/definitions/ArtifactRef"
+      },
+      "type": "array"
+    },
+    "projection": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ProjectionConfig"
+        }
+      ],
+      "description": "轨迹投影与 bigram SFT 配置。"
+    },
+    "rounds": {
+      "description": "闭环迭代轮数（1..=16）。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "rsi_rounds": {
+      "description": "每轮内嵌 RSI 进化轮数（1..=16）。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "schema": {
+      "description": "契约 id（必须为 `atlas.rsi_closed_loop_request/1`）。",
+      "type": "string"
+    },
+    "seed": {
+      "description": "全局随机种子。",
+      "format": "uint64",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "split": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/RsiSplitSizes"
+        }
+      ],
+      "description": "数据划分规模（train / dev / sealed）。"
+    }
+  },
+  "required": [
+    "calibration_budget",
+    "candidates_per_round",
+    "closure",
+    "difficulty",
+    "initial_model",
+    "projection",
+    "rounds",
+    "rsi_rounds",
+    "schema",
+    "seed",
+    "split"
+  ],
+  "title": "RsiClosedLoopRequest",
+  "type": "object"
+}

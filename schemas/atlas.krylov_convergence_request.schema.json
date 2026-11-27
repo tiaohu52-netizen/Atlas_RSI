@@ -1,0 +1,32 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "请求（输入端口 `atlas.krylov_convergence_request/1`）。",
+  "properties": {
+    "k": {
+      "description": "迭代数 `k`。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "kappa": {
+      "description": "SPD 条件数 `κ`（必须 > 1）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "method": {
+      "description": "迭代法名（见 [`METHODS`]）。",
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "title": "KrylovRequest",
+  "type": "object"
+}

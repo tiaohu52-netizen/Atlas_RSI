@@ -1,0 +1,695 @@
+{
+  "source": "GGUF 夹具的**张量布局与元数据键表**：2026-11-03 由 PY-D 从 atlas_runtime/weights_families.py 的 _build_tensors/_build_meta/_attn_tensors/_ffn_tensors/FIXTURE_SPECS 机械搬出（设计 docs/DESIGN_IR_AND_PYTHON_STANDARD_20261101.md §2.5 点名本文件的家族键表、§3.2 PY-5「不得维护模型家族表」、阶段 4 验收 1）。改这份文件不改 Python。",
+  "note": "为什么需要布局数据：GGUF 夹具是**给结构识别器喂名字的**——Rust `weights.structure` 按 crates/atlas-weights/data/weight_structure_rules.json 的模式表认张量，夹具写出的名字必须落在归并规则认得的 tail 上（原文件 docstring 记着那两条推论）。名字属于数据，不属于代码：Python 侧只留下「按层集合展开张量组、按模板格式化名字与维度」的通用逻辑，一个家族名/张量名/元数据键都不在源码里。新增一个家族 = 在这里加一条 layout（或复用已有的组），不改 Python。\n\n语言（全部是数据，不是代码里的分支）：\n  * `layer_set_rules`：集合代数。`range_plan_field` 给 0..N-1；`explicit_plan_field` 取计划里已有的层号列表；`interval_plan_field` + `interval_offset` 取「(i+offset) 能被该字段整除」的层；`complement_of` 取另一个集合的补。\n  * `tensor_groups`：一组张量模板。`name` 用 `{pre}`（层前缀）与 `{expert}`（专家号）占位；`dims` 的每个维度是**因子列表**（字符串=计划字段名，数字=常数），按 ggml 约定 ne[0]=输入维。\n  * `layer_groups`：`group`（组名）+ `set`（层集合名）+ 可选 `when_plan_flag`（该布尔计划字段为真才写）/ `when_plan_positive`（该数值计划字段 >0 才写）/ `repeat_experts`（对每个专家展开一次）。\n  * `meta`：`key` 模板（`{arch}` 占位）+ `plan_field`（值取自计划）或 `constant`（写死的格式常数）或 `from_tensor_type`（值取自所选张量类型条目）。\n写顺序 = 这里的顺序（GGUF 的 metadata 顺序与张量索引顺序进指纹），因此顺序本身是口径。",
+  "layer_set_rules": {
+    "all": {
+      "range_plan_field": "n_layers"
+    },
+    "declared_experts": {
+      "explicit_plan_field": "moe_layer_ids"
+    },
+    "not_declared_experts": {
+      "complement_of": "declared_experts"
+    },
+    "interval_hit": {
+      "range_plan_field": "n_layers",
+      "interval_plan_field": "full_attention_interval",
+      "interval_offset": 1
+    },
+    "not_interval_hit": {
+      "complement_of": "interval_hit"
+    }
+  },
+  "tensor_groups": {
+    "root_llama_skeleton": [
+      {
+        "name": "token_embd.weight",
+        "dims": [
+          [
+            "width"
+          ],
+          [
+            "vocab"
+          ]
+        ]
+      },
+      {
+        "name": "output_norm.weight",
+        "dims": [
+          [
+            "width"
+          ]
+        ]
+      },
+      {
+        "name": "output.weight",
+        "dims": [
+          [
+            "width"
+          ],
+          [
+            "vocab"
+          ]
+        ]
+      }
+    ],
+    "root_gpt2_conv1d": [
+      {
+        "name": "wte.weight",
+        "dims": [
+          [
+            "width"
+          ],
+          [
+            "vocab"
+          ]
+        ]
+      },
+      {
+        "name": "wpe.weight",
+        "dims": [
+          [
+            "width"
+          ],
+          [
+            "ctx"
+          ]
+        ]
+      },
+      {
+        "name": "ln_f.weight",
+        "dims": [
+          [
+            "width"
+          ]
+        ]
+      }
+    ],
+    "attention_standard": [
+      {
+        "name": "{pre}attn_norm.weight",
+        "dims": [
+          [
+            "width"
+          ]
+        ]
+      },
+      {
+        "name": "{pre}post_attention_norm.weight",
+        "dims": [
+          [
+            "width"
+          ]
+        ]
+      },
+      {
+        "name": "{pre}attn_q.weight",
+        "dims": [
+          [
+            "width"
+          ],
+          [
+            "n_heads",
+            "head_dim"
+          ]
+        ]
+      },
+      {
+        "name": "{pre}attn_k.weight",
+        "dims": [
+          [
+            "width"
+          ],
+          [
+            "n_kv_heads",
+            "head_dim"
+          ]
+        ]
+      },
+      {
+        "name": "{pre}attn_v.weight",
+        "dims": [
+          [
+            "width"
+          ],
+          [
+            "n_kv_heads",
+            "head_dim"
+          ]
+        ]
+      },
+      {
+        "name": "{pre}attn_output.weight",
+        "dims": [
+          [
+            "n_heads",
+            "head_dim"
+          ],
+          [
+            "width"
+          ]
+        ]
+      }
+    ],
+    "attention_head_norm": [
+      {
+        "name": "{pre}attn_q_norm.weight",
+        "dims": [
+          [
+            "head_dim"
+          ]
+        ]
+      },
+      {
+        "name": "{pre}attn_k_norm.weight",
+        "dims": [
+          [
+            "head_dim"
+          ]
+        ]
+      }
+    ],
+    "gdn_ssm_fused": [
+      {
+        "name": "{pre}attn_qkv.weight",
+        "dims": [
+          [
+            "width"
+          ],
+          [
+            3,
+            "head_dim"
+          ]
+        ]
+      },
+      {
+        "name": "{pre}attn_gate.weight",
+        "dims": [
+          [
+            "width"
+          ],
+          [
+            "ssm_inner"
+          ]
+        ]
+      },
+      {
+        "name": "{pre}attn_norm.weight",
+        "dims": [
+          [
+            "width"
+          ]
+        ]
+      },
+      {
+        "name": "{pre}post_attention_norm.weight",
+        "dims": [
+          [
+            "width"
+          ]
+        ]
+      },
+      {
+        "name": "{pre}ssm_a",
+        "dims": [
+          [
+            "ssm_rank"
+          ]
+        ]
+      },
+      {
+        "name": "{pre}ssm_alpha.weight",
+        "dims": [
+          [
+            "width"
+          ],
+          [
+            "ssm_rank"
+          ]
+        ]
+      },
+      {
+        "name": "{pre}ssm_beta.weight",
+        "dims": [
+          [
+            "width"
+          ],
+          [
+            "ssm_rank"
+          ]
+        ]
+      },
+      {
+        "name": "{pre}ssm_conv1d.weight",
+        "dims": [
+          [
+            "ssm_conv_kernel"
+          ],
+          [
+            3,
+            "head_dim"
+          ]
+        ]
+      },
+      {
+        "name": "{pre}ssm_dt.bias",
+        "dims": [
+          [
+            "ssm_rank"
+          ]
+        ]
+      },
+      {
+        "name": "{pre}ssm_norm.weight",
+        "dims": [
+          [
+            "ssm_state"
+          ]
+        ]
+      },
+      {
+        "name": "{pre}ssm_out.weight",
+        "dims": [
+          [
+            "ssm_inner"
+          ],
+          [
+            "width"
+          ]
+        ]
+      }
+    ],
+    "ffn_dense_swiglu": [
+      {
+        "name": "{pre}ffn_gate.weight",
+        "dims": [
+          [
+            "width"
+          ],
+          [
+            "ffn_dim"
+          ]
+        ]
+      },
+      {
+        "name": "{pre}ffn_up.weight",
+        "dims": [
+          [
+            "width"
+          ],
+          [
+            "ffn_dim"
+          ]
+        ]
+      },
+      {
+        "name": "{pre}ffn_down.weight",
+        "dims": [
+          [
+            "ffn_dim"
+          ],
+          [
+            "width"
+          ]
+        ]
+      }
+    ],
+    "ffn_norm": [
+      {
+        "name": "{pre}ffn_norm.weight",
+        "dims": [
+          [
+            "width"
+          ]
+        ]
+      }
+    ],
+    "moe_router": [
+      {
+        "name": "{pre}ffn_gate_inp.weight",
+        "dims": [
+          [
+            "width"
+          ],
+          [
+            "n_experts"
+          ]
+        ]
+      }
+    ],
+    "moe_experts": [
+      {
+        "name": "{pre}ffn_gate_exps{expert}.exps.{expert}.w1.weight",
+        "dims": [
+          [
+            "width"
+          ],
+          [
+            "moe_ffn_dim"
+          ]
+        ]
+      },
+      {
+        "name": "{pre}ffn_gate_exps{expert}.exps.{expert}.w2.weight",
+        "dims": [
+          [
+            "moe_ffn_dim"
+          ],
+          [
+            "width"
+          ]
+        ]
+      },
+      {
+        "name": "{pre}ffn_gate_exps{expert}.exps.{expert}.w3.weight",
+        "dims": [
+          [
+            "width"
+          ],
+          [
+            "moe_ffn_dim"
+          ]
+        ]
+      }
+    ],
+    "gpt2_conv1d_block": [
+      {
+        "name": "{pre}attn_c_attn.weight",
+        "dims": [
+          [
+            "width"
+          ],
+          [
+            3,
+            "width"
+          ]
+        ]
+      },
+      {
+        "name": "{pre}attn_c_proj.weight",
+        "dims": [
+          [
+            "width"
+          ],
+          [
+            "width"
+          ]
+        ]
+      },
+      {
+        "name": "{pre}ffn_c_fc.weight",
+        "dims": [
+          [
+            "width"
+          ],
+          [
+            "ffn_dim"
+          ]
+        ]
+      },
+      {
+        "name": "{pre}ffn_c_proj.weight",
+        "dims": [
+          [
+            "ffn_dim"
+          ],
+          [
+            "width"
+          ]
+        ]
+      },
+      {
+        "name": "{pre}ln_1_norm.weight",
+        "dims": [
+          [
+            "width"
+          ]
+        ]
+      },
+      {
+        "name": "{pre}ln_2_norm.weight",
+        "dims": [
+          [
+            "width"
+          ]
+        ]
+      }
+    ]
+  },
+  "meta_common": [
+    {
+      "key": "general.architecture",
+      "plan_field": "arch"
+    },
+    {
+      "key": "general.alignment",
+      "constant": 32
+    },
+    {
+      "key": "general.file_type",
+      "from_tensor_type": "ggml_type"
+    },
+    {
+      "key": "{arch}.block_count",
+      "plan_field": "n_layers"
+    },
+    {
+      "key": "{arch}.attention.head_count",
+      "plan_field": "n_heads"
+    },
+    {
+      "key": "{arch}.attention.head_count_kv",
+      "plan_field": "n_kv_heads"
+    },
+    {
+      "key": "{arch}.context_length",
+      "plan_field": "ctx"
+    },
+    {
+      "key": "tokenizer.ggml.tokens.length",
+      "plan_field": "vocab"
+    },
+    {
+      "key": "{arch}.embedding_length",
+      "plan_field": "width",
+      "when_plan_flag": "write_width_meta"
+    }
+  ],
+  "layouts": {
+    "llama_skeleton": {
+      "why": "GGUF 侧最常见的稠密骨架：blk.N.{attn_*,ffn_*} + token_embd/output_norm/output。没有登记专属 layout 的架构走这条（与搬出前的行为一致）。",
+      "root_groups": [
+        "root_llama_skeleton"
+      ],
+      "layer_prefix": "blk.{index}.",
+      "layer_groups": [
+        {
+          "group": "attention_standard",
+          "set": "all"
+        },
+        {
+          "group": "attention_head_norm",
+          "set": "all",
+          "when_plan_flag": "qk_norm"
+        },
+        {
+          "group": "moe_router",
+          "set": "declared_experts",
+          "when_plan_positive": "n_experts"
+        },
+        {
+          "group": "moe_experts",
+          "set": "declared_experts",
+          "repeat_experts": true,
+          "when_plan_positive": "n_experts"
+        },
+        {
+          "group": "ffn_dense_swiglu",
+          "set": "not_declared_experts"
+        },
+        {
+          "group": "ffn_norm",
+          "set": "not_declared_experts",
+          "when_plan_flag": "ffn_norm"
+        }
+      ],
+      "meta_tail": [
+        {
+          "key": "{arch}.feed_forward_length",
+          "plan_field": "ffn_dim"
+        },
+        {
+          "key": "{arch}.expert_count",
+          "plan_field": "n_experts",
+          "when_plan_positive": "n_experts"
+        },
+        {
+          "key": "{arch}.expert_used_count",
+          "plan_field": "n_experts_per_tok",
+          "when_plan_positive": "n_experts"
+        }
+      ]
+    },
+    "hybrid_ssm_interval": {
+      "why": "每 full_attention_interval 层一次真注意力，其余层走融合 QKV + 门 + ssm_* 的混合骨架；ffn 段两种层都有。",
+      "root_groups": [
+        "root_llama_skeleton"
+      ],
+      "layer_prefix": "blk.{index}.",
+      "layer_groups": [
+        {
+          "group": "attention_standard",
+          "set": "interval_hit"
+        },
+        {
+          "group": "attention_head_norm",
+          "set": "interval_hit",
+          "when_plan_flag": "qk_norm"
+        },
+        {
+          "group": "gdn_ssm_fused",
+          "set": "not_interval_hit"
+        },
+        {
+          "group": "ffn_dense_swiglu",
+          "set": "all"
+        },
+        {
+          "group": "ffn_norm",
+          "set": "all",
+          "when_plan_flag": "ffn_norm"
+        }
+      ],
+      "meta_tail": [
+        {
+          "key": "{arch}.feed_forward_length",
+          "plan_field": "ffn_dim"
+        },
+        {
+          "key": "{arch}.full_attention_interval",
+          "plan_field": "full_attention_interval"
+        },
+        {
+          "key": "{arch}.ssm.inner_size",
+          "plan_field": "ssm_inner"
+        },
+        {
+          "key": "{arch}.ssm.state_size",
+          "plan_field": "ssm_state"
+        },
+        {
+          "key": "{arch}.ssm.conv_kernel",
+          "plan_field": "ssm_conv_kernel"
+        },
+        {
+          "key": "{arch}.ssm.time_step_rank",
+          "plan_field": "ssm_rank"
+        }
+      ]
+    },
+    "conv1d_single_qkv": {
+      "why": "Conv1D 融合 QKV 的稠密骨架（h.N.* 命名）；宽度可以从张量形状推出，所以元数据里**没有** feed_forward_length 这条（与搬出前一致）。",
+      "root_groups": [
+        "root_gpt2_conv1d"
+      ],
+      "layer_prefix": "h.{index}.",
+      "layer_groups": [
+        {
+          "group": "gpt2_conv1d_block",
+          "set": "all"
+        }
+      ],
+      "meta_tail": []
+    }
+  },
+  "layout_by_arch": {
+    "llama": "llama_skeleton",
+    "mixtral": "llama_skeleton",
+    "qwen35": "hybrid_ssm_interval",
+    "gpt2": "conv1d_single_qkv"
+  },
+  "fallback_layout": "llama_skeleton",
+  "fixtures": {
+    "dense_llama": {
+      "why": "12 层稠密（骨架命名），Q4_0，宽度/头数走元数据",
+      "spec": {
+        "arch": "llama",
+        "layout": "llama_skeleton",
+        "n_layers": 12,
+        "width": 512,
+        "n_heads": 4,
+        "n_kv_heads": 1,
+        "n_experts": 0,
+        "n_experts_per_tok": 0,
+        "vocab": 128,
+        "ctx": 256,
+        "quant": "q4_0",
+        "ffn_dim": 128
+      }
+    },
+    "moe_mixtral": {
+      "why": "8 层：前 4 层稠密、后 4 层 MoE（4 专家）；专家号必须进 tail，否则 E 个专家塌成一块",
+      "spec": {
+        "arch": "mixtral",
+        "layout": "llama_skeleton",
+        "n_layers": 8,
+        "width": 512,
+        "n_heads": 4,
+        "n_kv_heads": 1,
+        "n_experts": 4,
+        "n_experts_per_tok": 2,
+        "vocab": 128,
+        "ctx": 256,
+        "quant": "q4_0",
+        "ffn_dim": 128,
+        "moe_layer_ids": [
+          4,
+          5,
+          6,
+          7
+        ],
+        "moe_ffn_dim": 128
+      }
+    },
+    "mixed_qwen35": {
+      "why": "16 层混合：8 层真注意力 + 8 层门控 ssm（GDN）",
+      "spec": {
+        "arch": "qwen35",
+        "layout": "hybrid_ssm_interval",
+        "n_layers": 16,
+        "width": 512,
+        "n_heads": 4,
+        "n_kv_heads": 1,
+        "n_experts": 0,
+        "n_experts_per_tok": 0,
+        "vocab": 128,
+        "ctx": 256,
+        "quant": "q4_0",
+        "ffn_dim": 128,
+        "full_attention_interval": 2,
+        "ssm_inner": 256,
+        "ssm_rank": 48,
+        "ssm_conv_kernel": 4,
+        "ssm_state": 128
+      }
+    },
+    "gpt2_style": {
+      "why": "6 层 Conv1D 风格，**不写宽度元数据** ⇒ 宽度只能从张量形状推出",
+      "spec": {
+        "arch": "gpt2",
+        "layout": "conv1d_single_qkv",
+        "n_layers": 6,
+        "width": 128,
+        "n_heads": 4,
+        "n_kv_heads": 4,
+        "n_experts": 0,
+        "n_experts_per_tok": 0,
+        "vocab": 100,
+        "ctx": 64,
+        "quant": "f16",
+        "ffn_dim": 64,
+        "write_width_meta": false
+      }
+    }
+  }
+}

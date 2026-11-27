@@ -1,0 +1,20 @@
+[package]
+name = "atlas-tensorid"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "张量分解的可辨识性与秩（ML 理论轴）；零模型、零 payload"
+
+[features]
+default = ["schema"]
+schema = ["dep:schemars"]
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+schemars = { workspace = true, optional = true }
+
+[dev-dependencies]
+serde_json = { workspace = true }
+atlas-formula = { path = "../atlas-formula" }

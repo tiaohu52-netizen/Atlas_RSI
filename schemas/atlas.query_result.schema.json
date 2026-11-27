@@ -1,0 +1,291 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "BindingState": {
+      "description": "一个绑定的可辨识状态。",
+      "properties": {
+        "high": {
+          "description": "interval / 被收窄的 free 输入的上界；无界或非连续绑定时省略。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "identified": {
+          "description": "目标约束是否把该绑定钉到唯一表示。",
+          "type": "boolean"
+        },
+        "input": {
+          "description": "input id。",
+          "type": "string"
+        },
+        "kind": {
+          "description": "绑定方式：`bound` / `domain` / `interval` / `free`。",
+          "type": "string"
+        },
+        "low": {
+          "description": "interval / 被收窄的 free 输入的下界；无界或非连续绑定时省略。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "reason": {
+          "description": "不可辨识的原因（free 固定为 `unbounded`）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "remaining": {
+          "description": "仍可能 / 被使用过的候选表示；identified=true 时最多一个。",
+          "items": true,
+          "type": "array"
+        }
+      },
+      "required": [
+        "identified",
+        "input",
+        "kind"
+      ],
+      "type": "object"
+    },
+    "Identifiability": {
+      "description": "整体可辨识性。",
+      "properties": {
+        "bindings": {
+          "default": [],
+          "description": "逐 input 的绑定状态（含 bound）。",
+          "items": {
+            "$ref": "#/definitions/BindingState"
+          },
+          "type": "array"
+        },
+        "free_inputs": {
+          "description": "free 输入 id（按声明顺序）。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "identified": {
+          "description": "所有绑定都 identified，且没有输出依赖 free 输入。",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "identified"
+      ],
+      "type": "object"
+    },
+    "QueryOutput": {
+      "description": "一条输出在存活赋值上的解。",
+      "properties": {
+        "kind": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/SolutionKind"
+            }
+          ],
+          "description": "解类别。"
+        },
+        "max": {
+          "description": "数值集合的上界：set 的最大值 / interval 的右端点。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "min": {
+          "description": "数值集合的下界：set 的最小值 / interval 的左端点。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "observed": {
+          "description": "该输出 Ok 的存活赋值数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "output": {
+          "description": "回显输出 id。",
+          "type": "string"
+        },
+        "reason": {
+          "description": "非 point / set 的原因；region / empty / unknown 必须给出。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "unit": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Unit"
+            }
+          ],
+          "description": "单位；来自 computation 的输出声明。"
+        },
+        "unobserved": {
+          "description": "存活赋值中该输出不可测的数量。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "value": {
+          "description": "唯一值；只有 point 允许出现。"
+        },
+        "values": {
+          "description": "有限多值（去重、首次出现顺序）；只有 set 允许出现。",
+          "items": true,
+          "type": "array"
+        }
+      },
+      "required": [
+        "kind",
+        "observed",
+        "output",
+        "unit",
+        "unobserved"
+      ],
+      "type": "object"
+    },
+    "QueryProvenance": {
+      "description": "求解溯源。",
+      "properties": {
+        "assignments_evaluated": {
+          "default": 0,
+          "description": "实际枚举的赋值数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "assignments_surviving": {
+          "default": 0,
+          "description": "通过全部 target 的赋值数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "assignments_total": {
+          "default": 0,
+          "description": "未截断的理论赋值总数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "elapsed_ms": {
+          "description": "实际耗时（毫秒）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "free_inputs": {
+          "description": "free 输入 id（按声明顺序）。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "meta": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "自由补充。",
+          "type": "object"
+        },
+        "solver": {
+          "description": "求解器名；当前固定 `finite_domain`。",
+          "type": "string"
+        },
+        "truncated": {
+          "default": false,
+          "description": "是否因 `max_assignments` 截断。",
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "QueryStatus": {
+      "type": "string"
+    },
+    "SolutionKind": {
+      "type": "string"
+    },
+    "Unit": {
+      "type": "string"
+    }
+  },
+  "description": "`atlas.query_result/1`：一次查询的解集结果。",
+  "properties": {
+    "id": {
+      "description": "回显查询 id。",
+      "type": "string"
+    },
+    "identifiability": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Identifiability"
+        }
+      ],
+      "description": "逐绑定可辨识性。"
+    },
+    "meta": {
+      "additionalProperties": true,
+      "default": {},
+      "description": "自由补充。",
+      "type": "object"
+    },
+    "outputs": {
+      "description": "逐输出解（顺序与 computation.outputs 一致）。",
+      "items": {
+        "$ref": "#/definitions/QueryOutput"
+      },
+      "type": "array"
+    },
+    "provenance": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/QueryProvenance"
+        }
+      ],
+      "default": {
+        "assignments_evaluated": 0,
+        "assignments_surviving": 0,
+        "assignments_total": 0,
+        "meta": {},
+        "truncated": false
+      },
+      "description": "求解溯源。"
+    },
+    "schema": {
+      "description": "schema 标识（必须是 `atlas.query_result/1`）。",
+      "type": "string"
+    },
+    "status": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/QueryStatus"
+        }
+      ],
+      "description": "整包状态。"
+    }
+  },
+  "required": [
+    "id",
+    "identifiability",
+    "outputs",
+    "schema",
+    "status"
+  ],
+  "title": "QueryResult",
+  "type": "object"
+}

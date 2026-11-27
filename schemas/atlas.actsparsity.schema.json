@@ -1,0 +1,43 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "读数（产物 `atlas.actsparsity/1`）。",
+  "properties": {
+    "dead_neuron_count": {
+      "description": "死神经元期望数。",
+      "format": "double",
+      "type": "number"
+    },
+    "provenance": {
+      "description": "输入来源与级别。"
+    },
+    "reason": {
+      "description": "非 ready 时必填。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "产物 schema 标识。",
+      "type": "string"
+    },
+    "sparsity": {
+      "description": "激活稀疏性。",
+      "format": "double",
+      "type": "number"
+    },
+    "status": {
+      "description": "`ready` / `missing` / `undetermined` / `needs_backend`。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "dead_neuron_count",
+    "provenance",
+    "schema",
+    "sparsity",
+    "status"
+  ],
+  "title": "ActSparse",
+  "type": "object"
+}

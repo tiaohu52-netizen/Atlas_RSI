@@ -1,0 +1,66 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "读数（产物 `atlas.matconc/1`）。",
+  "properties": {
+    "d": {
+      "description": "维数 `d`。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "exponent": {
+      "description": "指数 `−t²/(2σ²+2Rt/3)` 或 `−2t²/Σ(b−a)²`。",
+      "format": "double",
+      "type": "number"
+    },
+    "failure_probability": {
+      "description": "尾界 `Pr[λ_max(ΣX_i) ≥ t]` 的上界。",
+      "format": "double",
+      "type": "number"
+    },
+    "kind": {
+      "description": "界类型。",
+      "type": "string"
+    },
+    "provenance": {
+      "description": "输入来源与级别。"
+    },
+    "reason": {
+      "description": "非 ready 时必填。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "产物 schema 标识。",
+      "type": "string"
+    },
+    "status": {
+      "description": "`ready` / `missing` / `undetermined` / `needs_backend`。",
+      "type": "string"
+    },
+    "t": {
+      "description": "阈值 `t`。",
+      "format": "double",
+      "type": "number"
+    },
+    "vacuous": {
+      "description": "界是否空泛（`≥ 1` ⇒ 无信息）。",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "d",
+    "exponent",
+    "failure_probability",
+    "kind",
+    "provenance",
+    "schema",
+    "status",
+    "t",
+    "vacuous"
+  ],
+  "title": "MatConc",
+  "type": "object"
+}

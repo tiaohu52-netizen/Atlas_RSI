@@ -1,0 +1,29 @@
+// 快速多极子方法与 N 体问题复杂度公式（K30 接入）。
+//
+// 这里是**纯公式数据**：直接求和/FMM 运算量级与 Barnes–Hut opening angle 误差写成公式，
+// 由通用求值器执行，Rust 侧没有逐项分支。
+//
+// 单位：所有参数与返回都是无量纲标量（`scalar`）。
+//
+// 不在公式语言里的部分（如实登记，不冒充已登记）：
+// - **核独立 FMM 的等价核界**：依赖具体核 ⇒ 未登记；
+// - p 阶截断误差的**几何因子** `(a/r)^p` 已登记为 `fmm_truncation_factor`（= exp(p·log(a/r))）；
+//   其**核依赖的完整截断界**（多极展开常数）仍需具体核 ⇒ 未登记，crate 只报几何因子；
+// - 域外分支（θ ≤ 0 / a/r ≥ 1 / p < 1）：由 crate 产出 `undetermined`。
+
+/// 直接求和运算量级 `N²`。
+formula fmm_direct_flops(n: scalar) -> scalar = n * n
+
+/// FMM 运算量级 `N`。
+formula fmm_flops(n: scalar) -> scalar = n
+
+/// Barnes–Hut opening angle 误差 `θ²`。
+formula fmm_barnes_hut_error(opening_angle: scalar) -> scalar = opening_angle * opening_angle
+
+/// p 阶截断误差的几何因子 `(a/r)^p = exp(p·log(a/r))`（核依赖常数仍未登记）。
+formula fmm_truncation_factor(scale_ratio: scalar, expansion_order: scalar) -> scalar =
+  exp(expansion_order * log(scale_ratio))
+
+/// FMM 相对直接求和的加速比 `fmm_flops / direct_flops`。
+formula fmm_speedup_ratio(fmm_flops: scalar, direct_flops: scalar) -> scalar =
+  fmm_flops / direct_flops

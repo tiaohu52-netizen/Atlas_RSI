@@ -1,0 +1,95 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "definitions": {
+    "KillrateMutation": {
+      "description": "一条杀伤率变异声明（调用方声明往报告哪个位置注入什么错误读数；核不硬编码变异）。",
+      "properties": {
+        "check": {
+          "description": "检查标识（`family.mutation`，在本请求内唯一）。",
+          "type": "string"
+        },
+        "family": {
+          "description": "报告族（必须等于被测报告的族：math / declare / emergent / cast）。",
+          "type": "string"
+        },
+        "mutation": {
+          "description": "变异说明（verdict=vacuous 时必须留痕）。",
+          "type": "string"
+        },
+        "pointer": {
+          "description": "注入位置（报告内的 JSON pointer，如 `/rows/0/measured`）。",
+          "type": "string"
+        },
+        "replacement": {
+          "description": "注入的错误读数（替换 pointer 处的值）。"
+        }
+      },
+      "required": [
+        "check",
+        "family",
+        "mutation",
+        "pointer",
+        "replacement"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "规则族杀伤率测量请求：调用方声明基线产物 + 规则集 + 变异集。\n\n核不硬编码族名单、不发明变异：`rule_ids` 与 `mutations` 全部由调用方供给 （语料在 `fixtures/killrate/<family>.json`，逐条带 `source_test` 证据链）。",
+  "properties": {
+    "artifact": {
+      "description": "基线产物：必须**先被声明的规则集接受**，否则杀伤率无从谈起（核拒绝脏基线）。"
+    },
+    "family": {
+      "description": "台账族名（调用方口径，写入 `KillrateReport.reports` 与逐条 `family`）。",
+      "type": "string"
+    },
+    "generator": {
+      "description": "生产者标识。",
+      "type": "string"
+    },
+    "generator_version": {
+      "description": "生产者版本。",
+      "type": "string"
+    },
+    "mutations": {
+      "description": "变异集（非空；逐条 `family` 必须等于本请求的 `family`）。",
+      "items": {
+        "$ref": "#/definitions/KillrateMutation"
+      },
+      "type": "array"
+    },
+    "provenance": {
+      "description": "出处。",
+      "type": "string"
+    },
+    "report_id": {
+      "description": "基线产物与变异声明的来源标识（调用方声明）。",
+      "type": "string"
+    },
+    "rule_ids": {
+      "description": "参与判定的规则 id（非空、不重复；必须都在规则表里，未知 id 具名拒绝）。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "description": "格式版本（[`SCHEMA_RULE_KILLRATE_REQUEST`]）。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "artifact",
+    "family",
+    "generator",
+    "generator_version",
+    "mutations",
+    "provenance",
+    "report_id",
+    "rule_ids",
+    "schema"
+  ],
+  "title": "RuleKillrateRequest",
+  "type": "object"
+}

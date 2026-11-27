@@ -1,0 +1,1636 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "Axis": {
+      "description": "一条轴（层 / 位置 / 模块 / 行）。\n\n标签用 `Value` 而不是 String：层标签是 `model.layers.0`， 但行标签可能是数字 —— 轴标签的统一表示只能是任意 JSON。",
+      "properties": {
+        "labels": {
+          "description": "逐个位置的标签；长度必须等于值在该维的长度（PROTOCOL §1.3 不变量 3）。",
+          "items": true,
+          "type": "array"
+        },
+        "name": {
+          "description": "轴名（如 `layer` / `position` / `row`）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "labels",
+        "name"
+      ],
+      "type": "object"
+    },
+    "BackendDecl": {
+      "description": "可插拔后端：GPU / DCU / CPU / 探针程序，都只是提案。",
+      "properties": {
+        "available": {
+          "description": "当前是否可用。",
+          "type": "boolean"
+        },
+        "devices": {
+          "default": [],
+          "description": "设备名。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "dtypes": {
+          "default": [],
+          "description": "能处理的 dtype；空表示未声明。",
+          "items": {
+            "$ref": "#/definitions/DType"
+          },
+          "type": "array"
+        },
+        "id": {
+          "description": "后端 id。",
+          "type": "string"
+        },
+        "kind": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/OpenName"
+            }
+          ],
+          "description": "后端种类；开放词表。"
+        },
+        "meta": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "自由补充。",
+          "type": "object"
+        }
+      },
+      "required": [
+        "available",
+        "id",
+        "kind"
+      ],
+      "type": "object"
+    },
+    "Caliber": {
+      "description": "口径：读数**怎么算出来的**。判据靠它拒绝不可比的求值（PROTOCOL §1.3 不变量 4）。",
+      "properties": {
+        "aggregation": {
+          "description": "聚合口径（如 `mean_over_rows(mean_over_positions)`）。",
+          "type": "string"
+        },
+        "estimator": {
+          "description": "估计器名（如 `atlas_forward.run_row`）。判据靠它判断两个读数能不能比。",
+          "type": "string"
+        },
+        "extra": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "口径补充：放估计器特有的参数，但**不能**放模型专属记号。",
+          "type": "object"
+        },
+        "n": {
+          "description": "参与聚合的位置 / 行数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "rowset": {
+          "description": "行集口径（如 `pool_compliant`）。",
+          "type": "string"
+        },
+        "scope": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Scope"
+            }
+          ],
+          "description": "作用域。"
+        }
+      },
+      "required": [
+        "aggregation",
+        "estimator",
+        "n",
+        "rowset",
+        "scope"
+      ],
+      "type": "object"
+    },
+    "CapabilityDecl": {
+      "description": "可计算性声明：模型 / 导出器对某个量给出的状态。",
+      "properties": {
+        "evidence": {
+          "description": "证据（产物 / 脚本）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "pathway": {
+          "description": "通路模式或节点 id。",
+          "type": "string"
+        },
+        "quantity": {
+          "description": "量名；开放词表。",
+          "type": "string"
+        },
+        "reason": {
+          "description": "原因（缺少什么 / 需要什么后端）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "status": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/SpaceStatus"
+            }
+          ],
+          "description": "状态。"
+        }
+      },
+      "required": [
+        "pathway",
+        "quantity",
+        "status"
+      ],
+      "type": "object"
+    },
+    "ConditionDecl": {
+      "description": "数据条件 `D`：模型要反映的那份真实数据条件。",
+      "properties": {
+        "fields": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "条件补充（截断长度、行集口径等）。",
+          "type": "object"
+        },
+        "id": {
+          "description": "全局唯一 id。",
+          "type": "string"
+        },
+        "kind": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/OpenName"
+            }
+          ],
+          "description": "条件种类；开放词表（`corpus` / `rowset` / `prompt` / `mask` / ...）。"
+        },
+        "meta": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "自由补充。",
+          "type": "object"
+        },
+        "rows": {
+          "description": "行 / 样本数；未提供为 null。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "source": {
+          "description": "数据来源（路径 / 快照 / 查询）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Unit"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "该条件上读数的单位。"
+        }
+      },
+      "required": [
+        "id",
+        "kind"
+      ],
+      "type": "object"
+    },
+    "ConsumerDecl": {
+      "description": "一个消费方：谁读取 Atlas 的测量结果。\n\nATLAS §3 要求交付物至少有 reflect / react / interact 三类消费方； 这里是它们的开放声明，未知 `kind` 同样被接受。",
+      "properties": {
+        "id": {
+          "description": "消费方 id。",
+          "type": "string"
+        },
+        "kind": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/OpenName"
+            }
+          ],
+          "description": "消费方种类；开放词表。"
+        },
+        "output": {
+          "description": "输出产物的说明或引用。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reads": {
+          "default": [],
+          "description": "读取的测量 / 量 id。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "kind"
+      ],
+      "type": "object"
+    },
+    "DType": {
+      "type": "string"
+    },
+    "IdealDecl": {
+      "description": "理想模型 / 理想参照：零训练、只读、绝不进 loss。",
+      "properties": {
+        "digest": {
+          "description": "值 blob 的摘要。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "id": {
+          "description": "全局唯一 id。",
+          "type": "string"
+        },
+        "kind": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/OpenName"
+            }
+          ],
+          "description": "构造种类；开放词表（`empirical_saturated` / `class_optimal` / ...）。"
+        },
+        "meta": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "自由补充。",
+          "type": "object"
+        },
+        "reference": {
+          "description": "参照来源（哪个语料 / 哪个构造器）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "value": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/ValueRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "内联值。"
+        }
+      },
+      "required": [
+        "id",
+        "kind"
+      ],
+      "type": "object"
+    },
+    "InternalPathway": {
+      "description": "一条内部通路：模型自己拥有的中间机制，也是挂载物该落的地方。\n\n通路是**模型自报**的，不是我手写的（SELFMEASURE §2.1）： 查表、路由、门控、状态递推、输出投影 —— 模型说它有哪条，引擎才知道能挂哪。",
+      "properties": {
+        "computes": {
+          "description": "人话：这条通路算什么。",
+          "type": "string"
+        },
+        "id": {
+          "description": "通路 id（如 `model.layers.N.linear_attn.in_proj`）。",
+          "type": "string"
+        },
+        "kind": {
+          "description": "通路机制（如 `table_lookup`）。",
+          "type": "string"
+        },
+        "role": {
+          "description": "语义角色（如 `ssm-like` / `attention-like`）。",
+          "type": "string"
+        },
+        "state": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/PathwayState"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "通路的状态（没有状态则为空）。"
+        },
+        "table_ref": {
+          "description": "指向模型里查表参数的引用（查表通路才有）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "computes",
+        "id",
+        "kind",
+        "role"
+      ],
+      "type": "object"
+    },
+    "MeasurementDecl": {
+      "description": "模型直接提供的一条真实测量。",
+      "properties": {
+        "caliber": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Caliber"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "口径。"
+        },
+        "condition": {
+          "description": "数据条件 id（指向 `space.conditions`）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "digest": {
+          "description": "值的 blob 摘要。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "id": {
+          "description": "测量 id。",
+          "type": "string"
+        },
+        "pathway": {
+          "default": "",
+          "description": "通路 id / 模式。",
+          "type": "string"
+        },
+        "quantity": {
+          "description": "量名（须与某个可观测量一致，或作为新量被下游解释）。",
+          "type": "string"
+        },
+        "unit": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Unit"
+            }
+          ],
+          "description": "单位。"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/ValueRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "真实值；缺值就是 `missing`，不补 0。"
+        },
+        "variable": {
+          "description": "变量 `A` 的 id（指向 `space.variables`）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "quantity",
+        "unit"
+      ],
+      "type": "object"
+    },
+    "ModelIdentity": {
+      "description": "模型身份：只放可核对的事实，不限制家族。",
+      "properties": {
+        "architecture": {
+          "default": "",
+          "description": "架构名；未知名原样保留。",
+          "type": "string"
+        },
+        "declared_by": {
+          "default": "",
+          "description": "谁声明的（脚本 / 人 / 导出器）。",
+          "type": "string"
+        },
+        "dtype": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/DType"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "主要 dtype；未提供为 null。"
+        },
+        "family": {
+          "default": "",
+          "description": "家族名；未知名原样保留。",
+          "type": "string"
+        },
+        "id": {
+          "description": "模型 id（调用方定义的稳定名字）。",
+          "type": "string"
+        },
+        "meta": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "自由补充。",
+          "type": "object"
+        },
+        "n_parameters": {
+          "description": "参数总数；未提供为 null。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    },
+    "ModelSpace": {
+      "description": "`atlas.model_space/1`：一份完整的、开放的模型空间声明。",
+      "properties": {
+        "backends": {
+          "default": [],
+          "description": "可插拔后端。",
+          "items": {
+            "$ref": "#/definitions/BackendDecl"
+          },
+          "type": "array"
+        },
+        "capabilities": {
+          "default": [],
+          "description": "可计算性声明。",
+          "items": {
+            "$ref": "#/definitions/CapabilityDecl"
+          },
+          "type": "array"
+        },
+        "conditions": {
+          "default": [],
+          "description": "数据条件 `D`。",
+          "items": {
+            "$ref": "#/definitions/ConditionDecl"
+          },
+          "type": "array"
+        },
+        "edges": {
+          "default": [],
+          "description": "节点连接。",
+          "items": {
+            "$ref": "#/definitions/SpaceEdge"
+          },
+          "type": "array"
+        },
+        "ideals": {
+          "default": [],
+          "description": "理想参照。",
+          "items": {
+            "$ref": "#/definitions/IdealDecl"
+          },
+          "type": "array"
+        },
+        "meta": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "自由补充。",
+          "type": "object"
+        },
+        "model": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/ModelIdentity"
+            }
+          ],
+          "description": "模型身份。"
+        },
+        "nodes": {
+          "default": [],
+          "description": "结构节点。",
+          "items": {
+            "$ref": "#/definitions/SpaceNode"
+          },
+          "type": "array"
+        },
+        "parameters": {
+          "default": [],
+          "description": "参数切片。",
+          "items": {
+            "$ref": "#/definitions/ParameterSlice"
+          },
+          "type": "array"
+        },
+        "projections": {
+          "default": [],
+          "description": "投影。",
+          "items": {
+            "$ref": "#/definitions/ProjectionDecl"
+          },
+          "type": "array"
+        },
+        "schema": {
+          "default": "atlas.model_space/1",
+          "description": "schema 标识。",
+          "type": "string"
+        },
+        "trajectories": {
+          "default": [],
+          "description": "理想轨迹。",
+          "items": {
+            "$ref": "#/definitions/TrajectoryDecl"
+          },
+          "type": "array"
+        },
+        "units": {
+          "default": [],
+          "description": "局部单位声明。",
+          "items": {
+            "$ref": "#/definitions/UnitDecl"
+          },
+          "type": "array"
+        },
+        "variables": {
+          "default": [],
+          "description": "变量 `A`。",
+          "items": {
+            "$ref": "#/definitions/VariableDecl"
+          },
+          "type": "array"
+        },
+        "vectors": {
+          "default": [],
+          "description": "向量 / 激活。",
+          "items": {
+            "$ref": "#/definitions/VectorSlice"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "model"
+      ],
+      "type": "object"
+    },
+    "ObservableQuantity": {
+      "description": "一个可观测量：模型自报它算得出的量（不是我想测的）。",
+      "properties": {
+        "axis": {
+          "default": [],
+          "description": "轴（如 `[\"head\"]`）。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "computes": {
+          "description": "人话：这个量怎么算出来的。",
+          "type": "string"
+        },
+        "depends_on": {
+          "description": "依赖的前置量：这些量必须先算出来（SELFMEASURE §3「依赖排序」）。\n\n为什么是可选字段：SELFMEASURE §2.2 的声明样例里没有它， 所以给它 `default` ⇒ 不写依赖的声明照样读得进。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "estimator": {
+          "description": "估计器（判据靠它拒绝不可比的求值，PROTOCOL §1.3 不变量 4）。",
+          "type": "string"
+        },
+        "path": {
+          "description": "通路模式（如 `attention-like:L`）—— 指向一条或多条通路。",
+          "type": "string"
+        },
+        "quantity": {
+          "description": "量的名字（如 `attn.entropy`）。",
+          "type": "string"
+        },
+        "scope": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Scope"
+            }
+          ],
+          "description": "作用域（训练口径 / 泛化口径 / 不适用）。"
+        },
+        "unit": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Unit"
+            }
+          ],
+          "description": "单位（PROTOCOL §1.2 的闭集）。"
+        }
+      },
+      "required": [
+        "computes",
+        "estimator",
+        "path",
+        "quantity",
+        "scope",
+        "unit"
+      ],
+      "type": "object"
+    },
+    "OpenName": {
+      "type": "string"
+    },
+    "ParameterSlice": {
+      "description": "参数切片：模型真实持有的权重块（不必展开成逐元素）。",
+      "properties": {
+        "digest": {
+          "description": "值 blob 的摘要（大切片）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "dtype": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/DType"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "数值类型；未知 dtype 被接受，但下游报 `needs_backend`。"
+        },
+        "frame": {
+          "description": "坐标系身份（DESIGN_INTERNAL_SPACE_20261025 §2.3：`<run_or_checkpoint_id>/<transform_chain>`）。\n\n三态必须可区分：缺键 = 没声明；空字符串 = 按 §2.3 同样视为**未声明**（Atlas 不猜两个空 frame 是否同系）；非空字符串 = 声明了该坐标系。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "id": {
+          "description": "全局唯一 id（如 `model.layers.0.attn.q_proj.weight`）。",
+          "type": "string"
+        },
+        "meta": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "自由补充（量化口径、分组大小等）。",
+          "type": "object"
+        },
+        "n": {
+          "description": "元素数；未提供为 null（可由 shape 推出）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "node": {
+          "description": "所属节点 id；悬空即违规。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "shape": {
+          "default": [],
+          "description": "形状。",
+          "items": {
+            "format": "uint64",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "store": {
+          "description": "值所在的 store 根。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "trainable": {
+          "description": "是否可训练；未知为 null。",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "transforms": {
+          "description": "从原始载荷到当前切片的**有序**变换链（`dequant` / `rotate_half` / 任意，开放词表）。\n\n三态必须可区分：缺键 = 没声明（`None`）；`[]` = 声明了「没有变换」（`Some(vec![])`）。 两者在可比性判断上不是同一件事，因此这里不能用 `Vec` 的默认空值折叠掉。",
+          "items": {
+            "type": "string"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "value": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/ValueRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "内联值（小切片）。"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    },
+    "PathwayState": {
+      "description": "通路的状态形状（SELFMEASURE §2.1 的 `state`）。",
+      "properties": {
+        "dtype": {
+          "description": "元素类型（如 `f32`）。\n\n为什么是自由串而不是 atlas-core 的 `DType` 闭集： 模型内部状态可能是 `bf16`、`f16` 这类**形式层量纲之外**的类型， 塞进闭集会在读声明时就炸掉，而那条信息我们并不需要判据去用。",
+          "type": "string"
+        },
+        "shape": {
+          "description": "逐维长度（如 `[8, 4096]`）。",
+          "items": {
+            "format": "uint64",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "dtype",
+        "shape"
+      ],
+      "type": "object"
+    },
+    "ProjectionDecl": {
+      "description": "投影：一个真实量到另一个真实量 / 节点的映射。",
+      "properties": {
+        "caliber": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Caliber"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "投影口径。"
+        },
+        "digest": {
+          "description": "值 blob 的摘要。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "estimator": {
+          "description": "估计器名；开放词表。",
+          "type": "string"
+        },
+        "id": {
+          "description": "全局唯一 id。",
+          "type": "string"
+        },
+        "meta": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "自由补充。",
+          "type": "object"
+        },
+        "source": {
+          "description": "定义域实体 id（节点 / 参数 / 向量 / 变量 / 条件 / 理想 / 轨迹）。",
+          "type": "string"
+        },
+        "target": {
+          "description": "值域实体 id。",
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/ValueRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "内联值。"
+        }
+      },
+      "required": [
+        "estimator",
+        "id",
+        "source",
+        "target"
+      ],
+      "type": "object"
+    },
+    "Proposal": {
+      "description": "模型自己提出的测量 / 训练提案。\n\n提案不自动执行；Atlas 只把它作为**可消费的请求**保留， 由用户裁定或策略选择。没有证据时 `evidence` 为空，不伪造理由。",
+      "properties": {
+        "evidence": {
+          "description": "证据引用（产物 / 测量 id）。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "id": {
+          "description": "提案 id。",
+          "type": "string"
+        },
+        "kind": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/OpenName"
+            }
+          ],
+          "description": "提案种类；开放词表（`measure` / `train` / `intervene` / ...）。"
+        },
+        "parameters": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "参数（预算、候选算子等）；原样携带。",
+          "type": "object"
+        },
+        "rationale": {
+          "default": "",
+          "description": "模型自述的理由。",
+          "type": "string"
+        },
+        "target": {
+          "description": "目标：量名 / 通路 id / 空间实体 id，原样携带。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "target"
+      ],
+      "type": "object"
+    },
+    "Scope": {
+      "type": "string"
+    },
+    "SpaceEdge": {
+      "description": "节点之间的有向连接（残差 / 路由 / 状态递推 / 任意）。",
+      "properties": {
+        "from": {
+          "description": "起点节点 id。",
+          "type": "string"
+        },
+        "kind": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/OpenName"
+            }
+          ],
+          "description": "连接种类；开放词表。"
+        },
+        "meta": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "自由补充。",
+          "type": "object"
+        },
+        "to": {
+          "description": "终点节点 id。",
+          "type": "string"
+        },
+        "weight": {
+          "description": "权重 / 系数；未提供为 null。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "from",
+        "kind",
+        "to"
+      ],
+      "type": "object"
+    },
+    "SpaceNode": {
+      "description": "空间里的一个节点：层、模块、通路、算子，或任何模型自己命名的结构。",
+      "properties": {
+        "dtype": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/DType"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "该节点的主要 dtype。"
+        },
+        "id": {
+          "description": "全局唯一 id（如 `model.layers.0.attn`）。",
+          "type": "string"
+        },
+        "kind": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/OpenName"
+            }
+          ],
+          "description": "节点种类；开放词表（`attention` / `ssm` / `moe` / 任意）。"
+        },
+        "layer": {
+          "description": "层号；不是层就为 null。负数允许（相对位置 / 前缀）。",
+          "format": "int64",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "meta": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "自由补充。",
+          "type": "object"
+        },
+        "module": {
+          "description": "模块路径。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "role": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/OpenName"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "语义角色；开放词表。"
+        },
+        "shape": {
+          "default": [],
+          "description": "该节点输出的形状；未提供为 `[]`。",
+          "items": {
+            "format": "uint64",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "kind"
+      ],
+      "type": "object"
+    },
+    "SpaceStatus": {
+      "type": "string"
+    },
+    "TrajectoryDecl": {
+      "description": "理想轨迹：按档位嵌套的集合值路径。",
+      "properties": {
+        "id": {
+          "description": "全局唯一 id。",
+          "type": "string"
+        },
+        "ideal": {
+          "description": "依据的理想模型 id。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "kind": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/OpenName"
+            }
+          ],
+          "description": "轨迹种类；开放词表。"
+        },
+        "meta": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "自由补充。",
+          "type": "object"
+        },
+        "rungs": {
+          "default": [],
+          "description": "档位（由粗到细）。",
+          "items": {
+            "$ref": "#/definitions/TrajectoryRung"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "kind"
+      ],
+      "type": "object"
+    },
+    "TrajectoryRung": {
+      "description": "理想轨迹的一档。",
+      "properties": {
+        "caliber": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Caliber"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "档位口径。"
+        },
+        "digest": {
+          "description": "该档的 blob 摘要。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "id": {
+          "description": "档位 id。",
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/ValueRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "该档的读数 / 命题；原样携带。"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    },
+    "Unit": {
+      "type": "string"
+    },
+    "UnitBoundary": {
+      "description": "Declared boundary of a unit.",
+      "properties": {
+        "bypass_undeclared": {
+          "default": false,
+          "description": "Whether an unobserved bypass may exist.",
+          "type": "boolean"
+        },
+        "bypasses": {
+          "default": [],
+          "description": "Known bypass unit/node ids.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "downstream_units": {
+          "default": [],
+          "description": "Downstream unit ids.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "in_ports": {
+          "default": [],
+          "description": "Input ports.",
+          "items": {
+            "$ref": "#/definitions/UnitPort"
+          },
+          "type": "array"
+        },
+        "out_ports": {
+          "default": [],
+          "description": "Output ports.",
+          "items": {
+            "$ref": "#/definitions/UnitPort"
+          },
+          "type": "array"
+        },
+        "upstream_units": {
+          "default": [],
+          "description": "Upstream unit ids.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "UnitBudget": {
+      "description": "Optional unit budget and coverage declaration.",
+      "properties": {
+        "coverage_fraction": {
+          "description": "Estimated input coverage.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "failure_domain": {
+          "description": "Known failure domain.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "max_observations": {
+          "description": "Maximum observations.",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "uncertainty_bound": {
+          "description": "Declared uncertainty bound.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "UnitDecl": {
+      "description": "A local unit of the model: region + input domain + history + observation functional.",
+      "properties": {
+        "boundary": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/UnitBoundary"
+            }
+          ],
+          "description": "Declared boundary."
+        },
+        "budget": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/UnitBudget"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Optional budget."
+        },
+        "history_window": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/OpenName"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "History window (open name)."
+        },
+        "id": {
+          "description": "Stable unit id.",
+          "type": "string"
+        },
+        "input_domain": {
+          "description": "Input domain (condition id or explicit declaration).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "kind": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/OpenName"
+            }
+          ],
+          "description": "Open kind (structure/state/process/function/domain/implementation/...)."
+        },
+        "label": {
+          "description": "Human label; not part of identity.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "meta": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "Open metadata.",
+          "type": "object"
+        },
+        "observation_quantity": {
+          "description": "Observation quantity name.",
+          "type": "string"
+        },
+        "observation_unit": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Unit"
+            }
+          ],
+          "description": "Observation unit."
+        },
+        "region": {
+          "description": "Referenced node/parameter/vector ids.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "schema": {
+          "description": "Schema id.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "boundary",
+        "id",
+        "kind",
+        "observation_quantity",
+        "observation_unit",
+        "region",
+        "schema"
+      ],
+      "type": "object"
+    },
+    "UnitPort": {
+      "description": "One unit port.",
+      "properties": {
+        "id": {
+          "description": "Port id.",
+          "type": "string"
+        },
+        "schema": {
+          "description": "Value schema id.",
+          "type": "string"
+        },
+        "unit": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Unit"
+            }
+          ],
+          "description": "Unit of the value."
+        }
+      },
+      "required": [
+        "id",
+        "schema",
+        "unit"
+      ],
+      "type": "object"
+    },
+    "ValueRef": {
+      "description": "值的传输编码：只说「字节是什么类型、什么形状、放在哪」，不说语义。\n\n语义在 axes / caliber / provenance 里；这里只负责让 Rust 侧能按 dtype 解读字节，而**不依赖 numpy**（PROTOCOL §1.2 末段）。",
+      "properties": {
+        "data_base64": {
+          "description": "原始小端字节的 base64（等价于 `numpy.tobytes()` 再 base64）。",
+          "type": "string"
+        },
+        "dtype": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/DType"
+            }
+          ],
+          "description": "数值类型。"
+        },
+        "shape": {
+          "description": "逐维长度。",
+          "items": {
+            "format": "uint64",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "data_base64",
+        "dtype",
+        "shape"
+      ],
+      "type": "object"
+    },
+    "VariableDecl": {
+      "description": "变量 `A`：任何可挂载 / 可干预 / 可替换的算子实例。",
+      "properties": {
+        "id": {
+          "description": "全局唯一 id。",
+          "type": "string"
+        },
+        "kind": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/OpenName"
+            }
+          ],
+          "description": "变量种类；开放词表（`low_rank_addition` / `sparse_ternary` / ...）。"
+        },
+        "meta": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "自由补充。",
+          "type": "object"
+        },
+        "null": {
+          "description": "匹配 null 的引用 id。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "operator": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/OpenName"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "算子类；开放词表。Atlas 不认识也接受。"
+        },
+        "parameters": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "算子的参数（rank / alpha / eps / ...）；原样携带。",
+          "type": "object"
+        },
+        "targets": {
+          "default": [],
+          "description": "作用目标（节点 id）。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "kind"
+      ],
+      "type": "object"
+    },
+    "VectorSlice": {
+      "description": "向量 / 激活 / 基：模型真实提供的任何一维或多维量。",
+      "properties": {
+        "axes": {
+          "additionalProperties": {
+            "$ref": "#/definitions/Axis"
+          },
+          "default": {},
+          "description": "轴（与 bundle 同一套 Axis）。",
+          "type": "object"
+        },
+        "basis": {
+          "default": "",
+          "description": "基 / 口径名（如 `hidden` / `grad.fisher` / 任意）。",
+          "type": "string"
+        },
+        "digest": {
+          "description": "值 blob 的摘要（大向量）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "dtype": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/DType"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "数值类型。"
+        },
+        "frame": {
+          "description": "坐标系身份（DESIGN_INTERNAL_SPACE_20261025 §3.3： `<model_digest>/<run_id>/<module_path>/<position_spec>`）。\n\n三态可区分：缺键 = 没声明；空字符串 = 按 §3.3 视为未声明（未声明的切片只允许同 id 自比较）；非空字符串 = 声明了该坐标系。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "id": {
+          "description": "全局唯一 id。",
+          "type": "string"
+        },
+        "meta": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "自由补充。",
+          "type": "object"
+        },
+        "node": {
+          "description": "所属节点 id。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "shape": {
+          "default": [],
+          "description": "形状。",
+          "items": {
+            "format": "uint64",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "store": {
+          "description": "值所在的 store 根。与 `ParameterSlice.store` 同义：`store` + `digest` 是内容寻址 载荷地址，Atlas 自己按 `atlas-store` 取字节、按 `dtype` 解码。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "transforms": {
+          "description": "从原始激活到当前向量的**有序**变换链；缺键 = 没声明（`None`），`[]` = 声明为未变换。",
+          "items": {
+            "type": "string"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "value": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/ValueRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "内联值（小向量）。"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "声明 v4：v3 字段 + 空间 / 变量 / 条件 / 理想 / 轨迹 / 投影 / 提案 / 消费方 / 测量。",
+  "properties": {
+    "conditions": {
+      "description": "数据条件 `D` 的引用 id。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "consumers": {
+      "description": "消费方。",
+      "items": {
+        "$ref": "#/definitions/ConsumerDecl"
+      },
+      "type": "array"
+    },
+    "ideals": {
+      "description": "理想模型引用 id。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "measurements": {
+      "description": "模型直接提供的真实测量。",
+      "items": {
+        "$ref": "#/definitions/MeasurementDecl"
+      },
+      "type": "array"
+    },
+    "meta": {
+      "additionalProperties": true,
+      "default": {},
+      "description": "自由补充。",
+      "type": "object"
+    },
+    "model": {
+      "default": "",
+      "description": "模型 spec。",
+      "type": "string"
+    },
+    "observables": {
+      "default": [],
+      "description": "模型自报的可观测量。",
+      "items": {
+        "$ref": "#/definitions/ObservableQuantity"
+      },
+      "type": "array"
+    },
+    "pathways": {
+      "default": [],
+      "description": "模型自报的内部通路。",
+      "items": {
+        "$ref": "#/definitions/InternalPathway"
+      },
+      "type": "array"
+    },
+    "projections": {
+      "description": "投影引用 id。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "proposals": {
+      "description": "模型提出的提案。",
+      "items": {
+        "$ref": "#/definitions/Proposal"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "default": "atlas.declaration/4",
+      "description": "schema 标识（`atlas.declaration/4`）。",
+      "type": "string"
+    },
+    "space": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/ModelSpace"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "模型空间（架构 / 参数 / 向量 / 理想 / 轨迹 / 投影）。"
+    },
+    "trajectories": {
+      "description": "理想轨迹引用 id。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "variables": {
+      "description": "变量 `A` 的引用 id（必须能在 space 里找到）。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    }
+  },
+  "title": "DeclarationV4",
+  "type": "object"
+}

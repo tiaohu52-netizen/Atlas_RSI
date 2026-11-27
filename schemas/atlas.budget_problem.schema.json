@@ -1,0 +1,96 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "BudgetItem": {
+      "description": "一个可选条目。",
+      "properties": {
+        "benefit": {
+          "description": "收益；正值表示值得选，负值/0 表示不值得选。",
+          "format": "double",
+          "type": "number"
+        },
+        "cost_bytes": {
+          "description": "成本（字节）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "evidence": {
+          "description": "可选证据引用（账本 key、日志路径）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "group": {
+          "description": "可选分组（例如层、模块族）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "id": {
+          "description": "条目 id（在问题内唯一）。",
+          "type": "string"
+        },
+        "schema": {
+          "description": "契约标识。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "benefit",
+        "cost_bytes",
+        "id",
+        "schema"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "预算问题。",
+  "properties": {
+    "budget_bytes": {
+      "description": "总预算（字节）。",
+      "format": "uint64",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "items": {
+      "description": "条目。",
+      "items": {
+        "$ref": "#/definitions/BudgetItem"
+      },
+      "type": "array"
+    },
+    "max_exact_states": {
+      "description": "精确 DP 的状态上限 `n × capacity`；默认 20_000_000。",
+      "format": "uint64",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "契约标识。",
+      "type": "string"
+    },
+    "subject": {
+      "description": "主体（模型 / 实验名）。",
+      "type": "string"
+    },
+    "unit": {
+      "default": "byte",
+      "description": "成本单位名，默认 `byte`。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "budget_bytes",
+    "items",
+    "schema",
+    "subject"
+  ],
+  "title": "BudgetProblem",
+  "type": "object"
+}

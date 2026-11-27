@@ -1,0 +1,96 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "拉普拉斯读数（`atlas.spectrum_laplacian/1`）。",
+  "properties": {
+    "components": {
+      "description": "连通分量数。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "convention": {
+      "description": "约定回显。",
+      "type": "string"
+    },
+    "degrees": {
+      "description": "度向量。",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": "array"
+    },
+    "gaps": {
+      "default": [],
+      "description": "具名缺口。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "matrix": {
+      "description": "拉普拉斯矩阵（行主序 flat）。",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": "array"
+    },
+    "node_ids": {
+      "description": "节点 id。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "provenance": {
+      "description": "输入来源与级别。"
+    },
+    "reason": {
+      "description": "非 ready 时必填。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "产物 schema 标识。",
+      "type": "string"
+    },
+    "status": {
+      "description": "`ready` / `undetermined` / `needs_backend`。",
+      "type": "string"
+    },
+    "total_volume": {
+      "description": "总体积。",
+      "format": "double",
+      "type": "number"
+    },
+    "unit": {
+      "description": "特征值单位。",
+      "type": "string"
+    },
+    "zero_degree_nodes": {
+      "default": [],
+      "description": "零度节点。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "components",
+    "convention",
+    "degrees",
+    "matrix",
+    "node_ids",
+    "provenance",
+    "schema",
+    "status",
+    "total_volume",
+    "unit"
+  ],
+  "title": "LaplacianReading",
+  "type": "object"
+}

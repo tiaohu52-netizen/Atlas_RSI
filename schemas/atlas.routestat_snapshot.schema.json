@@ -1,0 +1,144 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "RouteLayerInput": {
+      "description": "一次 run 里的一层输入。",
+      "properties": {
+        "assignments": {
+          "description": "该层的路由分配次数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "layer": {
+          "description": "层号。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "n_experts": {
+          "description": "专家数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "n_tokens": {
+          "description": "该层处理的 token 数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "summary": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RouteUsageSummary"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "只有摘要时的输入。"
+        },
+        "usage": {
+          "description": "专家使用量直方图（未归一化也可，内部归一化）。",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "layer",
+        "n_experts"
+      ],
+      "type": "object"
+    },
+    "RouteUsageSummary": {
+      "description": "后端导出的逐层摘要（没有直方图时的降级输入）。",
+      "properties": {
+        "dead_experts": {
+          "description": "死专家数（使用量为 0 的专家）。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "max_freq_expert": {
+          "description": "使用占比最大的专家。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "min_freq_expert": {
+          "description": "使用占比最小的专家。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "usage_entropy_nats": {
+          "description": "使用熵（nat）。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "usage_entropy_norm": {
+          "description": "归一化使用熵（`H / ln E`）。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    }
+  },
+  "description": "一次 run 的快照。",
+  "properties": {
+    "layers": {
+      "description": "逐层输入，按层号排序或乱序均可。",
+      "items": {
+        "$ref": "#/definitions/RouteLayerInput"
+      },
+      "type": "array"
+    },
+    "model": {
+      "description": "模型或实验对象。",
+      "type": "string"
+    },
+    "run": {
+      "description": "run 名（例如 `m1_a4s`）。",
+      "type": "string"
+    },
+    "schema": {
+      "description": "契约标识。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "layers",
+    "model",
+    "run",
+    "schema"
+  ],
+  "title": "RouteSnapshot",
+  "type": "object"
+}

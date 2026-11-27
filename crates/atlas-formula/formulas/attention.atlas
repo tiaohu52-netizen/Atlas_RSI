@@ -1,0 +1,61 @@
+// 注意力与位置编码闭式机理公式（K3 接入）。
+//
+// 这里是**纯公式数据**：饱和阈值、熵下界、logit 方差、线性注意力界与 GQA 商
+// 写成公式，由通用求值器执行，Rust 侧没有逐算子分支。
+//
+// 单位：`n` / `d` / `d_r` 等维数在公式里是纯数字（`scalar`）——它们与对数/指数项
+// 相加或相乘，带 `count` 会在类型层不成立；`σ²` 与 `R` 按无量纲 `ratio` / `scalar`。
+//
+// 不在公式语言里的部分（如实登记，不冒充已登记）：
+// - RoPE 单频角频率 `θ^{−2j/d_r}`：`pow` 的指数必须是字面量，变量指数无法在类型层
+//   折进单位代数 ⇒ 波长/比值/精确混叠集落在 `atlas-attention` 的纯函数里；
+// - 精确混叠集：标准 RoPE 约定无精确混叠（定理 1，负结果本身即结论）。
+
+/// 缩放 logit 方差 `σ⁴`。
+formula arch_logit_variance_scaled(sigma2: ratio) -> ratio = sigma2 * sigma2
+
+/// 未缩放 logit 方差 `d·σ⁴`。
+formula arch_logit_variance_unscaled(sigma2: ratio, d: scalar) -> ratio =
+  d * sigma2 * sigma2
+
+/// 饱和阈值 `R_sat = ln((n−1)(1−δ)/δ)`（`n ≥ 2`, `δ ∈ (0,1)`）。
+formula arch_saturation_threshold(n: scalar, delta: ratio) -> scalar =
+  log((n - 1.0) * (1.0 - delta) / delta)
+
+/// 熵下界 `H ≥ ln(1 + (n−1)e^{−R})`。
+formula arch_entropy_lower_bound(n: scalar, range: scalar) -> scalar =
+  log(1.0 + (n - 1.0) * exp(-range))
+
+/// 线性注意力秩界 `min(d_feat, d_v)`。
+formula arch_linear_attention_rank_bound(d_feat: scalar, d_v: scalar) -> scalar =
+  min(d_feat, d_v)
+
+/// 线性注意力对偶界平方根 `sqrt(d_feat · d_v)`。
+formula arch_linear_attention_duality_sqrt(d_feat: scalar, d_v: scalar) -> scalar =
+  sqrt(d_feat * d_v)
+
+/// GQA KV cache 字节 / token / layer `= 2·n_kv·d_h·b`。
+formula arch_gqa_kv_cache_bytes(
+  n_kv: scalar, head_dim: scalar, bytes_per_element: scalar
+) -> scalar = 2.0 * n_kv * head_dim * bytes_per_element
+
+/// GQA 的 MHA 等价 cache 字节 / token / layer `= 2·n_q·d_h·b`。
+formula arch_gqa_mha_cache_bytes(
+  n_q: scalar, head_dim: scalar, bytes_per_element: scalar
+) -> scalar = 2.0 * n_q * head_dim * bytes_per_element
+
+/// GQA 压缩比 `= n_q / n_kv`。
+formula arch_gqa_compression_ratio(n_q: scalar, n_kv: scalar) -> ratio = n_q / n_kv
+
+/// softmax 最大概率界 `p_max ≤ 1/(1 + (n−1)e^{−R_sat})`（在饱和阈值处取值）。
+formula arch_p_max_bound(n: scalar, r_sat: scalar) -> ratio =
+  1.0 / (1.0 + (n - 1.0) * exp(-r_sat))
+
+/// cycles 约定的位置周期 `2π·factor`（YaRN 缩放因子与 RoPE 谱同一 factor）。
+/// π 以数字字面量登记（与 `spectral_mp_density` 同一口径）：语言无 `pi` 内核。
+formula arch_cycles_period(factor: ratio) -> scalar = 2.0 * 3.141592653589793 * factor
+
+/// 线性注意力状态维数 `n_kv_heads·(d_k·d_v + d_v)`（每 key 头一份外积状态 + 一份 value 状态）。
+formula arch_linear_attention_state_dim(
+  n_kv_heads: scalar, d_k: scalar, d_v: scalar
+) -> scalar = n_kv_heads * (d_k * d_v + d_v)

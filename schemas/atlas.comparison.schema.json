@@ -1,0 +1,796 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "BackendStatus": {
+      "type": "string"
+    },
+    "ComparisonOperand": {
+      "description": "比较的一侧。",
+      "properties": {
+        "artifact": {
+          "description": "来源产物定位符。",
+          "type": "string"
+        },
+        "context_origin": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/ContextOrigin"
+            }
+          ],
+          "default": "unknown",
+          "description": "`measurement_context` 的出处。**声明级口径不能顶替上游见证**： 两侧口径字段全部一致时，只要有一侧不是 [`ContextOrigin::Witness`]， 比较就只能停在 `undetermined`（见 [`verdict`]）。"
+        },
+        "identity": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/ValueIdentity"
+            }
+          ],
+          "description": "该读数的完整身份；比较是否合法由它决定。"
+        },
+        "measurement_context": {
+          "additionalProperties": true,
+          "description": "直接观测的开放口径维度。字段缺失或 null 代表缺少事实，不代表相等； 只有来源能够提供这些身份时才填写，历史产物可不带。",
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "output": {
+          "description": "被引用的输出 id。",
+          "type": "string"
+        },
+        "value": {
+          "description": "标量读数；缺值表示这一侧还没产出可比的数。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "witnesses": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "身份见证：把包内引用名解析成全局可对比的摘要定位符， 如 `{\"model\": \"sha256:…\"}`。\n\n同一份产物里 id 天然指向同一对象，可以省略；跨产物比较时，**两侧同名的引用** 必须有见证且必须一致——否则两份各自写 `M` 的产物会被当成同一个模型。 只给发生撞名的引用即可，跨实现比较仍可共享 `corpus` / `task`。",
+          "type": "object"
+        }
+      },
+      "required": [
+        "artifact",
+        "identity",
+        "output"
+      ],
+      "type": "object"
+    },
+    "ComparisonOutcome": {
+      "type": "string"
+    },
+    "ComparisonProvenance": {
+      "description": "比较产物的溯源。",
+      "properties": {
+        "argv": {
+          "default": [],
+          "description": "完整参数向量；必须足以重新执行比较。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "generated_at_unix": {
+          "description": "生成时间（Unix 秒）；不写就是不声称。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "meta": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "自由补充；可放等价的完整 replay provenance。",
+          "type": "object"
+        },
+        "produced_by": {
+          "description": "产生这条比较的入口。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "produced_by"
+      ],
+      "type": "object"
+    },
+    "ContextOrigin": {
+      "description": "观测口径（`measurement_context`）的出处。\n\n**为什么必须在类型上区分**：口径字段一致只说明「两侧写了一样的话」。 上游测量产物写下的口径是**见证**（worker 在取量当时记录的事实）； 调用方手填的口径只是**声明**——它能暴露冲突（两侧声明不同当然不可比）， 但不能证明两侧的观测条件真的相同。把声明当见证，等于让一份手写 JSON 替测量执行器作证。",
+      "oneOf": [
+        {
+          "description": "上游测量产物记录：worker bundle 的口径，或由 bundle 观测输入派生出的 计算上下文（lineage 指回具体的 bundle 来源）。",
+          "enum": [
+            "witness"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "调用方声明：手填的 `measurement_context`、没有 bundle 来源的输入声明、 或未经独立复算的外部执行口径。",
+          "enum": [
+            "declared"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "未声明出处（历史产物、或不携带观测口径的比较侧）。",
+          "enum": [
+            "unknown"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "NullBandEntry": {
+      "description": "匹配零假设带里的一臂。",
+      "properties": {
+        "mean": {
+          "description": "均值。",
+          "format": "double",
+          "type": "number"
+        },
+        "n": {
+          "description": "样本数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "sd": {
+          "description": "标准差。",
+          "format": "double",
+          "type": "number"
+        },
+        "source": {
+          "default": "",
+          "description": "这一臂的来源 / 冻结口径。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "mean",
+        "n",
+        "sd"
+      ],
+      "type": "object"
+    },
+    "Reference": {
+      "description": "一条 L3 裁定的参照。缺失参照不是「默认 0」，而是 `undetermined`。",
+      "oneOf": [
+        {
+          "description": "训练前基线。",
+          "properties": {
+            "kind": {
+              "enum": [
+                "baseline"
+              ],
+              "type": "string"
+            },
+            "source": {
+              "description": "来源 / 冻结口径。",
+              "type": "string"
+            },
+            "unit": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/Unit"
+                }
+              ],
+              "description": "单位；必须等于被裁定的值。"
+            },
+            "value": {
+              "description": "参照值。",
+              "format": "double",
+              "type": "number"
+            }
+          },
+          "required": [
+            "kind",
+            "source",
+            "unit",
+            "value"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "同口径实测参照。",
+          "properties": {
+            "kind": {
+              "enum": [
+                "measured"
+              ],
+              "type": "string"
+            },
+            "source": {
+              "description": "来源 / 可复跑命令。",
+              "type": "string"
+            },
+            "unit": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/Unit"
+                }
+              ],
+              "description": "单位。"
+            },
+            "value": {
+              "description": "参照值。",
+              "format": "double",
+              "type": "number"
+            }
+          },
+          "required": [
+            "kind",
+            "source",
+            "unit",
+            "value"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "理想参照（零训练构造、冻结在 t=0）。",
+          "properties": {
+            "kind": {
+              "enum": [
+                "ideal"
+              ],
+              "type": "string"
+            },
+            "source": {
+              "description": "构造口径。",
+              "type": "string"
+            },
+            "unit": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/Unit"
+                }
+              ],
+              "description": "单位。"
+            },
+            "value": {
+              "description": "参照值。",
+              "format": "double",
+              "type": "number"
+            }
+          },
+          "required": [
+            "kind",
+            "source",
+            "unit",
+            "value"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "匹配零假设带：按臂给 mean / sd / n。",
+          "properties": {
+            "arms": {
+              "additionalProperties": {
+                "$ref": "#/definitions/NullBandEntry"
+              },
+              "description": "臂名 → 带。",
+              "type": "object"
+            },
+            "kind": {
+              "enum": [
+                "null_band"
+              ],
+              "type": "string"
+            },
+            "source": {
+              "description": "冻结口径 / 多 seed 来源。",
+              "type": "string"
+            },
+            "unit": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/Unit"
+                }
+              ],
+              "description": "单位。"
+            }
+          },
+          "required": [
+            "arms",
+            "kind",
+            "source",
+            "unit"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "外部参照：Atlas 不认识其结构，但不丢。",
+          "properties": {
+            "kind": {
+              "enum": [
+                "external"
+              ],
+              "type": "string"
+            },
+            "meta": {
+              "additionalProperties": true,
+              "default": {},
+              "description": "自由补充。",
+              "type": "object"
+            },
+            "source": {
+              "description": "来源 / 定位符。",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "source"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "RelationRef": {
+      "description": "被声明的关系：关系名、领域、容差与证据定位符。",
+      "properties": {
+        "domain": {
+          "description": "关系成立的领域（文本集、位置集、层集、α 区间……）。",
+          "type": "string"
+        },
+        "meta": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "自由补充。",
+          "type": "object"
+        },
+        "proof": {
+          "description": "自反 / 对称 / 传递证据或检验规则的定位符。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "relation": {
+          "description": "关系名；开放词表，`RECOMPUTABLE_RELATIONS` 之外 Atlas 不复算。",
+          "type": "string"
+        },
+        "tolerance": {
+          "description": "容差；由调用方给出，Atlas 不预置。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "domain",
+        "relation"
+      ],
+      "type": "object"
+    },
+    "Scope": {
+      "type": "string"
+    },
+    "TransportCandidateStatus": {
+      "type": "string"
+    },
+    "TransportValidationStatus": {
+      "type": "string"
+    },
+    "Uncertainty": {
+      "description": "不确定性的估计口径。",
+      "oneOf": [
+        {
+          "description": "标准差。",
+          "properties": {
+            "kind": {
+              "enum": [
+                "sd"
+              ],
+              "type": "string"
+            },
+            "method": {
+              "description": "估计方法。",
+              "type": "string"
+            },
+            "n": {
+              "description": "样本数。",
+              "format": "uint64",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "unit": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/Unit"
+                }
+              ],
+              "description": "单位；必须等于值单位。"
+            },
+            "value": {
+              "description": "标准差。",
+              "format": "double",
+              "type": "number"
+            }
+          },
+          "required": [
+            "kind",
+            "method",
+            "n",
+            "unit",
+            "value"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "区间。",
+          "properties": {
+            "high": {
+              "description": "上界。",
+              "format": "double",
+              "type": "number"
+            },
+            "kind": {
+              "enum": [
+                "interval"
+              ],
+              "type": "string"
+            },
+            "level": {
+              "description": "置信水平（0–1）。",
+              "format": "double",
+              "type": "number"
+            },
+            "low": {
+              "description": "下界。",
+              "format": "double",
+              "type": "number"
+            },
+            "method": {
+              "description": "估计方法。",
+              "type": "string"
+            },
+            "unit": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/Unit"
+                }
+              ],
+              "description": "单位。"
+            }
+          },
+          "required": [
+            "high",
+            "kind",
+            "level",
+            "low",
+            "method",
+            "unit"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "分位点。",
+          "properties": {
+            "kind": {
+              "enum": [
+                "quantiles"
+              ],
+              "type": "string"
+            },
+            "method": {
+              "description": "估计方法。",
+              "type": "string"
+            },
+            "unit": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/Unit"
+                }
+              ],
+              "description": "单位。"
+            },
+            "values": {
+              "additionalProperties": {
+                "format": "double",
+                "type": "number"
+              },
+              "description": "分位名（如 `p05`）→ 值。",
+              "type": "object"
+            }
+          },
+          "required": [
+            "kind",
+            "method",
+            "unit",
+            "values"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "外部不确定性：结构不归 Atlas 解释，但不丢。",
+          "properties": {
+            "kind": {
+              "enum": [
+                "external"
+              ],
+              "type": "string"
+            },
+            "meta": {
+              "additionalProperties": true,
+              "default": {},
+              "description": "自由补充。",
+              "type": "object"
+            },
+            "source": {
+              "description": "来源 / 定位符。",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "source"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "Unit": {
+      "type": "string"
+    },
+    "ValueIdentity": {
+      "description": "值的身份八元组；`quantity` 可在端口上留空，由终端输出命名。",
+      "properties": {
+        "condition": {
+          "description": "条件对象 id（C）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "corpus": {
+          "description": "语料对象 id（D）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "estimator": {
+          "description": "估计器 / 口径名；必须能指向可复跑的实现。\n\n设计 §2.3 的身份规则：这个字段可以写成**定义摘要**（`sha256:…`，由 IR 定义规范化算出）， 也可以只是一个名字。前者身份强度 `defined`，可以按摘要判定可比；后者是 `name_only`， 同名比较最多 `undetermined`——「同名不同义」不能当成可比。 [`ValueIdentity::estimator_identity`] 负责把这两种写法分开。",
+          "type": "string"
+        },
+        "frame": {
+          "description": "坐标帧 id；未知时不参与拒绝。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "model": {
+          "description": "模型对象 id（M）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "pathway": {
+          "default": "",
+          "description": "通路；空 = 模型级 / 与通路无关。",
+          "type": "string"
+        },
+        "quantity": {
+          "description": "量名；端口上可为空（由输出登记），输出身份上必须非空。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "scope": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Scope"
+            }
+          ],
+          "default": "n/a",
+          "description": "作用域。"
+        },
+        "task": {
+          "description": "任务对象 id（T）；未知时不参与拒绝。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "unit": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Unit"
+            }
+          ],
+          "description": "单位。"
+        },
+        "variable": {
+          "description": "变量对象 id（A）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "estimator",
+        "unit"
+      ],
+      "type": "object"
+    },
+    "ValueKind": {
+      "type": "string"
+    }
+  },
+  "description": "一次比较。",
+  "properties": {
+    "attempted_operation": {
+      "description": "这次实际尝试的运算或干预。",
+      "type": "string"
+    },
+    "difference": {
+      "description": "绝对差；`incomparable` 必须为空。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "execution_status": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/BackendStatus"
+        }
+      ],
+      "description": "比较本身有没有跑成（与关系结论分维）。"
+    },
+    "id": {
+      "description": "由输入与口径决定的内容标识。",
+      "type": "string"
+    },
+    "left": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ComparisonOperand"
+        }
+      ],
+      "description": "左侧。"
+    },
+    "meta": {
+      "additionalProperties": true,
+      "default": {},
+      "description": "自由补充。",
+      "type": "object"
+    },
+    "payload_kind": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ValueKind"
+        }
+      ],
+      "default": "point",
+      "description": "结果载荷形态。"
+    },
+    "provenance": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ComparisonProvenance"
+        }
+      ],
+      "description": "溯源。"
+    },
+    "reason": {
+      "description": "为什么不是更弱的结论。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "reference": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/Reference"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "参照。"
+    },
+    "relation": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/RelationRef"
+        }
+      ],
+      "description": "声明的关系。"
+    },
+    "relation_outcome": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ComparisonOutcome"
+        }
+      ],
+      "description": "关系结论。"
+    },
+    "relative_difference": {
+      "description": "相对差（除以两侧绝对值的较大者）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "right": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ComparisonOperand"
+        }
+      ],
+      "description": "右侧。"
+    },
+    "schema": {
+      "default": "atlas.comparison/1",
+      "description": "Schema 标识。",
+      "type": "string"
+    },
+    "transport_candidate": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/TransportCandidateStatus"
+        }
+      ],
+      "description": "候选 transport 状态。"
+    },
+    "transport_validation": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/TransportValidationStatus"
+        }
+      ],
+      "description": "transport 验证状态。"
+    },
+    "uncertainty": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/Uncertainty"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "不确定度。"
+    },
+    "unexplained": {
+      "default": [],
+      "description": "这次比较没有解释掉的部分。前若干条由 [`verdict`] 产生（缺什么事实、哪个维度挡住 了结论）；生产端**可以追加**自己声明的缺口——例如拒绝把候选映射升级成已验证时， 必须写清楚为什么不升级。追加的条目同样不能是空话。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "attempted_operation",
+    "execution_status",
+    "id",
+    "left",
+    "provenance",
+    "relation",
+    "relation_outcome",
+    "right",
+    "transport_candidate",
+    "transport_validation"
+  ],
+  "title": "Comparison",
+  "type": "object"
+}

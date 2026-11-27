@@ -1,0 +1,47 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "带指纹的完整 token 流。\n\n与 `atlas.token_streams/1`（`atlas-tokens`：裸章序列 `[[u32]]`，无身份）分开： 统计类操作（覆盖、n-gram 评估）只要章节；而 ideal / ideal_traj / audit 要把流本身 绑定到语料指纹、词表大小与字节数上，缺一样就无法核对「读的是不是同一份语料」。 两者的章节形状一致，但身份字段让它们不是同一种产物。",
+  "properties": {
+    "chapters": {
+      "description": "按文件顺序排列的章节；空章节保留为空 `Vec`。",
+      "items": {
+        "items": {
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "type": "array"
+      },
+      "type": "array"
+    },
+    "n_bytes": {
+      "description": "文件总字节数。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "schema": {
+      "description": "schema 标识。",
+      "type": "string"
+    },
+    "sha256": {
+      "description": "整个文件字节的 sha256，小写 hex（不含前缀）。",
+      "type": "string"
+    },
+    "vocab_size": {
+      "description": "流声明的词表大小；所有 token id 都必须小于它。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "chapters",
+    "n_bytes",
+    "schema",
+    "sha256",
+    "vocab_size"
+  ],
+  "title": "TokenStreamArtifact",
+  "type": "object"
+}

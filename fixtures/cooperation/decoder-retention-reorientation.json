@@ -1,0 +1,29 @@
+{
+  "seed_offset": 5231,
+  "examples_per_layout": 3,
+  "fixed_per_step": 1,
+  "policy_arm": "constructor_only",
+  "caliber": {
+    "max_step": 1,
+    "max_bisections": 36,
+    "rate": 0.45,
+    "relative_cutoff": 1e-10,
+    "logit_tolerance": 1e-9,
+    "loss_error_bound": 1e-10
+  },
+  "coverage": {
+    "methods": "decoder-retention-coverage-methods.json",
+    "layout": "mode_decoy",
+    "seed_offset": 8273,
+    "pool_examples": 24,
+    "readout_budget": 1,
+    "strategies": {
+      "coverage_exposure": "logit_oscillation"
+    }
+  },
+  "reorientation": {
+    "methods": "decoder-retention-reorientation-methods.json",
+    "base": "coverage_exposure",
+    "inward_fraction": 0.25
+  }
+}

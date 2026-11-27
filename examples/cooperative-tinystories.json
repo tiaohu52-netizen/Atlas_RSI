@@ -1,0 +1,101 @@
+{
+  "id": "colour-and-retention",
+  "goal": "Increase accepted colour continuations while bounding regressions on ordinary speech",
+  "source": "Atlas example, 18 authored English contexts; these are study data for editing a pretrained model, not its pretraining corpus.",
+  "created_at": "2026-11-20",
+  "vocab_size": 50257,
+  "tokenizer_id": "sha256:f6ed3d307010c244c22aeffbde05f419cf277c23e64cf98b673cac5449cfeff5",
+  "declaration_hash": "sha256:ff74c30d5ebb5ab1da0f2ea479adf7197c504b42b5522a858c334ab91ed4958c",
+  "fingerprint_chunk_bytes": 1048576,
+  "observe": {
+    "modules": [
+      "transformer.h.7.attn.attention.out_proj",
+      "transformer.h.7.mlp.c_proj",
+      "transformer.h.7"
+    ],
+    "top_k": 5
+  },
+  "prompt": [
+    7454,
+    2402,
+    257,
+    640
+  ],
+  "regions": [
+    {
+      "id": "attention",
+      "parameter": "transformer.h.7.attn.attention.out_proj.weight",
+      "rows": [
+        0,
+        16
+      ],
+      "cols": [
+        0,
+        16
+      ]
+    },
+    {
+      "id": "mlp",
+      "parameter": "transformer.h.7.mlp.c_proj.weight",
+      "rows": [
+        0,
+        16
+      ],
+      "cols": [
+        0,
+        16
+      ]
+    }
+  ],
+  "search": {
+    "scales": [
+      0.005,
+      0.02,
+      0.05
+    ],
+    "rank": 2,
+    "max_order": 2,
+    "relative_cutoff": 1e-06
+  },
+  "policy": {
+    "min_gain": 0.0001,
+    "max_global_regression": 0.02,
+    "max_group_regression": 0.1,
+    "max_case_regression": 0.15,
+    "numeric_tolerance": 1e-06
+  },
+  "budget": {
+    "max_forwards": 200,
+    "max_backwards": 12,
+    "max_elements": 512,
+    "max_candidates": 9
+  },
+  "reference": {
+    "trajectory_order": 1,
+    "model_order": 2,
+    "threshold": 0.25,
+    "cap": 4,
+    "min_separation": 0.1,
+    "bootstrap_resamples": 16
+  },
+  "cases": [
+    {"id": "apple", "split": "fit", "role": "goal", "group": "objects", "weight": 1.0, "text": "Lily looked at the apple. It was red.", "tokens": [43, 813, 3114, 379, 262, 17180, 13, 632, 373, 2266, 13], "position": 8, "target": {"kind": "observed", "length": 1}},
+    {"id": "door", "split": "fit", "role": "goal", "group": "objects", "weight": 1.0, "text": "Tom pointed at the painted door. It was red.", "tokens": [13787, 6235, 379, 262, 13055, 3420, 13, 632, 373, 2266, 13], "position": 8, "target": {"kind": "observed", "length": 1}},
+    {"id": "crayon", "split": "fit", "role": "goal", "group": "objects", "weight": 1.0, "text": "The child picked up a crayon. It was orange.", "tokens": [464, 1200, 6497, 510, 257, 1067, 323, 261, 13, 632, 373, 10912, 13], "position": 10, "target": {"kind": "observed", "length": 1}},
+    {"id": "wagon", "split": "fit", "role": "goal", "group": "objects", "weight": 1.0, "text": "They showed her the wagon. It was red.", "tokens": [2990, 3751, 607, 262, 31860, 13, 632, 373, 2266, 13], "position": 7, "target": {"kind": "observed", "length": 2}},
+    {"id": "puppy", "split": "fit", "role": "retain", "group": "ordinary speech", "weight": 1.0, "text": "The puppy saw his friend. He wanted to play.", "tokens": [464, 26188, 2497, 465, 1545, 13, 679, 2227, 284, 711, 13], "position": 7, "target": {"kind": "observed", "length": 1}},
+    {"id": "hello", "split": "fit", "role": "retain", "group": "ordinary speech", "weight": 1.0, "text": "The girl waved and said hello.", "tokens": [464, 2576, 26834, 290, 531, 23748, 13], "position": 4, "target": {"kind": "observed", "length": 1}},
+    {"id": "ball", "split": "validation", "role": "goal", "group": "objects", "weight": 1.0, "text": "Sam found a shiny ball. It was red.", "tokens": [16305, 1043, 257, 22441, 2613, 13, 632, 373, 2266, 13], "position": 7, "target": {"kind": "ideal_distribution"}},
+    {"id": "box", "split": "validation", "role": "goal", "group": "objects", "weight": 1.0, "text": "After the paint dried, the box was red.", "tokens": [3260, 262, 7521, 16577, 11, 262, 3091, 373, 2266, 13], "position": 7, "target": {"kind": "observed", "length": 2}},
+    {"id": "gate", "split": "validation", "role": "retain", "group": "ordinary speech", "weight": 1.0, "text": "She opened the old gate and walked inside.", "tokens": [3347, 4721, 262, 1468, 8946, 290, 6807, 2641, 13], "position": 6, "target": {"kind": "ideal_trajectory"}},
+    {"id": "home", "split": "validation", "role": "retain", "group": "ordinary speech", "weight": 1.0, "text": "The small dog ran home.", "tokens": [464, 1402, 3290, 4966, 1363, 13], "position": 3, "target": {"kind": "observed", "length": 1}},
+    {"id": "kite", "split": "audit", "role": "goal", "group": "objects", "weight": 1.0, "text": "Ben held up a new kite. It was red.", "tokens": [11696, 2714, 510, 257, 649, 479, 578, 13, 632, 373, 2266, 13], "position": 9, "target": {"kind": "observed", "length": 1}, "round": 1},
+    {"id": "toy", "split": "audit", "role": "goal", "group": "objects", "weight": 1.0, "text": "On the shelf stood a toy car. The car was red.", "tokens": [2202, 262, 18316, 6204, 257, 13373, 1097, 13, 383, 1097, 373, 2266, 13], "position": 10, "target": {"kind": "observed", "length": 2}, "round": 1},
+    {"id": "bedtime", "split": "audit", "role": "retain", "group": "ordinary speech", "weight": 1.0, "text": "At bedtime the child went to sleep.", "tokens": [2953, 3996, 2435, 262, 1200, 1816, 284, 3993, 13], "position": 5, "target": {"kind": "observed", "length": 1}, "round": 1},
+    {"id": "thanks", "split": "audit", "role": "retain", "group": "ordinary speech", "weight": 1.0, "text": "The baker smiled and said thank you.", "tokens": [464, 46412, 13541, 290, 531, 5875, 345, 13], "position": 4, "target": {"kind": "observed", "length": 1}, "round": 1},
+    {"id": "flower", "split": "audit", "role": "goal", "group": "objects", "weight": 1.0, "text": "Nina picked a flower. The flower was red.", "tokens": [45, 1437, 6497, 257, 15061, 13, 383, 15061, 373, 2266, 13], "position": 8, "target": {"kind": "observed", "length": 1}, "round": 2},
+    {"id": "hat", "split": "audit", "role": "goal", "group": "objects", "weight": 1.0, "text": "On the hook hung a hat. It was red.", "tokens": [2202, 262, 8011, 9174, 257, 6877, 13, 632, 373, 2266, 13], "position": 8, "target": {"kind": "observed", "length": 2}, "round": 2},
+    {"id": "park", "split": "audit", "role": "retain", "group": "ordinary speech", "weight": 1.0, "text": "The children hurried to the park.", "tokens": [464, 1751, 31662, 284, 262, 3952, 13], "position": 2, "target": {"kind": "observed", "length": 1}, "round": 2},
+    {"id": "dinner", "split": "audit", "role": "retain", "group": "ordinary speech", "weight": 1.0, "text": "Her father called them for dinner.", "tokens": [9360, 2988, 1444, 606, 329, 8073, 13], "position": 4, "target": {"kind": "observed", "length": 1}, "round": 2}
+  ]
+}

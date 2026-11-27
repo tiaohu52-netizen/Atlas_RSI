@@ -1,0 +1,2 @@
+/// 最坏情况外部碎片界 `(max/min − 1)·堆大小`。
+formula allocator_fragmentation(max_block: scalar, min_block: scalar, heap: scalar) -> scalar = (max_block / min_block - 1.0) * heap

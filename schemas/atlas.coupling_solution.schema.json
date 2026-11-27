@@ -1,0 +1,652 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "Certificate": {
+      "description": "可行性证书。",
+      "properties": {
+        "kind": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/CertificateKind"
+            }
+          ],
+          "description": "证书类型。"
+        },
+        "n_identifiable": {
+          "description": "增益超出零分布的格点数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "n_sites": {
+          "description": "格点总数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "n_solved": {
+          "description": "判定为可解的格点数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "statement": {
+          "description": "人话结论。",
+          "type": "string"
+        },
+        "witness": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/SiteKey"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "可复核的最大增益格点。"
+        }
+      },
+      "required": [
+        "kind",
+        "n_identifiable",
+        "n_sites",
+        "n_solved",
+        "statement"
+      ],
+      "type": "object"
+    },
+    "CertificateKind": {
+      "description": "证书类型。",
+      "oneOf": [
+        {
+          "description": "至少一个格点可解。",
+          "enum": [
+            "feasible"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "所有有增益的格点都只在违反路径约束时成立。",
+          "enum": [
+            "path_conflict_all"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "所有有增益的格点都受秩预算限制。",
+          "enum": [
+            "rank_limited_all"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "所有格点的增益都落在置换零分布内。",
+          "enum": [
+            "not_identifiable"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "没有格点。",
+          "enum": [
+            "no_sites"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "CouplingAssumptions": {
+      "description": "求解假设快照。",
+      "properties": {
+        "basis": {
+          "description": "契约口径。",
+          "type": "string"
+        },
+        "gain_rule": {
+          "description": "秩规则份额。",
+          "format": "double",
+          "type": "number"
+        },
+        "lambda_rel": {
+          "description": "`λ = lambda_rel · tr(cov_bb)/dim_b` 的系数。",
+          "format": "double",
+          "type": "number"
+        },
+        "n_objectives": {
+          "description": "参与求解的目标数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "null_permutations": {
+          "description": "置换次数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "null_seed": {
+          "description": "置换种子。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "objective": {
+          "description": "主目标 id。",
+          "type": "string"
+        },
+        "rank_budget": {
+          "description": "秩预算。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "basis",
+        "gain_rule",
+        "lambda_rel",
+        "n_objectives",
+        "null_permutations",
+        "null_seed",
+        "objective",
+        "rank_budget"
+      ],
+      "type": "object"
+    },
+    "LayerProfile": {
+      "description": "逐层剖面的一行。",
+      "properties": {
+        "best_big_tap": {
+          "description": "对应的 tap。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "best_capture": {
+          "description": "对应的捕获率。",
+          "format": "double",
+          "type": "number"
+        },
+        "best_gain": {
+          "description": "该层所有 tap/块里的最大有效绝对增益。",
+          "format": "double",
+          "type": "number"
+        },
+        "small_layer": {
+          "description": "小塔层。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "best_big_tap",
+        "best_capture",
+        "best_gain",
+        "small_layer"
+      ],
+      "type": "object"
+    },
+    "PathReport": {
+      "description": "路径约束读数。",
+      "properties": {
+        "binding": {
+          "description": "约束是否显著生效（`margin < null_margin_q05` 且为负）。",
+          "type": "boolean"
+        },
+        "capture_after": {
+          "description": "约束后的捕获率。",
+          "format": "double",
+          "type": "number"
+        },
+        "constraint": {
+          "description": "约束 id。",
+          "type": "string"
+        },
+        "controllable": {
+          "description": "路径方向是否在 b 可达子空间内；不可控时约束无法用线性桥满足。",
+          "type": "boolean"
+        },
+        "cost_of_feasibility": {
+          "description": "满足约束损失的绝对增益。",
+          "format": "double",
+          "type": "number"
+        },
+        "displacement_ratio_after": {
+          "description": "约束后算子的相对位移。",
+          "format": "double",
+          "type": "number"
+        },
+        "gain_after": {
+          "description": "约束后的绝对增益。",
+          "format": "double",
+          "type": "number"
+        },
+        "margin": {
+          "description": "未约束算子的裕量 `E[pᵀW*b]`。",
+          "format": "double",
+          "type": "number"
+        },
+        "margin_after": {
+          "description": "约束后的裕量（投影后为 0；不可控时保持原值）。",
+          "format": "double",
+          "type": "number"
+        },
+        "null_margin_q05": {
+          "description": "置换零分布的 5% 分位；裕量低于它才算显著冲突。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "binding",
+        "capture_after",
+        "constraint",
+        "controllable",
+        "cost_of_feasibility",
+        "displacement_ratio_after",
+        "gain_after",
+        "margin",
+        "margin_after",
+        "null_margin_q05"
+      ],
+      "type": "object"
+    },
+    "RegionProfile": {
+      "description": "区域剖面：求解域上的极值位置，不是候选表。",
+      "properties": {
+        "best_big_tap": {
+          "description": "最优 tap。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "best_small_layer": {
+          "description": "最优层。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "layers": {
+          "description": "逐层最大增益。",
+          "items": {
+            "$ref": "#/definitions/LayerProfile"
+          },
+          "type": "array"
+        },
+        "taps": {
+          "description": "逐 tap 最大增益。",
+          "items": {
+            "$ref": "#/definitions/TapProfile"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "layers",
+        "taps"
+      ],
+      "type": "object"
+    },
+    "SiteKey": {
+      "description": "格点键。",
+      "properties": {
+        "big_tap": {
+          "description": "大塔读取 tap。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "block": {
+          "description": "特征块。",
+          "type": "string"
+        },
+        "small_layer": {
+          "description": "小塔注入层。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "big_tap",
+        "block",
+        "small_layer"
+      ],
+      "type": "object"
+    },
+    "SiteSolution": {
+      "description": "一个格点的解。",
+      "properties": {
+        "big_tap": {
+          "description": "大塔读取 tap。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "block": {
+          "description": "特征块。",
+          "type": "string"
+        },
+        "capture": {
+          "description": "捕获率 `gain / d_norm2`。",
+          "format": "double",
+          "type": "number"
+        },
+        "capture_at_budget": {
+          "description": "秩预算内的捕获率。",
+          "format": "double",
+          "type": "number"
+        },
+        "capture_null_q95": {
+          "description": "零分布 5% 分位折算的捕获率。",
+          "format": "double",
+          "type": "number"
+        },
+        "displacement_ratio": {
+          "description": "`sqrt(E‖W*b‖²/dim_s) / h_rms`。",
+          "format": "double",
+          "type": "number"
+        },
+        "effective_gain": {
+          "description": "有效绝对增益（约束生效时取约束后）。",
+          "format": "double",
+          "type": "number"
+        },
+        "effective_gain_at_budget": {
+          "description": "有效增益在秩预算内的份额（绝对量）。",
+          "format": "double",
+          "type": "number"
+        },
+        "gain": {
+          "description": "未约束绝对增益（nat/token）。",
+          "format": "double",
+          "type": "number"
+        },
+        "map_fro": {
+          "description": "`‖W*‖_F`。",
+          "format": "double",
+          "type": "number"
+        },
+        "null_gain_mean": {
+          "description": "置换零分布的均值。",
+          "format": "double",
+          "type": "number"
+        },
+        "null_gain_q95": {
+          "description": "置换零分布的 5% 分位。",
+          "format": "double",
+          "type": "number"
+        },
+        "null_gain_sd": {
+          "description": "置换零分布的标准差。",
+          "format": "double",
+          "type": "number"
+        },
+        "null_z": {
+          "description": "`(gain − mean) / sd`。",
+          "format": "double",
+          "type": "number"
+        },
+        "objective_capture": {
+          "additionalProperties": {
+            "format": "double",
+            "type": "number"
+          },
+          "description": "其他目标方向的捕获率。",
+          "type": "object"
+        },
+        "path": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/PathReport"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "约束读数；没有约束时为 null。"
+        },
+        "required_rank": {
+          "description": "达到 `gain_rule` 所需的最小秩；增益为 0 时为 0。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "small_layer": {
+          "description": "小塔注入层。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "spectrum": {
+          "description": "白化算子的前若干奇异值。",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "spectrum_gain_share": {
+          "description": "对应奇异值的增益份额。",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "status": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/SiteStatus"
+            }
+          ],
+          "description": "判定。"
+        }
+      },
+      "required": [
+        "big_tap",
+        "block",
+        "capture",
+        "capture_at_budget",
+        "capture_null_q95",
+        "displacement_ratio",
+        "effective_gain",
+        "effective_gain_at_budget",
+        "gain",
+        "map_fro",
+        "null_gain_mean",
+        "null_gain_q95",
+        "null_gain_sd",
+        "null_z",
+        "objective_capture",
+        "required_rank",
+        "small_layer",
+        "spectrum",
+        "spectrum_gain_share",
+        "status"
+      ],
+      "type": "object"
+    },
+    "SiteStatus": {
+      "description": "逐格点判定。",
+      "oneOf": [
+        {
+          "description": "增益超出置换零分布，且路径约束（若生效）后仍可辨识，秩预算内仍可辨识。",
+          "enum": [
+            "solved"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "有增益，但只在违反路径约束时存在。",
+          "enum": [
+            "path_conflict"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "有增益，但秩预算内达不到零分布之外。",
+          "enum": [
+            "rank_limited"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "增益落在置换零分布内。",
+          "enum": [
+            "not_identifiable"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "TapProfile": {
+      "description": "逐 tap 剖面的一行。",
+      "properties": {
+        "best_capture": {
+          "description": "对应的捕获率。",
+          "format": "double",
+          "type": "number"
+        },
+        "best_gain": {
+          "description": "该 tap 所有层/块里的最大有效绝对增益。",
+          "format": "double",
+          "type": "number"
+        },
+        "best_small_layer": {
+          "description": "对应的层。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "big_tap": {
+          "description": "大塔 tap。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "best_capture",
+        "best_gain",
+        "best_small_layer",
+        "big_tap"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "`atlas.coupling_solution/1`。",
+  "properties": {
+    "assumptions": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/CouplingAssumptions"
+        }
+      ],
+      "description": "假设快照。"
+    },
+    "best": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/SiteSolution"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "最优格点；没有可解格点时为 null。"
+    },
+    "certificate": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Certificate"
+        }
+      ],
+      "description": "可行性证书。"
+    },
+    "corpus": {
+      "description": "语料 id。",
+      "type": "string"
+    },
+    "created_at": {
+      "description": "创建时间（ISO 8601）。",
+      "type": "string"
+    },
+    "evidence": {
+      "description": "证据回执。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "missing_measurements": {
+      "description": "还缺什么测量。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "model": {
+      "description": "联合模型 id。",
+      "type": "string"
+    },
+    "region": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/RegionProfile"
+        }
+      ],
+      "description": "区域剖面。"
+    },
+    "run": {
+      "description": "run 标识（通常取输入目录名）。",
+      "type": "string"
+    },
+    "schema": {
+      "description": "schema 标识。",
+      "type": "string"
+    },
+    "sites": {
+      "description": "逐格点解，按有效增益降序。",
+      "items": {
+        "$ref": "#/definitions/SiteSolution"
+      },
+      "type": "array"
+    },
+    "skeleton": {
+      "description": "测量骨架。",
+      "type": "string"
+    },
+    "why": {
+      "description": "人话理由。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "assumptions",
+    "certificate",
+    "corpus",
+    "created_at",
+    "evidence",
+    "missing_measurements",
+    "model",
+    "region",
+    "run",
+    "schema",
+    "sites",
+    "skeleton",
+    "why"
+  ],
+  "title": "CouplingSolution",
+  "type": "object"
+}

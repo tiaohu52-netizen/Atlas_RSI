@@ -1,0 +1,81 @@
+[package]
+name = "atlas-check"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "atlas 三层产出闸：契约层 / 语义 lint 层 / 产物反推层"
+
+[dependencies]
+atlas-core = { path = "../atlas-core" }
+# 契约层不只要能校验 atlas-core 的 bundle/snapshot/scene/protocol，
+# 也要能校验训练侧产物（probe / ideal / training_plan / fitness ...）。
+# schema 同样由 atlas-prescribe 里的 Rust 类型生成，这里只消费，不重抄。
+atlas-prescribe = { path = "../atlas-prescribe" }
+# 自测量契约（atlas.observation_plan/1）同样由 Rust 类型生成，这里只消费。
+atlas-selfmeasure = { path = "../atlas-selfmeasure" }
+# 决策账本契约（self_report / role / query_plan / program_ledger / ledger_audit）同样由 Rust 类型生成。
+atlas-ledger = { path = "../atlas-ledger" }
+atlas-registry = { path = "../atlas-registry" }
+atlas-space = { path = "../atlas-space" }
+# 外部后端产物（manifest / request / result / selection）的语义闸复用同一套校验，
+# 不在 atlas-check 里重写第二份跨字段规则。
+atlas-backend = { path = "../atlas-backend" }
+# 计算语言（atlas.computation/1 与结果）的语义闸复用 atlas-compute 的校验。
+atlas-compute = { path = "../atlas-compute" }
+# 观测计划 / 记录的语义闸复用 atlas-observe 的校验，不在产物门重写第二份跨字段规则。
+atlas-observe = { path = "../atlas-observe" }
+# 作业图（atlas.plan/1）没有 Rust schema，但校验逻辑在 atlas-flow；这里消费它，不重抄。
+atlas-flow = { path = "../atlas-flow" }
+# 单位 / 功能候选 / 义务账本产物的语义闸复用 atlas-process 的校验函数与契约常量。
+atlas-process = { path = "../atlas-process" }
+# 会话与再验证产物（atlas.session_turn / session_revalidation）的校验复用 atlas-session 的声明。
+atlas-session = { path = "../atlas-session" }
+# 组件定义与能力图（atlas.component_definition / atlas.capability_graph）的校验复用 atlas-assembly-contract 的类型。
+atlas-assembly-contract = { path = "../atlas-assembly-contract" }
+# capability plan law 复用 atlas-capability 的单一校验实现。
+atlas-capability = { path = "../atlas-capability" }
+# 铸造厂回收报告规则复用 atlas-foundry 的三要素判定（单一实现）。
+atlas-foundry = { path = "../atlas-foundry" }
+# 递归报告规则复用轮次核复算（单一实现）。
+atlas-recursion = { path = "../atlas-recursion" }
+# 权重编辑/寻址规则复用编辑代数与清单编译核（单一实现）。
+atlas-weights = { path = "../atlas-weights" }
+atlas-store = { path = "../atlas-store" }
+# 命题器官规则复用四契约的违例判定核（单一实现）。
+atlas-proposition = { path = "../atlas-proposition" }
+# 信封四类产物的复算规则复用 atlas-envelope 的契约类型与判定入口（assess_* / search_witness），
+# 不在产物门里抄第二份字段定义或第二份判定语义。
+atlas-envelope = { path = "../atlas-envelope" }
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+hex = { workspace = true }
+
+# 契约层用 jsonschema 校验「atlas-core 生成的 schema」——
+# schema 的唯一源头是 schemars 从类型生成，本 crate 不产出任何手写 schema 文件。
+#
+# 为什么设成可选依赖：PROTOCOL §3 要求「缺依赖时明确告警并继续」。
+# 拿不到这个 crate 时，契约层降级成一条显式告警（检查项不通过），不崩、不假装通过。
+#
+# 为什么关掉默认 feature：默认 feature 里有 resolve-http（拖 reqwest）和 cli，
+# 这两层都不需要；只留 draft-07 的校验能力。
+#
+# **这棵依赖树要在 cargo 1.75 上编译，必须靠 Cargo.lock 钉版**（PROTOCOL §5 要求提交锁文件）：
+#   jsonschema 0.18 → url ^2.5 → (url ≥2.5.3) idna ^1.0.3 → idna_adapter 1.2.2
+#     idna_adapter 1.2.2 要 edition2024（cargo ≥1.85）⇒ 整个 workspace 编不过；
+#     url 2.5.2 → idna ^0.5，不带 idna_adapter，也就不进 ICU4X 分支。
+#   同树还有 time ^0.3（最新 0.3.55 要 edition2024 / MSRV 1.88）与 uuid ^1（最新 MSRV 1.89）。
+# 远端（cargo 1.75、无 rustup）用下面四条生成锁文件：
+#   cargo generate-lockfile
+#   cargo update -p url --precise 2.5.2      # → idna 0.5.0，无 idna_adapter
+#   cargo update -p time --precise 0.3.41    # → time-core =0.1.4、deranged 0.4、num-conv 0.1
+#   cargo update -p powerfmt --precise 0.2.0 # 0.2.1 的 MSRV 是 1.79
+#   cargo update -p uuid --precise 1.20.0    # 1.21+ 的 MSRV 超过 1.75
+# 之后构建请带 --locked，避免依赖漂移把 edition2024 又拉回来。
+jsonschema = { version = "0.18", optional = true, default-features = false }
+
+[features]
+default = ["contract"]
+# 打开它才有真正的 schema 校验；关掉它 = 契约层降级告警。
+contract = ["dep:jsonschema"]

@@ -1,0 +1,21 @@
+// 谱方法与 FFT 的误差与代价公式（K35 接入）。
+//
+// 这里是**纯公式数据**：FFT 乘法次数与谱方法指数误差界写成公式，由通用求值器执行，
+// Rust 侧没有逐项分支。
+//
+// 单位：所有参数与返回都是无量纲标量（`scalar`）。
+//
+// 不在公式语言里的部分（如实登记，不冒充已登记）：
+// - **aliasing 误差的具体估计**：需要模式相互作用分析 ⇒ 未登记；
+// - Gibbs 过冲常数作为 Rust 侧常量登记（`(1/π)∫₀^π (sin t)/t dt − 1/2` 的数值）；
+// - 域外分支（n < 1 / c ≤ 0）：由 crate 产出 `undetermined`。
+
+/// FFT 乘法次数 `(n/2)log₂n`（Cooley–Tukey）。
+formula fft_flops(n: scalar) -> scalar = n / 2.0 * log(n) / log(2.0)
+
+/// 谱方法指数误差界 `e^{−cn}`（解析函数）。
+formula fft_spectral_error(n: scalar, rate_constant: scalar) -> scalar =
+  exp(-n * rate_constant)
+
+/// 2/3 dealiasing 规则保留的模式数 `(2/3)n`。
+formula fft_dealiasing_modes(n: scalar) -> scalar = 2.0 * n / 3.0

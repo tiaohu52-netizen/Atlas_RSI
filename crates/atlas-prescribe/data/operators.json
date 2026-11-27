@@ -1,0 +1,56 @@
+[
+  {
+    "id": "lora.attn_mlp",
+    "kind": "tangent",
+    "target_roles": ["attention-like", "mlp-like"],
+    "aliases": ["lora"],
+    "measured_rank": null,
+    "origin": "builtin",
+    "evidence": []
+  },
+  {
+    "id": "embed.adapter",
+    "kind": "function_class",
+    "target_roles": ["embed-like"],
+    "aliases": ["embed"],
+    "measured_rank": null,
+    "origin": "builtin",
+    "evidence": []
+  },
+  {
+    "id": "ssm.adapter",
+    "kind": "tangent",
+    "target_roles": ["ssm-like"],
+    "aliases": ["ssm"],
+    "measured_rank": null,
+    "origin": "builtin",
+    "evidence": []
+  },
+  {
+    "id": "vector.inject",
+    "kind": "tangent",
+    "target_roles": ["attention-like", "mlp-like"],
+    "aliases": ["vector"],
+    "measured_rank": 1,
+    "origin": "builtin",
+    "evidence": []
+  },
+  {
+    "id": "ternary.edit",
+    "kind": "support",
+    "target_roles": ["attention-like", "mlp-like"],
+    "aliases": ["ternary"],
+    "measured_rank": null,
+    "origin": "builtin",
+    "evidence": []
+  },
+  {
+    "id": "ngram.table",
+    "kind": "support",
+    "target_roles": [],
+    "aliases": [],
+    "measured_rank": null,
+    "origin": "builtin",
+    "evidence": []
+  }
+]

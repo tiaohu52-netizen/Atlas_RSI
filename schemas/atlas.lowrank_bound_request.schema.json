@@ -1,0 +1,98 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "Norm": {
+      "description": "范数轴（声明的 estimator，不是代码分支默认）。",
+      "oneOf": [
+        {
+          "description": "Frobenius 范数。",
+          "enum": [
+            "frobenius"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "谱范数。",
+          "enum": [
+            "spectral"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "核范数。",
+          "enum": [
+            "nuclear"
+          ],
+          "type": "string"
+        }
+      ]
+    }
+  },
+  "description": "低秩界请求（`atlas.lowrank_bound_request/1`）。",
+  "properties": {
+    "cluster_index": {
+      "description": "子空间界的簇边界 `r`。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "norm": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Norm"
+        }
+      ],
+      "description": "范数轴。"
+    },
+    "perturbation_bound": {
+      "description": "扰动范数界 `η`（缺失时扰动类输出不产出）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "rank_budget": {
+      "description": "秩预算 `r`（与 `target_precision` 二选一必填）。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "rank_threshold": {
+      "description": "数值秩阈值 `τ`。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "spectrum": {
+      "description": "降序、非负的奇异值谱（KA0 显式给定 / L1 由 `weights.spectrum` 生产）。",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": "array"
+    },
+    "target_precision": {
+      "description": "目标精度 `ε`（给定时输出 `required_rank`）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "norm",
+    "spectrum"
+  ],
+  "title": "LowrankRequest",
+  "type": "object"
+}

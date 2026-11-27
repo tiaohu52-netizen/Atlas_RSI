@@ -1,0 +1,774 @@
+{
+  "exact": {},
+  "checkpoints": {
+    "source": {
+      "model": "TinyStories-1M",
+      "revision": "77f1b168e219585646439073245fe87e56b3023e",
+      "request": {
+        "expected_parent": "sha256:4ed6435bb5028029051ad11c7b9c55a0fe5be334ae62bdb8f7c006e06dbc80dc",
+        "bindings": {
+          "q": [
+            {
+              "module": "transformer.h.0.attn.attention.q_proj",
+              "indices": [
+                0,
+                2
+              ]
+            }
+          ],
+          "k": {
+            "module": "transformer.h.0.attn.attention.k_proj",
+            "indices": [
+              0,
+              2
+            ]
+          },
+          "v": {
+            "module": "transformer.h.0.attn.attention.v_proj",
+            "indices": [
+              0,
+              2
+            ]
+          },
+          "o": [
+            {
+              "module": "transformer.h.0.attn.attention.out_proj",
+              "indices": [
+                0,
+                2
+              ]
+            }
+          ]
+        },
+        "edit": {
+          "role": "v",
+          "coordinate": 0,
+          "input_column": 0,
+          "delta": 0.5
+        },
+        "documents": [
+          {
+            "id": "17704d731ad85f16554b959562a8a8f5834c8f3e0958e3435432afbbc161f822",
+            "tokens": [
+              7454,
+              2402,
+              257,
+              640,
+              11,
+              257,
+              1310,
+              2576,
+              3706,
+              20037,
+              1392,
+              257,
+              649,
+              38371,
+              13,
+              1375
+            ],
+            "material": "story",
+            "cache_split": 12
+          },
+          {
+            "id": "16c393109c6e38a239ddab9f2151ea3676bd6510ab6bec433a93071875033daf",
+            "tokens": [
+              2,
+              17008,
+              198,
+              198,
+              29,
+              39407,
+              3951,
+              286,
+              3696,
+              13,
+              198,
+              29,
+              3125,
+              1321,
+              25,
+              1279
+            ],
+            "material": "manual",
+            "cache_split": 12
+          },
+          {
+            "id": "058448ca3c9ce379dd40ee84c75d61bf698d54f94735b53928817f4920c29390",
+            "tokens": [
+              4299,
+              479,
+              400,
+              62,
+              16321,
+              7094,
+              7,
+              74,
+              11,
+              299,
+              2599,
+              201,
+              198,
+              220,
+              220,
+              220
+            ],
+            "material": "code",
+            "cache_split": 12
+          },
+          {
+            "id": "13a0a3c04363b7cfa7fa6f576a137fe38937c68fae308448ef10c75f38430b02",
+            "tokens": [
+              32849,
+              232,
+              161,
+              119,
+              253,
+              29826,
+              234,
+              164,
+              122,
+              255,
+              10545,
+              247,
+              231,
+              17312,
+              251,
+              165
+            ],
+            "material": "poetry",
+            "cache_split": 12
+          }
+        ],
+        "transforms": {
+          "signs_only": {
+            "qk": [
+              [
+                -1,
+                0
+              ],
+              [
+                0,
+                -1
+              ]
+            ],
+            "ov": [
+              [
+                -1,
+                0
+              ],
+              [
+                0,
+                -1
+              ]
+            ]
+          },
+          "joint_quarter_turn": {
+            "qk": [
+              [
+                0,
+                -1
+              ],
+              [
+                1,
+                0
+              ]
+            ],
+            "ov": [
+              [
+                0,
+                -1
+              ],
+              [
+                1,
+                0
+              ]
+            ]
+          }
+        },
+        "cache": {
+          "layer": 0,
+          "kv_head": 0,
+          "head_axis": 1,
+          "coordinate_axis": -1,
+          "key_indices": [
+            0,
+            2
+          ],
+          "value_indices": [
+            0,
+            2
+          ]
+        },
+        "fingerprint_chunk_bytes": 1048576
+      },
+      "precision": [
+        "native"
+      ]
+    },
+    "pythia": {
+      "model": "pythia-14m",
+      "revision": "cf967c0a9a04383db6f7b1108d86b2962634b4ac",
+      "request": {
+        "expected_parent": "sha256:4e6ec4bc2ef0083ae6c59fd65a683467320e390b3bfbfbfb133e13635ba6fc95",
+        "bindings": {
+          "q": [
+            {
+              "module": "gpt_neox.layers.0.attention.query_key_value",
+              "indices": [
+                0,
+                4
+              ]
+            }
+          ],
+          "k": {
+            "module": "gpt_neox.layers.0.attention.query_key_value",
+            "indices": [
+              32,
+              36
+            ]
+          },
+          "v": {
+            "module": "gpt_neox.layers.0.attention.query_key_value",
+            "indices": [
+              64,
+              68
+            ]
+          },
+          "o": [
+            {
+              "module": "gpt_neox.layers.0.attention.dense",
+              "indices": [
+                0,
+                4
+              ]
+            }
+          ]
+        },
+        "edit": {
+          "role": "v",
+          "coordinate": 0,
+          "input_column": 0,
+          "delta": 0.5
+        },
+        "documents": [
+          {
+            "id": "17704d731ad85f16554b959562a8a8f5834c8f3e0958e3435432afbbc161f822",
+            "tokens": [
+              10758,
+              2220,
+              247,
+              673,
+              13,
+              247,
+              1652,
+              3226,
+              4907,
+              32817,
+              1694,
+              247,
+              747,
+              10299,
+              3243,
+              15
+            ],
+            "material": "story",
+            "cache_split": 12
+          },
+          {
+            "id": "16c393109c6e38a239ddab9f2151ea3676bd6510ab6bec433a93071875033daf",
+            "tokens": [
+              4,
+              15596,
+              187,
+              187,
+              31,
+              7612,
+              463,
+              3104,
+              273,
+              4367,
+              15,
+              187,
+              31,
+              3010,
+              1491,
+              27
+            ],
+            "material": "manual",
+            "cache_split": 12
+          },
+          {
+            "id": "058448ca3c9ce379dd40ee84c75d61bf698d54f94735b53928817f4920c29390",
+            "tokens": [
+              1545,
+              465,
+              394,
+              64,
+              468,
+              10082,
+              318,
+              9,
+              76,
+              13,
+              295,
+              2262,
+              2379,
+              50274,
+              32488,
+              2379
+            ],
+            "material": "code",
+            "cache_split": 12
+          },
+          {
+            "id": "13a0a3c04363b7cfa7fa6f576a137fe38937c68fae308448ef10c75f38430b02",
+            "tokens": [
+              24299,
+              221,
+              32283,
+              242,
+              14486,
+              223,
+              21365,
+              244,
+              209,
+              37895,
+              220,
+              5959,
+              240,
+              165,
+              100,
+              234
+            ],
+            "material": "poetry",
+            "cache_split": 12
+          }
+        ],
+        "transforms": {
+          "signs_only": {
+            "qk": [
+              [
+                -1,
+                0
+              ],
+              [
+                0,
+                -1
+              ]
+            ],
+            "ov": [
+              [
+                -1,
+                0
+              ],
+              [
+                0,
+                -1
+              ]
+            ]
+          },
+          "joint_quarter_turn": {
+            "qk": [
+              [
+                0,
+                -1
+              ],
+              [
+                1,
+                0
+              ]
+            ],
+            "ov": [
+              [
+                0,
+                -1
+              ],
+              [
+                1,
+                0
+              ]
+            ]
+          }
+        },
+        "cache": {
+          "layer": 0,
+          "kv_head": 0,
+          "head_axis": 1,
+          "coordinate_axis": -1,
+          "key_indices": [
+            0,
+            4
+          ],
+          "value_indices": [
+            0,
+            4
+          ]
+        },
+        "fingerprint_chunk_bytes": 1048576
+      },
+      "precision": [
+        "native"
+      ]
+    },
+    "smol": {
+      "model": "SmolLM2-135M",
+      "revision": "93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+      "request": {
+        "expected_parent": "sha256:1d98db2907b284f3781d018a41cd053e9a526083679c80ea375ed86a1123e8d6",
+        "bindings": {
+          "q": [
+            {
+              "module": "model.layers.0.self_attn.q_proj",
+              "indices": [
+                0,
+                32
+              ]
+            },
+            {
+              "module": "model.layers.0.self_attn.q_proj",
+              "indices": [
+                64,
+                96
+              ]
+            },
+            {
+              "module": "model.layers.0.self_attn.q_proj",
+              "indices": [
+                128,
+                160
+              ]
+            }
+          ],
+          "k": {
+            "module": "model.layers.0.self_attn.k_proj",
+            "indices": [
+              0,
+              32
+            ]
+          },
+          "v": {
+            "module": "model.layers.0.self_attn.v_proj",
+            "indices": [
+              0,
+              32
+            ]
+          },
+          "o": [
+            {
+              "module": "model.layers.0.self_attn.o_proj",
+              "indices": [
+                0,
+                32
+              ]
+            },
+            {
+              "module": "model.layers.0.self_attn.o_proj",
+              "indices": [
+                64,
+                96
+              ]
+            },
+            {
+              "module": "model.layers.0.self_attn.o_proj",
+              "indices": [
+                128,
+                160
+              ]
+            }
+          ]
+        },
+        "edit": {
+          "role": "v",
+          "coordinate": 0,
+          "input_column": 0,
+          "delta": 0.5
+        },
+        "documents": [
+          {
+            "id": "17704d731ad85f16554b959562a8a8f5834c8f3e0958e3435432afbbc161f822",
+            "tokens": [
+              6403,
+              1980,
+              253,
+              655,
+              28,
+              253,
+              1838,
+              8180,
+              3365,
+              14176,
+              3363,
+              253,
+              725,
+              39527,
+              30,
+              2306
+            ],
+            "material": "story",
+            "cache_split": 12
+          },
+          {
+            "id": "16c393109c6e38a239ddab9f2151ea3676bd6510ab6bec433a93071875033daf",
+            "tokens": [
+              19,
+              14467,
+              198,
+              198,
+              46,
+              8700,
+              361,
+              3204,
+              282,
+              4577,
+              30,
+              198,
+              46,
+              2783,
+              1096,
+              42
+            ],
+            "material": "manual",
+            "cache_split": 12
+          },
+          {
+            "id": "058448ca3c9ce379dd40ee84c75d61bf698d54f94735b53928817f4920c29390",
+            "tokens": [
+              1604,
+              501,
+              373,
+              79,
+              8858,
+              18174,
+              24,
+              91,
+              28,
+              304,
+              727,
+              3136,
+              1620,
+              3136,
+              7985,
+              99
+            ],
+            "material": "code",
+            "cache_split": 12
+          },
+          {
+            "id": "13a0a3c04363b7cfa7fa6f576a137fe38937c68fae308448ef10c75f38430b02",
+            "tokens": [
+              180,
+              221,
+              228,
+              46439,
+              249,
+              34978,
+              230,
+              35529,
+              251,
+              17097,
+              243,
+              227,
+              14483,
+              247,
+              180,
+              115
+            ],
+            "material": "poetry",
+            "cache_split": 12
+          }
+        ],
+        "transforms": {
+          "signs_only": {
+            "qk": [
+              [
+                -1,
+                0
+              ],
+              [
+                0,
+                -1
+              ]
+            ],
+            "ov": [
+              [
+                -1,
+                0
+              ],
+              [
+                0,
+                -1
+              ]
+            ]
+          },
+          "joint_quarter_turn": {
+            "qk": [
+              [
+                0,
+                -1
+              ],
+              [
+                1,
+                0
+              ]
+            ],
+            "ov": [
+              [
+                0,
+                -1
+              ],
+              [
+                1,
+                0
+              ]
+            ]
+          }
+        },
+        "cache": {
+          "layer": 0,
+          "kv_head": 0,
+          "head_axis": 1,
+          "coordinate_axis": -1,
+          "key_indices": [
+            0,
+            32
+          ],
+          "value_indices": [
+            0,
+            32
+          ]
+        },
+        "fingerprint_chunk_bytes": 1048576
+      },
+      "precision": [
+        "native"
+      ]
+    }
+  },
+  "source_protocol_sha256": "76894e2d1a42cde38fb34f6b89d735137ced1d936d6c81bafc308d297400314d",
+  "discovery_sha256": "ad6cc3f2c11333e4fca60b9726e8807ea83ee071ec6bb25beed6f662e07f5bed",
+  "virtual_candidates": [
+    {
+      "matrix": [
+        [
+          -1,
+          0
+        ],
+        [
+          0,
+          -1
+        ]
+      ],
+      "commutes": true,
+      "order_preserved": true,
+      "identity": false
+    },
+    {
+      "matrix": [
+        [
+          -1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "commutes": false,
+      "order_preserved": true,
+      "identity": false
+    },
+    {
+      "matrix": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          -1
+        ]
+      ],
+      "commutes": false,
+      "order_preserved": true,
+      "identity": false
+    },
+    {
+      "matrix": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "commutes": true,
+      "order_preserved": true,
+      "identity": true
+    },
+    {
+      "matrix": [
+        [
+          0,
+          -1
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "commutes": false,
+      "order_preserved": false,
+      "identity": false
+    },
+    {
+      "matrix": [
+        [
+          0,
+          -1
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "commutes": true,
+      "order_preserved": false,
+      "identity": false
+    },
+    {
+      "matrix": [
+        [
+          0,
+          1
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "commutes": true,
+      "order_preserved": false,
+      "identity": false
+    },
+    {
+      "matrix": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "commutes": false,
+      "order_preserved": false,
+      "identity": false
+    }
+  ],
+  "prediction": "all full logits and transformed KV slots equal at ordinary precision for the selected candidate",
+  "control": "the earlier coordinate permutation on the same new documents"
+}

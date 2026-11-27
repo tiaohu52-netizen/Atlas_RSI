@@ -1,0 +1,66 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "语义假设请求。",
+  "properties": {
+    "alternative_explanations": {
+      "default": [],
+      "description": "替代解释。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "control": {
+      "description": "对照。",
+      "type": "string"
+    },
+    "counterfactual_prediction": {
+      "description": "反事实预测。",
+      "type": "string"
+    },
+    "falsifiable_condition": {
+      "description": "可证伪条件。",
+      "type": "string"
+    },
+    "id": {
+      "description": "假设 id。",
+      "type": "string"
+    },
+    "pending_l1": {
+      "default": [],
+      "description": "待补 L1。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "phenomenon": {
+      "description": "现象。",
+      "type": "string"
+    },
+    "provenance": {
+      "description": "出处。",
+      "type": "string"
+    },
+    "structural_basis_stable": {
+      "description": "结构提案是否稳定。",
+      "type": "boolean"
+    },
+    "structure_ref": {
+      "description": "结构提案指针。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "control",
+    "counterfactual_prediction",
+    "falsifiable_condition",
+    "id",
+    "phenomenon",
+    "provenance",
+    "structural_basis_stable",
+    "structure_ref"
+  ],
+  "title": "HypothesizeRequest",
+  "type": "object"
+}

@@ -1,0 +1,75 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "元效用账本：把「改进本身划不划算」写成可复算读数。\n\n对应 STOP 的 meta-utility 与 DGM 的「改进能力」口径：不只看冠军涨了多少， 还看为此评分了多少候选、跑了多少轮。每一项都从主链账本重算，不接受外部数字。",
+  "properties": {
+    "acceptance_rate": {
+      "description": "接受率 = `accepted_rounds / rounds`。",
+      "format": "double",
+      "type": "number"
+    },
+    "accepted_rounds": {
+      "description": "sealed 接受的轮数。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "candidates_evaluated": {
+      "description": "整条链实际评分的候选总数。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "digest": {
+      "description": "账本摘要。",
+      "type": "string"
+    },
+    "gain_per_candidate": {
+      "description": "每个被评分候选贡献的 sealed 增益。",
+      "format": "double",
+      "type": "number"
+    },
+    "gain_per_round": {
+      "description": "每轮贡献的 sealed 增益。",
+      "format": "double",
+      "type": "number"
+    },
+    "policy": {
+      "description": "被度量的策略链（当前等于主链 policy）。",
+      "type": "string"
+    },
+    "rounds": {
+      "description": "轮数。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "schema": {
+      "description": "契约 id。",
+      "type": "string"
+    },
+    "sealed_gain": {
+      "description": "首轮轮首到末轮轮末的 sealed 通过率增益。",
+      "format": "double",
+      "type": "number"
+    },
+    "witness": {
+      "description": "人话见证：全部由账本派生。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "acceptance_rate",
+    "accepted_rounds",
+    "candidates_evaluated",
+    "digest",
+    "gain_per_candidate",
+    "gain_per_round",
+    "policy",
+    "rounds",
+    "schema",
+    "sealed_gain",
+    "witness"
+  ],
+  "title": "RsiMetaUtility",
+  "type": "object"
+}

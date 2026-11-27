@@ -1,0 +1,116 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "OperationDecl": {
+      "description": "operation 目录里的一条已注册 operation。",
+      "properties": {
+        "availability": {
+          "description": "可用性：`ready` / `not_ready`（来自目录实测，不是本组件的推断）。",
+          "type": "string"
+        },
+        "component": {
+          "description": "拥有它的组件（只用于展示与具名缺失，不参与匹配）。",
+          "type": "string"
+        },
+        "id": {
+          "description": "operation id（`compute.evaluate`）。",
+          "type": "string"
+        },
+        "inputs": {
+          "default": [],
+          "description": "输入端口。",
+          "items": {
+            "$ref": "#/definitions/PortDecl"
+          },
+          "type": "array"
+        },
+        "missing": {
+          "description": "该 operation 自报的缺失说明。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "output": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/PortDecl"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "输出端口。"
+        },
+        "version": {
+          "description": "声明版本。",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "availability",
+        "component",
+        "id"
+      ],
+      "type": "object"
+    },
+    "PortDecl": {
+      "description": "目录里一条 operation 的端口声明。",
+      "properties": {
+        "name": {
+          "description": "端口名。",
+          "type": "string"
+        },
+        "required": {
+          "default": true,
+          "description": "是否必需。",
+          "type": "boolean"
+        },
+        "schema": {
+          "description": "端口契约（`atlas.computation/2` 之类）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "schema"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "已注册 operation 的目录快照（`atlas.operation_catalog/1`）。\n\n这就是「从注册表取真目录」的落点：目录内容作为**输入数据**进来， 本 crate 内不存在任何组件名或 operation 名的白名单。",
+  "properties": {
+    "generated_by": {
+      "description": "生成目录的命令（可复算凭据）。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "operations": {
+      "default": [],
+      "description": "目录条目。",
+      "items": {
+        "$ref": "#/definitions/OperationDecl"
+      },
+      "type": "array"
+    },
+    "origin": {
+      "description": "目录来源：`registered_catalog`（唯一入口实测）/ `declared`（调用方自报）。",
+      "type": "string"
+    },
+    "schema": {
+      "description": "契约标识。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "origin",
+    "schema"
+  ],
+  "title": "OperationCatalog",
+  "type": "object"
+}

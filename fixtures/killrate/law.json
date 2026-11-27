@@ -1,0 +1,44 @@
+{
+  "rule_family": "law",
+  "rules": [
+    "law.sound"
+  ],
+  "covered_rules": [
+    "law.sound"
+  ],
+  "killrate_families": [
+    "law"
+  ],
+  "default_baseline": "crates/atlas-check/src/rules/proposition/tests.rs::law()（intact_law_passes）",
+  "mutations": [
+    {
+      "check": "law.support_empty",
+      "family": "law",
+      "pointer": "/support",
+      "replacement": [],
+      "mutation": "清空规律的支撑列表",
+      "rationale": "规律必须有支撑；空支撑不得成规律",
+      "source_test": "crates/atlas-check/src/rules/proposition/tests.rs::empty_support_is_rejected"
+    },
+    {
+      "check": "law.support_records_empty",
+      "family": "law",
+      "pointer": "/support_records",
+      "replacement": [],
+      "mutation": "清空可复算的支撑记录（只留字符串 id）",
+      "rationale": "law.sound 不能只凭字符串 id 放行；support_records 缺失必红",
+      "source_test": "crates/atlas-check/src/rules/proposition/tests.rs::law_without_recomputable_support_is_rejected"
+    },
+    {
+      "check": "law.support_record_verdict_lie",
+      "family": "law",
+      "pointer": "/support_records/0/verdict",
+      "replacement": "refuted",
+      "mutation": "把支撑记录的判定改成 refuted",
+      "rationale": "支撑记录必须是 survived 且可复算；被证伪的记录不能支撑规律",
+      "source_test": "crates/atlas-check/src/rules/proposition/tests.rs::law_with_tampered_support_record_is_rejected"
+    }
+  ],
+  "uncovered_rules": [],
+  "notes": []
+}

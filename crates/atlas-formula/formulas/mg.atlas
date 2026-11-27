@@ -1,0 +1,24 @@
+// 多重网格方法与多重网格复杂度公式（K19 接入）。
+//
+// 这里是**纯公式数据**：两网格收敛因子上界与 V/W-cycle 运算量级写成公式，
+// 由通用求值器执行，Rust 侧没有逐项分支。
+//
+// 单位：所有参数与返回都是无量纲标量（`scalar`）。
+//
+// 与 atlas-mg 的分工：公式行是**闭式登记**；循环类型/平滑性质分派与域外判定落在
+// `atlas-mg` 的纯函数里。
+//
+// 不在公式语言里的部分（如实登记，不冒充已登记）：
+// - 插值/限制算子的**逼近性—平滑性对偶**：依赖具体算子 ⇒ 未登记为公式；
+// - W-cycle 的 `n log n` 因子是**常见量级、随问题类变化**，不是普适定理；
+// - 域外分支（C·κ ≤ 1 / μ ≥ 1）：由 crate 产出 `undetermined`。
+
+/// 两网格收敛因子上界 `1 − 1/(C·κ)`。
+formula mg_two_grid_factor(smoothing_constant: scalar, kappa: scalar) -> scalar =
+  1.0 - 1.0 / (smoothing_constant * kappa)
+
+/// V-cycle 运算量级 `n`（对椭圆问题最优）。
+formula mg_v_cycle_order(n: scalar) -> scalar = n
+
+/// W-cycle 运算量级 `n·log n`（常见量级，随问题类变化）。
+formula mg_w_cycle_order(n: scalar) -> scalar = n * log(n)

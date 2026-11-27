@@ -1,0 +1,478 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "ComparisonGroup": {
+      "description": "一个可比组：固定其他维度，只在 `dimension` 上取到多个 variant。",
+      "properties": {
+        "dimension": {
+          "description": "被变化的维度。",
+          "type": "string"
+        },
+        "flipped": {
+          "description": "组内结论标签是否不一致。",
+          "type": "boolean"
+        },
+        "held": {
+          "default": [],
+          "description": "固定住的其他维度取值。",
+          "items": {
+            "$ref": "#/definitions/DimensionVariant"
+          },
+          "type": "array"
+        },
+        "labels": {
+          "default": [],
+          "description": "组内出现的结论标签（字典序）。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "variants": {
+          "default": [],
+          "description": "组内出现的 variant（字典序）。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "dimension",
+        "flipped"
+      ],
+      "type": "object"
+    },
+    "ControlGap": {
+      "description": "一条观测缺少某个必需控制。",
+      "properties": {
+        "control": {
+          "description": "缺少的控制名。",
+          "type": "string"
+        },
+        "observation": {
+          "description": "观测 id。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "control",
+        "observation"
+      ],
+      "type": "object"
+    },
+    "DimensionVariant": {
+      "description": "一条观测在某个维度上取的值。",
+      "properties": {
+        "dimension": {
+          "description": "维度名（`alignment` / `window` / `probe` / 任意自报名）。",
+          "type": "string"
+        },
+        "value": {
+          "description": "该维度的取值（`next_token` / `double_shift` / 任意自报名）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "dimension",
+        "value"
+      ],
+      "type": "object"
+    },
+    "MethodDimension": {
+      "description": "方法协议声明的一个维度。",
+      "properties": {
+        "name": {
+          "description": "维度名。",
+          "type": "string"
+        },
+        "variants": {
+          "default": [],
+          "description": "测量方声明的 variant 清单；为空表示只按实际出现的取值归组。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "type": "object"
+    },
+    "MethodObservation": {
+      "description": "方法网格里的一次观测。\n\n`conclusion` 是**测量方声明的结论标签**，Atlas 只比较标签，不从 `value` 造结论。 `value` 可以缺失——不是每条观测都有数，缺失不用 0 冒充。",
+      "properties": {
+        "conclusion": {
+          "description": "测量方声明的结论标签；缺失即无法比较。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "controls": {
+          "default": [],
+          "description": "这条观测实际执行过的控制名。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "id": {
+          "description": "观测 id。",
+          "type": "string"
+        },
+        "statistic": {
+          "description": "这条观测所读的统计量 id。",
+          "type": "string"
+        },
+        "value": {
+          "description": "读数；没有就留空。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "variant": {
+          "default": [],
+          "description": "各维度取值；同一维度重复出现是声明错误。",
+          "items": {
+            "$ref": "#/definitions/DimensionVariant"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "statistic"
+      ],
+      "type": "object"
+    },
+    "MethodProtocol": {
+      "description": "测量方法协议：有哪些维度、哪些 variant、哪些控制必须做。\n\n结论标签由测量方声明，`declared_tolerance` 也由测量方声明；Atlas 不从数值里生成 阈值，也不用它来决定 `sensitive`。",
+      "properties": {
+        "declared_tolerance": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/NumberRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "声明容差；只用于报告数值跨度是否越界，不参与判定。"
+        },
+        "dimensions": {
+          "default": [],
+          "description": "声明的维度与 variant。",
+          "items": {
+            "$ref": "#/definitions/MethodDimension"
+          },
+          "type": "array"
+        },
+        "id": {
+          "description": "协议 id。",
+          "type": "string"
+        },
+        "required_controls": {
+          "default": [],
+          "description": "必须执行的控制名；每条观测都要声明它做了哪些。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "schema": {
+          "description": "契约 id；必须是 `atlas.method_protocol/1`。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "schema"
+      ],
+      "type": "object"
+    },
+    "MissingCell": {
+      "description": "一个没被采到的 cell：协议声明过的 variant 在某组里缺席。",
+      "properties": {
+        "dimension": {
+          "description": "维度名。",
+          "type": "string"
+        },
+        "held": {
+          "default": [],
+          "description": "该组固定住的其他维度取值。",
+          "items": {
+            "$ref": "#/definitions/DimensionVariant"
+          },
+          "type": "array"
+        },
+        "variant": {
+          "description": "缺席的 variant。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "dimension",
+        "variant"
+      ],
+      "type": "object"
+    },
+    "NumberRef": {
+      "description": "调用方声明的一个数：值 + 单位 + 出处。\n\n界、margin、精度要求都用它。Atlas 不推断数值界，所以每个数都要带上是谁声明的 （`declared_by`）和从哪儿来的（`reference`），否则它只是一个裸数字。",
+      "properties": {
+        "declared_by": {
+          "description": "谁声明的（人 / 脚本 / 上游组件）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reference": {
+          "description": "这个数从哪份产物 / 哪个引用读来。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "unit": {
+          "description": "单位标签；无量纲时省略。两侧单位可比才允许比较。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "value": {
+          "description": "声明的数值。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "value"
+      ],
+      "type": "object"
+    },
+    "SensitivityRequest": {
+      "description": "`envelope.sensitivity` 的请求。",
+      "properties": {
+        "id": {
+          "description": "请求 id。",
+          "type": "string"
+        },
+        "observations": {
+          "default": [],
+          "description": "观测清单。",
+          "items": {
+            "$ref": "#/definitions/MethodObservation"
+          },
+          "type": "array"
+        },
+        "protocol": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/MethodProtocol"
+            }
+          ],
+          "description": "方法协议。"
+        },
+        "schema": {
+          "description": "契约 id；必须是 `atlas.sensitivity_request/1`。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "protocol",
+        "schema"
+      ],
+      "type": "object"
+    },
+    "SensitivityStatus": {
+      "description": "`envelope.sensitivity` 的判定。",
+      "oneOf": [
+        {
+          "description": "至少一个可比组的结论标签翻转。",
+          "enum": [
+            "sensitive"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "每个维度都有可比组、无翻转、cell 齐全、控制齐全。",
+          "enum": [
+            "stable"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "一个可比组都没有（每个维度都不足两个 variant）。",
+          "enum": [
+            "untested"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "缺结论标签 / 缺必需控制 / 存在 singleton 维度 / 有缺失 cell。",
+          "enum": [
+            "undetermined"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "ValueSpread": {
+      "description": "一个可比组内的数值跨度。\n\n**只报告，不据此下结论**：`status` 与 `flips` 都不读这些数。",
+      "properties": {
+        "beyond_declared_tolerance": {
+          "description": "是否超过协议声明容差；协议没声明容差时为 `None`。",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "dimension": {
+          "description": "被变化的维度。",
+          "type": "string"
+        },
+        "held": {
+          "default": [],
+          "description": "固定住的其他维度取值。",
+          "items": {
+            "$ref": "#/definitions/DimensionVariant"
+          },
+          "type": "array"
+        },
+        "max_value": {
+          "description": "组内最大读数。",
+          "format": "double",
+          "type": "number"
+        },
+        "min_value": {
+          "description": "组内最小读数。",
+          "format": "double",
+          "type": "number"
+        },
+        "range": {
+          "description": "极差。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "dimension",
+        "max_value",
+        "min_value",
+        "range"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "`envelope.sensitivity` 的产物。",
+  "properties": {
+    "caveat": {
+      "description": "这份产物不主张的东西。",
+      "type": "string"
+    },
+    "control_gaps": {
+      "default": [],
+      "description": "缺少必需控制的观测。",
+      "items": {
+        "$ref": "#/definitions/ControlGap"
+      },
+      "type": "array"
+    },
+    "flips": {
+      "default": [],
+      "description": "出现结论翻转的维度名。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "groups": {
+      "default": [],
+      "description": "全部可比组。",
+      "items": {
+        "$ref": "#/definitions/ComparisonGroup"
+      },
+      "type": "array"
+    },
+    "id": {
+      "description": "产物 id。",
+      "type": "string"
+    },
+    "missing_cells": {
+      "default": [],
+      "description": "协议声明过但没有观测的 cell。",
+      "items": {
+        "$ref": "#/definitions/MissingCell"
+      },
+      "type": "array"
+    },
+    "protocol": {
+      "description": "被检查的协议 id。",
+      "type": "string"
+    },
+    "provenance": {
+      "description": "判定消费了哪些声明。"
+    },
+    "reasons": {
+      "default": [],
+      "description": "判定原因；每条判定都必须可读出为什么。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "request": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/SensitivityRequest"
+        }
+      ],
+      "description": "复算依据：方法维度、变体、必需控制与声明的结论标签。"
+    },
+    "schema": {
+      "description": "契约 id；必须是 `atlas.method_sensitivity/1`。",
+      "type": "string"
+    },
+    "spreads": {
+      "default": [],
+      "description": "数值跨度报告；不参与判定。",
+      "items": {
+        "$ref": "#/definitions/ValueSpread"
+      },
+      "type": "array"
+    },
+    "status": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/SensitivityStatus"
+        }
+      ],
+      "description": "判定。"
+    },
+    "untested_dimensions": {
+      "default": [],
+      "description": "找不到可比组的维度（不足两个 variant）。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "caveat",
+    "id",
+    "protocol",
+    "provenance",
+    "request",
+    "schema",
+    "status"
+  ],
+  "title": "MethodSensitivity",
+  "type": "object"
+}

@@ -1,0 +1,46 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "fitness 阈值；默认值可被 CLI 覆盖。",
+  "properties": {
+    "capacity_floor": {
+      "description": "容量下限。",
+      "format": "double",
+      "type": "number"
+    },
+    "coverage_floor": {
+      "description": "结构覆盖下限；0 表示只要求 coverage > 0。",
+      "format": "double",
+      "type": "number"
+    },
+    "damage_floor": {
+      "description": "尾部损伤上限。",
+      "format": "double",
+      "type": "number"
+    },
+    "generalization_floor": {
+      "description": "留出 CE 相对基线的恶化上限。",
+      "format": "double",
+      "type": "number"
+    },
+    "identifiability_z": {
+      "description": "可辨识性 z 下限。",
+      "format": "double",
+      "type": "number"
+    },
+    "train_gap_floor": {
+      "description": "训练-留出间隔上限。",
+      "format": "double",
+      "type": "number"
+    }
+  },
+  "required": [
+    "capacity_floor",
+    "coverage_floor",
+    "damage_floor",
+    "generalization_floor",
+    "identifiability_z",
+    "train_gap_floor"
+  ],
+  "title": "FitnessThresholds",
+  "type": "object"
+}

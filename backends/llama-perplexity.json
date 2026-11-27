@@ -1,0 +1,24 @@
+{
+  "schema": "atlas.backend/1",
+  "id": "llama-ppl",
+  "kind": "python",
+  "available": true,
+  "transport": {
+    "kind": "exec",
+    "command": ["$ATLAS_PYTHON", "python/atlas_worker.py"],
+    "timeout_ms": 120000
+  },
+  "capabilities": [
+    {
+      "quantity": "model.perplexity",
+      "pathways": ["llama.cpp"],
+      "units": ["ratio"],
+      "models": [{"format": "gguf"}],
+      "corpora": [{"format": "text_utf8"}]
+    }
+  ],
+  "provenance": {
+    "author": "atlas",
+    "note": "llama.cpp perplexity; executable supplied in ATLAS_LLAMA_PERPLEXITY. Device, window, precision and explicit limits are recorded in result metadata."
+  }
+}

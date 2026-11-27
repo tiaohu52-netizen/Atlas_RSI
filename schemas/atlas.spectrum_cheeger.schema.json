@@ -1,0 +1,108 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "Cheeger 读数（`atlas.spectrum_cheeger/1`）。",
+  "properties": {
+    "bracket_kind": {
+      "description": "界种类回显。",
+      "type": "string"
+    },
+    "convention": {
+      "description": "约定回显。",
+      "type": "string"
+    },
+    "exhaustive": {
+      "description": "是否穷尽。",
+      "type": "boolean"
+    },
+    "gaps": {
+      "default": [],
+      "description": "具名缺口。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "h": {
+      "description": "连通率 h。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "holds": {
+      "description": "双向界是否夹住 λ₂。",
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "lambda2": {
+      "description": "λ₂。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "lower_bound": {
+      "description": "下界 `h²/2`。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "partition": {
+      "default": [],
+      "description": "取到 h 的 partition。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "provenance": {
+      "description": "输入来源与级别。"
+    },
+    "reason": {
+      "description": "非 ready 时必填。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "产物 schema 标识。",
+      "type": "string"
+    },
+    "status": {
+      "description": "`ready` / `undetermined` / `needs_backend`。",
+      "type": "string"
+    },
+    "subsets_examined": {
+      "description": "检查的子集数。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "upper_bound": {
+      "description": "上界 `2h`。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "bracket_kind",
+    "convention",
+    "exhaustive",
+    "provenance",
+    "schema",
+    "status",
+    "subsets_examined"
+  ],
+  "title": "CheegerReading",
+  "type": "object"
+}

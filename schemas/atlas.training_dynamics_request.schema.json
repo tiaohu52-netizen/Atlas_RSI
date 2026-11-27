@@ -1,0 +1,132 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "训练动力学请求（输入端口 `atlas.training_dynamics_request/1`）。\n\n四个 operation 共用一份请求 schema；`operation` 选择估计量，其余字段按估计量 需要填写。所有阈值、η、K、d 均为显式输入。",
+  "properties": {
+    "class_means": {
+      "description": "`collapse`：K x d 类均值。",
+      "items": {
+        "items": {
+          "format": "double",
+          "type": "number"
+        },
+        "type": "array"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "eps_band": {
+      "description": "`stability_track`：参照带半宽 `eps_band`（显式输入）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "estimator": {
+      "description": "`spectral_summary`：估计器声明（如 `\"fd_power\"` / `\"exact_eig\"`）。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "eta": {
+      "description": "`stability_track`：逐步学习率 `eta[t]`（与 `lambda_max` 同网格）。",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "lambda_max": {
+      "description": "`stability_track`：逐步 Hessian 顶特征值 `lambda_max[t]`。",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "lambda_top": {
+      "description": "`spectral_summary`：顶特征值轨迹。",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "loss": {
+      "description": "`stability_track` 描述性诊断：loss 轨迹（可选）。",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "operation": {
+      "default": "",
+      "description": "选择的估计量：`grok_lag` / `stability_track` / `collapse` / `spectral_summary`。",
+      "type": "string"
+    },
+    "tau_test": {
+      "description": "`grok_lag`：测试阈值 `tau_test`（显式输入）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "tau_train": {
+      "description": "`grok_lag`：训练阈值 `tau_train`（显式输入）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "test": {
+      "description": "`grok_lag`：测试指标轨迹；缺 ⇒ `missing`。",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "train": {
+      "description": "`grok_lag`：训练指标轨迹（与 test 同网格）。",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "within_cov_trace": {
+      "description": "`collapse`：类内协方差迹 `tr(Sigma_W)`。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    }
+  },
+  "title": "TrainingDynamicsRequest",
+  "type": "object"
+}

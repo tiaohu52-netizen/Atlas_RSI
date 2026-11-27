@@ -1,0 +1,33 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "properties": {
+    "action": {
+      "type": "string"
+    },
+    "baseline": true,
+    "evidence": true,
+    "model": {
+      "type": "string"
+    },
+    "protocol": true,
+    "provenance": true,
+    "resources": true,
+    "schema": {
+      "type": "string"
+    },
+    "selection": true
+  },
+  "required": [
+    "action",
+    "baseline",
+    "evidence",
+    "model",
+    "protocol",
+    "provenance",
+    "resources",
+    "schema",
+    "selection"
+  ],
+  "title": "Report",
+  "type": "object"
+}

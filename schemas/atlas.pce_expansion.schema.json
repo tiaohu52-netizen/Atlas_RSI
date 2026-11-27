@@ -1,0 +1,117 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "PceCoefficient": {
+      "description": "PCE 系数项。",
+      "properties": {
+        "multi_index": {
+          "description": "多重指标。",
+          "items": {
+            "format": "uint32",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "value": {
+          "description": "系数值。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "multi_index",
+        "value"
+      ],
+      "type": "object"
+    },
+    "Truncation": {
+      "description": "PCE 截断读数。",
+      "properties": {
+        "captured": {
+          "description": "已捕获方差。",
+          "format": "double",
+          "type": "number"
+        },
+        "degree": {
+          "description": "截断次数。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "residual": {
+          "description": "残差方差。",
+          "format": "double",
+          "type": "number"
+        },
+        "residual_share": {
+          "description": "残差占比。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "captured",
+        "degree",
+        "residual",
+        "residual_share"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "PCE 展开（产物 `atlas.pce_expansion/1`）。",
+  "properties": {
+    "coefficients": {
+      "description": "系数（含 `c_0 = E[f]`）。",
+      "items": {
+        "$ref": "#/definitions/PceCoefficient"
+      },
+      "type": "array"
+    },
+    "provenance": {
+      "description": "输入来源与级别。"
+    },
+    "reason": {
+      "description": "非 ready 时必填。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "reference": {
+      "description": "解析参照（闭式恒等式）。"
+    },
+    "schema": {
+      "description": "产物 schema 标识。",
+      "type": "string"
+    },
+    "status": {
+      "description": "`ready` / `missing` / `undetermined` / `needs_backend`。",
+      "type": "string"
+    },
+    "truncation": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Truncation"
+        }
+      ],
+      "description": "截断读数。"
+    },
+    "variance": {
+      "description": "方差 `Σ_{α≠0} c_α²`。",
+      "format": "double",
+      "type": "number"
+    }
+  },
+  "required": [
+    "coefficients",
+    "provenance",
+    "reference",
+    "schema",
+    "status",
+    "truncation",
+    "variance"
+  ],
+  "title": "PceExpansion",
+  "type": "object"
+}

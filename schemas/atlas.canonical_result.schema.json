@@ -1,0 +1,142 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "CanonicalError": {
+      "description": "单图 canonical 序列化的失败类别。",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "description": "某个输入引用不存在的节点。",
+          "properties": {
+            "missing_input": {
+              "properties": {
+                "input": {
+                  "type": "string"
+                },
+                "node": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "input",
+                "node"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "missing_input"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "图包含环。",
+          "enum": [
+            "cycle"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "拓扑候选枚举预算耗尽。",
+          "enum": [
+            "budget_exhausted"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "比较请求中的图缺失。",
+          "enum": [
+            "missing_graph"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "节点 id 重复或为空。",
+          "enum": [
+            "invalid_node_id"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "摘要不同，但当前通用证据不足以证明两图非同构。",
+          "enum": [
+            "comparison_incomplete"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "CompareStatus": {
+      "description": "比较状态，canonical 相同是该算法的强结论；不同不等同于任意图同构判定。",
+      "oneOf": [
+        {
+          "description": "找到相同的名称无关规范序列。",
+          "enum": [
+            "identical_canonical"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "发现图节点/边上的确定结构差异。",
+          "enum": [
+            "different"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "非规范特征无法区分，或输入/预算不足。",
+          "enum": [
+            "unresolved"
+          ],
+          "type": "string"
+        }
+      ]
+    }
+  },
+  "description": "两图比较产物。",
+  "properties": {
+    "left_sha256": {
+      "description": "两侧摘要；不可规范化的一侧为 None。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "right_sha256": {
+      "description": "两侧摘要；不可规范化的一侧为 None。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "固定为 [`crate::SCHEMA_CANONICAL_RESULT`]。",
+      "type": "string"
+    },
+    "status": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/CompareStatus"
+        }
+      ],
+      "description": "比较状态。"
+    },
+    "unresolved": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/CanonicalError"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "unresolved 的机器可读原因。"
+    }
+  },
+  "required": [
+    "schema",
+    "status"
+  ],
+  "title": "CompareResult",
+  "type": "object"
+}

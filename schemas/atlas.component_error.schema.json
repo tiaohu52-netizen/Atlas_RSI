@@ -1,0 +1,38 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "A typed error carried by a component response.",
+  "properties": {
+    "code": {
+      "description": "Machine-readable error code.",
+      "type": "string"
+    },
+    "details": {
+      "additionalProperties": true,
+      "default": {},
+      "description": "Structured error details.",
+      "type": "object"
+    },
+    "message": {
+      "description": "Human-readable diagnostic.",
+      "type": "string"
+    },
+    "path": {
+      "description": "Location in the request or channel contract.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "retryable": {
+      "description": "Whether retrying the same request may succeed.",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "retryable"
+  ],
+  "title": "ComponentError",
+  "type": "object"
+}

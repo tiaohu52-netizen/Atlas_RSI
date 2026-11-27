@@ -1,0 +1,260 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "ChannelDecl": {
+      "description": "一个信道（行随机矩阵）：`matrix[y][x] = P(output x | input y)`。",
+      "properties": {
+        "inputs": {
+          "description": "输入（结论变量 Y）标签。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "matrix": {
+          "description": "行随机矩阵，行主序 `matrix[y * n_outputs + x]`。",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "outputs": {
+          "description": "输出（读数 X）标签。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "inputs",
+        "matrix",
+        "outputs"
+      ],
+      "type": "object"
+    },
+    "DecisionDecl": {
+      "description": "判决问题（先验 + 动作 + 损失）。",
+      "properties": {
+        "actions": {
+          "default": [],
+          "description": "动作标签（缺省用 channel.outputs）。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "loss": {
+          "default": [],
+          "description": "损失矩阵 `loss[y][a]`（缺省 0-1 识别损失）。",
+          "items": {
+            "items": {
+              "format": "double",
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "type": "array"
+        },
+        "prior": {
+          "description": "先验（与 channel.inputs 同长）。",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "prior"
+      ],
+      "type": "object"
+    },
+    "Joint3Decl": {
+      "description": "三元联合分布 `p[y][x][r]`（行主序 flat）。",
+      "properties": {
+        "p": {
+          "description": "质量，长度 `ny * nx * nr`，行主序 `p[y * nx * nr + x * nr + r]`。",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "r_labels": {
+          "description": "R 标签。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "x_labels": {
+          "description": "X 标签。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "y_labels": {
+          "description": "Y 标签。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "p",
+        "r_labels",
+        "x_labels",
+        "y_labels"
+      ],
+      "type": "object"
+    },
+    "LpSettingsDecl": {
+      "description": "极小 Phase-I 单纯形的数值口径（全部由调用方声明）。",
+      "properties": {
+        "max_pivots": {
+          "description": "最大迭代次数（预算）。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "pivot_floor": {
+          "description": "主元下限。",
+          "format": "double",
+          "type": "number"
+        },
+        "zero": {
+          "description": "视为 0 的容差。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "max_pivots",
+        "pivot_floor",
+        "zero"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "请求（输入端口 `atlas.sufficiency_request/1`）。",
+  "properties": {
+    "channel": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/ChannelDecl"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Fano 信道。"
+    },
+    "decision": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/DecisionDecl"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "判决问题（Fano）。"
+    },
+    "decision_tol": {
+      "description": "DPI 判定容差。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "id": {
+      "description": "预算 id。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "joint3": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/Joint3Decl"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "DPI 的三元联合。"
+    },
+    "lp": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/LpSettingsDecl"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "LP 口径（Blackwell）。"
+    },
+    "mode": {
+      "description": "模式：`\"dpi\"` / `\"blackwell\"` / `\"fano\"`。",
+      "type": "string"
+    },
+    "schema": {
+      "description": "契约标识。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "source": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/ChannelDecl"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Blackwell 源信道 P。"
+    },
+    "sum_tol": {
+      "description": "归一 / 恒等式容差。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "target": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/ChannelDecl"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Blackwell 目标信道 Q。"
+    },
+    "tau_steps": {
+      "description": "Le Cam 不足度二分步数（可选）。",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "mode"
+  ],
+  "title": "SufficiencyRequest",
+  "type": "object"
+}

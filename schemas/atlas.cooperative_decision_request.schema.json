@@ -1,0 +1,251 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "definitions": {
+    "CaseRole": {
+      "description": "Behavioral role of a declared trajectory.",
+      "oneOf": [
+        {
+          "description": "Improve the target behavior.",
+          "enum": [
+            "goal"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Constrain regressions against the same model before the edit.",
+          "enum": [
+            "retain"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "CaseSplit": {
+      "description": "How observations enter fitting and selection.",
+      "oneOf": [
+        {
+          "description": "Build a direction or a protection subspace.",
+          "enum": [
+            "fit"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Measure and select candidate programs.",
+          "enum": [
+            "validation"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Evaluate the fixed selection on independent observations.",
+          "enum": [
+            "audit"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "DecisionCase": {
+      "additionalProperties": false,
+      "description": "Row identity and declared population weight, in the same order for every measured arm.",
+      "properties": {
+        "group": {
+          "description": "Caller-declared subgroup used in regression checks.",
+          "type": "string"
+        },
+        "id": {
+          "description": "Identity of this position/trajectory measurement.",
+          "type": "string"
+        },
+        "role": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/CaseRole"
+            }
+          ],
+          "description": "A target to improve or a behavior to preserve."
+        },
+        "split": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/CaseSplit"
+            }
+          ],
+          "description": "Must agree with the enclosing comparison phase."
+        },
+        "weight": {
+          "description": "Positive finite case weight used in the panel and subgroup means.",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "group",
+        "id",
+        "role",
+        "split",
+        "weight"
+      ],
+      "type": "object"
+    },
+    "EditPolicy": {
+      "additionalProperties": false,
+      "description": "Declared selection and preservation bands.",
+      "properties": {
+        "max_case_regression": {
+          "description": "Largest permitted regression on a retention case.",
+          "format": "double",
+          "type": "number"
+        },
+        "max_global_regression": {
+          "description": "Largest permitted global regression.",
+          "format": "double",
+          "type": "number"
+        },
+        "max_group_regression": {
+          "description": "Largest permitted regression in any measured group.",
+          "format": "double",
+          "type": "number"
+        },
+        "min_gain": {
+          "description": "Minimum target improvement.",
+          "format": "double",
+          "type": "number"
+        },
+        "numeric_tolerance": {
+          "description": "Caller-declared numerical tolerance.",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "max_case_regression",
+        "max_global_regression",
+        "max_group_regression",
+        "min_gain",
+        "numeric_tolerance"
+      ],
+      "type": "object"
+    },
+    "Phase": {
+      "description": "A selection split or an independent audit of a frozen program.",
+      "oneOf": [
+        {
+          "description": "Rank all supplied development candidates.",
+          "enum": [
+            "validation"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Evaluate one previously selected candidate.",
+          "enum": [
+            "audit"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "Trial": {
+      "additionalProperties": false,
+      "description": "A single program trial on the same base state, with one loss per declared case.",
+      "properties": {
+        "id": {
+          "description": "Identity of the actual trial.",
+          "type": "string"
+        },
+        "losses": {
+          "description": "Finite trial losses in the declared case order.",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "regions": {
+          "description": "Unique region identities applied together.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "scale": {
+          "description": "Step size applied to each included region direction.",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "id",
+        "losses",
+        "regions",
+        "scale"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "Complete matched evidence for one split at a single model boundary.",
+  "properties": {
+    "baseline": {
+      "description": "Unedited losses in the same order as all trials.",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": "array"
+    },
+    "candidates": {
+      "description": "Arms for which matched measurements were obtained.",
+      "items": {
+        "$ref": "#/definitions/Trial"
+      },
+      "type": "array"
+    },
+    "cases": {
+      "description": "Fixed row coordinates and weighting.",
+      "items": {
+        "$ref": "#/definitions/DecisionCase"
+      },
+      "type": "array"
+    },
+    "phase": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Phase"
+        }
+      ],
+      "description": "Selection or frozen audit."
+    },
+    "policy": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/EditPolicy"
+        }
+      ],
+      "description": "Controls declared before comparing trials."
+    },
+    "schema": {
+      "description": "Must equal `atlas.cooperative_decision_request/1`.",
+      "type": "string"
+    },
+    "unit": {
+      "description": "Unit shared by baseline, candidate losses, and regression limits. Defaults to nats for NLL.",
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "baseline",
+    "candidates",
+    "cases",
+    "phase",
+    "policy",
+    "schema"
+  ],
+  "title": "DecisionRequest",
+  "type": "object"
+}

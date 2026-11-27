@@ -1,0 +1,41 @@
+{
+  "schema": "atlas.computation/2",
+  "id": "ir.model_metrics.cos",
+  "meta": {
+    "doc_role": "spec",
+    "purpose": "原 Python 指标 DSL 的 ``cos``（两向量余弦）改写成按公式名引用的 IR：逐对用 slice_cos，两两矩阵用 cos_matrix（本文档只写逐对那条，矩阵那条在 note 里给出引用名）。",
+    "note": "算术只有一份：slice.atlas 的 `slice_cos<u>(x: u[], y: u[]) -> cosine = dot(x,y)/(sqrt(dot(x,x))*sqrt(dot(y,y)))`；矩阵形状是 model_math.atlas 的 `cos_matrix(x: scalar[row,feat], y: scalar[col,feat]) -> scalar[row,col]`。样例载荷 a=(3,4)、d=(1,0) ⇒ cos=0.6（与数值相同但单位是 cosine，不是 ratio —— 单位是类型）。",
+    "replaces": "atlas_runtime/selfdirect.py:_eval 的 cos 分支（已删除，PY-4）",
+    "source_design": "docs/DESIGN_IR_AND_PYTHON_STANDARD_20261101.md §3.2 PY-4"
+  },
+  "objects": [
+    {"id": "M", "kind": "model", "identity": {"architecture": "unspecified"}, "visibility": "white"}
+  ],
+  "inputs": [
+    {"id": "x.sample", "role": "readout", "object": "M", "unit": "scalar", "value": [3, 4]},
+    {"id": "y.sample", "role": "direction", "object": "M", "unit": "scalar", "value": [1, 0]}
+  ],
+  "nodes": [
+    {
+      "id": "cos.xy",
+      "op": "atlas.slice_cos",
+      "level": "l2",
+      "args": [{"port": "x", "input": "x.sample"}, {"port": "y", "input": "y.sample"}],
+      "outputs": [
+        {"name": "c", "identity": {"unit": "cosine", "estimator": "atlas.slice_cos", "model": "M"}}
+      ]
+    }
+  ],
+  "outputs": [
+    {
+      "id": "o.cos",
+      "node": "cos.xy",
+      "port": "c",
+      "quantity": "cos",
+      "scope": "n/a",
+      "unit": "cosine",
+      "estimator": "atlas.slice_cos",
+      "model": "M"
+    }
+  ]
+}

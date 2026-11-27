@@ -1,0 +1,199 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "ArmStat": {
+      "description": "单个臂的读数摘要。",
+      "properties": {
+        "arm": {
+          "description": "臂名。",
+          "type": "string"
+        },
+        "mean": {
+          "description": "臂内均值；全缺失时为 null。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "n": {
+          "description": "参与统计的 run 数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "arm",
+        "n"
+      ],
+      "type": "object"
+    },
+    "MeasureVariance": {
+      "description": "一个测度的方差分解。",
+      "properties": {
+        "between_arm_var": {
+          "description": "臂均值之间的样本方差；有效臂 < 2 时 null。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "mean": {
+          "description": "全部 run 的均值；无有效值时 null。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "n_arms": {
+          "description": "有效臂数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "n_missing": {
+          "description": "缺失 run 数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "n_runs": {
+          "description": "有效 run 数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "per_arm": {
+          "description": "逐臂摘要。",
+          "items": {
+            "$ref": "#/definitions/ArmStat"
+          },
+          "type": "array"
+        },
+        "unit": {
+          "description": "`model_deviance` / `traj_distance`。",
+          "type": "string"
+        },
+        "within_arm_var": {
+          "description": "臂内 seed 的合并方差；没有重复 seed 时 null。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "n_arms",
+        "n_missing",
+        "n_runs",
+        "per_arm",
+        "unit"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "方差分解产物。",
+  "properties": {
+    "arms": {
+      "description": "参与的臂。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "corpus": {
+      "description": "语料标识。",
+      "type": "string"
+    },
+    "created_at": {
+      "description": "创建时间。",
+      "type": "string"
+    },
+    "d_model": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/MeasureVariance"
+        }
+      ],
+      "description": "`D_model = L − L*` 的分解。"
+    },
+    "d_traj": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/MeasureVariance"
+        }
+      ],
+      "description": "`D_traj,r` 的分解。"
+    },
+    "hypothesis": {
+      "description": "被检验的假设。",
+      "type": "string"
+    },
+    "missing": {
+      "description": "缺失项。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "model": {
+      "description": "模型标识。",
+      "type": "string"
+    },
+    "note": {
+      "description": "口径说明。",
+      "type": "string"
+    },
+    "rung": {
+      "description": "档位 id。",
+      "type": "string"
+    },
+    "schema": {
+      "description": "schema 标识。",
+      "type": "string"
+    },
+    "step": {
+      "description": "实际使用的 step；每份审计可能落在不同 step，统一取各自最终 step。",
+      "format": "uint64",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "supported": {
+      "description": "比值 > 1 时为 true；比值缺失时 null。",
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "variance_ratio": {
+      "description": "`between_var(D_traj) / between_var(D_model)`；分母无效时 null。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "arms",
+    "corpus",
+    "created_at",
+    "d_model",
+    "d_traj",
+    "hypothesis",
+    "missing",
+    "model",
+    "note",
+    "rung",
+    "schema"
+  ],
+  "title": "VarianceDecomposition",
+  "type": "object"
+}

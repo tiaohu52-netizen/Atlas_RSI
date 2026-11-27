@@ -1,0 +1,25 @@
+{
+  "experiment": "two sequential 8 by 8 BF16 linear layers",
+  "seed": 923,
+  "device": "NVIDIA GeForce RTX 4080 SUPER",
+  "input": "arange(8), BF16, shape (1, 8)",
+  "intervention": "change one int8 coefficient in the second layer's sidecar",
+  "before": {
+    "revision": "7a1092fb1b16eda8962794c8f40d889bce5725a9",
+    "receipt": "skipped",
+    "reason": "sidecar expression for '1.weight' is not the certified one",
+    "first_weight_present": false,
+    "last_weight_present": true,
+    "parent_state_equal": false,
+    "parent_output_equal": false
+  },
+  "after": {
+    "loader_commit": "1ffa5a2",
+    "receipt": "skipped",
+    "reason": "sidecar expression for '1.weight' is not the certified one",
+    "first_weight_present": true,
+    "last_weight_present": true,
+    "parent_state_equal": true,
+    "parent_output_equal": true
+  }
+}

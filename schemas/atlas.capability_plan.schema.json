@@ -1,0 +1,129 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "PlanInput": {
+      "description": "One required caller-provided input.",
+      "properties": {
+        "name": {
+          "description": "Stable input name used by plan sources (`input:<name>`).\n\nLegacy plans use the schema id as the name. Named-value plans may use any distinct name (e.g. `before`/`after`) for the same schema.",
+          "type": "string"
+        },
+        "schema": {
+          "description": "Required schema.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "schema"
+      ],
+      "type": "object"
+    },
+    "PlanNode": {
+      "description": "One operation node in the plan.",
+      "properties": {
+        "component": {
+          "description": "Owning component.",
+          "type": "string"
+        },
+        "id": {
+          "description": "Stable local node id.",
+          "type": "string"
+        },
+        "inputs": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Operation role -> `input:<name>` or `cell:<id>`.",
+          "type": "object"
+        },
+        "operation": {
+          "description": "Catalog operation id.",
+          "type": "string"
+        },
+        "output_schema": {
+          "description": "Output schema.",
+          "type": "string"
+        },
+        "semantic_key": {
+          "description": "Content identity for the shared-plan cache.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "component",
+        "id",
+        "inputs",
+        "operation",
+        "output_schema",
+        "semantic_key"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "A deterministic multi-hop plan from caller-provided schemas to one target.",
+  "properties": {
+    "complete": {
+      "description": "True when every required input was resolved.",
+      "type": "boolean"
+    },
+    "id": {
+      "description": "Stable plan id.",
+      "type": "string"
+    },
+    "inputs": {
+      "description": "Caller-provided inputs.",
+      "items": {
+        "$ref": "#/definitions/PlanInput"
+      },
+      "type": "array"
+    },
+    "meta": {
+      "additionalProperties": true,
+      "default": {},
+      "description": "Open metadata.",
+      "type": "object"
+    },
+    "missing": {
+      "default": [],
+      "description": "Unresolved schemas; empty only when `complete`.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "nodes": {
+      "description": "Operation nodes in dependency order.",
+      "items": {
+        "$ref": "#/definitions/PlanNode"
+      },
+      "type": "array"
+    },
+    "roots": {
+      "description": "Target source (`cell:<id>` or `input:<name>`).",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "description": "Schema id; must equal [`SCHEMA_CAPABILITY_PLAN`].",
+      "type": "string"
+    },
+    "target_schema": {
+      "description": "Wanted output schema.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "complete",
+    "id",
+    "inputs",
+    "nodes",
+    "roots",
+    "schema",
+    "target_schema"
+  ],
+  "title": "CapabilityPlan",
+  "type": "object"
+}

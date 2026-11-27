@@ -1,0 +1,102 @@
+{
+  "rule_family": "scene",
+  "rules": [
+    "scene.instance_scale_positive",
+    "scene.field_layer_ids_match_values",
+    "scene.edge_endpoints_exist",
+    "scene.instance_bbox_overlap",
+    "scene.edge_endpoint_coverage",
+    "scene.depth_matches_instances"
+  ],
+  "covered_rules": [
+    "scene.instance_scale_positive",
+    "scene.field_layer_ids_match_values",
+    "scene.edge_endpoints_exist",
+    "scene.instance_bbox_overlap",
+    "scene.edge_endpoint_coverage",
+    "scene.depth_matches_instances"
+  ],
+  "killrate_families": [
+    "scene"
+  ],
+  "default_baseline": "crates/atlas-check/src/tests.rs::sample_scene()（legal_scene_passes_every_layer：3 实例 attn.0/1/2、3 条 residual 边、fields[0].layer_ids [0,1]、depth.n_layers 2）",
+  "mutations": [
+    {
+      "check": "scene.instance_zero_scale",
+      "family": "scene",
+      "pointer": "/instances/2/transform/scale",
+      "replacement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mutation": "把 attn.2 的三轴缩放抹成 0",
+      "rationale": "实例缩放必须为正；0 体积不是可渲染对象",
+      "source_test": "crates/atlas-check/src/tests.rs::negative_instance_zero_scale"
+    },
+    {
+      "check": "scene.field_layer_ids_short",
+      "family": "scene",
+      "pointer": "/fields/0/layer_ids",
+      "replacement": [
+        0
+      ],
+      "mutation": "场值有 2 个元素却只声明 1 个层 id",
+      "rationale": "layer_ids 长度必须与 values 长度一致",
+      "source_test": "crates/atlas-check/src/tests.rs::negative_field_layer_ids_length_mismatch"
+    },
+    {
+      "check": "scene.edge_dangling_endpoint",
+      "family": "scene",
+      "pointer": "/edges/1/to",
+      "replacement": "attn.999",
+      "mutation": "把 residual.1 的终点指向不存在的实例",
+      "rationale": "边端点必须存在；attn.2 仍被 residual.2 引用，只坏悬空端点这一处",
+      "source_test": "crates/atlas-check/src/tests.rs::negative_edge_endpoint_missing_instance"
+    },
+    {
+      "check": "scene.instance_bbox_overlap",
+      "family": "scene",
+      "pointer": "/instances/1/transform/position",
+      "replacement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mutation": "把 attn.1 挪到 z=0，与 attn.0 完全重叠",
+      "rationale": "实例包围盒不得重叠",
+      "source_test": "crates/atlas-check/src/tests.rs::negative_instance_bbox_overlap"
+    },
+    {
+      "check": "scene.instance_not_covered",
+      "family": "scene",
+      "pointer": "/edges",
+      "replacement": [
+        {
+          "id": "residual.0",
+          "from": "attn.0",
+          "to": "attn.1",
+          "kind": "residual",
+          "weight": 1.0,
+          "provenance": {
+            "source": "declaration.layers"
+          }
+        }
+      ],
+      "mutation": "只留第一条边，attn.2 成孤立实例",
+      "rationale": "每个实例必须被至少一条边引用；整表替换即该负例的篡改",
+      "source_test": "crates/atlas-check/src/tests.rs::negative_instance_not_referenced_by_any_edge"
+    },
+    {
+      "check": "scene.depth_smaller_than_instances",
+      "family": "scene",
+      "pointer": "/instances/2/layer",
+      "replacement": 9,
+      "mutation": "实例跑到第 9 层，声明只有 2 层",
+      "rationale": "depth.n_layers 必须覆盖实例层号",
+      "source_test": "crates/atlas-check/src/tests.rs::negative_depth_smaller_than_actual_layers"
+    }
+  ],
+  "uncovered_rules": [],
+  "notes": []
+}

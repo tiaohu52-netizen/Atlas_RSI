@@ -1,0 +1,42 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "读数（产物 `atlas.jacspec/1`）。",
+  "properties": {
+    "deviation": {
+      "description": "动态等距偏差。",
+      "format": "double",
+      "type": "number"
+    },
+    "isometric": {
+      "description": "是否动态等距。",
+      "type": "boolean"
+    },
+    "provenance": {
+      "description": "输入来源与级别。"
+    },
+    "reason": {
+      "description": "非 ready 时必填。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "产物 schema 标识。",
+      "type": "string"
+    },
+    "status": {
+      "description": "`ready` / `missing` / `undetermined` / `needs_backend`。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "deviation",
+    "isometric",
+    "provenance",
+    "schema",
+    "status"
+  ],
+  "title": "JacSpec",
+  "type": "object"
+}

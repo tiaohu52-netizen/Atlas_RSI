@@ -1,0 +1,65 @@
+// 数值线性代数方法谱系与稳定性证书公式（K1 接入）。
+//
+// 这里是**纯公式数据**：γ_k、γ 索引、前向扰动界、各方法行的后向界单项式与 flops
+// 多项式写成公式，由通用求值器执行，Rust 侧没有逐方法分支。
+//
+// 单位：`n` / `m` / `k` / `u` 都是无量纲标量；`ρ` / `κ` 与所有界都是无量纲比值（`ratio`）。
+//
+// 与 atlas-compute 的 `nla` 模块的分工：公式行是**闭式登记**（可复算、可导出）；
+// 方法谱系表的单项式系数/指数是**数据行**（`MethodRow`），通用求值器 `eval_monomial`
+// 一条路径服务所有行。两者在 `atlas-compute` 的 `nla::tests` 里逐行对照，防止漂移。
+//
+// 不在公式语言里的部分（如实登记，不冒充已登记）：
+// - `ρ = max|U|/max|A|`、`κ₂`（SVD/特征分解）、Cholesky breakdown 观测：是矩阵算术，
+//   不是闭式数值公式，落在 `atlas-compute::nla` 的 KA0 显式矩阵函数里；
+// - `2^{n−1}`（Wilkinson 最坏 growth factor）：`pow` 的指数必须是数字字面量，
+//   变量指数无法表达 ⇒ 闭式参照 `wilkinson_growth_closed_form` 在 Rust 里；
+// - `cot²(π/(2(n+1)))`（1D Laplacian 谱）：语言无 `sin`/`cos` 内核 ⇒ 在 Rust 里；
+// - `k·u ≥ 1` / `κ·η ≥ 1` / 结构谓词为假的域外分支：由 crate 产出 `undetermined`，
+//   公式只表达定义域内的数学。
+
+/// `γ_k(u) = ku/(1−ku)`（Higham 2002 §3.4），复用 K0 的登记，不另立口径。
+formula nla_gamma(k: scalar, ur: scalar) -> scalar = numeric_gamma(k, ur)
+
+/// γ 的索引 `k = k_n·n + k_m·m + k_add`（表行数据，仿射）。
+formula nla_gamma_index(n: scalar, m: scalar, k_n: scalar, k_m: scalar, k_add: scalar) -> scalar =
+  k_n * n + k_m * m + k_add
+
+/// 前向扰动界 `κη/(1−κη)`（Higham 2002 §7.2），仅当 `κη < 1` 非空洞。
+formula nla_forward_bound(kappa: ratio, eta: ratio) -> ratio = (kappa * eta) / (1 - kappa * eta)
+
+// --- flops 多项式（文献标准结果，系数是数据）---
+
+/// LU（GEPP）`2n³/3`。
+formula nla_flops_lu(n: scalar) -> scalar = 2 * n * n * n / 3
+
+/// Cholesky `n³/3`。
+formula nla_flops_cholesky(n: scalar) -> scalar = n * n * n / 3
+
+/// Householder QR（最小二乘）`2mn² − 2n³/3`。
+formula nla_flops_qr(m: scalar, n: scalar) -> scalar = 2 * m * n * n - 2 * n * n * n / 3
+
+/// 法方程（最小二乘）`mn² + 2n³/3`。
+formula nla_flops_normal_equations(m: scalar, n: scalar) -> scalar = m * n * n + 2 * n * n * n / 3
+
+// --- 方法行的后向界单项式（每行一条公式；指数与系数是定理内容，字面量登记）---
+
+/// `lu_gepp`：`‖ΔA‖_∞ ≤ γ_{3n}·n²·ρ·‖A‖_∞`。
+formula nla_bound_lu_gepp(n: scalar, ur: scalar, rho: ratio) -> ratio =
+  n * n * nla_gamma(3.0 * n, ur) * rho
+
+/// `lu_gepp_row_diag_dominant`：行对角占优 ⇒ `ρ ≤ 2` 折进系数。
+formula nla_bound_lu_gepp_row_diag_dominant(n: scalar, ur: scalar) -> ratio =
+  2.0 * n * n * nla_gamma(3.0 * n, ur)
+
+/// `cholesky`：`‖ΔA‖_F ≤ γ_{n+1}·n·‖A‖_F`。
+formula nla_bound_cholesky(n: scalar, ur: scalar) -> ratio =
+  n * nla_gamma(n + 1.0, ur)
+
+/// `householder_qr_ls`：保守阶形式包络 `γ_{2m}·n`。
+formula nla_bound_householder_qr_ls(n: scalar, m: scalar, ur: scalar) -> ratio =
+  n * nla_gamma(2.0 * m, ur)
+
+/// `normal_equations_ls`：`γ_{3n}·n²·κ`（条件数平方效应的阶形式）。
+formula nla_bound_normal_equations_ls(n: scalar, ur: scalar, kappa: ratio) -> ratio =
+  n * n * nla_gamma(3.0 * n, ur) * kappa

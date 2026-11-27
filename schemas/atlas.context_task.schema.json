@@ -1,0 +1,261 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "Payload": {
+      "description": "读数的载荷：标量或向量。",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "description": "标量读数。",
+          "properties": {
+            "scalar": {
+              "format": "double",
+              "type": "number"
+            }
+          },
+          "required": [
+            "scalar"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "向量读数。",
+          "properties": {
+            "vector": {
+              "items": {
+                "format": "double",
+                "type": "number"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "vector"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "Reference": {
+      "description": "参照：闭式、0-shot 同口径读数，或缺失（缺失不是 0）。",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "description": "闭式参照值。",
+          "properties": {
+            "closed_form": {
+              "format": "double",
+              "type": "number"
+            }
+          },
+          "required": [
+            "closed_form"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "0-shot 同口径参照值。",
+          "properties": {
+            "zero_shot": {
+              "format": "double",
+              "type": "number"
+            }
+          },
+          "required": [
+            "zero_shot"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "无参照（如实缺失，不填 0）。",
+          "enum": [
+            "missing"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "Status": {
+      "description": "读数状态。",
+      "oneOf": [
+        {
+          "description": "契约/公式骨架存在，未接 backend。",
+          "enum": [
+            "defined"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "读数已产出（`ready ≠ observed`）。",
+          "enum": [
+            "ready"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "数学不适用 / CI 含 0 / 缺参照 / 示例冲突 / 站点不可识别。",
+          "enum": [
+            "undetermined"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "原始激活/注意力/readout 不可达，`value` 缺失。",
+          "enum": [
+            "missing"
+          ],
+          "type": "string"
+        },
+        {
+          "additionalProperties": false,
+          "description": "需要后端 witness；携带缺什么、能到哪、已算出什么。",
+          "properties": {
+            "needs_backend": {
+              "properties": {
+                "already_computed": {
+                  "description": "已经算出的部分。",
+                  "type": "string"
+                },
+                "missing": {
+                  "description": "缺失的后端能力。",
+                  "type": "string"
+                },
+                "would_reach": {
+                  "description": "补齐后能到达的读数。",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "already_computed",
+                "missing",
+                "would_reach"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "needs_backend"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "Uncertainty": {
+      "description": "不确定度：精确、示例集 bootstrap 区间，或未定。",
+      "oneOf": [
+        {
+          "description": "精确（闭式/结构 0）。",
+          "enum": [
+            "exact"
+          ],
+          "type": "string"
+        },
+        {
+          "additionalProperties": false,
+          "description": "示例集 bootstrap percentile 区间。",
+          "properties": {
+            "bootstrap_ci": {
+              "properties": {
+                "draws": {
+                  "description": "抽样次数。",
+                  "format": "uint",
+                  "minimum": 0.0,
+                  "type": "integer"
+                },
+                "high": {
+                  "description": "上端点。",
+                  "format": "double",
+                  "type": "number"
+                },
+                "low": {
+                  "description": "下端点。",
+                  "format": "double",
+                  "type": "number"
+                }
+              },
+              "required": [
+                "draws",
+                "high",
+                "low"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "bootstrap_ci"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "缺不确定度界。",
+          "enum": [
+            "undetermined"
+          ],
+          "type": "string"
+        }
+      ]
+    }
+  },
+  "description": "四元组读数：数量、值、参照、不确定度、来源、状态、单位。",
+  "properties": {
+    "provenance": {
+      "description": "来源与条件声明。",
+      "type": "string"
+    },
+    "quantity": {
+      "description": "读数的数量名。",
+      "type": "string"
+    },
+    "reference": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Reference"
+        }
+      ],
+      "description": "参照（闭式 / 0-shot / 缺失）。"
+    },
+    "status": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Status"
+        }
+      ],
+      "description": "状态。"
+    },
+    "uncertainty": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Uncertainty"
+        }
+      ],
+      "description": "不确定度。"
+    },
+    "unit": {
+      "description": "单位（`activation_coordinate` / `logit` / `probability` / `attention_mass`）。",
+      "type": "string"
+    },
+    "value": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/Payload"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "点估计；`None` 表示缺失，**不是 0**。"
+    }
+  },
+  "required": [
+    "provenance",
+    "quantity",
+    "reference",
+    "status",
+    "uncertainty",
+    "unit"
+  ],
+  "title": "ContextTaskReading",
+  "type": "object"
+}

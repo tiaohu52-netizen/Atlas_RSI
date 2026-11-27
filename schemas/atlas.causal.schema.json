@@ -1,0 +1,42 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "读数（产物 `atlas.causal/1`）。",
+  "properties": {
+    "adjustment_terms": {
+      "description": "调整公式项数（leading 阶）。",
+      "format": "double",
+      "type": "number"
+    },
+    "identifiable_verdict": {
+      "description": "可辨识性判定。",
+      "type": "boolean"
+    },
+    "provenance": {
+      "description": "输入来源与级别。"
+    },
+    "reason": {
+      "description": "非 ready 时必填。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "产物 schema 标识。",
+      "type": "string"
+    },
+    "status": {
+      "description": "`ready` / `missing` / `undetermined` / `needs_backend`。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "adjustment_terms",
+    "identifiable_verdict",
+    "provenance",
+    "schema",
+    "status"
+  ],
+  "title": "Causal",
+  "type": "object"
+}

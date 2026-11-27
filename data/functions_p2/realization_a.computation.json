@@ -1,0 +1,156 @@
+{
+  "schema": "atlas.computation/2",
+  "id": "functions.realization_a",
+  "meta": {
+    "purpose": "P2 跨实现测试集：同一架构、第一个参数抽取（读出方向 d=(1,0)）下的坐标可表示份额",
+    "ground_truth": "a=(3,4)、d_A=(1,0)：‖a‖=5、‖proj‖=3、份额 3/5=0.6；与 realization_b 的 4/5=0.8 互补的是平方份额（0.36+0.64=1），范数份额相加=1.4",
+    "note": "两个包都把自己的模型写成 `M`（同架构、不同抽取）。包内 id 不是全局身份：跨产物比较必须由见证解析，见 comparison.realizations_*.json"
+  },
+  "objects": [
+    {
+      "id": "M",
+      "kind": "model",
+      "identity": {
+        "architecture": "synthetic-2d-linear-readout",
+        "readout": "[1,0]",
+        "draw": "a"
+      },
+      "visibility": "white"
+    },
+    {
+      "id": "D",
+      "kind": "corpus",
+      "identity": {
+        "source": "data/functions_p2/realization_a.computation.json#inputs",
+        "split": "analytic"
+      },
+      "provenance": {
+        "digest": "sha256:analytic-3-4-5"
+      },
+      "visibility": "white"
+    }
+  ],
+  "inputs": [
+    {
+      "id": "reading",
+      "role": "value",
+      "unit": "scalar",
+      "value": [3.0, 4.0]
+    },
+    {
+      "id": "readout",
+      "role": "direction",
+      "unit": "scalar",
+      "value": [1.0, 0.0]
+    }
+  ],
+  "nodes": [
+    {
+      "id": "norm.full",
+      "op": "atlas.slice_norm",
+      "level": "l2",
+      "args": [{ "port": "x", "input": "reading" }],
+      "outputs": [
+        {
+          "name": "n",
+          "identity": {
+            "unit": "scalar",
+            "estimator": "atlas.slice_norm",
+            "corpus": "D"
+          }
+        }
+      ]
+    },
+    {
+      "id": "proj",
+      "op": "atlas.slice_proj",
+      "level": "l2",
+      "args": [
+        { "port": "x", "input": "reading" },
+        { "port": "d", "input": "readout" }
+      ],
+      "outputs": [
+        {
+          "name": "p",
+          "identity": {
+            "unit": "scalar",
+            "estimator": "atlas.slice_proj",
+            "model": "M",
+            "corpus": "D"
+          }
+        }
+      ]
+    },
+    {
+      "id": "norm.proj",
+      "op": "atlas.slice_norm",
+      "level": "l2",
+      "args": [{ "port": "x", "node": "proj", "output": "p" }],
+      "outputs": [
+        {
+          "name": "n",
+          "identity": {
+            "unit": "scalar",
+            "estimator": "atlas.slice_norm",
+            "model": "M",
+            "corpus": "D"
+          }
+        }
+      ]
+    },
+    {
+      "id": "represented.share",
+      "op": "atlas.ratio",
+      "level": "l2",
+      "args": [
+        { "port": "x", "node": "norm.proj", "output": "n" },
+        { "port": "y", "node": "norm.full", "output": "n" }
+      ],
+      "outputs": [
+        {
+          "name": "q",
+          "identity": {
+            "unit": "ratio",
+            "estimator": "atlas.ratio",
+            "model": "M",
+            "corpus": "D"
+          }
+        }
+      ]
+    }
+  ],
+  "outputs": [
+    {
+      "id": "o.reading.norm",
+      "node": "norm.full",
+      "port": "n",
+      "quantity": "reading_norm",
+      "scope": "n/a",
+      "unit": "scalar",
+      "estimator": "atlas.slice_norm",
+      "corpus": "D"
+    },
+    {
+      "id": "o.projection.norm",
+      "node": "norm.proj",
+      "port": "n",
+      "quantity": "projected_norm",
+      "scope": "n/a",
+      "unit": "scalar",
+      "estimator": "atlas.slice_norm",
+      "model": "M",
+      "corpus": "D"
+    },
+    {
+      "id": "o.coordinate.share",
+      "node": "represented.share",
+      "port": "q",
+      "quantity": "coordinate_share",
+      "scope": "n/a",
+      "unit": "ratio",
+      "estimator": "atlas.ratio",
+      "model": "M",
+      "corpus": "D"
+    }
+  ]
+}

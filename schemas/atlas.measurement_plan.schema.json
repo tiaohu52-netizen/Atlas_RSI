@@ -1,0 +1,84 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "MeasurementStep": {
+      "description": "One consumer step in a read-only measurement plan.",
+      "properties": {
+        "effect": {
+          "default": "read",
+          "description": "`read` is the only auto-executable effect.",
+          "type": "string"
+        },
+        "id": {
+          "description": "Stable local step id.",
+          "type": "string"
+        },
+        "inputs": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {},
+          "description": "Operation role -> `artifact:<id>[#/<pointer>]`, `cell:<id>`, or `inline:<json>`.",
+          "type": "object"
+        },
+        "operation": {
+          "description": "Catalog operation invoked by this step.",
+          "type": "string"
+        },
+        "output_schema": {
+          "description": "Expected output schema, checked against the operation result.",
+          "type": "string"
+        },
+        "semantic_key": {
+          "default": "",
+          "description": "Caller-supplied identity; empty disables consumer caching.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "operation",
+        "output_schema"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "A consumer DAG over one measurement session.",
+  "properties": {
+    "id": {
+      "description": "Stable plan id.",
+      "type": "string"
+    },
+    "roots": {
+      "default": [],
+      "description": "Requested terminal step ids.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "description": "Schema id; must equal [`SCHEMA_MEASUREMENT_PLAN`].",
+      "type": "string"
+    },
+    "session": {
+      "description": "Session id this plan consumes.",
+      "type": "string"
+    },
+    "steps": {
+      "description": "Consumer steps.",
+      "items": {
+        "$ref": "#/definitions/MeasurementStep"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "id",
+    "schema",
+    "session",
+    "steps"
+  ],
+  "title": "MeasurementPlan",
+  "type": "object"
+}

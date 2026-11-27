@@ -1,0 +1,24 @@
+[package]
+name = "atlas-cost"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "算子代价与 I/O 下界：FLOPs/字节/算术强度/roofline、Hong–Kung I/O 界、融合合法性与 checkpoint 对偶；零模型、零 payload"
+
+# 依赖纪律与其余 K 系列 crate 一致：serde / serde_json / schemars。
+# 数学定义落在公式语言（crates/atlas-formula/formulas/cost.atlas）与本 crate 的纯函数里；
+# 不读任何矩阵 payload，不加载任何模型，不选择执行后端。
+[features]
+default = ["schema"]
+schema = ["dep:schemars"]
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+schemars = { workspace = true, optional = true }
+atlas-formula = { path = "../atlas-formula" }
+atlas-compute = { path = "../atlas-compute" }
+
+[dev-dependencies]
+serde_json = { workspace = true }

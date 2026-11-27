@@ -1,0 +1,329 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "Counterexample": {
+      "description": "`atlas.counterexample/1` 根对象：一次攻击的完整可复算记录。",
+      "properties": {
+        "artifact": {
+          "description": "被攻击的对象（artifact 路径 / id）。",
+          "type": "string"
+        },
+        "artifact_digest": {
+          "description": "对象摘要（sha256；同名不证明同一）。",
+          "type": "string"
+        },
+        "expected": {
+          "description": "命题公式在该对象上预测的期望值。",
+          "format": "double",
+          "type": "number"
+        },
+        "falsifier": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Falsifier"
+            }
+          ],
+          "description": "攻击所用的 falsifier（从命题复制，使判定可独立复算）。"
+        },
+        "measurement": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Measurement"
+            }
+          ],
+          "description": "测得的量。"
+        },
+        "object_axes": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {},
+          "description": "被攻击对象在各声明轴上的取值（轴名 → 取值）。\n\n缺省 = 未声明：判定仍可复算，但 `restrict_domain` 无法定位被证伪的点， 只能保持 `undetermined`，不猜。attack 时要求轴在命题域中已声明且取值在允许集内。",
+          "type": "object"
+        },
+        "proposition": {
+          "description": "被攻击的命题 id。",
+          "type": "string"
+        },
+        "proposition_formula": {
+          "description": "被攻击命题的公式原文（同 ID 不同公式不得计为同一支撑；旧 `/1` 可缺）。",
+          "type": "string"
+        },
+        "provenance": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Provenance"
+            }
+          ],
+          "description": "出处。"
+        },
+        "schema": {
+          "description": "格式版本。",
+          "type": "string"
+        },
+        "verdict": {
+          "description": "判定（[`VERDICTS`] 之一；必须等于 [`recompute_verdict`] 的复算结果）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "artifact",
+        "artifact_digest",
+        "expected",
+        "falsifier",
+        "measurement",
+        "proposition",
+        "provenance",
+        "schema",
+        "verdict"
+      ],
+      "type": "object"
+    },
+    "Domain": {
+      "description": "适用域：一个家族 + 若干声明轴（轴名 → 取值集合）。空轴 = 不限定该轴。",
+      "properties": {
+        "axes": {
+          "additionalProperties": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "default": {},
+          "description": "声明轴 → 取值集合（规范形：键由 BTreeMap 排序，值在 `define` 时排序去重）。",
+          "type": "object"
+        },
+        "family": {
+          "description": "对象家族（自由串，由命题声明，不按模型家族写分支）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "family"
+      ],
+      "type": "object"
+    },
+    "Falsifier": {
+      "description": "可证伪判据：测量哪个量、阈值多少、哪个方向为真即证伪。",
+      "properties": {
+        "direction": {
+          "description": "方向（[`DIRECTIONS`] 之一）。",
+          "type": "string"
+        },
+        "measurement": {
+          "description": "被测量的量名（攻击时 `measurement.quantity` 必须与之相同）。",
+          "type": "string"
+        },
+        "threshold": {
+          "description": "阈值（非负有限数；偏差与它比较）。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "direction",
+        "measurement",
+        "threshold"
+      ],
+      "type": "object"
+    },
+    "Law": {
+      "description": "`atlas.law/1` 记录由支持证据提出的规律。",
+      "properties": {
+        "authority": {
+          "description": "规律提案标为 `proposal`，只有用户批准才升 `user_ratified`。",
+          "type": "string"
+        },
+        "counterexamples": {
+          "default": [],
+          "description": "反例：证伪反例 id（`supported` 时为空，`domain_restricted` 时非空）。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "domain": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Domain"
+            }
+          ],
+          "description": "适用域（被反例收窄后的域）。"
+        },
+        "formula": {
+          "description": "公式（继承自命题）。",
+          "type": "string"
+        },
+        "id": {
+          "description": "规律 id。",
+          "type": "string"
+        },
+        "schema": {
+          "description": "格式版本。",
+          "type": "string"
+        },
+        "status": {
+          "description": "状态（[`LAW_STATUSES`] 之一）。",
+          "type": "string"
+        },
+        "support": {
+          "description": "支撑证据：支持记录 id（非空）。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "support_records": {
+          "description": "支撑证据的可复算记录（`proposition@artifact` 必须与 [`Law::support`] 同集合）。\n\n每条记录携带 falsifier / measurement / expected / verdict，[`crate::law_sound_violations`] 能脱离外部状态逐条复算；旧 `/1` 规律没有这一字段，反序列化为空。",
+          "items": {
+            "$ref": "#/definitions/Counterexample"
+          },
+          "type": "array"
+        },
+        "transfer": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Transfer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "锚点迁移测量（可选；成为参照的必要条件）。"
+        }
+      },
+      "required": [
+        "authority",
+        "domain",
+        "formula",
+        "id",
+        "schema",
+        "status",
+        "support"
+      ],
+      "type": "object"
+    },
+    "Measurement": {
+      "description": "一次测量：量名、值、可选不确定度界。缺界 ⇒ 判定只能 `undetermined`。",
+      "properties": {
+        "quantity": {
+          "description": "量名。",
+          "type": "string"
+        },
+        "uncertainty": {
+          "description": "不确定度半宽（非负有限数）；缺省 = 没有可声明的界。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "value": {
+          "description": "测得值（有限数）。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "quantity",
+        "value"
+      ],
+      "type": "object"
+    },
+    "Provenance": {
+      "description": "出处：哪个 session、哪个操作产出了这条记录。",
+      "properties": {
+        "operation": {
+          "description": "操作 id（如 `proposition.attack`）。",
+          "type": "string"
+        },
+        "session": {
+          "description": "session id。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "operation",
+        "session"
+      ],
+      "type": "object"
+    },
+    "Transfer": {
+      "description": "锚点迁移测量：规律在另一个锚点对象上的偏差与不确定度。",
+      "properties": {
+        "anchor": {
+          "description": "迁移锚点对象（artifact 路径 / id）。",
+          "type": "string"
+        },
+        "deviation": {
+          "description": "锚点上测得的偏差（非负有限数）。",
+          "format": "double",
+          "type": "number"
+        },
+        "schema": {
+          "description": "格式版本。",
+          "type": "string"
+        },
+        "uncertainty": {
+          "description": "偏差的不确定度半宽；缺省 = 没有界，规律不能成为参照。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "anchor",
+        "deviation",
+        "schema"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "`atlas.proposition_ratify_request/1`：记录一次用户批准。",
+  "properties": {
+    "adjudicator": {
+      "description": "裁定者（人 / 角色，非空）。",
+      "type": "string"
+    },
+    "code_version": {
+      "description": "批准时的仪器构建版本（code_version 变化后凭证须重新确认）。",
+      "type": "string"
+    },
+    "law": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Law"
+        }
+      ],
+      "description": "被批准的规律（须已是 `user_ratified` 状态且带迁移界——凭证记录的对象）。"
+    },
+    "provenance": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Provenance"
+        }
+      ],
+      "description": "出处。"
+    },
+    "reference": {
+      "description": "裁定记录指针（会议纪要 / 工单 / 会话产物，非空）。",
+      "type": "string"
+    },
+    "schema": {
+      "description": "格式版本。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "adjudicator",
+    "code_version",
+    "law",
+    "provenance",
+    "reference",
+    "schema"
+  ],
+  "title": "RatifyRequest",
+  "type": "object"
+}

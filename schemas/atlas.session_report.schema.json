@@ -1,0 +1,90 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "SessionEntrySummary": {
+      "description": "One entry summary in a report.",
+      "properties": {
+        "operation": {
+          "description": "Operation.",
+          "type": "string"
+        },
+        "result_ref": {
+          "description": "Result reference, when present.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "seq": {
+          "description": "Entry sequence.",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "status": {
+          "description": "Status.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "operation",
+        "seq",
+        "status"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "A derived session report (no new measurement).",
+  "properties": {
+    "entries": {
+      "description": "Entry summaries in sequence order.",
+      "items": {
+        "$ref": "#/definitions/SessionEntrySummary"
+      },
+      "type": "array"
+    },
+    "evidence": {
+      "description": "Union of evidence references.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "n_entries": {
+      "description": "Number of entries.",
+      "format": "uint64",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "schema": {
+      "description": "Schema id.",
+      "type": "string"
+    },
+    "session": {
+      "description": "Session id.",
+      "type": "string"
+    },
+    "status": {
+      "description": "`empty` / `ok` / `partial`.",
+      "type": "string"
+    },
+    "unresolved": {
+      "description": "Union of unresolved variables.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "entries",
+    "evidence",
+    "n_entries",
+    "schema",
+    "session",
+    "status",
+    "unresolved"
+  ],
+  "title": "SessionReport",
+  "type": "object"
+}

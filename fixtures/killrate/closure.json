@@ -1,0 +1,42 @@
+{
+  "rule_family": "closure",
+  "rules": [
+    "closure.fixpoint"
+  ],
+  "covered_rules": [
+    "closure.fixpoint"
+  ],
+  "killrate_families": [
+    "closure"
+  ],
+  "default_baseline": "crates/atlas-check/src/rules/capability_closure/tests.rs::closure_value()（replayed_closure_passes；由 capability_closure 对声明请求现算）",
+  "mutations": [
+    {
+      "check": "closure.truncated_without_frontier",
+      "family": "closure",
+      "pointer": "/truncated",
+      "replacement": true,
+      "mutation": "自称截断却没有 frontier",
+      "rationale": "truncated=true 必须带 frontier 证据",
+      "source_test": "crates/atlas-check/src/rules/capability_closure/tests.rs::closure_cannot_claim_truncation_without_frontier"
+    },
+    {
+      "check": "closure.witness_target_drift",
+      "family": "closure",
+      "pointer": "/reachable/0/plan/target_schema",
+      "replacement": "other",
+      "mutation": "见证计划的目标 schema 改成别的",
+      "rationale": "见证计划必须指向它声称可达的那个 schema",
+      "source_test": "crates/atlas-check/src/rules/capability_closure/tests.rs::closure_witness_must_target_its_schema"
+    }
+  ],
+  "uncovered_rules": [],
+  "unexpressible_branches": [
+    {
+      "rule": "closure.fixpoint",
+      "branch": "reachable 少一条",
+      "reason": "closure_cannot_drop_a_reachable_schema 的篡改是对现算数组 pop()；replacement 需要写出整条 reachable 字面量，而它由 capability_closure 现算，语料里不复制核的输出。需调用方补一份落盘的干净闭包产物再声明整表替换。"
+    }
+  ],
+  "notes": []
+}

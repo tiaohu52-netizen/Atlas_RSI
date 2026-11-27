@@ -1,0 +1,613 @@
+{
+  "note": "模型空间的名册数据：声明字段摘要、几何布局口径、场名册、卡片名册、人话数字单位、源码纪律正则。**全部是数据**——Python 侧只按这里的名字取读数、按这里声明的公式点名 IR 求值（设计 §3.2 PY-1/PY-4/PY-5/PY-6：不在代码里写名字表、算式、口径常量）。",
+  "summary_fields": [
+    {
+      "key": "name",
+      "path": "name",
+      "fallback_text": "?"
+    },
+    {
+      "key": "class",
+      "path": "class",
+      "fallback_text": "?"
+    },
+    {
+      "key": "n_params",
+      "path": "n_params",
+      "kind": "count"
+    },
+    {
+      "key": "n_layers",
+      "path": "n_layers",
+      "kind": "count"
+    },
+    {
+      "key": "n_modules",
+      "path": "n_modules",
+      "kind": "count"
+    },
+    {
+      "key": "vocab",
+      "path": "capabilities.vocab_size",
+      "kind": "count"
+    },
+    {
+      "key": "is_moe",
+      "path": "capabilities.is_moe",
+      "kind": "flag"
+    },
+    {
+      "key": "n_experts",
+      "path": "capabilities.n_experts",
+      "kind": "count"
+    },
+    {
+      "key": "weight_hash",
+      "path": "weight_hash",
+      "fallback_text": ""
+    },
+    {
+      "key": "role_counts",
+      "path": "roles",
+      "kind": "role_counts"
+    },
+    {
+      "key": "dtype",
+      "path": "capabilities.dtype"
+    }
+  ],
+  "summary_status_key": "field_status",
+  "contract_note": "atlas.scene/1 的 model.n_params / model.n_layers 与 timeline.depth.n_layers 在 Rust 侧是非空整数（`crates/atlas-core/src/scene.rs`）。声明缺失时这里**保持 None**（不补 0），并由 validate_scene 报「场景不是契约有效」——契约表达不了未知，这是契约的缺口，不是把未知藏起来的理由。",
+  "contract_required_integers": [
+    "n_params",
+    "n_layers"
+  ],
+  "layout": {
+    "note": "几何口径：坐标是「相对位置」，不是模型的量。所有除法/归一化都由 IR 公式（这里点名的公式）求值；`a/b` 进 `atlas.affine` 的参数位（口径参数摆在数据里，不藏在实现里，设计 §2.1）。",
+    "x": {
+      "fraction_formula": "ratio",
+      "center_affine": {
+        "formula": "affine",
+        "a": 1.0,
+        "b": -0.5
+      },
+      "single_block_coordinate": 0.0
+    },
+    "z": {
+      "fraction_formula": "ratio",
+      "single_layer_coordinate": 0.0
+    },
+    "volume": {
+      "reference": "median_of_declared_block_params",
+      "reference_formula": "estimator_median",
+      "ratio_formula": "ratio",
+      "size_affine": {
+        "formula": "affine",
+        "a": 0.9,
+        "b": 0.5
+      },
+      "declared_transfer": {
+        "name": "cube_root",
+        "status": "needs_formula",
+        "reason": "设计 §2.1 列出的缺失算子：公式语言没有 pow/root ⇒ 边长只能按参数量比值的**线性**映射走，渲染体积不宣称正比于参数量。缺口写进每个实例的 volume.transfer_status。"
+      }
+    },
+    "color": {
+      "dim_affine": {
+        "formula": "affine",
+        "a": -0.45,
+        "b": 1.0
+      },
+      "opacity": 0.92
+    },
+    "timeline": {
+      "model": "forward_pass",
+      "duration_s": 12.0,
+      "layers_key": "n_layers"
+    },
+    "bind_caps": {
+      "overview": 400,
+      "fork": 200
+    },
+    "residual_weight": 1.0,
+    "route_weight": {
+      "formula": "share"
+    },
+    "model_fields": {
+      "layers": "n_layers",
+      "note": "声明摘要里的字段名；视图按这里取键，代码里不写模型字段字面量（PY-5）"
+    }
+  },
+  "geometry_discipline": {
+    "note": "gate_space G3 的源码纪律：场景构建源码里不许出现把模型规模写死的常量。正则本身也是数据（它含模型字段名，写进 Python 就成了 PY-5 的名字表）。",
+    "pattern": "\\b(n_layers|n_heads|hidden_size|vocab|n_experts|layers|width|depth)\\s*=\\s*\\d{2,}",
+    "targets": [
+      "space_builder.py",
+      "space_schema.py"
+    ]
+  },
+  "human_numbers": {
+    "unknown_text": "未知",
+    "percent_scale": 100.0,
+    "param_units": [
+      {
+        "label": "亿",
+        "scale": 100000000.0,
+        "format": "%.2f"
+      },
+      {
+        "label": "万",
+        "scale": 10000.0,
+        "format": "%.0f"
+      }
+    ],
+    "nan_dash": "—",
+    "scalar_format": "%.3f"
+  },
+  "views": {
+    "note": "视图 = 机位 + 这一眼看到什么（人话）。机位用方向表示；文案里不许出现 role id（gate_space G5）。",
+    "overview": {
+      "id": "overview",
+      "title": "整个模型",
+      "camera": [
+        0.88,
+        0.34,
+        0.33
+      ],
+      "plain": "这是 %s：%s 层、%s 参数、宽度 %s、%s 个注意力头。结构上 %s。横向铺开的是层号（从浅到深），竖着的是序列：光从注意力层往回打，射到多远的过去，就是那一层回头看了多远。",
+      "unknown_kind": "结构未知"
+    },
+    "depth": {
+      "id": "depth",
+      "title": "沿深度看下去",
+      "camera": [
+        0.12,
+        0.17,
+        0.98
+      ],
+      "plain": "站在浅端往深处看：一层一层往后退，越深越远、越小；雾就是深度。"
+    },
+    "layers_view": {
+      "id": "layers",
+      "title": "一层一层看",
+      "camera": [
+        0.97,
+        0.13,
+        0.19
+      ],
+      "plain": "正对着看：竖着的是每层里的部件（谁宽谁窄），横着的是层号；同一层里的部件越多，这层越宽。"
+    },
+    "fork": {
+      "id": "moe",
+      "title": "专家分叉处",
+      "camera": [
+        0.62,
+        0.55,
+        0.55
+      ],
+      "declared_yes": "这一层把每个位置路由到少数几个专家（分叉的枝条）；每根枝条是一个专家。",
+      "declared_no": "这个模型没有专家分叉。",
+      "undeclared": "声明未提供专家分叉信息（capabilities.is_moe 缺失；缺的是声明里的这一项）。"
+    }
+  },
+  "fields": {
+    "matrix_candidates": [
+      {
+        "bundle": "attn.seg_layer",
+        "kind": "per_layer_matrix",
+        "axis": [
+          "layer",
+          "segment"
+        ],
+        "unit": "share"
+      },
+      {
+        "bundle": "abl.attn_seg@A_orig",
+        "kind": "per_layer_matrix",
+        "axis": [
+          "layer",
+          "segment"
+        ],
+        "unit": "share"
+      },
+      {
+        "bundle": "xcheck.seg_layerbin",
+        "kind": "per_layer_matrix",
+        "axis": [
+          "layer",
+          "segment"
+        ],
+        "unit": "share"
+      }
+    ],
+    "scalars": [
+      {
+        "bundle": "readout.hit",
+        "unit": "probability",
+        "aggregate": "estimator_mean",
+        "axis": "model"
+      },
+      {
+        "bundle": "readout.nll",
+        "unit": "nll",
+        "aggregate": "estimator_mean",
+        "axis": "model"
+      },
+      {
+        "bundle": "readout.entropy",
+        "unit": "nat",
+        "aggregate": "estimator_mean",
+        "axis": "model"
+      },
+      {
+        "bundle": "lexicon.vocab_size",
+        "unit": "count",
+        "aggregate": "estimator_mean",
+        "axis": "model"
+      },
+      {
+        "bundle": "lexicon.chars_per_token",
+        "unit": "ratio",
+        "aggregate": "estimator_mean",
+        "axis": "model"
+      },
+      {
+        "bundle": "lexicon.special_tokens",
+        "unit": "count",
+        "aggregate": "estimator_mean",
+        "axis": "model"
+      },
+      {
+        "bundle": "space.embed_mean_norm",
+        "unit": "ratio",
+        "aggregate": "estimator_mean",
+        "axis": "model"
+      },
+      {
+        "bundle": "space.embed_pair_cos",
+        "unit": "cosine",
+        "aggregate": "estimator_mean",
+        "axis": "model"
+      },
+      {
+        "bundle": "space.embed_nn_dup",
+        "unit": "probability",
+        "aggregate": "estimator_mean",
+        "axis": "model"
+      },
+      {
+        "bundle": "space.embed_eff_rank",
+        "unit": "count",
+        "aggregate": "estimator_mean",
+        "axis": "model"
+      }
+    ],
+    "vectors": [
+      {
+        "bundle": "space.embed_energy",
+        "kind": "vector",
+        "axis": [
+          "dir"
+        ],
+        "unit": "share"
+      }
+    ],
+    "per_layer_candidates": [
+      {
+        "bundle": "attnflow.entropy_layer",
+        "meaning": "逐层注意力熵（nats）"
+      },
+      {
+        "bundle": "attn.entropy_layer",
+        "meaning": "逐层注意力熵（nats）"
+      }
+    ],
+    "per_layer_note": "只有带 softmax 注意力的层有读数；其余层无数据⇒不亮",
+    "attn_flow": {
+      "edges_bundle": "attnflow.edges",
+      "weights_bundle": "attnflow.edge_weights",
+      "query_positions_bundle": "attnflow.query_positions",
+      "id": "attnflow.edges",
+      "kind": "attn_flow",
+      "axis": [
+        "layer",
+        "query",
+        "key"
+      ],
+      "unit": "share",
+      "spacing_formula": "ratio",
+      "inverse_spacing_formula": "ratio",
+      "meta": {
+        "query_axis": "正文内相对等分槽",
+        "key_axis": "槽坐标（= query 槽 + 相对偏移 token ÷ 槽距；负数 = 落在窗口之前）",
+        "weight_semantics": "头均值注意力分布上的概率"
+      }
+    },
+    "module_fields": [
+      {
+        "bundle": "transport.slot_ratio",
+        "unit": "ratio",
+        "aggregate": "estimator_max",
+        "meaning": "逐块 ‖Δ‖/‖out‖（训练把这个块的输出改了多少）"
+      },
+      {
+        "bundle": "transport.slot_cos",
+        "unit": "cosine",
+        "aggregate": "estimator_mean",
+        "meaning": "逐块 cos(Δ, out)（改动方向与原输出是否同向）"
+      },
+      {
+        "bundle": "paramspace.delta_norm",
+        "unit": "frobenius",
+        "aggregate": "estimator_sum",
+        "meaning": "该块内各 LoRA 模块 ‖B·A‖_F 之和（实测）",
+        "note": "训练把这个块的权重改动了多少"
+      }
+    ],
+    "per_layer_fields": [
+      {
+        "bundle": "inner.token_specificity",
+        "unit": "cosine",
+        "meaning": "逐层：残差流还认不认得出是哪个 token"
+      },
+      {
+        "bundle": "inner.eff_rank",
+        "unit": "count",
+        "meaning": "逐层：表示的有效秩（实际用了几个方向）"
+      },
+      {
+        "bundle": "inner.anisotropy",
+        "unit": "ratio",
+        "meaning": "逐层：表示的公共方向强度"
+      },
+      {
+        "bundle": "inner.carry",
+        "unit": "cosine",
+        "meaning": "逐层：残差携带率（进 vs 出）"
+      },
+      {
+        "bundle": "head.effective",
+        "unit": "count",
+        "meaning": "逐层：真正不同的注意力头有几个"
+      }
+    ]
+  },
+  "cards": {
+    "adapter_slot": {
+      "name": "适配器（LoRA 槽）",
+      "kind": "外挂权重",
+      "ratio_bundle": "transport.slot_ratio",
+      "cos_bundle": "transport.slot_cos",
+      "median_formula": "estimator_median",
+      "max_formula": "estimator_max",
+      "cos_min_formula": "estimator_min",
+      "cos_max_formula": "estimator_max",
+      "group_by": "declared_role",
+      "plain": "训练把这个模型的 %s 个模块的输出改了（按声明的结构归属分组）：%s；改得最狠的是 %s。%s",
+      "cos_plain": "改动方向与原输出同向（余弦 %s~%s），不是乱推、不是抵消",
+      "unattributed_plain": "训练改了 %s 个模块的输出，但声明里没有这些模块的结构归属 ⇒ 分不出是哪一类块（缺的是逐模块的块归属；不按名字猜一个）。",
+      "labels": {
+        "role_median": "%s 块中位改动",
+        "max": "最大",
+        "modules": "被改的模块数",
+        "percent": "改动占原输出"
+      }
+    },
+    "delta_norm": {
+      "name": "适配器的权重改动（绝对量）",
+      "kind": "外挂权重",
+      "bundle": "paramspace.delta_norm",
+      "median_formula": "estimator_median",
+      "max_formula": "estimator_max",
+      "plain": "逐 LoRA 模块算 ‖ΔW‖_F（不展开矩阵）：中位 %s、最大 %s；权重侧看，改动集中在少数模块而不是均匀铺开",
+      "labels": {
+        "median": "‖ΔW‖_F 中位",
+        "max": "最大"
+      }
+    },
+    "corpus": {
+      "name": "训练集 / n-gram 候选表",
+      "kind": "外挂语料",
+      "aggregate": "estimator_mean",
+      "rows": [
+        {
+          "bundle": "corpus.supply@train",
+          "label": "训练口径供给率",
+          "format": "%.4f"
+        },
+        {
+          "bundle": "corpus.supply@generalization",
+          "label": "泛化口径（章节级留一）供给率",
+          "format": "%.4f"
+        },
+        {
+          "bundle": "corpus.match_internal",
+          "label": "模型行内查表通路覆盖语料候选",
+          "format": "%.4f"
+        }
+      ],
+      "caliber_preference": [
+        "corpus.supply@train"
+      ],
+      "plain": "语料侧：%s。"
+    },
+    "lexicon": {
+      "name": "词表（分词器）",
+      "kind": "模型自带",
+      "size_bundle": "lexicon.vocab_size",
+      "cpt_bundle": "lexicon.chars_per_token",
+      "aggregate": "estimator_mean",
+      "size_unit_scale": 10000.0,
+      "size_ratio_formula": "ratio",
+      "plain_size": "词表 %s 万 token",
+      "plain_cpt": "；读中文时平均 %s 个字才换它一个 token",
+      "labels": {
+        "size": "词表大小",
+        "cpt": "字/token"
+      }
+    },
+    "vector_space": {
+      "name": "向量空间（词向量几何）",
+      "kind": "模型自带",
+      "energy_bundle": "space.embed_energy",
+      "energy_head_count": 2,
+      "energy_sum_formula": "estimator_sum",
+      "aggregate": "estimator_mean",
+      "rows": [
+        {
+          "bundle": "space.embed_eff_rank_exact",
+          "label": "有效秩（精确）",
+          "format": "%.1f"
+        },
+        {
+          "bundle": "space.embed_mean_norm",
+          "label": "公共方向强度",
+          "format": "%.4f"
+        },
+        {
+          "bundle": "space.embed_pair_cos",
+          "label": "随机两词平均余弦",
+          "format": "%.4f"
+        },
+        {
+          "bundle": "space.embed_nn_dup",
+          "label": "近邻几乎重复的词占比",
+          "format": "%.4f"
+        }
+      ],
+      "energy_label": "前 %d 方向能量占比",
+      "plain": "%s。"
+    },
+    "quant_base": {
+      "name": "底座量化到 4bit（QLoRA 的另一半）",
+      "kind": "换底座",
+      "bundle": "quant.rel_error",
+      "hit_bf16": "mount.hit@bf16@base",
+      "hit_q4": "mount.hit@q4@base",
+      "median_formula": "estimator_median",
+      "max_formula": "estimator_max",
+      "hit_aggregate": "estimator_mean",
+      "plain": "把底座的权重就地量化到 4bit（NF4，分块 64、双重量化）后，每个模块的权重相对改动中位 %s%%、最大 %s%%。%s",
+      "hit_plain": "模型自己的读数跟着从命中 %s 变成 %s。",
+      "labels": {
+        "median": "逐模块相对误差中位",
+        "max": "逐模块相对误差最大",
+        "hit_bf16": "命中率（bf16 底座）",
+        "hit_q4": "命中率（4bit 底座）"
+      }
+    },
+    "joint_mount": {
+      "name": "几个挂载物一起挂（联合挂载）",
+      "kind": "外挂权重",
+      "interaction_bundle": "mount.interaction@bf16",
+      "cos_bundle": "mount.cos_additive@bf16",
+      "median_formula": "estimator_median",
+      "max_formula": "estimator_max",
+      "plain": "把适配器拆成互不重叠的独立挂载物一起挂上去时：实测的改动与「各自改动之和」的方向余弦中位 %s，交互项（两者之差）占原输出中位 %s%%。",
+      "labels": {
+        "cos_median": "叠加一致性余弦（中位）",
+        "median": "交互项中位",
+        "max": "交互项最大"
+      }
+    },
+    "quant_adapter_retention": {
+      "name": "同一个适配器在 4bit 底座上还有多少效果",
+      "kind": "外挂权重 + 换底座",
+      "q4_bundle": "mount.rel_delta@q4@joint",
+      "bf16_bundle": "mount.rel_delta@bf16@joint",
+      "median_formula": "estimator_median",
+      "ratio_formula": "ratio",
+      "plain": "同一个适配器挂在 bf16 底座上时，改动幅度中位 %s；底座量化到 4bit 后变成 %s（是原来的 %s%%）。",
+      "labels": {
+        "bf16": "bf16 底座上",
+        "q4": "4bit 底座上",
+        "ratio": "保留比例"
+      }
+    },
+    "representation_shape": {
+      "name": "逐层表示（形状）",
+      "kind": "模型内部",
+      "primary_bundle": "inner.eff_rank",
+      "plain_secondary_index": 3,
+      "plain_secondary_note": "文案里那句「相邻层相似度中位」取的是下面 series 列表第 3 项（0 基）的中位：按位置引用自己的数据，Python 里不出现 bundle 名字面量。",
+      "series": [
+        {
+          "bundle": "inner.eff_rank",
+          "title": "表示的有效秩",
+          "unit": "维"
+        },
+        {
+          "bundle": "inner.anisotropy",
+          "title": "公共方向强度",
+          "unit": ""
+        },
+        {
+          "bundle": "inner.carry",
+          "title": "残差携带率（进 vs 出）",
+          "unit": ""
+        },
+        {
+          "bundle": "inner.drift",
+          "title": "相邻层相似度",
+          "unit": ""
+        }
+      ],
+      "median_formula": "estimator_median",
+      "max_formula": "estimator_max",
+      "width_path": "capabilities.width",
+      "plain": "从浅到深，这个模型的表示实际用的方向数是「先涨后落」：浅层 %s 个 → 最深处 %s 个，中途最多到 %s 个（第 %s 层），中位 %s；宽度标称 %s。每往深一层，残差流与上一层的相似度中位是 %s。",
+      "labels": {
+        "first_last": "有效秩（浅→深）",
+        "max": "有效秩峰值",
+        "median": "有效秩中位",
+        "anisotropy": "公共方向强度中位",
+        "carry": "残差携带率中位",
+        "drift": "相邻层相似度中位"
+      }
+    },
+    "token_specificity": {
+      "name": "深度越深，还认得出是哪个 token 吗",
+      "kind": "模型内部",
+      "primary_bundle": "inner.token_specificity",
+      "cos_bundle": "inner.token_cos",
+      "norm_bundle": "inner.mean_norm",
+      "median_formula": "estimator_median",
+      "growth_formula": "ratio",
+      "plain": "残差流**并不**随着变深而更认得出是哪个 token：特异性从浅层 %s 一路降到最深 %s（与自己词向量的余弦 %s → %s），与随机 token 的基线几乎一样。",
+      "growth_plain": "原因是深层的残差被一个越来越大的公共方向主导（表示平均范数 %s → %s，涨 %s 倍）——token 身份不靠残差方向携带。",
+      "labels": {
+        "first_last": "特异性（浅→深）",
+        "cos": "与自己词向量的余弦（浅→深）",
+        "median": "特异性中位"
+      },
+      "series_title": "token 特异性"
+    },
+    "head_division": {
+      "name": "注意力头的分工",
+      "kind": "模型内部",
+      "effective_bundle": "head.effective",
+      "behavior_bundle": "head.effective_behavior",
+      "reach_bundle": "head.reach",
+      "share_bundle": "head.output_share",
+      "median_formula": "estimator_median",
+      "max_formula": "estimator_max",
+      "plain": "带注意力的 %s 层里，每层 %s 个头按「整体行为」算有 %s 种；只看「回看多远」这一维只有 %s 种（远近视几乎一样，差别在看的**位置**上）。这些头平均往回看 %s 个 token，单个头最多占注意力输出的 %s%%。",
+      "labels": {
+        "behavior": "头的行为种类（中位）",
+        "profile": "头的距离剖面种类（中位）",
+        "heads": "每层头数",
+        "reach": "平均回看距离",
+        "share": "单头最大输出份额"
+      },
+      "series_behavior": "每层「行为种类」",
+      "series_profile": "每层「距离剖面种类」",
+      "series_unit": "种"
+    }
+  },
+  "attribution": {
+    "note": "把读数的轴标签归到空间里的块：**只用声明里给出的结构**（`declaration.structure.layers[*].blocks[*].tensors` 的名字归属，以及声明里逐层的顺序对应），不按模块名字的字面形状猜角色。归不上就记 missing 并写出缺哪份结构信息。",
+    "exact_then_prefix": true,
+    "positional_fallback": "declared_layer_order",
+    "needed_when_unmatched": "声明里的结构归属（这个模块属于哪一层的哪个块）——由权重/计算图前端导出；导不出就记 missing，不按名字猜。"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": true,
+  "description": "Observed affine linear-state representation extracted from model interventions.",
+  "properties": {
+    "forward_calls": {
+      "default": 0,
+      "description": "Number of forward calls executed.",
+      "format": "uint64",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "schema": {
+      "description": "Contract schema ID (`atlas.affine_representation/1`).",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema"
+  ],
+  "title": "AffineRepresentation",
+  "type": "object"
+}

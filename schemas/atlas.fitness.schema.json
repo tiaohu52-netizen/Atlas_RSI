@@ -1,0 +1,1009 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "Budget": {
+      "description": "训练预算；所有字段来自测量文件的 `args`，缺失写 null。",
+      "properties": {
+        "alpha": {
+          "description": "LoRA alpha。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "holdout_chapters": {
+          "description": "留出章节数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "lr": {
+          "description": "学习率。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "rank": {
+          "description": "LoRA rank。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "seed": {
+          "description": "随机种子。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "steps": {
+          "description": "训练步数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "train_chapters": {
+          "description": "训练章节数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "trainable_params": {
+          "description": "可训练参数量；测量未写时为 null。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "Damage": {
+      "description": "支撑保持读数；参考语料必须独立于训练集。",
+      "properties": {
+        "overall": {
+          "description": "整体损伤 `max(0, -overall.delta_ce)`。",
+          "format": "double",
+          "type": "number"
+        },
+        "reference": {
+          "description": "参考语料口径；本条固定为 `holdout`。",
+          "type": "string"
+        },
+        "tail_body": {
+          "description": "`tail/body` 的损伤；缺测为 null。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "worst": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/SliceDamage"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "最坏分片损伤。"
+        }
+      },
+      "required": [
+        "overall",
+        "reference"
+      ],
+      "type": "object"
+    },
+    "FitnessAssumptions": {
+      "description": "判定假设与阈值；随每条 fitness 落盘。",
+      "properties": {
+        "capacity_floor": {
+          "description": "容量下限。",
+          "format": "double",
+          "type": "number"
+        },
+        "coverage_floor": {
+          "description": "结构覆盖下限；0 表示只要求 coverage > 0。",
+          "format": "double",
+          "type": "number"
+        },
+        "damage_floor": {
+          "description": "尾部损伤上限。",
+          "format": "double",
+          "type": "number"
+        },
+        "generalization_floor": {
+          "description": "留出 CE 相对基线的恶化上限。",
+          "format": "double",
+          "type": "number"
+        },
+        "identifiability_z": {
+          "description": "可辨识性 z 下限。",
+          "format": "double",
+          "type": "number"
+        },
+        "train_gap_floor": {
+          "description": "训练-留出间隔上限。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "capacity_floor",
+        "coverage_floor",
+        "damage_floor",
+        "generalization_floor",
+        "identifiability_z",
+        "train_gap_floor"
+      ],
+      "type": "object"
+    },
+    "FitnessCoverage": {
+      "description": "参数空间覆盖读数与投影场补充量。",
+      "properties": {
+        "align_cos": {
+          "description": "目标与响应的能量加权 cosine。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "basis": {
+          "description": "覆盖口径；本条固定为 `structural_only`。",
+          "type": "string"
+        },
+        "capacity": {
+          "description": "秩-r 容量；缺测为 null。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "capacity_basis": {
+          "description": "容量口径；`hidden_constant_vector` 表示 H 空间常量向量。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "capacity_h": {
+          "description": "H 空间常量向量容量；`capacity` 不适用时使用。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "path_neg_share": {
+          "description": "可达能量中响应-路径为负的占比。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "support": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/SparseSupport"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "稀疏三值编辑的实际支撑；只有 `hidden_sparse_ternary` 容量口径才有。"
+        },
+        "value": {
+          "description": "结构覆盖；缺测为 null。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "basis"
+      ],
+      "type": "object"
+    },
+    "FitnessSlice": {
+      "description": "单个分片的带符号效应。",
+      "properties": {
+        "delta_ce": {
+          "description": "留出 CE 的改善量；负数表示损伤。",
+          "format": "double",
+          "type": "number"
+        },
+        "n": {
+          "description": "token 数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "rho": {
+          "description": "归一化进度。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "delta_ce",
+        "n",
+        "rho"
+      ],
+      "type": "object"
+    },
+    "FitnessStatus": {
+      "description": "适配度判定；硬门顺序见 `judge.rs`。",
+      "oneOf": [
+        {
+          "description": "四门通过，可以在声明测度下排序。",
+          "enum": [
+            "train"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "结构/容量到不了任务区域。",
+          "enum": [
+            "structurally_excluded"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "尾部支撑被破坏。",
+          "enum": [
+            "support_damaged"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "留出集变差或训练-留出间隔过大。",
+          "enum": [
+            "overfit"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "效应落在 null band 内，或没有匹配 null。",
+          "enum": [
+            "not_identifiable"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "缺关键测量，无法判定。",
+          "enum": [
+            "needs_measurement"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "GateCheck": {
+      "description": "硬门审计行；每条必须留下读数、阈值与理由。",
+      "properties": {
+        "name": {
+          "description": "门名：`reachability` / `support_preservation` / `generalization` / `identifiability`。",
+          "type": "string"
+        },
+        "status": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/GateStatus"
+            }
+          ],
+          "description": "门状态。"
+        },
+        "threshold": {
+          "description": "判定阈值；缺测时仍写出门槛。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "value": {
+          "description": "实际读数；缺测为 null。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "why": {
+          "description": "人话理由。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "status",
+        "why"
+      ],
+      "type": "object"
+    },
+    "GateStatus": {
+      "description": "单个硬门的状态。",
+      "oneOf": [
+        {
+          "description": "通过。",
+          "enum": [
+            "pass"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "未通过。",
+          "enum": [
+            "fail"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "缺测量，不能判为通过。",
+          "enum": [
+            "missing"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "Generalization": {
+      "description": "泛化读数；训练 loss 取最后若干步的均值。",
+      "properties": {
+        "base_holdout_ce": {
+          "description": "基线留出 CE。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "gap": {
+          "description": "留出 CE 与训练 loss 的间隔。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "holdout_ce": {
+          "description": "留出 CE。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "holdout_delta": {
+          "description": "留出 CE 变化；正数表示比基线差。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "train_loss": {
+          "description": "训练 loss 尾均值；缺曲线为 null。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "train_loss_basis": {
+          "description": "训练 loss 口径，例如 `mean_last_10`。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "train_loss_basis"
+      ],
+      "type": "object"
+    },
+    "HiddenDrift": {
+      "description": "`H` 空间漂移；与 `damage` 并列。\n\n`H` 没有典范基，因此这里只放对基不敏感的量：相对范数漂移、cosine、线性 CKA；逐坐标差不在契约内。`drift_H` 是机制读数，不是排序依据：排序仍在 `token_ce` 测度内进行。",
+      "properties": {
+        "cka_last": {
+          "description": "最后一层线性 CKA。",
+          "format": "double",
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "type": "number"
+        },
+        "cka_mid": {
+          "description": "中层带线性 CKA 均值。",
+          "format": "double",
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "type": "number"
+        },
+        "cos_drift_mid": {
+          "description": "中层带 cosine 漂移均值。",
+          "format": "double",
+          "maximum": 1.0,
+          "minimum": -1.0,
+          "type": "number"
+        },
+        "fisher_tail_body": {
+          "description": "尾部梯度范数。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "reference": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/HiddenReference"
+            }
+          ],
+          "description": "参考读数。"
+        },
+        "rel_drift_last": {
+          "description": "最后一层相对范数漂移。",
+          "format": "double",
+          "minimum": 0.0,
+          "type": "number"
+        },
+        "rel_drift_mid": {
+          "description": "中层带相对范数漂移均值。",
+          "format": "double",
+          "minimum": 0.0,
+          "type": "number"
+        },
+        "signed_overall": {
+          "description": "梯度方向上的整体 signed 投影；正值表示沿 CE 下降方向。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "signed_tail_body": {
+          "description": "尾部 signed 投影。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "slice_rel_drift": {
+          "additionalProperties": {
+            "format": "double",
+            "type": "number"
+          },
+          "description": "分片中层相对漂移；缺测分片不出现。",
+          "type": "object"
+        },
+        "tail_head_ratio": {
+          "description": "尾部漂移 / 头部入口漂移；缺任一分片为 null。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "cka_last",
+        "cka_mid",
+        "cos_drift_mid",
+        "reference",
+        "rel_drift_last",
+        "rel_drift_mid",
+        "slice_rel_drift"
+      ],
+      "type": "object"
+    },
+    "HiddenReference": {
+      "description": "`H` 空间参考读数；`D_ref` 与 `Damage.reference` 同一留出集。",
+      "properties": {
+        "base_fisher_norm": {
+          "description": "基线最后一层 CE 梯度的 Fisher 范数；缺梯度为 null。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "basis": {
+          "description": "参考口径；本条固定为 `holdout_hidden`。",
+          "type": "string"
+        },
+        "mid_layers": {
+          "description": "中间深度带；漂移均值只在这些层上取。",
+          "items": {
+            "format": "uint",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "n_layers": {
+          "description": "层数（含 embedding 输出层）。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "n_positions": {
+          "description": "参与对齐的 token 位置数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "basis",
+        "mid_layers",
+        "n_layers",
+        "n_positions"
+      ],
+      "type": "object"
+    },
+    "Identifiability": {
+      "description": "可辨识性。",
+      "properties": {
+        "band": {
+          "description": "null band；缺测为 null。",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "status": {
+          "description": "`measured` / `not_measured`。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "type": "object"
+    },
+    "Interaction": {
+      "description": "组合算子的交互；`delta_delta = effect(A+B) - effect(A) - effect(B)`。",
+      "properties": {
+        "combined_delta_ce": {
+          "description": "组合臂的 `delta_ce`。",
+          "format": "double",
+          "type": "number"
+        },
+        "component_delta_ce": {
+          "additionalProperties": {
+            "format": "double",
+            "type": "number"
+          },
+          "description": "各组成臂的 `delta_ce`。",
+          "type": "object"
+        },
+        "components": {
+          "description": "组成臂。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "delta_delta": {
+          "description": "交互量；负值表示组合低于可加预期。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "combined_delta_ce",
+        "component_delta_ce",
+        "components",
+        "delta_delta"
+      ],
+      "type": "object"
+    },
+    "OverallEffect": {
+      "description": "整体效应；`delta_ce > 0` 表示留出 CE 下降。",
+      "properties": {
+        "delta_ce": {
+          "description": "留出 CE 的改善量。",
+          "format": "double",
+          "type": "number"
+        },
+        "hit_delta": {
+          "default": null,
+          "description": "留出 top-1 命中率改善量；缺测为 null（旧测量文件）。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "n": {
+          "description": "参与统计的 token 数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "rho": {
+          "description": "归一化进度 `delta_ce / (CE_base - H)`。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "delta_ce",
+        "n",
+        "rho"
+      ],
+      "type": "object"
+    },
+    "ParetoStatus": {
+      "description": "多测度 Pareto 状态。\n\n排名（`rank`）仍是单测度 `token_ce`；Pareto 只回答「哪些训练臂在 CE 与命中率两个已声明测度上互不支配」，不产生单一排序。",
+      "properties": {
+        "axes": {
+          "description": "参与比较的测度与方向。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "basis": {
+          "description": "口径说明。",
+          "type": "string"
+        },
+        "on_front": {
+          "description": "是否在非支配前沿上。",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "axes",
+        "basis",
+        "on_front"
+      ],
+      "type": "object"
+    },
+    "SliceDamage": {
+      "description": "最坏损伤分片。",
+      "properties": {
+        "damage": {
+          "description": "损伤量 `max(0, -delta_ce)`。",
+          "format": "double",
+          "type": "number"
+        },
+        "slice": {
+          "description": "分片名。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "damage",
+        "slice"
+      ],
+      "type": "object"
+    },
+    "SparseSupport": {
+      "description": "稀疏三值编辑的实际支撑读数；只有 `ternary` 臂才有。",
+      "properties": {
+        "eps": {
+          "description": "每个非零坐标的编辑幅度 ε。",
+          "format": "double",
+          "type": "number"
+        },
+        "k": {
+          "description": "每层坐标预算 k。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "layers": {
+          "description": "参与编辑的层数。",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "n_coords": {
+          "description": "参与统计的坐标总数（层数 × hidden）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "negative": {
+          "description": "负编辑数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "nonzero": {
+          "description": "非零坐标数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "positive": {
+          "description": "正编辑数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "sparsity": {
+          "description": "零坐标占比 `1 - nonzero / n_coords`。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "eps",
+        "k",
+        "layers",
+        "n_coords",
+        "negative",
+        "nonzero",
+        "positive",
+        "sparsity"
+      ],
+      "type": "object"
+    },
+    "VerdictConfidence": {
+      "description": "判定置信度；低置信只给范围，不给推荐。",
+      "oneOf": [
+        {
+          "description": "证据不足。",
+          "enum": [
+            "low"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "单 run 的定量读数。",
+          "enum": [
+            "medium"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "结构掩码直接排除。",
+          "enum": [
+            "high"
+          ],
+          "type": "string"
+        }
+      ]
+    }
+  },
+  "description": "单个臂的适配度判定。",
+  "properties": {
+    "assumptions": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/FitnessAssumptions"
+        }
+      ],
+      "description": "假设与阈值。"
+    },
+    "budget": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Budget"
+        }
+      ],
+      "description": "训练预算。"
+    },
+    "confidence": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/VerdictConfidence"
+        }
+      ],
+      "description": "置信度。"
+    },
+    "corpus": {
+      "description": "语料标识。",
+      "type": "string"
+    },
+    "coverage": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/FitnessCoverage"
+        }
+      ],
+      "description": "参数空间覆盖读数。"
+    },
+    "created_at": {
+      "description": "创建时间（ISO 8601）。",
+      "type": "string"
+    },
+    "damage": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Damage"
+        }
+      ],
+      "description": "支撑保持读数。"
+    },
+    "drift_h": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/HiddenDrift"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "`H` 空间漂移；与 `damage` 并列，缺测写 null。"
+    },
+    "efficiency": {
+      "description": "效率 `overall.delta_ce / coverage.value`；覆盖为 0 时 null。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "gates": {
+      "description": "硬门审计行，按执行顺序排列。",
+      "items": {
+        "$ref": "#/definitions/GateCheck"
+      },
+      "type": "array"
+    },
+    "generalization": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Generalization"
+        }
+      ],
+      "description": "泛化读数。"
+    },
+    "identifiability": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Identifiability"
+        }
+      ],
+      "description": "可辨识性；复用 verdict 的契约。"
+    },
+    "interaction": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/Interaction"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "组合交互；单算子为 null。"
+    },
+    "measure": {
+      "description": "测度；本条固定为 `token_ce`。",
+      "type": "string"
+    },
+    "missing_measurements": {
+      "description": "缺哪些测量。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "model": {
+      "description": "模型标识。",
+      "type": "string"
+    },
+    "operator": {
+      "description": "算子 id；组合臂用 `+` 连接。",
+      "type": "string"
+    },
+    "overall": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/OverallEffect"
+        }
+      ],
+      "description": "整体效应。"
+    },
+    "pareto": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/ParetoStatus"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "多测度 Pareto 状态；只有 `train` 且测度齐全时有定义。"
+    },
+    "rank": {
+      "description": "测度内排名；只有 `train` 参与排名，其余为 null。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "run": {
+      "description": "run 标识（通常取测量文件所在目录名）。",
+      "type": "string"
+    },
+    "schema": {
+      "description": "schema 标识。",
+      "type": "string"
+    },
+    "slices": {
+      "additionalProperties": {
+        "$ref": "#/definitions/FitnessSlice"
+      },
+      "description": "分片效应表。",
+      "type": "object"
+    },
+    "verdict": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/FitnessStatus"
+        }
+      ],
+      "description": "最终判定。"
+    },
+    "why": {
+      "description": "人话理由。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "assumptions",
+    "budget",
+    "confidence",
+    "corpus",
+    "coverage",
+    "created_at",
+    "damage",
+    "gates",
+    "generalization",
+    "identifiability",
+    "measure",
+    "missing_measurements",
+    "model",
+    "operator",
+    "overall",
+    "run",
+    "schema",
+    "slices",
+    "verdict",
+    "why"
+  ],
+  "title": "Fitness",
+  "type": "object"
+}

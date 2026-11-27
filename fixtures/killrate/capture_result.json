@@ -1,0 +1,26 @@
+{
+  "rule_family": "capture_result",
+  "rules": [
+    "capture_result.status_matches_payload"
+  ],
+  "covered_rules": [
+    "capture_result.status_matches_payload"
+  ],
+  "killrate_families": [
+    "capture_result"
+  ],
+  "default_baseline": "crates/atlas-check/src/rules/producer/tests.rs::valid_producer_documents_pass 里的合法抽头 {status:observed, payload:{mode:summary}, summary:{mean:0.0}}",
+  "mutations": [
+    {
+      "check": "capture_result.missing_with_number",
+      "family": "capture_result",
+      "pointer": "/status",
+      "replacement": "missing",
+      "mutation": "把状态改成 missing 却仍留着数值 summary",
+      "rationale": "status=missing 不得带数值：缺值被补成了数（0.0 在 observed 下是合法观测，见 zero_is_a_legal_observation_not_a_missing_value）",
+      "source_test": "crates/atlas-check/src/rules/producer/tests.rs::contradictions_are_reported_not_folded"
+    }
+  ],
+  "uncovered_rules": [],
+  "notes": []
+}

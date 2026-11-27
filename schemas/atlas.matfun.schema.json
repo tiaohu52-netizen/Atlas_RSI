@@ -1,0 +1,66 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "读数（产物 `atlas.matfun/1`）。",
+  "properties": {
+    "a_norm": {
+      "description": "矩阵范数。",
+      "format": "double",
+      "type": "number"
+    },
+    "condition_number": {
+      "description": "条件数 `‖L_f(A)‖·‖A‖/‖f(A)‖`。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "exp_norm_bound": {
+      "description": "`exp` 范数上界 `exp(‖A‖)`。",
+      "format": "double",
+      "type": "number"
+    },
+    "min_imaginary_axis_distance": {
+      "description": "到虚轴的最小距离（声明谱时）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "provenance": {
+      "description": "输入来源与级别。"
+    },
+    "reason": {
+      "description": "非 ready 时必填。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "产物 schema 标识。",
+      "type": "string"
+    },
+    "sign_newton_converges": {
+      "description": "`sign(A)` Newton 收敛（无虚轴特征值 ⇒ true）。",
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "status": {
+      "description": "`ready` / `missing` / `undetermined` / `needs_backend`。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "a_norm",
+    "exp_norm_bound",
+    "provenance",
+    "schema",
+    "status"
+  ],
+  "title": "MatFun",
+  "type": "object"
+}

@@ -1,0 +1,44 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "`atlas.merge_spectrum_select/1`：task id + 张量 key + 谱口径参数（全部显式声明）。",
+  "properties": {
+    "entropy_floor": {
+      "description": "平滑熵估计的概率下限（谱口径参数）。",
+      "format": "double",
+      "type": "number"
+    },
+    "relative_tolerance": {
+      "description": "数值秩的相对容差（谱口径参数，调用方声明）。",
+      "format": "double",
+      "type": "number"
+    },
+    "schema": {
+      "description": "契约标识。",
+      "type": "string"
+    },
+    "task_id": {
+      "description": "merge.analyze 里的 task id（`TaskVector.id`）。",
+      "type": "string"
+    },
+    "tensor_key": {
+      "description": "该 task 的张量 key（`TensorMap` 键，即参数名）。",
+      "type": "string"
+    },
+    "top_k": {
+      "description": "top-k 能量计数（谱读数参数）。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "entropy_floor",
+    "relative_tolerance",
+    "schema",
+    "task_id",
+    "tensor_key",
+    "top_k"
+  ],
+  "title": "MergeSpectrumSelect",
+  "type": "object"
+}

@@ -1,0 +1,82 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "One synthetic-or-real mechanism claim. `supported` requires a control and evidence; a claim without a control cannot be stronger than `undetermined`.",
+  "properties": {
+    "claim": {
+      "description": "The claim, stated as a testable sentence.",
+      "type": "string"
+    },
+    "control": {
+      "description": "Control region or module.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "control_effect": {
+      "description": "Measured effect of the control intervention.",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "effect": {
+      "description": "Measured effect of the target intervention.",
+      "format": "double",
+      "type": "number"
+    },
+    "evidence": {
+      "default": [],
+      "description": "Evidence references (artifacts, commands, logs).",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "meta": {
+      "additionalProperties": true,
+      "default": {},
+      "description": "Open metadata.",
+      "type": "object"
+    },
+    "model": {
+      "description": "Model identity.",
+      "type": "string"
+    },
+    "reason": {
+      "description": "Why the status was chosen.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "Schema id.",
+      "type": "string"
+    },
+    "status": {
+      "description": "`supported` / `rejected` / `undetermined`.",
+      "type": "string"
+    },
+    "target": {
+      "description": "Target region or module.",
+      "type": "string"
+    },
+    "unit": {
+      "description": "Unit of both effects.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "claim",
+    "effect",
+    "model",
+    "schema",
+    "status",
+    "target",
+    "unit"
+  ],
+  "title": "MechanismCandidate",
+  "type": "object"
+}

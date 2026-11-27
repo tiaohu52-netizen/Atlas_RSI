@@ -1,0 +1,130 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "EvidenceClass": {
+      "description": "证据硬度的三档。\n\n判据来自全项目精度审计：分辨率 `R` 必须 ≤ 判据阈值 `T/100`。",
+      "oneOf": [
+        {
+          "description": "`R ≤ T/100`：分辨率比判据细两个数量级。",
+          "enum": [
+            "resolved"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "`T/100 < R ≤ T/10`：只有一个数量级的余量。",
+          "enum": [
+            "marginal"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "`R > T/10`，或 `T = 0`：结论必须降级为 `bounded`，直到重跑。",
+          "enum": [
+            "blocked"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "EvidenceGrade": {
+      "description": "一条事实的证据等级：分辨率 `R`、判据阈值 `T`、由此算出的档位。",
+      "properties": {
+        "bit_exact": {
+          "description": "是否为逐位相同（`None` 表示未声明；禁止用「打印下相同」替代它）。",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "class": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/EvidenceClass"
+            }
+          ],
+          "description": "由 `R`/`T` 算出的档位。"
+        },
+        "resolution": {
+          "description": "产物的落盘/打印分辨率 `R`（同单位）。",
+          "format": "double",
+          "type": "number"
+        },
+        "schema": {
+          "description": "契约标识。",
+          "type": "string"
+        },
+        "threshold": {
+          "description": "判据阈值 `T`（同单位）。`T = 0` 一律判 `blocked`。",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "class",
+        "resolution",
+        "schema",
+        "threshold"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "合并收益在重量化后的恢复率。\n\n三项都是 NLL：`base`（未合并）、`merged`（合并后）、`requantized` （合并后再重量化）。合并收益为负时（NLL 下降）公式仍成立： `retained_fraction = (requantized - base) / (merged - base)`。",
+  "properties": {
+    "base": {
+      "description": "基线条目 key。",
+      "type": "string"
+    },
+    "evidence": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/EvidenceGrade"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "合并后的证据等级。"
+    },
+    "merge_gain": {
+      "description": "合并收益 `merged - base`。",
+      "format": "double",
+      "type": "number"
+    },
+    "merged": {
+      "description": "合并后条目 key。",
+      "type": "string"
+    },
+    "net_gain": {
+      "description": "净收益 `requantized - base`。",
+      "format": "double",
+      "type": "number"
+    },
+    "requantized": {
+      "description": "合并再重量化后条目 key。",
+      "type": "string"
+    },
+    "retained_fraction": {
+      "description": "净收益占合并收益的比例；`merge_gain = 0` 时为 `None`。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "契约标识。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "base",
+    "merge_gain",
+    "merged",
+    "net_gain",
+    "requantized",
+    "schema"
+  ],
+  "title": "Recovery",
+  "type": "object"
+}

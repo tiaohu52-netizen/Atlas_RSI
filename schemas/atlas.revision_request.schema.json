@@ -1,0 +1,278 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "BudgetDecl": {
+      "description": "枚举预算（没有默认值）。",
+      "properties": {
+        "max_subsets": {
+          "description": "承诺子集数上限（`2^m`）。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "max_worlds": {
+          "description": "世界数上限（`2^n`）。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "max_subsets",
+        "max_worlds"
+      ],
+      "type": "object"
+    },
+    "CommitmentDecl": {
+      "description": "一条承诺。",
+      "properties": {
+        "formula": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Formula"
+            }
+          ],
+          "description": "承诺公式。"
+        },
+        "id": {
+          "description": "承诺 id。",
+          "type": "string"
+        },
+        "premises": {
+          "default": [],
+          "description": "派生前提（承诺 id 列表；用于检出无前提的提升）。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "retractable": {
+          "description": "可撤回性；`None` = 未声明。",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "tier": {
+          "description": "可靠性层级（越大越可靠）；`None` = 未声明 ⇒ 不排序。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "formula",
+        "id"
+      ],
+      "type": "object"
+    },
+    "EvidenceDecl": {
+      "description": "新证据。",
+      "properties": {
+        "formula": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Formula"
+            }
+          ],
+          "description": "证据公式。"
+        },
+        "id": {
+          "description": "证据 id。",
+          "type": "string"
+        },
+        "tier": {
+          "description": "可靠性层级（可选）。",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "formula",
+        "id"
+      ],
+      "type": "object"
+    },
+    "Formula": {
+      "description": "命题公式。原子是**不透明的测量 token**，名册由调用方声明。",
+      "oneOf": [
+        {
+          "description": "永真。",
+          "enum": [
+            "true"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "永假。",
+          "enum": [
+            "false"
+          ],
+          "type": "string"
+        },
+        {
+          "additionalProperties": false,
+          "description": "原子（名字必须在名册里）。",
+          "properties": {
+            "atom": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "atom"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "否定。",
+          "properties": {
+            "not": {
+              "$ref": "#/definitions/Formula"
+            }
+          },
+          "required": [
+            "not"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "合取。",
+          "properties": {
+            "and": {
+              "items": [
+                {
+                  "$ref": "#/definitions/Formula"
+                },
+                {
+                  "$ref": "#/definitions/Formula"
+                }
+              ],
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            }
+          },
+          "required": [
+            "and"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "析取。",
+          "properties": {
+            "or": {
+              "items": [
+                {
+                  "$ref": "#/definitions/Formula"
+                },
+                {
+                  "$ref": "#/definitions/Formula"
+                }
+              ],
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            }
+          },
+          "required": [
+            "or"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "蕴含。",
+          "properties": {
+            "imp": {
+              "items": [
+                {
+                  "$ref": "#/definitions/Formula"
+                },
+                {
+                  "$ref": "#/definitions/Formula"
+                }
+              ],
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            }
+          },
+          "required": [
+            "imp"
+          ],
+          "type": "object"
+        }
+      ]
+    }
+  },
+  "description": "请求（输入端口 `atlas.revision_request/1`）。",
+  "properties": {
+    "atoms": {
+      "description": "原子名册（不透明 token，无默认）。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "budget": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/BudgetDecl"
+        }
+      ],
+      "description": "枚举预算。"
+    },
+    "commitments": {
+      "default": [],
+      "description": "承诺集。",
+      "items": {
+        "$ref": "#/definitions/CommitmentDecl"
+      },
+      "type": "array"
+    },
+    "evidence": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/EvidenceDecl"
+        }
+      ],
+      "description": "新证据。"
+    },
+    "id": {
+      "description": "预算 id。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "mode": {
+      "default": "",
+      "description": "选择模式：`\"lexicographic\"` / `\"full_meet\"`。",
+      "type": "string"
+    },
+    "schema": {
+      "description": "契约标识。",
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "atoms",
+    "budget",
+    "evidence"
+  ],
+  "title": "RevisionRequest",
+  "type": "object"
+}

@@ -1,0 +1,674 @@
+{
+  "registration_sha256": "515ebe07a168efdec4dda2224524c087b4bbd42673ed780a566433fa02be9bbe",
+  "checkpoints": {
+    "pythia": {
+      "model": "pythia-14m",
+      "revision": "cf967c0a9a04383db6f7b1108d86b2962634b4ac"
+    },
+    "smol": {
+      "model": "SmolLM2-135M",
+      "revision": "93efa2f097d58c2a74874c7e644dbc9b0cee75a2"
+    },
+    "source": {
+      "model": "TinyStories-1M",
+      "revision": "77f1b168e219585646439073245fe87e56b3023e"
+    }
+  },
+  "repositories": {
+    "code": [
+      "TheAlgorithms/Python",
+      "30507bbe41397065728167fb09aa820f9fce8dc7"
+    ],
+    "manual": [
+      "tldr-pages/tldr",
+      "0225fffffc10e8f5ea866a042dd8f3e8290dfa39"
+    ],
+    "poetry": [
+      "chinese-poetry/chinese-poetry",
+      "b8594f81a89752241442f2ce267d6f66f96704ee"
+    ]
+  },
+  "story_range": {
+    "bytes": 1048576,
+    "sha256": "c70d3e4989cdd4494f53ca05e13925c8f34d94dc877942acb7a48b2ad9bd3b2e",
+    "start_byte": 19922944,
+    "url": "https://huggingface.co/datasets/roneneldan/TinyStories/resolve/f54c09fd23315a6f9c86f9dc80f725de7d8f9c64/TinyStoriesV2-GPT4-valid.txt"
+  },
+  "unit": "within-model paired next-token NLL, equal documents within each material; no BOS/EOS or truncation",
+  "primary": "target checkpoints separately: material-equal mean; all material means and per-model document-stratified 95% percentile interval",
+  "bootstrap": {
+    "draws": 8192,
+    "level": 0.95,
+    "seed": 127081
+  },
+  "doc_sources": {
+    "code": [
+      {
+        "id": "11d6d955263dbbaebd86438692bc39ecb41321f2dd77f102a0d7b3528e38a8f6",
+        "source": "https://github.com/TheAlgorithms/Python/blob/30507bbe41397065728167fb09aa820f9fce8dc7/maths/eulers_totient.py"
+      },
+      {
+        "id": "57beb93b7e98e532ad515afe6b1a29eb0865031d36badf45c223edcf3a85b732",
+        "source": "https://github.com/TheAlgorithms/Python/blob/30507bbe41397065728167fb09aa820f9fce8dc7/maths/special_numbers/trimorphic_number.py"
+      },
+      {
+        "id": "bb73f0ad11791e17a55b188d63ba4b7ec57cc39727b89cc0fad1da549eae6afa",
+        "source": "https://github.com/TheAlgorithms/Python/blob/30507bbe41397065728167fb09aa820f9fce8dc7/maths/sum_of_geometric_progression.py"
+      },
+      {
+        "id": "7352d89d31858c18b6bd03655377be3410e03512629bc4fe11d85269ec823cde",
+        "source": "https://github.com/TheAlgorithms/Python/blob/30507bbe41397065728167fb09aa820f9fce8dc7/maths/average_absolute_deviation.py"
+      },
+      {
+        "id": "ad64172fbf61a794b4cee4700cbaceab866ee6095d8d8620fd8e2ee2e61e4fbb",
+        "source": "https://github.com/TheAlgorithms/Python/blob/30507bbe41397065728167fb09aa820f9fce8dc7/maths/special_numbers/abundant_numbers.py"
+      },
+      {
+        "id": "6205f494ea7063eb18a1a2c53673bc544ce8fb9688e8d6c60e98d71a18f6d228",
+        "source": "https://github.com/TheAlgorithms/Python/blob/30507bbe41397065728167fb09aa820f9fce8dc7/maths/max_sum_sliding_window.py"
+      },
+      {
+        "id": "ae6a85dd400458213dbec071e64e6a8930e779d52ea1e3b980995d1144b76134",
+        "source": "https://github.com/TheAlgorithms/Python/blob/30507bbe41397065728167fb09aa820f9fce8dc7/maths/largest_of_very_large_numbers.py"
+      },
+      {
+        "id": "772f966ac24a5acc227082361dcc65034f45e6ef47d9d8e31df4ee9466eb518a",
+        "source": "https://github.com/TheAlgorithms/Python/blob/30507bbe41397065728167fb09aa820f9fce8dc7/maths/aliquot_sum.py"
+      },
+      {
+        "id": "df88e35ec2e59c752c68ea0f60f1c8b81788020c73fe8f4c3561777d4bf0470d",
+        "source": "https://github.com/TheAlgorithms/Python/blob/30507bbe41397065728167fb09aa820f9fce8dc7/maths/digital_root.py"
+      },
+      {
+        "id": "02275800e53e00bf9a986c65d0b6ecbe32205b6407d47eda0194c81a65a05cdb",
+        "source": "https://github.com/TheAlgorithms/Python/blob/30507bbe41397065728167fb09aa820f9fce8dc7/maths/padovan_sequence.py"
+      },
+      {
+        "id": "d1faf95912c81226f8e19564cf6bc137d0a5adfcf041649603f5e74c433a948c",
+        "source": "https://github.com/TheAlgorithms/Python/blob/30507bbe41397065728167fb09aa820f9fce8dc7/maths/special_numbers/ugly_numbers.py"
+      },
+      {
+        "id": "cc7bca759356d41b12e12ea2c1bd401f8cbe12851595bde3f4c07bf27e33a586",
+        "source": "https://github.com/TheAlgorithms/Python/blob/30507bbe41397065728167fb09aa820f9fce8dc7/maths/ceil.py"
+      },
+      {
+        "id": "888549ad06c8b218e2059fdc9b17c50e1a4b78a5fba8cd88ac56bcb0c4c3a5f5",
+        "source": "https://github.com/TheAlgorithms/Python/blob/30507bbe41397065728167fb09aa820f9fce8dc7/maths/sin.py"
+      },
+      {
+        "id": "fa9915d572a5531828a7eec10db7921c29ceb131e6575bdd777d7d732ecf102a",
+        "source": "https://github.com/TheAlgorithms/Python/blob/30507bbe41397065728167fb09aa820f9fce8dc7/maths/sum_of_arithmetic_series.py"
+      },
+      {
+        "id": "08003c61608393d99532c64291cd76625ef3e6b59f02d359078cf64be4aa7fc2",
+        "source": "https://github.com/TheAlgorithms/Python/blob/30507bbe41397065728167fb09aa820f9fce8dc7/maths/special_numbers/kaprekar_number.py"
+      },
+      {
+        "id": "9613d62624e99d60c1b0f15779efae0cc19cf3ea8eea50e445af3a49cf036fe9",
+        "source": "https://github.com/TheAlgorithms/Python/blob/30507bbe41397065728167fb09aa820f9fce8dc7/maths/disarium.py"
+      },
+      {
+        "id": "daf629e5b3f43a943d983c2a73c3efeb6e630fedbd4408c34ee82df81ca1ea3c",
+        "source": "https://github.com/TheAlgorithms/Python/blob/30507bbe41397065728167fb09aa820f9fce8dc7/maths/sigmoid.py"
+      },
+      {
+        "id": "5c0d618248c293a9b225473762f942ec24d53ed0572cb112aef6b7a5f83e09c2",
+        "source": "https://github.com/TheAlgorithms/Python/blob/30507bbe41397065728167fb09aa820f9fce8dc7/maths/special_numbers/triangular_numbers.py"
+      },
+      {
+        "id": "6fe631292787c55f17fba77c5a9a63c05bcc315cd314afcee90849c986767a0f",
+        "source": "https://github.com/TheAlgorithms/Python/blob/30507bbe41397065728167fb09aa820f9fce8dc7/maths/floor.py"
+      },
+      {
+        "id": "1beed05fa3ddeb815ded360d070f71d8ac75f222f03955eb369bb02cb8be4b54",
+        "source": "https://github.com/TheAlgorithms/Python/blob/30507bbe41397065728167fb09aa820f9fce8dc7/maths/numerical_analysis/secant_method.py"
+      },
+      {
+        "id": "c841e8a388e4052888083bac2f96ae448d9530a0a232a7d595a75dddb2081ae9",
+        "source": "https://github.com/TheAlgorithms/Python/blob/30507bbe41397065728167fb09aa820f9fce8dc7/maths/perfect_cube.py"
+      },
+      {
+        "id": "0b5ba4434d9a390d60d9f660fe87adfae2b42c1a2d4bc71e95b2fbf588dd0d29",
+        "source": "https://github.com/TheAlgorithms/Python/blob/30507bbe41397065728167fb09aa820f9fce8dc7/maths/quadratic_equations_complex_numbers.py"
+      },
+      {
+        "id": "0ef8d9ba61e23074c747bf5d9bad0890d998736c00e8460daafca89bf0b038f6",
+        "source": "https://github.com/TheAlgorithms/Python/blob/30507bbe41397065728167fb09aa820f9fce8dc7/maths/mobius_function.py"
+      },
+      {
+        "id": "242e2407a59bc1b07ccdc53b62353cf9ee0d45aa80b472ef6653e57241200145",
+        "source": "https://github.com/TheAlgorithms/Python/blob/30507bbe41397065728167fb09aa820f9fce8dc7/maths/numerical_analysis/bisection_2.py"
+      },
+      {
+        "id": "775258b4b0238c8de5290f0c1c4467efe2ff5a64ea62d1f7c8cbc40b90f1ecf3",
+        "source": "https://github.com/TheAlgorithms/Python/blob/30507bbe41397065728167fb09aa820f9fce8dc7/maths/two_sum.py"
+      },
+      {
+        "id": "4b6b791dc653e104f5d05d4bc81d3712c4e9f98fc43b4fdbca8083b752575692",
+        "source": "https://github.com/TheAlgorithms/Python/blob/30507bbe41397065728167fb09aa820f9fce8dc7/maths/trailing_zeroes.py"
+      },
+      {
+        "id": "9071af83ddc84e88caa029297dd23b42708150cc7ed47142e3afacf37fc3a36d",
+        "source": "https://github.com/TheAlgorithms/Python/blob/30507bbe41397065728167fb09aa820f9fce8dc7/maths/three_sum.py"
+      },
+      {
+        "id": "3b480a8c72809bd94850d6ef7c9ccfb01ac3c50ad020350e23779fde9d0b45d7",
+        "source": "https://github.com/TheAlgorithms/Python/blob/30507bbe41397065728167fb09aa820f9fce8dc7/maths/fermat_little_theorem.py"
+      },
+      {
+        "id": "d2cd7d9f252942198b7de4139311db6a45f73c0c73be3a36fa9c1fb7df929091",
+        "source": "https://github.com/TheAlgorithms/Python/blob/30507bbe41397065728167fb09aa820f9fce8dc7/maths/series/alternating_harmonic_series.py"
+      },
+      {
+        "id": "e98d7da3d028055e911deed6046d8f79470556c4e43623fff5226235275b5b77",
+        "source": "https://github.com/TheAlgorithms/Python/blob/30507bbe41397065728167fb09aa820f9fce8dc7/maths/special_numbers/catalan_number.py"
+      },
+      {
+        "id": "058448ca3c9ce379dd40ee84c75d61bf698d54f94735b53928817f4920c29390",
+        "source": "https://github.com/TheAlgorithms/Python/blob/30507bbe41397065728167fb09aa820f9fce8dc7/maths/kth_lexicographic_permutation.py"
+      },
+      {
+        "id": "2d700e2cb4c5add7958b2900f8eca04ef1dc6c48e05cde472953f05ab1de4733",
+        "source": "https://github.com/TheAlgorithms/Python/blob/30507bbe41397065728167fb09aa820f9fce8dc7/maths/sock_merchant.py"
+      }
+    ],
+    "manual": [
+      {
+        "id": "a565f458b56987edfc467929affb1941b0868c198202338ad59033d29f636e45",
+        "source": "https://github.com/tldr-pages/tldr/blob/0225fffffc10e8f5ea866a042dd8f3e8290dfa39/pages/common/numfmt.md"
+      },
+      {
+        "id": "16c393109c6e38a239ddab9f2151ea3676bd6510ab6bec433a93071875033daf",
+        "source": "https://github.com/tldr-pages/tldr/blob/0225fffffc10e8f5ea866a042dd8f3e8290dfa39/pages/common/paste.md"
+      },
+      {
+        "id": "e4ce5df9af3f3e3b956009a5236c809561a7a4dc102ebaf7309e847b175bdf85",
+        "source": "https://github.com/tldr-pages/tldr/blob/0225fffffc10e8f5ea866a042dd8f3e8290dfa39/pages/common/time.md"
+      },
+      {
+        "id": "2c02cbfa23753bbb30fbec8914d60a4dfb8e48cca35ca018fd9c877e5a2b211a",
+        "source": "https://github.com/tldr-pages/tldr/blob/0225fffffc10e8f5ea866a042dd8f3e8290dfa39/pages/common/nl.md"
+      },
+      {
+        "id": "eebf5bb924aba0e43fa9fdde1404577fde8d572f308c2899b5718d35f0773b5d",
+        "source": "https://github.com/tldr-pages/tldr/blob/0225fffffc10e8f5ea866a042dd8f3e8290dfa39/pages/common/expr.md"
+      },
+      {
+        "id": "72c5330ea4c84c4ced723cef04b92465ba4f910637786608debd3f35cd3ded02",
+        "source": "https://github.com/tldr-pages/tldr/blob/0225fffffc10e8f5ea866a042dd8f3e8290dfa39/pages/common/shuf.md"
+      },
+      {
+        "id": "ffb209eb144a89ed33a4c96121c542dd2df51e4bebb8abca102fd0dfde82c4fb",
+        "source": "https://github.com/tldr-pages/tldr/blob/0225fffffc10e8f5ea866a042dd8f3e8290dfa39/pages/common/hexdump.md"
+      },
+      {
+        "id": "2974baf05e77de224e9804abf8428aa49172355890f216bfb7627fdb43a11a13",
+        "source": "https://github.com/tldr-pages/tldr/blob/0225fffffc10e8f5ea866a042dd8f3e8290dfa39/pages/common/seq.md"
+      },
+      {
+        "id": "84facbad737cdcb16972d32fbd2c139a7a361f870eb7801424a635f5bfbacad1",
+        "source": "https://github.com/tldr-pages/tldr/blob/0225fffffc10e8f5ea866a042dd8f3e8290dfa39/pages/common/look.md"
+      },
+      {
+        "id": "5708b3c877833455d44fd67acbb0ff757b16a88ccb36dba39c46013867c63171",
+        "source": "https://github.com/tldr-pages/tldr/blob/0225fffffc10e8f5ea866a042dd8f3e8290dfa39/pages/common/head.md"
+      },
+      {
+        "id": "1e815ac0e9de59bb6ed8471306ef2ce3a7860c618258558fb2cce21b177d3e33",
+        "source": "https://github.com/tldr-pages/tldr/blob/0225fffffc10e8f5ea866a042dd8f3e8290dfa39/pages/common/sort.md"
+      },
+      {
+        "id": "c91982f2fd0245292cbad541c2713552eabae4fb60314f0c379af5d644bdabec",
+        "source": "https://github.com/tldr-pages/tldr/blob/0225fffffc10e8f5ea866a042dd8f3e8290dfa39/pages/common/fmt.md"
+      },
+      {
+        "id": "6ca5f4b104e01a1c97a00927dd8752b2e0f064ddb2eb9e835e2efce95419d291",
+        "source": "https://github.com/tldr-pages/tldr/blob/0225fffffc10e8f5ea866a042dd8f3e8290dfa39/pages/common/units.md"
+      },
+      {
+        "id": "0fb3059617b54c3a4a886511569150bf20d9ff2f25f0bdde9efb02f36ec34f0b",
+        "source": "https://github.com/tldr-pages/tldr/blob/0225fffffc10e8f5ea866a042dd8f3e8290dfa39/pages/common/fold.md"
+      },
+      {
+        "id": "f3dcd47abe209ca7014114b5203fc94bc5dae7f235a41cbb29e210c343e7d65e",
+        "source": "https://github.com/tldr-pages/tldr/blob/0225fffffc10e8f5ea866a042dd8f3e8290dfa39/pages/common/tr.md"
+      },
+      {
+        "id": "1beea55abcee3cefefa38347fe70a3f8ab393530283d2162d9b2a9022ce54f2d",
+        "source": "https://github.com/tldr-pages/tldr/blob/0225fffffc10e8f5ea866a042dd8f3e8290dfa39/pages/common/wordgrinder.md"
+      },
+      {
+        "id": "666f7fa26b35ff3ffebe706276f9b5a00f5f7f1db0ea63ae44a3cd89f0f34969",
+        "source": "https://github.com/tldr-pages/tldr/blob/0225fffffc10e8f5ea866a042dd8f3e8290dfa39/pages/common/pandoc.md"
+      },
+      {
+        "id": "f8a31e7f5647381e12f9ec9e09899599fb32dcce4e0d43f3b778277d0500d91e",
+        "source": "https://github.com/tldr-pages/tldr/blob/0225fffffc10e8f5ea866a042dd8f3e8290dfa39/pages/common/comm.md"
+      },
+      {
+        "id": "b13ffde4f2096c3d21e76e9e01668de86964191f22106eda2c002ed88859460d",
+        "source": "https://github.com/tldr-pages/tldr/blob/0225fffffc10e8f5ea866a042dd8f3e8290dfa39/pages/common/join.md"
+      },
+      {
+        "id": "35063994031b59229dfdcb34d723cc16039145b4738de0832679fb182903fcca",
+        "source": "https://github.com/tldr-pages/tldr/blob/0225fffffc10e8f5ea866a042dd8f3e8290dfa39/pages/common/tsort.md"
+      },
+      {
+        "id": "7d9cfbae16b976f93ec0f2c6916481064bd5c84f5a3cf0be675720e750397f7c",
+        "source": "https://github.com/tldr-pages/tldr/blob/0225fffffc10e8f5ea866a042dd8f3e8290dfa39/pages/common/date.md"
+      },
+      {
+        "id": "b84e7e69d37129a2e0980ab417cdc43062e601c44b7970eae3eb29312bc83732",
+        "source": "https://github.com/tldr-pages/tldr/blob/0225fffffc10e8f5ea866a042dd8f3e8290dfa39/pages/common/tail.md"
+      },
+      {
+        "id": "6aac4e63542770dfd908f4e16b775804e709104ac49386485537655ee6a85352",
+        "source": "https://github.com/tldr-pages/tldr/blob/0225fffffc10e8f5ea866a042dd8f3e8290dfa39/pages/common/factor.md"
+      },
+      {
+        "id": "852405b37a6b8a031c746a189e321cb1e5a9653a0dc76d7def34e07d0da609ce",
+        "source": "https://github.com/tldr-pages/tldr/blob/0225fffffc10e8f5ea866a042dd8f3e8290dfa39/pages/common/yes.md"
+      },
+      {
+        "id": "39c5edee49f1dd34c1eddd4c01b9ccbb56946bbbfc96a6af2374055315a26aa4",
+        "source": "https://github.com/tldr-pages/tldr/blob/0225fffffc10e8f5ea866a042dd8f3e8290dfa39/pages/common/cat.md"
+      },
+      {
+        "id": "67fdc257f1240eaa9e03da1c32060b81189bfbecef42f97ff36e44dd5321ef76",
+        "source": "https://github.com/tldr-pages/tldr/blob/0225fffffc10e8f5ea866a042dd8f3e8290dfa39/pages/common/cal.md"
+      },
+      {
+        "id": "663540aa9baf13d2f5fe792b1109728532d7b4908350fd25823eea9dfffd8ff4",
+        "source": "https://github.com/tldr-pages/tldr/blob/0225fffffc10e8f5ea866a042dd8f3e8290dfa39/pages/common/figlet.md"
+      },
+      {
+        "id": "4f5404d7db9c3826f622b97dcb90ac2a26d0160d95d99f4591bfc45b9205adac",
+        "source": "https://github.com/tldr-pages/tldr/blob/0225fffffc10e8f5ea866a042dd8f3e8290dfa39/pages/common/jq.md"
+      },
+      {
+        "id": "9d249f1282d2d43ba80f224670d33528512b283b949f19562ac2210bff9ed7d8",
+        "source": "https://github.com/tldr-pages/tldr/blob/0225fffffc10e8f5ea866a042dd8f3e8290dfa39/pages/common/printf.md"
+      },
+      {
+        "id": "8631bcdc66066da3ca0d789dfc6255e8a78ce93c1f203deb761d96e6c286f6c6",
+        "source": "https://github.com/tldr-pages/tldr/blob/0225fffffc10e8f5ea866a042dd8f3e8290dfa39/pages/common/uniq.md"
+      },
+      {
+        "id": "be0aaa24999ef421b90a9d90ac029e0f716bb9a4a4308ef2095e7a19adde5b63",
+        "source": "https://github.com/tldr-pages/tldr/blob/0225fffffc10e8f5ea866a042dd8f3e8290dfa39/pages/common/basenc.md"
+      },
+      {
+        "id": "72d8a3d8516a0331c69df581f965465707c0e750367c4140943a479e30da0802",
+        "source": "https://github.com/tldr-pages/tldr/blob/0225fffffc10e8f5ea866a042dd8f3e8290dfa39/pages/common/strings.md"
+      }
+    ],
+    "poetry": [
+      {
+        "id": "467e25855a1af0a7eaf151a2bf5b2d4712442cebca41848c9d6a927cc4506e0b",
+        "source": "https://github.com/chinese-poetry/chinese-poetry/blob/b8594f81a89752241442f2ce267d6f66f96704ee/%E5%85%A8%E5%94%90%E8%AF%97/poet.tang.0.json#661"
+      },
+      {
+        "id": "b0ae9746257d2b8afbb2e532f79774441d88d4b6ec4b2d2eb523d6e64cd5f9d7",
+        "source": "https://github.com/chinese-poetry/chinese-poetry/blob/b8594f81a89752241442f2ce267d6f66f96704ee/%E5%85%A8%E5%94%90%E8%AF%97/poet.tang.0.json#666"
+      },
+      {
+        "id": "97d1839b45443cbf1d168e673e7bace8030caf7c74c3a85da9f587f4516af91c",
+        "source": "https://github.com/chinese-poetry/chinese-poetry/blob/b8594f81a89752241442f2ce267d6f66f96704ee/%E5%85%A8%E5%94%90%E8%AF%97/poet.tang.0.json#197"
+      },
+      {
+        "id": "483511eee1758b3f81e64641af2342342e7925e125321c3441563b5ef1b4c236",
+        "source": "https://github.com/chinese-poetry/chinese-poetry/blob/b8594f81a89752241442f2ce267d6f66f96704ee/%E5%85%A8%E5%94%90%E8%AF%97/poet.tang.0.json#483"
+      },
+      {
+        "id": "adbe2e486b6f51c239b3cbc276a375d36cbc5b852be257bab37490f80822dcfd",
+        "source": "https://github.com/chinese-poetry/chinese-poetry/blob/b8594f81a89752241442f2ce267d6f66f96704ee/%E5%85%A8%E5%94%90%E8%AF%97/poet.tang.0.json#975"
+      },
+      {
+        "id": "fce9a667ccfab0d4110295533b3dc7b1954a733c27d018b8962c9e7362f3cf5e",
+        "source": "https://github.com/chinese-poetry/chinese-poetry/blob/b8594f81a89752241442f2ce267d6f66f96704ee/%E5%85%A8%E5%94%90%E8%AF%97/poet.tang.0.json#756"
+      },
+      {
+        "id": "0ebac1b39f544f363fe79a7a3d21021e631abc20dc7e791e6c8471d622c6862b",
+        "source": "https://github.com/chinese-poetry/chinese-poetry/blob/b8594f81a89752241442f2ce267d6f66f96704ee/%E5%85%A8%E5%94%90%E8%AF%97/poet.tang.0.json#474"
+      },
+      {
+        "id": "b8d38efdb2a6e6ffb634d55ea9ab2f1629caefe19601e148cc91e12f7fe910ed",
+        "source": "https://github.com/chinese-poetry/chinese-poetry/blob/b8594f81a89752241442f2ce267d6f66f96704ee/%E5%85%A8%E5%94%90%E8%AF%97/poet.tang.0.json#74"
+      },
+      {
+        "id": "4a13ba8c50d17eb6584242c0a011886a015a9e5716661c437a2c273175a39c8d",
+        "source": "https://github.com/chinese-poetry/chinese-poetry/blob/b8594f81a89752241442f2ce267d6f66f96704ee/%E5%85%A8%E5%94%90%E8%AF%97/poet.tang.0.json#897"
+      },
+      {
+        "id": "3a3a680581ee60c58219b90ee2edb929f9486739a0f0538aa7ac286af61d6237",
+        "source": "https://github.com/chinese-poetry/chinese-poetry/blob/b8594f81a89752241442f2ce267d6f66f96704ee/%E5%85%A8%E5%94%90%E8%AF%97/poet.tang.0.json#165"
+      },
+      {
+        "id": "4d2ec5bdd1219ea4093c21c82da11abb09933a510a56ef16f1a23a47d4639f1d",
+        "source": "https://github.com/chinese-poetry/chinese-poetry/blob/b8594f81a89752241442f2ce267d6f66f96704ee/%E5%85%A8%E5%94%90%E8%AF%97/poet.tang.0.json#510"
+      },
+      {
+        "id": "c38465f3356e8f92449b753bfc2399565afbeb3e6a22d545a702b7f107c2af8a",
+        "source": "https://github.com/chinese-poetry/chinese-poetry/blob/b8594f81a89752241442f2ce267d6f66f96704ee/%E5%85%A8%E5%94%90%E8%AF%97/poet.tang.0.json#463"
+      },
+      {
+        "id": "bd3f2c08ce938f2f8e935b74bdfaeefad33b8a0dbd443d90b29884624da238ad",
+        "source": "https://github.com/chinese-poetry/chinese-poetry/blob/b8594f81a89752241442f2ce267d6f66f96704ee/%E5%85%A8%E5%94%90%E8%AF%97/poet.tang.0.json#233"
+      },
+      {
+        "id": "13a0a3c04363b7cfa7fa6f576a137fe38937c68fae308448ef10c75f38430b02",
+        "source": "https://github.com/chinese-poetry/chinese-poetry/blob/b8594f81a89752241442f2ce267d6f66f96704ee/%E5%85%A8%E5%94%90%E8%AF%97/poet.tang.0.json#838"
+      },
+      {
+        "id": "3b2afa9ce2e826499013bdf20530e5760eda6a0d340a7bf737552bdd12ff5872",
+        "source": "https://github.com/chinese-poetry/chinese-poetry/blob/b8594f81a89752241442f2ce267d6f66f96704ee/%E5%85%A8%E5%94%90%E8%AF%97/poet.tang.0.json#710"
+      },
+      {
+        "id": "eada226db9b12a36f9028eef0c5b7a267d095012ec54b7517ffd4cb8c21be313",
+        "source": "https://github.com/chinese-poetry/chinese-poetry/blob/b8594f81a89752241442f2ce267d6f66f96704ee/%E5%85%A8%E5%94%90%E8%AF%97/poet.tang.0.json#776"
+      },
+      {
+        "id": "42a267ce7db6d7f5d2e5f4c99e872592cf409c1c1e880cc86b8b248108e808fd",
+        "source": "https://github.com/chinese-poetry/chinese-poetry/blob/b8594f81a89752241442f2ce267d6f66f96704ee/%E5%85%A8%E5%94%90%E8%AF%97/poet.tang.0.json#918"
+      },
+      {
+        "id": "307a62a4ec71f0c86baf4a5e99eb212f3b030f93f7f8512f96990b9ac5503068",
+        "source": "https://github.com/chinese-poetry/chinese-poetry/blob/b8594f81a89752241442f2ce267d6f66f96704ee/%E5%85%A8%E5%94%90%E8%AF%97/poet.tang.0.json#189"
+      },
+      {
+        "id": "7327a66ce8ccde952e811c691acc94e9127b5018de629a49d2889a21c678e4b3",
+        "source": "https://github.com/chinese-poetry/chinese-poetry/blob/b8594f81a89752241442f2ce267d6f66f96704ee/%E5%85%A8%E5%94%90%E8%AF%97/poet.tang.0.json#191"
+      },
+      {
+        "id": "c160cd24a93ff4e8869d240d1a800f127a1444c887a0dcae176c44c1ee041ec6",
+        "source": "https://github.com/chinese-poetry/chinese-poetry/blob/b8594f81a89752241442f2ce267d6f66f96704ee/%E5%85%A8%E5%94%90%E8%AF%97/poet.tang.0.json#620"
+      },
+      {
+        "id": "cdd6752e91f08c3569cf420d838c5175a50f321e3cb0dff642fbfbf49b1e9c1a",
+        "source": "https://github.com/chinese-poetry/chinese-poetry/blob/b8594f81a89752241442f2ce267d6f66f96704ee/%E5%85%A8%E5%94%90%E8%AF%97/poet.tang.0.json#229"
+      },
+      {
+        "id": "c76e24dd8576af70dc1556d716daca02a787242fc1cd4168e42532b5b5be592b",
+        "source": "https://github.com/chinese-poetry/chinese-poetry/blob/b8594f81a89752241442f2ce267d6f66f96704ee/%E5%85%A8%E5%94%90%E8%AF%97/poet.tang.0.json#143"
+      },
+      {
+        "id": "35dfbfa1a89f5765d9bca2460b88b8efc19d3d1a26ed994db528dbbb1f9c480f",
+        "source": "https://github.com/chinese-poetry/chinese-poetry/blob/b8594f81a89752241442f2ce267d6f66f96704ee/%E5%85%A8%E5%94%90%E8%AF%97/poet.tang.0.json#298"
+      },
+      {
+        "id": "42da6e38169921ff86c53e08740cc41b541e5cd57a27719a39041a2ebf18fa26",
+        "source": "https://github.com/chinese-poetry/chinese-poetry/blob/b8594f81a89752241442f2ce267d6f66f96704ee/%E5%85%A8%E5%94%90%E8%AF%97/poet.tang.0.json#748"
+      },
+      {
+        "id": "ccd1d8dccbdf02cf6fe68b9a1550d514666dd6a420f9fcd55905a0f546d03d7b",
+        "source": "https://github.com/chinese-poetry/chinese-poetry/blob/b8594f81a89752241442f2ce267d6f66f96704ee/%E5%85%A8%E5%94%90%E8%AF%97/poet.tang.0.json#379"
+      },
+      {
+        "id": "ffe6f1d42523894bb76b962790ba1b4361e6af388d9ceebd22daa5ebb4448447",
+        "source": "https://github.com/chinese-poetry/chinese-poetry/blob/b8594f81a89752241442f2ce267d6f66f96704ee/%E5%85%A8%E5%94%90%E8%AF%97/poet.tang.0.json#186"
+      },
+      {
+        "id": "c6fb5b786cc054d8c1a07cf402f3bcde4c9117310f124ade5a80ce6645bbed6a",
+        "source": "https://github.com/chinese-poetry/chinese-poetry/blob/b8594f81a89752241442f2ce267d6f66f96704ee/%E5%85%A8%E5%94%90%E8%AF%97/poet.tang.0.json#726"
+      },
+      {
+        "id": "d0552e2804f979bab1384435fab8791a81899a8524bbc6c15fe41571a1e051ff",
+        "source": "https://github.com/chinese-poetry/chinese-poetry/blob/b8594f81a89752241442f2ce267d6f66f96704ee/%E5%85%A8%E5%94%90%E8%AF%97/poet.tang.0.json#122"
+      },
+      {
+        "id": "d6054a901a6174a90ff607efeb282e370635b9267b73d1b3e446b17909edadc5",
+        "source": "https://github.com/chinese-poetry/chinese-poetry/blob/b8594f81a89752241442f2ce267d6f66f96704ee/%E5%85%A8%E5%94%90%E8%AF%97/poet.tang.0.json#902"
+      },
+      {
+        "id": "a0e38a5b32dc9baf20b27b6eaccb4d92bb081154cddfc31dd89ced6596080786",
+        "source": "https://github.com/chinese-poetry/chinese-poetry/blob/b8594f81a89752241442f2ce267d6f66f96704ee/%E5%85%A8%E5%94%90%E8%AF%97/poet.tang.0.json#242"
+      },
+      {
+        "id": "eb595007aadf1161079ee031fabe871d8e0c200b538e8e9f526c83c875a72b5f",
+        "source": "https://github.com/chinese-poetry/chinese-poetry/blob/b8594f81a89752241442f2ce267d6f66f96704ee/%E5%85%A8%E5%94%90%E8%AF%97/poet.tang.0.json#130"
+      },
+      {
+        "id": "35558d24927bcda2379d2befcb21e3ae591e626efa4ad039cb769a50bb037ee7",
+        "source": "https://github.com/chinese-poetry/chinese-poetry/blob/b8594f81a89752241442f2ce267d6f66f96704ee/%E5%85%A8%E5%94%90%E8%AF%97/poet.tang.0.json#868"
+      }
+    ],
+    "story": [
+      {
+        "id": "83c69c055908f1251ecfbe7a940443f8a4b83773340697e0d89b45d9c65ac7a4",
+        "source": "https://huggingface.co/datasets/roneneldan/TinyStories/resolve/f54c09fd23315a6f9c86f9dc80f725de7d8f9c64/TinyStoriesV2-GPT4-valid.txt"
+      },
+      {
+        "id": "ac4839f4d5290919fd8d417f9e4042362532ef27edb0ce9238f00b851660b519",
+        "source": "https://huggingface.co/datasets/roneneldan/TinyStories/resolve/f54c09fd23315a6f9c86f9dc80f725de7d8f9c64/TinyStoriesV2-GPT4-valid.txt"
+      },
+      {
+        "id": "b635c7183683546a40a4c90b32a77bafd605f7c0849b2d38c26864eff5a9e080",
+        "source": "https://huggingface.co/datasets/roneneldan/TinyStories/resolve/f54c09fd23315a6f9c86f9dc80f725de7d8f9c64/TinyStoriesV2-GPT4-valid.txt"
+      },
+      {
+        "id": "31b848f9afc5fba3e41d8b24132d2976cb4f0f9783c2c2ab07a602cba4cefcd2",
+        "source": "https://huggingface.co/datasets/roneneldan/TinyStories/resolve/f54c09fd23315a6f9c86f9dc80f725de7d8f9c64/TinyStoriesV2-GPT4-valid.txt"
+      },
+      {
+        "id": "2467bf18f88d36ef80cc375c9960b27f3e949293d0af06bc667ed83d5a19dfd4",
+        "source": "https://huggingface.co/datasets/roneneldan/TinyStories/resolve/f54c09fd23315a6f9c86f9dc80f725de7d8f9c64/TinyStoriesV2-GPT4-valid.txt"
+      },
+      {
+        "id": "e5bc7c03053c1c58a7da430d7ba0ac663daf52f9000fdae672d8ad8462f6e004",
+        "source": "https://huggingface.co/datasets/roneneldan/TinyStories/resolve/f54c09fd23315a6f9c86f9dc80f725de7d8f9c64/TinyStoriesV2-GPT4-valid.txt"
+      },
+      {
+        "id": "a69e92619ff36d05527f51b0772f34fdd1f08547c1589d4bc8a5890fcb81436b",
+        "source": "https://huggingface.co/datasets/roneneldan/TinyStories/resolve/f54c09fd23315a6f9c86f9dc80f725de7d8f9c64/TinyStoriesV2-GPT4-valid.txt"
+      },
+      {
+        "id": "2cd638d9e9ddbf7123c94496b69c811965df9c890fd98ec9f79731b6d77d23e2",
+        "source": "https://huggingface.co/datasets/roneneldan/TinyStories/resolve/f54c09fd23315a6f9c86f9dc80f725de7d8f9c64/TinyStoriesV2-GPT4-valid.txt"
+      },
+      {
+        "id": "5be357b9ddebf8610f56245d4e7fe2805ffb99ca156dee7579e2a88dbe02a6c5",
+        "source": "https://huggingface.co/datasets/roneneldan/TinyStories/resolve/f54c09fd23315a6f9c86f9dc80f725de7d8f9c64/TinyStoriesV2-GPT4-valid.txt"
+      },
+      {
+        "id": "059bc37caf903a6555118b42b850d2f3dd75950301ea51ad490c778d7f1abe3c",
+        "source": "https://huggingface.co/datasets/roneneldan/TinyStories/resolve/f54c09fd23315a6f9c86f9dc80f725de7d8f9c64/TinyStoriesV2-GPT4-valid.txt"
+      },
+      {
+        "id": "17704d731ad85f16554b959562a8a8f5834c8f3e0958e3435432afbbc161f822",
+        "source": "https://huggingface.co/datasets/roneneldan/TinyStories/resolve/f54c09fd23315a6f9c86f9dc80f725de7d8f9c64/TinyStoriesV2-GPT4-valid.txt"
+      },
+      {
+        "id": "8fef590d46b535bb1f456801476414423e25c2270c2c099f6c4f370ec9b5536c",
+        "source": "https://huggingface.co/datasets/roneneldan/TinyStories/resolve/f54c09fd23315a6f9c86f9dc80f725de7d8f9c64/TinyStoriesV2-GPT4-valid.txt"
+      },
+      {
+        "id": "6cbaa73789a10555e192f1685531aa7277a784199bbc73dbd066f028870fa543",
+        "source": "https://huggingface.co/datasets/roneneldan/TinyStories/resolve/f54c09fd23315a6f9c86f9dc80f725de7d8f9c64/TinyStoriesV2-GPT4-valid.txt"
+      },
+      {
+        "id": "91ca8472e4f924276996fb93463e8366aa0bd3de8c2be4196ef26bc708612c27",
+        "source": "https://huggingface.co/datasets/roneneldan/TinyStories/resolve/f54c09fd23315a6f9c86f9dc80f725de7d8f9c64/TinyStoriesV2-GPT4-valid.txt"
+      },
+      {
+        "id": "d10d42eab0fe99fbbb6c8772f4a8a9bb996e92096b05398cbd6d6de8496dcaca",
+        "source": "https://huggingface.co/datasets/roneneldan/TinyStories/resolve/f54c09fd23315a6f9c86f9dc80f725de7d8f9c64/TinyStoriesV2-GPT4-valid.txt"
+      },
+      {
+        "id": "b93c274d060166461033d7d2683ef1a36d0284e024a532654f8f299bb08739e5",
+        "source": "https://huggingface.co/datasets/roneneldan/TinyStories/resolve/f54c09fd23315a6f9c86f9dc80f725de7d8f9c64/TinyStoriesV2-GPT4-valid.txt"
+      },
+      {
+        "id": "ae237a36ee06648aeab17c81441050e6152478cc532442cc59086e4dfebdb915",
+        "source": "https://huggingface.co/datasets/roneneldan/TinyStories/resolve/f54c09fd23315a6f9c86f9dc80f725de7d8f9c64/TinyStoriesV2-GPT4-valid.txt"
+      },
+      {
+        "id": "bbd658a5bd4d0d6362394956b3258a83be063ca7af6541a08ab65f9ae71fda22",
+        "source": "https://huggingface.co/datasets/roneneldan/TinyStories/resolve/f54c09fd23315a6f9c86f9dc80f725de7d8f9c64/TinyStoriesV2-GPT4-valid.txt"
+      },
+      {
+        "id": "3146e21374a4ee53bda63d9e0a37e19c4646c296d086efdbeb54475ad0476049",
+        "source": "https://huggingface.co/datasets/roneneldan/TinyStories/resolve/f54c09fd23315a6f9c86f9dc80f725de7d8f9c64/TinyStoriesV2-GPT4-valid.txt"
+      },
+      {
+        "id": "53c5392bd836896263725cf769198c0463a941ae1e2462d2aeab8c6cbf8b70f2",
+        "source": "https://huggingface.co/datasets/roneneldan/TinyStories/resolve/f54c09fd23315a6f9c86f9dc80f725de7d8f9c64/TinyStoriesV2-GPT4-valid.txt"
+      },
+      {
+        "id": "a1155eafd15281a531b147745120e2ccd64db91024d88526ebf9b88eb58a01fa",
+        "source": "https://huggingface.co/datasets/roneneldan/TinyStories/resolve/f54c09fd23315a6f9c86f9dc80f725de7d8f9c64/TinyStoriesV2-GPT4-valid.txt"
+      },
+      {
+        "id": "77be474d91986998e7eaab2b911e7f6942ca49f65837f79efbd9e661d4a6e8ce",
+        "source": "https://huggingface.co/datasets/roneneldan/TinyStories/resolve/f54c09fd23315a6f9c86f9dc80f725de7d8f9c64/TinyStoriesV2-GPT4-valid.txt"
+      },
+      {
+        "id": "596920fcf808640842ba33bf0c875f4b97c23bccb38dda5aa1a102154154287e",
+        "source": "https://huggingface.co/datasets/roneneldan/TinyStories/resolve/f54c09fd23315a6f9c86f9dc80f725de7d8f9c64/TinyStoriesV2-GPT4-valid.txt"
+      },
+      {
+        "id": "db76c705567585877af19e836d52fbb773fca9cd8e8c9879c21605d8401b5940",
+        "source": "https://huggingface.co/datasets/roneneldan/TinyStories/resolve/f54c09fd23315a6f9c86f9dc80f725de7d8f9c64/TinyStoriesV2-GPT4-valid.txt"
+      },
+      {
+        "id": "1f7ec2bf2c460cf2cad6c87bc77070114686d6857e3296108d4ddd6e6393361d",
+        "source": "https://huggingface.co/datasets/roneneldan/TinyStories/resolve/f54c09fd23315a6f9c86f9dc80f725de7d8f9c64/TinyStoriesV2-GPT4-valid.txt"
+      },
+      {
+        "id": "2dbafcc6316f981a78a16777f3f166443a13d9403366cfd281a19fc01ac32c34",
+        "source": "https://huggingface.co/datasets/roneneldan/TinyStories/resolve/f54c09fd23315a6f9c86f9dc80f725de7d8f9c64/TinyStoriesV2-GPT4-valid.txt"
+      },
+      {
+        "id": "603221788c8bc2a0c7ea1badf467f152d1d82f5e67d8123e6e852c07248607bc",
+        "source": "https://huggingface.co/datasets/roneneldan/TinyStories/resolve/f54c09fd23315a6f9c86f9dc80f725de7d8f9c64/TinyStoriesV2-GPT4-valid.txt"
+      },
+      {
+        "id": "daf3ee950c350df9728b3a08f31acf0b4b339b8f6c3f13fa45364863fa7f8c5c",
+        "source": "https://huggingface.co/datasets/roneneldan/TinyStories/resolve/f54c09fd23315a6f9c86f9dc80f725de7d8f9c64/TinyStoriesV2-GPT4-valid.txt"
+      },
+      {
+        "id": "3b526bc80abc9ff641d2181dd473a17e8165fa89866a71756afc7c3f7de280b1",
+        "source": "https://huggingface.co/datasets/roneneldan/TinyStories/resolve/f54c09fd23315a6f9c86f9dc80f725de7d8f9c64/TinyStoriesV2-GPT4-valid.txt"
+      },
+      {
+        "id": "b9a39fcbad61742350494be105a61d7a917bfaf2fa3f4e18d0860504b6bb04ab",
+        "source": "https://huggingface.co/datasets/roneneldan/TinyStories/resolve/f54c09fd23315a6f9c86f9dc80f725de7d8f9c64/TinyStoriesV2-GPT4-valid.txt"
+      },
+      {
+        "id": "d763b04067b3ac44ce6e750fb562001c6b0611486a37eb29df123fc75cf13fd1",
+        "source": "https://huggingface.co/datasets/roneneldan/TinyStories/resolve/f54c09fd23315a6f9c86f9dc80f725de7d8f9c64/TinyStoriesV2-GPT4-valid.txt"
+      },
+      {
+        "id": "39745066c9f0bd3c2a87eba80dcc50670c7c7deed54e49e1fd586e9b941f4d12",
+        "source": "https://huggingface.co/datasets/roneneldan/TinyStories/resolve/f54c09fd23315a6f9c86f9dc80f725de7d8f9c64/TinyStoriesV2-GPT4-valid.txt"
+      }
+    ]
+  },
+  "tokenizer_roundtrip": {
+    "source": {
+      "code": {
+        "exact_decodes": 32,
+        "complete_documents": 32,
+        "nonidentical_decodes": [],
+        "input_bytes": 33957,
+        "input_tokens": 14530
+      },
+      "manual": {
+        "exact_decodes": 32,
+        "complete_documents": 32,
+        "nonidentical_decodes": [],
+        "input_bytes": 22823,
+        "input_tokens": 7946
+      },
+      "poetry": {
+        "exact_decodes": 32,
+        "complete_documents": 32,
+        "nonidentical_decodes": [],
+        "input_bytes": 6519,
+        "input_tokens": 5039
+      },
+      "story": {
+        "exact_decodes": 32,
+        "complete_documents": 32,
+        "nonidentical_decodes": [],
+        "input_bytes": 23462,
+        "input_tokens": 5748
+      }
+    },
+    "pythia": {
+      "code": {
+        "exact_decodes": 32,
+        "complete_documents": 32,
+        "nonidentical_decodes": [],
+        "input_bytes": 33957,
+        "input_tokens": 11501
+      },
+      "manual": {
+        "exact_decodes": 32,
+        "complete_documents": 32,
+        "nonidentical_decodes": [],
+        "input_bytes": 22823,
+        "input_tokens": 7745
+      },
+      "poetry": {
+        "exact_decodes": 32,
+        "complete_documents": 32,
+        "nonidentical_decodes": [],
+        "input_bytes": 6519,
+        "input_tokens": 3904
+      },
+      "story": {
+        "exact_decodes": 32,
+        "complete_documents": 32,
+        "nonidentical_decodes": [],
+        "input_bytes": 23462,
+        "input_tokens": 5795
+      }
+    },
+    "smol": {
+      "code": {
+        "exact_decodes": 32,
+        "complete_documents": 32,
+        "nonidentical_decodes": [],
+        "input_bytes": 33957,
+        "input_tokens": 11141
+      },
+      "manual": {
+        "exact_decodes": 32,
+        "complete_documents": 32,
+        "nonidentical_decodes": [],
+        "input_bytes": 22823,
+        "input_tokens": 7953
+      },
+      "poetry": {
+        "exact_decodes": 32,
+        "complete_documents": 32,
+        "nonidentical_decodes": [],
+        "input_bytes": 6519,
+        "input_tokens": 4630
+      },
+      "story": {
+        "exact_decodes": 32,
+        "complete_documents": 32,
+        "nonidentical_decodes": [],
+        "input_bytes": 23462,
+        "input_tokens": 5743
+      }
+    }
+  },
+  "new_checkpoints": {
+    "pythia": {
+      "repo": "EleutherAI/pythia-14m",
+      "revision": "cf967c0a9a04383db6f7b1108d86b2962634b4ac",
+      "weight_file_sha256": "116a02532db461f91386a5b20f942ff2c8d4de7341e21b55caafc3d7b25f49a1",
+      "config_sha256": "f97f966a66c444890ed461fff2a51eefb15d74303df05b948124719f199b0b17",
+      "tokenizer_sha256": "870f4e2baa6b683221fa52004d5d6f40ab8c9d31961617304b78c910c2c3caf2"
+    },
+    "smol": {
+      "repo": "HuggingFaceTB/SmolLM2-135M",
+      "revision": "93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+      "weight_file_sha256": "80521b40281d6ce74e35c9282c22539e75aa0ac8578892b2a59955ef78d55da1",
+      "config_sha256": "1d556eab73b69c7f11f64c557a2f9c6f440bd4c6b89bb2584a6b498c92603843",
+      "tokenizer_sha256": "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c"
+    }
+  }
+}

@@ -1,0 +1,110 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "OperatorEntry": {
+      "description": "一条外部算子声明。",
+      "properties": {
+        "aliases": {
+          "default": [],
+          "description": "测量侧使用的臂名；用于把 `atlas.fitness_test/1` 的臂名解析回算子。 不得与任何算子 id 或其它别名重复，也不得含空白、逗号或加号。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "evidence": {
+          "description": "测量证据；至少一条非空字符串。",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "id": {
+          "description": "稳定 id；不得与内建 id 或任何别名重复，也不得含空白、逗号或加号。",
+          "minLength": 1,
+          "type": "string"
+        },
+        "kind": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/OperatorKind"
+            }
+          ],
+          "description": "算子类型。"
+        },
+        "measured_rank": {
+          "default": null,
+          "description": "已实测容量口径的秩；没有容量测量就省略。",
+          "format": "uint",
+          "minimum": 1.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "target_roles": {
+          "description": "结构上能改的代数角色；支撑算子可以为空。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "evidence",
+        "id",
+        "kind",
+        "target_roles"
+      ],
+      "type": "object"
+    },
+    "OperatorKind": {
+      "description": "算子类型：决定 reach 的哪一层是主口径。",
+      "oneOf": [
+        {
+          "description": "切空间低秩更新（LoRA、向量、软混合）。",
+          "enum": [
+            "tangent"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "支撑改变（n-gram 表、硬 mask、三值编辑）。",
+          "enum": [
+            "support"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "函数类扩张（adapter、第二模型、路由）。",
+          "enum": [
+            "function_class"
+          ],
+          "type": "string"
+        }
+      ]
+    }
+  },
+  "description": "外部算子注册表文件。",
+  "properties": {
+    "operators": {
+      "description": "外部算子条目；不得为空。",
+      "items": {
+        "$ref": "#/definitions/OperatorEntry"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "schema": {
+      "description": "固定为 `atlas.operator_registry/1`。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "operators",
+    "schema"
+  ],
+  "title": "OperatorRegistryFile",
+  "type": "object"
+}

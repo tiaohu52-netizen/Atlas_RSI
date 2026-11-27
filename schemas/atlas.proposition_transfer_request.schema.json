@@ -1,0 +1,36 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "`transfer` 请求：在另一个锚点对象上测量规律的偏差。",
+  "properties": {
+    "anchor": {
+      "description": "迁移锚点对象。",
+      "type": "string"
+    },
+    "measured": {
+      "description": "锚点上测得的值。",
+      "format": "double",
+      "type": "number"
+    },
+    "predicted": {
+      "description": "规律在锚点上预测的值。",
+      "format": "double",
+      "type": "number"
+    },
+    "uncertainty": {
+      "default": null,
+      "description": "偏差的不确定度半宽（可选；缺省 ⇒ 规律不能成为参照）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "anchor",
+    "measured",
+    "predicted"
+  ],
+  "title": "TransferRequest",
+  "type": "object"
+}

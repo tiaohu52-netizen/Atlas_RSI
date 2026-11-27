@@ -1,0 +1,42 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "读数（产物 `atlas.bisim/1`）。",
+  "properties": {
+    "provenance": {
+      "description": "输入来源与级别。"
+    },
+    "reason": {
+      "description": "非 ready 时必填。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "refinement_complexity": {
+      "description": "划分精化复杂度（leading 阶）。",
+      "format": "double",
+      "type": "number"
+    },
+    "schema": {
+      "description": "产物 schema 标识。",
+      "type": "string"
+    },
+    "status": {
+      "description": "`ready` / `missing` / `undetermined` / `needs_backend`。",
+      "type": "string"
+    },
+    "trace_equivalent": {
+      "description": "迹等价判定。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "provenance",
+    "refinement_complexity",
+    "schema",
+    "status",
+    "trace_equivalent"
+  ],
+  "title": "Bisim",
+  "type": "object"
+}

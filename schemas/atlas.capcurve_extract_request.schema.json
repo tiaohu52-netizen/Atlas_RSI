@@ -1,0 +1,31 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "`capcurve.extract` 的调用方声明：日志文本（入口层已读入）+ 声明的 bpw 与产出元数据。",
+  "properties": {
+    "bits_per_weight": {
+      "description": "该档位的 bits-per-weight（日志不含，调用方声明）。",
+      "format": "double",
+      "type": "number"
+    },
+    "log_text": {
+      "description": "eval 日志全文（llama.cpp `chunk / PPL / Δp` 表）。",
+      "type": "string"
+    },
+    "schema": {
+      "description": "契约标识。",
+      "type": "string"
+    },
+    "source": {
+      "description": "来源标注（日志路径 / 账本 key；进产物 provenance）。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "bits_per_weight",
+    "log_text",
+    "schema",
+    "source"
+  ],
+  "title": "ExtractRequest",
+  "type": "object"
+}

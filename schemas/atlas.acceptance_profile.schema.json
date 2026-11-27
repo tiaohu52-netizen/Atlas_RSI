@@ -1,0 +1,67 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "接受率剖面产物（`atlas.acceptance_profile/1`）。",
+  "properties": {
+    "mean_accepted_per_request": {
+      "description": "每请求平均接受 token 数（`overall × K`）。",
+      "format": "double",
+      "type": "number"
+    },
+    "mean_first_reject_depth": {
+      "description": "首个拒绝位置的平均深度（提前拒绝的代价读数）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "n_requests": {
+      "description": "请求数。",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "overall_acceptance": {
+      "description": "总体接受率（接受数 / 总草稿位置数）。",
+      "format": "double",
+      "type": "number"
+    },
+    "per_position_acceptance": {
+      "description": "逐位置平均接受率（按位置聚合）。",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": "array"
+    },
+    "provenance": {
+      "description": "出处。"
+    },
+    "reason": {
+      "description": "非 ready 的原因。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "契约标识。",
+      "type": "string"
+    },
+    "status": {
+      "description": "状态。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "mean_accepted_per_request",
+    "n_requests",
+    "overall_acceptance",
+    "per_position_acceptance",
+    "provenance",
+    "schema",
+    "status"
+  ],
+  "title": "AcceptanceProfile",
+  "type": "object"
+}

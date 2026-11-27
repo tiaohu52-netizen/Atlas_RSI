@@ -1,0 +1,27 @@
+[package]
+name = "atlas-moe"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "MoE 路由负载分布与容量算术：top-k 负载 / 负载统计 / 容量—丢弃曲线 / iid-null 参照 / aux-loss；零模型、零 payload"
+
+# 依赖纪律与其余 K 系列 crate 一致：serde / serde_json / schemars。
+# 数学定义落在公式语言（crates/atlas-formula/formulas/moe.atlas）与本 crate 的纯函数里；
+# 不读任何 router 权重 payload，不加载任何模型，不执行前向。
+[features]
+default = ["schema"]
+schema = ["dep:schemars"]
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+schemars = { workspace = true, optional = true }
+# P0-B 公式单一实现：公式值类型来自公式库，执行与失败映射共用 atlas-compute。
+atlas-compute = { path = "../atlas-compute" }
+atlas-formula = { path = "../atlas-formula" }
+
+[dev-dependencies]
+serde_json = { workspace = true }
+# 公式一致性测试：逐条对照公式行与 Rust 求值器。
+atlas-formula = { path = "../atlas-formula" }

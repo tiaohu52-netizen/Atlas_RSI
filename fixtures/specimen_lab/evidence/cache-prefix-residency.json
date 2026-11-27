@@ -1,0 +1,63 @@
+{
+  "model": "sha256:4ed6435bb5028029051ad11c7b9c55a0fe5be334ae62bdb8f7c006e06dbc80dc",
+  "fit_forwards": 840,
+  "prior_freeze": "sha256:062c6099e0362473625a7235d761392d91b0df3f1f595f23314d7678f67ad60d",
+  "current_freeze": "sha256:4292e9d9220852c2a1eb2dc09cc5a7a8a984ed695e9ded7728c7cf736146aef5",
+  "changed_implementation_paths": [
+    "/variants/0/methods/_forward/sha256"
+  ],
+  "original_fit_table_and_controls_matched": true,
+  "schedules": {
+    "16": {
+      "memory": {
+        "max_prepared_prefixes": 16,
+        "peak_retained_tensor_bytes": 34261632,
+        "scope": "backing storage of prepared prefix KV slots and retained suffix reference logits; excludes model, temporary forwards and report"
+      },
+      "n_forward": 144,
+      "archived_numeric_rows_match": true
+    },
+    "1": {
+      "memory": {
+        "max_prepared_prefixes": 1,
+        "peak_retained_tensor_bytes": 2141352,
+        "scope": "backing storage of prepared prefix KV slots and retained suffix reference logits; excludes model, temporary forwards and report"
+      },
+      "n_forward": 144,
+      "archived_numeric_rows_match": true
+    }
+  },
+  "complete_current_schedule_reports_equal": true,
+  "adaptive_fit_example": {
+    "prefixes": 3,
+    "candidates": 4,
+    "equal_fields": [
+      "controls",
+      "candidates",
+      "search",
+      "selection",
+      "frozen",
+      "experiment_implementation"
+    ],
+    "schedules": {
+      "3": {
+        "memory": {
+          "max_prepared_prefixes": 3,
+          "peak_retained_tensor_bytes": 6424056,
+          "scope": "backing storage of prepared prefix KV slots and retained suffix reference logits; excludes model, temporary forwards and report"
+        },
+        "forwards": 39,
+        "repeated_setup_forwards": 0
+      },
+      "1": {
+        "memory": {
+          "max_prepared_prefixes": 1,
+          "peak_retained_tensor_bytes": 2141352,
+          "scope": "backing storage of prepared prefix KV slots and retained suffix reference logits; excludes model, temporary forwards and report"
+        },
+        "forwards": 84,
+        "repeated_setup_forwards": 45
+      }
+    }
+  }
+}

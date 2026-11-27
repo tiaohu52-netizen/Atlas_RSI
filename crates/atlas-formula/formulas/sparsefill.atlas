@@ -1,0 +1,27 @@
+// 稀疏矩阵消去法与填充（fill-in）的图理论公式（K13 接入）。
+//
+// 这里是**纯公式数据**：2 维网格上嵌套剖分的 fill / 运算量级项与消去树高度写成公式，
+// 由通用求值器执行，Rust 侧没有逐项分支。
+//
+// 单位：所有参数与返回都是无量纲标量（`scalar`）。
+//
+// 与 atlas-sparsefill 的分工：公式行是**闭式登记**；维数/排序策略分派与域外判定都落在
+// `atlas-sparsefill` 的纯函数里。两者在 `atlas-sparsefill` 的 `sparsefill::tests` 里逐条对照。
+//
+// 不在公式语言里的部分（如实登记，不冒充已登记）：
+// - 定理只给**量级**（O(n² log n) 等），**常数未登记**：公式返回的是量级项本身；
+// - 3 维及更高维网格的嵌套剖分律：未登记，crate 产出 `undetermined(dim_not_supported)`；
+// - 具体排序（AMD / 嵌套剖分）的**精确** fill 计数：需要图遍历 ⇒ 在 Rust 里（且本模块只登记量级）；
+// - 域外分支（n < 2 / 未知排序）：由 crate 产出 `undetermined`。
+
+/// 2 维网格 fill 量级项 `n²·log₂ n`（George 1973，常数未登记）。
+formula sparsefill_grid_fill_order(n: scalar) -> scalar = n * n * log(n) / log(2.0)
+
+/// 2 维网格嵌套剖分运算量级项 `n³`。
+formula sparsefill_grid_flops_order(n: scalar) -> scalar = n * n * n
+
+/// 2 维网格朴素消去运算量级项 `n⁴`。
+formula sparsefill_grid_naive_flops_order(n: scalar) -> scalar = n * n * n * n
+
+/// 2 维网格嵌套剖分消去树高度 `log₂ n`（量级项）。
+formula sparsefill_elimination_height(n: scalar) -> scalar = log(n) / log(2.0)
