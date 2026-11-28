@@ -1,11 +1,11 @@
 ---
 name: atlas-research
-description: Authoritative guide for discovering, running, extending, and verifying Atlas (from the active Atlas source root, e.g. Atlas_RSI/) — covering the native CLI groups, MCP server, component catalog and planner, Python Worker, direct model versioning & live/cooperative editing, unified HookBus & DAG/conditional/loop workflows, fictional models / executable specimens (F1-F3 x P0-P4 x V1-V3, unified operators, bridge, Gröbner quotient rings, continuous DAG + affine certification), and soundness gates. Counts are live: query `atlas agent coverage --json`.
+description: Authoritative guide for discovering, running, extending, and verifying Atlas (from the active Atlas source root `$ATLAS_ROOT`) — covering the native CLI groups, MCP server, component catalog and planner, Python Worker, direct model versioning & live/cooperative editing, unified HookBus & DAG/conditional/loop workflows, fictional models / executable specimens (F1-F3 x P0-P4 x V1-V3, unified operators, bridge, Gröbner quotient rings, continuous DAG + affine certification), and soundness gates. Counts are live: query `atlas agent coverage --json`.
 ---
 
 # Atlas Research & Development Skill
 
-> **Active release source tree**: `Atlas_RSI/` (or `$ATLAS_ROOT`). Never write experimental `work/` artifacts, `.venv/`, or build caches into the release repository; direct runtime state to `$ATLAS_WORK`.
+> **Active release source tree**: your `$ATLAS_ROOT` checkout. Never write experimental `work/` artifacts, `.venv/`, or build caches into the release repository; direct runtime state to `$ATLAS_WORK`.
 
 Atlas is a formal language, typed execution substrate, model-editing runtime, and mathematical/empirical laboratory for studying models — **both deployed/arbitrary neural checkpoints and first-class constructive or fitted fictional models (executable specimens)**.
 
@@ -31,7 +31,7 @@ Counts are not copied into this skill. Read the live inventory:
 
 ### Portable Environment Commands
 
-- Set `ATLAS_ROOT` to your Atlas checkout (e.g., `Atlas_RSI/`) and `ATLAS_WORK` to a writable scratch/experiment directory outside the source tree.
+- Set `ATLAS_ROOT` to your Atlas checkout and `ATLAS_WORK` to a writable scratch/experiment directory outside the source tree.
 - Set `ATLAS_PYTHON` (or use `python` / `python3` from your active virtual environment).
 - Inspect runtime & JSON schemas: `atlas agent environment --json`
 - Inspect live operation/formula/Worker/CLI inventory: `atlas agent coverage --json` (or MCP `atlas_catalog` with `{"coverage": true}`).
