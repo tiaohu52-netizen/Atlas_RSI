@@ -53,6 +53,8 @@ class NoAdapterClaims(ValueError):
     def __init__(self, resolution: "SpecResolution"):
         self.resolution = resolution
         super().__init__(resolution.reason)
+        self.hint = ("逐个适配器的拒绝理由在 message 里：换一个能读该工件的写法（前缀），"
+                     "或补上该适配器要的工件；Atlas 不会换个适配器凑合。")
 
 
 class AdapterUnavailable(NoAdapterClaims):
@@ -61,6 +63,64 @@ class AdapterUnavailable(NoAdapterClaims):
     继承 `NoAdapterClaims`：命令入口原来按「没人认领 ⇒ 显式失败」写的
     ``except NoAdapterClaims`` 继续成立，只是失败信息里带着该修什么。
     """
+
+
+
+class UnknownAdapter(ValueError):
+    """按**名字**取适配器，但注册表里没有这个名字。
+
+    这以前是 KeyError：业务状态用异常类型表达，调用方只能靠 except KeyError 猜。
+    改成 Atlas 自己的类型（ValueError 家族），消息仍说清现有适配器与同名适配器
+    的依赖故障。
+    """
+
+    def __init__(self, name: str, available: List[str], note: str = ""):
+        self.name = str(name)
+        self.available = list(available)
+        self.note = str(note)
+        super().__init__("没有适配器 %r（现有: %s）%s"
+                         % (self.name, ", ".join(sorted(self.available)), self.note))
+
+
+def _refusal_table(spec: str) -> List[Dict[str, Any]]:
+    """查过的每个适配器 + 它**为什么没认领**这条 spec（逐条理由，不是前缀清单）。
+
+    claimed 说的是「这个适配器认没认」（布尔事实）；refusal 是没认时**它自己
+    说的**理由。依赖坏了的适配器**不能**据此判「没人认领」——它的 claimed 只
+    按前缀静态推导，裸工件它没查过。
+    """
+    rows: List[Dict[str, Any]] = []
+    for row in _claim_table():
+        entry = dict(row)
+        name = str(entry.get("adapter"))
+        adapter = _REG.get(name)
+        if adapter is not None:
+            claimed = adapter.claims(spec) is not None
+            entry["claimed"] = claimed
+            if not claimed:
+                entry["refusal"] = adapter.refusal_reason(spec)
+        else:
+            claimed = None
+            for record in unavailable():
+                if record.adapter == name:
+                    claimed = record.claims(spec) is not None
+                    break
+            entry["claimed"] = claimed
+            if not claimed:
+                entry["refusal"] = ("依赖导入失败，没能查这条 spec"
+                                    "（不能据此判定「没人认领」）")
+        rows.append(entry)
+    rows.sort(key=lambda c: str(c.get("adapter")))
+    return rows
+
+
+def _refusal_label(row: Dict[str, Any]) -> str:
+    """一条适配器拒绝理由的人话（可用/不可用分开说；没认领的带它自己的理由）。"""
+    label = _claim_label(row)
+    reason = str(row.get("refusal") or "")
+    if not reason:
+        return label
+    return label + " ⇒ " + reason
 
 
 @dataclass(frozen=True)
@@ -348,7 +408,7 @@ def get(name: str) -> ModelAdapter:
         if blocked:
             note = ("（注意：同名适配器在本机**依赖导入失败**，不是没有：%s）"
                     % "; ".join("%s: %s" % (r.module, r.error) for r in blocked))
-        raise KeyError("没有适配器 %r（现有: %s）%s" % (name, ", ".join(sorted(_REG)), note))
+        raise UnknownAdapter(name, list(_REG), note)
     return _REG[name]
 
 
@@ -509,30 +569,79 @@ def adapter_for(spec: str) -> SpecResolution:
             % (s, record.adapter, scheme or "(裸位置)", location, record.module,
                record.error_type, record.error, record.hint()),
             unavailable_adapters=(record.to_dict(),))
-    table = _claim_table()
+    table = _refusal_table(s)
     return SpecResolution(
         NO_ADAPTER, s, None, "", "", tuple(table),
-        "没有适配器认领 spec %r；查过：%s。裸位置必须是某个适配器能读取的工件"
-        "。%s"
-        % (s, "; ".join(_claim_label(c) for c in table),
+        "没有适配器认领 spec %r；逐个适配器的拒绝理由：%s。裸位置必须是某个适配器"
+        "能读取的工件。%s"
+        % (s, "; ".join(_refusal_label(c) for c in table),
            _unreadable_artifact_note(table)))
 
 
 def resolve(spec: str) -> ModelAdapter:
     """按 spec 找出适配器（`adapter_for` 的取适配器简写；无人认领 ⇒ KeyError）。
 
-    依赖导入失败（``unavailable``）同样 KeyError——reason 里说的是该修什么，
+    依赖导入失败（``unavailable``）同样显式失败（AdapterUnavailable，它是 NoAdapterClaims 的子类）——reason 里说的是该修什么，
     **不会**偷偷落到另一个适配器上。
     """
     res = adapter_for(spec)
     if not res.resolved:
-        raise KeyError(res.reason)
+        res.require()      # 没人认领 ⇒ NoAdapterClaims；依赖坏了 ⇒ AdapterUnavailable
     return res.adapter
 
 
 def location(spec: str) -> str:
     """spec 的装载位置；解析规则全部在 `adapter_for`（唯一的 spec 解读处）。"""
     return adapter_for(spec).require().location
+
+
+def compose(adapter: str, location: str) -> str:
+    """构造 spec 的**唯一入口**：该适配器自己声明的写法 + 位置。
+
+    与拆解侧 ``spec.split_scheme()`` 对称：拆解只认适配器**声明过**的写法
+    （``claim()``），构造也只许用适配器**自己声明**的写法（``kinds[0]``）——
+    任何模块都不许再抄一份前缀字面量（判据见
+    ``integration/tests/test_spec_parsing_single_source.py``）。
+
+    适配器依赖导入失败（``unavailable``）时仍按它**自己声明**的 kinds 构造
+    （声明来自静态源码读取，与运行时同一个来源），**不换成别的写法**；
+    没有这个名字的适配器 ⇒ ``UnknownAdapter``（不静默兜底成别的 scheme）。
+    """
+    _ensure()
+    name = str(adapter)
+    registered = _REG.get(name)
+    if registered is not None:
+        kinds = tuple(getattr(registered, "kinds", ()) or ())
+    else:
+        blocked = [r for r in unavailable() if r.adapter == name]
+        if not blocked:
+            raise UnknownAdapter(name, list(_REG))
+        kinds = tuple(blocked[0].kinds or ())
+    if not kinds:
+        raise ValueError("适配器 %r 没有声明任何写法（kinds 为空），不能构造 spec" % name)
+    return str(kinds[0]) + str(location)
+
+
+def declared_location(adapter: str, spec: str) -> str:
+    """拆解侧的唯一入口：按该适配器**自己声明的主写法**剥前缀。
+
+    与构造侧 `compose()` 对称：构造只许用适配器声明的主写法（`kinds[0]`），
+    拆解也只剥那一个前缀——**不剥该适配器声明的全部 kinds**。`hf` 声明
+    `("hf:", "hfcfg:")`，但主写法只有 `"hf:"`：`spec.removeprefix(kinds[0])`
+    对 `hfcfg:/x` 不剥前缀，这里与它**逐位等价**，不改变行为。
+
+    裸位置原样返回；不探测工件、不猜位置。
+
+    scheme 来源是适配器**自己声明**的 kinds[0]：已注册读 `adapter.kinds`，
+    依赖缺失读 `unavailable()` 里静态解析出的 kinds（**不 import** 依赖）。
+    主写法由构造侧唯一入口 `compose(adapter, "")` 给出——拆解与构造共用同一份
+    kinds 来源，不会各抄一份前缀字面量。
+
+    没有这个名字的适配器 ⇒ `UnknownAdapter`；kinds 为空 ⇒ `ValueError`
+    （不折成空串：空前缀会静默吞掉一切）。
+    """
+    primary = compose(str(adapter), "")
+    return str(spec).removeprefix(primary)
 
 
 def load(spec: str, device: str = "cpu", **kw) -> Loaded:

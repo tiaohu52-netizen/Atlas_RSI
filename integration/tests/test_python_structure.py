@@ -11,7 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 MAX_LINES = 800
-ROOTS = ("crates", "atlas_runtime", "python")
+ROOTS = ("crates", "atlas_runtime", "python", "scripts")
 SUFFIXES = (".py", ".rs")
 EXCLUDED_DIRS = {"__pycache__", ".pytest_cache", "target", ".git", "node_modules"}
 

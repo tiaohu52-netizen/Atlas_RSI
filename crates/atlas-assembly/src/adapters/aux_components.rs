@@ -347,7 +347,7 @@ impl ComponentAdapter for RoutestatComponents {
                         }
                     },
                 };
-                atlas_routestat::report(&snapshot)
+                atlas_routestat::evaluate_report(&snapshot)
                     .map_err(|error| {
                         failure(
                             operation,

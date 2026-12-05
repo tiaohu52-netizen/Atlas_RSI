@@ -1,7 +1,7 @@
 """Construct a fiction whose architecture knobs are continuous, and prove it contains the binary one.
 
 Run from the repository root:
-    python -m examples.graded_architectures work/graded-architectures-20261125/models --steps 300
+    python -m examples.graded_architectures "$ATLAS_WORK/graded-architectures-20261125/models" --steps 300
 The previous family (`examples/experimental_architectures.py`) declared its switches as int64, so
 atlas_runtime/specimens/surfaces.py recorded every axis as two-level and the Lipschitz recursion was left with a
 constant objective. Here the knobs are float64, which makes each knob axis continuous by the runtime's own rule

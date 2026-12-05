@@ -27,6 +27,7 @@ pub const SCHEMA_ROUTING_REROUTE_FORECAST: &str = "atlas.routing_reroute_forecas
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct CooperativePrior {
+    /// Prior kind tag; validated to `prefer_root_then_seeded_routes`.
     pub kind: String,
     /// Preferred root operation, not a payable credit, a numeric constant, or a fallback.
     pub operation: String,
@@ -38,17 +39,24 @@ pub struct CooperativePrior {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct CooperativeConfig {
+    /// Solve budget forwarded to every projected cooperation request.
     pub max_solves: usize,
+    /// Route budget forwarded to every projected cooperation request.
     pub max_routes: usize,
+    /// Catalog operations excluded from every request; entries unique and non-empty.
     #[serde(default)]
     pub omit_operations: Vec<String>,
+    /// Preregistered tie preference shared by all cases.
     pub prior: CooperativePrior,
 }
 
+/// One routing case's archived cooperation report.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct CaseCooperation {
+    /// Lab case identifier the report belongs to.
     pub case_id: String,
+    /// The archived catalog report for this case.
     pub report: CooperationReport,
 }
 
@@ -56,7 +64,9 @@ pub struct CaseCooperation {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct CooperativePanel {
+    /// Search limits and prior shared by every case.
     pub config: CooperativeConfig,
+    /// One report per routing case; exactly one entry for each case id.
     pub cases: Vec<CaseCooperation>,
 }
 

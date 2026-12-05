@@ -23,6 +23,7 @@ pub(super) const REROUTE_TARGET: &str = "reroute_contribution";
 /// Request-only model premises. There is no final forward, four-arm residual or answer here.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 pub struct RoutingFactors {
+    /// Schema identifier; fixed to `SCHEMA_ROUTING_FACTORS`.
     pub schema: String,
     /// Physical condition digest; revision labels are not independent samples.
     pub subject: String,
@@ -37,13 +38,19 @@ pub struct RoutingFactors {
 /// One input and both revisions of the parameter fixture. No implicit model defaults.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 pub struct RoutingCase {
+    /// Scalar input entering both calls.
     pub input: f64,
+    /// Shared parameter `w` read by both calls.
     pub shared_weight: f64,
     /// Additive physical edit; copied to each edited slot when unrolled.
     pub weight_delta: f64,
+    /// Expert coefficients, `[below threshold, at or above threshold]`.
     pub expert_weights: [f64; 2],
+    /// Comparison threshold on `w` that selects the expert.
     pub threshold: f64,
+    /// Revision label of the unedited fixture; not part of the condition digest.
     pub base_version: u64,
+    /// Revision label of the edited fixture; not part of the condition digest.
     pub edited_version: u64,
     /// Absolute tolerance for the composition verdict, not for the gate or predictions.
     pub tolerance: f64,
@@ -53,19 +60,28 @@ pub struct RoutingCase {
 /// even when its decision is overridden; `output` is the executed expert's output.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 pub struct RoutingRound {
+    /// Physical parameter index within this run; 0 is the first call's copy.
     pub slot: usize,
+    /// Revision label of the parameter slot executed in this round.
     pub version: u64,
+    /// `w` value read in this round, after any edit.
     pub weight: f64,
+    /// Scalar input entering this round.
     pub input: f64,
+    /// Expert chosen by the gate before any clamp.
     pub natural_expert: usize,
+    /// Expert actually executed; differs from `natural_expert` only under a clamp.
     pub executed_expert: usize,
+    /// Executed expert's output, `(w + expert_weight) * input`.
     pub output: f64,
 }
 
+/// One two-call execution of the recurrence.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 pub struct RoutingRun {
     /// `None` means both gates are natural. A clamp only affects the second call.
     pub fixed_second_expert: Option<usize>,
+    /// The two calls in order; `rounds[1].output` is the run's output.
     pub rounds: [RoutingRound; 2],
 }
 
@@ -79,9 +95,13 @@ impl RoutingRun {
 /// second expert actually selected by the unedited, natural run, never its output.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 pub struct RoutingArms {
+    /// Unedited copies with the second-call expert clamped.
     pub unedited_fixed: RoutingRun,
+    /// First copy edited, second-call expert clamped.
     pub edited_fixed: RoutingRun,
+    /// Both copies unedited, natural gates.
     pub unedited_natural: RoutingRun,
+    /// First copy edited, natural gates.
     pub edited_natural: RoutingRun,
 }
 
@@ -90,15 +110,21 @@ pub struct RoutingArms {
 pub struct RoutingReading {
     /// Scope of the evidence when the reading is detached from this module.
     pub scope: String,
+    /// The case this reading observes.
     pub request: RoutingCase,
+    /// Shared-parameter run without the edit.
     pub parent_baseline: RoutingRun,
+    /// Shared-parameter run with the edit applied to both calls.
     pub parent_edited: RoutingRun,
+    /// The four unrolled arms the interaction is computed from.
     pub arms: RoutingArms,
     /// A fresh forward with the edit applied to *both* derived copies.
     pub synchronized_copies: RoutingRun,
     /// All three deltas are final natural-route outputs minus their own unedited baseline.
     pub physical_edit_delta: f64,
+    /// Final output of `edited_natural` minus that of `unedited_natural`.
     pub first_copy_delta: f64,
+    /// Final output with the edit applied to both copies minus the natural unedited baseline.
     pub synchronized_delta: f64,
     /// Post-execution, signed difference-in-differences; not an input to any forecast.
     pub interaction: CompositionReading,

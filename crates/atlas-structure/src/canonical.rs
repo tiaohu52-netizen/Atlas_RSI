@@ -51,7 +51,12 @@ pub enum CompareStatus {
 #[serde(rename_all = "snake_case")]
 pub enum CanonicalError {
     /// 某个输入引用不存在的节点。
-    MissingInput { node: String, input: String },
+    MissingInput {
+        /// 输入列表里引用了不存在节点的那个节点。
+        node: String,
+        /// 被引用但图中不存在的节点 id。
+        input: String,
+    },
     /// 图包含环。
     Cycle,
     /// 拓扑候选枚举预算耗尽。

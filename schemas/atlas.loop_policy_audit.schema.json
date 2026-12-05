@@ -2,41 +2,50 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "definitions": {
     "Comparison": {
+      "description": "Paired comparison of one program against the reference over the same examples.",
       "properties": {
         "censored": {
+          "description": "Examples whose generation did not end and therefore could not be scored.",
           "format": "uint",
           "minimum": 0.0,
           "type": "integer"
         },
         "correct": {
+          "description": "Examples the compared program answered correctly.",
           "format": "uint",
           "minimum": 0.0,
           "type": "integer"
         },
         "end_to_end_speed_ratio": {
+          "description": "Reference wall time divided by the compared program's wall time.",
           "format": "double",
           "type": "number"
         },
         "exact_paired_p": {
+          "description": "Exact two-sided sign-test probability of the win and loss counts.",
           "format": "double",
           "type": "number"
         },
         "n": {
+          "description": "Number of paired examples compared.",
           "format": "uint",
           "minimum": 0.0,
           "type": "integer"
         },
         "new_correct": {
+          "description": "Examples only the compared program answered correctly.",
           "format": "uint",
           "minimum": 0.0,
           "type": "integer"
         },
         "new_failures": {
+          "description": "Examples only the reference answered correctly.",
           "format": "uint",
           "minimum": 0.0,
           "type": "integer"
         },
         "reference_correct": {
+          "description": "Examples the reference answered correctly.",
           "format": "uint",
           "minimum": 0.0,
           "type": "integer"
@@ -55,26 +64,33 @@
       "type": "object"
     },
     "Execution": {
+      "description": "One execution of one program on one paired example.",
       "properties": {
         "correct": {
+          "description": "Whether the answer matched the expected result of the task.",
           "type": "boolean"
         },
         "count": {
+          "description": "Visit count the execution ran.",
           "format": "uint",
           "minimum": 0.0,
           "type": "integer"
         },
         "ended": {
+          "description": "Whether generation reached the model's stop condition instead of the token cap.",
           "type": "boolean"
         },
         "seconds": {
+          "description": "Wall time the answer took, in seconds.",
           "format": "double",
           "type": "number"
         },
         "text": {
+          "description": "Answer text as emitted, before any normalisation.",
           "type": "string"
         },
         "tokens": {
+          "description": "Emitted token ids in emission order.",
           "items": {
             "format": "uint64",
             "minimum": 0.0,
@@ -94,17 +110,21 @@
       "type": "object"
     },
     "Identity": {
+      "description": "Model, implementation and execution plans that every measurement of this policy was produced under.",
       "properties": {
         "adapter_fingerprint": {
+          "description": "Fingerprint of the adapter loaded with the model; absent when the model runs unadapted.",
           "type": [
             "string",
             "null"
           ]
         },
         "implementation": {
+          "description": "Name of the loop implementation under test.",
           "type": "string"
         },
         "model": {
+          "description": "Model identifier the measurements were produced on.",
           "type": "string"
         },
         "plans": {
@@ -116,6 +136,7 @@
             },
             "type": "array"
           },
+          "description": "Execution plan per generated-token count, keyed by that count as a string and holding the token-id sequence.",
           "type": "object"
         }
       },
@@ -127,20 +148,25 @@
       "type": "object"
     },
     "PairedExample": {
+      "description": "One example with every program's execution measured on it, so the comparisons stay paired.",
       "properties": {
         "answers": {
+          "description": "Answer texts the example accepts, in declared order.",
           "items": {
             "type": "string"
           },
           "type": "array"
         },
         "group": {
+          "description": "Grouping key used for the subgroup comparisons.",
           "type": "string"
         },
         "id": {
+          "description": "Example identity, unique within the audit.",
           "type": "string"
         },
         "order": {
+          "description": "Program names in execution order; the set must equal the measured programs.",
           "items": {
             "type": "string"
           },
@@ -150,9 +176,11 @@
           "additionalProperties": {
             "$ref": "#/definitions/Execution"
           },
+          "description": "Execution per program name.",
           "type": "object"
         },
         "source": {
+          "description": "Source the example was drawn from.",
           "type": "string"
         }
       },
@@ -167,11 +195,15 @@
       "type": "object"
     }
   },
+  "description": "Paired audit of the selected policy, with every comparison the decision was taken from.",
   "properties": {
     "cases_digest": {
+      "description": "Digest of the example set the audit was run on.",
       "type": "string"
     },
-    "compiler": true,
+    "compiler": {
+      "description": "Declared compiler settings the programs were produced with."
+    },
     "groups": {
       "additionalProperties": {
         "additionalProperties": {
@@ -179,58 +211,79 @@
         },
         "type": "object"
       },
+      "description": "Comparison per subgroup and per program.",
       "type": "object"
     },
     "identity": {
-      "$ref": "#/definitions/Identity"
+      "allOf": [
+        {
+          "$ref": "#/definitions/Identity"
+        }
+      ],
+      "description": "Model, implementation and plans the audit was run under."
     },
     "max_new_failures": {
+      "description": "Largest number of new failures the sample gate allows.",
       "format": "uint",
       "minimum": 0.0,
       "type": "integer"
     },
     "min_correct_gain": {
+      "description": "Smallest correct-minus-new-failures margin the sample gate requires.",
       "format": "uint",
       "minimum": 0.0,
       "type": "integer"
     },
     "n_forward": {
+      "description": "Forward passes charged to the audit.",
       "format": "uint",
       "minimum": 0.0,
       "type": "integer"
     },
     "policy_digest": {
+      "description": "Digest of the policy under audit.",
       "type": "string"
     },
     "programs": {
       "additionalProperties": {
         "type": "string"
       },
+      "description": "Digest per measured program name; must contain stock, builtin and expanded.",
       "type": "object"
     },
     "rows": {
+      "description": "One paired example per row.",
       "items": {
         "$ref": "#/definitions/PairedExample"
       },
       "type": "array"
     },
     "sample_gate_passed": {
+      "description": "Whether the expanded arm cleared the sample gate.",
       "type": "boolean"
     },
     "schema": {
+      "description": "Schema id this audit is written under; equals AUDIT.",
       "type": "string"
     },
     "scope": {
+      "description": "Scope the audit was run at.",
       "type": "string"
     },
     "versus_stock": {
       "additionalProperties": {
         "$ref": "#/definitions/Comparison"
       },
+      "description": "Comparison per program against the stock loop.",
       "type": "object"
     },
     "versus_without_new_formulas": {
-      "$ref": "#/definitions/Comparison"
+      "allOf": [
+        {
+          "$ref": "#/definitions/Comparison"
+        }
+      ],
+      "description": "Ablation of the expanded arm against the builtin arm, leaving the new formulas as the only difference."
     }
   },
   "required": [

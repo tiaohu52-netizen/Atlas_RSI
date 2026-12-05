@@ -32,6 +32,10 @@ class SpecParsingSingleSourceTest(unittest.TestCase):
         patterns = [re.compile(r"startswith\(\s*['\"]%s['\"]" % re.escape(s))
                     for s in schemes]
         patterns += [re.compile(r"['\"]%s['\"]\s*\+" % re.escape(s)) for s in schemes]
+        # 拆解形态：用**声明过的写法字面量**去切 spec。只认字面量——与 spec 无关的
+        # 字符串切分（路径、日志、摘要前缀）不是 spec 拆解，不该被这个判据看见。
+        patterns += [re.compile(r"(?:removeprefix|lstrip|partition|split)\(\s*['\"]%s['\"]"
+                                % re.escape(s)) for s in schemes]
         offenders: list[str] = []
         for dirname in SOURCE_DIRS:
             base = ROOT / dirname

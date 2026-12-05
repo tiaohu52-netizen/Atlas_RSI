@@ -1,7 +1,7 @@
 """Measure what the Lipschitz recursion can actually say on binary knobs versus graded knobs.
 
 Run from the repository root:
-    python -m examples.audit_graded_envelope --binary work/experimental-architectures-20261125 --graded work/graded-architectures-20261125
+    python -m examples.audit_graded_envelope --binary "$ATLAS_WORK/experimental-architectures-20261125" --graded "$ATLAS_WORK/graded-architectures-20261125"
 Both families were studied with the same tool and a comparable call budget. The difference is the domain:
 the first declares int64 switches, so its recorded coordinates only ever take two levels and the sup-norm
 distance between distinct points is the constant 1; the second declares float64 knobs, so distance varies.

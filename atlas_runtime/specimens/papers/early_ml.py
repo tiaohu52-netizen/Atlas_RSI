@@ -228,9 +228,15 @@ def run_g1_1_triplet() -> Dict[str, Any]:
         pos_error=0.0 if pos_ok else 1.0,
         pos_tolerance=1e-6,
         neg_status=neg_res["status"],
-        placebo_kind="V1",
+        placebo_kind="V3",
         placebo_effect=decoy_weight,
         placebo_tolerance=1e-9,
+        placebo_tolerance_source=(
+            "the decoy column of the design matrix is identically zero, so the perceptron update "
+            "never touches that weight and it stays at its zero initialisation; the float64 floor "
+            "of an O(1) weight sum is 2.22e-16 and a decoy that carried signal would move the "
+            "weight by O(1) -- 1e9 times this tolerance"
+        ),
         reuse_ok=reuse_ok,
         precision_level="P0",
         details={"pos": pos_res, "neg": neg_res, "placebo_v1": v1_res, "reuse_degree2_xor": reuse_xor},
@@ -404,7 +410,12 @@ def run_g2_1_triplet() -> Dict[str, Any]:
         placebo_kind="V3",
         placebo_effect=excess_accuracy,
         placebo_tolerance=0.12,
-        placebo_status="ready" if excess_accuracy <= 0.12 else "rejected",
+        placebo_tolerance_source=(
+            "the placebo labels are independent fair coins, so the excess accuracy over chance is a "
+            "binomial statistic: with 250 draws the standard error at p=0.5 is 0.5/sqrt(250)=0.0316 "
+            "and the observed 0.06 is 1.9 standard errors; 0.12 (3.8 standard errors) is the declared "
+            "resolution, and a placebo that learned the target would beat chance by O(1)"
+        ),
         reuse_ok=(reuse_res["status"] == "ready" and reuse_res["pac_certified"] is True),
         precision_level="P1",
         details={"pos": {**pos_res, "true_risk": true_risk, "generalization_gap": pos_gap}, "neg": neg_res, "placebo_v3": v3_res, "reuse": reuse_res},

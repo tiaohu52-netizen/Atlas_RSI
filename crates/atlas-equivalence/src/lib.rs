@@ -9,7 +9,9 @@
 //!   [`schema::SCHEMA_METAMORPHIC_COVERAGE`]（读数产物，L2）；
 //! - 两个 estimator 名：`divergence_metric`（与 `explore.delta` 的 `first_order_difference` 不混）、
 //!   `divergence_bootstrap`（与 `numeric_reduction`（K0）、统计类不混；建边四条件之 4）；
-//! - 闭式量登记在 `crates/atlas-formula/formulas/equivalence.atlas`。
+//! - 闭式量（前向分歧 / 前向误差 / 覆盖比）由 `crates/atlas-formula/formulas/equivalence.atlas`
+//!   定义，生产路径经 `atlas_compute::eval_scalar` 求值；后向残差 / 归因 / bootstrap /
+//!   符号检验是本 crate 的判据与循环，不在公式语言里。
 //!
 //! # 零模型、零 payload
 //!

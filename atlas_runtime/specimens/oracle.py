@@ -221,7 +221,12 @@ def propagate(surface, compiled, sequence, limits):
             cells = [[_instantiate(templates[output], mask, cells, limits)
                       for output in range(surface.width)]
                      for mask in range(surface.points)]
-            biggest = max((len(cell) for row in cells for cell in row), default=0)
+            counts = [len(cell) for row in cells for cell in row]
+            if not counts:
+                raise ValueError(
+                    "no surface cells to measure: the largest term count is unknown, not zero"
+                )
+            biggest = max(counts)
             trace.append(dict(operator=name, iteration=iteration, max_terms_per_cell=biggest))
             if biggest > limits["max_terms"]:
                 raise BudgetExceeded("max_terms", biggest, limits["max_terms"])

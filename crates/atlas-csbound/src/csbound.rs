@@ -79,7 +79,7 @@ pub struct CsBound {
     /// 输入来源与级别。
     pub provenance: Value,
 }
-/// 互相干恢复界 `(1+1/μ)/2`：数学定义唯一来源是公式 `csbound_coherence`，生产路径经求值器取值。
+/// 互相干恢复界 `(1+1/μ)/2`：数学定义唯一来源是公式 `csrec_l0_uniqueness_bound`（`csbound_coherence` 是到它的显式引用），生产路径经求值器取值。
 pub fn coherence_bound(mu: f64) -> Result<f64, CsBoundError> {
     if !(mu > 0.0) || !mu.is_finite() {
         return Err(CsBoundError::undetermined("mu_invalid: μ 必须为正有限"));

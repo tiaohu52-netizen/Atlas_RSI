@@ -7,6 +7,9 @@ mod tests;
 mod tracks;
 mod writes;
 
+#[cfg(test)]
+mod contract;
+
 use crate::state::{View, ViewState};
 
 pub type Color = u32; // 0xRRGGBB

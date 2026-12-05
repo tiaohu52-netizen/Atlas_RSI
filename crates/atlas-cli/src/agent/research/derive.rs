@@ -48,7 +48,11 @@ pub(in crate::agent) fn plan(req: &Request, task_root:&std::path::Path) -> Resul
     let workspace = req.workspace.as_ref().map_or_else(
         || super::super::workspace_path(&cwd), |path| cwd.join(path)
     );
-    let (catalog, _) = crate::catalog::discover()?;
+    // The catalog base is the request's workspace, so a relative ATLAS_MATH_METHODS /
+    // ATLAS_COMPOSITIONS path names the same file the task runner will use
+    // (agent::task::env_path) and the Python derive worker will read
+    // (cwd=catalog_workspace), instead of the process working directory.
+    let (catalog, _, _) = crate::catalog::discover_in(&workspace)?;
     let eligible = atlas_assembly::cooperate::eligible_operations(&catalog)
         .map_err(super::super::task::runtime)?;
     let mut request = json!({

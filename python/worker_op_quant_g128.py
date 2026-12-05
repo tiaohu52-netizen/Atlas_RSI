@@ -2,8 +2,14 @@
 
 from atlas_runtime.contract.generated import schema_id
 
+operation_description = "已发布 group-128 int8 探针请求的兼容入口：在常驻 BF16 程序上按声明分组改写权重，与未改动的父模型在同一批冻结 token 上比外部参考 NLL 与完整 logits。"
+operation_when_not = "它与 weight_quant_probe 走同一个探针实现，group-128 只是请求约定：分组宽度实际由协议里的声明给出，声明与 format 不一致直接报错；它不出时延结论，写 sidecar checkpoint 用 quant_export。"
+
 operation_effect = "read"
 operation_ports = {"output": schema_id("weight_quant_probe")}
+operation_goals = [
+   "在常驻循环模型上做 group-128 int8 探针", "128 分组整数量化探针", "run a group 128 int8 probe on a resident loop model",
+   "weight quantization probe with group 128", "group-128 int8 探针"]
 operation_required = ["study", "protocol"]
 
 

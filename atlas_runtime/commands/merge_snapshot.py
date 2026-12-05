@@ -8,7 +8,7 @@
 
 **本模块不是第二进程入口**（设计 §3.2 PY-8：Python 只有一个进程入口 = worker，由 ``atlas`` 调起）：
 不解析 argv、没有 argparse。
-这是**执行类**命令的函数形态（typed 入参 + 可调用函数）：命令行表面属于唯一的 ``atlas`` 二进制，落地形态是 worker op（``atlas`` ⇒ ``python/atlas_worker.py``）；待迁 op 清单见 ``work/ir_python_standard_20261101/retired/MANIFEST.md``。
+这是**执行类**命令的函数形态（typed 入参 + 可调用函数）：命令行表面属于唯一的 ``atlas`` 二进制，落地形态是 worker op（``atlas`` ⇒ ``python/atlas_worker.py``）。
 调用形态：``main(MergeSnapshotArgs(...)) -> int``（int 是退出码语义：0 成功 / 非 0 明确失败）。
 """
 from __future__ import annotations
@@ -50,7 +50,9 @@ def main(a: MergeSnapshotArgs) -> int:
             print("[merge] 目标已有 %d 个 bundle，一并保留" % len(old.bundles))
             srcs.insert(0, a.out)
         except Exception as e:
-            print("[merge] 目标旧快照读不了（忽略）：%s" % e)
+            # 读不出旧快照时继续合并会把已有 bundle 丢掉：中止，原目录保持不动。
+            print("[merge] 目标旧快照读不了：%s" % e, file=sys.stderr)
+            return 2
     for src in srcs:
         s = Snapshot.load(src)
         source_model[os.path.basename(src.rstrip("/"))] = s.model
@@ -69,7 +71,6 @@ def main(a: MergeSnapshotArgs) -> int:
                    # 合并这一层不判定「这是哪一族、是真模型还是夹具」——那是产出这些
                    # bundle 的那一次运行声明的事，这里原样带过来。
                    "source_model": source_model}
-    man = snap.save()
     if a.decl:
         shutil.copyfile(a.decl, os.path.join(a.out, "declaration.json"))
         with open(a.decl, "r", encoding="utf-8") as fh:
@@ -77,12 +78,10 @@ def main(a: MergeSnapshotArgs) -> int:
         snap.model["name"] = d.get("name") or snap.model["name"]
         snap.model["n_layers"] = d.get("n_layers")
         snap.model["n_params"] = (d.get("capabilities") or {}).get("n_params")
-        with open(man, "w", encoding="utf-8") as fh:
-            json.dump({"schema": snap.SCHEMA, "snapshot_id": snap.snapshot_id,
-                       "created": snap.created, "model": snap.model,
-                       "n_bundles": len(snap.bundles),
-                       "bundles": sorted(snap.bundles.keys())}, fh, ensure_ascii=False, indent=1)
         print("[merge] 声明：%s（%d 层）" % (a.decl, d.get("n_layers")))
+    # 清单由 save() 写（PROTOCOL §2 的 {key: digest} 映射）：
+    # 这里不再手写一份 —— 手写的那份是 v1 的键数组，等于「盖着 v2 的名写 v1 的形状」。
+    man = snap.save()
     print("[merge] 共 %d 个 bundle ⇒ %s" % (total, man))
     print("[merge] bundle: %s" % ", ".join(sorted(snap.bundles.keys())))
     return 0

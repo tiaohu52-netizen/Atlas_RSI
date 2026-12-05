@@ -237,8 +237,10 @@ pub(crate) fn cmd_report(argv: &[String]) -> Result<(), Fault> {
     let args = Args::parse(argv, &[])?;
     let id = args.at(0, "快照 id")?;
     let store = open_store(args.flag("store"))?;
+    // 清单按 schema 决定迁移路径（PROTOCOL §2）：v1 的键数组在这里迁移成
+    // {key: digest} 映射，读不出量时是**报错**，不是「没有量可报」。
     let manifest = store
-        .read_manifest_json(id)
+        .read_manifest_migrated(id)
         .map_err(|err| Fault::Runtime(format!("读快照 {id} 失败：{err}")))?;
 
     println!("【结构】");
@@ -273,9 +275,19 @@ pub(crate) fn cmd_report(argv: &[String]) -> Result<(), Fault> {
 
     let bundles = match manifest.get("bundles") {
         Some(Value::Object(map)) => map.clone(),
-        _ => {
-            println!("(这个快照的清单里没有 bundles 映射 ⇒ 没有量可报)");
-            return Ok(());
+        Some(other) => {
+            // 形状与声明的版本对不上 ⇒ 点名报错。
+            // 一个装满读数的快照被报成「没有量」并退出 0，比报错更坏：
+            // 缺失不折叠（PROTOCOL §3）。
+            return Err(Fault::Runtime(format!(
+                "快照 {id} 的清单 bundles 不是 {{key: digest}} 映射（实际是 {}）⇒ 格式版本与形状不符；不按「没有量可报」处理",
+                crate::commands::json_kind(other)
+            )));
+        }
+        None => {
+            return Err(Fault::Runtime(format!(
+                "快照 {id} 的清单没有 bundles 字段 ⇒ 格式版本与形状不符；不按「没有量可报」处理"
+            )));
         }
     };
 
@@ -287,7 +299,9 @@ pub(crate) fn cmd_report(argv: &[String]) -> Result<(), Fault> {
         let sidecar = match store.get_sidecar_json(&Digest(digest.to_string())) {
             Ok(v) => v,
             Err(err) => {
-                eprintln!("[缺失] {key}: {err}");
+                eprintln!(
+                    "missing edge: snapshot {id} reaches {key}（sidecar {digest} 读不到）：{err}"
+                );
                 missing += 1;
                 continue;
             }

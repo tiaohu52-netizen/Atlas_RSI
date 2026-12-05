@@ -21,7 +21,13 @@ from atlas_runtime import adapters as AD
 from atlas_runtime.expert_schedule import layer_stack
 from worker_protocol import digest_json
 
+operation_description = "在多 expert 调度栈下跑真实思考预算的贪心生成，交出逐臂逐样本的生成 token。"
+operation_when_not = "它是生成面不是损失面：只要 teacher-forced 损失用 expert_schedule；调度序列里带 input_scale 会被拒绝，跨步 KV 口径就变了。"
+
 operation_effect = "write"
+operation_goals = [
+   "多 expert 调度栈下的真实思考预算贪心生成", "调度生成读数", "greedy generation under multi expert schedule stacks",
+   "generate tokens with scheduled experts and KV slots", "调度栈贪心生成"]
 operation_port_gap = "Generation returns per-arm and per-case records and a caller-named evidence file."
 
 

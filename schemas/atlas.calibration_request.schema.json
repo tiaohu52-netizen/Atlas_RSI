@@ -872,35 +872,41 @@
       "type": "object"
     },
     "StructureStats": {
-      "description": "章节结构统计（训练段）。",
+      "description": "章节结构统计（训练段）。\n\n训练段为空（没有章节）时四个统计量**未测**：缺省，不是 0。",
       "properties": {
         "mean_tokens": {
-          "description": "章节平均 token 数。",
+          "description": "章节平均 token 数；训练段为空时缺省（未测）。",
           "format": "double",
-          "type": "number"
+          "type": [
+            "number",
+            "null"
+          ]
         },
         "p50_tokens": {
-          "description": "章节 token 数中位数。",
+          "description": "章节 token 数中位数；训练段为空时缺省（未测）。",
           "format": "double",
-          "type": "number"
+          "type": [
+            "number",
+            "null"
+          ]
         },
         "p90_tokens": {
-          "description": "章节 token 数 P90。",
+          "description": "章节 token 数 P90；训练段为空时缺省（未测）。",
           "format": "double",
-          "type": "number"
+          "type": [
+            "number",
+            "null"
+          ]
         },
         "short_ratio": {
-          "description": "长度小于 64 token 的章节比例。",
+          "description": "长度小于 64 token 的章节比例；训练段为空时缺省（未测）。",
           "format": "double",
-          "type": "number"
+          "type": [
+            "number",
+            "null"
+          ]
         }
       },
-      "required": [
-        "mean_tokens",
-        "p50_tokens",
-        "p90_tokens",
-        "short_ratio"
-      ],
       "type": "object"
     },
     "TokenCount": {

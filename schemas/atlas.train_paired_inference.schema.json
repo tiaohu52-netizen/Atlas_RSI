@@ -1,0 +1,304 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "definitions": {
+    "ConfidenceInterval": {
+      "additionalProperties": false,
+      "description": "A deterministic percentile interval.",
+      "properties": {
+        "confidence_level": {
+          "description": "Caller-declared confidence level.",
+          "format": "double",
+          "type": "number"
+        },
+        "lower": {
+          "description": "Lower endpoint.",
+          "format": "double",
+          "type": "number"
+        },
+        "method": {
+          "description": "Interval algorithm recorded for replay.",
+          "type": "string"
+        },
+        "upper": {
+          "description": "Upper endpoint.",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "confidence_level",
+        "lower",
+        "method",
+        "upper"
+      ],
+      "type": "object"
+    },
+    "EvidenceRef": {
+      "additionalProperties": false,
+      "description": "Source identity for one supplied measurement.",
+      "properties": {
+        "digest": {
+          "description": "Optional content digest supplied by the producer.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source": {
+          "description": "Caller-visible source name or URI.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source"
+      ],
+      "type": "object"
+    },
+    "ObservationGap": {
+      "additionalProperties": false,
+      "description": "A named gap retained while other pairs are aggregated.",
+      "properties": {
+        "id": {
+          "description": "Pair identity.",
+          "type": "string"
+        },
+        "reason": {
+          "description": "Specific reason.",
+          "type": "string"
+        },
+        "status": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/TrainState"
+            }
+          ],
+          "description": "Gap state."
+        }
+      },
+      "required": [
+        "id",
+        "reason",
+        "status"
+      ],
+      "type": "object"
+    },
+    "PairedInferenceEstimator": {
+      "description": "Paired inference statistic identity.",
+      "oneOf": [
+        {
+          "description": "Mean of arm-minus-baseline paired differences.",
+          "enum": [
+            "mean_difference"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "TrainReceipt": {
+      "additionalProperties": false,
+      "description": "Digest and method identity sufficient to replay one computation.",
+      "properties": {
+        "algorithms": {
+          "description": "Non-formula algorithm names used by the computation.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "digest_scope": {
+          "description": "Scope used for `result_digest`.",
+          "type": "string"
+        },
+        "formulas": {
+          "description": "Formula names used by the computation.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "implementation": {
+          "description": "Implementation identity.",
+          "type": "string"
+        },
+        "input_sources": {
+          "description": "Source identities supplied by the caller.",
+          "items": {
+            "$ref": "#/definitions/EvidenceRef"
+          },
+          "type": "array"
+        },
+        "operation": {
+          "description": "Public operation name.",
+          "type": "string"
+        },
+        "parameters": {
+          "description": "Explicit estimator and sampling parameters."
+        },
+        "request_digest": {
+          "description": "Digest of the canonical request value.",
+          "type": "string"
+        },
+        "request_schema": {
+          "description": "Request schema id.",
+          "type": "string"
+        },
+        "result_digest": {
+          "description": "Digest of the canonical result with `receipt` removed.",
+          "type": "string"
+        },
+        "result_schema": {
+          "description": "Result schema id.",
+          "type": "string"
+        },
+        "schema": {
+          "description": "Receipt schema id.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "algorithms",
+        "digest_scope",
+        "formulas",
+        "implementation",
+        "input_sources",
+        "operation",
+        "parameters",
+        "request_digest",
+        "request_schema",
+        "result_digest",
+        "result_schema",
+        "schema"
+      ],
+      "type": "object"
+    },
+    "TrainState": {
+      "description": "State of a computed quantity.",
+      "oneOf": [
+        {
+          "description": "The quantity was computed from supplied measurements.",
+          "enum": [
+            "ready"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "A required measurement was not supplied.",
+          "enum": [
+            "missing"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "The supplied measurements do not determine the quantity.",
+          "enum": [
+            "undetermined"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "A named external backend must supply a measurement.",
+          "enum": [
+            "needs_backend"
+          ],
+          "type": "string"
+        }
+      ]
+    }
+  },
+  "description": "Paired inference result with all gaps retained.",
+  "properties": {
+    "bootstrap_ci": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/ConfidenceInterval"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Paired percentile bootstrap interval."
+    },
+    "estimator": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/PairedInferenceEstimator"
+        }
+      ],
+      "description": "Estimator used for the statistic."
+    },
+    "gaps": {
+      "description": "Retained incomplete observations.",
+      "items": {
+        "$ref": "#/definitions/ObservationGap"
+      },
+      "type": "array"
+    },
+    "n_missing": {
+      "description": "Number of incomplete pairs.",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "n_observed": {
+      "description": "Number of complete pairs.",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "observed_mean_delta": {
+      "description": "Observed mean paired difference.",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "permutation_p_value": {
+      "description": "Two-sided Monte Carlo sign-flip permutation p-value.",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "reason": {
+      "description": "Aggregate reason.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "receipt": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/TrainReceipt"
+        }
+      ],
+      "description": "Replay receipt."
+    },
+    "schema": {
+      "description": "Result schema id.",
+      "type": "string"
+    },
+    "status": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/TrainState"
+        }
+      ],
+      "description": "Aggregate state."
+    }
+  },
+  "required": [
+    "estimator",
+    "gaps",
+    "n_missing",
+    "n_observed",
+    "receipt",
+    "schema",
+    "status"
+  ],
+  "title": "PairedInferenceResult",
+  "type": "object"
+}

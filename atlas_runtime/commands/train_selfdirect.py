@@ -4,8 +4,6 @@
   * PY-2：目标选择与停机是**决策**（Python 产出动作/裁定）；
   * PY-3：包内把损失反传并步进优化器；
   * PY-4：消费 ``atlas_runtime.selfdirect`` 的表达式 DSL（已删除的第二门语言）。
-整份原文已移到 ``work/ir_python_standard_20261101/retired/atlas_runtime/commands/
-train_selfdirect.py``，理由与恢复条件写在 ``retired/MANIFEST.md``。
 
 这里只保留被**非训练**模块引用的数据装载符号（真实现在
 ``atlas_runtime.commands.corpus_inputs``），并按原名给出该文件的历史口径：

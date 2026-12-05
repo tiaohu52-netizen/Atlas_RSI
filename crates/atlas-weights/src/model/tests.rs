@@ -1,5 +1,11 @@
+use std::collections::BTreeMap;
+
+use atlas_core::tensor::TensorRef;
+use atlas_store::Store;
+use serde_json::Value;
+
 use super::*;
-use crate::edit::RankOneTerm;
+use crate::edit::{PreservationConstraint, RankOneTerm, WeightEdit};
 
 #[test]
 fn model_edit_rejects_a_tensor_reference_from_another_parent_version() {

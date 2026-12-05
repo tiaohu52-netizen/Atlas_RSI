@@ -619,6 +619,7 @@ fn axis_kernels_are_a_subset_of_builtins() {
 mod normalize;
 mod rank;
 mod tensor;
+mod single_source;
 
 /// `svdvals` 金标（闭式）：对角阵的奇异值就是 |对角元|（exact_diagonal 短路）。
 #[test]

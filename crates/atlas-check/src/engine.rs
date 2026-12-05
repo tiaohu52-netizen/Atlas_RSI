@@ -151,6 +151,7 @@ impl CatalogContext {
     }
 }
 
+/// Project a manifest operation into the capability operation spec, so catalog digests and planning compare the same fields.
 pub fn operation_spec_from_manifest(
     operation: &atlas_assembly_contract::Operation,
 ) -> atlas_capability::OperationSpec {
@@ -181,7 +182,7 @@ fn digest_json(value: &Value) -> String {
 use crate::array;
 use crate::contract::contract_check;
 use crate::detect::detect_kind;
-use crate::report::{CheckEntry, CheckReport, Rule, KIND_ANY, KIND_UNKNOWN};
+use crate::report::{CheckEntry, CheckReport, Rule, KIND_ANY, KIND_UNKNOWN, UNVERIFIED_SUFFIX};
 use crate::rules::{check_flow_plan, infer_rules, is_plan, lint_rules, ID_FLOW_PLAN};
 
 // ---------------------------------------------------------------------------
@@ -215,7 +216,7 @@ pub fn check_artifact_with_context(
     // 第一层：契约层。
     checks.push(contract_check(kind, artifact));
 
-    // 旧格式：已识别，但没有 Rust 契约。这里显式标注，绝不伪装成字段已校验。
+    // 旧格式：已识别，但没有 Rust 契约。披露项不是通过：未做字段级校验 ⇒ ok=false。
     if kind == "legacy" {
         let plan_note = if is_plan(artifact) {
             "；atlas.plan/1 另由 flow.plan_valid 做端口/引用/拓扑/预算校验"
@@ -223,10 +224,10 @@ pub fn check_artifact_with_context(
             ""
         };
         checks.push(CheckEntry {
-            name: "legacy:recognized".to_string(),
-            ok: true,
+            name: format!("legacy{UNVERIFIED_SUFFIX}"),
+            ok: false,
             details: vec![format!(
-                "旧格式 schema id 已识别；没有 Rust 类型契约，未做字段级校验；字段校验请用对应的旧工具{plan_note}"
+                "旧格式 schema id 已识别；没有 Rust 类型契约，未做字段级校验（这不是通过）；字段校验请用对应的旧工具{plan_note}"
             )],
         });
         // 没有 schema ≠ 不能校验：计划用 atlas-flow 的真实诊断。

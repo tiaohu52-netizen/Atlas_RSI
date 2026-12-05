@@ -40,6 +40,21 @@ fn rate_json_round_trip() {
 }
 
 #[test]
+fn missing_beta_is_named_missing_not_zero() {
+    // 曲率谱没声明 β（动量系数）时不得折成 0.0：与姊妹函数
+    // evaluate_update_stability 同口径，必须具名缺失（beta_absent）。
+    match evaluate_convergence_rate(&CurvatureSpectrum {
+        beta: None,
+        ..spectrum()
+    }) {
+        Err(OptimizerError::Missing(reason)) => {
+            assert!(reason.contains("beta_absent"), "{reason}");
+        }
+        other => panic!("缺 β 必须产出 Missing，得到 {other:?}"),
+    }
+}
+
+#[test]
 fn missing_eta_is_missing_not_defaulted() {
     match evaluate_update_stability(&CurvatureSpectrum { eta: None, ..spectrum() }) {
         Err(OptimizerError::Missing(reason)) => {
@@ -101,6 +116,7 @@ fn json_fixture_is_accepted() {
         "lambdas": [0.5, 1.0, 2.0],
         "recurrence_form": "gd",
         "eta": 0.5,
+        "beta": 0.0,
         "linearization_valid": true
     });
     let spectrum: CurvatureSpectrum = serde_json::from_value(value).expect("deserialize");

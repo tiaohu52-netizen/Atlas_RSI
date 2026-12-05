@@ -6,16 +6,33 @@
 //!
 //! 本模块只做纯算术，不执行训练，不读任何矩阵 payload。
 
-use atlas_formula::Value as FormulaValue;
-use serde::{Deserialize, Serialize};
+//! # 公式单一实现
+//!
+//! 可登记的标量闭式经 `atlas_compute::eval_scalar` 取值，失败如实 `undetermined`，不回退手写算式：
+//! GD 率与最优参数（`opt_gd_rate` / `opt_gd_optimal_eta` / `opt_gd_optimal_rate`）、
+//! 达成目标率的步长窗口（`opt_gd_eta_window_lo` / `opt_gd_eta_window_hi`）、
+//! 重球临界阻尼边界（`opt_hb_critical_lower` / `opt_hb_critical_upper` / `opt_hb_critical_ceiling`）、
+//! 重球最优参数（`opt_hb_optimal_eta` / `opt_hb_optimal_beta` / `opt_hb_optimal_rate`）、
+//! Adam 有效增益 / 噪声球 / 原点判据（`opt_adam_effective_gain` / `opt_adam_noise_ball` /
+//! `opt_adam_stability_ratio`）、SGD 平稳 RMS（`opt_sgd_stationary_rms`）。
+//!
+//! 仍然只能落在 Rust 的量：二次方程求根（[`quad_roots`]）、逐模谱半径、
+//! Jury 稳定判据（[`jury_stable`]）。这些是**唯一实现**，不是影子算式。
+
 use serde_json::{json, Value};
-#[cfg(feature = "schema")]
-use schemars::JsonSchema;
 
 use crate::{
     OptimizerError, CRITICAL_TOLERANCE, SCHEMA_ADAM_PRECONDITION, SCHEMA_CONVERGENCE_RATE,
-    SCHEMA_CURVATURE_SPECTRUM, SCHEMA_UPDATE_STABILITY,
+    SCHEMA_UPDATE_STABILITY,
 };
+
+mod contract;
+mod momentum;
+mod noise;
+
+pub use contract::*;
+pub use momentum::*;
+pub use noise::*;
 
 /// 公共执行切片（`atlas_compute::exec`）是闭式算术的唯一实现：失败如实报 undetermined，
 /// 不回退手写算式（无影子算式）。本 crate 只把公共失败接到自己的错误契约上。
@@ -27,171 +44,6 @@ impl From<atlas_compute::ExecFailure> for OptimizerError {
     fn from(failure: atlas_compute::ExecFailure) -> Self {
         OptimizerError::Undetermined(failure.reason().to_string())
     }
-}
-
-/// 曲率区间 `{mu, L}`（强凸常数与光滑常数）。
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(JsonSchema))]
-pub struct CurvatureBounds {
-    /// 强凸常数 `mu > 0`。
-    pub mu: f64,
-    /// 光滑常数 `L >= mu`。
-    pub l: f64,
-}
-
-/// Adam 参数。
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(JsonSchema))]
-pub struct AdamParams {
-    /// 一阶动量系数。
-    pub beta1: f64,
-    /// 二阶动量系数。
-    pub beta2: f64,
-    /// 数值稳定项 `ε`（缺失 ⇒ `missing`）。
-    pub epsilon: f64,
-}
-
-/// 曲率谱 / 区间声明（`atlas.curvature_spectrum/1`，L0 对象）。
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(JsonSchema))]
-pub struct CurvatureSpectrum {
-    /// 固定为 [`crate::SCHEMA_CURVATURE_SPECTRUM`]。
-    pub schema: String,
-    /// 显式谱 `λ_i`（与 `bounds` 二选一，缺失 ⇒ `missing`）。
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub lambdas: Option<Vec<f64>>,
-    /// 曲率区间 `{mu, L}`（与 `lambdas` 二选一）。
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub bounds: Option<CurvatureBounds>,
-    /// 递推形式（`gd` / `heavy_ball` / `nesterov` / `adam_diag` / `declared`）；数据，不是算子分支。
-    pub recurrence_form: String,
-    /// 步长 `η`。
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub eta: Option<f64>,
-    /// 动量系数 `β`。
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub beta: Option<f64>,
-    /// Adam 参数（`adam_diag` 时必填）。
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub adam: Option<AdamParams>,
-    /// 线性化有效性假设声明（`true` / `false` / `"unknown"`）。
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub linearization_valid: Option<bool>,
-}
-
-/// 稳定域判定产物（`atlas.update_stability/1`）。
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(JsonSchema))]
-pub struct UpdateStability {
-    /// 固定为 [`crate::SCHEMA_UPDATE_STABILITY`]。
-    pub schema: String,
-    /// 是否稳定。
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub stable: Option<bool>,
-    /// 到最近边界的距离。
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub margin: Option<f64>,
-    /// 是否落在临界边界上。
-    pub critical: bool,
-    /// Jury 条件（逐条）。
-    #[serde(default)]
-    pub jury_conditions: Vec<JuryCondition>,
-    /// `ready` / `marginal` / `undetermined` / `missing`。
-    pub status: String,
-    /// 非 ready 时的原因。
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub reason: Option<String>,
-    /// 公式 id + 输入来源；不写「来自模型测量」。
-    pub provenance: Value,
-}
-
-/// 一条 Jury 条件。
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(JsonSchema))]
-pub struct JuryCondition {
-    /// 条件 id。
-    pub id: String,
-    /// 是否成立。
-    pub holds: bool,
-}
-
-/// 最优参数 `(eta*, beta*, rate*)`。
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(JsonSchema))]
-pub struct OptimalParams {
-    /// 最优步长。
-    pub eta: f64,
-    /// 最优动量。
-    pub beta: f64,
-    /// 最优率。
-    pub rate: f64,
-}
-
-/// 收敛率产物（`atlas.convergence_rate/1`）。
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(JsonSchema))]
-pub struct ConvergenceRate {
-    /// 固定为 [`crate::SCHEMA_CONVERGENCE_RATE`]。
-    pub schema: String,
-    /// 谱半径。
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub rate: Option<f64>,
-    /// 达成目标率的步长窗口 `[lo, hi]`。
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub eta_window: Option<[f64; 2]>,
-    /// 最优参数。
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub optimal: Option<OptimalParams>,
-    /// 各模半径与 `rho*` 的最大偏差。
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub flatness_dev: Option<f64>,
-    /// `ready` / `undetermined` / `missing`。
-    pub status: String,
-    /// 非 ready 时的原因。
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub reason: Option<String>,
-    /// 公式 id + 输入来源。
-    pub provenance: Value,
-}
-
-/// 有效增益曲线上的一个点。
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(JsonSchema))]
-pub struct GainPoint {
-    /// 曲率 `λ`。
-    pub lambda: f64,
-    /// 有效增益 `g_eff`。
-    pub gain: f64,
-}
-
-/// Adam 预条件扭曲产物（`atlas.adam_precondition/1`）。
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(JsonSchema))]
-pub struct AdamPrecondition {
-    /// 固定为 [`crate::SCHEMA_ADAM_PRECONDITION`]。
-    pub schema: String,
-    /// 有效增益曲线。
-    #[serde(default)]
-    pub gain_curve: Vec<GainPoint>,
-    /// 有效条件数。
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub kappa_eff: Option<f64>,
-    /// 噪声球半径。
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub noise_ball_radius: Option<f64>,
-    /// 原点是否局部稳定。
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub origin_stable: Option<bool>,
-    /// 半饱和曲率 `ε/|e|`。
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub half_saturation_lambda: Option<f64>,
-    /// `ready` / `undetermined` / `missing`。
-    pub status: String,
-    /// 非 ready 时的原因。
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub reason: Option<String>,
-    /// 公式 id + 输入来源。
-    pub provenance: Value,
 }
 
 fn require_positive_eta(eta: f64) -> Result<(), OptimizerError> {
@@ -210,358 +62,6 @@ fn require_positive_lambda(lambda: f64) -> Result<f64, OptimizerError> {
         )));
     }
     Ok(lambda)
-}
-
-/// 二次方程 `a r² + b r + c = 0` 的根（实部/虚部分开）。
-pub fn quad_roots(
-    a: f64,
-    b: f64,
-    c: f64,
-) -> Result<((f64, f64), (f64, f64)), OptimizerError> {
-    if a == 0.0 {
-        return Err(OptimizerError::undetermined(
-            "degenerate_polynomial: a = 0（不是二次方程）",
-        ));
-    }
-    let disc = b * b - 4.0 * a * c;
-    let denom = 2.0 * a;
-    if disc >= 0.0 {
-        let sq = disc.sqrt();
-        Ok((((-b + sq) / denom, 0.0), ((-b - sq) / denom, 0.0)))
-    } else {
-        let sq = (-disc).sqrt();
-        Ok((((-b) / denom, sq / denom), ((-b) / denom, -sq / denom)))
-    }
-}
-
-fn hyp(z: (f64, f64)) -> f64 {
-    (z.0 * z.0 + z.1 * z.1).sqrt()
-}
-
-/// GD 谱半径 `rho_GD = max_i |1 − η λ_i|`。
-pub fn gd_rate(lambdas: &[f64], eta: f64) -> Result<f64, OptimizerError> {
-    require_positive_eta(eta)?;
-    if lambdas.is_empty() {
-        return Err(OptimizerError::undetermined(
-            "degenerate_polynomial: 谱为空",
-        ));
-    }
-    Ok(lambdas
-        .iter()
-        .map(|&l| {
-            eval_scalar("opt_gd_rate", &[FormulaValue::Scalar(l), FormulaValue::Scalar(eta)])
-        })
-        .collect::<Result<Vec<f64>, OptimizerError>>()?
-        .into_iter()
-        .fold(0.0_f64, f64::max))
-}
-
-/// 最优 GD 参数 `(eta*, rho*) = (2/(mu+L), (L-mu)/(L+mu))`。
-pub fn gd_optimal(mu: f64, l: f64) -> Result<(f64, f64), OptimizerError> {
-    if mu <= 0.0 {
-        return Err(OptimizerError::undetermined(format!(
-            "singular_H: μ={mu} ≤ 0 ⇒ 极小点不唯一，率无定义"
-        )));
-    }
-    Ok((
-        eval_scalar(
-            "opt_gd_optimal_eta",
-            &[FormulaValue::Scalar(mu), FormulaValue::Scalar(l)],
-        )?,
-        eval_scalar(
-            "opt_gd_optimal_rate",
-            &[FormulaValue::Scalar(mu), FormulaValue::Scalar(l)],
-        )?,
-    ))
-}
-
-/// 达成目标率 `r` 的步长窗口 `[(1-r)/mu, (1+r)/L]`。
-pub fn gd_eta_window(r: f64, mu: f64, l: f64) -> Result<(f64, f64), OptimizerError> {
-    if !(0.0..1.0).contains(&r) {
-        return Err(OptimizerError::undetermined(format!(
-            "illegal_rate_target: r={r} 必须 ∈ [0,1)"
-        )));
-    }
-    if mu <= 0.0 {
-        return Err(OptimizerError::undetermined(format!(
-            "singular_H: μ={mu} ≤ 0"
-        )));
-    }
-    let lo = eval_scalar(
-        "opt_gd_eta_window_lo",
-        &[FormulaValue::Scalar(r), FormulaValue::Scalar(mu)],
-    )?;
-    let hi = eval_scalar(
-        "opt_gd_eta_window_hi",
-        &[FormulaValue::Scalar(r), FormulaValue::Scalar(l)],
-    )?;
-    if lo > hi {
-        return Err(OptimizerError::undetermined(format!(
-            "illegal_rate_target: r={r} 不可达成（窗口为空）"
-        )));
-    }
-    Ok((lo, hi))
-}
-
-/// 重球单模特征多项式 `r² − (1+β−s) r + β` 的谱半径。
-pub fn hb_mode_radius(s: f64, beta: f64) -> Result<f64, OptimizerError> {
-    if beta < 0.0 {
-        return Err(OptimizerError::undetermined(format!(
-            "momentum_out_of_range: β={beta} < 0"
-        )));
-    }
-    let ((re1, im1), (re2, im2)) = quad_roots(1.0, -(1.0 + beta - s), beta)?;
-    Ok(hyp((re1, im1)).max(hyp((re2, im2))))
-}
-
-/// 重球整体谱半径 `max_i rho(η λ_i, β)`。
-pub fn hb_rate(lambdas: &[f64], eta: f64, beta: f64) -> Result<f64, OptimizerError> {
-    require_positive_eta(eta)?;
-    if lambdas.is_empty() {
-        return Err(OptimizerError::undetermined(
-            "degenerate_polynomial: 谱为空",
-        ));
-    }
-    let mut rho = 0.0_f64;
-    for &l in lambdas {
-        let r = hb_mode_radius(eta * l, beta)?;
-        if r > rho {
-            rho = r;
-        }
-    }
-    Ok(rho)
-}
-
-/// 闭式稳定区域 `s > 0 && s < 2(1+β) && β < 1`。
-///
-/// 上界 `2(1+β)` 取自已登记公式 `opt_hb_critical_ceiling`（不是第二份算式）；
-/// 比较本身是谓词，不是数值公式。
-pub fn hb_closed_form_stable(s: f64, beta: f64) -> Result<bool, OptimizerError> {
-    let ceiling = eval_scalar("opt_hb_critical_ceiling", &[FormulaValue::Scalar(beta)])?;
-    Ok(s > 0.0 && s < ceiling && beta < 1.0)
-}
-
-/// 临界阻尼边界 `((1-√β)², (1+√β)², 2(1+β))`。
-pub fn hb_critical_boundaries(beta: f64) -> Result<(f64, f64, f64), OptimizerError> {
-    if beta < 0.0 {
-        return Err(OptimizerError::undetermined(format!(
-            "momentum_out_of_range: β={beta} < 0"
-        )));
-    }
-    Ok((
-        eval_scalar("opt_hb_critical_lower", &[FormulaValue::Scalar(beta)])?,
-        eval_scalar("opt_hb_critical_upper", &[FormulaValue::Scalar(beta)])?,
-        eval_scalar("opt_hb_critical_ceiling", &[FormulaValue::Scalar(beta)])?,
-    ))
-}
-
-/// 最优重球参数（Polyak）`(eta*, beta*, rho*)`。
-pub fn hb_optimal(mu: f64, l: f64) -> Result<(f64, f64, f64), OptimizerError> {
-    if mu <= 0.0 {
-        return Err(OptimizerError::undetermined(format!(
-            "singular_H: μ={mu} ≤ 0"
-        )));
-    }
-    Ok((
-        eval_scalar("opt_hb_optimal_eta", &[FormulaValue::Scalar(mu), FormulaValue::Scalar(l)])?,
-        eval_scalar("opt_hb_optimal_beta", &[FormulaValue::Scalar(mu), FormulaValue::Scalar(l)])?,
-        eval_scalar("opt_hb_optimal_rate", &[FormulaValue::Scalar(mu), FormulaValue::Scalar(l)])?,
-    ))
-}
-
-/// 定参数 Nesterov 单模谱半径。
-pub fn nesterov_mode_radius(s: f64, beta: f64) -> Result<f64, OptimizerError> {
-    if beta < 0.0 {
-        return Err(OptimizerError::undetermined(format!(
-            "momentum_out_of_range: β={beta} < 0"
-        )));
-    }
-    let ((re1, im1), (re2, im2)) = quad_roots(1.0, -(1.0 - s) * (1.0 + beta), (1.0 - s) * beta)?;
-    Ok(hyp((re1, im1)).max(hyp((re2, im2))))
-}
-
-/// Nesterov 整体谱半径。
-pub fn nesterov_rate(lambdas: &[f64], eta: f64, beta: f64) -> Result<f64, OptimizerError> {
-    require_positive_eta(eta)?;
-    if lambdas.is_empty() {
-        return Err(OptimizerError::undetermined(
-            "degenerate_polynomial: 谱为空",
-        ));
-    }
-    let mut rho = 0.0_f64;
-    for &l in lambdas {
-        let r = nesterov_mode_radius(eta * l, beta)?;
-        if r > rho {
-            rho = r;
-        }
-    }
-    Ok(rho)
-}
-
-/// Jury 稳定判据：多项式所有根在单位开圆盘内。
-pub fn jury_stable(a: &[f64]) -> Result<bool, OptimizerError> {
-    let n = a.len().checked_sub(1).ok_or_else(|| {
-        OptimizerError::undetermined("degenerate_polynomial: 空系数表")
-    })?;
-    if n == 0 {
-        return Ok(true);
-    }
-    let an = a[n];
-    if an == 0.0 {
-        return Err(OptimizerError::undetermined(
-            "degenerate_polynomial: 首项系数为 0",
-        ));
-    }
-    let mut cur: Vec<f64> = a.iter().map(|&c| c / an).collect();
-    if cur[0].abs() >= 1.0 {
-        return Ok(false);
-    }
-    let p1: f64 = cur.iter().sum();
-    let pm1: f64 = cur
-        .iter()
-        .enumerate()
-        .map(|(i, &c)| if i % 2 == 0 { c } else { -c })
-        .sum();
-    if p1 <= 0.0 {
-        return Ok(false);
-    }
-    let sign = if n % 2 == 0 { 1.0 } else { -1.0 };
-    if sign * pm1 <= 0.0 {
-        return Ok(false);
-    }
-    let mut m = n;
-    while m >= 2 {
-        let mut next = Vec::with_capacity(m);
-        for j in 0..m {
-            next.push(cur[0] * cur[j] - cur[m] * cur[m - j]);
-        }
-        if next[0].abs() <= next[m - 1].abs() {
-            return Ok(false);
-        }
-        cur = next;
-        m -= 1;
-    }
-    Ok(true)
-}
-
-/// Adam 有效增益 `g_eff = η λ / (λ |e| + ε)`。
-pub fn adam_effective_gain(
-    lambda: f64,
-    abs_e: f64,
-    eta: f64,
-    eps: f64,
-) -> Result<f64, OptimizerError> {
-    let lambda = require_positive_lambda(lambda)?;
-    require_positive_eta(eta)?;
-    if abs_e < 0.0 || eps < 0.0 {
-        return Err(OptimizerError::undetermined(
-            "epsilon_degenerate: |e| 或 ε 为负",
-        ));
-    }
-    if lambda * abs_e + eps == 0.0 {
-        return Err(OptimizerError::undetermined(
-            "epsilon_degenerate: 分母为零",
-        ));
-    }
-    eval_scalar(
-        "opt_adam_effective_gain",
-        &[
-            FormulaValue::Scalar(lambda),
-            FormulaValue::Scalar(abs_e),
-            FormulaValue::Scalar(eta),
-            FormulaValue::Scalar(eps),
-        ],
-    )
-}
-
-/// Adam 噪声球半径 `max(0, (ηλ − 2ε)/(2λ))`。
-pub fn adam_noise_ball_radius(
-    eta: f64,
-    lambda: f64,
-    eps: f64,
-) -> Result<f64, OptimizerError> {
-    let lambda = require_positive_lambda(lambda)?;
-    require_positive_eta(eta)?;
-    eval_scalar(
-        "opt_adam_noise_ball",
-        &[
-            FormulaValue::Scalar(eta),
-            FormulaValue::Scalar(lambda),
-            FormulaValue::Scalar(eps),
-        ],
-    )
-}
-
-/// Adam 原点局部稳定条件 `ηλ/ε < 2`。
-pub fn adam_origin_stable(eta: f64, lambda: f64, eps: f64) -> Result<bool, OptimizerError> {
-    let lambda = require_positive_lambda(lambda)?;
-    require_positive_eta(eta)?;
-    if eps <= 0.0 {
-        return Err(OptimizerError::undetermined(
-            "epsilon_degenerate: ε ≤ 0 ⇒ 原点条件不可判",
-        ));
-    }
-    let ratio = eval_scalar(
-        "opt_adam_stability_ratio",
-        &[
-            FormulaValue::Scalar(eta),
-            FormulaValue::Scalar(lambda),
-            FormulaValue::Scalar(eps),
-        ],
-    )?;
-    Ok(ratio < 2.0)
-}
-
-/// 预条件后的有效条件数 `max g_eff / min g_eff`。
-pub fn adam_effective_condition_number(
-    lambdas: &[f64],
-    abs_e: f64,
-    eta: f64,
-    eps: f64,
-) -> Result<f64, OptimizerError> {
-    if lambdas.is_empty() {
-        return Err(OptimizerError::undetermined(
-            "degenerate_polynomial: 谱为空",
-        ));
-    }
-    let mut gmin = f64::INFINITY;
-    let mut gmax = f64::NEG_INFINITY;
-    for &l in lambdas {
-        let g = adam_effective_gain(l, abs_e, eta, eps)?;
-        if g < gmin {
-            gmin = g;
-        }
-        if g > gmax {
-            gmax = g;
-        }
-    }
-    Ok(gmax / gmin)
-}
-
-/// SGD 平稳 RMS `σ·sqrt(η/(λ(2 − ηλ)))`（定义域 `ηλ < 2`）。
-pub fn sgd_stationary_rms(lambda: f64, eta: f64, sigma: f64) -> Result<f64, OptimizerError> {
-    let lambda = require_positive_lambda(lambda)?;
-    require_positive_eta(eta)?;
-    if sigma < 0.0 {
-        return Err(OptimizerError::undetermined(format!(
-            "non_positive_curvature: σ={sigma} < 0"
-        )));
-    }
-    let denom = 2.0 - eta * lambda;
-    if denom <= 0.0 {
-        return Err(OptimizerError::undetermined(format!(
-            "mean_square_unstable: ηλ={} ≥ 2 ⇒ 地板公式发散",
-            eta * lambda
-        )));
-    }
-    eval_scalar(
-        "opt_sgd_stationary_rms",
-        &[
-            FormulaValue::Scalar(lambda),
-            FormulaValue::Scalar(eta),
-            FormulaValue::Scalar(sigma),
-        ],
-    )
 }
 
 /// 由曲率谱声明产出稳定域判定。
@@ -698,7 +198,11 @@ pub fn evaluate_convergence_rate(
     let eta = spectrum
         .eta
         .ok_or_else(|| OptimizerError::missing("eta_absent: 步长未声明"))?;
-    let beta = spectrum.beta.unwrap_or(0.0);
+    // 未声明的 β 不折成 0.0：与姊妹函数 evaluate_update_stability 同口径，
+    // 缺声明 ⇒ 具名缺失（beta_absent），不产出读数。
+    let beta = spectrum
+        .beta
+        .ok_or_else(|| OptimizerError::missing("beta_absent: 动量系数未声明"))?;
     require_positive_eta(eta)?;
 
     let mut formula_bindings = serde_json::Map::new();

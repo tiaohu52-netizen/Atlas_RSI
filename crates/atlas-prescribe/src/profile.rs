@@ -134,16 +134,22 @@ pub struct NgramProfile {
 }
 
 /// 章节结构统计（训练段）。
+///
+/// 训练段为空（没有章节）时四个统计量**未测**：缺省，不是 0。
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
 pub struct StructureStats {
-    /// 章节平均 token 数。
-    pub mean_tokens: f64,
-    /// 章节 token 数中位数。
-    pub p50_tokens: f64,
-    /// 章节 token 数 P90。
-    pub p90_tokens: f64,
-    /// 长度小于 64 token 的章节比例。
-    pub short_ratio: f64,
+    /// 章节平均 token 数；训练段为空时缺省（未测）。
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub mean_tokens: Option<f64>,
+    /// 章节 token 数中位数；训练段为空时缺省（未测）。
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub p50_tokens: Option<f64>,
+    /// 章节 token 数 P90；训练段为空时缺省（未测）。
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub p90_tokens: Option<f64>,
+    /// 长度小于 64 token 的章节比例；训练段为空时缺省（未测）。
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub short_ratio: Option<f64>,
 }
 
 /// 完整语料画像。
@@ -467,11 +473,12 @@ fn bigram_conditional_entropy_bits(chapters: &[Vec<u32>]) -> f64 {
 fn structure_stats(train: &[Vec<u32>]) -> StructureStats {
     let lens: Vec<f64> = train.iter().map(|c| c.len() as f64).collect();
     if lens.is_empty() {
+        // 空语料：章节结构统计**未测**（不是「0 token 的文档」）。
         return StructureStats {
-            mean_tokens: 0.0,
-            p50_tokens: 0.0,
-            p90_tokens: 0.0,
-            short_ratio: 0.0,
+            mean_tokens: None,
+            p50_tokens: None,
+            p90_tokens: None,
+            short_ratio: None,
         };
     }
     let short = lens
@@ -480,9 +487,9 @@ fn structure_stats(train: &[Vec<u32>]) -> StructureStats {
         .count() as f64
         / lens.len() as f64;
     StructureStats {
-        mean_tokens: mean(&lens),
-        p50_tokens: quantile(&lens, 0.5),
-        p90_tokens: quantile(&lens, 0.9),
-        short_ratio: short,
+        mean_tokens: Some(mean(&lens)),
+        p50_tokens: Some(quantile(&lens, 0.5)),
+        p90_tokens: Some(quantile(&lens, 0.9)),
+        short_ratio: Some(short),
     }
 }

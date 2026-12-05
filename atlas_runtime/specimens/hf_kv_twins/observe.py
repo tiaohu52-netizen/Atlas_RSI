@@ -11,6 +11,7 @@ import struct
 import time
 from pathlib import Path
 
+from atlas_runtime.adapters import registry
 from atlas_runtime.contract.generated import schema_id
 from .experiment import addresses, envelope
 from .layout import BASE
@@ -32,7 +33,7 @@ def capture_request(root, m, arm, prefix, out):
             # 'activation:' resolves to named_modules()[''], the actual CausalLM return (not a norm).
             tap('logits', 'activation:', {'output_field': 'logits'}, vocab)]
     state = m['states'][arm]
-    return {'op': 'measurement', 'mode': 'capture', 'model': 'foundry:' + str(root / 'states' / arm),
+    return {'op': 'measurement', 'mode': 'capture', 'model': registry.compose('foundry', root / 'states' / arm),
             'input_ids': case['input_ids'], 'device': m['conditions']['execution']['device'],
             'forward_context': {'position_ids': case['position_ids'], 'cached_prefix_length': prefix},
             'capture': {'schema': schema_id('capture_taps'), 'taps': taps, 'interventions': [], 'hardware': []},

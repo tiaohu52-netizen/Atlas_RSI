@@ -13,12 +13,18 @@ use super::judge::{validate_reference, Judge};
 use super::policy::Selection;
 use super::{hash, Version};
 
+/// Public surface of one task: metadata, question and its binding digest.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 pub struct TaskCard {
+    /// Partition the task belongs to.
     pub split: Split,
+    /// Cohort label of the source sample.
     pub cohort: String,
+    /// Case identifier of the source sample.
     pub case_id: String,
+    /// Specimen condition digest; unique across the inventory.
     pub instance_digest: String,
+    /// The blind question offered to selectors.
     pub question: Question,
     /// Binds the visible information including hypothesis order, NOT the truth.
     pub binding_digest: String,
@@ -107,18 +113,25 @@ pub(super) fn partition<'a>(
         .partition(|s| s.card.split == Split::Dev)
 }
 
+/// One committed answer from a single policy epoch.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 pub struct Submission {
+    /// Policy epoch that produced the answer.
     pub epoch: usize,
+    /// Content digest of that epoch's instrument policy.
     pub instrument_digest: String,
+    /// Selected theory, answer and matched development receipt.
     pub selection: Selection,
     /// Hash of public binding, policy version, epoch and single answer at commitment time.
     pub commitment: String,
 }
 
+/// A submission together with the judge's credit decision.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 pub struct JudgedSubmission {
+    /// The committed answer being judged.
     pub submission: Submission,
+    /// Whether the judge counted the answer as correct against the reference.
     pub correct: bool,
 }
 
@@ -129,11 +142,14 @@ pub(super) struct Pending {
     submissions: Vec<Submission>,
 }
 
+/// One revealed task with every precommitted answer judged.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 pub struct Opening {
     /// Index into ArenaReport.tasks. This is not a policy input.
     pub task: usize,
+    /// Reference answer revealed for this task.
     pub truth: Answer,
+    /// One judged submission per epoch that committed before the reveal.
     pub by_epoch: Vec<JudgedSubmission>,
 }
 

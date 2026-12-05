@@ -116,6 +116,11 @@ def _capture_module_activations(
     return captured_torch
 
 
+def _shown(value) -> str:
+    """Optional[float] 的显示：缺测写 missing，不写一个假的数值。"""
+    return "missing" if value is None else format(value, ".4g")
+
+
 def _mechanism_card(
     *,
     probe_kind: str,
@@ -261,17 +266,17 @@ def probe_leace_audit(request: Mapping[str, Any], live: Any = None) -> Dict[str,
 
     erasure_mode = str(request.get("erasure_mode") or (request["mode"] if request.get("mode") in {"leace", "naive_probe_orth"} else "leace"))
     res = leace_erasure({"H": h_rows, "Z": z_rows, "mode": erasure_mode})
-    r2_after = float(res.get("post_erasure_linear_probe_r2") or 0.0)
-    cov_after = float(res.get("max_abs_post_erasure_cov") or 0.0)
+    r2_after = None if res.get("post_erasure_linear_probe_r2") is None else float(res["post_erasure_linear_probe_r2"])
+    cov_after = None if res.get("max_abs_post_erasure_cov") is None else float(res["max_abs_post_erasure_cov"])
     status = str(res["status"])
-    prec = "P1" if status == "ready" and r2_after <= 1e-10 else "P3"
+    prec = "P1" if status == "ready" and r2_after is not None and r2_after <= 1e-10 else "P3"
     res["mechanism"] = _mechanism_card(
         probe_kind="leace_audit",
         precision=prec,
         status="certified" if status == "ready" else status,
         interval_lower=0.0,
         interval_upper=r2_after,
-        dominant_axes=[f"post_cov={cov_after:.4g}", f"post_r2={r2_after:.4g}"],
+        dominant_axes=[f"post_cov={_shown(cov_after)}", f"post_r2={_shown(r2_after)}"],
         counterexample=None if status == "ready" else str(res.get("reason")),
     )
     return res
@@ -302,17 +307,17 @@ def probe_rome_patch(request: Mapping[str, Any], live: Any = None) -> Dict[str, 
         res["delta_W"] = dw
         if isinstance(param_name, str) and param_name:
             res["proposed_edit"] = {"parameter": param_name, "op": "rome_delta", "shape": [len(dw), len(dw[0])]}
-    drift = float(res.get("max_neighbor_drift") or 0.0)
-    undo_err = float(res.get("undo_restore_error") or 0.0)
+    drift = None if res.get("max_neighbor_drift") is None else float(res["max_neighbor_drift"])
+    undo_err = None if res.get("undo_restore_error") is None else float(res["undo_restore_error"])
     status = str(res["status"])
     res["mechanism"] = _mechanism_card(
         probe_kind="rome_propose",
         precision="P1" if status == "ready" else "P3",
         status="certified" if status == "ready" else status,
-        margin_to_flip=max(0.0, float(request.get("specificity_tolerance", 0.15)) - drift),
+        margin_to_flip=None if drift is None else max(0.0, float(request.get("specificity_tolerance", 0.15)) - drift),
         interval_lower=0.0,
         interval_upper=drift,
-        dominant_axes=[f"drift={drift:.4g}", f"undo_err={undo_err:.4g}"],
+        dominant_axes=[f"drift={_shown(drift)}", f"undo_err={_shown(undo_err)}"],
         counterexample=None if status == "ready" else str(res.get("reason")),
     )
     return res
@@ -335,7 +340,7 @@ def probe_outlier_int8(request: Mapping[str, Any], live: Any = None) -> Dict[str
             "max_worst_row_error": float(request.get("max_worst_row_error", 0.6)),
         }
     )
-    worst = float(res.get("worst_row_error") or 0.0)
+    worst = None if res.get("worst_row_error") is None else float(res["worst_row_error"])
     status = str(res["status"])
     res["mechanism"] = _mechanism_card(
         probe_kind="outlier_int8_audit",
@@ -343,7 +348,7 @@ def probe_outlier_int8(request: Mapping[str, Any], live: Any = None) -> Dict[str
         status="certified" if status == "ready" else status,
         interval_lower=0.0,
         interval_upper=worst,
-        dominant_axes=[f"outlier_cols={res.get('outlier_columns', [])}", f"worst_err={worst:.4g}"],
+        dominant_axes=[f"outlier_cols={res.get('outlier_columns', [])}", f"worst_err={_shown(worst)}"],
         counterexample=None if status == "ready" else "argmax_mismatch_or_error_exceeded",
     )
     return res

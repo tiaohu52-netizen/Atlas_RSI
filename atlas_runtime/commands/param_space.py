@@ -11,8 +11,7 @@
 **本模块不是进程入口**（设计 §3.2 PY-8）：不解析 argv、没有 argparse。
 ``:class:`ParamSpaceArgs` + :func:`main` 是这条**执行类**命令的函数形态；
 它的命令行表面属于唯一的 ``atlas`` 二进制，落地形态应是 worker op
-（``atlas model …`` ⇒ ``python/atlas_worker.py``），见
-``work/ir_python_standard_20261101/retired/MANIFEST.md`` 的 worker op 待办清单。
+（``atlas model …`` ⇒ ``python/atlas_worker.py``）。
 """
 from __future__ import annotations
 from atlas_runtime.py_discipline import default

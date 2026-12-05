@@ -2,9 +2,15 @@
 from atlas_runtime.linear_equivalence import AFFINE_REPRESENTATION, LINEAR_EQUIVALENCE
 from worker_contracts import typed_output
 
+operation_description = "判定两个有理线性状态模型是否等价，给出 equivalent、different 或 undetermined 判定与可复算的见证（纯计算）。"
+operation_when_not = "两侧的动作、输出或初态名字对不齐就不能比较；判定为 undetermined 说明基搜索上限到了，不等于不等价，要放宽 max_basis 或补探针；被比较的表示必须是内联的确切表示。"
+
 operation_effect = "pure"
 operation_ports = {"inputs": {"representation": {"schema": AFFINE_REPRESENTATION, "required": True}},
                    "output": LINEAR_EQUIVALENCE}
+operation_goals = [
+   "判定有理线性状态模型是否等价", "线性等价判定", "decide equivalence of declared rational linear state models",
+   "linear equivalence verdict for a measured pair", "线性状态模型等价判定"]
 operation_request = {"output_contract": LINEAR_EQUIVALENCE}
 operation_required = []
 operation_port_gap = "The typed recipe uses the recorded left and right pair. Explicit JSON can compare separately supplied definitions or paths."

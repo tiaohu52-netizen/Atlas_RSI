@@ -560,12 +560,23 @@
     "StudyInput": {
       "anyOf": [
         {
-          "$ref": "#/definitions/CooperativeStudy"
+          "allOf": [
+            {
+              "$ref": "#/definitions/CooperativeStudy"
+            }
+          ],
+          "description": "A self-contained study the caller supplies for this round."
         },
         {
-          "$ref": "#/definitions/InputValue"
+          "allOf": [
+            {
+              "$ref": "#/definitions/InputValue"
+            }
+          ],
+          "description": "An already-materialized input value bound for this round."
         }
-      ]
+      ],
+      "description": "One round input: a whole cooperative study, or a binding of values the caller already produced."
     },
     "StudyReferences": {
       "additionalProperties": false,
@@ -634,24 +645,30 @@
       "type": "object"
     }
   },
+  "description": "Request to run an ordered sequence of studies as one adoption cycle with its own budget.",
   "properties": {
     "expected_position": {
+      "description": "Position the caller observed when composing the cycle; a mismatch rejects the cycle before any round runs.",
       "format": "uint64",
       "minimum": 0.0,
       "type": "integer"
     },
     "expected_revision": {
+      "description": "Revision the caller observed when composing the cycle; a mismatch rejects the cycle before any round runs.",
       "format": "uint64",
       "minimum": 0.0,
       "type": "integer"
     },
     "goal": {
+      "description": "The session goal these rounds pursue; copied into every round's study.",
       "type": "string"
     },
     "id": {
+      "description": "Caller-assigned cycle identity, carried into the proposal and patch receipts the cycle produces.",
       "type": "string"
     },
     "max_backwards": {
+      "description": "Total backward passes authorized over all rounds; an exhausted budget ends the cycle.",
       "format": "uint",
       "minimum": 0.0,
       "type": "integer"
@@ -675,12 +692,15 @@
       "type": "boolean"
     },
     "schema": {
+      "description": "Contract identifier; the cycle schema constant on every request this crate accepts.",
       "type": "string"
     },
     "session": {
+      "description": "Session the cycle mutates; ownership and revision checks key on this identity.",
       "type": "string"
     },
     "store": {
+      "description": "Store directory receiving replayable patch bytes; absent keeps accepted patches out of storage.",
       "type": [
         "string",
         "null"

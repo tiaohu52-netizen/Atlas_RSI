@@ -8,7 +8,7 @@
 //! `undetermined`，不用 CG 率冒充。
 //!
 //! 注册语义：`compute` 组件由既有 [`CoreComponents`] 声明，而
-//! [`crate::index::catalog::Catalog`] 在重新注册一个 owner 时会整组替换其路由。本 adapter
+//! [`crate::discovery::catalog::Catalog`] 在重新注册一个 owner 时会整组替换其路由。本 adapter
 //! 因此复用既有声明并追加 `compute.krylov_convergence`，使注册后既有 compute 路由不丢失；
 //! 未识别的 operation 交回既有 core adapter 处理。
 

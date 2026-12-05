@@ -1,0 +1,181 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "definitions": {
+    "PrecisionCounts": {
+      "additionalProperties": false,
+      "description": "自检报告里的精度计数：只统计**出现过**的精度，故每项可缺省。",
+      "properties": {
+        "P0": {
+          "description": "P0 的条目数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "P1": {
+          "description": "P1 的条目数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "P2": {
+          "description": "P2 的条目数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "P3": {
+          "description": "P3 的条目数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "P4": {
+          "description": "P4 的条目数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "RegistryCheckCounts": {
+      "additionalProperties": false,
+      "description": "自检报告里的普查计数。",
+      "properties": {
+        "claimed_modules": {
+          "description": "至少被一个条目声明的模块数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "entries": {
+          "description": "登记条目数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "implementation_modules": {
+          "description": "磁盘上的实现模块数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "orphan_modules": {
+          "description": "没有条目声明的实现模块数（孤儿）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "precisions": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/PrecisionCounts"
+            }
+          ],
+          "description": "各精度的条目数。"
+        },
+        "roles": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/RoleCounts"
+            }
+          ],
+          "description": "各角色的条目数。"
+        }
+      },
+      "required": [
+        "claimed_modules",
+        "entries",
+        "implementation_modules",
+        "orphan_modules",
+        "precisions",
+        "roles"
+      ],
+      "type": "object"
+    },
+    "RoleCounts": {
+      "additionalProperties": false,
+      "description": "自检报告里的角色计数：只统计**出现过**的角色，故每项可缺省。",
+      "properties": {
+        "F1": {
+          "description": "F1（等价代表元）的条目数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "F2": {
+          "description": "F2（透明标本）的条目数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "F3": {
+          "description": "F3（校准标准器）的条目数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    }
+  },
+  "description": "虚构模型注册表自检报告（`atlas.fictional_model_registry_check/1`）。\n\n自检的答案与它的证据：status 是结论，violations 是理由，counts 是数字。",
+  "properties": {
+    "counts": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/RegistryCheckCounts"
+        }
+      ],
+      "description": "普查数字。"
+    },
+    "schema": {
+      "description": "契约 id。",
+      "type": "string"
+    },
+    "status": {
+      "description": "`ok` 表示普查没找到问题，`failed` 表示有问题。",
+      "type": "string"
+    },
+    "violations": {
+      "description": "注册表能错的方式；空 = 一致。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "counts",
+    "schema",
+    "status",
+    "violations"
+  ],
+  "title": "FictionalModelRegistryCheck",
+  "type": "object"
+}

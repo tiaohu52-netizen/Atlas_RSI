@@ -1,0 +1,385 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "definitions": {
+    "Nullable_for_String": {
+      "anyOf": [
+        {
+          "description": "没有值（键仍在）。",
+          "type": "null"
+        },
+        {
+          "description": "有值。",
+          "type": "string"
+        }
+      ],
+      "description": "「键恒在、值可为 null」的字段类型。\n\n为什么不用裸 `Option<T>`：`Option` 在 serde 里有隐式默认值，schemars 因此 不把它列进 `required`，JSON Schema 就会允许键**缺失**——那比真实产物更松。 这里用 `#[serde(untagged)]` 枚举表达「null 或 T」：枚举既不是 `Option`、也没有 serde 默认值，所以字段是 **required**，而值仍然是 `null` 或 T。"
+    },
+    "WebCursorBody": {
+      "additionalProperties": false,
+      "description": "动态时间线的游标请求体。\n\n三个键恒在：`stream` 为 `null` 表示从头读。",
+      "properties": {
+        "after": {
+          "description": "从哪一条之后读。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "stream": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Nullable_for_String"
+            }
+          ],
+          "description": "流名；`null` 表示从头读。"
+        },
+        "wait_ms": {
+          "description": "等多久（毫秒）。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "after",
+        "stream",
+        "wait_ms"
+      ],
+      "type": "object"
+    },
+    "WebPanel": {
+      "additionalProperties": false,
+      "description": "一个面板的声明。",
+      "properties": {
+        "actions": {
+          "description": "这一面板可发起的工具行；只有发起面板声明这个键。",
+          "items": {
+            "$ref": "#/definitions/WebPanelAction"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "empty_state": {
+          "description": "没有数据时的显示。",
+          "type": "string"
+        },
+        "fields": {
+          "description": "面板声明的字段。",
+          "items": {
+            "$ref": "#/definitions/WebPanelField"
+          },
+          "type": "array"
+        },
+        "honesty": {
+          "description": "面板的诚实规则。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "id": {
+          "description": "面板 id。",
+          "type": "string"
+        },
+        "purpose": {
+          "description": "面板目的。",
+          "type": "string"
+        },
+        "sources": {
+          "description": "面板的数据来源。",
+          "items": {
+            "$ref": "#/definitions/WebPanelSource"
+          },
+          "type": "array"
+        },
+        "title": {
+          "description": "面板标题。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "empty_state",
+        "fields",
+        "honesty",
+        "id",
+        "purpose",
+        "sources",
+        "title"
+      ],
+      "type": "object"
+    },
+    "WebPanelAction": {
+      "additionalProperties": false,
+      "description": "面板声明里的一行工具。",
+      "properties": {
+        "cost": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/WebPanelCost"
+            }
+          ],
+          "description": "开销档（封闭词表）。"
+        },
+        "effects": {
+          "description": "这次调用的影响（封闭词表）。",
+          "items": {
+            "$ref": "#/definitions/WebPanelEffect"
+          },
+          "type": "array"
+        },
+        "launch": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/WebPanelLaunch"
+            }
+          ],
+          "description": "发起方式（封闭词表）。"
+        },
+        "note": {
+          "description": "这一行说明什么：可发起时是口径，declared_only 时是原因。",
+          "type": "string"
+        },
+        "route": {
+          "description": "命令行路线。",
+          "type": "string"
+        },
+        "tool": {
+          "description": "工具名（GET /api/tools 公布的名字）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "cost",
+        "effects",
+        "launch",
+        "note",
+        "route",
+        "tool"
+      ],
+      "type": "object"
+    },
+    "WebPanelCost": {
+      "description": "一次调用的开销档（封闭词表）。",
+      "oneOf": [
+        {
+          "description": "轻：一次调用返回快。",
+          "enum": [
+            "light"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "重：响应可达数百 KB 或十余秒。",
+          "enum": [
+            "heavy"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "WebPanelEffect": {
+      "description": "一次调用对宿主的影响（封闭词表）。",
+      "oneOf": [
+        {
+          "description": "只读：不改状态、不执行模型。",
+          "enum": [
+            "read_only"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "改状态。",
+          "enum": [
+            "writes_state"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "长任务或占 GPU。",
+          "enum": [
+            "long_or_gpu"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "需要宿主本机凭据或本机文件。",
+          "enum": [
+            "needs_credential"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "WebPanelField": {
+      "additionalProperties": false,
+      "description": "面板声明里的一个字段（名字、层级、是否可空）。",
+      "properties": {
+        "level": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/WebReadingLevel"
+            }
+          ],
+          "description": "层级（封闭词表）。"
+        },
+        "name": {
+          "description": "字段名。",
+          "type": "string"
+        },
+        "nullable": {
+          "description": "值是否可空。",
+          "type": "boolean"
+        },
+        "unit": {
+          "description": "单位（可缺省）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "level",
+        "name",
+        "nullable"
+      ],
+      "type": "object"
+    },
+    "WebPanelLaunch": {
+      "description": "面板声明里一行的发起方式（封闭词表）。",
+      "oneOf": [
+        {
+          "description": "由 inputSchema 的标量属性渲染成表单。",
+          "enum": [
+            "form"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "零入参：一个按钮直接发起。",
+          "enum": [
+            "button"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "只声明原因与路线，不渲染发起控件。",
+          "enum": [
+            "declared_only"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "WebPanelSource": {
+      "additionalProperties": false,
+      "description": "面板声明里的一条来源（HTTP 端点与其请求体样例）。\n\n`body_schema` 与 `body` 只有带请求体的来源才有（GET 来源没有这两个键）， 所以它们可缺省；其余四项恒在。",
+      "properties": {
+        "body": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/WebCursorBody"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "请求体样例（可缺省）。"
+        },
+        "body_schema": {
+          "description": "请求体口径（可缺省）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "kind": {
+          "description": "来源种类（`http`）。",
+          "type": "string"
+        },
+        "method": {
+          "description": "HTTP 方法。",
+          "type": "string"
+        },
+        "note": {
+          "description": "这条来源说明什么。",
+          "type": "string"
+        },
+        "parameters": {
+          "default": [],
+          "description": "需要调用方先填的路径参数名；空数组表示这条来源可以直接取址。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "path": {
+          "description": "路径。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "method",
+        "note",
+        "path"
+      ],
+      "type": "object"
+    },
+    "WebReadingLevel": {
+      "description": "读数层级（封闭词表，与 [`READING_LEVELS`] 同集）。",
+      "oneOf": [
+        {
+          "description": "L1：来源原样读出。",
+          "enum": [
+            "L1"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "L2：宿主按声明规则投影。",
+          "enum": [
+            "L2"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "L3：宿主聚合。",
+          "enum": [
+            "L3"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "来源没给层级，不得猜测。",
+          "enum": [
+            "unknown"
+          ],
+          "type": "string"
+        }
+      ]
+    }
+  },
+  "description": "面板声明（`atlas.web_panels/1`）。\n\n组件自己产出的声明只有两个键；宿主往同一个对象里塞的资产清单是宿主自己的 东西，不在这份契约里。",
+  "properties": {
+    "panels": {
+      "description": "面板清单。",
+      "items": {
+        "$ref": "#/definitions/WebPanel"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "description": "契约 id。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "panels",
+    "schema"
+  ],
+  "title": "WebPanels",
+  "type": "object"
+}

@@ -2,8 +2,10 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "definitions": {
     "MeasuredInputRow": {
+      "description": "One measured activation row used to certify that an edit does not move protected inputs.",
       "properties": {
         "id": {
+          "description": "Caller-supplied row identity; it becomes the constraint id the drift measurement is reported under.",
           "type": "string"
         },
         "position": {
@@ -16,6 +18,7 @@
           ]
         },
         "tokens": {
+          "description": "Token ids of this row in the model's vocabulary coordinates.",
           "items": {
             "format": "uint",
             "minimum": 0.0,
@@ -24,6 +27,7 @@
           "type": "array"
         },
         "value": {
+          "description": "Measured activation vector; its length must equal the tensor width for the row to be accepted.",
           "items": {
             "format": "double",
             "type": "number"
@@ -39,12 +43,14 @@
       "type": "object"
     },
     "ModelRef": {
+      "description": "Content-addressed pointer to one stored model manifest.",
       "properties": {
         "digest": {
           "description": "Digest of the model manifest in the task's content-addressed store.",
           "type": "string"
         },
         "schema": {
+          "description": "Contract identifier; a reference resolves only when this carries the model reference schema.",
           "type": "string"
         }
       },
@@ -118,21 +124,34 @@
       "type": "string"
     }
   },
+  "description": "Measured activation rows bound to one stored model version and one tensor.",
   "properties": {
     "model": {
-      "$ref": "#/definitions/ModelRef"
+      "allOf": [
+        {
+          "$ref": "#/definitions/ModelRef"
+        }
+      ],
+      "description": "Version the rows were measured on; an edit must target this same parent."
     },
     "rows": {
+      "description": "Measured rows; each is projected onto the update to bound its drift.",
       "items": {
         "$ref": "#/definitions/MeasuredInputRow"
       },
       "type": "array"
     },
     "schema": {
+      "description": "Contract identifier; measured rows are rejected unless they carry their own schema.",
       "type": "string"
     },
     "tensor": {
-      "$ref": "#/definitions/TensorRef"
+      "allOf": [
+        {
+          "$ref": "#/definitions/TensorRef"
+        }
+      ],
+      "description": "Tensor the rows were measured at; an edit must target this same tensor."
     }
   },
   "required": [

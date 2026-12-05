@@ -77,7 +77,8 @@ class Recording:
             [v.clone() for v in self.inputs.cache.buffers] if self.inputs.cache else []
         )
         self.inputs.load(args, kwargs)
-        before = [dict(c) for c in counters]
+        # counters 都是 Counter：快照也用 Counter，缺席键由 Counter.__missing__ 给出 0
+        before = [Counter(c) for c in counters]
         with torch.cuda.graph(self.graph, stream=stream):
             self.output = original(*self.inputs.args, **self.inputs.kwargs)
         if not (
@@ -88,9 +89,9 @@ class Recording:
         self.increments = []
         for counter, old in zip(counters, before, strict=True):
             delta = {
-                key: value - old.get(key, 0)
+                key: value - old[key]
                 for key, value in counter.items()
-                if value != old.get(key, 0)
+                if value != old[key]
             }
             # Capture recorded these launches without executing them.
             counter.subtract(delta)

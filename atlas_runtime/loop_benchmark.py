@@ -9,6 +9,7 @@ from pathlib import Path
 import re
 import time
 
+from .adapters import registry
 from .cooperative_lineage import digest
 from .loop_layout import FixedLoopPlans
 from .nodes.cache_length import reported_length
@@ -231,7 +232,7 @@ def station(worker, spec, calibrate=None):
     loaded = worker.load(spec)
     try:
         tok = AutoTokenizer.from_pretrained(
-            spec.removeprefix("hf:"), local_files_only=True, trust_remote_code=True
+            registry.declared_location("hf", spec), local_files_only=True, trust_remote_code=True
         )
         decoder = LoopDecoder(loaded.model, tok, worker.device)
         with torch.inference_mode(), ExitStack() as stack:

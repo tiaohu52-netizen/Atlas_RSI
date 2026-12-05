@@ -191,9 +191,15 @@ def run_g3_3_triplet() -> Dict[str, Any]:
         pos_error=abs(pos_ratio - 1.0),
         pos_tolerance=0.25,
         neg_status=neg_no_hess["status"] if neg_no_hess["status"] == "needs_backend" and neg_sgd["status"] == "rejected" else "ready",
-        placebo_kind="V1",
+        placebo_kind="V3",
         placebo_effect=curvature_drift,
         placebo_tolerance=1e-12,
+        placebo_tolerance_source=(
+            "at the critical rate eta = 2/lambda_max the quadratic's curvature does not move, so "
+            "the drift of lambda_max over the trajectory is the float64 floor (2.22e-16) of an O(1) "
+            "eigenvalue; the correct reading is 0.0, and a rate that did sharpen the curvature "
+            "would move it by O(1) -- 1e12 times this tolerance"
+        ),
         reuse_ok=reuse_ok,
         precision_level="P1",
         details={"pos": {k: v for k, v in pos_res.items() if k != "trajectory"}, "neg_missing_hessian": neg_no_hess, "neg_minibatch": neg_sgd, "placebo_v1": {k: v for k, v in v1_res.items() if k != "trajectory"}, "reuse": {k: v for k, v in reuse_res.items() if k != "trajectory"}},
@@ -372,6 +378,12 @@ def run_g3_4_triplet() -> Dict[str, Any]:
         # while verifying utility_informative == False prevents mistaking uninformative sets for skilled predictors
         placebo_effect=abs(v3_res["mean_empirical_coverage"] - 0.9) if v3_utility_signal == 0.0 else 1.0,
         placebo_tolerance=0.06,
+        placebo_tolerance_source=(
+            "the conformal coverage guarantee itself bounds a correct placebo's deviation from "
+            "1-alpha by 1/(n_cal+1) = 1/50 = 0.02 over the 60 splits; the declared resolution 0.06 "
+            "is three times that bound, and the utility gate (utility_informative == False) is what "
+            "separates a useless set from a skilled one"
+        ),
         reuse_ok=(reuse_res["status"] == "ready" and reuse_res["empirical_coverage"] >= 0.75),
         precision_level="P4",
         details={"pos": pos_res, "neg": neg_res, "placebo_v3": v3_res, "reuse": reuse_res},

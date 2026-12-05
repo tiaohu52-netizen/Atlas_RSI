@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""从 `atlas schema --list` / `--all --out` 生成 Python 侧的契约常量（设计 PY-7）。
+"""从 `atlas schema --list` / `--versions` 生成 Python 侧的契约常量（设计 PY-7）。
 
 为什么需要它：`atlas_runtime/contract/core.py` 以前自己写 `BUNDLE_SCHEMA = "atlas.bundle/1"`，
 而 Rust 侧与 `python/atlas_worker.py` 都在发 `atlas.bundle/2` —— 同一份契约有两个来源并且
@@ -12,13 +12,36 @@
 生成的模块带 `# py-generated` 标记（源码闸 PY-7 的豁免条件），人手不编辑；
 `integration/tests/test_contract_generated.py` 会重新生成并比对，漂了就红。
 
-用法::
+产出布局（全部由本脚本写出，人手不编辑）：
 
-    python3 scripts/gen_python_contract.py            # 写 atlas_runtime/contract/generated.py
+    atlas_runtime/contract/generated/__init__.py           公开面（惰性形状表 + 访问器）
+    atlas_runtime/contract/generated/schema_ids.py          SCHEMA_IDS 聚合器
+    atlas_runtime/contract/generated/artifact_ids.py        ARTIFACT_IDS 聚合器
+    atlas_runtime/contract/generated/artifact_states.py     ARTIFACT_ID_STATES 聚合器
+    atlas_runtime/contract/generated/runtime_kinds.py       RUNTIME_KINDS
+    atlas_runtime/contract/generated/contract_shape.json    kind -> 形状表（惰性读）
+    atlas_runtime/contract/generated/_families/<family>.py  一个 family 一片的契约条目
+
+分片规则（确定性，可复算）：
+
+  * 切片单位 = Rust 注册表声明的 `family`；注册表没声明 family 的历史版本条目归入
+    `unassigned` 片。三张表共用同一套 family 划分（`atlas schema --list` 的 family 集合
+    是 `atlas schema --versions` 的真子集，差的就是那批未声明 family 的历史条目），
+    所以分片树只建一次，不按表复制三遍。
+  * 模块名 = family 名按固定规则规范化（`[^a-z0-9]+` 换 `_`，首字符是数字时前置 `_`）；
+    规范化后必须互不冲突，撞名直接报错——不静默改名，否则两块数据会落进同一个文件。
+  * 片内条目形如 `(序号, 键, 值)`：序号是条目在来源输出中的原始位置。聚合时按序号排序，
+    因此三张表的键顺序与 `atlas schema --list` / `atlas schema --versions` 的输出逐项一致，
+    与 family 的字典序无关。
+  * 同一份来源输出生成的文件逐字节相同（`--check` 与 `test_contract_generated.py` 依赖这一点）。
+
+用法（两条入口结论必须一致）::
+
+    python3 scripts/gen_python_contract.py            # 重新生成 atlas_runtime/contract/generated/**
     python3 scripts/gen_python_contract.py --check    # 只比对，不写文件；漂移则退出码 1
+    atlas tool gen_python_contract --check            # 同一条逻辑的 CLI 入口
 """
 from __future__ import annotations
-from atlas_runtime.tool_args import parse
 
 import json
 import os
@@ -26,6 +49,13 @@ import re
 import subprocess
 import sys
 import tempfile
+from pathlib import Path
+
+# 工具既被 `atlas tool` 当模块拉起，也被直接当脚本跑；后者没有仓库根在 sys.path 上，
+# 这里自己补上（与 scripts/py_standard_gate.py 同一做法）。
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from atlas_runtime.tool_args import parse  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ATLAS_BIN = os.environ.get("ATLAS_BIN", os.path.join(ROOT, "target", "debug", "atlas"))
@@ -33,6 +63,19 @@ OUT_MODULE = os.path.join(ROOT, "atlas_runtime", "contract", "generated", "__ini
 GENERATED_SCHEMA_DIR = os.path.join(ROOT, "schemas")
 BANNER = "# py-generated: 由 scripts/gen_python_contract.py 从 `atlas schema --list` 生成，不要手改"
 ID_RE = re.compile(r"^atlas(\.[a-z_0-9]+)+/\d+$")
+
+#: 分片子包（兄弟目录）：`generated/schema_ids.py` 与 `generated/schema_ids/` 不能共存，
+#: 所以分片放进 `_families/`，三张表的聚合器留在原路径。
+SHARD_PACKAGE = "_families"
+
+#: 三张表：表名 -> 聚合器模块名。顺序固定（生成物逐字节可复算）。
+TABLES = (
+    ("SCHEMA_IDS", "schema_ids"),
+    ("ARTIFACT_IDS", "artifact_ids"),
+    ("ARTIFACT_ID_STATES", "artifact_states"),
+)
+
+
 def run(args: list) -> str:
     if not os.path.exists(ATLAS_BIN):
         raise SystemExit(
@@ -72,7 +115,7 @@ def versioned_ids() -> list:
         name, version, schema_id, state = cells[0], int(cells[1]), cells[2], cells[3]
         if schema_id != "atlas.%s/%d" % (name, version):
             raise SystemExit("Rust 导出的版本表自相矛盾：%r 拼不回 %r" % (schema_id, name))
-        rows.append((name, version, schema_id, state))
+        rows.append((name, version, schema_id, state, cells[4] if len(cells) > 4 else ""))
     if not rows:
         raise SystemExit("`atlas schema --versions` 没有给出任何可寻址的契约 id")
     return rows
@@ -107,8 +150,57 @@ def requirements(rows: list) -> dict:
     return out
 
 
-def render(rows: list, req: dict, versions: list) -> str:
-    lines = [
+def shard_name(family: str) -> str:
+    """family -> 分片模块名（确定性、可导入）。"""
+    name = re.sub(r"[^a-z0-9]+", "_", family.strip().lower()).strip("_")
+    if not name:
+        return "unassigned"
+    if name[0].isdigit():
+        name = "_" + name
+    return name
+
+
+def shard_names(families: list) -> dict:
+    """family -> 分片模块名；规范化撞名直接报错（两个 family 会写进同一个文件）。"""
+    mapping, used = {}, {}
+    for family in families:
+        name = shard_name(family)
+        if used.get(name, family) != family:
+            raise SystemExit("family %r 与 %r 规范化成同一个分片模块 %r"
+                             % (used[name], family, name))
+        used[name] = family
+        mapping[family] = name
+    return mapping
+
+
+def build_shards(schema_rows: list, version_rows: list) -> dict:
+    """按 family 把两张来源输出切成三张表的条目。
+
+    返回 {family: {表名: [(序号, 键源码, 值源码), ...]}}；序号是条目在来源输出里的位置，
+    聚合时按它排序，键顺序就与来源输出逐项一致。
+    """
+    shards = {}
+
+    def bucket(family: str) -> dict:
+        return shards.setdefault(family, {table: [] for table, _module in TABLES})
+
+    for ordinal, (kind, schema_id, family) in enumerate(schema_rows):
+        bucket(family)["SCHEMA_IDS"].append(
+            (ordinal, json.dumps(kind, ensure_ascii=False),
+             json.dumps(schema_id, ensure_ascii=False)))
+    for ordinal, (name, version, schema_id, state, family) in enumerate(version_rows):
+        key = "(%s, %d)" % (json.dumps(name, ensure_ascii=False), version)
+        target = bucket(family)
+        target["ARTIFACT_IDS"].append(
+            (ordinal, key, json.dumps(schema_id, ensure_ascii=False)))
+        target["ARTIFACT_ID_STATES"].append(
+            (ordinal, key, json.dumps(state, ensure_ascii=False)))
+    return shards
+
+
+def render_header() -> str:
+    """`generated/__init__.py` 的头部：公开常量与子模块导入位。"""
+    return "\n".join([
         BANNER,
         '"""生成契约：schema id、required 字段与顶层属性名（唯一来源 = `atlas` 二进制）。',
         "",
@@ -120,37 +212,16 @@ def render(rows: list, req: dict, versions: list) -> str:
         "import json",
         "import os",
         "",
-        "SOURCE_COMMAND = \"atlas schema --list\"",
-        "VERSIONS_COMMAND = \"atlas schema --versions\"",
+        'SOURCE_COMMAND = "atlas schema --list"',
+        'VERSIONS_COMMAND = "atlas schema --versions"',
         "",
-        "#: kind -> schema id（如 bundle -> atlas.bundle/2）。版本号不在 Python 侧决定。",
-        "SCHEMA_IDS = {",
-    ]
-    for kind, sid, family in rows:
-        lines.append('    "%s": "%s",  # family=%s' % (kind, sid, family))
-    lines += [
-        "}",
         "",
-        "#: (名称, 版本) -> schema id。三个来源全在 Rust 注册表里：`current`（注册表当前",
-        "#: 版本）、`alias`（拥有该类型的 crate 仍承认的历史版本）、`legacy`（已识别但没有",
-        "#: Rust 类型契约的旧格式）。Python 读写特定版本只查这张表——PY-7 禁止字面量。",
-        "ARTIFACT_IDS = {",
-    ]
-    for name, version, sid, state in versions:
-        lines.append('    ("%s", %d): "%s",  # state=%s' % (name, version, sid, state))
-    lines += [
-        "}",
-        "",
-        "#: (名称, 版本) -> 来源档位（诊断用：区分当前/别名/legacy）。",
-        "ARTIFACT_ID_STATES = {",
-    ]
-    for name, version, _sid, state in versions:
-        lines.append('    ("%s", %d): "%s",' % (name, version, state))
-    lines += [
-        "}",
-        "",
-        "#: 有 Rust schema 快照的 kind；运行时校验能力从这些快照自动导出。",
-        "RUNTIME_KINDS = {kind: kind for kind in %s}" % json.dumps(sorted(req), ensure_ascii=False),
+    ])
+
+
+def render_tail() -> str:
+    """`generated/__init__.py` 的尾部：惰性形状表与契约 id 访问器。"""
+    return "\n".join([
         "",
         "#: kind -> {title, required, properties} 的表放在同目录的 contract_shape.json 里，",
         "#: 不内联成 3000 行 Python 字面量（PY-10 针对的是人写的巨石文件，生成物也不该",
@@ -202,7 +273,7 @@ def render(rows: list, req: dict, versions: list) -> str:
         "def artifact_id(name: str, version: int) -> str:",
         '    """按 (名称, 版本) 取契约 id。',
         "",
-        '    只有 Rust 注册表登记过的组合才取到值；没登记过抛 KeyError——不在 Python 拼',
+        "    只有 Rust 注册表登记过的组合才取到值；没登记过抛 KeyError——不在 Python 拼",
         '    `atlas.<name>/<version>`，也不把未知折成当前版本。',
         '    """',
         "    return ARTIFACT_IDS[(name, version)]",
@@ -218,78 +289,192 @@ def render(rows: list, req: dict, versions: list) -> str:
         "",
         "def required_fields(kind: str) -> list:",
         '    """生成 schema 声明的必填字段；没有该 kind 的形状时抛 KeyError。"""',
-        "    return list(SCHEMA_SHAPE[kind][\"required\"])",
+        '    return list(SCHEMA_SHAPE[kind]["required"])',
         "",
         "",
         "def nested_shape(kind: str, definition: str) -> dict:",
         '    """Return the generated field shape for a Rust schema definition."""',
         '    return SCHEMA_SHAPE[kind]["definitions"][definition]',
         "",
-    ]
-    return "\n".join(lines)
+    ])
 
 
-def split_generated(text: str) -> dict:
-    """Split the rendered module into small, importable generated modules.
-
-    The data dictionaries are the only large parts; keeping them in sibling
-    modules leaves `__init__.py` as a small aggregator and keeps every generated
-    file below the repository's 800-line hard limit.
-    """
-    def block(marker: str) -> str:
-        start = text.index(marker)
-        end = text.index("\n}\n", start) + 3
-        return text[start:end]
-
-    header = text[:text.index("#: kind -> schema id")]
-    runtime_start = text.index("RUNTIME_KINDS = ")
-    runtime_end = text.index("\n", runtime_start) + 1
-    runtime_line = text[runtime_start:runtime_end].rstrip("\n")
-    tail = text[runtime_end:]
+def render_init() -> str:
+    """`generated/__init__.py`：公开面。"""
     imports = (
         "from .schema_ids import SCHEMA_IDS\n"
         "from .artifact_ids import ARTIFACT_IDS\n"
         "from .artifact_states import ARTIFACT_ID_STATES\n"
         "from .runtime_kinds import RUNTIME_KINDS\n\n"
     )
-    return {
-        "__init__.py": header + imports + tail,
-        "schema_ids.py": BANNER + "\n" + block("SCHEMA_IDS = {") + "\n",
-        "artifact_ids.py": BANNER + "\n" + block("ARTIFACT_IDS = {") + "\n",
-        "artifact_states.py": BANNER + "\n" + block("ARTIFACT_ID_STATES = {") + "\n",
-        "runtime_kinds.py": BANNER + "\n" + runtime_line + "\n",
+    return render_header() + imports + render_tail()
+
+
+def render_aggregator(table: str, module: str) -> str:
+    """一张表的聚合器：把分片按序号合成一张真 dict。"""
+    return "\n".join([
+        BANNER,
+        '"""%s 聚合器：把 %s/ 下按 family 切开的分片合成一张真 dict。' % (table, SHARD_PACKAGE),
+        "",
+        "键顺序 == 来源输出（`atlas schema --list` / `atlas schema --versions`）的顺序：",
+        "分片条目带原始序号，%s/__init__.py 已按序号归并。" % SHARD_PACKAGE,
+        '"""',
+        "from __future__ import annotations",
+        "",
+        "from .%s import %s_ENTRIES" % (SHARD_PACKAGE, table),
+        "",
+        "%s = {key: value for _ordinal, key, value in %s_ENTRIES}" % (table, table),
+        "",
+    ])
+
+
+def render_shard(family: str, entries: dict) -> str:
+    """一个 family 的分片模块：三张表的条目都在这里。"""
+    lines = [
+        BANNER,
+        '"""契约分片 · family=%s。' % (family if family else "（注册表未声明 family）"),
+        "",
+        "由 scripts/gen_python_contract.py 生成：一个 family 一片。",
+        "条目形如 (序号, 键, 值)：序号是条目在来源输出里的原始位置；",
+        "聚合器按序号归并，因此键顺序与来源输出逐项一致（与 family 的字典序无关）。",
+        '"""',
+        "from __future__ import annotations",
+        "",
+    ]
+    for table, _module in TABLES:
+        lines.append("%s_ENTRIES = (" % table)
+        for ordinal, key, value in entries[table]:
+            lines.append("    (%d, %s, %s)," % (ordinal, key, value))
+        lines.append(")")
+        lines.append("")
+    return "\n".join(lines)
+
+
+def render_shard_package(names: list) -> str:
+    """分片子包的清单：把全部分片收拢成三张表（按序号归并）。"""
+    lines = [
+        BANNER,
+        '"""契约分片清单：按 family 一族一片，这里把全部分片收拢成三张表。',
+        "",
+        "分片规则见 scripts/gen_python_contract.py 的模块文档：",
+        "  * 切片单位 = 注册表声明的 family；未声明 family 的历史条目归入 `unassigned` 片。",
+        "  * 模块名 = family 名按固定规则规范化，规范化后互不冲突。",
+        "  * 片内条目带来源输出中的原始序号；下面按序号归并，",
+        "    因此键顺序 == `atlas schema --list` / `atlas schema --versions` 的输出顺序。",
+        '"""',
+        "from __future__ import annotations",
+        "",
+    ]
+    for name in names:
+        lines.append("from . import %s as _%s" % (name, name))
+    lines.append("")
+    lines.append("#: 全部分片（按模块名排序；这个顺序不决定表的键顺序）。")
+    lines.append("_SHARDS = (")
+    for name in names:
+        lines.append("    _%s," % name)
+    lines.append(")")
+    lines.append("")
+    for table, _module in TABLES:
+        lines.append("#: %s 的全部条目，按来源输出中的序号排序。" % table)
+        lines.append("%s_ENTRIES = tuple(sorted(" % table)
+        lines.append("    (entry for shard in _SHARDS for entry in shard.%s_ENTRIES)," % table)
+        lines.append("    key=lambda entry: entry[0],")
+        lines.append("))")
+        lines.append("")
+    return "\n".join(lines)
+
+
+def render_runtime_kinds(shapes: dict) -> str:
+    """RUNTIME_KINDS：有 Rust schema 快照的 kind。"""
+    line = "RUNTIME_KINDS = {kind: kind for kind in %s}" % json.dumps(sorted(shapes), ensure_ascii=False)
+    return BANNER + "\n" + line + "\n"
+
+def build_files(schema_rows: list, version_rows: list, shapes: dict) -> dict:
+    """生成器要写出的全部文件：相对输出目录的路径 -> 文件内容。"""
+    shards = build_shards(schema_rows, version_rows)
+    names = shard_names(sorted(shards))
+    files = {
+        "__init__.py": render_init(),
+        "runtime_kinds.py": render_runtime_kinds(shapes),
+        "%s/__init__.py" % SHARD_PACKAGE: render_shard_package(sorted(names.values())),
     }
+    for _table, module in TABLES:
+        files["%s.py" % module] = render_aggregator(_table, module)
+    for family in sorted(shards):
+        files["%s/%s.py" % (SHARD_PACKAGE, names[family])] = render_shard(family, shards[family])
+    return files
+
+
+def stale_shards(out_dir: str, files: dict) -> list:
+    """分片目录里生成器不再产出的文件（死分片：留着会让树与来源输出不一致）。"""
+    shard_dir = os.path.join(out_dir, SHARD_PACKAGE)
+    if not os.path.isdir(shard_dir):
+        return []
+    expected = {os.path.basename(name) for name in files
+                if name.startswith(SHARD_PACKAGE + "/")}
+    return sorted(name for name in os.listdir(shard_dir)
+                  if name.endswith(".py") and name not in expected)
+
+
+def prune_shards(out_dir: str, files: dict) -> list:
+    """删掉生成器不再产出的分片文件（只动生成器自己的分片目录）。"""
+    removed = []
+    for name in stale_shards(out_dir, files):
+        os.remove(os.path.join(out_dir, SHARD_PACKAGE, name))
+        removed.append(name)
+    return removed
 
 
 def main(argv=None) -> int:
     args = parse("gen_python_contract", argv)
-    rows = schema_ids()
-    shapes = requirements(rows)
-    text = render(rows, shapes, versioned_ids())
-    files = split_generated(text)
-    out_dir = os.path.dirname(args.out)
-    paths = {name: os.path.join(out_dir, name) for name in files}
-    shape_path = os.path.join(out_dir, "contract_shape.json")
+    schema_rows = schema_ids()
+    version_rows = versioned_ids()
+    shapes = requirements(schema_rows)
+    out_path = args.out if args.out.is_absolute() else os.path.join(ROOT, str(args.out))
+    out_dir = os.path.dirname(out_path)
+    files = build_files(schema_rows, version_rows, shapes)
     shape_text = json.dumps(shapes, ensure_ascii=False, indent=1, sort_keys=True) + "\n"
+    shape_path = os.path.join(out_dir, "contract_shape.json")
     if args.check:
-        for name, path in paths.items():
+        for name in sorted(files):
+            path = os.path.join(out_dir, name)
             if not os.path.exists(path):
                 print("[生成漂移] %s 不存在" % path)
                 return 1
             with open(path, encoding="utf-8") as fh:
                 if fh.read() != files[name]:
-                    print("[生成漂移] %s 与 `atlas schema --list` 的当前输出不一致；重跑 scripts/gen_python_contract.py" % path)
+                    print("[生成漂移] %s 与 `atlas schema --list` 的当前输出不一致；"
+                          "重跑 scripts/gen_python_contract.py" % path)
                     return 1
+        stale = stale_shards(out_dir, files)
+        if stale:
+            print("[生成漂移] %s/ 下有生成器不再产出的分片：%s；重跑 scripts/gen_python_contract.py"
+                  % (SHARD_PACKAGE, ", ".join(stale)))
+            return 1
         if not os.path.exists(shape_path) or open(shape_path, encoding="utf-8").read() != shape_text:
             print("[生成漂移] %s 与生成的 JSON Schema 不一致；重跑生成器" % shape_path)
             return 1
-        print("[OK] 生成契约与 Rust 注册表一致（%d 个 kind）" % len(rows))
+        print("[OK] 生成契约与 Rust 注册表一致（%d 个 kind）" % len(schema_rows))
         return 0
-    os.makedirs(out_dir, exist_ok=True)
-    for name, path in paths.items():
+    for name in sorted(files):
+        path = os.path.join(out_dir, name)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
         with open(path, "w", encoding="utf-8") as fh:
             fh.write(files[name])
     with open(shape_path, "w", encoding="utf-8") as fh:
         fh.write(shape_text)
-    print("已写 %s（%d 个 kind，%d 个导出形状）" % (args.out, len(rows), len(shapes)))
+    removed = prune_shards(out_dir, files)
+    shard_count = sum(1 for name in files
+                      if name.startswith(SHARD_PACKAGE + "/")
+                      and name != SHARD_PACKAGE + "/__init__.py")
+    print("已写 %s（%d 个 kind，%d 个导出形状，%d 个分片）"
+          % (args.out, len(schema_rows), len(shapes), shard_count))
+    if removed:
+        print("已删除不再产出的分片：%s" % ", ".join(removed))
     return 0
+
+
+if __name__ == "__main__":
+    # 直跑入口：`python3 scripts/gen_python_contract.py --check` 必须真的比对，
+    # 不能像以前那样跑完什么也不做（`atlas tool` 走的是同一条 main，两条入口结论一致）。
+    raise SystemExit(main(sys.argv[1:]))

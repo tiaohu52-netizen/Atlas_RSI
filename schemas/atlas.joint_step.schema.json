@@ -27,8 +27,10 @@
       "type": "object"
     }
   },
+  "description": "Best joint candidate and best single-coordinate candidate found for one request.",
   "properties": {
     "basis": {
+      "description": "Coordinate axes the coefficients are expressed in, copied from the request.",
       "items": {
         "type": "string"
       },
@@ -42,7 +44,8 @@
         {
           "type": "null"
         }
-      ]
+      ],
+      "description": "Lowest predicted loss among the candidates that move a single coordinate."
     },
     "joint": {
       "anyOf": [
@@ -52,15 +55,19 @@
         {
           "type": "null"
         }
-      ]
+      ],
+      "description": "Best candidate the ascent accepted, seeded from the best single-coordinate candidate; absent when no candidate met the guards."
     },
     "request_digest": {
+      "description": "Digest of the request this result was computed from.",
       "type": "string"
     },
     "schema": {
+      "description": "Schema id this result is written under; equals JOINT_RESULT.",
       "type": "string"
     },
     "sweeps": {
+      "description": "Dual sweeps actually used before the ascent stopped.",
       "format": "uint",
       "minimum": 0.0,
       "type": "integer"

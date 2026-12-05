@@ -53,3 +53,25 @@ cargo_target_*/
 # 没有 lock 时 cargo 从索引重新解析，会选到需要 edition2024 的新版本，本机 cargo 1.75 直接建不起来。
 !Cargo.lock
 .sqlite-maintenance.lock
+
+# —— 前端构建产物与依赖 ——
+# site/ 是本地 Vite 构建输出（发布站点包），不在索引里；目录本身留在磁盘。
+site/
+node_modules/
+dist/
+*.tsbuildinfo
+
+# —— 补丁与本地备份残片 ——
+*.bak
+*.orig
+*.rej
+*.before
+*.log
+
+# —— 覆盖率产物 ——
+.coverage
+htmlcov/
+coverage.xml
+
+# —— 本地构建目录（只匹配名为 build 的目录，build_*.py 等源文件不受影响）——
+build/

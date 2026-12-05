@@ -6,6 +6,7 @@
 
 use crate::args::print_help;
 use crate::{Args, Fault};
+mod ast_dump;
 mod survey;
 
 /// Python 生产者侧的 L2 折叠量归属表。
@@ -24,6 +25,9 @@ const USAGE: &str = "用法：
         列出随二进制分发的工程公式（名字 / 参数类型 / 返回类型）
   atlas formula check <公式.atlas> [--json]
         编译一份公式源：语法、单位、类型、元数、与现有公式库的冲突
+  atlas formula ast <公式.atlas> [--json] [--out <AST.json>]
+        解析成表达式树并输出 JSON（不检查类型、不求值）：节点按 kind 分
+        number / var / neg / binary / call / let / index；单位另带代数规范形
   atlas formula pack <公式.atlas>… [--json]
         把一组公式源组织成一个单元：去重、编译、列出本地公式、给出内容摘要
         摘要与计算包结果里的 local_formulas_digest 同算法，可直接对照
@@ -42,6 +46,7 @@ pub(crate) fn run(argv: &[String]) -> Result<(), Fault> {
     };
     match command.as_str() {
         "list" => list(&argv[1..]),
+        "ast" => ast_dump::run(&argv[1..]),
         "survey" => survey::run(&argv[1..]),
         "check" => check(&argv[1..]),
         "pack" => pack(&argv[1..]),

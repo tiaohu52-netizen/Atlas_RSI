@@ -1,0 +1,147 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "definitions": {
+    "InstrumentReport": {
+      "additionalProperties": false,
+      "description": "一个仪器的读数报告。",
+      "properties": {
+        "answers": {
+          "description": "仪器回答了哪些问题。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "classifications": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "仪器对各轴的分类（按轴号；不分类的仪器为空）。",
+          "type": "object"
+        },
+        "instrument_id": {
+          "description": "仪器 id。",
+          "type": "string"
+        },
+        "readings": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "仪器的读数（按问题号）。",
+          "type": "object"
+        },
+        "violations": {
+          "description": "这个仪器的违规。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "answers",
+        "classifications",
+        "instrument_id",
+        "readings",
+        "violations"
+      ],
+      "type": "object"
+    },
+    "PlaceboRow": {
+      "additionalProperties": false,
+      "description": "一条安慰剂读数。",
+      "properties": {
+        "exactly_zero": {
+          "description": "读数是否**恰好**为零。",
+          "type": "boolean"
+        },
+        "expected": {
+          "description": "期望值。",
+          "type": "string"
+        },
+        "instrument_id": {
+          "description": "仪器 id。",
+          "type": "string"
+        },
+        "observed": {
+          "description": "观测值。",
+          "type": "string"
+        },
+        "question": {
+          "description": "问题号。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "exactly_zero",
+        "expected",
+        "instrument_id",
+        "observed",
+        "question"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "常设仪器闸报告（`atlas.fictional_model_gate/1`）。\n\n闸门失败即关闭：它报告每个仪器读了什么、锁死的真值说了什么、为什么这次读数有罪。",
+  "properties": {
+    "instruments": {
+      "description": "各仪器的读数报告。",
+      "items": {
+        "$ref": "#/definitions/InstrumentReport"
+      },
+      "type": "array"
+    },
+    "placebo": {
+      "description": "各条安慰剂读数。",
+      "items": {
+        "$ref": "#/definitions/PlaceboRow"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "description": "契约 id。",
+      "type": "string"
+    },
+    "semantics": {
+      "description": "这份产物的语义说明。",
+      "type": "string"
+    },
+    "standard_id": {
+      "description": "被检标准器 id。",
+      "type": "string"
+    },
+    "status": {
+      "description": "`pass` 或 `fail`。",
+      "type": "string"
+    },
+    "truth_digest": {
+      "description": "被锁真值的摘要。",
+      "type": "string"
+    },
+    "truth_locked_at": {
+      "description": "真值何时锁死。",
+      "type": "string"
+    },
+    "violations": {
+      "description": "闸门的违规。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "instruments",
+    "placebo",
+    "schema",
+    "semantics",
+    "standard_id",
+    "status",
+    "truth_digest",
+    "truth_locked_at",
+    "violations"
+  ],
+  "title": "FictionalModelGate",
+  "type": "object"
+}

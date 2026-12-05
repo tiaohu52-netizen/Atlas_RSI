@@ -2,14 +2,22 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "definitions": {
     "Branch": {
+      "description": "One measured child branch: the probe it applies and the checkpoint it was measured at.",
       "properties": {
         "checkpoint": {
+          "description": "Measured child checkpoint; must be nonempty.",
           "type": "string"
         },
         "log_mass": {
-          "$ref": "#/definitions/LogMass"
+          "allOf": [
+            {
+              "$ref": "#/definitions/LogMass"
+            }
+          ],
+          "description": "Log masses of the branch's two accepted sets."
         },
         "probe": {
+          "description": "Probe the branch applies; absent for the baseline branch, which applies no probe.",
           "type": [
             "string",
             "null"
@@ -23,8 +31,10 @@
       "type": "object"
     },
     "Caliber": {
+      "description": "Thresholds that decide acquisition, retention and counterexample status for this round.",
       "properties": {
         "counterexample_weight": {
+          "description": "Layout weight added when a certified counterexample is measured.",
           "format": "double",
           "type": "number"
         },
@@ -34,14 +44,17 @@
           "type": "number"
         },
         "minimum_old_parent_mass": {
+          "description": "Smallest parent old-task mass that counts as acquired; must lie in the half-open interval (0, 1].",
           "format": "double",
           "type": "number"
         },
         "retention_band_nats": {
+          "description": "Allowed old-task loss increase, in nats, before retention counts as broken.",
           "format": "double",
           "type": "number"
         },
         "retention_cost": {
+          "description": "Cost charged per nat of old-task loss measured beyond the retention band.",
           "format": "double",
           "type": "number"
         }
@@ -56,11 +69,14 @@
       "type": "object"
     },
     "Candidate": {
+      "description": "One candidate branch of a forecast window, with the layout it belongs to.",
       "properties": {
         "id": {
+          "description": "Candidate identity, unique across both windows of one request.",
           "type": "string"
         },
         "layout": {
+          "description": "Layout group the candidate is drawn from; must be a declared layout weight key.",
           "type": "string"
         },
         "scores": {
@@ -80,24 +96,29 @@
       "type": "object"
     },
     "Choice": {
+      "description": "Branches the round commits to, with the size of the windows they were drawn from.",
       "properties": {
         "calibration_candidates": {
+          "description": "Number of candidates the calibration window supplied.",
           "format": "uint",
           "minimum": 0.0,
           "type": "integer"
         },
         "challenge": {
+          "description": "Committed challenge candidate identity.",
           "type": [
             "string",
             "null"
           ]
         },
         "challenge_candidates": {
+          "description": "Number of candidates the challenge window supplied.",
           "format": "uint",
           "minimum": 0.0,
           "type": "integer"
         },
         "instrument": {
+          "description": "Strategy whose probe the round commits to; absent when no strategy had a usable estimate.",
           "type": [
             "string",
             "null"
@@ -110,6 +131,7 @@
               "null"
             ]
           },
+          "description": "Committed calibration probe per strategy id; an absent probe means the strategy could not be scored.",
           "type": "object"
         },
         "supplied_scores": {
@@ -128,12 +150,15 @@
       "type": "object"
     },
     "Comparison": {
+      "description": "Differences between one measured branch and the parent, in nats.",
       "properties": {
         "new_gain_nats": {
+          "description": "New-task log mass gained by the branch.",
           "format": "double",
           "type": "number"
         },
         "old_loss_nats": {
+          "description": "Old-task log mass lost by the branch; positive means it retained less of the old task.",
           "format": "double",
           "type": "number"
         },
@@ -153,8 +178,10 @@
       "type": "object"
     },
     "Feedback": {
+      "description": "Comparison of the measured children against the parent, with the resulting next-round decision.",
       "properties": {
         "acquired_old": {
+          "description": "Whether the parent old-task mass clears the declared threshold within its error bound.",
           "type": "boolean"
         },
         "baseline": {
@@ -165,24 +192,29 @@
             {
               "type": "null"
             }
-          ]
+          ],
+          "description": "Baseline comparison; absent when no baseline branch was measured."
         },
         "counterexample_certified": {
+          "description": "Whether the baseline refutes retention and the repair restores it within the error bound.",
           "type": "boolean"
         },
         "needs": {
+          "description": "Outstanding measurements, in the order the next round must resolve them.",
           "items": {
             "$ref": "#/definitions/Need"
           },
           "type": "array"
         },
         "next_checkpoint": {
+          "description": "Child checkpoint the next round must start from; absent while any need is unresolved.",
           "type": [
             "string",
             "null"
           ]
         },
         "next_instrument": {
+          "description": "Strategy selected for the next round; absent while any need is unresolved.",
           "type": [
             "string",
             "null"
@@ -196,7 +228,8 @@
             {
               "type": "null"
             }
-          ]
+          ],
+          "description": "Policy carried into the next round; absent while any need is unresolved."
         },
         "repair": {
           "anyOf": [
@@ -206,12 +239,14 @@
             {
               "type": "null"
             }
-          ]
+          ],
+          "description": "Repair comparison; absent when no repair branch was measured."
         },
         "trials": {
           "additionalProperties": {
             "$ref": "#/definitions/Comparison"
           },
+          "description": "Trial comparisons keyed by strategy id.",
           "type": "object"
         }
       },
@@ -223,14 +258,53 @@
       ],
       "type": "object"
     },
+    "InstrumentCertificate": {
+      "additionalProperties": false,
+      "description": "The receipt of a standing instrument gate run.",
+      "properties": {
+        "instrument_id": {
+          "description": "Which instrument produced the readings.",
+          "type": "string"
+        },
+        "placebo_readings": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Placebo readings, one per virtual axis and instrument. Every one must be exactly zero: a placebo reading that is merely small is a wrong reading.",
+          "type": "object"
+        },
+        "standard_id": {
+          "description": "The calibration standard the instrument was checked against.",
+          "type": "string"
+        },
+        "truth_digest": {
+          "description": "Digest of the standard's locked truth. The truth travels with the specimen, so the digest names the exact truth the readings were compared against.",
+          "type": "string"
+        },
+        "verdict": {
+          "description": "The gate's verdict. Only \"pass\" is admissible.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "instrument_id",
+        "placebo_readings",
+        "standard_id",
+        "truth_digest",
+        "verdict"
+      ],
+      "type": "object"
+    },
     "LogMass": {
       "description": "Log masses of the independently defined accepted sets.",
       "properties": {
         "new": {
+          "description": "Log mass of the accepted new-task set, measured independently of the parent; finite and nonpositive.",
           "format": "double",
           "type": "number"
         },
         "old": {
+          "description": "Log mass of the accepted old-task set, measured independently of the parent; finite and nonpositive.",
           "format": "double",
           "type": "number"
         }
@@ -242,8 +316,10 @@
       "type": "object"
     },
     "Need": {
+      "description": "Outstanding measurement that a follow-up round must supply.",
       "oneOf": [
         {
+          "description": "The baseline branch, which measures the parent without applying a probe.",
           "properties": {
             "kind": {
               "enum": [
@@ -258,6 +334,7 @@
           "type": "object"
         },
         {
+          "description": "A strategy whose calibration probe has not been measured.",
           "properties": {
             "kind": {
               "enum": [
@@ -266,6 +343,7 @@
               "type": "string"
             },
             "strategy": {
+              "description": "Strategy identity whose calibration probe is still missing.",
               "type": "string"
             }
           },
@@ -276,6 +354,7 @@
           "type": "object"
         },
         {
+          "description": "A strategy probe already measured, but its measured child is still missing.",
           "properties": {
             "kind": {
               "enum": [
@@ -284,6 +363,7 @@
               "type": "string"
             },
             "strategy": {
+              "description": "Strategy identity whose measured trial child is still missing.",
               "type": "string"
             }
           },
@@ -294,6 +374,7 @@
           "type": "object"
         },
         {
+          "description": "A repair branch for the challenge, after the baseline refuted retention.",
           "properties": {
             "kind": {
               "enum": [
@@ -302,6 +383,7 @@
               "type": "string"
             },
             "probe": {
+              "description": "Challenge probe the repair branch must apply.",
               "type": "string"
             }
           },
@@ -314,12 +396,14 @@
       ]
     },
     "Policy": {
+      "description": "Strategy utility and layout distribution carried from one round into the next.",
       "properties": {
         "instrument_utility": {
           "additionalProperties": {
             "format": "double",
             "type": "number"
           },
+          "description": "Accumulated utility per strategy id; the keys must equal the strategy ids of the request.",
           "type": "object"
         },
         "layout_weights": {
@@ -327,6 +411,7 @@
             "format": "double",
             "type": "number"
           },
+          "description": "Nonnegative weight per candidate layout; at least one weight is positive.",
           "type": "object"
         }
       },
@@ -337,22 +422,32 @@
       "type": "object"
     },
     "RoundFrame": {
+      "description": "Study, lineage, checkpoint and index that identify the round this request opens.",
       "properties": {
         "checkpoint": {
+          "description": "Checkpoint the round starts from.",
           "type": "string"
         },
         "lineage": {
+          "description": "Lineage name; consecutive rounds of one lineage must consume the previous round's measured child checkpoint.",
           "type": "string"
         },
         "round": {
+          "description": "One-based round index within the study; zero is rejected.",
           "format": "uint64",
           "minimum": 0.0,
           "type": "integer"
         },
         "stage": {
-          "$ref": "#/definitions/Stage"
+          "allOf": [
+            {
+              "$ref": "#/definitions/Stage"
+            }
+          ],
+          "description": "Lifecycle stage, which decides whether prior feedback is required."
         },
         "study": {
+          "description": "Study name; nonempty and shared by every round of the study.",
           "type": "string"
         }
       },
@@ -367,6 +462,7 @@
     },
     "RoundObservation": {
       "additionalProperties": false,
+      "description": "Caller-supplied measured children for one committed development round.",
       "properties": {
         "baseline": {
           "anyOf": [
@@ -376,18 +472,27 @@
             {
               "type": "null"
             }
-          ]
+          ],
+          "description": "Measured branch that applies no probe; absent until it is measured."
         },
         "challenge": {
+          "description": "Challenge candidate the round committed to; every repair branch must apply it.",
           "type": "string"
         },
         "parent_checkpoint": {
+          "description": "Checkpoint the round started from; must equal the committed checkpoint.",
           "type": "string"
         },
         "parent_log_mass": {
-          "$ref": "#/definitions/LogMass"
+          "allOf": [
+            {
+              "$ref": "#/definitions/LogMass"
+            }
+          ],
+          "description": "Log masses of the parent, measured independently."
         },
         "proposal": {
+          "description": "Digest of the round this observation answers.",
           "type": "string"
         },
         "provenance": {
@@ -402,15 +507,18 @@
             {
               "type": "null"
             }
-          ]
+          ],
+          "description": "Measured branch that repairs the challenge; absent until it is measured."
         },
         "schema": {
+          "description": "Schema id this observation is written under; equals SCHEMA_ROUND_OBSERVATION.",
           "type": "string"
         },
         "trials": {
           "additionalProperties": {
             "$ref": "#/definitions/Branch"
           },
+          "description": "Measured branches keyed by strategy id.",
           "type": "object"
         }
       },
@@ -427,29 +535,57 @@
     },
     "RoundRequest": {
       "additionalProperties": false,
+      "description": "Forecast-only input of one round: the windows, the policy and the caliber it is scored with.",
       "properties": {
         "caliber": {
-          "$ref": "#/definitions/Caliber"
+          "allOf": [
+            {
+              "$ref": "#/definitions/Caliber"
+            }
+          ],
+          "description": "Thresholds this round is scored against."
         },
         "calibration": {
-          "$ref": "#/definitions/Window"
+          "allOf": [
+            {
+              "$ref": "#/definitions/Window"
+            }
+          ],
+          "description": "Calibration window the per-strategy probes are selected from."
         },
         "challenge_score": {
+          "description": "Estimate name used to select the challenge candidate; absent selects the first challenge in declared order.",
           "type": [
             "string",
             "null"
           ]
         },
         "challenges": {
-          "$ref": "#/definitions/Window"
+          "allOf": [
+            {
+              "$ref": "#/definitions/Window"
+            }
+          ],
+          "description": "Challenge window the held-out challenge candidate is selected from."
         },
         "frame": {
-          "$ref": "#/definitions/RoundFrame"
+          "allOf": [
+            {
+              "$ref": "#/definitions/RoundFrame"
+            }
+          ],
+          "description": "Study, lineage, checkpoint and index the request opens."
         },
         "policy": {
-          "$ref": "#/definitions/Policy"
+          "allOf": [
+            {
+              "$ref": "#/definitions/Policy"
+            }
+          ],
+          "description": "Strategy utility and layout distribution applied to this window."
         },
         "prior_feedback": {
+          "description": "Digest of the previous round feedback; required exactly for development rounds after the first.",
           "type": [
             "string",
             "null"
@@ -460,6 +596,7 @@
           "type": "string"
         },
         "schema": {
+          "description": "Schema id this request is written under; equals SCHEMA_ROUND_REQUEST.",
           "type": "string"
         },
         "strategies": {
@@ -483,30 +620,62 @@
       "type": "object"
     },
     "SpecimenRound": {
+      "description": "Committed round: the request it answers, the branches it selects and the digests that bind them.",
       "properties": {
         "authority": {
+          "description": "Who issued the round; a proposal carries no execution authority.",
           "type": "string"
         },
+        "instrument_certificate": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/InstrumentCertificate"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The receipt of the standing instrument gate for the instrument this round uses. Absent means the round was opened without a certified instrument: the effect claim it produces carries no instrument backing, and that must stay visible."
+        },
         "provenance": {
+          "description": "Receipt for the estimates supplied by the caller.",
           "type": "string"
         },
         "reference": {
+          "description": "Digest of the policy the round was scored under.",
           "type": "string"
         },
         "report_digest": {
+          "description": "Digest of this round with the field cleared, covering everything the round commits to.",
           "type": "string"
         },
         "request": {
-          "$ref": "#/definitions/RoundRequest"
+          "allOf": [
+            {
+              "$ref": "#/definitions/RoundRequest"
+            }
+          ],
+          "description": "Request the round answers, carried verbatim so the round can be recomputed."
         },
         "schema": {
+          "description": "Schema id this round is written under; equals SCHEMA_ROUND.",
           "type": "string"
         },
         "uncertainty": {
-          "$ref": "#/definitions/Caliber"
+          "allOf": [
+            {
+              "$ref": "#/definitions/Caliber"
+            }
+          ],
+          "description": "Caliber copied from the request, so later comparison inherits the same thresholds."
         },
         "value": {
-          "$ref": "#/definitions/Choice"
+          "allOf": [
+            {
+              "$ref": "#/definitions/Choice"
+            }
+          ],
+          "description": "Branches the round commits to."
         }
       },
       "required": [
@@ -522,19 +691,33 @@
       "type": "object"
     },
     "Stage": {
-      "enum": [
-        "development",
-        "frozen"
-      ],
-      "type": "string"
+      "description": "Lifecycle stage of a round; it fixes whether a measured child must be carried forward.",
+      "oneOf": [
+        {
+          "description": "A round inside the development lineage; from the second round on it must carry the previous measured feedback.",
+          "enum": [
+            "development"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "A round outside the development lineage; it opens without prior feedback.",
+          "enum": [
+            "frozen"
+          ],
+          "type": "string"
+        }
+      ]
     },
     "Strategy": {
       "description": "A missing score name selects the first candidate in the declared order.",
       "properties": {
         "id": {
+          "description": "Strategy name, unique within the request and matched against the policy utilities.",
           "type": "string"
         },
         "score": {
+          "description": "Estimate name the strategy ranks candidates by; absent selects the first candidate in declared order.",
           "type": [
             "string",
             "null"
@@ -547,13 +730,16 @@
       "type": "object"
     },
     "Window": {
+      "description": "Candidate pool together with the budget the caller grants it.",
       "properties": {
         "budget": {
+          "description": "Largest number of candidates this window may hold.",
           "format": "uint",
           "minimum": 0.0,
           "type": "integer"
         },
         "candidates": {
+          "description": "Ordered candidate branches; declared order breaks ties and sizes the window.",
           "items": {
             "$ref": "#/definitions/Candidate"
           },
@@ -567,26 +753,42 @@
       "type": "object"
     }
   },
+  "description": "Feedback for one committed development round: the round, the observation and the recomputed decision.",
   "properties": {
     "authority": {
+      "description": "Who issued the feedback; a proposal carries no execution authority.",
       "type": "string"
     },
     "observation": {
-      "$ref": "#/definitions/RoundObservation"
+      "allOf": [
+        {
+          "$ref": "#/definitions/RoundObservation"
+        }
+      ],
+      "description": "Observation the feedback was derived from."
     },
     "proposal": {
-      "$ref": "#/definitions/SpecimenRound"
+      "allOf": [
+        {
+          "$ref": "#/definitions/SpecimenRound"
+        }
+      ],
+      "description": "Round this feedback answers, carried verbatim so the feedback can be recomputed."
     },
     "provenance": {
+      "description": "Source of the measured children.",
       "type": "string"
     },
     "reference": {
+      "description": "Digest of the round used as the comparison reference.",
       "type": "string"
     },
     "report_digest": {
+      "description": "Digest of this feedback with the field cleared.",
       "type": "string"
     },
     "schema": {
+      "description": "Schema id this feedback is written under; equals SCHEMA_ROUND_FEEDBACK.",
       "type": "string"
     },
     "uncertainty": {
@@ -595,7 +797,12 @@
       "type": "number"
     },
     "value": {
-      "$ref": "#/definitions/Feedback"
+      "allOf": [
+        {
+          "$ref": "#/definitions/Feedback"
+        }
+      ],
+      "description": "Comparison and next-round decision."
     }
   },
   "required": [

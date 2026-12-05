@@ -6,7 +6,7 @@ use crate::fitness::FitnessMeasurement;
 use crate::profile::CorpusProfile;
 use crate::verdict::{FieldArtifact, OperatorRegistry};
 
-use super::cover::{bucket_of, candidate_of, role_energies, select_cover};
+use super::cover::{candidate_of, role_energies, role_energy_of, select_cover};
 use super::diagnose::{diagnose, missing_measurements, status_of, status_why};
 use super::interaction::{interactions_from_measurement, matching_interaction};
 use super::types::*;
@@ -41,10 +41,10 @@ pub fn solve(
     let role_energy = role_energies(field);
     let field_energy: f64 = role_energy.values().sum();
     let target_roles = &problem.requirement.target_roles;
-    let target_energy: f64 = target_roles
-        .iter()
-        .map(|role| role_energy.get(bucket_of(role)).copied().unwrap_or(0.0))
-        .sum();
+    let mut target_energy = 0.0f64;
+    for role in target_roles {
+        target_energy += role_energy_of(&role_energy, role)?;
+    }
     if target_energy <= 0.0 || !target_energy.is_finite() {
         return Err("需求目标角色在投影场里没有正的能量".to_string());
     }

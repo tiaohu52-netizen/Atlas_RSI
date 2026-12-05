@@ -1,0 +1,15 @@
+[package]
+name = "atlas-handcalc-contract"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Atlas 手算 loop 通道的契约类型与 schema id（不执行模型、不含行为）"
+
+[dependencies]
+atlas-core = { path = "../atlas-core" }
+atlas-session = { path = "../atlas-session" }
+atlas-process = { path = "../atlas-process" }
+serde = { workspace = true, features = ["derive"] }
+serde_json = { workspace = true }
+schemars = { workspace = true }

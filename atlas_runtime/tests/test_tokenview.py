@@ -34,7 +34,7 @@ def _rust_binary() -> str:
     bin_path = native_executable()
     if not os.path.isfile(bin_path):
         build = subprocess.run(["cargo", "build", "-p", "atlas-cli", "--bin", "atlas", "--offline"],
-                               cwd=ROOT, capture_output=True, text=True)
+                               cwd=ROOT, stdin=subprocess.PIPE, capture_output=True, text=True)
         if build.returncode != 0:
             raise unittest.SkipTest("cargo build 失败：%s" % build.stderr[-500:])
     return bin_path
@@ -159,8 +159,7 @@ class NumpyOracleIndependence(unittest.TestCase):
     """PY-1 的 A 类例外：`numpy_split_stats` 是 Rust 覆盖计数的**独立参照**，不是待修违例。
 
     把它改成走 IR 公式，`cross_check_coverage` 就变成 Rust 与 Rust 比——永远通过，
-    Rust 的 `atlas tokens` 统计从此没有第二个引擎作证（依据 work/py1_triage_20261102.md
-    A 类与 2026-11-01 ResearchReviewer 对 05-E1 的纠正：参照与本体必须是两个引擎）。
+    Rust 的 `atlas tokens` 统计从此没有第二个引擎作证（参照与本体必须是两个引擎）。
 
     2026-11-06：这些夹具本来就只被本测试消费（生产调用方 `probe_tokens.py` 从未落地），
     已移出生产模块 `atlas_runtime/tokenview.py`，住在本文件同目录的 `tokenview_oracle.py`。

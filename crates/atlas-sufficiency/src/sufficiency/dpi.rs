@@ -2,17 +2,25 @@
 
 use serde_json::json;
 
+use atlas_formula::{library, Value};
+
 use super::types::*;
 use crate::SCHEMA_SUFFICIENCY_DPI;
 
+/// 香农熵（nat）的定义只有一份：`crates/atlas-formula/formulas/model_math.atlas` 的
+/// `entropy(p, floor) = 0.0 - sum(p .* log(clamp(p, floor, 1.0)), vocab)`。
+///
+/// `floor` 取最小正次正规数 `2^-1074`：clamp 对任何正概率是恒等，零项按 `0 ln 0 = 0`
+/// 归零（公式在 H = 0 给规范正零）。
 pub(super) fn entropy(p: &[f64]) -> f64 {
-    let mut acc = 0.0;
-    for value in p {
-        if *value > 0.0 {
-            acc -= value * value.ln();
-        }
+    match library().eval(
+        "entropy",
+        &[Value::Vector(p.to_vec()), Value::Scalar(f64::from_bits(1))],
+    ) {
+        Some(Ok(Value::Scalar(value))) => value,
+        // 公式对非有限载荷报错；以 NaN 传播，不折成 0。
+        _ => f64::NAN,
     }
-    acc
 }
 
 pub(super) fn validate_distribution(p: &[f64], sum_tol: f64, what: &str) -> Result<(), SufficiencyError> {
@@ -138,13 +146,6 @@ pub fn evaluate_dpi(request: &SufficiencyRequest) -> Result<DpiReading, Sufficie
     let get = |y: usize, x: usize, r: usize| joint3.p[y * nx * nr + x * nr + r];
 
     // 边际熵。
-    let mut hy = 0.0;
-    let mut hx = 0.0;
-    let mut hr = 0.0;
-    let mut hyx = 0.0;
-    let mut hyr = 0.0;
-    let mut hxr = 0.0;
-    let mut hyxr = 0.0;
     let mut marginal_y = vec![0.0f64; ny];
     let mut marginal_x = vec![0.0f64; nx];
     let mut marginal_r = vec![0.0f64; nr];
@@ -158,9 +159,9 @@ pub fn evaluate_dpi(request: &SufficiencyRequest) -> Result<DpiReading, Sufficie
             }
         }
     }
-    hy = entropy(&marginal_y);
-    hx = entropy(&marginal_x);
-    hr = entropy(&marginal_r);
+    let hy = entropy(&marginal_y);
+    let hx = entropy(&marginal_x);
+    let hr = entropy(&marginal_r);
     let mut joint_yx = vec![0.0f64; ny * nx];
     let mut joint_yr = vec![0.0f64; ny * nr];
     let mut joint_xr = vec![0.0f64; nx * nr];
@@ -174,10 +175,10 @@ pub fn evaluate_dpi(request: &SufficiencyRequest) -> Result<DpiReading, Sufficie
             }
         }
     }
-    hyx = entropy(&joint_yx);
-    hyr = entropy(&joint_yr);
-    hxr = entropy(&joint_xr);
-    hyxr = entropy(&joint3.p);
+    let hyx = entropy(&joint_yx);
+    let hyr = entropy(&joint_yr);
+    let hxr = entropy(&joint_xr);
+    let hyxr = entropy(&joint3.p);
 
     let mi_source = hy + hx - hyx;
     let mi_readout = hy + hr - hyr;

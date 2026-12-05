@@ -82,8 +82,7 @@ pub struct ProgVer {
 }
 /// WP 递归深度。
 ///
-/// 现状是**恒等回显**（`statements` 原样转 f64），不是 WP 递归计算：
-/// 属 T7 降级/补真计算范围，本轮原样保留，不迁公式、不发明算式。
+/// 现状是**恒等回显**（`statements` 原样转 f64），不是 WP 递归计算。
 pub fn wp_depth(statements: u32) -> f64 { statements as f64 }
 fn validate(request: &ProgVerRequest) -> Result<(), ProgVerError> {
     if request.n == 0 {
@@ -108,7 +107,7 @@ pub fn evaluate_progver(request: &ProgVerRequest) -> Result<ProgVer, ProgVerErro
             "note": "显式语句数与 WP 递归深度上的验证读数；不执行定理证明",
         }),
         wp_depth: wp_depth(request.statements),
-        // 常量回显：Hoare 可组合性恒为 true，不是判定计算（T7 范围）。
+        // 常量回显：Hoare 可组合性恒为 true，不是判定计算。
         hoare_composable: true,
     };
     Ok(reading)

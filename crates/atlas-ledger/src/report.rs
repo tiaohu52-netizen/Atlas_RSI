@@ -127,6 +127,7 @@ pub fn validate_report_source(has_role: bool, has_extra: bool) -> Result<(), Led
     Ok(())
 }
 
+/// 把 role 产物的数据点与裁决卡整理成自告知账本条目；`allowed_use` 由条目字段推导，无法回答的卡进入 `unanswered`。
 pub fn from_role(role: &RoleArtifact) -> Result<SelfReportLedger, LedgerError> {
     let seeds: std::collections::BTreeMap<&str, Option<u64>> = role
         .data

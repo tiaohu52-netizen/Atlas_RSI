@@ -1,4 +1,7 @@
 [profile.dev]
 debug = 0
-incremental = true
+incremental = false
 strip = "debuginfo"
+
+[profile.test]
+strip = "symbols"

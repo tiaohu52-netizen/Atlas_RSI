@@ -41,7 +41,13 @@ def _specs_from_arm(arm: Dict[str, Any]):
     return specs
 
 
+operation_description = "确定性的权重级编辑。"
+operation_when_not = "需要按目标搜索编辑方向时用 loop_weight_edit 或 live cooperate。"
+
 operation_effect = "write"
+operation_goals = [
+   "对权重做可逆的确定性改写并逐样本读原生损失", "参数级编辑测量", "apply deterministic parameter edits and measure native loss",
+   "reversible weight edit with before and after digests", "确定性权重编辑"]
 operation_port_gap = "Accepts an experiment-file path or inline edit arms. The evidence path receives the manifest and streamed readings."
 
 

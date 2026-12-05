@@ -48,3 +48,52 @@ fn help_is_a_switch_in_a_longer_command_line() {
     let tail = run_help("check", "--help");
     assert!(tail.contains("atlas check"), "缺少 check 的用法");
 }
+
+/// 顶层帮助里的命令组枚举行：一行一个组名，行内只有组名本身。
+///
+/// 枚举由 `command_routes.json` 派生，所以这里断言的是「派生没断」，
+/// 不是「某份手抄名单还在」。新增命令组忘了进枚举 → 这条断言立刻红。
+fn listed_groups(help: &str) -> Vec<String> {
+    help.lines()
+        .filter_map(|line| {
+            let rest = line.strip_prefix("  atlas ")?;
+            if rest.is_empty() || rest.contains(char::is_whitespace) {
+                return None;
+            }
+            Some(rest.to_string())
+        })
+        .collect()
+}
+
+#[test]
+fn help_enumerates_every_registered_command_group_with_rsi_first() {
+    let output = atlas(&["--help"]);
+    assert!(output.status.success(), "{}", combined(&output));
+    let help = String::from_utf8_lossy(&output.stdout).to_string();
+    let listed = listed_groups(&help);
+    let routes: serde_json::Value =
+        serde_json::from_str(include_str!("../data/command_routes.json"))
+            .expect("command_routes.json 必须是合法 JSON");
+    let declared: Vec<String> = routes["routes"]
+        .as_object()
+        .expect("登记表要有 routes")
+        .keys()
+        .cloned()
+        .collect();
+    for group in &declared {
+        assert!(
+            listed.contains(group),
+            "顶层帮助必须枚举已登记的命令组 atlas {group}\n{help}"
+        );
+    }
+    assert_eq!(
+        listed.len(),
+        declared.len(),
+        "帮助里的命令组必须与登记表一一对应\n{help}"
+    );
+    assert_eq!(
+        listed.first().map(String::as_str),
+        Some("rsi"),
+        "RSI 必须是第一功能，排在其它命令组之前\n{help}"
+    );
+}

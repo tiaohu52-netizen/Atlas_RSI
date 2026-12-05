@@ -17,14 +17,16 @@ atlas session —— 模型视图与显式会话（不执行模型、不保存�
   atlas session open --id <id> --created-at <时间> [--title <标题>]
                      --bindings 'name=model[@revision][#fingerprint],...' [--out <文件>]
   atlas session append <session.json> --question <问题> --operation <op>
-                     [--status ok|undetermined|needs_backend|missing|error]
+                     [--status ok|undetermined|needs_backend|missing|error]（缺省记作
+                     undetermined；未判定必须由 --unresolved 写明）
                      [--result-ref <ref>] [--inputs 'k=v,...']
                      [--evidence 'a,b'] [--unresolved 'x,y'] [--out <文件>]
   atlas session show <session.json> [--json] [--out <文件>]
   atlas session revalidate <session.json> --binding <name> --to-model <model>
                      [--to-revision <rev>] [--to-fingerprint <fp>] [--out <文件>]
   atlas session view --id <view> --model <model> [--revision <rev>|--fingerprint <fp>]
-                     [--kind behavior] --producer <op> [--availability ready]
+                     [--kind behavior] --producer <op> [--availability <状态>]（缺省
+                     undetermined）
                      [--input-schemas 'a,b'] [--evidence-schemas 'a,b'] [--out <文件>]
 ";
 
@@ -121,7 +123,20 @@ fn append(args: &Args) -> Result<(), Fault> {
         .get(1)
         .ok_or_else(|| Fault::Usage("session append 需要会话 JSON".into()))?;
     let session: Session = read_json(Path::new(path))?;
-    let status = args.flag("status").unwrap_or("ok").to_string();
+    // 未声明状态不是 ok：缺 --status 时条目记作 undetermined，并把「未声明」写进
+    // unresolved，让报告能看见原因，而不是留下一个成功的假象。
+    let mut unresolved = csv(args.flag("unresolved").unwrap_or(""));
+    let status = match args.flag("status") {
+        Some(status) => status.to_string(),
+        None => {
+            if unresolved.is_empty() {
+                unresolved.push(
+                    "status 未声明：调用方未提供 --status，条目状态记作 undetermined".to_string(),
+                );
+            }
+            "undetermined".to_string()
+        }
+    };
     let mut inputs = BTreeMap::new();
     for item in args
         .flag("inputs")
@@ -143,7 +158,7 @@ fn append(args: &Args) -> Result<(), Fault> {
         result_ref: args.flag("result-ref").map(str::to_string),
         status,
         evidence: csv(args.flag("evidence").unwrap_or("")),
-        unresolved: csv(args.flag("unresolved").unwrap_or("")),
+        unresolved,
         meta: Default::default(),
     };
     let request = SessionAppendRequest {
@@ -238,7 +253,11 @@ fn view(args: &Args) -> Result<(), Fault> {
         producer: producer.to_string(),
         input_schemas: csv(args.flag("input-schemas").unwrap_or("")),
         evidence_schemas: csv(args.flag("evidence-schemas").unwrap_or("")),
-        availability: args.flag("availability").unwrap_or("ready").to_string(),
+        // 未声明可用性不是 ready：缺 --availability 时记作 undetermined。
+        availability: args
+            .flag("availability")
+            .unwrap_or("undetermined")
+            .to_string(),
         domain: None,
         meta: Default::default(),
     };

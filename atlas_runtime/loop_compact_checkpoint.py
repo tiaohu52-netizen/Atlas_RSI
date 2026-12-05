@@ -12,6 +12,7 @@ import torch
 from safetensors import safe_open
 from safetensors.torch import save_file
 
+from .adapters import registry
 from .checkpoint_patch import _clone_file
 from .contract.generated import schema_id
 from .cooperative_regions import transaction
@@ -151,7 +152,7 @@ def export_compact(worker, req, raw, cases, cert, recipe):
                 "recipe_id": identity["recipe_id"],
                 "manifest_sha256": receipt["provenance"]["manifest_sha256"],
             }
-    source = Path(raw["model"].removeprefix("hf:")).resolve(strict=True)
+    source = Path(registry.declared_location("hf", raw["model"])).resolve(strict=True)
     dest = Path(req["destination"]).resolve()
     if dest.exists() or source in dest.parents:
         raise ValueError("compact checkpoint needs an unused path outside its parent checkpoint")
@@ -226,7 +227,7 @@ def export_compact(worker, req, raw, cases, cert, recipe):
                     fingerprint_chunk_bytes=chunk,
                 ),
             )
-        spec = "hf:" + str(staging)
+        spec = registry.compose("hf", staging)
         child = worker.load(spec)
         try:
             checksum = state_sha256(child.model, chunk)

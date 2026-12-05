@@ -4,9 +4,8 @@
 生产调用方（``probe_tokens.py``）从未落地。它们的作用是**独立复算并交叉校验
 Rust 产物**（``atlas tokens`` 的覆盖计数、HF 的 mean loss），不是生产读数——
 把它们留在生产模块里，PY-1 会把「独立参照」记成待修债，而把它们改成走 IR
-公式又会毁掉交叉校验（Rust 与 Rust 比永远通过）。详见
-``work/py1_triage_20261102.md`` A 类与 ``test_tokenview.py`` 的
-``NumpyOracleIndependence`` 护栏。
+公式又会毁掉交叉校验（Rust 与 Rust 比永远通过）。护栏是 ``test_tokenview.py`` 的
+``NumpyOracleIndependence``。
 
 本模块**故意**保留 numpy/torch 侧的派生算术（``counts.sum()`` / ``np.mean`` /
 ``np.einsum`` 等）：它们是第二个引擎，不是待迁的 L2。

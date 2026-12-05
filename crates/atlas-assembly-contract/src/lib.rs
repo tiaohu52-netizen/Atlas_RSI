@@ -11,12 +11,14 @@ pub mod capability;
 pub mod composition;
 pub mod cooperative;
 pub mod contract;
+pub mod goal_relations;
 pub mod index;
 pub mod math_methods;
 pub mod protocol;
 pub mod report;
 pub mod schema;
 pub mod shared_plan;
+pub mod web_schema;
 
 pub use capability::*;
 pub use composition::*;

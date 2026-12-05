@@ -123,7 +123,7 @@ def measure(request, *, expected_selection=None):
             control = arm.get("compare_to")
             if control is not None:
                 scores[arm["id"]]["comparison"] = _paired_difference(
-                    vectors[arm["id"]], vectors[control], spec.get("bootstrap_draws", 0), spec["seed"])
+                    vectors[arm["id"]], vectors[control], spec.get("bootstrap_draws"), spec["seed"])
         options = case.get("mixture_selection", spec.get("mixture_selection"))
         limit = case.get("max_head_bytes")
         extra = {}
@@ -137,7 +137,7 @@ def measure(request, *, expected_selection=None):
                     positions = [i for i,label in enumerate(labels) if label == s]
                     paired[s] = _paired_difference(vectors[choices["robust"]][positions],
                                                    vectors[choices["nominal"]][positions],
-                                                   spec.get("bootstrap_draws", 0), spec["seed"])
+                                                   spec.get("bootstrap_draws"), spec["seed"])
                 info["robust_minus_nominal_by_source"] = paired
             extra["mixture_selection"] = info
             winner = choices[info["choice"]]

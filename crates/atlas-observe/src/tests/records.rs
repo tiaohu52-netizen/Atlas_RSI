@@ -254,7 +254,7 @@ fn stream_state_validates_checkpoint_format() {
     assert!(!state.violations().is_empty(), "大写十六进制不接受");
     state.checkpoint = Some("a".repeat(64));
     assert!(state.violations().is_empty());
-    let mut state = StreamState::new("", 0, None);
+    let state = StreamState::new("", 0, None);
     assert!(!state.violations().is_empty());
 }
 

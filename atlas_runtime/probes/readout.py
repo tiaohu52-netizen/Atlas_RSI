@@ -49,7 +49,25 @@ class ReadoutProbe(Probe):
         tgt = b.target_ids.to(dev)
         with torch.no_grad():
             out = model(input_ids=ids)
-            logits = out.logits if hasattr(out, "logits") else out[0]
+            if hasattr(out, "logits"):
+                logits = out.logits
+            else:
+                # 没有输出头就没有 logits：last_hidden_state 不是 next-token 观测，
+                # **不许**顶替（缺失不折叠）。
+                from ..adapters.base import MissingInput, MissingEdge
+                head = getattr(model, "get_output_embeddings", None)
+                declared = head() if callable(head) else None
+                if declared is None:
+                    raise MissingInput(
+                        "模型没有输出头（get_output_embeddings 返回 None）："
+                        "读到的是 %s 而不是 logits ⇒ 不能做 next-token 观测"
+                        % type(out).__name__,
+                        edges=[MissingEdge("output-head", "readout",
+                                           "没有 LM head ⇒ 不能做 next-token 观测")],
+                        where="readout",
+                        hint="这个模型是嵌入模型（没有 LM head）；next-token 观测对它不成立，"
+                             "请用 embed-like 角色的读数面，或换一个带输出头的模型。")
+                logits = out[0]
         # 只做**搬运**：搬到 CPU、定 dtype、按位置轴展开。不做任何归约、除法或对数。
         lg = logits.detach().to("cpu").to(torch.float32)
         tg = tgt.detach().to("cpu").to(torch.int64)

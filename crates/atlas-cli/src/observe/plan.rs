@@ -79,15 +79,11 @@ pub(super) fn plan(argv: &[String]) -> Result<(), Fault> {
         Some(out) => {
             crate::jsonio::write_json(out, &normalized)?;
             println!(
-                "[ok] {}（{} 节点；原计划 {} 节点，裁掉 {}）",
+                "[ok] {}（{} 节点；原计划 {} 节点，{}）",
                 out,
                 normalized.nodes.len(),
                 total,
-                plan.meta
-                    .get("dropped_nodes")
-                    .and_then(|value| value.as_array())
-                    .map(|items| items.len())
-                    .unwrap_or(0)
+                dropped_note(plan.meta.get("dropped_nodes"))
             );
         }
         None if args.switch("json") => println!(
@@ -101,4 +97,35 @@ pub(super) fn plan(argv: &[String]) -> Result<(), Fault> {
         ),
     }
     Ok(())
+}
+
+/// 裁剪计数的说法：`meta.dropped_nodes` 缺席时是「未记录」，不是「0 个」。
+///
+/// 「没有这个数组」与「裁掉了 0 个」是两件事：前者是这份计划没有记下裁剪，
+/// 后者是一次记录在案、确实为零的裁剪。人读文案不得把前者说成后者。
+fn dropped_note(dropped: Option<&Value>) -> String {
+    match dropped.and_then(Value::as_array) {
+        Some(items) => format!("裁掉 {} 个", items.len()),
+        None => "裁掉数未记录（meta 没有 dropped_nodes）".to_string(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// 契约：裁剪计数缺席时印「未记录」，不得印成一个读作零的裁剪数。
+    #[test]
+    fn a_missing_dropped_nodes_is_reported_as_unrecorded() {
+        let missing = dropped_note(None);
+        assert!(missing.contains("未记录"), "{missing}");
+        assert!(!missing.contains("裁掉 0"), "{missing}");
+        let recorded_zero = serde_json::json!([]);
+        assert_eq!(dropped_note(Some(&recorded_zero)), "裁掉 0 个");
+        let recorded_two = serde_json::json!([
+            {"id": "a", "reason": "max_nodes"},
+            {"id": "b", "reason": "not_selected"}
+        ]);
+        assert_eq!(dropped_note(Some(&recorded_two)), "裁掉 2 个");
+    }
 }

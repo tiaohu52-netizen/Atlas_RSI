@@ -229,10 +229,23 @@ fn file_receipt(label: &str, path: &Path) -> Result<String, Fault> {
 
 /// UTC 时间；不引 chrono，用 civil-from-days 直接格式化。
 fn now_iso() -> String {
-    let secs = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .map(|d| d.as_secs() as i64)
-        .unwrap_or(0);
+    stamp(
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .ok()
+            .map(|d| d.as_secs()),
+    )
+}
+
+/// 时钟取不到时回执时间戳的显式标记：时间未知，不是 1970-01-01。
+const TIME_UNKNOWN: &str = "unknown";
+
+/// 秒 → ISO-8601 字符串；`None` 表示这一刻取不到。
+fn stamp(secs: Option<u64>) -> String {
+    let Some(secs) = secs else {
+        return TIME_UNKNOWN.to_string();
+    };
+    let secs = secs as i64;
     let days = secs.div_euclid(86_400);
     let rem = secs.rem_euclid(86_400);
     let (y, m, d) = civil_from_days(days);
@@ -256,4 +269,18 @@ fn civil_from_days(z: i64) -> (i64, i64, i64) {
     let d = doy - (153 * mp + 2) / 5 + 1;
     let m = if mp < 10 { mp + 3 } else { mp - 9 };
     (if m <= 2 { y + 1 } else { y }, m, d)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn clock_without_epoch_reading_is_unknown_not_1970() {
+        assert_eq!(stamp(None), "unknown");
+        assert!(!stamp(None).contains("1970"));
+        // 真读到 0 秒时仍然是那个真实时刻，不是未知。
+        assert_eq!(stamp(Some(0)), "1970-01-01T00:00:00Z");
+        assert_eq!(stamp(Some(1_700_000_000)), "2023-11-14T22:13:20Z");
+    }
 }

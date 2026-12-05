@@ -8,6 +8,10 @@ description = "权重容器结构声明：名称模式表与层内归并规则�
 
 # 依赖纪律与 atlas-structure 一致：serde / serde_json / schemars / thiserror + regex。
 # regex 是模式表（数据）的求值器所需——模式本身在 data/ 里，不在 Rust 里。
+#
+# 公式求值经 workspace 唯一的公共执行切片（`atlas_compute::eval_finite_scalar`），载荷类型来自
+# `atlas-formula`。`spectrum::effective_rank` 是登记行 `model_math.atlas::effective_rank`
+# 的委派点，不是第二份同式手写实现。
 [features]
 default = ["schema"]
 schema = ["dep:schemars"]
@@ -17,6 +21,8 @@ atlas-core = { path = "../atlas-core" }
 atlas-store = { path = "../atlas-store" }
 atlas-eig = { path = "../atlas-eig" }
 atlas-digest = { path = "../atlas-digest" }
+atlas-compute = { path = "../atlas-compute" }
+atlas-formula = { path = "../atlas-formula" }
 serde = { workspace = true }
 serde_json = { workspace = true }
 schemars = { workspace = true, optional = true }

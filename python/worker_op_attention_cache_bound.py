@@ -4,9 +4,15 @@ from atlas_runtime.attention_cache_study import BOUND_SCHEMA
 from atlas_runtime.attention_observation_contract import ATTENTION_OBSERVATION_SCHEMA
 
 
+operation_description = "从实测注意力事件或内联的 Q/K/V 张量，算出注意力 KV 缓存的误差上界。"
+operation_when_not = "走实测事件那一支时不能再附带 query/key/value 之类的张量字段；走张量那一支缺 query/key/value 直接报错，而且只给 application/json，不给类型化的上界 schema。"
+
 operation_effect = "read"
 operation_required = ["attention"]
 operation_ports = {"inputs": {"attention": {"schema": ATTENTION_OBSERVATION_SCHEMA, "required": True}}, "output": BOUND_SCHEMA}
+operation_goals = [
+   "从实测注意力事件或内联张量算注意力缓存误差上界", "注意力缓存误差的局部包络", "attention cache error bound from measured attention events",
+   "local attention envelope from query key value tensors", "注意力缓存误差包络"]
 operation_request = {"output_contract": BOUND_SCHEMA}
 operation_subject = "/subject"
 

@@ -10,7 +10,7 @@
 pub(crate) mod adapters;
 mod channels;
 mod execution;
-mod index;
+mod discovery;
 pub mod shared_plan;
 #[cfg(feature = "capability_components")]
 pub mod cooperate;
@@ -19,42 +19,62 @@ pub mod math_methods;
 
 // Stable legacy module facades. Implementations live under the responsibility
 // modules above while these paths remain available to existing callers.
+/// 目录门面：`discovery::catalog` 的稳定再导出，既有调用方按这个路径取目录类型与查询。
 pub mod catalog {
-    pub use crate::index::catalog::*;
+    pub use crate::discovery::catalog::*;
 }
+/// 提供者门面：`discovery::provider` 的稳定再导出（端口、组件记录与组件索引类型）。
 pub mod provider {
-    pub use crate::index::provider::*;
+    pub use crate::discovery::provider::*;
 }
 
 #[cfg(feature = "core_components")]
+/// 核心组件门面：`adapters::core_components` 的稳定再导出，核心族 operation 走这里。
 pub mod core_components {
     pub use crate::adapters::core_components::*;
 }
 #[cfg(feature = "envelope_components")]
+/// 包络组件门面：`adapters::envelope_components` 的稳定再导出，包络族 operation 走这里。
 pub mod envelope_components {
     pub use crate::adapters::envelope_components::*;
 }
 #[cfg(feature = "session_components")]
+/// 会话组件门面：`adapters::session_components` 的稳定再导出，会话族 operation 走这里。
 pub mod session_components {
     pub use crate::adapters::session_components::*;
 }
+#[cfg(feature = "handcalc_components")]
+/// 手算 loop 通道接入点：`handcalc.open|next|step|revalidate|close|narrow|check|show`。
+pub mod handcalc_components {
+    pub use crate::adapters::handcalc_components::*;
+}
+#[cfg(feature = "web_components")]
+/// Web 组件接入点：web.panels / web.validate_gaps / web.validate_snapshot（只声明与校验，不渲染）。
+pub mod web_components {
+    pub use crate::adapters::web_components::*;
+}
 #[cfg(feature = "ledger_components")]
+/// 账本组件门面：`adapters::ledger_components` 的稳定再导出，账本族 operation 走这里。
 pub mod ledger_components {
     pub use crate::adapters::ledger_components::*;
 }
 #[cfg(feature = "prescribe_components")]
+/// 处方组件门面：`adapters::prescribe_components` 的稳定再导出，处方族 operation 走这里。
 pub mod prescribe_components {
     pub use crate::adapters::prescribe_components::*;
 }
 #[cfg(feature = "structure_components")]
+/// 结构组件门面：`adapters::structure_components` 的稳定再导出，结构族 operation 走这里。
 pub mod structure_components {
     pub use crate::adapters::structure_components::*;
 }
 #[cfg(feature = "normalize_components")]
+/// 归一化组件门面：`adapters::normalize_components` 的稳定再导出，归一化族 operation 走这里。
 pub mod normalize_components {
     pub use crate::adapters::normalize_components::*;
 }
 #[cfg(feature = "weights_components")]
+/// 权重组件门面：`adapters::weights_components` 的稳定再导出，权重族 operation 走这里。
 pub mod weights_components {
     pub use crate::adapters::weights_components::*;
 }
@@ -152,6 +172,11 @@ pub mod predictive_uncertainty_components {
 pub mod training_dynamics_components {
     pub use crate::adapters::training_dynamics_components::*;
 }
+#[cfg(feature = "train_components")]
+/// 训练测量接入点：样本量、章级效应、配对推断、派生指标与原始状态方向。
+pub mod train_components {
+    pub use crate::adapters::train_components::*;
+}
 #[cfg(feature = "attribution_components")]
 /// X 系列研究裁决接入点（X5）：`attribution.{influence,self_influence,integrated_gradients,localize}`。
 pub mod attribution_components {
@@ -238,8 +263,8 @@ pub use adapters::adapter::{failure, operation, ready as operation_result_ready,
 pub use adapters::native_adapter::{NativeGroupExecutor, NativeGroupInvocation, NativeGroupSpec};
 pub use adapters::worker_adapter::WorkerOperationSpec;
 pub use atlas_assembly_contract::*;
-pub use index::catalog::Catalog;
-pub use index::provider::{schema_families, ComponentIndex, ComponentRecord, ProviderPort, SourceLevels};
+pub use discovery::catalog::Catalog;
+pub use discovery::provider::{schema_families, ComponentIndex, ComponentRecord, ProviderPort, SourceLevels};
 pub use channels::compose::{compose, digest_typed, extract, inline, Resolver};
 pub use shared_plan::{
     merge_shared_plans, run_shared_plan, run_shared_plan_with_cache_budget,

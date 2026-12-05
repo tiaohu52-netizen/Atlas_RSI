@@ -9,63 +9,98 @@ use serde_json::Value;
 
 use super::{digest, LabRequest};
 
+/// Versioned schema identifier carried by prediction and observation attachments.
 pub const SCHEMA_TRANSFER: &str = "atlas.specimen_transfer/1";
 
+/// Tuple that identifies one comparable number: case, target, model content and observation condition.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize, JsonSchema)]
 pub struct Coordinate {
+    /// Case identifier inside the owning lab request; scopes the coordinate within one request.
     pub case_id: String,
+    /// Dotted label of the measured quantity, such as retrieval dot role dot arm.
     pub target: String,
+    /// sha256 digest of the model content; prediction and observation sides must carry the same value.
     pub model_digest: String,
+    /// Digest of the observation condition; must be a sha256 digest.
     pub conditions_digest: String,
 }
 
+/// Pre-observation forecast at one coordinate, with the absolute tolerance that decides it.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, JsonSchema)]
 pub struct Prediction {
+    /// Coordinate this forecast applies to; flattened into the parent object.
     #[serde(flatten)]
     pub coordinate: Coordinate,
+    /// Theory that produced the forecast; must be non-empty.
     pub theory: String,
+    /// Forecasted binary64 value; must be finite.
     pub value: f64,
+    /// Absolute tolerance; non-negative, and an error at most this value counts as within tolerance.
     pub tolerance: f64,
 }
 
+/// One externally produced reading at a coordinate.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, JsonSchema)]
 pub struct Measurement {
+    /// Coordinate the reading belongs to; flattened into the parent object.
     #[serde(flatten)]
     pub coordinate: Coordinate,
+    /// Observed binary64 value; must be finite.
     pub value: f64,
 }
 
+/// Prediction and observation artifacts bound to one model, source and condition.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, JsonSchema)]
 pub struct Transfer {
+    /// Identifier that must equal `SCHEMA_TRANSFER`.
     pub schema: String,
+    /// Producer of the artifacts; must be non-empty.
     pub source: String,
+    /// Observation condition label; non-empty and shared by both sides.
     pub condition: String,
+    /// Model content digest that every coordinate repeats.
     pub model_digest: String,
+    /// Frozen forecasts, each carrying its own tolerance.
     pub predictions: Vec<Prediction>,
+    /// Readings, at most one per coordinate.
     pub observations: Vec<Measurement>,
 }
 
+/// Outcome of comparing one forecast with its reading.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
 pub enum TransferStatus {
+    /// A reading exists and its absolute error is at most the declared tolerance.
     WithinTolerance,
+    /// A reading exists and its absolute error exceeds the declared tolerance.
     Refuted,
+    /// No reading was supplied for this coordinate.
     AwaitingObservation,
 }
 
+/// One forecast paired with its optional reading and the resulting status.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, JsonSchema)]
 pub struct Comparison {
+    /// Forecast side of the pair, copied from the input.
     pub prediction: Prediction,
+    /// Reading at the same coordinate; absent when none was supplied.
     pub observed: Option<f64>,
+    /// Absolute difference of reading and forecast; absent together with `observed`.
     pub absolute_error: Option<f64>,
+    /// Classification derived from `absolute_error` and the declared tolerance.
     pub status: TransferStatus,
 }
 
+/// Comparison result over one bound model and condition.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, JsonSchema)]
 pub struct TransferReport {
+    /// Digest over model digest, condition, source and the prediction list.
     pub prediction_digest: String,
+    /// Digest over the same binding fields and the observation list.
     pub observation_digest: String,
+    /// One entry per prediction, in input order.
     pub comparisons: Vec<Comparison>,
+    /// Coordinates carrying a reading but no forecast.
     pub observations_without_predictions: Vec<Coordinate>,
 }
 
@@ -131,6 +166,7 @@ pub fn attach_observations(request: &mut LabRequest, json: &Value) -> Result<(),
     Ok(())
 }
 
+/// Validate schema, digests and coordinates, pair readings with forecasts by coordinate and classify each pair by absolute error.
 pub fn compare(input: &Transfer) -> Result<TransferReport, String> {
     if input.schema != SCHEMA_TRANSFER
         || !is_digest(&input.model_digest)

@@ -1,0 +1,271 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "definitions": {
+    "EvidenceRef": {
+      "additionalProperties": false,
+      "description": "Source identity for one supplied measurement.",
+      "properties": {
+        "digest": {
+          "description": "Optional content digest supplied by the producer.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source": {
+          "description": "Caller-visible source name or URI.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source"
+      ],
+      "type": "object"
+    },
+    "MetricReading": {
+      "additionalProperties": false,
+      "description": "One derived scalar metric with its state and formula binding.",
+      "properties": {
+        "formula": {
+          "description": "Formula or kernel name.",
+          "type": "string"
+        },
+        "reason": {
+          "description": "Reason when not ready.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "status": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/TrainState"
+            }
+          ],
+          "description": "Computation state."
+        },
+        "unit": {
+          "description": "Unit label.",
+          "type": "string"
+        },
+        "value": {
+          "description": "Computed value when ready.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "formula",
+        "status",
+        "unit"
+      ],
+      "type": "object"
+    },
+    "TrainReceipt": {
+      "additionalProperties": false,
+      "description": "Digest and method identity sufficient to replay one computation.",
+      "properties": {
+        "algorithms": {
+          "description": "Non-formula algorithm names used by the computation.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "digest_scope": {
+          "description": "Scope used for `result_digest`.",
+          "type": "string"
+        },
+        "formulas": {
+          "description": "Formula names used by the computation.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "implementation": {
+          "description": "Implementation identity.",
+          "type": "string"
+        },
+        "input_sources": {
+          "description": "Source identities supplied by the caller.",
+          "items": {
+            "$ref": "#/definitions/EvidenceRef"
+          },
+          "type": "array"
+        },
+        "operation": {
+          "description": "Public operation name.",
+          "type": "string"
+        },
+        "parameters": {
+          "description": "Explicit estimator and sampling parameters."
+        },
+        "request_digest": {
+          "description": "Digest of the canonical request value.",
+          "type": "string"
+        },
+        "request_schema": {
+          "description": "Request schema id.",
+          "type": "string"
+        },
+        "result_digest": {
+          "description": "Digest of the canonical result with `receipt` removed.",
+          "type": "string"
+        },
+        "result_schema": {
+          "description": "Result schema id.",
+          "type": "string"
+        },
+        "schema": {
+          "description": "Receipt schema id.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "algorithms",
+        "digest_scope",
+        "formulas",
+        "implementation",
+        "input_sources",
+        "operation",
+        "parameters",
+        "request_digest",
+        "request_schema",
+        "result_digest",
+        "result_schema",
+        "schema"
+      ],
+      "type": "object"
+    },
+    "TrainState": {
+      "description": "State of a computed quantity.",
+      "oneOf": [
+        {
+          "description": "The quantity was computed from supplied measurements.",
+          "enum": [
+            "ready"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "A required measurement was not supplied.",
+          "enum": [
+            "missing"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "The supplied measurements do not determine the quantity.",
+          "enum": [
+            "undetermined"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "A named external backend must supply a measurement.",
+          "enum": [
+            "needs_backend"
+          ],
+          "type": "string"
+        }
+      ]
+    }
+  },
+  "description": "Derived metrics with independent states.",
+  "properties": {
+    "gradient_cosine": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/MetricReading"
+        }
+      ],
+      "description": "Gradient cosine similarity."
+    },
+    "gradient_norm_ratio": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/MetricReading"
+        }
+      ],
+      "description": "Baseline gradient norm divided by arm gradient norm."
+    },
+    "nll_delta": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/MetricReading"
+        }
+      ],
+      "description": "Arm minus baseline NLL."
+    },
+    "nll_relative_delta": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/MetricReading"
+        }
+      ],
+      "description": "`(arm - baseline) / baseline`."
+    },
+    "reason": {
+      "description": "Aggregate reason.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "receipt": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/TrainReceipt"
+        }
+      ],
+      "description": "Replay receipt."
+    },
+    "schema": {
+      "description": "Result schema id.",
+      "type": "string"
+    },
+    "seconds_per_window": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/MetricReading"
+        }
+      ],
+      "description": "Seconds per window."
+    },
+    "status": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/TrainState"
+        }
+      ],
+      "description": "Aggregate state."
+    },
+    "throughput_positions_per_second": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/MetricReading"
+        }
+      ],
+      "description": "Positions per second."
+    }
+  },
+  "required": [
+    "gradient_cosine",
+    "gradient_norm_ratio",
+    "nll_delta",
+    "nll_relative_delta",
+    "receipt",
+    "schema",
+    "seconds_per_window",
+    "status",
+    "throughput_positions_per_second"
+  ],
+  "title": "MeasurementsResult",
+  "type": "object"
+}

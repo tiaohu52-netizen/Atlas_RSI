@@ -20,7 +20,7 @@ import tracemalloc
 from typing import Any, Dict, Iterable, List, Optional
 
 from .. import ir_eval
-from .base import Loaded, ModelAdapter
+from .base import EXECUTION_READY, Loaded, ModelAdapter, execution_declaration
 
 _SOURCE = "atlas_runtime.adapters.open_families"
 _MEMORY_BOUND = 1024 * 1024 * 1024
@@ -186,6 +186,7 @@ class StatefulModel(_PythonSurface):
 class _OpenFamilyAdapter(ModelAdapter):
     model_cls = _PythonSurface
     access_mode = ""
+    execution = execution_declaration(EXECUTION_READY, surface=["forward", "readout"])
 
     def load(self, spec: str, device: str = "cpu", **kw) -> Loaded:
         if device != "cpu":
@@ -221,8 +222,7 @@ class _OpenFamilyAdapter(ModelAdapter):
             "capabilities": {"execution": True, "readout": True, "chat": False,
                               "torch": False, "stateful": self.access_mode == "stateful",
                               "reset": hasattr(model, "reset")},
-            "execution": {"status": "ready", "access_mode": self.access_mode,
-                          "device": "cpu", "surface": ["forward", "readout"]},
+            "execution": self.execution_for_load(access_mode=self.access_mode, device="cpu"),
             "provenance": provenance,
         }
         return Loaded(model=model, manifest=manifest,
@@ -363,6 +363,7 @@ class SpecimenAdapter(ModelAdapter):
     summary = "Atlas 虚构模型替身（非 Torch 自回归 Transformer，支持角色探针、Hook 与可微/权重编辑）"
     synthetic = True
     capabilities = ("readout", "reset", "hooks", "editable")
+    execution = execution_declaration(EXECUTION_READY, surface=["forward", "forward_token", "readout", "edit_weight", "hooks"])
 
     def load(self, spec: str, device: str = "cpu", **kw) -> Loaded:
         if device != "cpu":
@@ -400,12 +401,7 @@ class SpecimenAdapter(ModelAdapter):
                 "editable": True,
                 "vocab_size": model.vocab_size,
             },
-            "execution": {
-                "status": "ready",
-                "access_mode": "white-box-specimen",
-                "device": "cpu",
-                "surface": ["forward", "forward_token", "readout", "edit_weight", "hooks"],
-            },
+            "execution": self.execution_for_load(access_mode="white-box-specimen", device="cpu"),
             "provenance": provenance,
         }
         return Loaded(

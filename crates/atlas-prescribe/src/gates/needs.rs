@@ -17,12 +17,12 @@ use super::MEASURED_RUNGS;
 pub struct RungNeeds {
     /// R0：集合值（最宽 top-k）错 token 比例；缺 top-k 时回退 top-1。
     pub r0: f64,
-    /// R1：留出 4-gram 未见比例。
-    pub r1: f64,
+    /// R1：留出 4-gram 未见比例；画像缺 4-gram 覆盖率时为 None。
+    pub r1: Option<f64>,
     /// R2：连续命中段过短。
     pub r2: f64,
-    /// R5：训练集未覆盖 token 比例。
-    pub r5: f64,
+    /// R5：训练集未覆盖 token 比例；画像缺 1-gram 覆盖率时为 None。
+    pub r5: Option<f64>,
 }
 
 impl RungNeeds {
@@ -40,9 +40,9 @@ impl RungNeeds {
         let r2 = (1.0 - mean_run / 8.0).clamp(0.0, 1.0);
         RungNeeds {
             r0,
-            r1: 1.0 - cov4,
+            r1: cov4.map(|value| 1.0 - value),
             r2,
-            r5: 1.0 - cov1,
+            r5: cov1.map(|value| 1.0 - value),
         }
     }
 
@@ -50,20 +50,19 @@ impl RungNeeds {
     pub fn get(&self, rung: &str) -> Option<f64> {
         match rung {
             "R0" => Some(self.r0),
-            "R1" => Some(self.r1),
+            "R1" => self.r1,
             "R2" => Some(self.r2),
-            "R5" => Some(self.r5),
+            "R5" => self.r5,
             _ => None,
         }
     }
 
     /// 已测档位的向量。
     pub fn measured_map(&self) -> BTreeMap<String, f64> {
-        let mut out = BTreeMap::new();
-        for r in MEASURED_RUNGS {
-            out.insert(r.to_string(), self.get(r).unwrap_or(0.0));
-        }
-        out
+        MEASURED_RUNGS
+            .iter()
+            .filter_map(|r| self.get(r).map(|value| (r.to_string(), value)))
+            .collect()
     }
 }
 
@@ -91,14 +90,13 @@ fn set_need(rows: Option<&Vec<String>>, chapters: &[ChapterEval]) -> Option<f64>
     Some((1.0 - mean).clamp(0.0, 1.0))
 }
 
-fn coverage(profile: &CorpusProfile, order: &str) -> f64 {
+fn coverage(profile: &CorpusProfile, order: &str) -> Option<f64> {
     profile
         .ngram
         .coverage
         .get(order)
         .copied()
-        .unwrap_or(0.0)
-        .clamp(0.0, 1.0)
+        .map(|value| value.clamp(0.0, 1.0))
 }
 
 /// 逐 token 命中位里连续 `1` 的平均段长；按 `per_chapter.n_tokens` 切章。

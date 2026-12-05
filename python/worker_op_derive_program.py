@@ -4,9 +4,16 @@ import subprocess
 
 from atlas_runtime.derivation_program import PLAN_SCHEMA
 
+operation_description = "用已安装的原生操作目录与 worker 声明，把一个需求查询编译成可执行的派生计划。"
+operation_when_not = "它要本机装好的原生 catalog 可执行面，缺了就编译不了；它只出计划，不执行步骤，也不替调用方取派生值。"
+
 operation_effect = "read"
 operation_required = ["research"]
 operation_ports = {"inputs": {}, "output": PLAN_SCHEMA}
+operation_goals = [
+   "用已安装的原生操作目录与 worker 声明编译派生计划", "按目标编译派生程序",
+   "compile a derivation program against the native operation catalog",
+   "plan a demand query over available worker operations", "派生程序编译"]
 
 
 def op_derive_program(worker, req):

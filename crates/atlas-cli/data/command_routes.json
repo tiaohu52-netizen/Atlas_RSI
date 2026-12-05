@@ -41,6 +41,11 @@
       "consumer": "cli:output",
       "agent_access": "session.* 提供已登记的结构化计算。会话文件的创建、追加、重验与投影由 session CLI 管理。"
     },
+    "handcalc": {
+      "producer": "component:handcalc",
+      "consumer": "cli:output",
+      "agent_access": "handcalc.* 是手算的 loop 通道：next 持续命名下一条缺失边，step 推进，revalidate 重开被作废的边，close 只在局部闭合时闭合，check 独立复算。loop 落在 ATLAS_WORK 下的 handcalc/ 目录。"
+    },
     "space": {
       "producer": "crate:atlas-space",
       "consumer": "cli:output",
@@ -55,6 +60,11 @@
       "producer": "crate:atlas-compute",
       "consumer": "cli:output",
       "agent_access": "compute.* 运行已登记的计算、比较和求解。CLI 还负责输入文件物化、执行后端选择和逐项解释。"
+    },
+    "open-compute": {
+      "producer": "crate:atlas-open-compute",
+      "consumer": "cli:output",
+      "agent_access": "open-compute invoke 执行原生精确有理 DAG、MPFR 区间和非结构化 artifact/JSON Pointer 内核；Python provider 合同保持发现、路由和调试。"
     },
     "formula": {
       "producer": "crate:atlas-formula",
@@ -100,6 +110,11 @@
       "producer": "crate:atlas-prescribe",
       "consumer": "cli:output",
       "agent_access": "prescribe.* 提供已登记的训练参照、耦合和判定运算。不同文件组合与 CLI 选项需查看专用入口。"
+    },
+    "train": {
+      "producer": "crate:atlas-train",
+      "consumer": "cli:output",
+      "agent_access": "atlas train 从实测数据生成训练计划、执行已批准运行、评估候选并按聚合门禁晋升模型头；所有阈值与预算由调用方显式给出。"
     },
     "selfmeasure": {
       "producer": "crate:atlas-selfmeasure",
@@ -176,10 +191,20 @@
       "consumer": "cli:output",
       "agent_access": "已登记的 RSI 研究实验通过 rsi.*，具体清单以 catalog.operations 为准。结构文件解析和人读报告格式由 CLI 提供。"
     },
+    "specimen": {
+      "producer": "python-worker",
+      "consumer": "cli:worker-stream",
+      "agent_access": "specimen.* 走 worker 的 fictional_models 操作：虚构模型目录、注册表自检、常设仪器闸门与仪器证书。证书是 RSI 回合效果主张的仪器背书。"
+    },
     "machine": {
       "producer": "crate:atlas-recursion",
       "consumer": "cli:output",
       "agent_access": "整机实验由 machine.run，单项标本实验由 recursion.specimen_lab 提供。CLI 可组装预测/观测文件。"
+    },
+    "version": {
+      "producer": "crate:atlas-cli",
+      "consumer": "cli:output",
+      "agent_access": "atlas version 与 atlas --version 打印当前构建版本号。"
     }
   },
   "consumer_kinds": [

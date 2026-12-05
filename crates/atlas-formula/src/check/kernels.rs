@@ -8,6 +8,9 @@ use super::binary_rules::*;
 use super::inference::*;
 use crate::dimension::Verdict;
 
+mod linalg;
+mod spectral;
+
 pub(super) fn call(
     name: &str,
     slots: &[Slot],
@@ -55,129 +58,10 @@ pub(super) fn call(
                 axes: Vec::new(),
             })
         }
-        // 轴内核只吃秩 2：逐行、逐列、按栈轴的均值 / 方差都要知道两条声明的维度。
-        // 实对称矩阵的特征值：输入是矩阵，输出是**一条匿名轴上的谱**。
-        // 维度就是元素单位（特征值与矩阵元素同量纲：Gram 的元素是 `u^2`，它的谱也是 `u^2`），
-        // 不在这里为某个具体量写死名字；方阵与对称性是运行时事实，求值端点名拒。
-        // 降序排一条载荷（`sort_desc`）：秩 1 进、秩 1 出，长度与单位都不变。
-        // 为什么要它：`spectral_gap` / `top2_share` 这类量要的是**有序谱的第 k 个**，
-        // 而 `max` 只给最大者、`argmax` 只给位置。用「把最大值置零再取 max」绕过会在
-        // 重根（λ1 = λ2 ⇒ 真间隙是 0）上给出错误的间隙，所以排序本身必须是语言里的事实。
-        // 秩 ≥ 2 拒：沿哪条轴排是新的口径，还没定（不是「顺手支持一下」）。
-        "sort_desc" => {
-            if slots.len() != 1 {
-                return Err(arity_error(context, name, 1, slots.len()));
-            }
-            let value = slots[0].value(context, name, 0)?;
-            require_rank(context, name, Rank::Vector, value)?;
-            Ok(Inferred {
-                dim: value.dim.clone(),
-                rank: Rank::Vector,
-                unit: nominal_of(value, subst),
-                axes: value.axes.clone(),
-            })
-        }
-        "eigvalsh" => {
-            if slots.len() != 1 {
-                return Err(arity_error(context, name, 1, slots.len()));
-            }
-            let value = slots[0].value(context, name, 0)?;
-            require_rank(context, name, Rank::Matrix, value)?;
-            Ok(Inferred {
-                dim: value.dim.clone(),
-                rank: Rank::Vector,
-                unit: nominal_of(value, subst),
-                axes: vec![String::new()],
-            })
-        }
-        // `svdvals`：任意 m×n 矩阵 → 降序奇异值向量。与 `eigvalsh` 同一条秩规则，
-        // 但**不要求对称**——奇异值对任意实矩阵有定义；单位同矩阵元素单位
-        // （奇异值与元素同量纲），轴是新声明的匿名轴。
-        "svdvals" => {
-            if slots.len() != 1 {
-                return Err(arity_error(context, name, 1, slots.len()));
-            }
-            let value = slots[0].value(context, name, 0)?;
-            require_rank(context, name, Rank::Matrix, value)?;
-            Ok(Inferred {
-                dim: value.dim.clone(),
-                rank: Rank::Vector,
-                unit: nominal_of(value, subst),
-                axes: vec![String::new()],
-            })
-        }
-        "row_span_residual" => {
-            if slots.len() != 3 {
-                return Err(arity_error(context, name, 3, slots.len()));
-            }
-            let span = slots[0].value(context, name, 0)?;
-            let queries = slots[1].value(context, name, 1)?;
-            let cutoff = slots[2].value(context, name, 2)?;
-            require_rank(context, name, Rank::Matrix, span)?;
-            require_rank(context, name, Rank::Matrix, queries)?;
-            require_rank(context, name, Rank::Scalar, cutoff)?;
-            require_dimensionless(context, name, cutoff, subst)?;
-            if !axes_compatible(&span.axes[1..], &queries.axes[1..]) {
-                return Err(rank_error(context, name, span, queries, "两组行的特征轴必须一致"));
-            }
-            Ok(queries.clone())
-        }
-        "norm_rows" | "norm_cols" | "mean_axis0" => {
-            if slots.len() != 1 {
-                return Err(arity_error(context, name, 1, slots.len()));
-            }
-            let value = slots[0].value(context, name, 0)?;
-            require_rank(context, name, Rank::Matrix, value)?;
-            Ok(Inferred {
-                dim: value.dim.clone(),
-                rank: Rank::Vector,
-                unit: nominal_of(value, subst),
-                axes: vec![String::new()],
-            })
-        }
-        // 逐位置**方差**：维度上就是元素单位的平方，与 `dot -> u*v` 同一条代数，
-        // 不在 Rust 里为某个量写死「variance」这个名字。
-        "var_axis0" => {
-            if slots.len() != 2 {
-                return Err(arity_error(context, name, 2, slots.len()));
-            }
-            let value = slots[0].value(context, name, 0)?;
-            require_rank(context, name, Rank::Matrix, value)?;
-            let ddof = slots[1].value(context, name, 1)?;
-            if ddof.rank != Rank::Scalar {
-                return Err(FormulaError::new(
-                    "unit",
-                    usize::MAX,
-                    format!(
-                        "公式 `{context}` 的 `var_axis0` ddof 需要标量，收到{}",
-                        ddof.rank.label()
-                    ),
-                ));
-            }
-            let Some(ddof) = ast_args.get(1).and_then(literal_number) else {
-                return Err(FormulaError::new(
-                    "unit",
-                    usize::MAX,
-                    format!(
-                        "公式 `{context}` 的 `var_axis0` ddof 必须是字面常数（0=总体方差，1=样本方差）；\
-                         口径必须写在公式数据里，不能运行时猜"
-                    ),
-                ));
-            };
-            if !ddof.is_finite() || ddof < 0.0 || ddof.fract() != 0.0 {
-                return Err(FormulaError::new(
-                    "unit",
-                    usize::MAX,
-                    format!("公式 `{context}` 的 `var_axis0` ddof 必须是有限非负整数，收到 {ddof}"),
-                ));
-            }
-            let dim = normalize(&value.dim, subst);
-            Ok(Inferred {
-                dim: dim.mul(&dim),
-                rank: Rank::Vector,
-                unit: None,
-                axes: vec![String::new()],
-            })
+        // 谱 / 轴族原语住 `check/kernels/spectral.rs`（逐字节搬走，臂体未改）。
+        "sort_desc" | "eigvalsh" | "svdvals" | "row_span_residual" | "norm_rows"
+        | "norm_cols" | "mean_axis0" | "var_axis0" => {
+            spectral::spectral(name, slots, ast_args, subst, context)
         }
         // 逐元素计数谓词：任何 ≥ 1 的秩都数得出零 / 非零元素的个数；带轴名时数每条切片。
         // 两者类型规则同一条：操作数是任何单位，结果永远是 count。
@@ -410,154 +294,9 @@ pub(super) fn call(
                 axes: base.axes.clone(),
             })
         }
-        // softmax / log_softmax：log-sum-exp 写法保持完整形状（分母沿轴归一）；
-        // 输入必须无量纲，结果也是无量纲（概率 / 对数概率）。
-        "softmax" | "log_softmax" => {
-            if slots.is_empty() || slots.len() > 2 {
-                return Err(FormulaError::new(
-                    "arity",
-                    usize::MAX,
-                    format!(
-                        "公式 `{context}` 的 `{name}` 需要 1 个数组（可选轴名），收到 {}",
-                        slots.len()
-                    ),
-                ));
-            }
-            let value = slots[0].value(context, name, 0)?;
-            require_dimensionless(context, name, value, subst)?;
-            require_array(context, name, value)?;
-            if let Some(axis) = axis_expected(slots.get(1), context, name, 1)? {
-                require_axis_position(context, name, value, &axis)?;
-            }
-            Ok(Inferred {
-                dim: UnitExpr::one(),
-                rank: value.rank,
-                unit: None,
-                axes: value.axes.clone(),
-            })
-        }
-        // norm(x)：全体 L2 → 标量；norm(x, axis)：沿命名轴的 L2 → 去掉那条轴。
-        "norm" => match slots.len() {
-            1 => {
-                let value = slots[0].value(context, name, 0)?;
-                require_array(context, name, value)?;
-                Ok(Inferred {
-                    dim: value.dim.clone(),
-                    rank: Rank::Scalar,
-                    unit: nominal_of(value, subst),
-                    axes: Vec::new(),
-                })
-            }
-            2 => {
-                let value = slots[0].value(context, name, 0)?;
-                let axis = axis_expected(slots.get(1), context, name, 1)?;
-                match axis {
-                    Some(axis) => axis_reduction(context, name, value, &axis),
-                    None => Err(FormulaError::new(
-                        "axis",
-                        usize::MAX,
-                        format!(
-                            "公式 `{context}` 的 `norm` 第 1 参数需要轴名；\
-                             全体 L2 请写 `norm(x)`"
-                        ),
-                    )),
-                }
-            }
-            got => Err(arity_error(context, name, 1, got)),
-        },
-        // contract(x, y, axis)：命名轴缩并（einsum-lite）。共享轴必须**两侧都命名同名**；
-        // 结果轴 = x 去轴 ++ y 去轴；单位是乘积。长度一致是运行时事实（不广播）。
-        "contract" => {
-            if slots.len() != 3 {
-                return Err(arity_error(context, name, 3, slots.len()));
-            }
-            let left = slots[0].value(context, name, 0)?;
-            let right = slots[1].value(context, name, 1)?;
-            require_array(context, name, left)?;
-            require_array(context, name, right)?;
-            let axis = axis_expected(slots.get(2), context, name, 2)?.ok_or_else(|| {
-                FormulaError::new(
-                    "axis",
-                    usize::MAX,
-                    format!("公式 `{context}` 的 `contract` 第 2 参数必须是两侧共享的轴名"),
-                )
-            })?;
-            let position_left = require_axis_position(context, name, left, &axis)?;
-            let position_right = require_axis_position(context, name, right, &axis)?;
-            let reduced_left = left.without_axis(position_left);
-            let reduced_right = right.without_axis(position_right);
-            let mut axes = reduced_left.axes;
-            axes.extend(reduced_right.axes);
-            Ok(Inferred {
-                dim: normalize(&left.dim, subst).mul(&normalize(&right.dim, subst)),
-                rank: Rank::from_arity(axes.len()).unwrap_or(Rank::Scalar),
-                unit: None,
-                axes,
-            })
-        }
-        // matmul(x, y)：x 的最后一条轴与 y 的第一条轴配对求和（匿名秩 2 的矩阵乘是
-        // 它的特例；命名轴场景请显式用 contract）。长度一致在运行时核对。
-        "matmul" => {
-            if slots.len() != 2 {
-                return Err(arity_error(context, name, 2, slots.len()));
-            }
-            let left = slots[0].value(context, name, 0)?;
-            let right = slots[1].value(context, name, 1)?;
-            require_array(context, name, left)?;
-            require_array(context, name, right)?;
-            let reduced_left = left.without_axis(left.rank.arity() - 1);
-            let reduced_right = right.without_axis(0);
-            let mut axes = reduced_left.axes;
-            axes.extend(reduced_right.axes);
-            Ok(Inferred {
-                dim: normalize(&left.dim, subst).mul(&normalize(&right.dim, subst)),
-                rank: Rank::from_arity(axes.len()).unwrap_or(Rank::Scalar),
-                unit: None,
-                axes,
-            })
-        }
-        // gather(x, idx, axis)：沿命名轴取值；idx 必须是 `index` 单位、布局 = x 去掉该轴。
-        // 结果保持 x 的单位与其余轴（按声明顺序）。
-        "gather" => {
-            if slots.len() != 3 {
-                return Err(arity_error(context, name, 3, slots.len()));
-            }
-            let value = slots[0].value(context, name, 0)?;
-            let index = slots[1].value(context, name, 1)?;
-            require_array(context, name, value)?;
-            let axis = axis_expected(slots.get(2), context, name, 2)?.ok_or_else(|| {
-                FormulaError::new(
-                    "axis",
-                    usize::MAX,
-                    format!("公式 `{context}` 的 `gather` 第 2 参数必须是轴名"),
-                )
-            })?;
-            let position = require_axis_position(context, name, value, &axis)?;
-            require_index_unit(context, name, index, subst)?;
-            Ok(value.without_axis(position))
-        }
-        // argmax(x, axis)：沿命名轴取 argmax → `index` 单位载荷；并列取最小下标。
-        "argmax" => {
-            if slots.len() != 2 {
-                return Err(arity_error(context, name, 2, slots.len()));
-            }
-            let value = slots[0].value(context, name, 0)?;
-            require_array(context, name, value)?;
-            let axis = axis_expected(slots.get(1), context, name, 1)?.ok_or_else(|| {
-                FormulaError::new(
-                    "axis",
-                    usize::MAX,
-                    format!("公式 `{context}` 的 `argmax` 第 1 参数必须是轴名"),
-                )
-            })?;
-            let position = require_axis_position(context, name, value, &axis)?;
-            let index = Unit::from_name("index");
-            Ok(Inferred {
-                dim: UnitExpr::of(&index),
-                unit: Some(index),
-                ..value.without_axis(position)
-            })
-        }
+        // 张量代数族住 `check/kernels/linalg.rs`（逐字节搬走，臂体未改）。
+        "softmax" | "log_softmax" | "norm" | "contract" | "matmul" | "gather"
+        | "argmax" => linalg::linalg(name, slots, subst, context),
         // where(cond, a, b)：cond 是 flag（比较结果）或无量纲载荷（非零 = 真）；
         // a / b 统一单位与命名轴；结果取两者的类型。
         "where" => {

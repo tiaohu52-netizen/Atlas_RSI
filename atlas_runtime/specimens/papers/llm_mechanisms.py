@@ -35,6 +35,12 @@ FORMAT_ROME = "atlas-paper-rome-edit-v1"
 FORMAT_LLM_INT8 = "atlas-paper-llm-int8-v1"
 
 
+#: DEFINITION (not a fold): the largest absolute value of an all-zero row is
+#: zero -- the row is the zero vector, so its max-abs is that vector's own
+#: value, not an absent measurement.  The row then quantizes to zeros.
+AMAX_OF_ZERO_ROW = 0.0
+
+
 # --- G4.3a: Two-Hop Induction Heads (Olsson et al., 2022) ---
 
 def _softmax(scores: Sequence[float]) -> List[float]:
@@ -107,8 +113,10 @@ def induction_heads(request: Mapping[str, Any]) -> Dict[str, Any]:
     predicted_next = max(range(vocab_size), key=lambda k: probs[k])
     tgt = int(target_token) if target_token is not None else predicted_next
     copy_prob = probs[tgt]
-    other_max = max((out_logits[k] for k in range(vocab_size) if k != tgt), default=0.0)
-    copy_margin = out_logits[tgt] - other_max
+    other_logits = [out_logits[k] for k in range(vocab_size) if k != tgt]
+    # A one-token vocabulary has no other token to compare against: the margin is unknown, not zero.
+    other_max = max(other_logits) if other_logits else None
+    copy_margin = None if other_max is None else out_logits[tgt] - other_max
 
     return {
         "format": FORMAT_INDUCTION,
@@ -157,9 +165,15 @@ def run_g4_3a_triplet() -> Dict[str, Any]:
         pos_error=1.0 - pos_clean["target_probability"],
         pos_tolerance=0.1,
         neg_status=neg_status,
-        placebo_kind="V1",
+        placebo_kind="V3",
         placebo_effect=dead_diff,
         placebo_tolerance=1e-12,
+        placebo_tolerance_source=(
+            "the planted dead head is wired but contributes exactly nothing to the induction "
+            "circuit, so ablating it leaves the target probability unchanged up to float64 "
+            "rounding (floor 2.22e-16); the correct reading is 0.0, and a head that carried signal "
+            "would move the probability by O(0.1) -- 1e11 times this tolerance"
+        ),
         reuse_ok=reuse_ok,
         precision_level="P0",
         details={"pos": pos_clean, "no_l0": no_l0, "no_l1": no_l1, "neg_confounded": confounder_novel, "placebo_dead_diff": dead_diff, "reuse": reuse_res},
@@ -224,8 +238,10 @@ def rome_edit(request: Mapping[str, Any]) -> Dict[str, Any]:
         max_neighbor_drift = max(drifts)
         mean_neighbor_drift = sum(drifts) / len(drifts)
     else:
-        max_neighbor_drift = 0.0
-        mean_neighbor_drift = 0.0
+        # 没有保留键就没有漂移读数：空集上的最大值未定义，不是 0。
+        # 折成 0.0 会让下面的特异性闸门以 0.0 空过——什么都没检查却报通过。
+        max_neighbor_drift = None
+        mean_neighbor_drift = None
 
     # Undo/restore check
     w_restored = [[w_edited[i][j] - delta_w[i][j] for j in range(in_dim)] for i in range(out_dim)]
@@ -233,7 +249,28 @@ def rome_edit(request: Mapping[str, Any]) -> Dict[str, Any]:
     edit_fro_norm = math.sqrt(sum(delta_w[i][j] ** 2 for i in range(out_dim) for j in range(in_dim)))
 
     # Reject if neighbor drift violates specificity tolerance (exposes naive C=I confound when k* is correlated with K_preserve)
-    if max_neighbor_drift > specificity_tol and request.get("enforce_specificity", True):
+    enforce_specificity = bool(request.get("enforce_specificity", True))
+    if not k_pres and enforce_specificity:
+        # 真空检查：没有保留键就没有邻域漂移可比 ⇒ 特异性未定义，具名拒绝而不是报通过。
+        return {
+            "format": FORMAT_ROME,
+            "status": "undetermined",
+            "reason": "specificity_undetermined_no_preserved_keys",
+            "covariance_mode": mode,
+            "efficacy_error": efficacy_err,
+            "max_neighbor_drift": None,
+            "mean_neighbor_drift": None,
+            "specificity_tolerance": specificity_tol,
+            "edit_fro_norm": edit_fro_norm,
+            "undo_restore_error": undo_err,
+            "W_edited": w_edited,
+            "provenance": {"source": "request"},
+        }
+    if (
+        max_neighbor_drift is not None
+        and max_neighbor_drift > specificity_tol
+        and enforce_specificity
+    ):
         return {
             "format": FORMAT_ROME,
             "status": "rejected",
@@ -313,9 +350,15 @@ def run_g4_3b_triplet() -> Dict[str, Any]:
         pos_error=pos_res["efficacy_error"] + pos_res["max_neighbor_drift"],
         pos_tolerance=0.12,
         neg_status=neg_res["status"],
-        placebo_kind="V2",
+        placebo_kind="V3",
         placebo_effect=v2_res["edit_fro_norm"] + v2_res["max_neighbor_drift"],
         placebo_tolerance=1e-12,
+        placebo_tolerance_source=(
+            "the placebo edit has an exactly zero delta, so the rank-one update writes nothing: "
+            "the Frobenius norm of the edit and the neighbour drift are both the float64 floor "
+            "(2.22e-16) of an O(1) weight matrix; an edit that carried content would move them by "
+            "O(1) -- 1e12 times this tolerance"
+        ),
         reuse_ok=(reuse_res["status"] == "ready" and reuse_res["efficacy_error"] < 1e-9),
         precision_level="P0",
         details={"pos": pos_res, "neg": neg_res, "placebo_v2": v2_res, "reuse": reuse_res},
@@ -328,7 +371,9 @@ def run_g4_3b_triplet() -> Dict[str, Any]:
 def _quantize_int8_rowwise(matrix: Sequence[Sequence[float]]) -> List[List[float]]:
     out: List[List[float]] = []
     for row in matrix:
-        amax = max((abs(v) for v in row), default=0.0)
+        # DEFINITION (not a fold): see AMAX_OF_ZERO_ROW -- the max-abs of
+        # the zero row is zero, and an empty row is refused by validate_matrix.
+        amax = max((abs(v) for v in row), default=AMAX_OF_ZERO_ROW)
         if amax == 0.0:
             out.append([0.0] * len(row))
             continue
@@ -341,15 +386,33 @@ def llm_int8(request: Mapping[str, Any]) -> Dict[str, Any]:
     """Mixed-precision outlier decomposition (X @ W^T) vs uniform INT8, audited by worst-row & argmax stability."""
     if not isinstance(request, Mapping):
         raise ValueError("llm_int8 request must be an object")
-    x = validate_matrix(request.get("X"), "X")  # (batch x in_dim)
-    w = validate_matrix(request.get("W"), "W")  # (out_dim x in_dim)
-    if len(x[0]) != len(w[0]):
-        raise ValueError("X and W must share feature dimension (columns)")
     outlier_thresh = finite(request.get("outlier_threshold", 6.0), "outlier_threshold")
     mode = str(request.get("mode", "mixed_precision"))
     max_worst_err = finite(request.get("max_worst_row_error", 0.5), "max_worst_row_error")
     if outlier_thresh <= 0.0 or mode not in {"mixed_precision", "uniform_int8"}:
         raise ValueError("outlier_threshold > 0 and mode in {mixed_precision, uniform_int8} required")
+    x = validate_matrix(request.get("X"), "X")  # (batch x in_dim)
+    w = validate_matrix(request.get("W"), "W")  # (out_dim x in_dim)
+    if not x:
+        # No batch row was measured: the worst row error, the mean squared
+        # error and the argmax flips are undefined, and no value is published
+        # for them.
+        return {
+            "format": FORMAT_LLM_INT8,
+            "status": "undetermined",
+            "reason": "no_batch_row_to_compare",
+            "mode": mode,
+            "outlier_threshold": outlier_thresh,
+            "outlier_columns": None,
+            "outlier_fraction": None,
+            "mean_mse": None,
+            "worst_row_error": None,
+            "argmax_flip_count": None,
+            "argmax_flip_rate": None,
+            "provenance": {"source": "request"},
+        }
+    if len(x[0]) != len(w[0]):
+        raise ValueError("X and W must share feature dimension (columns)")
 
     batch, in_dim = len(x), len(x[0])
     out_dim = len(w)
@@ -386,17 +449,21 @@ def llm_int8(request: Mapping[str, Any]) -> Dict[str, Any]:
         (approx_logits[i][o] - ref_logits[i][o]) ** 2
         for i in range(batch) for o in range(out_dim)
     ]
-    mean_mse = sum(sq_errs) / max(len(sq_errs), 1)
+    # The guard above guarantees at least one batch row and one output
+    # column, so the error set is never empty and the mean is a real reading.
+    mean_mse = sum(sq_errs) / len(sq_errs)
     row_max_errs = [
         max(abs(approx_logits[i][o] - ref_logits[i][o]) for o in range(out_dim))
         for i in range(batch)
     ]
-    worst_row_err = max(row_max_errs, default=0.0)
+    # row_max_errs holds one entry per batch row and the batch is not
+    # empty (see the guard above), so the worst row error is a measurement.
+    worst_row_err = max(row_max_errs)
     flips = sum(
         1 for i in range(batch)
         if max(range(out_dim), key=lambda o: ref_logits[i][o]) != max(range(out_dim), key=lambda o: approx_logits[i][o])
     )
-    flip_rate = flips / max(batch, 1)
+    flip_rate = flips / batch
 
     tail_collapsed = (flip_rate > 0.0) or (worst_row_err > max_worst_err)
     return {
@@ -452,8 +519,7 @@ def run_g4_4_triplet() -> Dict[str, Any]:
         pos_tolerance=0.4,
         neg_status=neg_res["status"],
         placebo_kind="V1",
-        placebo_effect=float(len(v1_res["outlier_columns"])),
-        placebo_tolerance=1e-9,
+        placebo_effect=len(v1_res["outlier_columns"]),
         reuse_ok=(reuse_res["status"] == "ready" and reuse_res["argmax_flip_count"] == 0),
         precision_level="P1",
         details={"pos": pos_res, "neg_uniform_int8": neg_res, "placebo_v1": v1_res, "reuse_on_rome_edited_W": reuse_res},

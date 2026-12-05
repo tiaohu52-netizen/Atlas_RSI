@@ -2,7 +2,7 @@
 
 use serde_json::Value;
 
-use crate::report::CheckEntry;
+use crate::report::{CheckEntry, UNVERIFIED_SUFFIX};
 
 // ---------------------------------------------------------------------------
 // 第一层：契约层
@@ -66,7 +66,7 @@ fn contract_errors(_schema: &Value, _instance: &Value) -> Result<Vec<String>, St
 /// 降级项：显式告警 + 标为不通过（不崩，也不假装通过）。
 fn unverified(name: String, message: String) -> CheckEntry {
     CheckEntry {
-        name,
+        name: format!("{name}{UNVERIFIED_SUFFIX}"),
         ok: false,
         details: vec![message],
     }

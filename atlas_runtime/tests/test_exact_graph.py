@@ -372,9 +372,11 @@ def test_support_structure_is_weight_independent():
         "graded_trained_300.artifact",
         "graded_no_value.artifact",
     ]
-    base = Path("work/graded-architectures-20261125/models")
-    if not all((base / v).exists() for v in variants):
-        pytest.skip("trained artifact variants not constructed")
+    base = _WORK / "graded-architectures-20261125/models"
+    missing = [name for name in variants if not (base / name).is_file()]
+    if missing:
+        pytest.skip("trained artifact variants not constructed under ATLAS_WORK: "
+                    + ", ".join(missing))
     profiles = []
     for name in variants:
         cap = Capture(base / name)

@@ -8,6 +8,7 @@
 //!   [`schema::SCHEMA_LAYERWISE_PREDICTION`]（产物）；
 //! - 三个 `@effect=read` operation：`layerwise_prediction.logit_lens` /
 //!   `layerwise_prediction.tuned_lens` / `layerwise_prediction.convergence`；
+//! - KL 的归约经公式库登记行 `kl`（[`formula_bindings`]）求值，本 crate 只保留输入域校验；
 //! - 一组纯函数（[`layerwise_prediction::softmax`] / [`layerwise_prediction::kl`] /
 //!   [`layerwise_prediction::logit_lens`] / [`layerwise_prediction::layer_metrics`] /
 //!   [`layerwise_prediction::fit_affine`] / [`layerwise_prediction::apply_affine`] /
@@ -36,7 +37,8 @@ pub mod schema;
 
 pub use layerwise_prediction::{
     apply_affine, convergence_layer, evaluate_convergence, evaluate_logit_lens,
-    evaluate_tuned_lens, fit_affine, kl, layer_metrics, logit_lens, softmax, top1, tuned_status,
+    evaluate_tuned_lens, fit_affine, formula_bindings, kl, layer_metrics, logit_lens, softmax,
+    top1, tuned_status,
     AffineLens, Calibration, FinalReference, KIND, KIND_REQUEST, LayerMetrics,
     LayerwisePredictionError, LayerwisePredictionRequest, Norm, NON_AUTHORITIES, OPERATIONS,
     Payload, Provenance, Reading, Reference, Site, Split, Status, Thresholds, Uncertainty,

@@ -157,6 +157,32 @@
       ],
       "type": "object"
     },
+    "CapturePlaceboDeclaration": {
+      "description": "捕获面与安慰剂轴的关系声明。\n\n捕获面要么把安慰剂结构真实物化进 train/dev/sealed，要么**显式声明不携带**并说清 后果。不许既不物化又声称有证。",
+      "properties": {
+        "axes": {
+          "description": "捕获面实际物化的安慰剂轴名（`carried=false` 时必须为空）。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "carried": {
+          "description": "捕获面是否携带安慰剂轴。",
+          "type": "boolean"
+        },
+        "note": {
+          "description": "人读说明：捕获面与安慰剂轴的关系，以及证据来自哪里。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "axes",
+        "carried",
+        "note"
+      ],
+      "type": "object"
+    },
     "ChallengeProposal": {
       "description": "一份可证伪的构造挑战。",
       "properties": {
@@ -670,19 +696,73 @@
       ],
       "type": "object"
     },
+    "PlaceboPlant": {
+      "description": "安慰剂轴在基质里的种植声明（构造期产物，不是读数）。",
+      "properties": {
+        "axis": {
+          "description": "安慰剂轴名称。",
+          "type": "string"
+        },
+        "injection": {
+          "description": "注入点位点标识。",
+          "type": "string"
+        },
+        "kind": {
+          "description": "轴类别：structural_zero / weight_zero / resolution_bounded。",
+          "type": "string"
+        },
+        "weight": {
+          "description": "注入点权重：structural_zero 不接线（`None`）；weight_zero 为零； resolution_bounded 为有限非零。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "axis",
+        "injection",
+        "kind"
+      ],
+      "type": "object"
+    },
     "PlaceboReading": {
-      "description": "虚构模型的可复算证书。",
+      "description": "一条安慰剂读数：**真值**与**读数**是两个可区分的字段。\n\n为什么必须分开：真值由构造（kind）决定并在构造期锁死，读数只能来自仪器对被测对象的 测量。两者压进同一个字段时，「种植真值」就能冒充「仪器读数」——证书不可证伪， 任何坏仪器都会「通过」。",
       "properties": {
         "axis": {
           "description": "对应的安慰剂轴名称。",
           "type": "string"
         },
+        "expected_effect": {
+          "description": "构造期锁死的期望效应：V1/V2 = 恰好零；V3 没有精确真值。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "injection": {
+          "description": "种植位点（注入点）；没有种植时为空。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
         "kind": {
-          "description": "轴类别：V1/V2/V3。",
+          "description": "轴类别：V1/V2/V3（声明面，构造期锁定）。",
           "type": "string"
         },
         "observed_effect": {
-          "description": "paired effect 测量值；当前 substrate 未提供该读数时为空。",
+          "description": "仪器实测的配对效应；没有测量通道时为空（不许用声明推出的常量顶替）。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "probe_effect": {
+          "description": "权重探针实测：把注入点权重换成非零探针后的配对效应；没有测量通道时为空。",
           "format": "double",
           "type": [
             "number",
@@ -2160,7 +2240,7 @@
           "type": "integer"
         },
         "difficulty": {
-          "description": "虚构模型的难度旋钮（透传 [`generate_family_kinds`]）。",
+          "description": "虚构模型的难度旋钮（透传 [`generate_family_kinds`](crate::rsi::tasks::generate_family_kinds)）。",
           "format": "uint32",
           "minimum": 0.0,
           "type": "integer"
@@ -2188,6 +2268,13 @@
           "default": "median_upper",
           "description": "`median_eigen` 的排序口径；历史缺省为 `median_upper`，不再靠排除偶数宽度回避定义。",
           "type": "string"
+        },
+        "placebo_plants": {
+          "description": "种植的安慰剂轴（构造期声明的注入点与权重）；空 = 没有安慰剂种植。",
+          "items": {
+            "$ref": "#/definitions/PlaceboPlant"
+          },
+          "type": "array"
         },
         "ridge_lambda": {
           "description": "岭回归正则系数（随机基座载体）。",
@@ -2270,6 +2357,14 @@
     "VirtualModelCertificate": {
       "description": "虚构模型的可复算证书。",
       "properties": {
+        "capture_placebo": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/CapturePlaceboDeclaration"
+            }
+          ],
+          "description": "捕获面与安慰剂轴的关系声明（捕获不携带安慰剂轴时也必须说清）。"
+        },
         "controls": {
           "additionalProperties": {
             "type": "string"
@@ -2290,11 +2385,27 @@
           "minimum": 0.0,
           "type": "integer"
         },
+        "placebo_control_effect": {
+          "description": "安慰剂仪器的活轴对照效应（仪器自检）：必须非零，否则仪器读数不可信。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
         "placebo_readings": {
           "default": [],
-          "description": "V1/V2/V3 安慰剂逐轴读数，V3 缺少 paired effect 后端时明确留空值。",
+          "description": "V1/V2/V3 安慰剂逐轴读数；没有测量通道的轴明确留空值。",
           "items": {
             "$ref": "#/definitions/PlaceboReading"
+          },
+          "type": "array"
+        },
+        "placebo_violations": {
+          "default": [],
+          "description": "安慰剂闸门裁决：必须为空才可作为有效证据。",
+          "items": {
+            "type": "string"
           },
           "type": "array"
         },
@@ -2334,6 +2445,7 @@
         }
       },
       "required": [
+        "capture_placebo",
         "controls",
         "ideal_trajectory",
         "independent_truth_examples",

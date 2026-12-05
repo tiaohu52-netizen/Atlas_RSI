@@ -3,7 +3,7 @@
 
 use std::collections::BTreeSet;
 
-use atlas_formula::{library, Value};
+use atlas_formula::Value;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -11,11 +11,15 @@ use super::surface::{Answer, Hypothesis, Question, Trial};
 use crate::rsi::substrate::{MEDIAN_LOWER, MEDIAN_MEAN, MEDIAN_UPPER};
 use crate::rsi::tasks::{RsiProgram, RsiTensor, TASK_MEDIAN_EIGEN, TASK_TOP_EIGEN};
 
+/// Convention naming which combination of the middle pair is the planted answer.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
 pub enum MedianRule {
+    /// Lower middle eigenvalue of the sorted spectrum.
     MedianLower,
+    /// Arithmetic mean of the two middle eigenvalues.
     MedianMean,
+    /// Upper middle eigenvalue of the sorted spectrum.
     MedianUpper,
 }
 
@@ -49,6 +53,7 @@ impl MedianRule {
     }
 }
 
+/// Declared matrix construction plus the median rule and the candidate programs.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct MedianCase {
@@ -78,13 +83,19 @@ impl MedianCase {
 /// `matrix.data` is row-major. The planted answer lives in `Trial`, not in this reading.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 pub struct MedianReading {
+    /// The constructed symmetric matrix; row-major data of `rows * cols` entries.
     pub matrix: RsiTensor,
     /// Ascending signed eigenvalues actually recovered by the Atlas `spectrum` formula.
     pub measured_spectrum: Option<Vec<f64>>,
+    /// Why the Atlas spectrum formula produced no finite eigenvalue vector; absent on success.
     pub spectrum_error: Option<String>,
+    /// Mean of the measured spectrum, or an abstention when it was not measured.
     pub spectral_mean: Answer,
+    /// Lower middle entry of the measured spectrum, or an abstention.
     pub median_lower: Answer,
+    /// Arithmetic mean of the two middle measured entries, or an abstention.
     pub median_mean: Answer,
+    /// Upper middle entry of the measured spectrum, or an abstention.
     pub median_upper: Answer,
 }
 
@@ -168,7 +179,7 @@ fn construct(spectrum: &[f64], rotation: Option<&[Vec<f64>]>) -> Result<RsiTenso
 impl MedianReading {
     fn measure(matrix: RsiTensor) -> Self {
         let n = matrix.rows;
-        let result = library().eval(
+        let result = atlas_compute::eval_vector(
             "spectrum",
             &[Value::Matrix {
                 rows: n,
@@ -177,11 +188,11 @@ impl MedianReading {
             }],
         );
         let (spectrum, spectrum_error) = match result {
-            Some(Ok(Value::Vector(v))) if v.len() == n && v.iter().all(|x| x.is_finite()) => {
+            Ok(v) if v.len() == n && v.iter().all(|x| x.is_finite()) => {
                 (Some(Value::Vector(v)), None)
             }
-            Some(Err(e)) => (None, Some(e.to_string())),
-            _ => (
+            Err(e) => (None, Some(e.reason().to_string())),
+            Ok(_) => (
                 None,
                 Some("spectrum did not return a finite eigenvalue vector".into()),
             ),
@@ -189,9 +200,9 @@ impl MedianReading {
         let reduce = |name: &str| {
             let value = spectrum
                 .as_ref()
-                .and_then(|v| library().eval(name, std::slice::from_ref(v)));
+                .map(|v| atlas_compute::eval_scalar(name, std::slice::from_ref(v)));
             match value {
-                Some(Ok(Value::Scalar(x))) if x.is_finite() => Answer::Value(x),
+                Some(Ok(x)) if x.is_finite() => Answer::Value(x),
                 _ => Answer::Abstain,
             }
         };

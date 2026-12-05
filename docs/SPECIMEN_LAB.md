@@ -90,9 +90,7 @@ ATLAS_PYTHON=.venv/Scripts/python.exe atlas worker --device cpu \
 
 现有 Atlas 二进制的安全示例在 `w=1,2` 得到 `252/25,288/25`，源与替代逐点相同且零前向。`x-y=0` 上的求导被拒绝，约束 `x-y` 变换为 `1`，Worker 退出码为 1。
 
-### 开放前沿与数学定理边界
-
-虚构模型的核心基础设施（多线性与参数化统一算子契约、`bridge.py` 双向桥接与零前向符号梯度训练、`revision.py` 精确 carry-over、`interactions.py` 纯 $k$ 路精确消元、`provenance.py` 溯源与 `evidence_levels.py` 精度分级、`continuous_language.py` / `minimal_language.py` 商环极小语言、以及连续非线性 DAG + 仿射算术区域分解 `exact_graph.py` / `affine.py` / `regional_operators.py`）均已落地并经回归锁定。真正存在的边界不是"暂时欠账"，而是明确的数学可判定性与外部模型接口条件：
+虚构模型的核心基础设施（多线性与参数化统一算子契约、`bridge.py` 双向桥接与零前向符号梯度训练、`revision.py` 精确 carry-over、`interactions.py` 纯 $k$ 路精确消元、`provenance.py` 溯源与 `evidence_levels.py` 精度分级、`continuous_language.py` / `minimal_language.py` 商环极小语言、以及连续非线性 DAG + 仿射算术区域分解 `exact_graph.py` / `affine.py` / `regional_operators.py`）均已落地并经回归锁定。可判定家族的范围按下列三类分别界定，每类的判定方法与证书形式不同：
 
 1. **超越函数的构造性等价替代盲目判定**：由 Richardson 定理可知，含 `exp` 与 `erf` 等一般超越成分的闭式等式不存在通用判定算法；Atlas 因此采用**构造性直线程 DAG 捕获 + 仿射算术认证求值 + 区域分解**路径（见[连续内部精确等价的数学纲领](EXACT_CONTINUOUS_EQUIVALENCE.md)），对有限域与各单区域给出 P0/P1/P2 定理级证书。
 2. **有理状态判定的可判定岛扩展**：除 `linear_equivalence.py` 的有理线性状态系统外，`monomial_lift.py`（线性转移 + 多项式读出）与 `pwl_island.py`（分段线性系统有界视界精确等价）已并入可判定家族；向一般无界非线性递推的推广属于开放数学前沿。
@@ -100,11 +98,11 @@ ATLAS_PYTHON=.venv/Scripts/python.exe atlas worker --device cpu \
 
 ## 让 Atlas 自主研究陌生模型
 
-提供模型文件、检查点目录或已安装适配器能打开的位置，Agent 就能开始。下面的例子在运行时构造几个小模型。研究命令只接收其中一个工件，模型的实现名、真实系数和应测的输入位置都不用填写。
+提供模型文件、检查点目录或已安装适配器能打开的位置，Agent 就能开始。下面的例子在运行时构造几个小模型。研究命令只接收其中一个工件，模型的实现名、真实系数和应测的输入位置都不用填写。示例中的 `<实验目录>` 是运行者选定的可写工作目录，位于发布树之外，由运行者创建并在需要复现时保留；构造样本与后续工件都落在它下面。
 
 ```sh
-python -m examples.autonomous_models work/unknown-models --seed 41
-atlas agent research --model work/unknown-models/parent.artifact --id first-study --trials 18
+python -m examples.autonomous_models <实验目录>/unknown-models --seed 41
+atlas agent research --model <实验目录>/unknown-models/parent.artifact --id first-study --trials 18
 atlas agent result first-study explore --value
 ```
 
@@ -144,7 +142,7 @@ ONNX 的 CPU 参考执行器使用可选依赖 `onnx`，外部权重按图中的
 以下程序通过原生 Agent 复算联合干预和跨格式读数，以独立的 PyTorch 前向检验实际输出。构造程序还可改变随机种子、宽度、预测头数和图像通道数。重新载入拟合标本时，也可以用原来的输出路径和已测索引单独取某个头的预测。[构造程序](../examples/architecture_studies.py)[对照实验](../examples/study_architecture_surfaces.py)[逐项测量与留出结果](../fixtures/specimen_lab/evidence/architecture-surfaces.json)
 
 ```sh
-python -m examples.study_architecture_surfaces --atlas <atlas可执行文件> --out work/new-surface-study --with-onnx
+python -m examples.study_architecture_surfaces --atlas <atlas可执行文件> --out <实验目录>/new-surface-study --with-onnx
 ```
 
 概率层面的反事实可以单独复算。将同一头的所有 logits 平移时，softmax 中的公共因子会消去。只改变一个类别时，归一化常数也会改变。实验在相同输入上同时检查三个头的目标对数概率，并在每个位置用原始分布推导期望变化量。[逐类别偏置干预](../examples/study_mtp_probabilities.py)
@@ -158,8 +156,8 @@ python -m examples.study_architecture_surfaces --atlas <atlas可执行文件> --
 在项目目录执行以下命令。外部执行器在新的实验目录中保存模型读数、训练后的整数权重、输入 token 和 Agent 请求。它只把训练序列交给优化器。Agent 收到请求后可从拟合面板的完整词表 KL 和实际权重载荷字节数挑选候选。审计步骤通过任务绑定取得选择记录，读取独立序列并重放相同的整数候选。两个模型视图共用输入，统计区间按序列配对抽样。[执行器](../external/executors/specimen_quantization.py)[测量实现](../atlas_runtime/quantization_study.py)
 
 ```sh
-python -B -m external.executors.specimen_quantization fixtures/specimen_lab/quantization-study.json work/quant-local
-atlas agent research work/quant-local/task.json
+python -B -m external.executors.specimen_quantization fixtures/specimen_lab/quantization-study.json <实验目录>/quant-local
+atlas agent research <实验目录>/quant-local/task.json
 atlas agent result readout-quantization fit --value
 atlas agent result readout-quantization audit --value
 atlas agent result readout-quantization repeated --value
@@ -256,11 +254,11 @@ atlas check paired.json --json
 ```sh
 export PYTHONUTF8=1 HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
 atlas worker --device cpu --request '{"op":"foundry_specimen","experiment_file":"fixtures/foundry/hf_kv_twins/request.json"}'
-atlas worker --device cpu --request '{"op":"foundry_specimen","mode":"predict","prepared_dir":"work/hf_kv_twins_tiny","prediction_out":"work/hf_kv_twins_tiny/predictions.json","tolerance":1e-5}'
-atlas worker --device cpu --request '{"op":"foundry_specimen","mode":"observe","prepared_dir":"work/hf_kv_twins_tiny"}'
+atlas worker --device cpu --request '{"op":"foundry_specimen","mode":"predict","prepared_dir":"<实验目录>/hf_kv_twins_tiny","prediction_out":"<实验目录>/hf_kv_twins_tiny/predictions.json","tolerance":1e-5}'
+atlas worker --device cpu --request '{"op":"foundry_specimen","mode":"observe","prepared_dir":"<实验目录>/hf_kv_twins_tiny"}'
 atlas machine specimen fixtures/specimen_lab/request.json \
- --predictions work/hf_kv_twins_tiny/predictions.json \
- --observations work/hf_kv_twins_tiny/observed/anchor.json --out paired.json
+ --predictions <实验目录>/hf_kv_twins_tiny/predictions.json \
+ --observations <实验目录>/hf_kv_twins_tiny/observed/anchor.json --out paired.json
 ```
 
 `predict` 只读父模型；`observe` 对父、展开、共享编辑、单副本编辑、同步编辑五个状态分别采集 `o_proj` 输入及 logits，缓存与无缓存帧分开保留。每帧的 `capture_request` 可直接交回 `atlas measurement capture --request … --dir …`。`mode=read` 另提供 `index/slice/tensor/full`，`explicit_control=true` 会用同一权重的整文件读作对照。`parent.local_dir` 可指向本地受支持的 Llama 单文件 safetensors；跨预训练模型迁移只有拿到对应运行才能声称。
@@ -270,9 +268,9 @@ atlas machine specimen fixtures/specimen_lab/request.json \
 `recursion.retrieval_feedback` 是只读公共操作：输入只有冻结父权重、开发样例、候选训练池、预算与出处。它没有最终留出题或子权重端口。外部训练器必须由研究者显式调用；只读操作本身不能更新权重。在仓根执行：
 
 ```sh
-python -I external/executors/specimen_retrieval.py --seed 17 --batch-examples 4 --prepare-probe --out work/lab-probe.json
-atlas component invoke work/lab-probe.json --out work/lab-proposal.json
-python -I external/executors/specimen_retrieval.py --seed 17 --batch-examples 4 --feedback work/lab-proposal.json --out work/lab-child.json
+python -I external/executors/specimen_retrieval.py --seed 17 --batch-examples 4 --prepare-probe --out <实验目录>/lab-probe.json
+atlas component invoke <实验目录>/lab-probe.json --out <实验目录>/lab-proposal.json
+python -I external/executors/specimen_retrieval.py --seed 17 --batch-examples 4 --feedback <实验目录>/lab-proposal.json --out <实验目录>/lab-child.json
 ```
 
 第三步消费的是第二步的**完整 operation result**：反馈支使用 `output.value.indices`，FIFO 对照仍使用原顺序。第二步产出的子标本参数是新的 `retrieval` 研究对象；将其放入研究请求的 `cases`，由 `atlas machine specimen` 做冻结回测，不再训练。装配方式：
@@ -319,9 +317,9 @@ Karan 等人用条件分布研究如何为固定基座准备 SFT 样本。Atlas 
 上计算从该前缀继续按模型分布采样能完成任务的概率。
 
 ```sh
-atlas rsi project fixtures/cooperation/trajectory-projection.json --out work/specimen-live-source.json
-python -I external/executors/specimen_trajectory.py --atlas "$(command -v atlas)" --source work/specimen-live-source.json --methods fixtures/cooperation/trajectory-methods.json --max-traces 120 --refine-uncovered --out work/specimen-live
-ATLAS_MATH_METHODS=fixtures/cooperation/trajectory-methods.json atlas check work/specimen-live/receipts.json --json
+atlas rsi project fixtures/cooperation/trajectory-projection.json --out <实验目录>/specimen-live-source.json
+python -I external/executors/specimen_trajectory.py --atlas "$(command -v atlas)" --source <实验目录>/specimen-live-source.json --methods fixtures/cooperation/trajectory-methods.json --max-traces 120 --refine-uncovered --out <实验目录>/specimen-live
+ATLAS_MATH_METHODS=fixtures/cooperation/trajectory-methods.json atlas check <实验目录>/specimen-live/receipts.json --json
 ```
 
 运行中可以查看 `receipts.ndjson`。`study.json` 保存检查点标识、最终参数、生成前缀和每次计算的记录。
@@ -339,8 +337,8 @@ ATLAS_MATH_METHODS=fixtures/cooperation/trajectory-methods.json atlas check work
 冻结提示表征，只训练线性动作头。先用旧任务练出父检查点，再从同一份头权重比较固定示范 SFT、滚动条件分布、带旧样例回放的滚动条件分布，以及沿旧提示表征零空间更新的滚动条件分布。旧任务和新任务有各自的正确动作集合。不同任务线索强度共用参数形状、父权重和开发题。选择过程只读取开发题和 Atlas 的几何读数，冻结选择后才读取独立的留出提示。
 
 ```sh
-python -m external.executors.specimen_retention --atlas "$(command -v atlas)" --recipe fixtures/cooperation/retention-head.json --sealed fixtures/cooperation/retention-head-sealed.json --methods fixtures/cooperation/retention-head-methods.json --out work/specimen-retention
-ATLAS_MATH_METHODS=fixtures/cooperation/retention-head-methods.json atlas check work/specimen-retention/receipts.json --json
+python -m external.executors.specimen_retention --atlas "$(command -v atlas)" --recipe fixtures/cooperation/retention-head.json --sealed fixtures/cooperation/retention-head-sealed.json --methods fixtures/cooperation/retention-head-methods.json --out <实验目录>/specimen-retention
+ATLAS_MATH_METHODS=fixtures/cooperation/retention-head-methods.json atlas check <实验目录>/specimen-retention/receipts.json --json
 ```
 
 执行器使用 CPU PyTorch 的 float64 矩阵运算。Atlas 通过同一流连接求每步的条件训练分布、每个提示的成功概率、旧任务的分布漂移，以及父模型几何给出的位移界。执行器负责更新权重，并分别记录实际位移、累计移动和每个训练臂消费的旧例数。保留 `selection.json`、逐步 `receipts.ndjson` 与解封后的 `study.json`。两维旧表征张成空间的结论适用于此标本的冻结编码器。
@@ -350,8 +348,8 @@ ATLAS_MATH_METHODS=fixtures/cooperation/retention-head-methods.json atlas check 
 执行器先训练小型因果解码器识别模式和载荷，再派生带读出旁路的子实例。旁路只在已经读到模式线索的位置打开，新增头权重初始为零。这样父模型的生成分布可以相同，更新头以后，干扰模式仍可借由旁路影响旧提示。标本的独立任务解释器只用开头的模式及载荷决定合格动作。训练期间可重新组合普通、重复和含模式干扰的提示，按实际揭晓的反例调整三类构造的权重。
 
 ```sh
-python -m external.executors.specimen_decoder_duel --atlas "$(command -v atlas)" --recipe fixtures/cooperation/decoder-retention.json --sealed fixtures/cooperation/decoder-retention-sealed.json --methods fixtures/cooperation/decoder-retention-methods.json --out work/specimen-decoder-duel
-ATLAS_MATH_METHODS=fixtures/cooperation/decoder-retention-methods.json atlas check work/specimen-decoder-duel/receipts.json --json
+python -m external.executors.specimen_decoder_duel --atlas "$(command -v atlas)" --recipe fixtures/cooperation/decoder-retention.json --sealed fixtures/cooperation/decoder-retention-sealed.json --methods fixtures/cooperation/decoder-retention-methods.json --out <实验目录>/specimen-decoder-duel
+ATLAS_MATH_METHODS=fixtures/cooperation/decoder-retention-methods.json atlas check <实验目录>/specimen-decoder-duel/receipts.json --json
 ```
 
 公式 `row_span_residual(A, X, τ)` 保留查询矩阵 `X` 的轴和单位，逐行减去在 `A` 的右奇异向量上的投影。保留的奇异向量由 `σᵢ > τσ₁` 决定，其中相对截断值由请求给出。方法包先出投影读数，再用同一读数预报每个候选旧提示的有限步 log 概率损失。两项结果通过公共协作路径共享投影计算。损失方法绑定投影及观测的内容摘要，因此不同父态或不同锚点的投影不可混用。
@@ -382,16 +380,16 @@ ATLAS_MATH_METHODS=fixtures/cooperation/decoder-retention-methods.json atlas che
 
 `recursion.dynamic_feedback` 的 `proposal` 端口接收 `atlas.readout_step/1`，`request` 端口接收带提案摘要、父子检查点和真实 logits 的 `atlas.dynamic_feedback_request/1`。缺测时返回具体子态读数请求。预报与实测不符时点名要复采的父子读出特征和 logits。执行的步长碰到旧题可行边界且实测支持预报时，Atlas 可以按声明的锚点预算把限制项加入保护空间，并以实际子态和原始旧题基线求下一步。两个操作都能由 `component invoke --stream` 调用，单独的提案和反馈报告可交给 `atlas check`。
 
-用已归档的解码器双边实验快照可以执行实际修复。以下示例使用该实验的 MoE 旧题 7，并由 Atlas 直接从父态构造首步方向。指定 `--direction` 可供同一入口评估已有头部方向。步长、每个边界的二分预算、学习率、SVD 截断、logit 容差和 NLL 误差界由 `caliber.json` 声明。
+已归档的解码器双边实验快照可以直接驱动实际修复。`--duel` 接收该实验的快照目录：它由运行者从上一节 `specimen_decoder_duel` 的归档结果提供，保存父态与子态的读出特征、真实 logits 与开发旧题面板，MoE 旧题 7 是其中一题。`--caliber` 接收同一实验的 `caliber.json`，也由运行者随快照给出，声明步长、每个边界的二分预算、学习率、SVD 截断、logit 容差和 NLL 误差界。Atlas 从父态直接构造首步方向；指定 `--direction` 可供同一入口评估已有头部方向。
 
 ```sh
 python -m external.executors.specimen_decoder_feedback --atlas "$(command -v atlas)" \
- --duel work/atlas-decoder-duel-20261118-certified --caliber work/atlas-dynamic-feedback-20261119/caliber.json \
+ --duel <实验目录>/duel-snapshot --caliber <实验目录>/caliber.json \
  --model-seed 97 --arm both --target-index 7 --rounds 2 --additional-anchor-budget 1 \
  --novel-panel-seed 88773 --novel-examples-per-layout 16 --generation-steps 3 \
- --initial-probe-budget 1 --out work/specimen-readout-feedback
-atlas check work/specimen-readout-feedback/step-0.json --json
-atlas check work/specimen-readout-feedback/feedback-0.json --json
+ --initial-probe-budget 1 --out <实验目录>/specimen-readout-feedback
+atlas check <实验目录>/specimen-readout-feedback/step-0.json --json
+atlas check <实验目录>/specimen-readout-feedback/feedback-0.json --json
 ```
 
 执行器从快照重新取得特征和 logits，逐步应用 Atlas 给出的头部更新。设置 `--initial-probe-budget 1` 时，先实际测量目标，再根据 Atlas 的缺测请求在同一子检查点补采旧题。每步保存提案、实测、反馈与头权重身份。示例使用已揭晓并转作修复的旧题。
@@ -437,7 +435,7 @@ python -m external.executors.specimen_decoder_duel --atlas "$(command -v atlas)"
  --sealed fixtures/cooperation/decoder-retention-reorientation-sealed.json \
  --methods fixtures/cooperation/decoder-retention-methods.json \
  --retention-panel fixtures/cooperation/decoder-retention-reorientation.json \
- --out work/specimen-reorientation
+ --out <实验目录>/specimen-reorientation
 ```
 
 `events.ndjson` 记录停步、复测的旧题和新提案，`study.json` 记录最终评估。两种方案都恢复了训练步数，
@@ -481,3 +479,26 @@ python -m external.executors.specimen_decoder_duel --atlas "$(command -v atlas)"
 | `specimens/adoption_effects.py` | 采用效果等算对照测量设计 | 4/4 |
 
 证据等级与适用声明：依据[功能分层与精度分级合同](FICTIONAL_MODEL_STRATA.md)与 [Atlas §5 模型本体与证据等级](../ATLAS.md#5-模型本体与证据等级)，虚构模型在 F3 仪器校准、F2 代数/几何结构定理及已认证的 F1 等价领域产出 P0/P1/P2 定理级结论；针对特定已部署检查点的经验命题则直接在该检查点上测量，并在 P3/P4 下注明样本与后端条件。每项结论的精确等级、来源及实验复现记录随各模块测试保存。
+
+## 2026-12 虚构模型体系整合：注册表 · 常设闸门 · 单一入口
+
+本节登记一次整合型重构的结果：虚构模型体系的自述从散文收成数据表，检验从一次性测试收成常设闸门。
+
+| 产物 | 位置 | 作用 |
+| --- | --- | --- |
+| 注册表数据表 | `atlas_runtime/data/fictional_models.json` | 76 条虚构模型对象：角色 / 精度 / 安慰剂层 / 真值来源 / 能力 / 禁令 / 实现入口 / 自检方法 |
+| 注册表检查器 | `atlas_runtime/specimens/registry.py` | 完备性（存在实现但没登记 = 红）、自洽性、单一入口 |
+| 常设仪器闸门 | `atlas_runtime/specimens/instrument_check.py` | F3 标准器（构造即锁死真值）+ 闸门 + 仪器证书 |
+| 单一入口 | `atlas specimen list`；worker op `fictional_models` | 结构化自述：有哪些、各自能做什么、禁止什么 |
+| 闸门测试 | `atlas_runtime/tests/test_specimen_instrument_gate.py` | 正确仪器全绿 + 故意弄坏的仪器被定罪 + 安慰剂逐位为零 |
+| 注册表测试 | `atlas_runtime/tests/test_fictional_model_registry.py` | 完备性 / 自洽 / 单一入口一致性 |
+
+命令与退出码：
+
+    atlas specimen self_check    # 0 = 完备且自洽
+    atlas specimen gate          # 0 = 闸门通过，1 = 有仪器被定罪
+
+F3 校准标准器的真值在**构造时**由构造规格解析导出并随标准对象分发（附 `truth_digest`），
+闸门只比对、不重算；安慰剂读数必须恰好为零。仪器证书（`instrument_check.certificate()`）
+由 RSI 轮次的提议携带，使"这一轮改进是否真的带来效应"这一问题有一个可复算的仪器前提。
+合同细节见[功能分层与精度分级合同](FICTIONAL_MODEL_STRATA.md)第五节。

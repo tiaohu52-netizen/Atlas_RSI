@@ -2,7 +2,9 @@
 //!
 //! 数学定义来自 K9 报告（`research/kseries_20261107/K9/`，文献见该报告 §1）：
 //! Marchenko–Pastur (1967)、Silverstein (1995)、Baik–Ben Arous–Péché (2005)、
-//! Johnstone (2001)。闭式量同时登记在公式语言里（`formulas/spectral.atlas`）。
+//! Johnstone (2001)。闭式量（支撑 / 原子 / 矩 / 密度 / BBP）是
+//! `formulas/spectral.atlas` 的登记行，本模块经 `atlas_compute::eval_scalar` 取值；
+//! Johnstone 中心化与非闭式数值求积（MP CDF / KS）是本模块的纯函数。
 //!
 //! 本模块只做纯算术与数值求积，不读任何矩阵 payload。
 
@@ -11,12 +13,20 @@ use serde_json::{json, Value};
 #[cfg(feature = "schema")]
 use schemars::JsonSchema;
 
+use atlas_formula::Value as FormulaValue;
+
 use crate::SCHEMA_SPECTRAL_REFERENCE;
 use crate::SpectralError;
 
 const PI: f64 = std::f64::consts::PI;
 /// Simpson 求积区间数（偶数）。口径常数写在这里而不是公式里：它是求积精度，不是数学定义。
 const CDF_INTERVALS: usize = 4000;
+
+/// 闭式量的唯一求值入口：公式 id → 公共执行切片 `atlas_compute::eval_scalar`。
+fn eval_formula(name: &str, args: &[f64]) -> Result<f64, SpectralError> {
+    let values: Vec<FormulaValue> = args.iter().copied().map(FormulaValue::Scalar).collect();
+    atlas_compute::eval_scalar(name, &values).map_err(SpectralError::from)
+}
 
 /// 解析参照请求（`atlas.spectral_reference_request/1`）。
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -51,7 +61,7 @@ pub struct ReferenceRequest {
 pub struct SpectralReference {
     /// 固定为 [`schema::SCHEMA_SPECTRAL_REFERENCE`]。
     pub schema: String,
-    /// 参照族；本轮只有 `marchenko_pastur`（Silverstein 不动点待补）。
+    /// 参照族；本轮只有 `marchenko_pastur`。
     pub family: String,
     /// 维度比 `gamma = p/n`。
     pub gamma: f64,
@@ -80,7 +90,7 @@ pub struct SpectralReference {
 
 impl SpectralReference {
     /// MP 密度；支撑外为 0；`x=0, gamma=1` 时为 `+inf`（`x^{-1/2}` 奇异）。
-    pub fn density(&self, x: f64) -> f64 {
+    pub fn density(&self, x: f64) -> Result<f64, SpectralError> {
         mp_density(x, self.gamma, self.sigma2)
     }
 
@@ -112,26 +122,25 @@ pub fn mp_support(gamma: f64, sigma2: f64) -> Result<(f64, f64, f64), SpectralEr
             "sigma2 必须 > 0，收到 {sigma2}"
         )));
     }
-    let sq = gamma.sqrt();
-    let a = sigma2 * (1.0 - sq) * (1.0 - sq);
-    let b = sigma2 * (1.0 + sq) * (1.0 + sq);
-    let atom = if gamma > 1.0 { 1.0 - 1.0 / gamma } else { 0.0 };
+    let a = eval_formula("spectral_mp_support_a", &[gamma, sigma2])?;
+    let b = eval_formula("spectral_mp_support_b", &[gamma, sigma2])?;
+    let atom = eval_formula("spectral_rank_atom", &[gamma])?;
     Ok((a, b, atom))
 }
 
-/// MP 密度；支撑外为 0；`x=0, gamma=1` 时返回 `+inf`。
-pub fn mp_density(x: f64, gamma: f64, sigma2: f64) -> f64 {
-    let (a, b, _) = match mp_support(gamma, sigma2) {
-        Ok(v) => v,
-        Err(_) => return 0.0,
-    };
+/// MP 密度；支撑外为 0；`x=0, gamma=1` 时返回 `+inf`（`x^{-1/2}` 奇异）。
+///
+/// 密度取自 `spectral_mp_density` 登记行；`x=0, gamma=1` 的极限由本函数显式给出
+/// （公式求值在该点为 `0/0`）。
+pub fn mp_density(x: f64, gamma: f64, sigma2: f64) -> Result<f64, SpectralError> {
+    let (a, b, _) = mp_support(gamma, sigma2)?;
     if x < a || x > b {
-        return 0.0;
+        return Ok(0.0);
     }
     if x == 0.0 {
-        return if gamma == 1.0 { f64::INFINITY } else { 0.0 };
+        return Ok(if gamma == 1.0 { f64::INFINITY } else { 0.0 });
     }
-    ((b - x) * (x - a)).sqrt() / (2.0 * PI * gamma * sigma2 * x)
+    eval_formula("spectral_mp_density", &[x, gamma, sigma2])
 }
 
 /// `gamma=1, sigma^2=1` 的 MP CDF 闭式（手算可复现）：
@@ -225,15 +234,15 @@ pub fn mp_moment(k: u32, gamma: f64, sigma2: f64) -> Result<f64, SpectralError> 
     let (a, b, _) = mp_support(gamma, sigma2)?;
     match k {
         0 => Ok(1.0),
-        1 => Ok(sigma2),
-        2 => Ok(sigma2 * sigma2 * (1.0 + gamma)),
+        1 => eval_formula("spectral_mp_moment1", &[gamma, sigma2]),
+        2 => eval_formula("spectral_mp_moment2", &[gamma, sigma2]),
         _ => {
             let n = CDF_INTERVALS;
             let h = (b - a) / n as f64;
             let mut sum = 0.0;
             for i in 0..=n {
                 let x = a + i as f64 * h;
-                let rho = mp_density(x, gamma, sigma2);
+                let rho = mp_density(x, gamma, sigma2)?;
                 let weight = match i {
                     0 => 1.0,
                     i if i == n => 1.0,
@@ -255,7 +264,8 @@ pub fn wishart_exact_m2(n: u64, p: u64, sigma2: f64, mu4: f64) -> Result<f64, Sp
         return Err(SpectralError::missing("n=0：无样本"));
     }
     let gamma = p as f64 / n as f64;
-    Ok(sigma2 * sigma2 * (1.0 + gamma) + (mu4 - 2.0 * sigma2 * sigma2) / n as f64)
+    let moment2 = mp_moment(2, gamma, sigma2)?;
+    Ok(moment2 + (mu4 - 2.0 * sigma2 * sigma2) / n as f64)
 }
 
 /// BBP 尖峰极限：`alpha > 1+sqrt(gamma)` 时 `alpha + gamma alpha/(alpha-1)`，
@@ -266,12 +276,18 @@ pub fn bbp_limit(alpha: f64, gamma: f64) -> Result<(f64, bool), SpectralError> {
             "alpha={alpha}, gamma={gamma} 不适用"
         )));
     }
-    let edge = (1.0 + gamma.sqrt()).powi(2);
-    if alpha <= 1.0 + gamma.sqrt() {
-        Ok((edge, false))
-    } else {
-        Ok((alpha + gamma * alpha / (alpha - 1.0), true))
+    let threshold = 1.0 + gamma.sqrt();
+    if alpha <= threshold {
+        // bulk 分支的极限就是单位方差 MP 支撑上端（公式注释同一口径）。
+        return Ok((
+            eval_formula("spectral_mp_support_b", &[gamma, 1.0])?,
+            false,
+        ));
     }
+    Ok((
+        eval_formula("spectral_bbp_limit", &[alpha, gamma])?,
+        true,
+    ))
 }
 
 /// Johnstone (2001) 有限 `n` 中心化与尺度：`lambda_max ~ mu_np + sigma_np * TW`。
@@ -328,10 +344,19 @@ pub fn evaluate_reference(request: &ReferenceRequest) -> Result<SpectralReferenc
         "estimator": crate::ESTIMATOR_ANALYTIC_NULL_MODEL,
         "family": "marchenko_pastur",
         "source": "formula_derivation",
+        "evaluator": "atlas_formula",
         "formulas": [
             "spectral_mp_support_a", "spectral_mp_support_b", "spectral_rank_atom",
-            "spectral_mp_moment1", "spectral_mp_moment2", "spectral_bbp_limit",
+            "spectral_mp_moment1", "spectral_mp_moment2", "spectral_mp_density",
+            "spectral_bbp_limit",
         ],
+        "formula_bindings": {
+            "support_a": "spectral_mp_support_a",
+            "support_b": "spectral_mp_support_b",
+            "atom_at_zero": "spectral_rank_atom",
+            "moment1": "spectral_mp_moment1",
+            "moment2": "spectral_mp_moment2",
+        },
         "inputs": "declared",
         "literature": [
             "Marchenko-Pastur (1967), doi:10.1070/sm1967v001n04abeh001994",

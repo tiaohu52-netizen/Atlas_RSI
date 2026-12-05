@@ -1,0 +1,409 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "definitions": {
+    "DirectionAlignment": {
+      "additionalProperties": false,
+      "description": "Alignment of one group direction to the corpus mean direction.",
+      "properties": {
+        "id": {
+          "description": "Group id.",
+          "type": "string"
+        },
+        "reason": {
+          "description": "Alignment reason.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "status": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/TrainState"
+            }
+          ],
+          "description": "Alignment state."
+        },
+        "value": {
+          "description": "Cosine to the corpus mean when determined.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "status"
+      ],
+      "type": "object"
+    },
+    "DirectionEstimator": {
+      "description": "Direction estimator identity.",
+      "oneOf": [
+        {
+          "description": "Row-wise mean of wrong-minus-human state differences.",
+          "enum": [
+            "mean_wrong_minus_human"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "EvidenceRef": {
+      "additionalProperties": false,
+      "description": "Source identity for one supplied measurement.",
+      "properties": {
+        "digest": {
+          "description": "Optional content digest supplied by the producer.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source": {
+          "description": "Caller-visible source name or URI.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source"
+      ],
+      "type": "object"
+    },
+    "GroupDirection": {
+      "additionalProperties": false,
+      "description": "One group's direction and provenance.",
+      "properties": {
+        "direction": {
+          "description": "Mean wrong-minus-human direction when determined.",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "human_source": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/EvidenceRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Human-state provenance."
+        },
+        "id": {
+          "description": "Group identity.",
+          "type": "string"
+        },
+        "reason": {
+          "description": "Group reason.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "status": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/TrainState"
+            }
+          ],
+          "description": "Group state."
+        },
+        "wrong_source": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/EvidenceRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Wrong-state provenance."
+        }
+      },
+      "required": [
+        "id",
+        "status"
+      ],
+      "type": "object"
+    },
+    "PairwiseCosine": {
+      "additionalProperties": false,
+      "description": "One pairwise direction cosine.",
+      "properties": {
+        "left": {
+          "description": "Left group id.",
+          "type": "string"
+        },
+        "reason": {
+          "description": "Pair reason.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "right": {
+          "description": "Right group id.",
+          "type": "string"
+        },
+        "status": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/TrainState"
+            }
+          ],
+          "description": "Pair state."
+        },
+        "value": {
+          "description": "Cosine when determined.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "left",
+        "right",
+        "status"
+      ],
+      "type": "object"
+    },
+    "TrainReceipt": {
+      "additionalProperties": false,
+      "description": "Digest and method identity sufficient to replay one computation.",
+      "properties": {
+        "algorithms": {
+          "description": "Non-formula algorithm names used by the computation.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "digest_scope": {
+          "description": "Scope used for `result_digest`.",
+          "type": "string"
+        },
+        "formulas": {
+          "description": "Formula names used by the computation.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "implementation": {
+          "description": "Implementation identity.",
+          "type": "string"
+        },
+        "input_sources": {
+          "description": "Source identities supplied by the caller.",
+          "items": {
+            "$ref": "#/definitions/EvidenceRef"
+          },
+          "type": "array"
+        },
+        "operation": {
+          "description": "Public operation name.",
+          "type": "string"
+        },
+        "parameters": {
+          "description": "Explicit estimator and sampling parameters."
+        },
+        "request_digest": {
+          "description": "Digest of the canonical request value.",
+          "type": "string"
+        },
+        "request_schema": {
+          "description": "Request schema id.",
+          "type": "string"
+        },
+        "result_digest": {
+          "description": "Digest of the canonical result with `receipt` removed.",
+          "type": "string"
+        },
+        "result_schema": {
+          "description": "Result schema id.",
+          "type": "string"
+        },
+        "schema": {
+          "description": "Receipt schema id.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "algorithms",
+        "digest_scope",
+        "formulas",
+        "implementation",
+        "input_sources",
+        "operation",
+        "parameters",
+        "request_digest",
+        "request_schema",
+        "result_digest",
+        "result_schema",
+        "schema"
+      ],
+      "type": "object"
+    },
+    "TrainState": {
+      "description": "State of a computed quantity.",
+      "oneOf": [
+        {
+          "description": "The quantity was computed from supplied measurements.",
+          "enum": [
+            "ready"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "A required measurement was not supplied.",
+          "enum": [
+            "missing"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "The supplied measurements do not determine the quantity.",
+          "enum": [
+            "undetermined"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "A named external backend must supply a measurement.",
+          "enum": [
+            "needs_backend"
+          ],
+          "type": "string"
+        }
+      ]
+    }
+  },
+  "description": "Direction-map result with raw-math provenance and explicit gaps.",
+  "properties": {
+    "alignments": {
+      "description": "Per-group alignment to the corpus mean.",
+      "items": {
+        "$ref": "#/definitions/DirectionAlignment"
+      },
+      "type": "array"
+    },
+    "directions": {
+      "description": "Per-group directions.",
+      "items": {
+        "$ref": "#/definitions/GroupDirection"
+      },
+      "type": "array"
+    },
+    "estimator": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/DirectionEstimator"
+        }
+      ],
+      "description": "Estimator used for each direction."
+    },
+    "mean_human_wrong_direction": {
+      "description": "Mean human-wrong direction across observed groups.",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "n_missing": {
+      "description": "Number of missing or undetermined group directions.",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "n_observed": {
+      "description": "Number of observed group directions.",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "pairwise": {
+      "description": "All pairwise cosines.",
+      "items": {
+        "$ref": "#/definitions/PairwiseCosine"
+      },
+      "type": "array"
+    },
+    "pairwise_cosine_mean": {
+      "description": "Mean of all pairwise direction cosines when every pair is defined.",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "pairwise_cosine_min": {
+      "description": "Minimum of all pairwise direction cosines when every pair is defined.",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "reason": {
+      "description": "Aggregate reason.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "receipt": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/TrainReceipt"
+        }
+      ],
+      "description": "Replay receipt."
+    },
+    "schema": {
+      "description": "Result schema id.",
+      "type": "string"
+    },
+    "status": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/TrainState"
+        }
+      ],
+      "description": "Aggregate state."
+    },
+    "unit": {
+      "description": "Unit label for state differences.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "alignments",
+    "directions",
+    "estimator",
+    "n_missing",
+    "n_observed",
+    "pairwise",
+    "receipt",
+    "schema",
+    "status",
+    "unit"
+  ],
+  "title": "DirectionMapResult",
+  "type": "object"
+}

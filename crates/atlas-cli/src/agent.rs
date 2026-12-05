@@ -108,11 +108,9 @@ pub(crate) fn cmd_agent(argv: &[String]) -> Result<(), Fault> {
         .position(|arg| arg == "--")
         .unwrap_or(argv.len());
     let options = &argv[..split];
-    if options.is_empty()
-        || options.first().is_some_and(|arg| arg == "help")
-        || options.iter().any(|arg| arg == "--help" || arg == "-h")
-    {
-        print!("{USAGE}");
+    // 三种帮助写法（`--help` / `-h` / `help`）等价，且不要求出现在第一个位置；
+    // 规则与 `args::print_help` 一致，`--` 之后的参数不算帮助请求。
+    if options.is_empty() || crate::args::print_help(USAGE, options) {
         return Ok(());
     }
     let mut args = Args::parse(options, &["json", "background", "next", "resume", "follow", "stderr", "value", "headless", "desktop-owned", "stop-if-idle"])?;
@@ -345,6 +343,7 @@ fn show(args: &Args, task: &Task) -> Result<(), Fault> {
         task.budget
     );
     println!("{}", task.goal);
+    let legacy = task.legacy_unverified_steps();
     for step in &task.steps {
         if let Some(attempt) = step.attempts.last() {
             println!(
@@ -354,6 +353,9 @@ fn show(args: &Args, task: &Task) -> Result<(), Fault> {
                 attempt.request.action.label(),
                 attempt.number
             );
+            if legacy.contains(&step.id.as_str()) {
+                println!("    legacy_unverified：该记录写入时还没有收尾状态词表，Ready 未经验证");
+            }
             for issue in &attempt.issues {
                 println!("    {}  {}", issue.message, issue.unlock);
             }
@@ -382,6 +384,13 @@ fn list(args: &Args, tasks: &Tasks) -> Result<(), Fault> {
             task.budget,
             task.goal
         );
+        let legacy = task.legacy_unverified_steps();
+        if !legacy.is_empty() {
+            println!(
+                "  legacy_unverified: {}（该记录写入时还没有收尾状态词表，Ready 未经验证）",
+                legacy.join(", ")
+            );
+        }
     }
     Ok(())
 }

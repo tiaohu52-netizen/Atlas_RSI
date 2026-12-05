@@ -11,6 +11,7 @@ default = ["schema"]
 schema = ["dep:schemars"]
 
 [dependencies]
+atlas-formula = { path = "../atlas-formula" }
 serde = { workspace = true }
 serde_json = { workspace = true }
 schemars = { workspace = true, optional = true }

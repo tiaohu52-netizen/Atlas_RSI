@@ -1,0 +1,78 @@
+{
+  "source": "atlas_runtime/hf_quant.py 的 HF 4-bit 布局事实。容器键名抄自本机 transformers 5.25.0（transformers.quantizers.quantizer_bnb_4bit.Bnb4BitHfQuantizer.serialized_names，已逐条核对）；其余字段各自的 verification 字段写明出处与验证状态。",
+  "note": "工件自带 quant_state 时，码本 / 块长 / 形状一律以**工件**为准；本表只是工件没带时的兜底。verification 标未比对的字段 = 本机没有可执行的参照实现比对过。",
+  "container": {
+    "weight_key": "weight",
+    "absmax_key": "absmax",
+    "nested_absmax_key": "nested_absmax",
+    "nested_quant_map_key": "nested_quant_map",
+    "quant_map_key": "quant_map",
+    "offset_key": "offset",
+    "quant_state_key": "quant_state",
+    "quant_state_suffixes": [
+      "bitsandbytes__nf4",
+      "bitsandbytes__fp4"
+    ],
+    "verification": "keys：transformers 5.25.0 Bnb4BitHfQuantizer.serialized_names（本机可读，已核对）；nested_offset_state_key：bitsandbytes 0.50.2 QuantState.as_dict(packed=True) 把 QuantState.offset 写成 quant_state JSON 里的 nested_offset（本机可读，已核对）",
+    "nested_offset_state_key": "nested_offset"
+  },
+  "quant_types": {
+    "nf4": {
+      "native_decode": true,
+      "codebook": [
+        -1,
+        -0.6961928009986877,
+        -0.5250730514526367,
+        -0.39491748809814453,
+        -0.28444138169288635,
+        -0.18477343022823334,
+        -0.09105003625154495,
+        0,
+        0.07958029955625534,
+        0.16093020141124725,
+        0.24611230194568634,
+        0.33791524171829224,
+        0.44070982933044434,
+        0.5626170039176941,
+        0.7229568362236023,
+        1
+      ],
+      "verification": "codebook：与 atlas_runtime/quant.py 的 NF4_CODEBOOK 逐位一致（同仓两份实现互校）；与 bitsandbytes 0.50.2 的 get_4bit_type('nf4') 逐值一致（独立参照）"
+    },
+    "fp4": {
+      "native_decode": true,
+      "codebook": [
+        0.0,
+        0.0052083334885537624,
+        0.6666666865348816,
+        1.0,
+        0.3333333432674408,
+        0.5,
+        0.1666666716337204,
+        0.25,
+        0.0,
+        -0.0052083334885537624,
+        -0.6666666865348816,
+        -1.0,
+        -0.3333333432674408,
+        -0.5,
+        -0.1666666716337204,
+        -0.25
+      ],
+      "verification": "codebook：与 bitsandbytes 0.50.2 的 bitsandbytes.functional.get_4bit_type('fp4') 逐值一致（该表就是 bnb 写进工件 quant_state.quant_map 的码本）；bnb CPU 后端 quantize_4bit / dequantize_4bit 往返与本模块 dequantize_tensor 逐位相同（192 元素合成块，max_abs_diff 0.0）。fp4 quantized checkpoints are decoded natively from this codebook."
+    },
+    "verification": "nf4 与 fp4 的码本都与 bitsandbytes 0.50.2 的 get_4bit_type 逐值一致；数值参照由 atlas_runtime/tests/test_hf_quant_native.py 钉住。"
+  },
+  "packing": {
+    "blocksize": 64,
+    "nested_blocksize": 256,
+    "nibble_order": "high_first",
+    "block_order": "row_major_flat",
+    "nested_index": "unsigned_byte",
+    "verification": "blocksize/nested_blocksize：与 bitsandbytes 0.50.2 实际量化用的块长一致（quantize_4bit 默认 64；compress_statistics=True 的 state2 块长 256）；nibble_order / block_order / nested_index：与 bitsandbytes 0.50.2 CPU 后端 quantize_4bit/dequantize_4bit 往返逐位一致（含双重量化，已比对）；nested_index 的 signed_plus_offset 是本模块的备选口径，**未比对**"
+  },
+  "orientation": {
+    "weight_layout": "dense_linear",
+    "verification": "orientation：transformers 5.25.0 integrations/bitsandbytes.py 的 dequantize_and_replace 把 Linear4bit 换成 torch.nn.Linear 并直接赋 dequantize_4bit 的结果（nn.Linear 不转置）⇒ quant_state.shape 就是 Linear 权重的 [out, in]（本机可读，已核对）"
+  }
+}

@@ -1,0 +1,105 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "HandcalcRecomputed": {
+      "description": "Which recomputation aspects passed.",
+      "properties": {
+        "budget_ok": {
+          "description": "The budget counters agree with the receipts.",
+          "type": "boolean"
+        },
+        "evidence_digests_ok": {
+          "description": "Every evidence file is digest-bound and self-consistent.",
+          "type": "boolean"
+        },
+        "ledger_rules_ok": {
+          "description": "The obligation ledger and report pass the atlas-check rules.",
+          "type": "boolean"
+        },
+        "receipt_chain_ok": {
+          "description": "The receipt chain is intact.",
+          "type": "boolean"
+        },
+        "session_rules_ok": {
+          "description": "The session passes the atlas-check rules.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "budget_ok",
+        "evidence_digests_ok",
+        "ledger_rules_ok",
+        "receipt_chain_ok",
+        "session_rules_ok"
+      ],
+      "type": "object"
+    },
+    "HandcalcViolation": {
+      "description": "One violation found by the independent recomputation.",
+      "properties": {
+        "code": {
+          "description": "Violation code.",
+          "type": "string"
+        },
+        "message": {
+          "description": "What is wrong.",
+          "type": "string"
+        },
+        "path": {
+          "description": "Where the violation is.",
+          "type": "string"
+        },
+        "unlock": {
+          "description": "How to unlock it.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "path",
+        "unlock"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "The independent recomputation report.",
+  "properties": {
+    "loop_id": {
+      "description": "Loop that was recomputed.",
+      "type": "string"
+    },
+    "recomputed": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/HandcalcRecomputed"
+        }
+      ],
+      "description": "Per-aspect results."
+    },
+    "schema": {
+      "description": "Schema id.",
+      "type": "string"
+    },
+    "status": {
+      "description": "`pass` or `fail`.",
+      "type": "string"
+    },
+    "violations": {
+      "default": [],
+      "description": "Every violation found.",
+      "items": {
+        "$ref": "#/definitions/HandcalcViolation"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "loop_id",
+    "recomputed",
+    "schema",
+    "status"
+  ],
+  "title": "HandcalcCheckReport",
+  "type": "object"
+}

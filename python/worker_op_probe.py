@@ -30,7 +30,13 @@ def ir_docs_for(probe: str, root: str = "") -> Dict[str, Any]:
     return ir_docs_for_probe(probe, root)
 
 
+operation_description = "在已装载模型上跑一个角色化探针族，逐行交出 L1 张量读数（logits、激活、投影、权重抽样、计数）以及这份读数的 IR 推导引用。"
+operation_when_not = "它只交 L1 张量、不跨行求均值，也不算 NLL、熵这类派生量：模型缺该探针角色直接报错，所有行都没产出读数也报错（其余行仍以 error 行交回）；condition 探针只支持单行请求。"
+
 operation_required = ["model", "probe"]
+operation_goals = [
+   "跑角色化探针并交 L1 张量读数与 IR 引用", "探针族逐行读数", "run a role probe family and return L1 tensor readings",
+   "probe readings with IR derivation references", "角色化探针读数"]
 operation_port_gap = "The probe family selects the emitted bundles. Optional forward_observe can also persist selected tensors."
 
 

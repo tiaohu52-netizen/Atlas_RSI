@@ -4,11 +4,40 @@ import json
 import os
 from pathlib import Path
 
+from .adapters import registry
+
+
+#: hf 适配器声明的主写法（惰性求值，见 _hf_scheme）。
+_HF_SCHEME = None
+
+
+def _hf_scheme():
+    """hf 适配器**自己声明**的写法（``kinds[0]``）。
+
+    从注册表自索引读：适配器依赖缺失时读的是**静态源码声明**（不 import 依赖），
+    所以本模块不需要 transformers 也能拿到前缀——行为与原来逐字一致。
+    惰性求值：import 本模块不牵动适配器装载（重库只在真用到时导入）。
+    """
+    global _HF_SCHEME
+    if _HF_SCHEME is None:
+        from . import adapters
+        for row in adapters.self_index():
+            detail = (row.get("extensions") or {}).get("adapter") or {}
+            if str(detail.get("name") or "") == "hf":
+                kinds = tuple(str(k) for k in detail.get("kinds") or ())
+                if kinds:
+                    _HF_SCHEME = kinds[0]
+                    break
+        if _HF_SCHEME is None:
+            raise ValueError("hf 适配器没有声明任何写法（kinds 为空），前缀无从读出")
+    return _HF_SCHEME
+
 
 def _local(model,base=None):
     if not isinstance(model,str) or not model:
         return None
-    text=model[3:] if model.startswith("hf:") else model
+    scheme=_hf_scheme()
+    text=model[len(scheme):] if model.startswith(scheme) else model
     path=Path(text).expanduser()
     if base and not path.is_absolute():
         path=Path(base)/path
@@ -22,7 +51,8 @@ def canonical_model(model,base=None):
     path=_local(model,base)
     if path is None:
         return model
-    return ("hf:" if model.startswith("hf:") else "")+str(path)
+    scheme=_hf_scheme()
+    return (scheme if model.startswith(scheme) else "")+str(path)
 
 
 def checkpoint_fingerprint(model):
@@ -89,7 +119,8 @@ def load_context(root, workspace, supplied=None):
         if "frame" in context or not isinstance(context["text"],str) or not context.get("model"):
             raise ValueError("select a tokenizing model and one text or forward frame")
         from transformers import AutoTokenizer
-        tokenizer=AutoTokenizer.from_pretrained(context["model"].removeprefix("hf:"),local_files_only=True)
+        location = registry.declared_location("hf", context["model"])
+        tokenizer=AutoTokenizer.from_pretrained(location,local_files_only=True)
         context["frame"]={"input_ids":tokenizer(context["text"])["input_ids"]}
     if "frame" in context:
         # The native JSON task serializer orders map keys. Fingerprint the actual wire frame.

@@ -1,0 +1,85 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "definitions": {
+    "TrainState": {
+      "description": "State of a computed quantity.",
+      "oneOf": [
+        {
+          "description": "The quantity was computed from supplied measurements.",
+          "enum": [
+            "ready"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "A required measurement was not supplied.",
+          "enum": [
+            "missing"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "The supplied measurements do not determine the quantity.",
+          "enum": [
+            "undetermined"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "A named external backend must supply a measurement.",
+          "enum": [
+            "needs_backend"
+          ],
+          "type": "string"
+        }
+      ]
+    }
+  },
+  "description": "Public component status.",
+  "properties": {
+    "component": {
+      "description": "Component id.",
+      "type": "string"
+    },
+    "formulas": {
+      "description": "Formula ids used by the component.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "implementation": {
+      "description": "Implementation identity.",
+      "type": "string"
+    },
+    "operations": {
+      "description": "Public component operations.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "description": "Status schema id.",
+      "type": "string"
+    },
+    "states": {
+      "description": "Supported result states.",
+      "items": {
+        "$ref": "#/definitions/TrainState"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "component",
+    "formulas",
+    "implementation",
+    "operations",
+    "schema",
+    "states"
+  ],
+  "title": "TrainStatus",
+  "type": "object"
+}

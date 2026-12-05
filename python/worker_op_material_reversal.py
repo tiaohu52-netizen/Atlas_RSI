@@ -1,6 +1,12 @@
 """Attribute conditional policy reversals and challenge the transport of their measured state effects."""
 
+operation_description = "归因条件策略反转：按 operation 走离线画像、分解、迁移预测与打分，或在真实模型上跑角色确认与路径测量。"
+operation_when_not = "profile、decompose、forecast、score、study 是离线计算，没有真实模型的因果证据；role_confirmation 与 routes 要加载模型，驻留会话激活时直接报错。"
+
 operation_required = ["operation"]
+operation_goals = [
+   "归因条件策略反转并挑战其状态效应的可迁移性", "材料反转分解与预测", "attribute conditional policy reversals and challenge transport",
+   "profile decompose and forecast material reversals", "条件策略反转归因"]
 operation_port_gap = "The operation selects offline profiling, decomposition, transport forecasting, or physical model trials."
 
 

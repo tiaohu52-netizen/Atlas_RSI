@@ -9,8 +9,14 @@ import sys
 import tempfile
 from atlas_runtime.json_pointer import parts as _parts, get as _get, index as _index
 
+operation_description = "在同一个 worker 里跑调用方定义的步骤序列，只保留被点名的结果投影，并留下逐步的执行轨迹。"
+operation_when_not = "它自己不定义步骤语义：嵌套的 compute_sequence 不允许，序列运行中除 live 外不能碰别的操作；某一步失败整条序列报错。"
+
 operation_effect = "mutate"  # Steps can mutate a live model or run other effectful operations.
 operation_required = ["steps"]
+operation_goals = [
+   "在同一个 worker 里执行调用方定义的步骤序列", "只保留被请求的步骤结果投影", "run a caller defined step sequence inside one worker",
+   "project selected step results from a compute sequence", "步骤序列与结果投影"]
 operation_port_gap = "The operation returns caller-selected projections of the submitted step results and frames."
 
 

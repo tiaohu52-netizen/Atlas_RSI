@@ -12,12 +12,16 @@ use serde::{Deserialize, Serialize};
 use super::{payload::STORE_SOURCE, ModelError, ModelRef, ModelVersion, SCHEMA_MODEL_VERSION};
 
 const BACKEND: &str = "safetensors";
+/// Schema identifier of a request that imports one safetensors file as a stored model version.
 pub const SCHEMA_MODEL_IMPORT_REQUEST: &str = "atlas.model_import_request/1";
+/// Schema identifier of the receipt an import returns.
 pub const SCHEMA_MODEL_ARTIFACT: &str = "atlas.model_artifact/1";
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+/// Request to import a single local safetensors file.
 pub struct ImportRequest {
+    /// Contract identifier; the import request schema this module accepts.
     pub schema: String,
     /// A single local safetensors file.
     pub path: PathBuf,
@@ -25,12 +29,19 @@ pub struct ImportRequest {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+/// Receipt of an imported safetensors file: the stored version, its format, digest and byte size.
 pub struct ModelArtifact {
+    /// Contract identifier; the artifact schema.
     pub schema: String,
+    /// Stored model version produced by the import.
     pub model: ModelRef,
+    /// Container format tag of the imported file.
     pub format: String,
+    /// Content digest of the imported file bytes.
     pub digest: Digest,
+    /// Path the source file was read from.
     pub path: PathBuf,
+    /// Size of the imported file in bytes.
     pub bytes: usize,
 }
 

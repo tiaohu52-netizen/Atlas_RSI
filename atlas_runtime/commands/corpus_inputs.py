@@ -5,9 +5,8 @@
 
 **为什么存在**：``commands/train_lora.py`` / ``commands/train_selfdirect.py`` /
 ``commands/train_observed.py`` 原先各自把这几份装载代码写了一遍，而训练循环
-按设计 §3.2 PY-3 已经移出 ``atlas_runtime``（见 ``external/executors/`` 与
-``work/ir_python_standard_20261101/retired/MANIFEST.md``）。装载层留在核心之外、
-命令之内，是唯一还合法的那一半。
+按设计 §3.2 PY-3 已经移出 ``atlas_runtime``（见 ``external/executors/``）。装载层
+留在核心之外、命令之内，是唯一还合法的那一半。
 
 两个 batch 语义（**都保留，名字不同**，因为它们的历史数字口径不同）：
   * :func:`build_batches` —— 章内切段 + **尾巴拼流再切**（原 ``train_lora`` 口径，

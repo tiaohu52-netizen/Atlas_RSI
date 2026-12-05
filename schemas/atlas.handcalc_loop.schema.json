@@ -1,0 +1,182 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "HandcalcBudget": {
+      "description": "Budget for one loop.",
+      "properties": {
+        "max_revisions": {
+          "description": "Maximum number of accepted revalidations.",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "max_steps": {
+          "description": "Maximum number of accepted steps.",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "used_revisions": {
+          "description": "Revalidations already consumed.",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "used_steps": {
+          "description": "Steps already consumed.",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "max_revisions",
+        "max_steps",
+        "used_revisions",
+        "used_steps"
+      ],
+      "type": "object"
+    },
+    "HandcalcClaim": {
+      "description": "The claim under hand calculation.",
+      "properties": {
+        "candidate_digest": {
+          "description": "Digest of the subject under examination, when the caller has one.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "proposition_kind": {
+          "description": "Open proposition kind (free-form; not validated against a closed vocabulary).",
+          "type": "string"
+        },
+        "statement": {
+          "description": "The claim text.",
+          "type": "string"
+        },
+        "subject_id": {
+          "description": "Subject the claim is about.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "proposition_kind",
+        "statement",
+        "subject_id"
+      ],
+      "type": "object"
+    },
+    "HandcalcRevision": {
+      "description": "One link between two loop states.",
+      "properties": {
+        "at": {
+          "description": "When it happened.",
+          "type": "string"
+        },
+        "from": {
+          "description": "Previous state reference.",
+          "type": "string"
+        },
+        "reason": {
+          "description": "Why the revision happened.",
+          "type": "string"
+        },
+        "to": {
+          "description": "New state reference.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "at",
+        "from",
+        "reason",
+        "to"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "The loop manifest.",
+  "properties": {
+    "budget": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/HandcalcBudget"
+        }
+      ],
+      "description": "Budget and its consumption."
+    },
+    "claim": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/HandcalcClaim"
+        }
+      ],
+      "description": "The claim under examination."
+    },
+    "created_at": {
+      "description": "Creation timestamp.",
+      "type": "string"
+    },
+    "id": {
+      "description": "Loop id (also the directory name under the work root).",
+      "type": "string"
+    },
+    "ledger_ref": {
+      "description": "Reference to the obligation ledger.",
+      "type": "string"
+    },
+    "meta": {
+      "additionalProperties": true,
+      "default": {},
+      "description": "Open metadata.",
+      "type": "object"
+    },
+    "receipts_head": {
+      "description": "Digest of the newest receipt.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "revisions": {
+      "default": [],
+      "description": "Revision links.",
+      "items": {
+        "$ref": "#/definitions/HandcalcRevision"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "description": "Schema id.",
+      "type": "string"
+    },
+    "session_ref": {
+      "description": "Reference to the session manifest.",
+      "type": "string"
+    },
+    "status": {
+      "description": "One of the loop statuses.",
+      "type": "string"
+    },
+    "title": {
+      "description": "Optional human title.",
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "budget",
+    "claim",
+    "created_at",
+    "id",
+    "ledger_ref",
+    "schema",
+    "session_ref",
+    "status"
+  ],
+  "title": "HandcalcLoop",
+  "type": "object"
+}

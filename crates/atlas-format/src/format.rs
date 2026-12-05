@@ -81,8 +81,7 @@ pub struct Format {
 }
 /// LR(1) 状态数上界。
 ///
-/// 现状是**恒等回显**（`productions` 原样转 f64），不是闭式计算：
-/// 属 T7 降级/补真计算范围，本轮原样保留，不迁公式、不发明算式。
+/// 现状是**恒等回显**（`productions` 原样转 f64），不是闭式计算。
 pub fn lr_states_bound(productions: u32) -> f64 { productions as f64 }
 fn validate(request: &FormatRequest) -> Result<(), FormatError> {
     if request.n == 0 {
@@ -107,7 +106,7 @@ pub fn evaluate_format(request: &FormatRequest) -> Result<Format, FormatError> {
             "note": "显式文法规模上的解析判据；不构造解析器",
         }),
         lr_states_bound: lr_states_bound(request.productions),
-        // 声明回显：唯一可解析性直接来自调用方声明，不是判定计算（T7 范围）。
+        // 声明回显：唯一可解析性直接来自调用方声明，不是判定计算。
         parseable_uniquely: request.unambiguous,
     };
     Ok(reading)

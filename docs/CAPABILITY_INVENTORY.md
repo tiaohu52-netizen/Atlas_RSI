@@ -18,7 +18,7 @@ atlas capability explain quantity:corpus.line_count
 `inventory` 返回条目的 `id`、类别、声明、调用入口和各来源的加载状态。常用前缀有 `operation:`、
 `worker:`、`model:`、`projection:`、`formula:`、`operator:`、`backend:`、`backend_capability:`、`quantity:`、
 `schema:` 和 `data:`。组件、检查规则和一级 CLI 分组也各有条目。`--query` 对 ID 和声明做文字匹配。
-Worker 发现使用现有的探活协议。已安装 Worker 扩展可按入口点列出，扩展实现留待显式调用时加载。
+Worker 发现使用现有的探活协议。已安装 Worker 扩展可按入口点列出，扩展实现留待显式调用时加载。开放计算 provider 通过 `atlas.compute_providers` 注册，公共 `open_compute` Worker 操作提供 `inventory`、`resolve`、`invoke` 三种模式；解析结果区分 `resolved`、`missing`、`ambiguous` 与 `unavailable`。
 
 `atlas capability explain projection:partition_odds` 给出 `forward_observe` 的请求和
 `derive.sources.*.views` 的视图模板。填写模块、输入或输出以及实际张量位置，再提供投影参数和模型输入。

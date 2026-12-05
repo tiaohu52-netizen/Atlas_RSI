@@ -12,8 +12,6 @@ LoRA 因子导出在 ``external/executors/lora_artifact.py``。
     免得一次机制迁移顺手打断历史复现路径。
 
 **本模块没有训练、没有入口、没有判决。**
-命名残留（文件还叫 train_*）登记在
-``work/ir_python_standard_20261101/retired/MANIFEST.md`` 的「遗留」一节。
 """
 from __future__ import annotations
 

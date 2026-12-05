@@ -43,27 +43,103 @@
     },
     {
       "family": "response",
-      "rules": ["response.semantic_contract"],
+      "rules": [
+        "response.semantic_contract"
+      ],
       "reason": "无既有负例可依据，需调用方补充变异声明",
       "note": "atlas-check 内未找到该规则 id 或 check_response_* 的负例调用。"
     },
     {
       "family": "response_contrast",
-      "rules": ["response_contrast.semantic_contract"],
+      "rules": [
+        "response_contrast.semantic_contract"
+      ],
       "reason": "无既有负例可依据，需调用方补充变异声明",
       "note": "atlas-check 内无产物级负例。线索是端到端断言 crates/atlas-cli/tests/response_contrast.rs:257。"
     },
     {
       "family": "comparison",
-      "rules": ["comparison.semantic_contract"],
+      "rules": [
+        "comparison.semantic_contract"
+      ],
       "reason": "无既有负例可依据，需调用方补充变异声明",
       "note": "atlas-check 内未找到该规则 id 或 check_comparison_* 的负例调用。"
     },
     {
       "family": "capability_discovery",
-      "rules": ["capability_discovery.plan_law"],
+      "rules": [
+        "capability_discovery.plan_law"
+      ],
       "reason": "无既有负例可依据，需调用方补充变异声明",
       "note": "规则本体在 crates/atlas-check/src/rules/capability.rs:49（对 report.targets[].plan 复算 plan_violations），但 capability/tests.rs 只测 check_capability_plan，没有 discovery 报告级负例。"
+    },
+    {
+      "family": "rsi",
+      "rules": [
+        "rsi.closed_loop_sound",
+        "rsi.coevolution_sound",
+        "rsi.curriculum_sound",
+        "rsi.debt_ledger_sound",
+        "rsi.debt_ticket_sound",
+        "rsi.discovery_sound",
+        "rsi.dynamic_feedback_sound",
+        "rsi.emergence_sound",
+        "rsi.exhaustive_sound",
+        "rsi.judge_calibration_sound",
+        "rsi.jump_sound",
+        "rsi.loop_audit_sound",
+        "rsi.machine_sound",
+        "rsi.placebo_axis_consistent",
+        "rsi.projection_sound",
+        "rsi.proposals_sound",
+        "rsi.readout_step_sound",
+        "rsi.retrieval_feedback_sound",
+        "rsi.round_sound",
+        "rsi.specimen_lab_sound",
+        "rsi.specimen_round_feedback_sound",
+        "rsi.specimen_round_sound",
+        "rsi.storage_sound",
+        "rsi.substrate_sound",
+        "rsi.topology_real_sound",
+        "rsi.trigger_proposal_authority"
+      ],
+      "reason": "RSI 复算核在 atlas-recursion，atlas-check 侧只有规则级负例（解析失败具名）；没有产物级单点篡改 + 干净基线，语料不替它们发明变异；需调用方补充变异声明",
+      "note": "规则体在 crates/atlas-check/src/rules/rsi.rs（解析+委托）与 crates/atlas-check/src/rules/rsi/tests.rs（只验注册与解析失败具名）；26 条规则 id 逐条写成 rsi.rs 里的字面量常量（唯一事实源）；crates/atlas-cli/tests 与 crates/atlas-check/tests 内无这些 id 的产物级负例。"
+    },
+    {
+      "family": "consumption",
+      "rules": [
+        "consumption.bundle_sound",
+        "consumption.graph_sound"
+      ],
+      "reason": "能力闭包消费侧只有规则级负例，没有产物级单点篡改 + 干净基线，语料不替它们发明变异；需调用方补充变异声明",
+      "note": "规则体在 crates/atlas-check/src/rules/capability_closure.rs:439/473（ID 常量）与 :447/:556（check_*）；规则级负例只在 crates/atlas-check/src/rules/capability_closure/tests.rs:553-585（check_consumption_graph_sound）；crates/atlas-cli/tests 与 crates/atlas-check/tests 内无这两个 id。"
+    },
+    {
+      "family": "equivalence",
+      "rules": [
+        "equivalence.continuous_sound"
+      ],
+      "reason": "连续等价只有规则级负例，没有产物级单点篡改 + 干净基线，语料不替它们发明变异；需调用方补充变异声明",
+      "note": "规则体在 crates/atlas-check/src/rules/equivalence.rs:7（ID 常量）与 :56（check_continuous_equivalence_sound）；规则级负例在同文件 :396；crates/atlas-cli/tests 与 crates/atlas-check/tests 内无该 id。"
+    },
+    {
+      "family": "specimen",
+      "rules": [
+        "specimen.hybrid_sound",
+        "specimen.paper_sound"
+      ],
+      "reason": "标本报告只有规则级负例；唯一端到端线索断言的是合法通过，不是篡改负例，语料不替它们发明变异；需调用方补充变异声明",
+      "note": "规则体在 crates/atlas-check/src/rules/equivalence.rs:13/19（ID 常量）与 :161/:267（check_*）；规则级负例在同文件 :468/:493；唯一端到端线索 crates/atlas-cli/tests/worker_bridge.rs:608 （specimen_transformer_live_probe_and_agent_compile_work_end_to_end）断言的是合法产物通过（success），不是单点篡改负例。"
+    },
+    {
+      "family": "weights",
+      "rules": [
+        "weights.address_sound",
+        "weights.edit_sound"
+      ],
+      "reason": "权重地址/编辑只有规则级负例，没有产物级单点篡改 + 干净基线，语料不替它们发明变异；需调用方补充变异声明",
+      "note": "规则体在 crates/atlas-check/src/rules/weights.rs:12/38（ID 常量）与对应 check_*；规则级负例在 crates/atlas-check/src/rules/weights/tests.rs:53/61（edit）与 :95（address）；crates/atlas-cli/tests 与 crates/atlas-check/tests 内无这两个 id。"
     }
   ]
 }

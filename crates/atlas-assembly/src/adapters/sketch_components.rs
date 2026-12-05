@@ -8,7 +8,7 @@
 //! 维数与随机 SVD 样本量的复杂度算术。
 //!
 //! 注册语义：`lowrank` 组件由既有 [`LowrankComponents`] 声明，而
-//! [`crate::index::catalog::Catalog`] 在重新注册一个 owner 时会整组替换其路由。本 adapter
+//! [`crate::discovery::catalog::Catalog`] 在重新注册一个 owner 时会整组替换其路由。本 adapter
 //! 因此复用既有声明并追加 `lowrank.sketch_complexity`，使注册后既有 lowrank 路由不丢失；
 //! 未识别的 operation 交回既有 lowrank adapter 处理。
 

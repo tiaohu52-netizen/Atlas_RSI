@@ -311,6 +311,11 @@ pub fn negotiate_target(
             ));
             continue;
         }
+        // 适配器 manifest 的 `execution` 自述：进不去执行路径 ⇒ 具名拒绝该 provider。
+        if let Some(gate) = crate::execution_gap(provider, target) {
+            gaps.push(gate);
+            continue;
+        }
         if capability_unusable && all_blocked.is_empty() {
             gaps.push(gap(
                 "blocked_declaration",

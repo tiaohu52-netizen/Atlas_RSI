@@ -209,28 +209,6 @@ fn out_of_domain_facts_are_undetermined_not_fabricated() {
 
 // —— Butcher 阶条件（R19/R20：1–4 阶 8 棵 rooted tree 的 crate 单一实现）——
 
-fn order_conditions_request(
-    a: &[&[f64]],
-    b: &[f64],
-    c: &[f64],
-    tolerance: f64,
-) -> OdeStabRequest {
-    let a: Vec<Vec<f64>> = a.iter().map(|row| row.to_vec()).collect();
-    OdeStabRequest {
-        stability_coeffs: None,
-        z_real: None,
-        z_imag: None,
-        lambda_fast: None,
-        lambda_slow: None,
-        step_constant: None,
-        request_order_conditions: true,
-        butcher_a: Some(a),
-        butcher_b: Some(b.to_vec()),
-        butcher_c: Some(c.to_vec()),
-        order_tolerance: Some(tolerance),
-    }
-}
-
 #[test]
 fn classic_tableaus_reach_their_published_order() {
     // 显式 Euler：1 阶（τ2 起 violated）。

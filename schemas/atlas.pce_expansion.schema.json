@@ -69,7 +69,7 @@
       "type": "array"
     },
     "provenance": {
-      "description": "输入来源与级别。"
+      "description": "输入来源与级别（含 `formula_bindings` / `formula_eval`）。"
     },
     "reason": {
       "description": "非 ready 时必填。",
@@ -79,7 +79,7 @@
       ]
     },
     "reference": {
-      "description": "解析参照（闭式恒等式）。"
+      "description": "解析参照（闭式恒等式与用到的公式行）。"
     },
     "schema": {
       "description": "产物 schema 标识。",
@@ -98,7 +98,7 @@
       "description": "截断读数。"
     },
     "variance": {
-      "description": "方差 `Σ_{α≠0} c_α²`。",
+      "description": "方差 `Σ_{α≠0} c_α²`（经公式行 `pce_variance`）。",
       "format": "double",
       "type": "number"
     }

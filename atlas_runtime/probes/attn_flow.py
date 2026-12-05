@@ -42,7 +42,7 @@ PER_SAMPLE_SCOPE = "per_sample"
 
 
 def _ir_maps() -> Tuple[Dict[str, str], Dict[str, str]]:
-    """边这条问题的**推导归属**：L2 全部在 IR / 待补公式，Python 不再算。"""
+    """边这条问题的**推导归属**：L2 全部在 IR 的公式里，Python 不再算。"""
     formulas = {"attention_distribution": "atlas.attn(q, k, scale)",
                 "entropy": "atlas.attn_entropy_mean(q, k, scale)",
                 "edge_weights": "atlas.attn 之后按名次取边（gather + argmax）"}

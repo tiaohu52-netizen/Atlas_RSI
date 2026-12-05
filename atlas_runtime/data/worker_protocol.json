@@ -1,5 +1,5 @@
 {
-  "source": "唯一协议事实源（PROTOCOL.md §1.2 / crates/atlas-core/src/protocol.rs）：Rust 类型层与 Python worker 共同消费本文件；版本、接口名、通道名、响应变体、共享引用字段、值状态都只在这里写一次，任何一侧不得再写字面量。",
+  "source": "唯一协议事实源（PROTOCOL.md §1.2 / crates/atlas-core/src/protocol.rs）：Rust 类型层与 Python worker 共同消费本文件；版本、接口名、通道名、响应变体、共享引用字段、值状态、收尾状态都只在这里写一次，任何一侧不得再写字面量。",
   "version": "1",
   "interface": "atlas.worker",
   "channels": {
@@ -32,6 +32,31 @@
     "value_states": {
       "kind": "tuple",
       "value": ["ready", "missing", "undetermined", "error"]
+    },
+    "done_statuses": {
+      "kind": "tuple",
+      "value": ["ready", "needs_input", "needs_backend", "undetermined", "missing", "error",
+                 "observed", "partial", "unobserved", "budget", "unsupported",
+                 "defined", "undefined", "unavailable"]
+    },
+    "done_status_step_map": {
+      "kind": "dict",
+      "value": {
+        "ready": "ready",
+        "needs_input": "needs_input",
+        "needs_backend": "needs_component",
+        "undetermined": "undetermined",
+        "missing": "undetermined",
+        "error": "error",
+        "observed": "ready",
+        "partial": "undetermined",
+        "unobserved": "undetermined",
+        "budget": "undetermined",
+        "unsupported": "undetermined",
+        "defined": "ready",
+        "undefined": "undetermined",
+        "unavailable": "undetermined"
+      }
     }
   },
   "discipline": {

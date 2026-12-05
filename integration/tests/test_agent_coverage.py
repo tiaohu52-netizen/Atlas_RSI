@@ -67,7 +67,9 @@ class AgentCoverageTest(unittest.TestCase):
         partial = self.tool("atlas_catalog", coverage=True)
         self.assertEqual(partial["worker"]["status"], "needs_backend")
         self.assertIsNone(partial["worker"]["operations"])
-        self.assertCountEqual(partial["catalog"]["operations"], ids)
+        # 没有 Worker 就没有 worker 操作条目：清单退回基础操作集合，不留假条目。
+        base_ids = {op for op in ids if not op.startswith("worker.")}
+        self.assertCountEqual(partial["catalog"]["operations"], base_ids)
 
     def test_saved_research_and_checker_use_the_same_immutable_model_store(self):
         task = json.loads((ROOT / "fixtures/model_program/bf16-task.json").read_text(encoding="utf-8"))

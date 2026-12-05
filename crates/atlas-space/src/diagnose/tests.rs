@@ -1,6 +1,6 @@
 use super::*;
 use crate::{
-    ConditionDecl, IdealDecl, ModelIdentity, ParameterSlice, ProjectionDecl, SpaceNode,
+    ConditionDecl, ModelIdentity, ParameterSlice, SpaceNode,
     VariableDecl,
 };
 use atlas_core::{OpenName, ValueRef};

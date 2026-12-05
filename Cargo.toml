@@ -1,6 +1,7 @@
 [workspace]
 resolver = "2"
 members = [
+    "crates/atlas-formal-bridge",
     "crates/atlas-desktop",
     "crates/atlas-core",
     "crates/atlas-digest",
@@ -26,12 +27,15 @@ members = [
     "crates/atlas-backend",
     "crates/atlas-registry",
     "crates/atlas-compute",
+    "crates/atlas-open-compute",
     "crates/atlas-observe",
     "crates/atlas-process",
     "crates/atlas-semantic",
     "crates/atlas-assembly",
     "crates/atlas-assembly-contract",
     "crates/atlas-session",
+    "crates/atlas-handcalc-contract",
+    "crates/atlas-handcalc",
     "crates/atlas-weights",
     "crates/atlas-spectral",
     "crates/atlas-numeric",
@@ -76,7 +80,7 @@ members = [
     "crates/atlas-depthsep",
     "crates/atlas-lipschitz",
     "crates/atlas-init",
-    "crates/atlas-onlineSoftmax",
+    "crates/atlas-online-softmax",
     "crates/atlas-posenc",
     "crates/atlas-ssm",
     "crates/atlas-circuit",
@@ -141,6 +145,7 @@ members = [
     "crates/atlas-proposition",
     "crates/atlas-predictive-uncertainty",
     "crates/atlas-training-dynamics",
+    "crates/atlas-train",
     "crates/atlas-attribution",
     "crates/atlas-representation-geometry",
     "crates/atlas-alignment-state",
@@ -158,6 +163,7 @@ members = [
     "crates/atlas-errorbudget",
     "crates/atlas-behavior-contract",
     "crates/atlas-access-level",
+    "crates/atlas-specimens",
 ]
 
 [workspace.package]

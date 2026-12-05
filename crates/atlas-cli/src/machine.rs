@@ -13,8 +13,9 @@ use crate::args::Args;
 use crate::Fault;
 
 const USAGE: &str = "\
-atlas machine run [<request.json>] [--seed N] [--out <报告.json>]
-atlas machine specimen <request.json> [--predictions <预测文件.json>] [--observations <观测文件.json>] [--discover-cooperation <config.json>] [--out <报告.json>]
+用法：
+  atlas machine run [<request.json>] [--seed N] [--out <报告.json>]
+  atlas machine specimen <request.json> [--predictions <预测文件.json>] [--observations <观测文件.json>] [--discover-cooperation <config.json>] [--out <报告.json>]
 
 run 执行压缩与重构、尺度公式发现、标本与 Atlas 的共同改进实验。
 压缩方案在开发集上选择。尺度公式分别用校准集拟合、开发集选择、封存集评估。报告分项给出结果和开销。

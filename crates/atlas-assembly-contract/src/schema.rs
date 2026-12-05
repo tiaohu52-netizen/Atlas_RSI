@@ -87,7 +87,7 @@ pub struct PartitionResponse {
 }
 
 /// Registered artifact kinds.
-pub const SCHEMA_KINDS: [&str; 38] = [
+pub const SCHEMA_KINDS: [&str; 39] = [
     "partition_odds",
     "partition_law",
     "partition_shift",
@@ -122,10 +122,11 @@ pub const SCHEMA_KINDS: [&str; 38] = [
     "check_report",
     "shared_plan",
     "shared_plan_result",
+    "goal_relations",
 ];
 
 /// `(kind, schema id)` pairs.
-pub const SCHEMA_IDS: [(&str, &str); 38] = [
+pub const SCHEMA_IDS: [(&str, &str); 39] = [
     ("partition_odds", SCHEMA_PARTITION_ODDS),
     ("partition_law", SCHEMA_PARTITION_LAW),
     ("partition_shift", SCHEMA_PARTITION_SHIFT),
@@ -164,6 +165,7 @@ pub const SCHEMA_IDS: [(&str, &str); 38] = [
     ("check_report", SCHEMA_CHECK_REPORT),
     ("shared_plan", SCHEMA_SHARED_PLAN),
     ("shared_plan_result", SCHEMA_SHARED_PLAN_RESULT),
+    ("goal_relations", crate::goal_relations::SCHEMA_GOAL_RELATIONS),
 ];
 
 /// JSON Schema for one registered kind.
@@ -211,6 +213,7 @@ pub fn schema_of(kind: &str) -> Option<Value> {
         "check_report" => schema_for!(CheckReport),
         "shared_plan" => schema_for!(SharedPlan),
         "shared_plan_result" => schema_for!(SharedPlanResult),
+        "goal_relations" => schema_for!(crate::goal_relations::GoalRelations),
         _ => return None,
     };
     serde_json::to_value(schema).ok()

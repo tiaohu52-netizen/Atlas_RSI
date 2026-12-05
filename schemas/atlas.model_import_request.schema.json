@@ -1,11 +1,13 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "Request to import a single local safetensors file.",
   "properties": {
     "path": {
       "description": "A single local safetensors file.",
       "type": "string"
     },
     "schema": {
+      "description": "Contract identifier; the import request schema this module accepts.",
       "type": "string"
     }
   },

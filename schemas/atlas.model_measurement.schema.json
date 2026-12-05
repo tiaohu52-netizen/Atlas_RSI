@@ -2,6 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "definitions": {
     "CaseMeasurement": {
+      "description": "Readout of one case, optionally beside the baseline model's.",
       "properties": {
         "baseline": {
           "anyOf": [
@@ -11,13 +12,24 @@
             {
               "type": "null"
             }
-          ]
+          ],
+          "description": "Baseline readout for the same case; present only when a baseline was supplied."
         },
         "case": {
-          "$ref": "#/definitions/ModelCase"
+          "allOf": [
+            {
+              "$ref": "#/definitions/ModelCase"
+            }
+          ],
+          "description": "The case as declared in the request."
         },
         "observed": {
-          "$ref": "#/definitions/Readout"
+          "allOf": [
+            {
+              "$ref": "#/definitions/Readout"
+            }
+          ],
+          "description": "Target model readout for this case."
         }
       },
       "required": [
@@ -27,12 +39,19 @@
       "type": "object"
     },
     "MeasurementProvenance": {
+      "description": "Identity of the model and backend that produced a measurement.",
       "properties": {
         "backend": {
+          "description": "Backend identifier string of that version.",
           "type": "string"
         },
         "model": {
-          "$ref": "#/definitions/ModelRef"
+          "allOf": [
+            {
+              "$ref": "#/definitions/ModelRef"
+            }
+          ],
+          "description": "Reference to the measured model version."
         }
       },
       "required": [
@@ -42,6 +61,7 @@
       "type": "object"
     },
     "ModelCase": {
+      "description": "One inference case: an identifier plus the token sequence to run.",
       "properties": {
         "expected_class": {
           "description": "Expected class index, or next-token ID for a decoder.",
@@ -53,9 +73,11 @@
           ]
         },
         "id": {
+          "description": "Case identifier; prefixes per-position row ids in captures.",
           "type": "string"
         },
         "tokens": {
+          "description": "Token ids in presentation order; each must fall inside the vocabulary.",
           "items": {
             "format": "uint",
             "minimum": 0.0,
@@ -71,12 +93,14 @@
       "type": "object"
     },
     "ModelRef": {
+      "description": "Content-addressed pointer to one stored model manifest.",
       "properties": {
         "digest": {
           "description": "Digest of the model manifest in the task's content-addressed store.",
           "type": "string"
         },
         "schema": {
+          "description": "Contract identifier; a reference resolves only when this carries the model reference schema.",
           "type": "string"
         }
       },
@@ -87,8 +111,10 @@
       "type": "object"
     },
     "Readout": {
+      "description": "Logits and derived probability for one case.",
       "properties": {
         "expected_probability": {
+          "description": "Softmax probability of `expected_class`; absent when the case declares no class.",
           "format": "double",
           "type": [
             "number",
@@ -96,6 +122,7 @@
           ]
         },
         "logits": {
+          "description": "Raw logits over the model label space; length equals the model output size.",
           "items": {
             "format": "double",
             "type": "number"
@@ -109,9 +136,15 @@
       "type": "object"
     }
   },
+  "description": "Measurement payload over one model, optionally beside a baseline.",
   "properties": {
     "provenance": {
-      "$ref": "#/definitions/MeasurementProvenance"
+      "allOf": [
+        {
+          "$ref": "#/definitions/MeasurementProvenance"
+        }
+      ],
+      "description": "Which model and backend produced the readouts."
     },
     "reference": {
       "anyOf": [
@@ -121,15 +154,19 @@
         {
           "type": "null"
         }
-      ]
+      ],
+      "description": "Baseline model that the `baseline` readouts refer to; absent when no baseline was compared."
     },
     "schema": {
+      "description": "Schema identifier of the measurement; fixed to `SCHEMA_MODEL_MEASUREMENT`.",
       "type": "string"
     },
     "uncertainty": {
+      "description": "Stated measurement limitation of this backend.",
       "type": "string"
     },
     "value": {
+      "description": "One entry per requested case, in request order.",
       "items": {
         "$ref": "#/definitions/CaseMeasurement"
       },

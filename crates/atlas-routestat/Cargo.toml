@@ -7,6 +7,8 @@ license.workspace = true
 description = "路由稳定性度量：专家使用熵/有效专家数/死专家/负载 CV/跨层与跨 run 的 JS 散度"
 
 [dependencies]
+atlas-compute = { path = "../atlas-compute" }
+atlas-formula = { path = "../atlas-formula" }
 serde = { workspace = true }
 serde_json = { workspace = true }
 schemars = { workspace = true }

@@ -9,6 +9,9 @@ from atlas_runtime.specimens.operator_contract import study_unified
 from worker_contracts import specimen_done
 from worker_protocol import schema_id
 
+operation_description = "把声明的符号算子在两份虚构样本之间做精确迁移：多线性面与参数多项式各走自己的精确引擎，统一收敛到一份证书信封。"
+operation_when_not = "字段超出允许集合、格式不认识或引擎失败都直接报错，不做静默兜底；状态不是 transportable/ready 就当失败交回；它只对符号样本有效，真实权重模型用 forward/attention 系列操作。"
+
 operation_effect = "pure"
 operation_readout = False
 operation_ports = {"inputs": {}, "output": schema_id("specimen_operator_report")}

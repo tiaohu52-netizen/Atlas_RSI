@@ -312,19 +312,19 @@ pub fn merge_shards(
         }
     }
 
-    let mut elapsed = internal.provenance.elapsed_ms.unwrap_or(0);
+    let mut elapsed = internal.provenance.elapsed_ms;
     let mut shard_notes: Vec<Value> = Vec::with_capacity(plan.shards.len());
     let mut provenance_shards: Vec<Value> = Vec::with_capacity(plan.shards.len());
     let mut backends: Vec<String> = Vec::new();
     for spec in &plan.shards {
         let outcome = by_shard.get(spec.id.as_str());
         if let Some(outcome) = outcome {
-            elapsed = elapsed.saturating_add(
+            elapsed = elapsed.and_then(|total| {
                 outcome
                     .elapsed_ms
                     .or(outcome.result.provenance.elapsed_ms)
-                    .unwrap_or(0),
-            );
+                    .map(|shard_ms| total.saturating_add(shard_ms))
+            });
             if !backends.iter().any(|id| id == &outcome.backend) {
                 backends.push(outcome.backend.clone());
             }
@@ -379,7 +379,7 @@ pub fn merge_shards(
         outputs,
         provenance: EvaluationProvenance {
             evaluator: format!("{}+shards", internal.provenance.evaluator),
-            elapsed_ms: Some(elapsed),
+            elapsed_ms: elapsed,
             nodes_total: internal.provenance.nodes_total,
             nodes_evaluated: resolved_nodes.len() as u64,
             needs_backend: needs,

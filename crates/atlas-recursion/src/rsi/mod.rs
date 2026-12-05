@@ -8,6 +8,8 @@
 //! `specimen_round` 与 `dynamic_feedback` 用测量提出下一轮题目或读出头更新，权重由执行器更新。
 
 pub mod architecture;
+pub mod bindings;
+pub mod claim_certificate;
 pub mod closed_loop;
 pub mod coevolution;
 pub mod context_digest;
@@ -17,9 +19,11 @@ pub mod debt;
 pub mod discovery;
 pub mod dynamic_feedback;
 pub mod emergence;
+pub mod epistemic;
 pub mod env;
 pub mod events;
 pub mod exhaustive;
+pub mod fiction_certificate;
 pub mod factor;
 pub mod hidden_edit;
 pub mod judge;
@@ -69,6 +73,8 @@ pub use tasks::*;
 pub use topology_train::*;
 pub use verdict::*;
 pub use virtual_model::*;
+
+pub(crate) mod exact_rational;
 
 #[cfg(test)]
 mod tests;

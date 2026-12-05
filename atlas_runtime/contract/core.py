@@ -19,13 +19,14 @@
 """
 from __future__ import annotations
 
+import base64
 import dataclasses
 import hashlib
 import json
 import os
 import time
 from dataclasses import dataclass, field
-from typing import Any, Callable, Dict, List, Optional
+from typing import Any, Callable, Dict, List, Optional, Tuple
 
 class _LazyNumpy:
     """第一次真的取 np.<attr> 时才导入 numpy（PY-10b 的惰性要求）。"""
@@ -47,6 +48,34 @@ from .generated import SCHEMA_IDS, SCHEMA_SHAPE, required_fields
 SNAPSHOT_SCHEMA = SCHEMA_IDS["snapshot"]
 BUNDLE_SCHEMA = SCHEMA_IDS["bundle"]
 
+
+def sidecar_schema() -> str:
+    """落盘 sidecar 的契约 id（Rust 注册表生成的唯一来源；Python 不自定版本号）。
+
+    为什么要单独一个 id：wire 上的 bundle（`atlas.bundle/2`）把值**内联**成 base64，
+    落盘的 sidecar 只记 `value.digest`（值单独存成内容寻址的 blob，PROTOCOL §2）。
+    两者形状不同，就必须各有一个契约 —— 否则又变成「盖着 A 的 schema id 却写 B 的形状」。
+    """
+    return SCHEMA_IDS["bundle_sidecar"]
+
+
+#: numpy dtype 名 ⇒ wire 上的 dtype 名（atlas-core 的 `DType`）。
+#:
+#: 只认协议里有的类型：认不出来就报错，**不猜宽度** —— 猜错会读出「看着像数」的
+#: 垃圾数字，比明确报「不认识这个类型」坏得多。
+DTYPE_BY_NUMPY = {
+    "bool": "bool",
+    "float16": "f16",
+    "float32": "f32",
+    "float64": "f64",
+    "int32": "i32",
+    "int64": "i64",
+    "uint8": "u8",
+}
+
+#: wire 上的 dtype 名 ⇒ numpy dtype 名（`DTYPE_BY_NUMPY` 的反表）。
+NUMPY_BY_DTYPE = {wire: name for name, wire in DTYPE_BY_NUMPY.items()}
+
 # 单位是**开放词表**（ATLAS.md §3）：这里不维护允许名单。
 # 量的维度是否成立由 Rust 的公式类型检查决定（`log/exp/softmax` 只接受无量纲输入），
 # Python 侧再挂一张名单就是第二套类型规则，且会挡掉合法的新单位。
@@ -65,9 +94,10 @@ def check_contract(kind: str, doc: dict, carried_elsewhere=()) -> None:
     `atlas schema --all` 生成），所以 Python 侧不可能再悄悄定义一套字段标准（PY-7）。
 
     `carried_elsewhere` 只用于**指明**那些按 PROTOCOL §1.2 走带外存储的字段：
-    snapshot 的 bundle 把数值载荷放在同名的 `.npz` 边车文件里，因此内联 JSON 不带
-    `value`。这里把它显式列出来、而不是把整条检查放宽：其余必填字段仍然一个都不能少，
-    边车文件缺失时 `Snapshot.load` 会读不到值（不补 0）。
+    落盘的 sidecar 只带 `value.digest`（值单独存成内容寻址的 blob，PROTOCOL §2），
+    因此它的内联 JSON 不带 `value`。这里把它显式列出来、而不是把整条检查放宽：
+    其余必填字段仍然一个都不能少，blob 缺失时 `Snapshot.load` 会报**具名缺失边**
+    （不补 0、不当成「没有量」）。
     """
     skip = set(carried_elsewhere)
     missing = [name for name in required_fields(kind)
@@ -77,10 +107,124 @@ def check_contract(kind: str, doc: dict, carried_elsewhere=()) -> None:
                          % (kind, SCHEMA_IDS.get(kind, "?"), ", ".join(sorted(missing))))
 
 
-def _sha(obj: Any, n: int = 16) -> str:
+def _sha(obj: Any, n: int = 64) -> str:
     h = hashlib.sha256()
     h.update(repr(obj).encode("utf-8"))
     return h.hexdigest()[:n]
+
+
+def _sha256_hex(data: bytes) -> str:
+    """内容摘要（sha256 十六进制）：blob 的地址就是它。"""
+    return hashlib.sha256(data).hexdigest()
+
+
+def encode_value(value: Any) -> Tuple[str, List[int], bytes]:
+    """把一个量编码成 (dtype 名, 形状, 原始小端字节)。
+
+    字节是 `numpy.tobytes()` 的小端形态（PROTOCOL §1.2）：落盘的值 blob 就是它，
+    base64 只是 wire 形态。
+    """
+    arr = np.asarray(value)
+    wire = DTYPE_BY_NUMPY.get(arr.dtype.name)
+    if wire is None:
+        raise ValueError("值的 dtype %r 不在协议的类型集合里 ⇒ 拒绝出数（不猜宽度）"
+                         % arr.dtype.name)
+    little = np.dtype(arr.dtype).newbyteorder("<")
+    return wire, list(arr.shape), arr.astype(little, copy=False).tobytes()
+
+
+def decode_value(dtype: str, shape: List[int], raw: bytes) -> Any:
+    """把 (dtype 名, 形状, 字节) 解回数组。dtype 不认识就报错，不猜。"""
+    name = NUMPY_BY_DTYPE.get(dtype)
+    if name is None:
+        raise ValueError("值的 dtype %r 不在协议的类型集合里 ⇒ 拒绝读出（不猜宽度）" % dtype)
+    dt = np.dtype(name).newbyteorder("<")
+    if not raw:
+        return np.empty(tuple(shape), dtype=dt)
+    return np.frombuffer(bytearray(raw), dtype=dt).reshape(tuple(shape))
+
+
+def _validate_declared(doc: dict) -> None:
+    """按产物**自己声明的 kind** 过 schema（与产出闸同一个契约入口）。
+
+    不写死 kind：契约 id 反查回来是什么就按什么校验；查不到就是「没有契约」，
+    直接报错 —— 不降级成「跳过校验」。
+    """
+    from ..schema import kind_of_schema, validate as schema_validate
+
+    schema_id = str(doc.get("schema") or "")
+    kind = kind_of_schema(schema_id) if schema_id else None
+    if kind is None:
+        raise ValueError("schema 标识 %r 不在 Rust 注册表里 ⇒ 没有契约，不出数" % schema_id)
+    errs = schema_validate(kind, doc)
+    if errs:
+        raise ValueError("产物不满足 %s 契约（%s）：%s"
+                         % (kind, schema_id, "; ".join(errs[:5])))
+
+
+def _check_snapshot_id(snapshot_id: str) -> None:
+    """快照 id 会变成目录名 ⇒ 挡住路径穿越（与 atlas-store 的校验同义）。"""
+    if (not snapshot_id or snapshot_id in (".", "..") or "/" in snapshot_id
+            or "\\" in snapshot_id or any(ch < " " for ch in snapshot_id)):
+        raise ValueError("非法快照 id：%r（它会变成目录名）" % snapshot_id)
+
+
+def _put_blob(objects: str, digest: str, data: bytes) -> str:
+    """写不可变 blob：内容寻址 ⇒ 同内容只写一次。"""
+    path = os.path.join(objects, digest[:2], digest)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    if not os.path.exists(path):
+        with open(path, "wb") as fh:
+            fh.write(data)
+    return digest
+
+
+def _read_blob(objects: str, digest, key: str, snapshot_id: str) -> bytes:
+    """按摘要取 blob；取不到就报**具名缺失边**（不补 0、不当「没有量」）。"""
+    if not isinstance(digest, str) or not digest:
+        raise ValueError("missing edge: snapshot %s reaches %s（清单/边车里的摘要不是字符串：%r）"
+                         % (snapshot_id, key, digest))
+    path = os.path.join(objects, digest[:2], digest)
+    if not os.path.isfile(path):
+        raise ValueError("missing edge: snapshot %s reaches %s（blob %s 不在 %s）"
+                         % (snapshot_id, key, digest, objects))
+    with open(path, "rb") as fh:
+        return fh.read()
+
+
+def _read_sidecar(objects: str, digest, key: str, snapshot_id: str) -> dict:
+    """按摘要取 sidecar 并解析成 JSON。"""
+    raw = _read_blob(objects, digest, key, snapshot_id)
+    try:
+        doc = json.loads(raw.decode("utf-8"))
+    except Exception as exc:
+        raise ValueError("sidecar %s（blob %s）不是合法 JSON：%s" % (key, digest, exc))
+    if not isinstance(doc, dict):
+        raise ValueError("sidecar %s（blob %s）不是 JSON 对象" % (key, digest))
+    return doc
+
+
+def _read_manifest(root: str):
+    """找清单：库布局（`snapshots/<id>/manifest.json`）优先，其次根上的兼容别名。"""
+    snaps = os.path.join(root, "snapshots")
+    found = []
+    if os.path.isdir(snaps):
+        for name in sorted(os.listdir(snaps)):
+            path = os.path.join(snaps, name, "manifest.json")
+            if os.path.isfile(path):
+                found.append(path)
+    alias = os.path.join(root, "manifest.json")
+    if os.path.isfile(alias):
+        found.append(alias)
+    if not found:
+        raise ValueError("快照 %s 没有 manifest.json" % root)
+    preferred = os.path.join(snaps, os.path.basename(root), "manifest.json")
+    if preferred in found:
+        found.remove(preferred)
+        found.insert(0, preferred)
+    path = found[0]
+    with open(path, encoding="utf-8") as fh:
+        return path, json.load(fh)
 
 
 # --------------------------------------------------------------------------- 口径
@@ -148,8 +292,10 @@ class Caliber:
         Rust 侧当没有摘要，那与「生产者忘了盖章」在产物里长得一模一样。
         """
         text = str(digest)
-        if not text.startswith("sha256:"):
-            raise ValueError("定义摘要必须是 `sha256:…`（由规范化算出），得到 %r" % (digest,))
+        # 长度与字符集同时校验：定义身份是 `sha256:<64 小写 hex>`。
+        if not (text.startswith("sha256:") and len(text) == 71
+                and all(ch in "0123456789abcdef" for ch in text[7:])):
+            raise ValueError("定义摘要必须是 `sha256:<64 hex>`（由规范化算出），得到 %r" % (digest,))
         extra = dict(self.extra)
         extra[ESTIMATOR_DIGEST_KEY] = text
         return dataclasses.replace(self, extra=extra)
@@ -233,7 +379,8 @@ class Bundle:
             errs.append("缺行集口径")
         return errs
 
-    def to_dict(self) -> dict:
+    def _meta_dict(self) -> dict:
+        """量的描述（不含值）：wire bundle 与落盘 sidecar 共用的那一部分。"""
         doc = {"schema": BUNDLE_SCHEMA, "key": self.key, "kind": self.kind,
                "unit": self.unit, "axes": {k: v.to_dict() for k, v in self.axes.items()},
                # axes 是按名字排序的映射，「第 i 条轴对应第 i 维」在 wire 上本来没有来源；
@@ -247,9 +394,36 @@ class Bundle:
             doc["reference"] = self.reference
         if self.uncertainty is not None:
             doc["uncertainty"] = self.uncertainty
+        return doc
+
+    def value_parts(self) -> Tuple[str, List[int], bytes]:
+        """这个量的 (dtype 名, 形状, 原始小端字节)。"""
+        return encode_value(self.value)
+
+    def to_dict(self) -> dict:
+        """**wire 上的 bundle**（`atlas.bundle/2`）：值内联成 base64。
+
+        这是传输形态。落盘的形态是 sidecar（见 `to_sidecar_doc`），两者形状不同，
+        契约也不同 —— 不许拿一个的 id 写另一个的形状。
+        """
+        dtype, shape, raw = self.value_parts()
+        doc = self._meta_dict()
+        doc["value"] = {"dtype": dtype, "shape": shape,
+                        "data_base64": base64.b64encode(raw).decode("ascii")}
         # 出库前按**生成的**契约自查必填字段：Python 不再抄一份字段清单当标准（PY-7）。
-        # `value` 走 `.npz` 边车（PROTOCOL §1.2），因此内联 meta 不含它。
-        check_contract("bundle", doc, carried_elsewhere=("value",))
+        check_contract("bundle", doc)
+        return doc
+
+    def to_sidecar_doc(self, value_digest: str) -> dict:
+        """**落盘的 sidecar**（`atlas.bundle_sidecar/1`）：只带值的摘要，不带字节。
+
+        PROTOCOL §2：值与 sidecar 分开存。sidecar 声明的是 **sidecar 契约**，
+        不是 wire bundle 的契约 —— 形状不同，契约也不同。
+        """
+        dtype, shape, _raw = self.value_parts()
+        doc = self._meta_dict()
+        doc["schema"] = sidecar_schema()
+        doc["value"] = {"dtype": dtype, "shape": shape, "digest": value_digest}
         return doc
 
     @staticmethod
@@ -280,7 +454,20 @@ class Bundle:
 
 # --------------------------------------------------------------------------- Snapshot
 class Snapshot:
-    """一个 checkpoint（或任意被分析对象）的全部剖面。**换 checkpoint = 换 snapshot。**"""
+    """一个 checkpoint（或任意被分析对象）的全部剖面。**换 checkpoint = 换 snapshot。**
+
+    落盘形态是 PROTOCOL §2 的**内容寻址库**：
+
+    ```
+    <root>/
+    ├── objects/<hash[0:2]>/<hash>    不可变 blob：值、sidecar 都是 blob
+    └── snapshots/<id>/manifest.json  快照清单：bundles 是 {key: digest} 映射
+    ```
+
+    清单只记 digest、不记文件名 ⇒ 改名不破引用；值与 sidecar 分开存
+    （sidecar 只带 `value.digest`）⇒ 同一个值被多个 bundle 引用时只存一份。
+    """
+
     SCHEMA = SNAPSHOT_SCHEMA
 
     def __init__(self, root: str, snapshot_id: str = "", model: Optional[dict] = None):
@@ -291,10 +478,6 @@ class Snapshot:
         self.created = _now()
 
     # ---- 落盘 ----
-    @property
-    def _bdir(self) -> str:
-        return os.path.join(self.root, "bundles")
-
     def put(self, b: Bundle) -> Bundle:
         errs = b.validate()
         if errs:
@@ -305,39 +488,74 @@ class Snapshot:
         return b
 
     def save(self) -> str:
-        os.makedirs(self._bdir, exist_ok=True)
-        for b in self.bundles.values():
-            fn = b.key.replace("/", "__").replace(".", "__")
-            np.savez_compressed(os.path.join(self._bdir, fn + ".npz"), value=np.asarray(b.value))
-            with open(os.path.join(self._bdir, fn + ".json"), "w", encoding="utf-8") as fh:
-                json.dump(b.to_dict(), fh, ensure_ascii=False, indent=1)
-        man = {"schema": self.SCHEMA, "snapshot_id": self.snapshot_id, "created": self.created,
-               "model": self.model, "n_bundles": len(self.bundles),
-               "bundles": sorted(self.bundles.keys())}
+        """把快照写进库（PROTOCOL §2），返回清单路径。
+
+        写出去的每一份产物都按**它自己声明的契约**过一遍 schema ——
+        写入器与产出闸用同一个契约入口，不允许两套标准。
+        """
+        _check_snapshot_id(self.snapshot_id)
+        objects = os.path.join(self.root, "objects")
+        digests: Dict[str, str] = {}
+        for key in sorted(self.bundles):
+            bundle = self.bundles[key]
+            _dtype, _shape, raw = bundle.value_parts()
+            value_digest = _sha256_hex(raw)
+            _put_blob(objects, value_digest, raw)
+            sidecar = bundle.to_sidecar_doc(value_digest)
+            _validate_declared(sidecar)
+            payload = json.dumps(sidecar, ensure_ascii=False, sort_keys=True,
+                                 separators=(",", ":")).encode("utf-8")
+            sidecar_digest = _sha256_hex(payload)
+            _put_blob(objects, sidecar_digest, payload)
+            digests[key] = sidecar_digest
+        manifest = {"schema": self.SCHEMA, "snapshot_id": self.snapshot_id,
+                    "created": self.created, "model": self.model,
+                    "n_bundles": len(digests), "bundles": digests}
+        _validate_declared(manifest)
+        text = json.dumps(manifest, ensure_ascii=False, indent=1)
+        snap_dir = os.path.join(self.root, "snapshots", self.snapshot_id)
+        os.makedirs(snap_dir, exist_ok=True)
+        man_path = os.path.join(snap_dir, "manifest.json")
+        with open(man_path, "w", encoding="utf-8") as fh:
+            fh.write(text)
+        # 兼容别名：根上的 manifest.json 是**同一份**清单（Python 侧的入口：
+        # api.scene 等按它找快照）。两处内容必须一致 —— 闸门会比对，不一致就报错。
         with open(os.path.join(self.root, "manifest.json"), "w", encoding="utf-8") as fh:
-            json.dump(man, fh, ensure_ascii=False, indent=1)
-        return os.path.join(self.root, "manifest.json")
+            fh.write(text)
+        return man_path
 
     # ---- 读回 ----
     @staticmethod
     def load(root: str) -> "Snapshot":
-        mp = os.path.join(root, "manifest.json")
-        with open(mp, encoding="utf-8") as fh:
-            man = json.load(fh)
-        if man.get("schema") != SNAPSHOT_SCHEMA:
-            raise ValueError("snapshot schema 不匹配: %r" % man.get("schema"))
-        s = Snapshot(root, man.get("snapshot_id", ""), man.get("model"))
-        s.created = man.get("created", _now())
-        bdir = os.path.join(s.root, "bundles")
-        for fn in sorted(os.listdir(bdir)):
-            if not fn.endswith(".json"):
-                continue
-            with open(os.path.join(bdir, fn), encoding="utf-8") as fh:
-                d = json.load(fh)
-            npz = os.path.join(bdir, fn[:-5] + ".npz")
-            val = np.load(npz)["value"] if os.path.exists(npz) else None
-            s.bundles[d["key"]] = Bundle.from_dict(d, val)
-        return s
+        """从库里读回快照。
+
+        **缺边就报错**：blob 读不到时点名（`missing edge: ... reaches ...`），
+        不补 0、不当成「没有量」。旧格式（v1 键数组）**点名拒绝** ——
+        v1 的迁移在 Rust 侧（atlas-store::migrate），Python 侧不自写迁移（PROTOCOL §2）。
+        """
+        root = os.path.abspath(root)
+        man_path, manifest = _read_manifest(root)
+        snapshot_id = str(manifest.get("snapshot_id") or "")
+        schema = manifest.get("schema")
+        listed = manifest.get("bundles")
+        if schema != SNAPSHOT_SCHEMA or not isinstance(listed, dict):
+            names = ", ".join(str(n) for n in listed) if isinstance(listed, list) else "?"
+            raise ValueError(
+                "missing edge: snapshot %s reaches %s（清单声明 %r，bundles 是 %s）"
+                "⇒ 格式版本与形状不符；v1 的迁移在 Rust 侧（atlas-store::migrate），"
+                "Python 侧不自写迁移"
+                % (snapshot_id, names, schema, type(listed).__name__))
+        snap = Snapshot(root, snapshot_id, manifest.get("model"))
+        snap.created = manifest.get("created", _now())
+        objects = os.path.join(root, "objects")
+        for key in sorted(listed):
+            sidecar = _read_sidecar(objects, listed[key], key, snapshot_id)
+            value_ref = sidecar.get("value") or {}
+            raw = _read_blob(objects, value_ref.get("digest"), key, snapshot_id)
+            value = decode_value(str(value_ref.get("dtype") or ""),
+                                  list(value_ref.get("shape") or []), raw)
+            snap.bundles[key] = Bundle.from_dict(sidecar, value)
+        return snap
 
     def get(self, key: str) -> Bundle:
         if key not in self.bundles:

@@ -1,0 +1,337 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "definitions": {
+    "ChapterDelta": {
+      "additionalProperties": false,
+      "description": "One chapter's retained paired contrast.",
+      "properties": {
+        "arm": {
+          "description": "Arm value when supplied.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "arm_source": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/EvidenceRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Arm provenance."
+        },
+        "baseline": {
+          "description": "Baseline value when supplied.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "baseline_source": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/EvidenceRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Baseline provenance."
+        },
+        "delta": {
+          "description": "Arm minus baseline when determined.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "id": {
+          "description": "Chapter identity.",
+          "type": "string"
+        },
+        "reason": {
+          "description": "Per-chapter reason.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "status": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/TrainState"
+            }
+          ],
+          "description": "Per-chapter state."
+        }
+      },
+      "required": [
+        "id",
+        "status"
+      ],
+      "type": "object"
+    },
+    "EffectEstimator": {
+      "description": "Effect-size estimator identity.",
+      "oneOf": [
+        {
+          "description": "Mean paired difference divided by the sample standard deviation of differences.",
+          "enum": [
+            "paired_cohens_dz"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "EvidenceRef": {
+      "additionalProperties": false,
+      "description": "Source identity for one supplied measurement.",
+      "properties": {
+        "digest": {
+          "description": "Optional content digest supplied by the producer.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source": {
+          "description": "Caller-visible source name or URI.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source"
+      ],
+      "type": "object"
+    },
+    "TrainReceipt": {
+      "additionalProperties": false,
+      "description": "Digest and method identity sufficient to replay one computation.",
+      "properties": {
+        "algorithms": {
+          "description": "Non-formula algorithm names used by the computation.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "digest_scope": {
+          "description": "Scope used for `result_digest`.",
+          "type": "string"
+        },
+        "formulas": {
+          "description": "Formula names used by the computation.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "implementation": {
+          "description": "Implementation identity.",
+          "type": "string"
+        },
+        "input_sources": {
+          "description": "Source identities supplied by the caller.",
+          "items": {
+            "$ref": "#/definitions/EvidenceRef"
+          },
+          "type": "array"
+        },
+        "operation": {
+          "description": "Public operation name.",
+          "type": "string"
+        },
+        "parameters": {
+          "description": "Explicit estimator and sampling parameters."
+        },
+        "request_digest": {
+          "description": "Digest of the canonical request value.",
+          "type": "string"
+        },
+        "request_schema": {
+          "description": "Request schema id.",
+          "type": "string"
+        },
+        "result_digest": {
+          "description": "Digest of the canonical result with `receipt` removed.",
+          "type": "string"
+        },
+        "result_schema": {
+          "description": "Result schema id.",
+          "type": "string"
+        },
+        "schema": {
+          "description": "Receipt schema id.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "algorithms",
+        "digest_scope",
+        "formulas",
+        "implementation",
+        "input_sources",
+        "operation",
+        "parameters",
+        "request_digest",
+        "request_schema",
+        "result_digest",
+        "result_schema",
+        "schema"
+      ],
+      "type": "object"
+    },
+    "TrainState": {
+      "description": "State of a computed quantity.",
+      "oneOf": [
+        {
+          "description": "The quantity was computed from supplied measurements.",
+          "enum": [
+            "ready"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "A required measurement was not supplied.",
+          "enum": [
+            "missing"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "The supplied measurements do not determine the quantity.",
+          "enum": [
+            "undetermined"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "A named external backend must supply a measurement.",
+          "enum": [
+            "needs_backend"
+          ],
+          "type": "string"
+        }
+      ]
+    }
+  },
+  "description": "Chapter-level aggregate with missing chapters retained.",
+  "properties": {
+    "chapters": {
+      "description": "Per-chapter contrasts and gaps.",
+      "items": {
+        "$ref": "#/definitions/ChapterDelta"
+      },
+      "type": "array"
+    },
+    "ddof": {
+      "description": "Variance divisor correction.",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "effect_size": {
+      "description": "Paired Cohen's dz.",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "estimator": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/EffectEstimator"
+        }
+      ],
+      "description": "Estimator used for the aggregate."
+    },
+    "mean_delta": {
+      "description": "Mean paired difference.",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "n_missing": {
+      "description": "Number of incomplete chapter pairs.",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "n_observed": {
+      "description": "Number of complete chapter pairs.",
+      "format": "uint",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "reason": {
+      "description": "Aggregate reason.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "receipt": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/TrainReceipt"
+        }
+      ],
+      "description": "Replay receipt."
+    },
+    "schema": {
+      "description": "Result schema id.",
+      "type": "string"
+    },
+    "sd_delta": {
+      "description": "Sample standard deviation of paired differences.",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "status": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/TrainState"
+        }
+      ],
+      "description": "Aggregate state."
+    },
+    "unit": {
+      "description": "Unit shared by both arms.",
+      "type": "string"
+    },
+    "variance_delta": {
+      "description": "Sample variance of paired differences.",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "chapters",
+    "ddof",
+    "estimator",
+    "n_missing",
+    "n_observed",
+    "receipt",
+    "schema",
+    "status",
+    "unit"
+  ],
+  "title": "ChapterEffectsResult",
+  "type": "object"
+}

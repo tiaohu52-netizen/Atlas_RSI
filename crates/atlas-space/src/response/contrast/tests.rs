@@ -1,8 +1,11 @@
 //! Synthetic checks for the cross-space contrast arithmetic.
 
+use std::collections::BTreeSet;
+
 use serde_json::{json, Value};
 
 use super::super::ResponseBatch;
+use super::compute::{build_contrasts, outcome_for, scale_of};
 use super::*;
 
 #[allow(clippy::too_many_arguments)] // Explicit fixture coordinates make comparisons readable.
@@ -524,4 +527,103 @@ fn an_old_report_without_observation_still_validates() {
         .all(|readout| readout.context_origin == ContextOrigin::Unknown
             && readout.measurement_context.is_empty()));
     assert!(old.violations().is_empty(), "{:?}", old.violations());
+}
+
+fn measured_point(alpha: f64, delta: f64) -> SeriesPoint {
+    SeriesPoint {
+        alpha,
+        delta_nll: delta,
+        forward_kl: None,
+        reverse_kl: None,
+        delta_logprob_l2: None,
+        linearized: None,
+        per_text: Vec::new(),
+    }
+}
+
+#[test]
+fn a_degenerate_scale_reports_no_residual_instead_of_a_perfect_match() {
+    // 符号相反 ⇒ 拟合尺度 ≤ 0 ⇒ 残差不存在。
+    // 0.0 在这套语义里恰是「完全吻合」（residual ≤ tolerance ⇒ ApproximateWithinTolerance），
+    // 所以没算出来的残差必须报 None，不能报 0.0。
+    let points = vec![
+        ContrastPoint {
+            alpha: 0.01,
+            a: 1.0,
+            b: -1.0,
+            ratio: Some(-1.0),
+            residual: None,
+        },
+        ContrastPoint {
+            alpha: 0.1,
+            a: 2.0,
+            b: -2.0,
+            ratio: Some(-1.0),
+            residual: None,
+        },
+    ];
+    let scale = scale_of(&points).expect("退化尺度仍是拟合出来的尺度");
+    assert!(scale <= 0.0, "{scale}");
+    let (outcome, reason, residual) = outcome_for(&points, Some(scale), 0.05);
+    assert_eq!(outcome, ContrastOutcome::EquivalenceRejected);
+    assert!(reason.expect("reason").contains("not positive"));
+    assert!(
+        residual.is_none(),
+        "尺度退化时残差不存在，必须报 None 而不是 0.0（0.0 会被读成完全吻合）"
+    );
+}
+
+#[test]
+fn a_sign_flipped_contrast_pair_publishes_no_residual() {
+    // 端到端：符号相反的两个空间，报告里的 max_relative_residual 必须缺席，裁决仍是拒绝。
+    let series = vec![
+        ResponseSeries {
+            space: "S1".to_string(),
+            direction: "S1.task".to_string(),
+            kind: "task".to_string(),
+            split: "calibration".to_string(),
+            sign: 1,
+            status: "ready".to_string(),
+            points: vec![measured_point(0.01, 1.0), measured_point(0.1, 2.0)],
+            growth: None,
+            linearized: None,
+            negative_kl_texts: 0,
+            nonfinite: false,
+        },
+        ResponseSeries {
+            space: "S2".to_string(),
+            direction: "S2.task".to_string(),
+            kind: "task".to_string(),
+            split: "calibration".to_string(),
+            sign: 1,
+            status: "ready".to_string(),
+            points: vec![measured_point(0.01, -1.0), measured_point(0.1, -2.0)],
+            growth: None,
+            linearized: None,
+            negative_kl_texts: 0,
+            nonfinite: false,
+        },
+    ];
+    let spec = ContrastSpec {
+        space_a: "S1".to_string(),
+        space_b: "S2".to_string(),
+        tolerance: 0.05,
+        reference_kind: None,
+        readout_quantity: None,
+    };
+    let mut missing: Vec<String> = Vec::new();
+    let mut incomparable: Vec<IncomparableItem> = Vec::new();
+    let pairs = build_contrasts(
+        &series,
+        &spec,
+        &BTreeSet::new(),
+        &mut missing,
+        &mut incomparable,
+    );
+    assert_eq!(pairs.len(), 1, "{pairs:#?}");
+    assert_eq!(pairs[0].relation_outcome, ContrastOutcome::EquivalenceRejected);
+    assert!(
+        pairs[0].max_relative_residual.is_none(),
+        "尺度退化的对比不得发布残差读数（0.0 会被读成完全吻合）"
+    );
 }

@@ -8,6 +8,7 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use serde_json::{json, Value};
@@ -20,14 +21,18 @@ pub fn workspace_root() -> PathBuf {
         .to_path_buf()
 }
 
+/// 进程内序号：同一纳秒里两次调用也不会撞名。
+static TEMP_COUNTER: AtomicU64 = AtomicU64::new(0);
+
 pub fn temp_dir(tag: &str) -> PathBuf {
     let dir = std::env::temp_dir().join(format!(
-        "atlas-cli-{tag}-{}-{}",
+        "atlas-cli-{tag}-{}-{}-{}",
         std::process::id(),
         SystemTime::now()
             .duration_since(UNIX_EPOCH)
             .expect("系统时间早于 UNIX_EPOCH")
-            .as_nanos()
+            .as_nanos(),
+        TEMP_COUNTER.fetch_add(1, Ordering::Relaxed)
     ));
     fs::create_dir_all(&dir).unwrap();
     dir

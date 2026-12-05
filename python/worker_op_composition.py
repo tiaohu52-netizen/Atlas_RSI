@@ -36,8 +36,14 @@ from typing import Any, Dict, List
 from worker_inputs import reject_unsupported_primitives
 from worker_protocol import digest_json, now, plain_bundle
 
+operation_description = "残差组合交互测量（L1 产出）。"
+operation_when_not = "它只给读数，不给定理证书；需要 P0/P1 结论时用 specimen 系操作。"
+
 operation_effect = "write"
 operation_required = ["opt_in", "model", "input_ids", "arms", "evidence_path"]
+operation_goals = [
+   "四臂调度测残差组合的逐位置原生损失", "多 expert 组合非加性测量", "measure residual composition across base A B and A+B arms",
+   "per position native loss for scheduled expert arms", "残差组合逐臂损失"]
 operation_port_gap = "The scheduled per-arm measurements are emitted as a bundle and a caller-named evidence file."
 
 SUPPORTED_TOPOLOGIES = ("layered", "pipeline")

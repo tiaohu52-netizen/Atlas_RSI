@@ -1,0 +1,43 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "description": "Measured frozen base validation baseline.",
+  "properties": {
+    "cases": {
+      "description": "Raw per-case readings."
+    },
+    "experiment_id": {
+      "description": "Experiment id.",
+      "type": "string"
+    },
+    "model_sha256": {
+      "description": "Base model digest.",
+      "type": "string"
+    },
+    "nll": {
+      "description": "Atlas NLL aggregate."
+    },
+    "receipt": {
+      "description": "Raw executor receipt."
+    },
+    "schema": {
+      "description": "Baseline schema id.",
+      "type": "string"
+    },
+    "validation_digest": {
+      "description": "Frozen validation manifest digest.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "cases",
+    "experiment_id",
+    "model_sha256",
+    "nll",
+    "receipt",
+    "schema",
+    "validation_digest"
+  ],
+  "title": "TrainingBaseline",
+  "type": "object"
+}

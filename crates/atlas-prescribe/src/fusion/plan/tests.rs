@@ -105,6 +105,24 @@ fn thresholds() -> FusionThresholds {
     }
 }
 
+#[test]
+fn a_module_without_response_energy_is_named_not_folded_to_zero() {
+    let mut small_field = small(0.2);
+    small_field.modules[0].response_rms_weight = None;
+    let err = plan_fusion(
+        &small_field,
+        &big(0.25),
+        &cka(),
+        thresholds(),
+        "2026-10-22T00:00:00Z",
+    )
+    .expect_err("缺 response_rms_weight 时必须具名报错");
+    assert!(
+        err.contains("response_rms_weight"),
+        "错误必须点名缺测字段，实际：{err}"
+    );
+}
+
 fn plan(cos_big: f64, cos_small: f64) -> FusionPlan {
     plan_fusion(
         &small(cos_small),

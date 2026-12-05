@@ -11,7 +11,7 @@
 
 use serde_json::json;
 
-use crate::{active_params, params_by_role, read_gguf_index, read_safetensors_index, read_sharded_safetensors, resolve_weight_structure, rule_set, rules_json, WeightIndex};
+use crate::{active_params, params_by_role, read_gguf_index, read_gguf_tensor_types, read_safetensors_index, read_sharded_safetensors, resolve_weight_structure, rule_set, rules_json, WeightIndex};
 
 fn index(tensors: serde_json::Value, metadata: serde_json::Value, kind: &str) -> WeightIndex {
     serde_json::from_value(json!({
@@ -131,9 +131,9 @@ fn dense_llama_family_layers_and_metadata() {
     assert_eq!(st.layer_kinds, json!({"attention-like+mlp-like+norm-like": 12}).as_object().unwrap()
         .iter().map(|(k, v)| (k.clone(), v.as_i64().unwrap())).collect());
     assert_eq!(st.width, 512);
-    assert_eq!(st.heads, 4);
-    assert_eq!(st.kv_heads, 1);
-    assert_eq!(st.context_length, 256);
+    assert_eq!(st.heads, Some(4));
+    assert_eq!(st.kv_heads, Some(1));
+    assert_eq!(st.context_length, Some(256));
     assert_eq!(st.vocab_size, 128);
     assert!(!st.is_moe);
     assert_eq!(st.n_experts, 0);
@@ -491,7 +491,7 @@ fn gpt2_style_family_width_from_shapes_only() {
     assert_eq!(st.n_layers, 6);
     assert_eq!(st.layer_kinds["attention-like+mlp-like+norm-like"], 6);
     assert_eq!(st.width, 128, "宽度由形状推断：全部 2-D 张量 dims[-2] 的最大值");
-    assert_eq!(st.heads, 4, "头数仍从元数据来");
+    assert_eq!(st.heads, Some(4), "头数仍从元数据来");
 }
 
 // ---------------------------------------------------------------------------
@@ -615,7 +615,7 @@ fn smollm2_style_safetensors_width_boundary_is_pinned() {
     // 已知边界（E7 双列记载、未裁定）：宽度推断取全部 2-D 张量 dims[-2] 最大值，
     // HF [out,in] 命名下 embed_tokens [49152,576] 胜出 ⇒ 49152。移植保持行为不变。
     assert_eq!(st.width, 49152, "宽度边界：embed_tokens 的 dims[-2] 成为最大值（已知边界）");
-    assert_eq!(st.heads, 0, "无 arch 元数据 ⇒ 头数缺失（0 = 缺失，不是错值）");
+    assert_eq!(st.heads, None, "无 arch 元数据 ⇒ 头数缺失（null = 缺失，不是错值）");
 }
 
 // ---------------------------------------------------------------------------
@@ -700,4 +700,72 @@ fn all_committed_gguf_fixtures_classify_completely() {
         let role_sum: i64 = params_by_role(&st).values().sum();
         assert_eq!(role_sum, st.n_params, "{name}: 各角色之和 == n_params（无 other 残差）");
     }
+}
+
+// ---------------------------------------------------------------------------
+// GGUF 张量的 ggml 类型号
+// ---------------------------------------------------------------------------
+
+/// 造一个最小 GGUF 头部：若干张量，带 ggml 类型号与形状。
+fn gguf_header_bytes(tensors: &[(u32, u64)]) -> Vec<u8> {
+    let mut bytes: Vec<u8> = Vec::new();
+    bytes.extend_from_slice(b"GGUF");
+    bytes.extend_from_slice(&3u32.to_le_bytes());
+    bytes.extend_from_slice(&(tensors.len() as u64).to_le_bytes());
+    bytes.extend_from_slice(&0u64.to_le_bytes());
+    for (index, (kind, dims)) in tensors.iter().enumerate() {
+        let name = format!("blk.{index}.weight");
+        bytes.extend_from_slice(&(name.len() as u64).to_le_bytes());
+        bytes.extend_from_slice(name.as_bytes());
+        bytes.extend_from_slice(&1u32.to_le_bytes());
+        bytes.extend_from_slice(&dims.to_le_bytes());
+        bytes.extend_from_slice(&kind.to_le_bytes());
+        bytes.extend_from_slice(&0u64.to_le_bytes());
+    }
+    bytes
+}
+
+#[test]
+fn gguf_tensor_types_are_reported() {
+    let path = std::env::temp_dir().join(format!("atlas-weights-gguf-types-{}.gguf", std::process::id()));
+    std::fs::write(&path, gguf_header_bytes(&[(2, 32), (15, 256)])).expect("写临时 GGUF 头部");
+    let types = read_gguf_tensor_types(&path).expect("读 GGUF 张量类型号");
+    let index = read_gguf_index(&path).expect("读 GGUF 索引");
+    let _ = std::fs::remove_file(&path);
+    assert_eq!(types.get("blk.0.weight"), Some(&2));
+    assert_eq!(types.get("blk.1.weight"), Some(&15));
+    assert_eq!(index.tensors.get("blk.1.weight"), Some(&vec![256]));
+}
+
+/// 元数据缺失的三字段必须表达为 null（不是 0）：0 个注意力头 / 0 个 KV 头 /
+/// 上下文长度 0 都不是合法语义 ⇒ 缺失只能是 None（序列化为 null）。
+/// 同一份索引同时证明 n_experts=0 与 is_moe=false 出自同一批证据，是自洽的
+/// 非 MoE 声明，因此 n_experts 保留整数形态。
+#[test]
+fn missing_attention_metadata_is_null_not_zero() {
+    let idx = index(
+        to_map(vec![
+            ("model.embed_tokens.weight".to_string(), vec![128, 64]),
+            ("model.layers.0.self_attn.q_proj.weight".to_string(), vec![64, 64]),
+            ("model.layers.0.self_attn.k_proj.weight".to_string(), vec![64, 64]),
+            ("model.layers.0.self_attn.v_proj.weight".to_string(), vec![64, 64]),
+            ("model.layers.0.self_attn.o_proj.weight".to_string(), vec![64, 64]),
+            ("model.layers.0.mlp.gate_proj.weight".to_string(), vec![128, 64]),
+            ("model.layers.0.mlp.up_proj.weight".to_string(), vec![128, 64]),
+            ("model.layers.0.mlp.down_proj.weight".to_string(), vec![64, 128]),
+            ("model.norm.weight".to_string(), vec![64]),
+        ]),
+        json!({"general.architecture": "probe"}),
+        "safetensors",
+    );
+    let st = resolve_weight_structure(&idx);
+    assert_eq!(st.heads, None, "缺 attention.head_count ⇒ null（不折成 0）");
+    assert_eq!(st.kv_heads, None, "缺 attention.head_count_kv ⇒ null（不折成 0）");
+    assert_eq!(st.context_length, None, "缺 context_length ⇒ null（不折成 0）");
+    let doc = serde_json::to_value(&st).expect("结构必须可序列化");
+    assert!(doc["heads"].is_null(), "线级形态：heads 必须是 null");
+    assert!(doc["kv_heads"].is_null(), "线级形态：kv_heads 必须是 null");
+    assert!(doc["context_length"].is_null(), "线级形态：context_length 必须是 null");
+    assert!(!st.is_moe, "无专家证据 ⇒ is_moe=false");
+    assert_eq!(st.n_experts, 0, "无专家证据 ⇒ n_experts=0（自洽的非 MoE 声明，不是折叠）");
 }

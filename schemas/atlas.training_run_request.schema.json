@@ -1,0 +1,75 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": true,
+  "description": "One explicit Prism training request.",
+  "properties": {
+    "adapter": {
+      "description": "Fresh adapter initialization path.",
+      "type": "string"
+    },
+    "authority": {
+      "description": "Approval and lineage metadata."
+    },
+    "dry_run": {
+      "description": "Whether this is a dry-run measurement.",
+      "type": "boolean"
+    },
+    "id": {
+      "description": "Stable run id.",
+      "type": "string"
+    },
+    "kl_beta": {
+      "description": "Explicit KL coefficient.",
+      "format": "double",
+      "type": "number"
+    },
+    "lr": {
+      "description": "Explicit learning rate.",
+      "format": "double",
+      "type": "number"
+    },
+    "max_grad_norm": {
+      "description": "Explicit gradient clipping bound.",
+      "format": "double",
+      "type": "number"
+    },
+    "model": {
+      "description": "Base model path.",
+      "type": "string"
+    },
+    "output": {
+      "description": "Adapter output path.",
+      "type": "string"
+    },
+    "schema": {
+      "description": "Schema id.",
+      "type": "string"
+    },
+    "train_ctx": {
+      "description": "Training context length.",
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "windows": {
+      "description": "Window manifest path.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "adapter",
+    "authority",
+    "dry_run",
+    "id",
+    "kl_beta",
+    "lr",
+    "max_grad_norm",
+    "model",
+    "output",
+    "schema",
+    "train_ctx",
+    "windows"
+  ],
+  "title": "TrainingRunRequest",
+  "type": "object"
+}

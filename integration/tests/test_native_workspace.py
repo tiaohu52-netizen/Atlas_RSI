@@ -15,6 +15,11 @@ from urllib.request import Request, urlopen
 
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from atlas_runtime.adapters import registry
+
 ATLAS = Path(os.environ.get("ATLAS_BIN") or
              ROOT / "target/debug" / ("atlas.exe" if os.name == "nt" else "atlas"))
 
@@ -182,7 +187,7 @@ class NativeWorkspaceTest(unittest.TestCase):
         self.assertEqual(after["tokens"][:-1], step["tokens"])
 
         # Independent checkpoint; the reference does not call the Atlas editor or decoder.
-        checkpoint = Path(model.removeprefix("hf:"))
+        checkpoint = Path(registry.declared_location("hf", model))
         oracle = transformers.AutoModelForCausalLM.from_pretrained(
             checkpoint, local_files_only=True).float().eval()
         measured_layers = {}

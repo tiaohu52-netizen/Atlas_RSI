@@ -18,13 +18,17 @@ use crate::rsi::substrate::MEDIAN_MEAN;
 use crate::rsi::tasks::{RsiInstrument, score_instrument};
 use crate::rsi::virtual_model::{
     ChallengeProposal, ChallengeReceipt, METRIC_FORMULA_EXACT, VirtualModelCertificate,
-    VirtualModelSpec, capture_virtual_model, evaluate_challenge, observe_virtual_model,
+    VirtualModelSpec, capture_placebo_violations, capture_virtual_model, evaluate_challenge,
+    observe_virtual_model,
 };
 
 /// 共进化请求契约。
 pub const SCHEMA_COEVOLUTION_REQUEST: &str = "atlas.coevolution_request/1";
 /// 共进化报告契约。
 pub const SCHEMA_COEVOLUTION_REPORT: &str = "atlas.coevolution_report/1";
+
+/// 回归捕获的种子盐：共进化每次都从同一份固定初始题集算回归。
+pub const REGRESSION_CAPTURE_SEED_SALT: u64 = 0x1A17_0000_0000_0002;
 
 /// 两条轨迹提案器共用的投影与 SFT 配置。
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
@@ -236,7 +240,7 @@ pub fn run_coevolution(request: &CoevolutionRequest) -> Result<CoevolutionReport
             .certificate;
     let regression_capture = capture_virtual_model(
         &request.initial_model,
-        request.seed ^ 0x1A17_0000_0000_0002,
+        request.seed ^ REGRESSION_CAPTURE_SEED_SALT,
         request.split,
     )?;
     let mut current_model = request.initial_model.clone();
@@ -368,12 +372,31 @@ pub fn run_coevolution(request: &CoevolutionRequest) -> Result<CoevolutionReport
     Ok(report)
 }
 
+/// 共进化用的捕获是否真的携带了声明的安慰剂轴。
+///
+/// 从请求重算捕获后逐条自检：每条声明的轴必须在捕获的每个 split 里有一对见证任务，
+/// 且每条轴在捕获内容里的死通路性质成立（V1/V2 效应恰为零，V3 非零且在容差内）。
+/// 捕获不携带声明的轴，就意味着闭环研究的对象里没有死通路，
+/// 证书上的安慰剂证据与闭环消费的对象对不上——这是违例。
+pub fn coevolution_capture_placebo_violations(request: &CoevolutionRequest) -> Vec<String> {
+    match capture_virtual_model(
+        &request.initial_model,
+        request.seed ^ REGRESSION_CAPTURE_SEED_SALT,
+        request.split,
+    ) {
+        Ok(capture) => capture_placebo_violations(&capture, &request.initial_model),
+        Err(error) => vec![format!("共进化的捕获重算失败：{}", error.reason())],
+    }
+}
+
 /// 复算共进化、投影与全部嵌入证据。
 pub fn coevolution_violations(report: &CoevolutionReport) -> Vec<String> {
     let mut out = Vec::new();
     if report.schema != SCHEMA_COEVOLUTION_REPORT {
         out.push(format!("schema 不是 `{SCHEMA_COEVOLUTION_REPORT}`"));
     }
+    // 闭环真正研究的那份捕获必须真的携带声明的安慰剂轴。
+    out.extend(coevolution_capture_placebo_violations(&report.request));
     out.extend(projection_violations(&report.constructor_projection));
     out.extend(projection_violations(&report.atlas_projection));
     match run_coevolution(&report.request) {

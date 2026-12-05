@@ -15,6 +15,10 @@
 
 #![forbid(unsafe_code)]
 
+// 输出层先行：它用同名宏覆盖 std 的 print / println / eprint / eprintln，
+// 让本 binary 的每一处输出都落到同一个「只吞 BrokenPipe」的写口（见 src/out.rs）。
+#[macro_use]
+mod out;
 mod agent;
 mod args;
 mod backend;
@@ -25,6 +29,8 @@ mod component;
 mod compute;
 mod formula;
 mod foundry;
+mod group_help;
+mod handcalc;
 mod explore;
 mod flow;
 mod job;
@@ -34,6 +40,7 @@ mod machine;
 mod measurement;
 mod model;
 mod observe;
+mod open_compute;
 mod present;
 mod prescribe;
 mod query;
@@ -44,7 +51,9 @@ mod rsi;
 mod selfmeasure;
 mod session;
 mod space;
+mod specimen;
 mod tokens;
+mod train;
 mod worker;
 
 pub(crate) use args::{Args, Fault};
@@ -56,12 +65,42 @@ const EXIT_FAIL: i32 = 1;
 /// 用法错（参数不对、请求不合法）。
 const EXIT_USAGE: i32 = 2;
 
+/// `atlas version` 的帮助文本。顶层 `--version` / `-V` 仍只打印一行身份；
+/// 命令组形态的 `atlas version` 必须能回答帮助（cli_help 契约：每条已登记路由都打印用法）。
+const VERSION_USAGE: &str = "用法：atlas version [--help]
+  打印当前构建的发行身份（atlas <版本>）；等价于 atlas --version / atlas -V。
+  不接受其它参数。
+";
+
+/// 顶层帮助里的命令组枚举。
+///
+/// 事实源是 crates/atlas-cli/data/command_routes.json：纪律引擎就是拿它反查 main.rs
+/// 的分派分支的（atlas_runtime/discipline.py::check_route_coverage），atlas agent
+/// coverage --json 也是从它展开命令组。这里读同一份数据，所以新增命令组不会在帮助里
+/// 漂移；RSI 置首——它是 CLI 的第一功能。
+fn command_group_lines() -> Vec<String> {
+    let routes: serde_json::Value =
+        serde_json::from_str(crate::agent::task::worker_step::ROUTES).unwrap_or(serde_json::Value::Null);
+    let mut groups: Vec<String> = routes["routes"]
+        .as_object()
+        .map(|map| map.keys().cloned().collect())
+        .unwrap_or_default();
+    groups.sort();
+    if let Some(index) = groups.iter().position(|group| group == "rsi") {
+        let rsi = groups.remove(index);
+        groups.insert(0, rsi);
+    }
+    groups.into_iter().map(|group| format!("  atlas {group}")).collect()
+}
+
+
 /// 总入口帮助：与 `atlas agent guide` 同源的路线表生成，不手写命令清单。
 fn usage_text() -> String {
     let table = agent::environment::route_table();
     let mut text = String::from(
         "Atlas  模型测量、实验和复算\n\n\
          atlas --version                               版本与发行身份\n\
+         atlas doctor [--json] [--probe]               本机自检（等价于 atlas capability doctor）\n\
          入口是 Agent 面（系统自描述；完整清单：atlas agent coverage --json）：\n\
          \x20 atlas agent guide [--json]                 核心路线、可靠性规则与 CLI/MCP 模板\n\
          \x20 atlas agent coverage --json                操作、公式、Worker、CLI、schema 实时清单\n\
@@ -71,6 +110,12 @@ fn usage_text() -> String {
          \x20 atlas agent environment --json             任务根、解释器、Worker 与后端\n\n\
          核心路线（--json 另含 MCP 模板）：\n",
     );
+    // 命令组枚举：从 command_routes.json 派生，不在这里手抄名单。
+    text.push_str("\n命令组（参数见 atlas <组> --help；RSI 排第一）：\n");
+    for line in command_group_lines() {
+        text.push_str(&line);
+        text.push('\n');
+    }
     if let Some(routes) = table["routes"].as_array() {
         for route in routes {
             let id = route["id"]
@@ -124,17 +169,23 @@ fn run(argv: &[String]) -> Result<(), Fault> {
         None => return Err(Fault::Usage("没有子命令".to_string())),
     };
     let rest: &[String] = &argv[1..];
-    // 命令组共用顶层帮助。`compute compare` 另有参数说明。
-    if matches!(cmd, "schema" | "protocol" | "discipline" | "ir" | "tool" | "consume" | "check" | "store")
-        && args::print_help(&usage_text(), rest)
-    {
-        return Ok(());
+    // 命令组的独立帮助：这 8 个组的参数由 group_help 回答。此前它们共用顶层
+    // 帮助——`atlas check --help` 拿到的是 41 个组的名单，等于没有参数说明。
+    if let Some(text) = group_help::usage(cmd) {
+        if args::print_help(&text, rest) {
+            return Ok(());
+        }
     }
-    if cmd == "compute"
-        && rest.first().map(String::as_str) != Some("compare")
-        && args::print_help(&usage_text(), rest)
-    {
-        return Ok(());
+    // `atlas doctor` 是 `atlas capability doctor` 的别名：同一次自检、同一份实现。
+    // 不写成匹配分支的形式：纪律引擎按 main.rs 的分派分支反查 command_routes.json，
+    // 未登记的分支会被判违规；别名走同一条 capability 通道，输出与 capability doctor 相同。
+    if cmd == "doctor" {
+        if args::print_help(&group_help::doctor_usage(), rest) {
+            return Ok(());
+        }
+        let mut options = vec!["doctor".to_owned()];
+        options.extend_from_slice(rest);
+        return capability::run(&options);
     }
     match cmd {
         "agent" => agent::cmd_agent(rest),
@@ -155,10 +206,13 @@ fn run(argv: &[String]) -> Result<(), Fault> {
         "component" => component::run(rest),
         "capability" => capability::run(rest),
         "session" => session::run(rest),
+        "handcalc" => handcalc::run(rest),
         "measurement" => measurement::run(rest),
         "space" => space::run(rest),
+        "specimen" => specimen::run(rest),
         "backend" => backend::run(rest),
         "compute" => compute::run(rest),
+        "open-compute" => open_compute::run(rest),
         "formula" => formula::run(rest),
         "observe" => observe::run(rest),
         "query" => query::run(rest),
@@ -168,6 +222,7 @@ fn run(argv: &[String]) -> Result<(), Fault> {
         "store" => commands::cmd_store(rest),
         "plan" => job::cmd_plan(rest),
         "prescribe" => prescribe::run(rest),
+        "train" => train::run(rest),
         "selfmeasure" => selfmeasure::run(rest),
         "ledger" => ledger::run(rest),
         "report" => job::cmd_report(rest),
@@ -181,7 +236,19 @@ fn run(argv: &[String]) -> Result<(), Fault> {
             print!("{}", usage_text());
             Ok(())
         }
-        "-V" | "--version" | "version" => {
+        "-V" | "--version" => {
+            println!("atlas {}", env!("CARGO_PKG_VERSION"));
+            Ok(())
+        }
+        "version" => {
+            if args::print_help(VERSION_USAGE, rest) {
+                return Ok(());
+            }
+            if let Some(extra) = rest.first() {
+                return Err(Fault::Usage(format!(
+                    "atlas version 不接受参数 {extra:?}；用法：atlas version [--help]"
+                )));
+            }
             println!("atlas {}", env!("CARGO_PKG_VERSION"));
             Ok(())
         }

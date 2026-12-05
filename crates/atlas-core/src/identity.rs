@@ -165,6 +165,7 @@ impl ValueIdentity {
         )
     }
 
+    /// 逐维比对两条取值身份：unit / scope / condition / estimator 严格不等即记入，task / frame 只在双方都声明且不同时记入；返回不一致的分维名，空 = 各维一致。
     pub fn comparable_with(&self, other: &Self) -> Vec<&'static str> {
         let mut out = Vec::new();
         if self.unit != other.unit {

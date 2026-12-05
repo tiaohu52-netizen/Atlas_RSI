@@ -152,3 +152,46 @@ fn out_of_domain_facts_are_undetermined_not_fabricated() {
     assert_eq!(reading.cfl_number, None);
     assert_eq!(reading.cfl_satisfied, None);
 }
+
+/// 放大因子是**显式不迁**的输入回显：provenance 标 independent_reference，且库内行本身是恒等。
+#[test]
+fn amplification_max_is_declared_input_echo_not_formula_evaluated() {
+    let reading = evaluate_pdestab(
+        &serde_json::from_value(
+            json!({"amplification_max": 0.75, "wave_speed": 1.0, "dt": 0.1, "dx": 1.0}),
+        )
+        .unwrap(),
+    )
+    .unwrap();
+    assert_eq!(reading.amplification_max, 0.75, "回显输入，不重算");
+    assert_eq!(reading.provenance["source"].as_str(), Some("declared_inputs"));
+    let label = &reading.provenance["declared_not_formula"]["amplification_max"];
+    assert_eq!(label["kind"].as_str(), Some("independent_reference"), "{label:?}");
+    assert_eq!(label["subkind"].as_str(), Some("input_echo"), "{label:?}");
+    assert!(
+        reading.provenance["formula_bindings"]
+            .get("amplification_max")
+            .is_none(),
+        "输入回显不得冒充公式绑定"
+    );
+
+    // 对照：库内登记行本身就是恒等（输入 → 自身），没有独立算术可迁。
+    let lib = library();
+    for value in [0.0f64, 0.5, 1.0, 2.5] {
+        let formula = match lib
+            .eval("pde_amplification_bound", &[Value::Scalar(value)])
+            .unwrap()
+            .unwrap()
+        {
+            Value::Scalar(v) => v,
+            other => panic!("pde_amplification_bound 应返回标量，得到 {other:?}"),
+        };
+        assert_eq!(formula, value, "库内登记行是恒等：{value}");
+        let reading = evaluate_pdestab(
+            &serde_json::from_value(json!({"amplification_max": value})).unwrap(),
+        )
+        .unwrap();
+        assert_eq!(reading.amplification_max, value);
+        assert_eq!(reading.von_neumann_stable, value <= 1.0);
+    }
+}

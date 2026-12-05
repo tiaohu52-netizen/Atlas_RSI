@@ -1,10 +1,9 @@
 """入口纪律：`atlas` 二进制是唯一入口，Python 侧只有一个 worker 进程（PY-8）。
 
-原用例锁的是"转发型子命令必须在 `atlas_runtime.cli` 里有入口"。那条前提本身已经作废：
 `atlas_runtime/cli.py` 带着约 25 个 argparse 子命令，就是设计 §3.2 PY-8 点名的**第二入口**，
-已经退役到 `work/ir_python_standard_20261101/retired/atlas_runtime/cli.py`。
+已整份退役。
 
-这里因此改为钉住新的不变量（覆盖意图不缩减，只是把"入口在哪"钉到正确的一侧）：
+这里钉住的是当前不变量（把"入口在哪"钉到正确的一侧）：
 
 1. `atlas_runtime.cli` 不再存在——防止第二 CLI 复活；
 2. 唯一的 Python 进程入口 `python/atlas_worker.py` 能帮助可答、且缺重依赖不炸栈；

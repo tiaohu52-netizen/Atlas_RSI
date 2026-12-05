@@ -4,55 +4,84 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
 
+/// Versioned identifier of a selection probe request.
 pub const SCHEMA_PROBE_REQUEST: &str = "atlas.retrieval_probe_request/1";
+/// Schema identifier written into every selection proposal.
 pub const SCHEMA_SELECTION_PROPOSAL: &str = "atlas.retrieval_selection_proposal/1";
 
+/// Frozen parent plus the development and candidate pools a selection reads.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct ProbeRequest {
+    /// Request schema; the proposal only accepts `SCHEMA_PROBE_REQUEST`.
     pub schema: String,
+    /// The frozen parent's two gains, in the order matching value then scaled cue.
     pub parent_weights: [f64; 2],
+    /// State identity of that parent; must equal the digest of `parent_weights` and `hint_scale`.
     pub parent_state_id: String,
+    /// Cue multiplier used when scoring development and candidate prompts.
     pub hint_scale: f64,
+    /// Development prompts scored once to identify which kinds of miss to cover.
     pub development: Vec<Prompt>,
+    /// Ordered candidate pool the selection draws from.
     pub candidates: Vec<Prompt>,
+    /// Number of candidates the selection must propose; at most the pool size.
     pub batch_examples: usize,
+    /// Free-form provenance of the probe; must be non-empty.
     pub provenance: String,
 }
 
+/// One development prompt's parent reading, classified against its task value.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct DevObservation {
+    /// Position of this row in `ProbeRequest::development`.
     pub index: usize,
+    /// Task answer read from the prompt's last write; -1 or +1.
     pub task_value: i8,
+    /// Frozen parent score before sign comparison.
     pub score: f64,
+    /// Sign of `score`; zero denotes a tie.
     pub decision: i8,
+    /// Whether the prompt's terminal cue differs from its task value.
     pub conflict: bool,
+    /// Whether the parent decision differs from the task value.
     pub missed: bool,
 }
 
+/// Work actually spent producing a proposal, in counted units.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct ProbeWork {
+    /// Parent forward passes spent, one per development prompt.
     pub parent_forwards: usize,
     /// Task labels read to identify candidate strata, not candidate model forwards.
     pub candidates_examined: usize,
+    /// Candidates proposed; equals the number of selected indices.
     pub proposed_examples: usize,
 }
 
+/// Read-only selection derived from one frozen parent and its pools.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct SelectionProposal {
+    /// Schema identifier; fixed to `SCHEMA_SELECTION_PROPOSAL`.
     pub schema: String,
+    /// Authority tag of the artifact; a proposal never acts as a decision.
     pub authority: String,
+    /// The request this proposal answers, copied verbatim.
     pub request: ProbeRequest,
+    /// Digest of `request`; binds the proposal to its inputs.
     pub request_digest: String,
+    /// State identity of the parent the observations came from.
     pub parent_state_id: String,
     /// Each row is bound by index to `request.development` in input order.
     pub observations: Vec<DevObservation>,
     /// Index into the supplied ordered pool; no training is performed by this operation.
     pub indices: Vec<usize>,
+    /// Counted work spent on this proposal.
     pub work: ProbeWork,
+    /// Digest over the whole proposal; `violations` recomputes it.
     pub proposal_digest: String,
 }
 
@@ -113,6 +142,7 @@ impl SelectionProposal {
     }
 }
 
+/// Score the development prompts on the frozen parent and propose an ordered candidate batch covering the observed miss strata.
 pub fn propose(request: &ProbeRequest) -> Result<SelectionProposal, String> {
     if request.schema != SCHEMA_PROBE_REQUEST
         || request.provenance.trim().is_empty()
@@ -184,6 +214,7 @@ pub fn propose(request: &ProbeRequest) -> Result<SelectionProposal, String> {
     Ok(out)
 }
 
+/// Replay the proposal from its request and report any difference in evidence, indices, work or digest.
 pub fn violations(proposal: &SelectionProposal) -> Vec<String> {
     match propose(&proposal.request) {
         Ok(replayed)

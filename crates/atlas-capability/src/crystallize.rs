@@ -340,6 +340,10 @@ fn receipt_roots(receipt: &PlanReceipt) -> Vec<String> {
     }
 }
 
+fn composition_id(path_digest_value: &str) -> String {
+    format!("crystal.{}", path_digest_value.trim_start_matches("sha256:"))
+}
+
 fn composition_for(
     receipt: &PlanReceipt,
     path_digest_value: &str,
@@ -423,7 +427,7 @@ fn composition_for(
     };
     Ok(CompositionDefinition {
         schema: SCHEMA_COMPONENT_DEFINITION.into(),
-        id: format!("crystal.{}", &path_digest_value[7..23.min(path_digest_value.len())]),
+        id: composition_id(path_digest_value),
         version: "1".into(),
         inputs: inputs.into_values().collect(),
         steps,

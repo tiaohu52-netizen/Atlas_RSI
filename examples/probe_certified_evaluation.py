@@ -8,6 +8,7 @@ evaluation can contain the physical model. This is a convergence probe, not a ri
 mpf values are exact-input high-precision evaluations, not verified enclosures.
 """
 import json
+import os
 import sys
 from fractions import Fraction
 from pathlib import Path
@@ -20,8 +21,17 @@ from mpmath import mpf
 from examples.panopticon_reference import load_weights, forward
 
 
+def _atlas_work() -> Path:
+    value = os.environ.get("ATLAS_WORK")
+    if not value:
+        raise RuntimeError("ATLAS_WORK must point at the workspace artifact directory")
+    return Path(value)
+
+WORK = _atlas_work()
+
+
 def main():
-    weights = load_weights(Path("work/graded-architectures-20261125/models/graded.artifact"))
+    weights = load_weights(WORK / "graded-architectures-20261125" / "models" / "graded.artifact")
     # exact rationals with nonzero denominators — no binary float representation shortcuts
     knobs = [Fraction(1, 3), Fraction(1, 7), Fraction(5, 11), Fraction(2, 5)]
     tokens = [3, 11, 5, 29]
@@ -51,7 +61,7 @@ def main():
         "interpretation": "agreement near or above the lower precision (40 digits) means evaluation is "
                           "numerically stable: certified intervals would contract exponentially with precision",
     }
-    out = Path("work/panopticon-20261125/certified-evaluation-probe.json")
+    out = WORK / "panopticon-20261125" / "certified-evaluation-probe.json"
     out.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf8")
     print(json.dumps({k: report[k] for k in ("min_agreement_digits_40vs60", "median_agreement_digits_40vs60")}))
 

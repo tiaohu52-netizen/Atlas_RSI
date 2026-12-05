@@ -3,14 +3,22 @@
   "additionalProperties": false,
   "definitions": {
     "Branch": {
+      "description": "One measured child branch: the probe it applies and the checkpoint it was measured at.",
       "properties": {
         "checkpoint": {
+          "description": "Measured child checkpoint; must be nonempty.",
           "type": "string"
         },
         "log_mass": {
-          "$ref": "#/definitions/LogMass"
+          "allOf": [
+            {
+              "$ref": "#/definitions/LogMass"
+            }
+          ],
+          "description": "Log masses of the branch's two accepted sets."
         },
         "probe": {
+          "description": "Probe the branch applies; absent for the baseline branch, which applies no probe.",
           "type": [
             "string",
             "null"
@@ -27,10 +35,12 @@
       "description": "Log masses of the independently defined accepted sets.",
       "properties": {
         "new": {
+          "description": "Log mass of the accepted new-task set, measured independently of the parent; finite and nonpositive.",
           "format": "double",
           "type": "number"
         },
         "old": {
+          "description": "Log mass of the accepted old-task set, measured independently of the parent; finite and nonpositive.",
           "format": "double",
           "type": "number"
         }
@@ -42,6 +52,7 @@
       "type": "object"
     }
   },
+  "description": "Caller-supplied measured children for one committed development round.",
   "properties": {
     "baseline": {
       "anyOf": [
@@ -51,18 +62,27 @@
         {
           "type": "null"
         }
-      ]
+      ],
+      "description": "Measured branch that applies no probe; absent until it is measured."
     },
     "challenge": {
+      "description": "Challenge candidate the round committed to; every repair branch must apply it.",
       "type": "string"
     },
     "parent_checkpoint": {
+      "description": "Checkpoint the round started from; must equal the committed checkpoint.",
       "type": "string"
     },
     "parent_log_mass": {
-      "$ref": "#/definitions/LogMass"
+      "allOf": [
+        {
+          "$ref": "#/definitions/LogMass"
+        }
+      ],
+      "description": "Log masses of the parent, measured independently."
     },
     "proposal": {
+      "description": "Digest of the round this observation answers.",
       "type": "string"
     },
     "provenance": {
@@ -77,15 +97,18 @@
         {
           "type": "null"
         }
-      ]
+      ],
+      "description": "Measured branch that repairs the challenge; absent until it is measured."
     },
     "schema": {
+      "description": "Schema id this observation is written under; equals SCHEMA_ROUND_OBSERVATION.",
       "type": "string"
     },
     "trials": {
       "additionalProperties": {
         "$ref": "#/definitions/Branch"
       },
+      "description": "Measured branches keyed by strategy id.",
       "type": "object"
     }
   },

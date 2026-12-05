@@ -23,7 +23,7 @@ use atlas_extrap::extrap::{
     evaluate_alibi_decay, evaluate_length_shift, evaluate_rope_extrapolation, LengthExtrapolation,
 };
 use atlas_lipschitz::{evaluate_lipschitz, LipschitzError, LipschitzRequest};
-use atlas_onlineSoftmax::{evaluate_onlinesoftmax, OnlineSoftmaxError, OnlineSoftmaxRequest};
+use atlas_online_softmax::{evaluate_onlinesoftmax, OnlineSoftmaxError, OnlineSoftmaxRequest};
 use atlas_posenc::{evaluate_posenc, PosEncError, PosEncRequest};
 use atlas_qtrain::{evaluate_qtrain, QTrainError, QTrainRequest};
 use atlas_rff::{evaluate_rff, RffError, RffRequest};
@@ -272,12 +272,12 @@ impl ComponentAdapter for AttentionComponents {
                     "online_softmax_error",
                     &[(
                         "request",
-                        atlas_onlineSoftmax::SCHEMA_ONLINESOFTMAX_REQUEST,
+                        atlas_online_softmax::SCHEMA_ONLINESOFTMAX_REQUEST,
                         "updates + unit roundoff; no payload read",
                     )],
                     (
                         "bound",
-                        atlas_onlineSoftmax::SCHEMA_ONLINESOFTMAX,
+                        atlas_online_softmax::SCHEMA_ONLINESOFTMAX,
                         "roundoff growth"
                     ),
                     true,

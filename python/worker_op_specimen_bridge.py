@@ -39,6 +39,9 @@ from worker_contracts import specimen_done
 from worker_protocol import schema_id
 
 _REPORT_SCHEMA = schema_id("specimen_operator_report")
+operation_description = "精确有理样本桥接、修订继承与非线性可判定性孤岛。"
+operation_when_not = "只对符号样本有效；真实权重模型用 forward/attention 系列操作。"
+
 operation_effect = "pure"
 operation_readout = False
 operation_ports = {"inputs": {}, "output": _REPORT_SCHEMA}

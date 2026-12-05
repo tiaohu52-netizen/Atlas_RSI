@@ -8,6 +8,7 @@ from .cooperative_lineage import digest
 from .specimens.envelope import declaration,slope
 from .specimens.recursive import recursive_study
 from .state_control import actions
+from .state_observations import DIRECTION_FEATURE,undetermined_direction
 from .state_policy_evaluation import read_bank,score
 from .state_study_contracts import bank_reference
 
@@ -15,6 +16,10 @@ from .state_study_contracts import bank_reference
 def train_tree(bank,features,depth,min_rows,min_docs,penalty,objective):
     """Split on observed parent measurements; fit one physical action at each node."""
     columns=[bank.names.index(s) for s in features]
+    # The named undetermined direction state is not a reading: it cannot be ordered against a
+    # measured angle, so it leaves the split sample of the direction column instead of becoming
+    # a threshold of its own.
+    undetermined=undetermined_direction(bank.x,bank.names)["mask"]
     weighted=bank.weights[:,None]*bank.changes
     def fit(ix,remaining):
         y=weighted[ix]
@@ -24,12 +29,16 @@ def train_tree(bank,features,depth,min_rows,min_docs,penalty,objective):
         if remaining==0 or len(ix)<2*min_rows:return leaf
         best=None
         for c in columns:
-            order=np.argsort(bank.x[ix,c],kind="stable")
-            ii=ix[order];xs=bank.x[ii,c]
+            # The direction column drops the rows that carry the named state from its split
+            # sample; every other column keeps the sample it had.
+            sample=ix[~undetermined[ix]] if bank.names[c]==DIRECTION_FEATURE else ix
+            if len(sample)<2*min_rows:continue
+            order=np.argsort(bank.x[sample,c],kind="stable")
+            ii=sample[order];xs=bank.x[ii,c]
             distinct=np.flatnonzero(xs[:-1]!=xs[1:])+1
-            cut=distinct[(distinct>=min_rows)&(distinct<=len(ix)-min_rows)]
+            cut=distinct[(distinct>=min_rows)&(distinct<=len(sample)-min_rows)]
             if not len(cut):continue
-            ordered=y[order];s=np.cumsum(ordered,axis=0)
+            ordered=weighted[ii];s=np.cumsum(ordered,axis=0)
             l=s[cut-1];r=s[-1]-l
             sq=np.cumsum(ordered**2,axis=0);l2=sq[cut-1];r2=np.maximum(sq[-1]-l2,0)
             if objective=="risk":

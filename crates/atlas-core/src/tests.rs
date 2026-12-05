@@ -290,6 +290,7 @@ fn worker_response_round_trip() {
         peak_memory_bytes: None,
         ir_digest: None,
         ir_missing: None,
+        status: None,
         refs: Default::default(),
     });
     let error = WorkerResponse::Error(ErrorInfo {
@@ -322,6 +323,7 @@ fn worker_response_shapes_match_protocol() {
         peak_memory_bytes: None,
         ir_digest: None,
         ir_missing: None,
+        status: None,
         refs: Default::default(),
     });
     assert_eq!(
@@ -491,4 +493,53 @@ fn narration_contract_enforces_tiers_and_canonical_evidence() {
         "body": "b"
     }))
     .is_err());
+}
+
+#[test]
+fn done_status_slot_is_typed_and_stays_optional() {
+    // 老回执（没有 status）：行为不变，线上形状也不多出这个键。
+    let legacy: WorkerResponse = serde_json::from_str(r#"{"done":{"n_rows":32}}"#).unwrap();
+    match legacy {
+        WorkerResponse::Done(done) => {
+            assert_eq!(done.status, None);
+            assert!(!serde_json::to_string(&done).unwrap().contains("status"));
+        }
+        other => panic!("不该解析成别的响应: {other:?}"),
+    }
+
+    // 新回执：状态进类型化槽位，不再被 serde 静默丢弃。
+    let declared: WorkerResponse =
+        serde_json::from_str(r#"{"done":{"status":"needs_backend","n_forward":0}}"#).unwrap();
+    match declared {
+        WorkerResponse::Done(done) => {
+            assert_eq!(done.status.as_deref(), Some("needs_backend"));
+            assert_eq!(done.n_forward, Some(0));
+            let text = serde_json::to_string(&done).unwrap();
+            assert!(text.contains(r#""status":"needs_backend""#), "{text}");
+        }
+        other => panic!("不该解析成别的响应: {other:?}"),
+    }
+}
+
+#[test]
+fn done_status_vocabulary_lives_in_the_data_file() {
+    let contract = worker_protocol_contract();
+    let words = contract["tables"]["done_statuses"]["value"]
+        .as_array()
+        .expect("done_statuses 必须是数组");
+    let names: Vec<&str> = words.iter().filter_map(|word| word.as_str()).collect();
+    for required in ["ready", "needs_backend", "undetermined", "missing", "error"] {
+        assert!(names.contains(&required), "收尾状态词表缺 {required}：{names:?}");
+    }
+    // 映射表覆盖整个词表：不认识的词不许悄悄变成 ready。
+    let map = contract["tables"]["done_status_step_map"]["value"]
+        .as_object()
+        .expect("done_status_step_map 必须是对象");
+    for word in &names {
+        assert!(map.contains_key(*word), "收尾状态到步骤状态的映射缺 {word}");
+    }
+    // 「没测出来」的几态都不许映到 ready。
+    for word in ["needs_backend", "undetermined", "missing", "error"] {
+        assert_ne!(map[word].as_str(), Some("ready"), "{word} 不许折成 ready");
+    }
 }

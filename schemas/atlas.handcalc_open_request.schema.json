@@ -1,0 +1,372 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "ExplanationObligation": {
+      "description": "One obligation record.",
+      "properties": {
+        "candidate_digest": {
+          "description": "Subject content digest.",
+          "type": "string"
+        },
+        "counterexample_refs": {
+          "default": [],
+          "description": "Counterexample refs.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "dependency_obligation_refs": {
+          "default": [],
+          "description": "Dependency obligation ids.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "evidence_bindings": {
+          "additionalProperties": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "default": {},
+          "description": "Bound evidence refs keyed by observation kind/relation/`counterfactual`/`negative_cases`.",
+          "type": "object"
+        },
+        "id": {
+          "description": "Obligation id.",
+          "type": "string"
+        },
+        "owner": {
+          "description": "Producing operation/session id.",
+          "type": "string"
+        },
+        "proposition_kind": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/OpenName"
+            }
+          ],
+          "description": "Open proposition kind."
+        },
+        "provenance": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "Open provenance.",
+          "type": "object"
+        },
+        "required_evidence": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/RequiredEvidence"
+            }
+          ],
+          "description": "Required evidence."
+        },
+        "schema": {
+          "description": "Schema id.",
+          "type": "string"
+        },
+        "status": {
+          "description": "Declared status.",
+          "type": "string"
+        },
+        "subject_id": {
+          "description": "Subject (function candidate, unit, claim, session).",
+          "type": "string"
+        },
+        "unavailable_authority": {
+          "default": [],
+          "description": "Authorities that are needed but unavailable.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "unlock_condition": {
+          "description": "Minimal condition to become `locally_closed`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "unresolved": {
+          "default": [],
+          "description": "Known unresolved items.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "verifier_refs": {
+          "default": [],
+          "description": "Independent verifier refs.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "candidate_digest",
+        "id",
+        "owner",
+        "proposition_kind",
+        "required_evidence",
+        "schema",
+        "status",
+        "subject_id"
+      ],
+      "type": "object"
+    },
+    "HandcalcBudget": {
+      "description": "Budget for one loop.",
+      "properties": {
+        "max_revisions": {
+          "description": "Maximum number of accepted revalidations.",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "max_steps": {
+          "description": "Maximum number of accepted steps.",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "used_revisions": {
+          "description": "Revalidations already consumed.",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "used_steps": {
+          "description": "Steps already consumed.",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "max_revisions",
+        "max_steps",
+        "used_revisions",
+        "used_steps"
+      ],
+      "type": "object"
+    },
+    "HandcalcClaim": {
+      "description": "The claim under hand calculation.",
+      "properties": {
+        "candidate_digest": {
+          "description": "Digest of the subject under examination, when the caller has one.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "proposition_kind": {
+          "description": "Open proposition kind (free-form; not validated against a closed vocabulary).",
+          "type": "string"
+        },
+        "statement": {
+          "description": "The claim text.",
+          "type": "string"
+        },
+        "subject_id": {
+          "description": "Subject the claim is about.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "proposition_kind",
+        "statement",
+        "subject_id"
+      ],
+      "type": "object"
+    },
+    "HandcalcRequiredEvidence": {
+      "description": "What the caller declares counts as \"closed\".",
+      "properties": {
+        "comparison_relations": {
+          "default": [],
+          "description": "Relations that must be compared.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "counterfactual_required": {
+          "default": false,
+          "description": "Whether a counterfactual observation is required.",
+          "type": "boolean"
+        },
+        "independent_verifier_required": {
+          "default": false,
+          "description": "Whether an independent verifier is required.",
+          "type": "boolean"
+        },
+        "negative_cases_required": {
+          "default": false,
+          "description": "Whether negative cases are required.",
+          "type": "boolean"
+        },
+        "observation_kinds": {
+          "default": [],
+          "description": "Quantities that must be observed.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "ObligationLedger": {
+      "description": "A set of obligations.",
+      "properties": {
+        "obligations": {
+          "default": [],
+          "description": "Obligations.",
+          "items": {
+            "$ref": "#/definitions/ExplanationObligation"
+          },
+          "type": "array"
+        },
+        "schema": {
+          "description": "Schema id.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema"
+      ],
+      "type": "object"
+    },
+    "OpenName": {
+      "type": "string"
+    },
+    "RequiredEvidence": {
+      "description": "Required evidence for an obligation.",
+      "properties": {
+        "comparison_relations": {
+          "default": [],
+          "description": "Comparison relations that must be bound.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "counterfactual_required": {
+          "default": false,
+          "description": "Whether a counterfactual observation is required.",
+          "type": "boolean"
+        },
+        "independent_verifier_required": {
+          "default": false,
+          "description": "Whether an independent verifier is required.",
+          "type": "boolean"
+        },
+        "negative_cases_required": {
+          "default": false,
+          "description": "Whether negative cases are required.",
+          "type": "boolean"
+        },
+        "observation_kinds": {
+          "default": [],
+          "description": "Observation kinds that must be bound.",
+          "items": {
+            "$ref": "#/definitions/OpenName"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    }
+  },
+  "description": "Request for `handcalc.open`.",
+  "properties": {
+    "atlas_routes": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "default": {},
+      "description": "Authority name to Atlas route.",
+      "type": "object"
+    },
+    "budget": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/HandcalcBudget"
+        }
+      ],
+      "description": "Budget for the loop."
+    },
+    "claim": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/HandcalcClaim"
+        }
+      ],
+      "description": "The claim under examination."
+    },
+    "created_at": {
+      "description": "Creation timestamp.",
+      "type": "string"
+    },
+    "id": {
+      "description": "Loop id (also the directory name under the work root).",
+      "type": "string"
+    },
+    "ledger": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/ObligationLedger"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "A complete obligation ledger, when the caller already has one."
+    },
+    "meta": {
+      "additionalProperties": true,
+      "default": {},
+      "description": "Open metadata.",
+      "type": "object"
+    },
+    "required_evidence": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/HandcalcRequiredEvidence"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "What counts as closed, when the caller already knows."
+    },
+    "schema": {
+      "description": "Schema id.",
+      "type": "string"
+    },
+    "title": {
+      "description": "Optional human title.",
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "budget",
+    "claim",
+    "created_at",
+    "id",
+    "schema"
+  ],
+  "title": "HandcalcOpenRequest",
+  "type": "object"
+}

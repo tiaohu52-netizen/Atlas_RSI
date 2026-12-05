@@ -18,6 +18,7 @@ from pathlib import Path
 
 import torch
 
+from .adapters import registry
 from .contract.generated import schema_id
 from .loop_quant_mount import implementation_identity, mount_from_declaration
 from .loop_replay import cached_replay, speed_summary, timing_panel
@@ -31,7 +32,7 @@ ARM_REPORT_ACTION = "quant_deploy_arm"
 def arm_study(worker, raw, cases, protocol, emit=None):
     spec = raw["model"]
     patterns = raw.get("mount_patterns") or None
-    checkpoint_dir = Path(spec.removeprefix("hf:"))
+    checkpoint_dir = Path(registry.declared_location("hf", spec))
     declaration_path = checkpoint_dir / ".atlas-quantization.json"
     hidden_path = declaration_path.with_suffix(".json.attribution")
     if patterns:

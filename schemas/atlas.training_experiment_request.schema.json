@@ -1,0 +1,45 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "description": "Explicit request to initialize a fresh base-derived experiment.",
+  "properties": {
+    "adapter_init": {
+      "default": null,
+      "description": "Explicit fresh-adapter initialization fields, or null while deferred."
+    },
+    "base_model": {
+      "description": "Base model path.",
+      "type": "string"
+    },
+    "head_store": {
+      "description": "Experiment head-store directory.",
+      "type": "string"
+    },
+    "id": {
+      "description": "Stable experiment id.",
+      "type": "string"
+    },
+    "schema": {
+      "description": "Request schema id.",
+      "type": "string"
+    },
+    "validation": {
+      "description": "Frozen validation manifest path.",
+      "type": "string"
+    },
+    "windows": {
+      "description": "Training window manifest path.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "base_model",
+    "head_store",
+    "id",
+    "schema",
+    "validation",
+    "windows"
+  ],
+  "title": "TrainingExperimentRequest",
+  "type": "object"
+}

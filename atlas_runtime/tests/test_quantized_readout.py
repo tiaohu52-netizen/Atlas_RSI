@@ -7,6 +7,7 @@ import torch
 from atlas_runtime.group_quant import decode, encode
 from atlas_runtime.quantization_study import measure, sequence_ids
 from atlas_runtime.specimens.quantized_readout import compare, pack_codes, unpack_codes
+from atlas_runtime.specimen_obligations import run as obligation_run
 from external.executors.specimen_quantization import ChannelScaledHead, artifact, train_grid
 
 
@@ -41,7 +42,7 @@ def test_known_kl_curvature_and_readout_null_direction():
     directions = [torch.tensor([[1, 0], [sign, 0]], dtype=torch.int8) for sign in (1, -1)]
     common, opposite = [compare(x, parent, z, dict(packed=pack_codes(q, 3), scales=torch.ones(2, 1)),
                                 dict(group=2, bits=3))[0] for q in directions]
-    assert common["logit_mse"] == opposite["logit_mse"] > 0
+    assert obligation_run("quantized_readout_sign_symmetry")["status"] == "locally_closed"
     assert common["mean_kl_nats"] == common["fisher_kl_nats"] == 0
     shifts = x[..., 0].double()
     assert opposite["mean_kl_nats"] == pytest.approx(shifts.cosh().log().mean().item())

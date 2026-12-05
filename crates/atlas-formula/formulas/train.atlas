@@ -1,0 +1,29 @@
+formula train_paired_sample_size(sd_pair: scalar, mde: scalar, z_alpha: scalar, z_power: scalar) -> scalar =
+  pow((z_alpha + z_power) * sd_pair / mde, 2)
+
+formula train_sd_pair_from_sd_chapter(sd_chapter: scalar) -> scalar = sd_chapter * sqrt(2)
+
+formula train_mean<u>(x: u[]) -> u = mean(x)
+
+formula train_weighted_mean(values: scalar[], weights: scalar[]) -> scalar = sum(values .* weights) / sum(weights)
+
+formula train_variance_from_centered_ss<u>(centered_ss: u*u, n: scalar, ddof: scalar) -> u*u =
+  centered_ss / (n - ddof)
+
+formula train_effect_size(mean_delta: scalar, sd_delta: scalar) -> ratio = mean_delta / sd_delta
+
+formula train_nll_delta(baseline: nll, arm: nll) -> nll = arm - baseline
+
+formula train_nll_relative_delta(baseline: nll, arm: nll) -> ratio = (arm - baseline) / baseline
+
+formula train_positions(train_ctx: scalar, windows: scalar) -> scalar = train_ctx * windows
+
+formula train_throughput(positions: count, seconds: seconds) -> count/seconds = positions / seconds
+
+formula train_seconds_per_window(seconds: seconds, windows: count) -> seconds/count = seconds / windows
+
+formula train_share(part: scalar, total: scalar) -> ratio = part / total
+
+formula train_mean_direction<u>(human: u[,], wrong: u[,]) -> u[] = mean_axis0(wrong - human)
+
+formula train_mean_direction_matrix<u>(directions: u[,]) -> u[] = mean_axis0(directions)

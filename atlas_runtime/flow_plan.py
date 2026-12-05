@@ -160,7 +160,7 @@ def ensure_flow_binary(bin_path: str = DEFAULT_BIN, attempts: int = 3,
     for attempt in range(attempts):
         proc = subprocess.run(
             ["cargo", "build", "-p", "atlas-cli", "--locked"],
-            cwd=ROOT, capture_output=True, text=True)
+            cwd=ROOT, stdin=subprocess.PIPE, capture_output=True, text=True)
         last = proc
         if proc.returncode == 0 and os.path.isfile(path):
             return path

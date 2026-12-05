@@ -11,41 +11,58 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
+/// Trace of one controlled routing case: catalog identity, route menu, menu gap and committed selections.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, JsonSchema)]
 pub struct CooperativeCaseRecord {
     /// This consumer's evidence boundary, also when used without a live catalog replay.
     pub scope: String,
+    /// Lab case identifier this trace belongs to.
     pub case_id: String,
+    /// Condition digest of the routing case the trace was projected from.
     pub subject: String,
+    /// Catalog identity shared by every report of one panel.
     pub catalog_digest: String,
+    /// Digest of the archived cooperation report this trace projects.
     pub cooperation_report_digest: String,
     /// Canonical shared-plan receipt address (atlas_capability::receipt_digest); no route = None.
     pub execution_receipt_digest: Option<String>,
     /// Competing forecasts of the same single observation, not independent samples.
     pub routes: Vec<CooperativeRouteRecord>,
+    /// Reason the executed menu fell short of the planned routes; absent when nothing was missing.
     pub menu_gap: Option<String>,
     /// Empty for unopened dev offers; there was no committed submission on those tasks.
     pub selections: Vec<CooperativeSelectionRecord>,
 }
 
+/// One route of the frozen menu: identity, operation, receipt root and its forecast.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, JsonSchema)]
 pub struct CooperativeRouteRecord {
     /// Stable rooted DAG identity is exactly the opaque arena theory id.
     pub route_id: String,
+    /// Catalog operation that produced this route.
     pub operation: String,
     /// Local root in this case's exact merged receipt (not a theory id).
     pub root: String,
+    /// Execution status of the route as reported by the catalog.
     pub status: String,
+    /// Estimator the route declares, when it declares one.
     pub estimator: Option<String>,
+    /// Numeric forecast the route produced; absent when no eligible value exists.
     pub prediction: Option<f64>,
+    /// Reason this route carries no numeric forecast; absent when a prediction exists.
     pub gap: Option<String>,
 }
 
+/// One committed submission joined to the arena task and arm that produced it.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, JsonSchema)]
 pub struct CooperativeSelectionRecord {
+    /// Index of the arena task this submission answered.
     pub task: usize,
+    /// Binding digest of that task at commitment time.
     pub binding_digest: String,
+    /// Split of the answered task.
     pub split: Split,
+    /// Arena arm that opened the task.
     pub arm: Arm,
     /// Contains the epoch, frozen instrument, selected route/answer, dev receipt and commitment.
     pub submission: Submission,

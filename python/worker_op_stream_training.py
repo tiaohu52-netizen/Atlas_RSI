@@ -3,8 +3,14 @@ from worker_contracts import typed_output
 from worker_protocol import schema_id
 
 SCHEMA = schema_id("stream_training_step")
+operation_description = "按调用方给的训练数据与参数，在常驻模型上跑一步加权 SGD 方向与可逆的候选测量，并按需提交这次更新。"
+operation_when_not = "objective.kind 必须是已安装的 atlas.training_objectives 条目，缺了会回 needs_backend；提交后若执行图失效会抛 ParameterEditRestoreError；本 worker 本不驻留且这步没提交时会把模型卸掉；它只做一步训练，不负责多步编排。"
+
 operation_effect = "mutate"
 operation_ports = {"output": SCHEMA}
+operation_goals = [
+   "在常驻模型上按调用方指令做训练测量或更新", "流式训练步骤", "caller directed training measurement or update on a resident model",
+   "stream training step with committed flag", "流式训练测量与更新"]
 operation_request = {"output_contract": SCHEMA}
 operation_required = ["model", "train", "parameters"]
 

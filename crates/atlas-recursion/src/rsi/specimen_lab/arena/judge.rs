@@ -10,9 +10,13 @@ use super::super::surface::Answer;
 /// particular, gaining one old-set task cannot buy back the loss of a different old hit.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct PairedScore {
+    /// Tasks correct before and after.
     pub both_hit: usize,
+    /// Tasks wrong before and correct after.
     pub gained: usize,
+    /// Tasks correct before and wrong after.
     pub lost: usize,
+    /// Tasks wrong before and after.
     pub both_missed: usize,
 }
 
@@ -26,6 +30,7 @@ impl PairedScore {
         }
     }
 
+    /// Classify the reference side's regression past from these transition counts.
     pub fn old_capability(&self) -> OldCapability {
         if self.lost != 0 {
             OldCapability::LostOldHits
@@ -39,12 +44,17 @@ impl PairedScore {
     }
 }
 
+/// Regression outcome class of the reference checkpoint on the paired tasks.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
 pub enum OldCapability {
+    /// No regression task was scored.
     NoRegressionTasks,
+    /// No task was an old hit, so the reference side has no positive baseline to retain.
     NoPositiveBaseline,
+    /// Every old hit stayed correct in the candidate side.
     RetainedAllOldHits,
+    /// At least one old hit became wrong in the candidate side.
     LostOldHits,
 }
 

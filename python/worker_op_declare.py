@@ -19,10 +19,16 @@ from worker_receipts import ExecutionCost
 
 #: 声明里的数值都是整数计数 ⇒ 收据的 dtype 说的是**读数**类型，不是模型权重类型。
 _READING_DTYPE = "int64"
+operation_description = "读出模型自述的整数字段（参数量、层数、词表等）与角色计数，作为 L1 计数事实交出。"
+operation_when_not = "它只交计数、不做派生比例或折算；适配器没有类型化的 model manifest 时会报 needs_backend，模型自述里没有可编码量时直接报错。"
+
 operation_effect = "read"
 operation_required = ["model"]
 _MODEL_MANIFEST_SCHEMA = artifact_id("model_manifest", 1)
 operation_ports = {"inputs": {}, "output": _MODEL_MANIFEST_SCHEMA}
+operation_goals = [
+   "读出模型自述的计数事实与 manifest", "模型自述声明", "declare the model manifest with countable facts",
+   "read model self description counts as L1 facts", "模型自述计数"]
 operation_request = {"output_contract": _MODEL_MANIFEST_SCHEMA}
 
 

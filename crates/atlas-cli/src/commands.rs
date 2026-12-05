@@ -52,7 +52,7 @@ fn emit_consumed(values: &[Value], pretty: bool) {
     println!("{}", rendered.unwrap_or_default());
 }
 
-fn python_module(root: &Path, module: &str, program: &str) -> Result<Command, Fault> {
+pub(crate) fn python_module(root: &Path, module: &str, program: &str) -> Result<Command, Fault> {
     let package = root.join("atlas_runtime");
     for path in [package.join("__init__.py"), package.join(format!("{module}.py"))] {
         if !path.is_file() {
@@ -424,21 +424,20 @@ pub(crate) fn cmd_check(argv: &[String]) -> Result<(), Fault> {
         );
     } else {
         for entry in &report.checks {
-            println!("[{}] {}", if entry.ok { "ok" } else { "fail" }, entry.name);
+            println!("[{}] {}", atlas_check::entry_label(entry), entry.name);
             for detail in &entry.details {
                 println!("       {detail}");
             }
         }
         println!(
             "[{}] {} 项检查（产物种类 {kind}）",
-            if report.ok { "ok" } else { "fail" },
+            atlas_check::report_label(&report),
             report.checks.len()
         );
     }
 
     if !report.ok {
-        let failed = report.checks.iter().filter(|entry| !entry.ok).count();
-        return Err(Fault::Runtime(format!("{failed} 项检查未通过")));
+        return Err(Fault::Runtime(atlas_check::failure_message(&report)));
     }
     Ok(())
 }
@@ -450,7 +449,7 @@ fn print_bundle_report(report: &atlas_check::BundleReport) {
         for check in &entry.report.checks {
             println!(
                 "[{}] 产物[{}] {}",
-                if check.ok { "ok" } else { "fail" },
+                atlas_check::entry_label(check),
                 entry.index,
                 check.name
             );
@@ -623,6 +622,18 @@ pub(crate) fn open_store(root: Option<&str>) -> Result<Store, Fault> {
     Store::open(&root).map_err(|err| Fault::Runtime(format!("打开 store {root} 失败：{err}")))
 }
 
+/// JSON 值的形状名（报错时点名用，不猜）。
+pub(crate) fn json_kind(value: &Value) -> &'static str {
+    match value {
+        Value::Null => "null",
+        Value::Bool(_) => "布尔",
+        Value::Number(_) => "数字",
+        Value::String(_) => "字符串",
+        Value::Array(_) => "数组",
+        Value::Object(_) => "对象",
+    }
+}
+
 /// 存一个文件。
 ///
 /// **为什么按契约类型解而不是手剥 JSON**：协议响应行是 `{"bundle": {...}}` **单层**
@@ -693,8 +704,10 @@ fn store_ls(store: &Store, snapshot: Option<&str>) -> Result<(), Fault> {
             }
         }
         Some(id) => {
+            // 清单按 schema 决定迁移路径（PROTOCOL §2）：v1 的键数组先迁移成
+            // {key: digest} 映射；形状仍对不上就点名报错，不当成「没有量」。
             let manifest = store
-                .read_manifest_json(id)
+                .read_manifest_migrated(id)
                 .map_err(|err| Fault::Runtime(format!("读快照 {id} 失败：{err}")))?;
             match manifest.get("bundles") {
                 Some(Value::Object(map)) => {
@@ -702,12 +715,17 @@ fn store_ls(store: &Store, snapshot: Option<&str>) -> Result<(), Fault> {
                         println!("{key}\t{}", digest.as_str().unwrap_or(""));
                     }
                 }
-                Some(Value::Array(items)) => {
-                    for item in items {
-                        println!("{}", item.as_str().unwrap_or(""));
-                    }
+                Some(other) => {
+                    return Err(Fault::Runtime(format!(
+                        "快照 {id} 的清单 bundles 不是 {{key: digest}} 映射（实际是 {}）⇒ 格式版本与形状不符",
+                        json_kind(other)
+                    )));
                 }
-                _ => println!("(快照 {id} 里没有 bundles 字段)"),
+                None => {
+                    return Err(Fault::Runtime(format!(
+                        "快照 {id} 的清单没有 bundles 字段 ⇒ 格式版本与形状不符"
+                    )));
+                }
             }
         }
     }

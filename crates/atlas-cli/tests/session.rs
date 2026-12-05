@@ -37,6 +37,8 @@ fn session_open_append_show_round_trip_and_checks() {
         "sha256:deadbeef",
         "--evidence",
         "e1,e2",
+        "--status",
+        "ok",
         "--out",
         &appended_arg,
     ]);

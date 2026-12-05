@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
+WORK = Path(os.environ["ATLAS_WORK"]) if os.environ.get("ATLAS_WORK") else None
+ARTIFACT = (WORK / "graded-architectures-20261125" / "models" / "graded.artifact") if WORK else None
 for extra in (ROOT, ROOT / "python"):
     if str(extra) not in sys.path:
         sys.path.insert(0, str(extra))
@@ -94,9 +97,9 @@ def test_specimen_operator_typed_contract_and_store_persistence(tmp_path: Path, 
 
 
 def test_continuous_equivalence_worker_on_graded_artifact(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    artifact = ROOT / "work" / "graded-architectures-20261125" / "models" / "graded.artifact"
-    if not artifact.exists():
-        pytest.skip("graded artifact not present")
+    if ARTIFACT is None or not ARTIFACT.is_file():
+        pytest.skip("graded artifact not supplied via ATLAS_WORK: %s" % (ARTIFACT,))
+    artifact = ARTIFACT
 
     import worker_op_continuous_equivalence as mod
 

@@ -4,8 +4,14 @@ import time
 
 from atlas_runtime.contract.generated import schema_id
 
+operation_description = "用每一条可用的缩短循环计划测开发样例，交出每案每臂的读数、模型身份与用例摘要。"
+operation_when_not = "只接受 fit 与 validation 两种 split 的开发样例，审计样例要留给 loop_audit；它只采集读数，不拟合策略。"
+
 operation_effect = "read"
 operation_ports = {"output": schema_id("loop_capture")}
+operation_goals = [
+   "用所有可用的缩短循环计划测开发样例", "循环采集读数", "measure development cases with every shortened loop plan",
+   "loop capture observations per available plan", "循环计划采集读数"]
 operation_required = ["model", "cases", "compile_measured_helper"]
 
 

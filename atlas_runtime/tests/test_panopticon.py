@@ -10,17 +10,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
 from examples.study_panopticon import corner_specimen, delta_operator, mobius, shapley_sobol
 
 
-def test_mobius_inverts_subset_sum_exactly():
-    values = {mask: tuple(Fraction(mask + j, 7) for j in range(3)) for mask in range(16)}
-    coefficients = mobius(values)
-    for mask in range(16):
-        recomposed = [Fraction(0)] * 3
-        for term, row in coefficients.items():
-            if term & mask == term:
-                recomposed = [a + b for a, b in zip(recomposed, row)]
-        assert tuple(recomposed) == values[mask]
-
-
 def test_mobius_zero_along_invariant_axis():
     base = {mask: (Fraction(mask % 5),) for mask in range(8)}
     values = {mask: base[mask & 0b0111] for mask in range(16)}

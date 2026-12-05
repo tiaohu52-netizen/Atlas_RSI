@@ -26,6 +26,9 @@ from worker_contracts import specimen_done
 from worker_protocol import schema_id as protocol_schema_id
 
 _REPORT_SCHEMA = protocol_schema_id("specimen_operator_report")
+operation_description = "在虚构模型上做三类认识论校准：RSI 接受与否决规则的误收误拒率、干预效应与初始化混淆的分解，以及 Atlas 内建公式在样本读数上的原生求值。"
+operation_when_not = "三个动作互不相通：公式求值要调本机的原生 atlas 可执行文件，跑不起来会回 AtlasFormulaEvalFailure；RSI 校准的伤害标签由生成模型独立给出，不用被测规则自证；它只对虚构样本有效。"
+
 operation_effect = "pure"
 operation_readout = False
 operation_ports = {"inputs": {}, "output": _REPORT_SCHEMA}

@@ -1,6 +1,7 @@
 """Pre-target scalars measured from the parent causal state and a mapped vocabulary-row direction."""
 import math
 
+import numpy as np
 import torch
 import torch.nn.functional as F
 
@@ -14,6 +15,36 @@ FEATURES = (
     "trajectory.entropy_change", "trajectory.confidence_change", "trajectory.direction_cosine_distance",
     "trajectory.last_observed_surprisal", "trajectory.last_observed_direction_advantage",
 )
+
+DIRECTION_FEATURE="trajectory.direction_cosine_distance"
+DIRECTION_INDEX=FEATURES.index(DIRECTION_FEATURE)
+# A projected direction must carry this share of its attainable magnitude before its angle is a reading.
+DIRECTION_RESOLUTION=1e-3
+# An undetermined direction carries this named state instead of a reading. It lies outside the physical
+# range [0,2] of the feature, so no consumer can read it as a measured angle.
+DIRECTION_UNDETERMINED=-1.
+# Why an undetermined direction carries no reading: the geometry did not decide the angle.
+DIRECTION_UNDETERMINED_REASON=("the projected direction stayed below the resolution floor or spans a single "
+                                "vocabulary coordinate, so no direction angle was measured")
+
+
+def undetermined_direction(values,names=FEATURES):
+    """Locate the readings that carry the named undetermined direction state.
+
+    One column, one marker, one decision: every consumer reads the same rows through this
+    entry point, so a reading that is a named state here is never a finite reading there.
+    """
+    names=list(names)
+    x=np.asarray(values,dtype=np.float64)
+    if x.ndim==1:
+        x=x.reshape(1,-1)
+    mask=np.zeros(x.shape[0],dtype=bool)
+    if DIRECTION_FEATURE in names:
+        column=names.index(DIRECTION_FEATURE)
+        if column<x.shape[1]:
+            mask=x[:,column]==DIRECTION_UNDETERMINED
+    return dict(mask=mask,readings=int(np.count_nonzero(mask)),feature=DIRECTION_FEATURE,
+                marker=DIRECTION_UNDETERMINED,reason=DIRECTION_UNDETERMINED_REASON)
 
 
 def padded_prefix(ids, block, maximum=None, fill_token=0):
@@ -115,6 +146,11 @@ def collect(h, head, input_ids, targets, rows, delta, *, seq_block,vocab_block,w
         y=x.float()
         # The candidate's *stored* byte differences supply a sparse function on this parent state.
         direct=y@delta.T
+        # The angle between two projected directions is a reading only when the geometry decides it.
+        # The share is measured in float64 so that the decision cannot follow the rounding of the
+        # float32 product that carries the reading itself.
+        scale=y.double().norm(dim=-1)*delta.double().norm()
+        rho=(y.double()@delta.double().T).norm(dim=-1)/scale.clamp_min(1e-300)
         restricted=F.linear(x,ws,bs).double()-lse[:,None]
         ps=restricted.exp()
         mass=ps.sum(-1).clamp(0.,1.)
@@ -129,6 +165,7 @@ def collect(h, head, input_ids, targets, rows, delta, *, seq_block,vocab_block,w
             initial=current[:1] if last is None else last[index]
             return torch.cat((initial,current[:-1]),0)
         old_h=lag(y,0);old_direct=lag(direct,1);old_z=lag(lse,2)
+        old_rho=lag(rho,7)
         ids=input_ids[start:start+len(x)]
         prev_target=(old_h*head.weight[ids].float()).sum(-1).double()
         if head.bias is not None:prev_target+=head.bias[ids].double()
@@ -136,15 +173,24 @@ def collect(h, head, input_ids, targets, rows, delta, *, seq_block,vocab_block,w
         prev_gain=(old_direct*(ids[:,None]==rows[None,:])).sum(-1)-lag(first,3)
         if last is None:
             surprise[0]=0.;prev_gain[0]=0.
+        # One vocabulary coordinate leaves no direction geometry, and a projection below the
+        # resolution floor leaves no angle. Either way the reading is undetermined, not a number.
+        resolved=(rho>=DIRECTION_RESOLUTION)&(old_rho>=DIRECTION_RESOLUTION)
+        if direct.shape[1]<2:
+            resolved=torch.zeros_like(resolved)
+        direction=1-_cos(direct,old_direct)
+        if not bool(resolved.all()):
+            direction=torch.where(resolved,direction,torch.full_like(direction,DIRECTION_UNDETERMINED))
         values=(y.abs().mean(-1)*math.sqrt(y.shape[-1])/norm,y.abs().amax(-1)/norm,
                 _cos(y,delta.mean(0,keepdim=True)),ent,top[:,0],top[:,0]-top[:,1],mass,first,
                 variance.sqrt(),top_shift,kl,1-_cos(y,old_h),norm.log()-lag(norm,4).log(),
-                ent-lag(ent,5),top[:,0]-lag(top[:,0],6),1-_cos(direct,old_direct),surprise,prev_gain)
+                ent-lag(ent,5),top[:,0]-lag(top[:,0],6),direction,surprise,prev_gain)
         if last is None:
-            values[11][0]=0.;values[15][0]=0.
+            values[11][0]=0.
+            if bool(resolved[0]):values[15][0]=0.
         result=torch.stack(values,-1)
         if not torch.isfinite(result).all():
             raise ValueError("nonfinite state feature")
         measurements.append(result.float().cpu())
-        last=[t[-1:].clone() for t in (y,direct,lse,first,norm,ent,top[:,0])]
+        last=[t[-1:].clone() for t in (y,direct,lse,first,norm,ent,top[:,0],rho)]
     return torch.cat(losses).numpy() if losses else None,torch.cat(measurements).numpy() if measurements else None

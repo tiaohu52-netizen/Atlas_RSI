@@ -54,10 +54,10 @@ Windows 发行目录附带一份可执行的准备程序与研究用例。将 Ti
 
 上述简写适用于保存的 `kind:"live"` 任务步骤。单次 `atlas agent live` / `atlas_live` 请求填写实际补丁对象。零字节预算、损坏字节、错误父链、重复重放、权重别名和过期 token 边界都会返回具体原因。
 
-## 执行条件和加速范围
+## 可写权重范围与指标口径
 
-当前可写后端处理有真实、连续、浮点矩阵权重的普通 Torch 线性层。共享或绑定权重、量化存储、分片或具有自定义 forward 语义的算子需要提供可验证的地址和执行适配器。全局指标覆盖调用方声明的样本总体，极小研究面板不提供总体性能保证。
+当前可写后端处理有真实、连续、浮点矩阵权重的普通 Torch 线性层。共享或绑定权重、量化存储、分片或具有自定义 forward 语义的算子需要提供可验证的地址和执行适配器。全局指标覆盖调用方声明的样本总体。
 
-本轮复用前缀与父态评估、限制局部梯度维数、复用相同区域的候选块。在通用驻留后端上，采用新的权重后会重算当前前缀。进一步复用某层的 KV 需要证明该缓存的所有上游依赖都未改变，并有足够中间状态重建受影响分支。只读头、绑词嵌入和任意内部层的情形须分别验证。
+本轮复用前缀与父态评估、限制局部梯度维数、复用相同区域的候选块。在通用驻留后端上，采用新的权重后会重算当前前缀。进一步复用某层的 KV 需要证明该缓存的所有上游依赖都未改变，并有足够中间状态重建受影响分支。
 
-保护子空间的构造可对照 AlphaEdit；多低秩分支的 GPU 批处理可对照 Punica。论文的吞吐量不是 Atlas 的实测倍率。[AlphaEdit](https://openreview.net/pdf/603d5074d070d2a044477e975703809626e3557e.pdf) · [Punica](https://proceedings.mlsys.org/paper_files/paper/2024/hash/054de805fcceb78a201f5e9d53c85908-Abstract-Conference.html)
+保护子空间的构造可对照 AlphaEdit；多低秩分支的 GPU 批处理可对照 Punica。[AlphaEdit](https://openreview.net/pdf/603d5074d070d2a044477e975703809626e3557e.pdf) · [Punica](https://proceedings.mlsys.org/paper_files/paper/2024/hash/054de805fcceb78a201f5e9d53c85908-Abstract-Conference.html)

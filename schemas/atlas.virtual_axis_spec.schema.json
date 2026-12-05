@@ -3,12 +3,29 @@
   "definitions": {
     "VirtualAxisKind": {
       "description": "虚构模型可主动探索的编辑轴类型。",
-      "enum": [
-        "enum",
-        "numeric",
-        "boolean"
-      ],
-      "type": "string"
+      "oneOf": [
+        {
+          "description": "枚举轴：候选值是有限字符串集合。",
+          "enum": [
+            "enum"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "数值轴：候选值是该轴数值的扰动。",
+          "enum": [
+            "numeric"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "布尔轴：候选值是开与关两态。",
+          "enum": [
+            "boolean"
+          ],
+          "type": "string"
+        }
+      ]
     }
   },
   "description": "一条声明式可编辑轴描述。",

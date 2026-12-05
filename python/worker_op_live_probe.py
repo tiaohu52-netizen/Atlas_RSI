@@ -8,6 +8,9 @@ from worker_contracts import specimen_done
 from worker_protocol import schema_id
 
 _REPORT_SCHEMA = schema_id("specimen_operator_report")
+operation_description = "在常驻会话或调用方张量上跑论文标定的诊断探针与 Diff-Certification，给出机制卡与精度等级。"
+operation_when_not = "leace_audit 要 H 与 Z，rome_propose 要 W/K_preserve/k_star/v_target，outlier_int8_audit 要 X 与 W，hybrid_margin_probe 要 prompt_tokens 与 eps，diff_certify 要 layers_before/layers_after 或 w_before/w_after；缺张量就报错。"
+
 operation_effect = "pure"
 operation_readout = False
 operation_ports = {"inputs": {}, "output": _REPORT_SCHEMA}

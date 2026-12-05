@@ -2,8 +2,14 @@
 from copy import deepcopy
 from worker_op_compute_sequence import _get,_parts,_index
 
+operation_description = "把独立步骤结果的投影按 JSON 指针填进调用方声明的模板位置，产出类型化值。"
+operation_when_not = "它是纯组装、不跑模型：没有现成的独立结果可投影时不要用；目标位置重叠、指向已有非空值或与声明的 schema 冲突都会报错。"
+
 operation_effect="pure"
 operation_required=["schema","template","fields"]
+operation_goals = [
+   "把独立步骤结果的投影填进声明的 JSON 位置", "按模板组装类型化结果值", "assemble a typed value from step result projections",
+   "fill declared JSON template locations from independent step outputs", "模板位置组装"]
 operation_port_gap="The caller declares the output schema and dynamically names the inputs bound to template locations."
 
 

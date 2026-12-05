@@ -11,7 +11,6 @@ the measurement chain itself — a quantity neither side can produce alone.
 Nothing here is Atlas code and no Atlas component imports it; it is constructor-side equipment.
 """
 
-import json
 
 import torch
 from mpmath import mp, mpf, exp, erf, sqrt
@@ -253,15 +252,3 @@ def validate(artifact_path, probes, dps=40):
             gap = max(abs(a - b) for row_a, row_b in zip(measured, reference) for a, b in zip(row_a, row_b))
             rows.append(dict(tokens=list(tokens), knobs=list(knobs), max_abs_gap=gap))
     return rows
-
-
-if __name__ == "__main__":
-    import sys
-    import time
-    artifact = sys.argv[1] if len(sys.argv) > 1 else "work/graded-architectures-20261125/models/graded_trained_300.artifact"
-    sample = [([5, 11, 23, 7], [0.0, 0.0, 0.0, 0.0]), ([5, 11, 23, 7], [1.0, 1.0, 1.0, 1.0]),
-              ([31, 0, 16, 3], [0.37, 0.61, 0.5, 0.22]), ([2, 9, 14, 28], [1.0, 0.0, 0.5, 1.0])]
-    started = time.time()
-    report = validate(artifact, sample)
-    print(json.dumps(dict(elapsed_s=round(time.time() - started, 2), probes=len(sample),
-                          worst=max(r["max_abs_gap"] for r in report), rows=report), indent=2))

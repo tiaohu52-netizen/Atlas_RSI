@@ -177,8 +177,12 @@ def select(request):
         scores[name] = dict(candidate=name, nominal_loss=_json_number(nominal_losses[name]),
                             worst_regret=_json_number(gap), witness=witness)
 
-    def nominal_key(a):
-        return nominal_losses[a], costs.get(a, 0), a
+    if costs:
+        def nominal_key(a):
+            return nominal_losses[a], costs[a], a
+    else:
+        def nominal_key(a):
+            return nominal_losses[a], a
 
     mean_choice = min(eligible, key=nominal_key)
     robust_choice = min(eligible, key=lambda a: (worst_regrets[a], nominal_key(a)))

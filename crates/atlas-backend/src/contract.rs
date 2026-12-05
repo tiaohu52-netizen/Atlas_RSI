@@ -240,6 +240,7 @@ pub struct BackendCapability {
     #[serde(default)]
     pub protocol: ComponentProtocol,
 
+    /// 该能力计算的量名（开放词表），与通路、单位一起界定这条后端能力的覆盖范围。
     pub quantity: String,
     /// 能计算该量的通路；空 = 不限。
     #[serde(default)]

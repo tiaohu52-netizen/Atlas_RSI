@@ -124,6 +124,50 @@ def layer_index(pid: str) -> int:
     return 1 << 30
 
 
+# --------------------------------------------------------------------------- 声明式入参
+def required_text(payload: Dict[str, Any], key: str, why: str) -> str:
+    """必须显式给出的字符串入参：缺了或空白就点名拒绝（PY-6：不补默认值）。"""
+    value = payload.get(key)
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError("%s 必须显式给出（%s）；本操作不回落任何本机默认路径或默认值" % (key, why))
+    return value.strip()
+
+
+def required_list(payload: Dict[str, Any], key: str, why: str) -> List[Any]:
+    """必须显式给出的非空数组入参。"""
+    value = payload.get(key)
+    if not isinstance(value, (list, tuple)) or not value:
+        raise ValueError("%s 必须显式给出非空数组（%s）" % (key, why))
+    return list(value)
+
+
+def required_int(payload: Dict[str, Any], key: str, why: str) -> int:
+    """必须显式给出的整数入参（布尔、浮点、字符串一律拒绝：不猜）。"""
+    value = payload.get(key)
+    if isinstance(value, bool) or not isinstance(value, int):
+        raise ValueError("%s 必须显式给出整数（%s），收到 %r" % (key, why, value))
+    return int(value)
+
+
+def required_number(payload: Dict[str, Any], key: str, why: str) -> float:
+    """必须显式给出的有限数值入参。"""
+    value = payload.get(key)
+    if value is None:
+        raise ValueError("%s 必须显式给出有限数值（%s）" % (key, why))
+    return finite_number(value, key)
+
+
+def required_device(payload: Dict[str, Any], key: str = "device") -> str:
+    """执行设备必须由请求点名：不猜 cuda，也不把 cpu 悄悄当成 cuda。"""
+    device = required_text(payload, key, "cpu / cuda / cuda:N")
+    if device != "cpu" and not device.startswith("cuda"):
+        raise ValueError("%s=%r 不是可执行设备名（cpu / cuda / cuda:N）" % (key, device))
+    if device.startswith("cuda"):
+        import torch
+        if not torch.cuda.is_available():
+            raise ValueError("%s=%s 不可用：torch 报告本进程没有 CUDA 设备" % (key, device))
+    return device
+
 # --------------------------------------------------------------------------- op=measure 计划
 def load_measure_plan(req: Dict[str, Any]) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]], str]:
     """从请求里取测量计划 ⇒ (计划项, 被预算截掉的项, 来源说明)。

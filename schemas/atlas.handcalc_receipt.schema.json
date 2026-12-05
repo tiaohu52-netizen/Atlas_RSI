@@ -1,0 +1,87 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "One action receipt.",
+  "properties": {
+    "action": {
+      "description": "One of the receipt actions.",
+      "type": "string"
+    },
+    "at": {
+      "description": "When the action happened.",
+      "type": "string"
+    },
+    "digest": {
+      "description": "Digest of every other field of this receipt.",
+      "type": "string"
+    },
+    "edges_after": {
+      "default": [],
+      "description": "Edge ids after the action.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "edges_before": {
+      "default": [],
+      "description": "Edge ids before the action.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "inputs_digest": {
+      "description": "Digest of the action inputs.",
+      "type": "string"
+    },
+    "loop_id": {
+      "description": "Loop the receipt belongs to.",
+      "type": "string"
+    },
+    "note": {
+      "description": "Free-form note (a closure receipt states that closure is local).",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "outputs_digest": {
+      "description": "Digest of the action outputs.",
+      "type": "string"
+    },
+    "prev_digest": {
+      "description": "Digest of the previous receipt.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "Schema id.",
+      "type": "string"
+    },
+    "seq": {
+      "description": "Receipt sequence number, starting at 0.",
+      "format": "uint64",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "status_after": {
+      "description": "Loop status after the action.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "action",
+    "at",
+    "digest",
+    "inputs_digest",
+    "loop_id",
+    "outputs_digest",
+    "schema",
+    "seq",
+    "status_after"
+  ],
+  "title": "HandcalcReceipt",
+  "type": "object"
+}

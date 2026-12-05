@@ -15,6 +15,9 @@
   V10 呈现/问答：判决能渲染成带口径的报告；问题能路由到判据；无匹配时不编答案
 
 零 GPU（V8/V9 若真实 snapshot 已存在则只读文件，不跑前向）。
+
+证据目录取 ``ATLAS_WORK/runtime_snapshots``：`work/` 不入索引，干净 checkout 里没有它。
+退出码：0 = 断言全过且证据齐全；1 = 断言失败；3 = 有断言依赖但未供给的证据。
 """
 import json
 import os
@@ -37,7 +40,28 @@ from atlas_runtime.synth import dense_toy, moe_toy                         # noq
 
 FAILED = []
 RUNTIME = os.path.join(ROOT, "atlas_runtime")
-SNAP_ROOT = os.path.join(ROOT, "work", "runtime_snapshots")
+WORK = os.environ.get("ATLAS_WORK")
+SNAP_ROOT = os.path.join(WORK, "runtime_snapshots") if WORK else ""
+EVIDENCE_ABSENT = []
+
+
+def evidence_verdict(failed, evidence_absent):
+    '''退出码裁定：断言失败 = 1 优先；否则证据未供给 = 3；两者皆无 = 0。
+
+    3 与 1 分开，是为了让「证据没跑」与「断言不成立」在 CI 里可区分：
+    两者都不是通过，但修法不同。
+    '''
+    if failed:
+        return 1
+    if evidence_absent:
+        return 3
+    return 0
+
+
+def absent(what):
+    '''未供给的证据必须出现在退出码里，不能折进 ALL PASS。'''
+    EVIDENCE_ABSENT.append(what)
+    print("  EVIDENCE_ABSENT  " + what)
 
 
 def chk(name, cond, detail=""):
@@ -167,7 +191,7 @@ def main():
                 chk("语料 %s：训练口径与泛化口径**分开报**（scope 不同）" % nm,
                     (jt.caliber or {}).get("scope") == "train", str(jt.caliber))
     else:
-        print("  SKIP  真实语料 snapshot 尚未产出")
+        absent("runtime_snapshots/corpus_final3/manifest.json")
 
     # ---- V7b 表槽必须**真能影响模型**（不只是声明） ----
     try:
@@ -249,6 +273,7 @@ def main():
         for n in names:
             rm = os.path.join(SNAP_ROOT, n, "run_meta.json")
             if not os.path.exists(rm):
+                absent("runtime_snapshots/%s/run_meta.json" % n)
                 continue
             try:
                 meta = json.load(open(rm, encoding="utf-8"))
@@ -265,7 +290,9 @@ def main():
             chk("判据代码自产出快照到判决时刻未变（%s，sha256）" % n, same,
                 "recorded=%s current=%s" % (rec, cur))
     else:
-        print("  SKIP  真实 snapshot 尚未产出（found=%d）" % len(snaps))
+        for nm in ("base", "s2000"):
+            if nm not in snaps:
+                absent("runtime_snapshots/%s/manifest.json" % nm)
 
     print()
     print("=" * 96)
@@ -296,9 +323,14 @@ def main():
         print("验收 RESULT: FAIL %d" % len(FAILED))
         for f in FAILED:
             print("   - " + f)
-        return 1
-    print("验收 RESULT: ALL PASS")
-    return 0
+    if EVIDENCE_ABSENT:
+        print("验收 RESULT: EVIDENCE_ABSENT %d（未供给的证据不计入通过）" % len(EVIDENCE_ABSENT))
+        for e in EVIDENCE_ABSENT:
+            print("   - " + e)
+    code = evidence_verdict(FAILED, EVIDENCE_ABSENT)
+    if code == 0:
+        print("验收 RESULT: ALL PASS")
+    return code
 
 
 if __name__ == "__main__":

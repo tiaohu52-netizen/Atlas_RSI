@@ -15,6 +15,26 @@ def _bundled_names():
     return {entry.name for entry in iter_modules(__path__) if not entry.name.startswith("_")}
 
 
+def _declaration_value(node):
+    """Read a declared value without importing the implementation.
+
+    output_schema = schema_id("partition_odds") is a call, not a literal, so the
+    generated contract table resolves it; dropping it would report the projection
+    as having no output schema at all.
+    """
+    try:
+        return ast.literal_eval(node)
+    except (ValueError, TypeError):
+        pass
+    if (isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+            and node.func.id == "schema_id" and len(node.args) == 1
+            and isinstance(node.args[0], ast.Constant)
+            and isinstance(node.args[0].value, str)):
+        from ..contract.generated import schema_id
+        return schema_id(node.args[0].value)
+    raise ValueError("declaration value is neither a literal nor a schema_id call")
+
+
 def _source_metadata(module):
     spec = find_spec(module)
     source_reader = getattr(spec.loader, "get_source", None) if spec else None
@@ -28,7 +48,7 @@ def _source_metadata(module):
         for target in statement.targets:
             if isinstance(target, ast.Name) and target.id in ("output_schema", "projection_metadata"):
                 try:
-                    fields[target.id] = ast.literal_eval(statement.value)
+                    fields[target.id] = _declaration_value(statement.value)
                 except (ValueError, TypeError):
                     pass
     metadata = fields.get("projection_metadata", {})

@@ -29,7 +29,7 @@ def routes(loaded,req,device):
         for key in ("prefix_shape","sequence_block","vocab_block","padding_id"):
             if key in bank and bank[key].item()!=req.get(key,{"prefix_shape":"document","padding_id":0}.get(key)):
                 raise ValueError("route measurement must match the bank numerical shape "+key)
-    aa,ab=(leaves(p,names,x) for p in req["contrast"])
+    aa,ab=(leaves(p,names,x,"route contrast") for p in req["contrast"])
     if any(p["amplitudes"]!=levels for p in req["contrast"]):raise ValueError("different physical dose grids")
     ix={d:i for i,d in enumerate(all_ids)}
     docs=list(req["documents"])

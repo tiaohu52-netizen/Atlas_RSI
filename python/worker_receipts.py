@@ -145,3 +145,47 @@ def not_executed_line(arm_label: str, hits: int, where: str) -> Dict[str, Any]:
         "where": where,
         "hint": "命中 0 的臂不能拿未改写的读数冒充改写结果（PY-9；原 InterventionNoop 纪律的推广）",
     }}
+
+
+
+#: done 行没有读数时用的状态词（与运行时的 result status 词表同源：
+#: ``atlas_runtime.compute_providers.contract.RESULT_STATUSES``）。
+DONE_STATUS_UNDETERMINED = "undetermined"
+
+
+def done_status(payload: Dict[str, Any]) -> Optional[str]:
+    """done 行的**诚实状态**：没跑出读数不许与真实测量混淆。
+
+    优先级：
+      1. op 自己声明的状态（写在输出值里）—— op 知道它到底测没测；
+      2. ``n_forward == 0`` 且**没有任何输出** ⇒ ``undetermined``（跑完了但一个读数
+         也没有）。
+
+    其余情形**不写**状态：不是每个 op 都在做测量，硬塞一个词只会把没测的东西说成测过。
+    """
+    declared = payload.get("status")
+    if isinstance(declared, str) and declared.strip():
+        return declared
+    output = payload.get("output")
+    value = output.get("value") if isinstance(output, dict) else None
+    if isinstance(value, dict):
+        status = value.get("status")
+        if isinstance(status, str) and status.strip():
+            return status
+    if payload.get("n_forward") == 0 and not payload.get("output"):
+        return DONE_STATUS_UNDETERMINED
+    return None
+
+
+def with_done_status(row: Dict[str, Any]) -> Dict[str, Any]:
+    """给 done 行补上诚实状态；不是 done 行就原样返回。"""
+    payload = row.get("done")
+    if not isinstance(payload, dict):
+        return row
+    status = done_status(payload)
+    if status is None:
+        return row
+    out = dict(row)
+    out["done"] = dict(payload)
+    out["done"]["status"] = status
+    return out

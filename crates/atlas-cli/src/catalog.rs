@@ -118,10 +118,21 @@ fn run_native_group(group: &str, argv: &[String]) -> Result<serde_json::Value, S
     const CAP: usize = 1 << 20;
     const MAX_DEPTH: u32 = 4;
     const TIMEOUT: Duration = Duration::from_secs(120);
-    let depth = std::env::var("ATLAS_NATIVE_DEPTH")
-        .ok()
-        .and_then(|value| value.parse::<u32>().ok())
-        .unwrap_or(0);
+    // Nested native groups are counted by this process itself: the variable is absent
+    // when the group is not nested, which is a real state and not an unknown one. A
+    // value that is present but unreadable would silently restart the nesting count
+    // and switch the guard off, so it is reported instead of being folded to 0.
+    let depth = match std::env::var("ATLAS_NATIVE_DEPTH") {
+        Ok(raw) => raw.trim().parse::<u32>().map_err(|error| {
+            format!(
+                "ATLAS_NATIVE_DEPTH={raw:?} 不是合法的嵌套层数（无法判定是否超过 {MAX_DEPTH} 层）：{error}"
+            )
+        })?,
+        Err(std::env::VarError::NotPresent) => 0,
+        Err(std::env::VarError::NotUnicode(_)) => {
+            return Err("ATLAS_NATIVE_DEPTH 不是合法文本（无法判定嵌套层数）".to_string())
+        }
+    };
     if depth >= MAX_DEPTH {
         return Err(format!(
             "native 组嵌套超过 {MAX_DEPTH} 层：{group}（可能经 native.component 递归）"
@@ -216,18 +227,13 @@ pub(crate) fn register_worker_operations(
     let empty_args = Args::parse(&[], &[])?;
     let done = worker_inventory::load(&empty_args)?;
     let mut rows = WorkerMetadata::from_index(&done)?;
-    if done.get("mode_index").is_some_and(serde_json::Value::is_array) {
-        let mut modes = serde_json::from_value::<Vec<serde_json::Value>>(done["mode_index"].clone())
-            .map_err(|e| Fault::Runtime(format!("无效的 mode_index：{e}")))?;
-        for row in modes.drain(..) {
-            if let Ok(mut meta) = serde_json::from_value::<WorkerMetadata>(row["extensions"]["worker"].clone()) {
-                meta.status = row["status"].as_str().unwrap_or("unknown").into();
-                meta.readout = row["readout"].as_bool();
-                meta.reset = row["reset"].as_bool();
-                meta.synthetic = row["synthetic"].as_bool();
-                rows.push(meta);
-            }
-        }
+    if let Some(modes) = done.get("mode_index") {
+        // 一行解析失败不是「没有这一行」：坏行必须带着行 id 报出来，否则目录会
+        // 静默少一个 worker operation。这里复用 operation_index 的逐行校验。
+        let index = serde_json::json!({"operation_index": modes});
+        let parsed = WorkerMetadata::from_index(&index)
+            .map_err(|error| Fault::Runtime(format!("Worker mode_index 无效：{error}")))?;
+        rows.extend(parsed);
     }
     let mut specs = Vec::new();
     for meta in rows {
@@ -265,10 +271,27 @@ pub(crate) fn register_worker_operations(
                 required: false,
             });
         }
-        let description = if !meta.goals.is_empty() {
-            meta.goals.join("；")
-        } else {
-            format!("Python Worker `{}`", meta.name)
+        // A declared human sentence wins; without one the goal phrases are the description.
+        let description = match meta
+            .description
+            .as_deref()
+            .map(str::trim)
+            .filter(|text| !text.is_empty())
+        {
+            Some(text) => text.to_string(),
+            None if !meta.goals.is_empty() => meta.goals.join("；"),
+            None => format!("Python Worker `{}`", meta.name),
+        };
+        // The counterexample boundary has no field of its own in the operation spec, so it
+        // rides along with the description: the caller reads the limit next to the promise.
+        let description = match meta
+            .when_not
+            .as_deref()
+            .map(str::trim)
+            .filter(|text| !text.is_empty())
+        {
+            Some(limit) => format!("{description}｜不适用于：{limit}"),
+            None => description,
         };
         let missing = if meta.status == "ready" || (meta.status == "declared" && meta.installed_contract == Some(true)) {
             meta.blocked.clone()

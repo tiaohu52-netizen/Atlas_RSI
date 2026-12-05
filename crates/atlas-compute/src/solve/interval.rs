@@ -110,6 +110,8 @@ impl Interval {
     }
 
     /// 乘以一个标量；`0` 把任何区间映成精确的 0。
+    /// 便捷组合，仅本模块单元测试使用；生产路径走 mul / add。
+    #[cfg(test)]
     pub fn scale(&self, factor: f64) -> Interval {
         if self.is_empty() || factor.is_nan() {
             return Self::empty();
@@ -121,6 +123,8 @@ impl Interval {
     }
 
     /// 平移一个标量。
+    /// 便捷组合，仅本模块单元测试使用。
+    #[cfg(test)]
     pub fn shift(&self, offset: f64) -> Interval {
         self.add(&Self::point(offset))
     }

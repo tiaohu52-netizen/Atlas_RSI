@@ -1,0 +1,16 @@
+[package]
+name = "atlas-formal-bridge"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.75"
+license = "Apache-2.0"
+description = "由 Atlas Lean 形式化层提取的受信内核：运行时执行被证明的判定代码"
+
+[lib]
+name = "atlas_formal_bridge"
+path = "src/lib.rs"
+
+[dependencies]
+
+# 无开发期依赖：提取核的判据由本 crate 自己的检验守住；运行时与提取核的
+# 差分检验在 crates/atlas-recursion/tests/formal_verdict_differential.rs。

@@ -11,8 +11,14 @@ import time
 
 from worker_protocol import now, plain_bundle, digest_json
 
+operation_description = "在可逆参数缩放与残差模块重复这类干预下逐臂测原生因果损失，每臂一条 NDJSON 证据，另写一份模型清单。"
+operation_when_not = "干预按 arm.id 绑定，没真正命中（hits=0）直接报错，不会给一条“等于基线”的假读数；模型用完即释放、不进常驻缓存；它只给逐样本 L1 损失，不做跨样本聚合也不出时延结论。"
+
 operation_effect = "write"
 operation_required = ["model", "cases", "arms", "evidence_path"]
+operation_goals = [
+   "在可逆参数缩放与残差模块重复下测原生损失", "响应扫描", "measure native loss under reversible parameter scaling",
+   "response sweep arms with NDJSON evidence", "参数缩放与模块重复响应扫描"]
 operation_port_gap = "The worker emits a bundle per arm and writes an NDJSON evidence stream with a separate model manifest."
 
 

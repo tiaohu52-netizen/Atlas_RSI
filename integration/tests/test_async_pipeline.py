@@ -1,5 +1,6 @@
 import json
 import os
+import signal
 import subprocess
 import tempfile
 import time
@@ -7,7 +8,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-BIN = Path(os.environ.get("ATLAS_BIN", str(ROOT / ".atlas-bin" / "atlas.exe")))
+BIN = Path(os.environ.get("ATLAS_BIN") or str(ROOT / ".atlas-bin" / ("atlas.exe" if os.name == "nt" else "atlas")))
 
 
 def compare_step(step_id, depends_on=()):
@@ -113,6 +114,9 @@ class AsyncPipelineTest(unittest.TestCase):
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
+            # taskkill /T 杀的是进程树；POSIX 上要有自己的进程组才能整棵树杀掉，
+            # 否则 killpg 会把测试自己一起带走。
+            start_new_session=(os.name != "nt"),
         )
         try:
             deadline = time.monotonic() + 120
@@ -132,11 +136,15 @@ class AsyncPipelineTest(unittest.TestCase):
                     break
                 time.sleep(0.05)
             if running:
-                subprocess.run(
-                    ["taskkill", "/F", "/T", "/PID", str(runner.pid)],
-                    capture_output=True,
-                    check=False,
-                )
+                if os.name == "nt":
+                    subprocess.run(
+                        ["taskkill", "/F", "/T", "/PID", str(runner.pid)],
+                        capture_output=True,
+                        check=False,
+                    )
+                else:
+                    # /F = SIGKILL，/T = 进程树（runner 已在自己的进程组里）。
+                    os.killpg(os.getpgid(runner.pid), signal.SIGKILL)
             runner.wait(timeout=30)
         finally:
             if runner.poll() is None:

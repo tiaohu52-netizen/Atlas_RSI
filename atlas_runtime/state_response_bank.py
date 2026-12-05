@@ -12,7 +12,7 @@ import torch.nn.functional as F
 from .cooperative_lineage import digest
 from .cooperative_measure import isolate_torch_rng
 from .full_document_likelihood import _decomposition, _documents
-from .state_observations import FEATURES,collect,row_addresses,padded_prefix,prefix_hidden
+from .state_observations import DIRECTION_FEATURE,DIRECTION_INDEX,DIRECTION_UNDETERMINED,FEATURES,collect,row_addresses,padded_prefix,prefix_hidden
 from .stream_training_loss import _call,_inputs,_logits
 from .transfer_fit import fixed_parent
 from .weight_coordinates import WeightCoordinates
@@ -136,7 +136,12 @@ def measure(loaded,req,device):
                     if alpha==0:
                         # Changing the next target while shortening the future cannot change the earlier features.
                         _,truncated=run(tokens[:-1],True)
-                        check["prefix_feature_error"]=float(np.abs(truncated-observed[:len(truncated)]).max())
+                        prefix=observed[:len(truncated)]
+                        undetermined=prefix[:,DIRECTION_INDEX]==DIRECTION_UNDETERMINED
+                        if not np.array_equal(undetermined,truncated[:,DIRECTION_INDEX]==DIRECTION_UNDETERMINED):
+                            raise ValueError("parent state observation status changed when removing future tokens")
+                        check["prefix_feature_error"]=float(np.abs(truncated-prefix).max())
+                        check["prefix_feature_undetermined"]=int(undetermined.sum())
                         if check["prefix_feature_error"]>req.get("control_max_abs_feature_error",tol):
                             raise ValueError("parent state observations changed when removing future tokens")
                     checks.append(check)
@@ -155,11 +160,20 @@ def measure(loaded,req,device):
                         raise ValueError("document order or length changed on second measurement")
                 L.append(np.concatenate(values))
     values=np.column_stack(L)
-    ref=save_bank(req["bank_path"],features=np.concatenate(X),losses=values,offsets=np.asarray(offsets),document_ids=np.asarray(ids),
+    features=np.concatenate(X)
+    undetermined=int((features[:,DIRECTION_INDEX]==DIRECTION_UNDETERMINED).sum())
+    status={}
+    if undetermined:
+        # An undetermined direction is a named state, not a reading: it carries no measured angle.
+        status[DIRECTION_FEATURE]=dict(state="undetermined",marker=DIRECTION_UNDETERMINED,readings=undetermined,
+            reason=("the edited direction spans one vocabulary coordinate, so no direction geometry exists"
+                    if len(selected)<2 else
+                    "a projected direction stayed below the resolution floor, so its angle is undetermined"))
+    ref=save_bank(req["bank_path"],features=features,losses=values,offsets=np.asarray(offsets),document_ids=np.asarray(ids),
            feature_names=np.asarray(FEATURES),amplitudes=np.asarray(alphas),parent_sha256=edit["expected_base_digest"],
            edit_sha256=edit["expected_candidate_sha256"],panel_sha256=req["documents"]["sha256"],
            prefix_shape=mode,sequence_block=seq,vocab_block=vocab,padding_id=pad)
     ledger["measurement_seconds"]=time.monotonic()-started
     return dict(bank=ref,resources=ledger,controls=checks,physical_digests=receipt,documents=len(ids),targets=len(values),
            parent_sha256=edit["expected_base_digest"],direction_sha256=edit["expected_candidate_sha256"],
-           linear_readout=declaration,feature_names=FEATURES,parent_restored=True,prefix_shape=mode)
+           linear_readout=declaration,feature_names=FEATURES,feature_status=status,parent_restored=True,prefix_shape=mode)

@@ -1,0 +1,158 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "definitions": {
+    "TrainingRunRequest": {
+      "additionalProperties": true,
+      "description": "One explicit Prism training request.",
+      "properties": {
+        "adapter": {
+          "description": "Fresh adapter initialization path.",
+          "type": "string"
+        },
+        "authority": {
+          "description": "Approval and lineage metadata."
+        },
+        "dry_run": {
+          "description": "Whether this is a dry-run measurement.",
+          "type": "boolean"
+        },
+        "id": {
+          "description": "Stable run id.",
+          "type": "string"
+        },
+        "kl_beta": {
+          "description": "Explicit KL coefficient.",
+          "format": "double",
+          "type": "number"
+        },
+        "lr": {
+          "description": "Explicit learning rate.",
+          "format": "double",
+          "type": "number"
+        },
+        "max_grad_norm": {
+          "description": "Explicit gradient clipping bound.",
+          "format": "double",
+          "type": "number"
+        },
+        "model": {
+          "description": "Base model path.",
+          "type": "string"
+        },
+        "output": {
+          "description": "Adapter output path.",
+          "type": "string"
+        },
+        "schema": {
+          "description": "Schema id.",
+          "type": "string"
+        },
+        "train_ctx": {
+          "description": "Training context length.",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "windows": {
+          "description": "Window manifest path.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "adapter",
+        "authority",
+        "dry_run",
+        "id",
+        "kl_beta",
+        "lr",
+        "max_grad_norm",
+        "model",
+        "output",
+        "schema",
+        "train_ctx",
+        "windows"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "Raw receipt emitted by the external Prism executor.",
+  "properties": {
+    "adapter_sha256": {
+      "description": "Adapter initialization SHA-256.",
+      "type": "string"
+    },
+    "engine": {
+      "description": "Engine binary path.",
+      "type": "string"
+    },
+    "engine_sha256": {
+      "description": "Engine binary SHA-256.",
+      "type": "string"
+    },
+    "engine_stderr": {
+      "description": "Engine stderr path.",
+      "type": "string"
+    },
+    "hardware": {
+      "description": "Optional raw hardware snapshot."
+    },
+    "info": {
+      "description": "Raw engine identity."
+    },
+    "model_sha256": {
+      "description": "Base model SHA-256.",
+      "type": "string"
+    },
+    "optimizer_state": {
+      "description": "Optional optimizer state load/save metadata."
+    },
+    "plan": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/TrainingRunRequest"
+        }
+      ],
+      "description": "Exact approved request."
+    },
+    "run_id": {
+      "description": "Stable run id.",
+      "type": "string"
+    },
+    "saved": {
+      "description": "Raw adapter save result, absent for dry runs."
+    },
+    "schema": {
+      "description": "Schema id.",
+      "type": "string"
+    },
+    "step": {
+      "description": "Raw engine step result."
+    },
+    "telemetry": {
+      "description": "Raw NDJSON telemetry path.",
+      "type": "string"
+    },
+    "wall_s": {
+      "description": "Wall-clock seconds.",
+      "format": "double",
+      "type": "number"
+    }
+  },
+  "required": [
+    "adapter_sha256",
+    "engine",
+    "engine_sha256",
+    "engine_stderr",
+    "info",
+    "model_sha256",
+    "plan",
+    "run_id",
+    "schema",
+    "step",
+    "telemetry",
+    "wall_s"
+  ],
+  "title": "TrainingRunReceipt",
+  "type": "object"
+}

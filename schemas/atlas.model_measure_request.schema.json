@@ -2,6 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "definitions": {
     "ModelCase": {
+      "description": "One inference case: an identifier plus the token sequence to run.",
       "properties": {
         "expected_class": {
           "description": "Expected class index, or next-token ID for a decoder.",
@@ -13,9 +14,11 @@
           ]
         },
         "id": {
+          "description": "Case identifier; prefixes per-position row ids in captures.",
           "type": "string"
         },
         "tokens": {
+          "description": "Token ids in presentation order; each must fall inside the vocabulary.",
           "items": {
             "format": "uint",
             "minimum": 0.0,
@@ -31,14 +34,17 @@
       "type": "object"
     }
   },
+  "description": "Read logits for declared cases on one stored model.",
   "properties": {
     "cases": {
+      "description": "Cases measured in order; one measurement entry per case.",
       "items": {
         "$ref": "#/definitions/ModelCase"
       },
       "type": "array"
     },
     "schema": {
+      "description": "Version tag carried by the measure request.",
       "type": "string"
     }
   },

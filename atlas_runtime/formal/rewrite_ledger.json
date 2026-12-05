@@ -1,0 +1,70 @@
+{
+  "schema": "atlas.rewrite_ledger/1",
+  "statement": "已登记但尚未入账的 kernel 主张：每条登记一个可在检出里逐字定位的站点与它在账单里必须落成的 Lean 目标名。",
+  "claims": [
+    {
+      "id": "curated:docs/FICTIONAL_MODEL_STRATA.md:104",
+      "obligation_class": "kernel",
+      "statement": "安慰剂读数必须恰好为零：不是小于阈值，是零。",
+      "site": "docs/FICTIONAL_MODEL_STRATA.md:104",
+      "anchor": "恰好为零",
+      "lean_targets": [
+        "Atlas.Fiction.Placebo.exactZeroReading"
+      ]
+    },
+    {
+      "id": "curated:docs/ATTENTION_IDENTIFIABILITY.md:9",
+      "obligation_class": "kernel",
+      "statement": "三种交换矩阵线性空间的精确维数分别为 4、2、1。",
+      "site": "docs/ATTENTION_IDENTIFIABILITY.md:9",
+      "anchor": "精确维数分别为 4、2、1",
+      "lean_targets": [
+        "Atlas.Linear.SwapMatrix.dimension_of_three_families"
+      ]
+    },
+    {
+      "id": "curated:docs/EXACT_CONTINUOUS_EQUIVALENCE.md:9",
+      "obligation_class": "kernel",
+      "statement": "不存在能判定任意两个此类符号表达式是否相等的算法（Richardson 定理投影）。",
+      "site": "docs/EXACT_CONTINUOUS_EQUIVALENCE.md:9",
+      "anchor": "不存在能判定",
+      "lean_targets": [
+        "Atlas.Formula.Decidability.richardson_projection"
+      ]
+    },
+    {
+      "id": "curated:docs/EXACT_MODEL_EQUIVALENCE.md:25",
+      "obligation_class": "kernel",
+      "statement": "有限维有理线性表示的等价性由精确消元判定，读出相等即证明任意有限步等价。",
+      "site": "docs/EXACT_MODEL_EQUIVALENCE.md:25",
+      "anchor": "精确消元",
+      "lean_targets": [
+        "Atlas.Linear.Equivalence.exact_elimination_complete"
+      ]
+    },
+    {
+      "id": "curated:atlas_runtime/tests/test_attention_coordinates.py:19",
+      "obligation_class": "kernel",
+      "statement": "交换矩阵维数 = 2",
+      "site": "atlas_runtime/tests/test_attention_coordinates.py:19",
+      "anchor": "commutant_dimension\"] == 2",
+      "lean_targets": []
+    },
+    {
+      "id": "curated:crates/atlas-recursion/src/rsi/cooperative_edit/tests.rs:78",
+      "obligation_class": "kernel",
+      "statement": "协同编辑交互项 = -0.4",
+      "site": "crates/atlas-recursion/src/rsi/cooperative_edit/tests.rs:78",
+      "anchor": "interaction[0] + 0.4",
+      "lean_targets": []
+    },
+    {
+      "id": "curated:integration/tests/test_shipped_formula_sources.py:28",
+      "obligation_class": "kernel",
+      "statement": "mixture_paired_regret = 0.4375",
+      "site": "integration/tests/test_shipped_formula_sources.py:28",
+      "anchor": "pytest.approx(.4375)",
+      "lean_targets": []
+    }
+  ]
+}

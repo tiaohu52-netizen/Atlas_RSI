@@ -36,7 +36,8 @@ mod tests;
 
 pub use experiment::{Cost, Evidence, ExperimentRecord, InterventionRequest};
 pub use measure::{
-    delta, delta_delta, ensure_same_caliber, recompute_delta, relative_change, scope_label,
+    delta, delta_delta, ensure_same_caliber, evaluate_delta, formula_bindings, recompute_delta,
+    relative_change, scope_label,
     sign_consistency, Delta, Rank, Readout, RelativeChange, SignConsistency, SCHEMA_DELTA,
     SCHEMA_DELTA_SET, SCHEMA_READOUT, SCHEMA_RELATIVE, SCHEMA_SIGN_CONSISTENCY,
 };

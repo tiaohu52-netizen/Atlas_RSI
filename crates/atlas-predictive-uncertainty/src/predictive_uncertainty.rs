@@ -19,6 +19,7 @@
 //! 与 `uncertainty.*`（测量误差传播）、`prescribe.calibrate`（训练增益排序）不混：
 //! 对象是模型输出分布本身，不是测量误差、也不是训练增益。
 
+use atlas_formula::{library, Value};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
@@ -283,11 +284,20 @@ impl PredictiveUncertaintyError {
 // ---------------------------------------------------------------------------
 
 /// Shannon 熵（nats）。输入须是归一化分布。
-/// building block 等价于既有 `atlas.entropy`；复用，不重拥有。
+///
+/// 定义只有一份：`crates/atlas-formula/formulas/model_math.atlas` 的
+/// `entropy(p, floor) = 0.0 - sum(p .* log(clamp(p, floor, 1.0)), vocab)`。
+/// `floor` 取最小正次正规数 `2^-1074`：clamp 对正概率是恒等，零项按 `0 ln 0 = 0`
+/// 归零（公式在 H = 0 给规范正零）。
 pub fn entropy(p: &[f64]) -> f64 {
-    p.iter()
-        .map(|&x| if x > 0.0 { -x * x.ln() } else { 0.0 })
-        .sum()
+    match library().eval(
+        "entropy",
+        &[Value::Vector(p.to_vec()), Value::Scalar(f64::from_bits(1))],
+    ) {
+        Some(Ok(Value::Scalar(value))) => value,
+        // 非有限载荷由公式报错；以 NaN 传播，不折成 0。
+        _ => f64::NAN,
+    }
 }
 
 /// 温度缩放 softmax。对任意 `T > 0` argmax 不变（Guo 2017）。

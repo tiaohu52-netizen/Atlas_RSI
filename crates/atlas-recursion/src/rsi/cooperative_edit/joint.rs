@@ -7,21 +7,29 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
 
+/// Schema id of the joint-step request.
 pub const JOINT_REQUEST: &str = "atlas.joint_step_request/1";
+/// Schema id of the joint-step result.
 pub const JOINT_RESULT: &str = "atlas.joint_step/1";
 type Gram = Vec<Vec<f64>>;
 
 #[derive(Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
+/// Basis, Gram matrices and tolerance for one coordinate-ascent joint step.
 pub struct JointRequest {
+    /// Schema id this request is written under; equals JOINT_REQUEST.
     pub schema: String,
+    /// Named coordinate axes, one name per coefficient.
     pub basis: Vec<String>,
     /// Augmented Gram matrix of [residual, change_1, ..., change_k].
     pub objective: Gram,
     /// One matrix per protected context in the same coordinates.
     pub guards: Vec<Gram>,
+    /// Largest per-context predicted drift an accepted candidate may reach.
     pub drift_limit: f64,
+    /// Ridge relative to the mean basis curvature; keeps the damped solve well posed.
     pub relative_ridge: f64,
+    /// Upper bound on dual coordinate sweeps before the ascent stops.
     pub sweeps: usize,
 }
 
@@ -33,12 +41,19 @@ pub struct JointCandidate {
 }
 
 #[derive(Serialize, Deserialize, JsonSchema)]
+/// Best joint candidate and best single-coordinate candidate found for one request.
 pub struct JointResult {
+    /// Schema id this result is written under; equals JOINT_RESULT.
     pub schema: String,
+    /// Coordinate axes the coefficients are expressed in, copied from the request.
     pub basis: Vec<String>,
+    /// Best candidate the ascent accepted, seeded from the best single-coordinate candidate; absent when no candidate met the guards.
     pub joint: Option<JointCandidate>,
+    /// Lowest predicted loss among the candidates that move a single coordinate.
     pub best_single: Option<JointCandidate>,
+    /// Dual sweeps actually used before the ascent stopped.
     pub sweeps: usize,
+    /// Digest of the request this result was computed from.
     pub request_digest: String,
 }
 
@@ -183,6 +198,8 @@ fn single(req: &JointRequest, j: usize, ridge: f64) -> Option<JointCandidate> {
     assess(req, x)
 }
 
+/// Run the coordinate ascent, reporting the lowest-loss feasible joint candidate and the best single-coordinate candidate.
+/// Rejects a request whose Gram matrices are malformed, asymmetric or not positive semidefinite.
 pub fn joint_step(req: &JointRequest) -> Result<JointResult, String> {
     let k = req.basis.len();
     if req.schema != JOINT_REQUEST

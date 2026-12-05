@@ -75,17 +75,24 @@ def load_chapters(path: str, tok, max_chapters: int, min_len: int) -> List[List[
     return out
 
 
-def make_plan(declaration: Dict[str, Any]) -> Dict[str, Any]:
-    """调 Rust 的 ``atlas selfmeasure plan`` 出观测计划（Rust 是这条链的单一作者）。"""
+def make_plan(declaration_path: str) -> Dict[str, Any]:
+    """调 Rust 的 ``atlas selfmeasure plan`` 出观测计划（Rust 是这条链的单一作者）。
+
+    声明以**文件**交给 --declaration（selfmeasure plan 的入参是文件路径）。
+    """
     import subprocess
+    if not os.path.isfile(declaration_path):
+        raise RuntimeError("声明文件不存在：%s（selfmeasure plan 的 --declaration 要一个已落盘的声明文件）"
+                           % declaration_path)
     for candidate in (os.path.join(ROOT, "target", "release", "atlas"),
                       os.path.join(ROOT, "target", "debug", "atlas")):
         if os.path.exists(candidate):
-            proc = subprocess.run([candidate, "selfmeasure", "plan"],
-                                  input=json.dumps(declaration),
+            proc = subprocess.run([candidate, "selfmeasure", "plan",
+                                   "--declaration", declaration_path],
                                   capture_output=True, text=True)
             if proc.returncode != 0:
-                raise RuntimeError("atlas selfmeasure plan 失败：%s" % (proc.stderr or "")[:300])
+                raise RuntimeError("atlas selfmeasure plan 失败（退出码 %d）：%s"
+                                   % (proc.returncode, (proc.stderr or "")[:300]))
             return json.loads(proc.stdout)
     raise RuntimeError("找不到 atlas 二进制（先 cargo build -p atlas-cli）")
 
@@ -169,7 +176,7 @@ def main(argv=None) -> int:
     declaration = decl_v3.to_v3(manifest, model_spec=a.model)
     with open(os.path.join(a.out, "declaration_v3.json"), "w", encoding="utf-8") as fh:
         json.dump(declaration, fh, ensure_ascii=False, indent=1)
-    plan = make_plan(declaration)
+    plan = make_plan(os.path.join(a.out, "declaration_v3.json"))
     plan_items = plan.get("items") or []
     print("[plan] %d 项观测计划" % plan.get("n_items", 0), flush=True)
 

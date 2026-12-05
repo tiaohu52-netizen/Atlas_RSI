@@ -6,7 +6,7 @@ from pathlib import Path
 import zipfile
 from collections.abc import Mapping
 
-from .base import Loaded, ModelAdapter
+from .base import EXECUTION_READY, Loaded, ModelAdapter, execution_declaration
 from ..specimens.active import FORMAT, NEWTON_FORMAT, NUMERIC_FORMAT, Surface, predict
 from ..specimens.numeric import anchored_chebyshev, basis, evaluate
 from ..specimens.envelope import EnvelopeModel, FORMAT as ENVELOPE_FORMAT
@@ -96,6 +96,7 @@ class PolynomialAdapter(ModelAdapter):
     synthetic = True
     capabilities = ("forward",)
     summary = "在声明的输入坐标和读数上重放由实测构造的模型"
+    execution = execution_declaration(EXECUTION_READY, surface=["forward", "readout"])
 
     def claims_artifact(self, location):
         path = Path(location)
@@ -120,8 +121,9 @@ class PolynomialAdapter(ModelAdapter):
         else:
             model = PolynomialModel(doc)
             count = sum(len(v) for v in model.terms.values())
-        return Loaded(model=model, manifest=dict(name=Path(path).name, axes=list(model.axes),
-                      n_params=count),
+        manifest = dict(name=Path(path).name, axes=list(model.axes), n_params=count)
+        manifest["execution"] = self.execution_for_load(device="cpu")
+        return Loaded(model=model, manifest=manifest,
                       meta=dict(spec=spec, adapter=self.name, synthetic=True, fitted_specimen=True, device="cpu"))
 
 
@@ -130,6 +132,7 @@ class TorchScriptAdapter(ModelAdapter):
     kinds = ("torchscript:",)
     capabilities = ("forward",)
     summary = "通过序列化计算图装载 TorchScript 模型"
+    execution = execution_declaration(EXECUTION_READY, surface=["forward"])
 
     def claims_artifact(self, location):
         path = Path(location)
@@ -148,6 +151,7 @@ class TorchScriptAdapter(ModelAdapter):
         model = torch.jit.load(str(path), map_location=device).eval()
         manifest = dict(name=Path(path).name, n_params=sum(p.numel() for p in model.parameters()),
                         forward_schema=str(model.forward.schema))
+        manifest["execution"] = self.execution_for_load(device=str(device))
         return Loaded(model=model, manifest=manifest, meta=dict(spec=spec, adapter=self.name, device=str(device)))
 
 
@@ -156,6 +160,7 @@ class ExportedProgramAdapter(ModelAdapter):
     kinds = ("torch_export:",)
     capabilities = ("forward",)
     summary = "执行已导出的 PyTorch 图，沿用图保存的输入结构"
+    execution = execution_declaration(EXECUTION_READY, surface=["forward"])
 
     def claims_artifact(self, location):
         path = Path(location)
@@ -192,5 +197,7 @@ class ExportedProgramAdapter(ModelAdapter):
                 pos = tuple(values.pop(k) for k in positional)
                 return model(*pos, **values)
             meta["experiment_call"] = execute
-        return Loaded(model=model, manifest=dict(name=Path(path).name, forward_schema=str(inspect.signature(model.forward)),
-                      n_params=sum(p.numel() for p in model.parameters())), meta=meta)
+        manifest = dict(name=Path(path).name, forward_schema=str(inspect.signature(model.forward)),
+                        n_params=sum(p.numel() for p in model.parameters()))
+        manifest["execution"] = self.execution_for_load(device=str(device))
+        return Loaded(model=model, manifest=manifest, meta=meta)

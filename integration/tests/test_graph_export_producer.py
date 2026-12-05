@@ -143,10 +143,9 @@ class ReproducibleGraphExportTest(unittest.TestCase):
 
     `attrs.target` 原来是 `str(node.target)`，对内置函数得到
     `<built-in method softmax of type object at 0x7f3d9306bec0>`：那个地址换一次进程就换一个值，
-    于是整篇 `atlas.model_graph/1` 的内容摘要跟着变。实测表现为
-    `work/ir_python_standard_20261101/structure_e2e/annotation.json` 的 `inputs.graph`
-    每跑一次测试就 diff 一次 —— 同一份模型在 Atlas 里成了两个对象，跨运行比较一律
-    `incomparable`，而「摘要 = 身份」是整条证据链的地基。
+    于是整篇 `atlas.model_graph/1` 的内容摘要跟着变 —— 同一份模型在 Atlas 里成了两个对象，
+    跨运行比较一律 `incomparable`，而「摘要 = 身份」是整条证据链的地基；本类测试钉住
+    「两次导出逐字一致」。
     """
 
     _SCRIPT = (

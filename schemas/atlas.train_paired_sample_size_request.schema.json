@@ -1,0 +1,149 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "definitions": {
+    "Alternative": {
+      "description": "Alternative-tail identity.",
+      "oneOf": [
+        {
+          "description": "Two-sided test.",
+          "enum": [
+            "two_sided"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "EvidenceRef": {
+      "additionalProperties": false,
+      "description": "Source identity for one supplied measurement.",
+      "properties": {
+        "digest": {
+          "description": "Optional content digest supplied by the producer.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source": {
+          "description": "Caller-visible source name or URI.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source"
+      ],
+      "type": "object"
+    },
+    "MeasuredInput_for_double": {
+      "additionalProperties": false,
+      "description": "A measured value, an explicit gap, or a named backend requirement.",
+      "properties": {
+        "backend": {
+          "description": "Backend expected to supply the value when it is absent.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/EvidenceRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Measurement provenance."
+        },
+        "value": {
+          "description": "Supplied measurement.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "SampleSizeEstimator": {
+      "description": "Sample-size estimator identity.",
+      "oneOf": [
+        {
+          "description": "Two-sided normal approximation for the mean of paired differences.",
+          "enum": [
+            "normal_approximation_paired"
+          ],
+          "type": "string"
+        }
+      ]
+    }
+  },
+  "description": "Request for paired sample-size planning.",
+  "properties": {
+    "alpha": {
+      "description": "Two-sided significance level.",
+      "format": "double",
+      "type": "number"
+    },
+    "alternative": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Alternative"
+        }
+      ],
+      "description": "Explicit alternative."
+    },
+    "estimator": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/SampleSizeEstimator"
+        }
+      ],
+      "description": "Explicit estimator."
+    },
+    "mde": {
+      "description": "Minimum detectable absolute mean paired difference.",
+      "format": "double",
+      "type": "number"
+    },
+    "power": {
+      "description": "Desired power.",
+      "format": "double",
+      "type": "number"
+    },
+    "sd_chapter": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/MeasuredInput_for_double"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Measured chapter-level standard deviation; converted to `sd_pair` in Rust."
+    },
+    "sd_pair": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/MeasuredInput_for_double"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Measured standard deviation of paired differences."
+    }
+  },
+  "required": [
+    "alpha",
+    "alternative",
+    "estimator",
+    "mde",
+    "power"
+  ],
+  "title": "PairedSampleSizeRequest",
+  "type": "object"
+}

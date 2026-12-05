@@ -24,7 +24,7 @@
   "description": "Sobol 指数（产物 `atlas.sobol_indices/1`）。",
   "properties": {
     "provenance": {
-      "description": "输入来源与级别。"
+      "description": "输入来源与级别（含 `formula_bindings` / `formula_eval`）。"
     },
     "reason": {
       "description": "非 ready 时必填。",
@@ -44,7 +44,7 @@
       "type": "array"
     },
     "s_main": {
-      "description": "主效应 `S_i = V_i/V`。",
+      "description": "主效应 `S_i = V_i/V`（经公式行 `sobol_share`）。",
       "items": {
         "$ref": "#/definitions/SobolEntry"
       },

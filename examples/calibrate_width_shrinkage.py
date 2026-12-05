@@ -4,8 +4,10 @@ Theory: affine arithmetic captures the linear part exactly, so the enclosure wid
 smooth function over a box scales quadratically with box width (the remainder is second-order).
 Halving the box should quarter the width — the calibration measures the actual exponent.
 """
+import os
 import sys
 from fractions import Fraction
+from pathlib import Path
 
 sys.path.insert(0, ".")
 sys.path.insert(0, "examples")
@@ -14,9 +16,18 @@ from examples.exact_graph import Capture, forward, evaluate_iv, dag_jacobian, ca
 import examples.affine as affine_ops
 from mpmath import mp, mpf
 
+
+def _atlas_work() -> Path:
+    value = os.environ.get("ATLAS_WORK")
+    if not value:
+        raise RuntimeError("ATLAS_WORK must point at the workspace artifact directory")
+    return Path(value)
+
+WORK = _atlas_work()
+
 mp.dps = 25
 
-ARTIFACT = "work/graded-architectures-20261125/models/graded.artifact"
+ARTIFACT = str(WORK / "graded-architectures-20261125" / "models" / "graded.artifact")
 TOKENS = [3, 11, 5, 29]
 SHADOW = [Fraction(1, 3), Fraction(1, 7), Fraction(5, 11), Fraction(2, 5)]
 
@@ -56,7 +67,7 @@ def main():
     json.dump({"format": "atlas-width-calibration-v1", "evidence": "P1",
                "rows": rows, "ratios": ratios,
                "law": "enclosure width scales quadratically with box width (affine arithmetic exact in linear part)"},
-              open("work/panopticon-20261125/width-calibration.json", "w"), indent=1)
+              open(WORK / "panopticon-20261125" / "width-calibration.json", "w"), indent=1)
     print("artifact written")
 
 

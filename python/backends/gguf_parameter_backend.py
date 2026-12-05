@@ -75,6 +75,15 @@ def _gguf_index(uri: str):
     return read_gguf_index(uri)
 
 
+def _gguf_decode(uri: str, data_start: int, kind: int, dims, offset: int):
+    """容器表的**唯一**量化解码器：块布局只在 atlas_runtime/data/gguf_container.json。"""
+    from atlas_runtime.gguf_quant import decode_tensor
+
+    return decode_tensor(uri, data_start, {"ggml_type": int(kind),
+                                           "dims": [int(v) for v in dims],
+                                           "offset": int(offset)})
+
+
 def _ir_eval():
     root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     if root not in sys.path:
@@ -132,15 +141,9 @@ def _dequantize(uri: str, data_start: int, tensors, name: str):
         data = _read_bytes(uri, data_start, offset, n * 2)
         bits = np.frombuffer(data, dtype="<u2").astype(np.uint32) << 16
         return bits.view(np.float32).astype(np.float64).reshape(dims)
-    # Q8_0: 32 values per block, 2-byte fp16 scale + 32 int8 values.
-    if n % 32 != 0:
-        raise ValueError("Q8_0 tensor `%s` 的元素数 %d 不是 32 的倍数" % (name, n))
-    blocks = n // 32
-    data = _read_bytes(uri, data_start, offset, blocks * 34)
-    raw = np.frombuffer(data, dtype=np.uint8).reshape(blocks, 34)
-    scales = np.frombuffer(raw[:, :2].copy().tobytes(), dtype="<f2").astype(np.float64)
-    quants = np.frombuffer(raw[:, 2:].copy().tobytes(), dtype=np.int8).astype(np.float64)
-    return (scales[:, None] * quants).reshape(dims)
+    # Q8_0：块布局与缩放因子位置只有一处 —— 容器表的 segments + canonical 解码器。
+    values = _gguf_decode(uri, data_start, kind, dims, offset)
+    return np.reshape(values, -1, order="F").astype(np.float64).reshape(dims)
 
 
 def _declared_tensors(tensors, names: List[str]):

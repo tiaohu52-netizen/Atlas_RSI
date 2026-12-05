@@ -36,14 +36,19 @@ pub struct EditMark {
 /// The actual changed region of one named two-dimensional parameter.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct WrittenBlock {
+    /// Block identity, unique within the receipt that lists it.
     pub id: String,
     /// Half-open row coordinates in the named parameter.
     pub rows: [usize; 2],
     /// Half-open column coordinates in the named parameter.
     pub cols: [usize; 2],
+    /// Storage dtype of the written region.
     pub dtype: String,
+    /// Number of elements in the written region.
     pub numel: u64,
+    /// Digest of the bytes before the write.
     pub before_digest: String,
+    /// Digest of the bytes after the write.
     pub after_digest: String,
 }
 

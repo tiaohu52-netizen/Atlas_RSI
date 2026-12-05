@@ -99,7 +99,6 @@ class SpaceGeomProbe(Probe):
             "unembed_eff_rank": "同上，载荷换成 unembed",
             "class_eff_rank": "同上，载荷按类聚合",
         })
-        # 内核（`eigvalsh`，Jacobi）补上后，这几条从「待补公式」变成了公式数据；
         # 与坐标能量有效份数（`coordinate_energy_effective_count`）是两个量，互不顶替。
         needs = {"embed_nn_dup": "要先取每行的最大非自身余弦：需要按轴下标排除对角，"
                                  "语言里还没有轴下标载荷（见 ir/probe_spectral_geometry.json 的 needs_formula）"}

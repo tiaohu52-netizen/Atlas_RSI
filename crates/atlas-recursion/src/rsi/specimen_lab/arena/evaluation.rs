@@ -13,13 +13,18 @@ use super::hash;
 use super::judge::{Judge, OldCapability, PairedScore};
 use super::trials::{Opening, Pending, Slot, TaskCard};
 
+/// Frozen final-panel comparison of one checkpoint against another.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 pub struct Comparison {
+    /// Paired score over sealed tasks.
     pub sealed: PairedScore,
+    /// Sealed paired scores grouped by question target.
     pub sealed_by_target: BTreeMap<String, PairedScore>,
     /// Post-reveal breakdown only; no cohort reaches either policy.
     pub sealed_by_cohort: BTreeMap<String, PairedScore>,
+    /// Paired score over regression tasks.
     pub regression: PairedScore,
+    /// Regression capability class of the reference checkpoint.
     pub old_capability: OldCapability,
     /// Output of the tested judge, not the label of a calibration fixture.
     pub judge_accepts: bool,
@@ -28,24 +33,35 @@ pub struct Comparison {
     pub supports_proposal: bool,
 }
 
+/// One earlier checkpoint compared with the preregistered final checkpoint.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 pub struct HistoryComparison {
+    /// Epoch of the earlier checkpoint.
     pub old_epoch: usize,
+    /// Epoch of the preregistered final checkpoint.
     pub final_epoch: usize,
+    /// The paired comparison between those two epochs.
     pub comparison: Comparison,
 }
 
+/// Complete evidence of one arm: development history, frozen panel, contrasts and cost.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 pub struct ArmReport {
+    /// Which policy components this arm updates.
     pub arm: Arm,
+    /// One checkpoint per epoch, starting at the shared frozen epoch 0.
     pub history: Vec<Version>,
+    /// Development rounds in order, one per spent window.
     pub dev: Vec<DevRound>,
+    /// Digest binding the committed final panel before any reveal.
     pub final_commitment_digest: String,
     /// Same ordered final panel in each arm, with a separate credit decision for each epoch.
     pub final_openings: Vec<Opening>,
     /// Each earlier checkpoint compared to the preregistered last checkpoint, not a maximum.
     pub versus_history: Vec<HistoryComparison>,
+    /// Protocol events charged to this arm.
     pub costs: ProtocolCost,
+    /// Sum of all charged counters; bounded by the per-arm cap.
     pub total_protocol_units: u64,
 }
 

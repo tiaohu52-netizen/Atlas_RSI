@@ -29,7 +29,13 @@ def reading_unit(reading: str) -> str:
     return units.get(reading, "scalar")
 
 
+operation_description = "按观测计划交付 L1 读数、IR 引用与执行收据。"
+operation_when_not = "它只给读数：mean NLL 之类的单一读数不能当结论，裁定需要参照与校准。"
+
 operation_required = ["model"]
+operation_goals = [
+   "按观测计划交出 L1 张量读数与 IR 引用", "按计划测量读数", "measure L1 tensor readings from an observation plan",
+   "per row measurement readings with IR references", "按计划的 L1 读数"]
 operation_port_gap = "The plan controls a reading stream. Optional forward_observe adds a projection result and can persist tensors."
 
 

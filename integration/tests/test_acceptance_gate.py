@@ -116,5 +116,56 @@ class AcceptanceGateNegativeTests(unittest.TestCase):
         self.assertEqual(result["obligations"][0]["id"], "open")
 
 
+    def _new_entry(self, debt_id, status, evidence):
+        return {"debt_id": debt_id, "gate": "G1", "status": status,
+                "claim": "GGUF adapter reads tensor bytes for the declared surface",
+                "evidence": evidence, "resolved_by": evidence if status == "resolved" else "",
+                "resolution": "close it", "owner": "model-adapters",
+                "introduced_by": "review-2026-12-04", "parent_debt": None}
+
+    def test_new_unresolved_debt_id_is_forbidden(self):
+        candidate = json.loads(json.dumps(self.baseline))
+        candidate["entries"].append(self._new_entry("G1.brand_new_gap", "needs_backend",
+                                                  "atlas_runtime/tests/test_gguf_adapter.py"))
+        result = self.run_gate(candidate)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("new unresolved debt ids are forbidden: G1.brand_new_gap", result.stdout)
+
+    def test_new_resolved_debt_id_must_still_bind_its_evidence(self):
+        candidate = json.loads(json.dumps(self.baseline))
+        candidate["entries"].append(self._new_entry("G1.found_and_fixed", "resolved",
+                                                  "does/not/exist.py"))
+        result = self.run_gate(candidate)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("evidence file does not exist", result.stdout)
+        self.assertNotIn("new unresolved debt ids are forbidden", result.stdout)
+
+    def test_new_resolved_debt_id_with_bound_evidence_passes_the_new_id_rule(self):
+        candidate = json.loads(json.dumps(self.baseline))
+        candidate["entries"].append(self._new_entry("G1.found_and_fixed", "resolved",
+                                                  "atlas_runtime/tests/test_gguf_adapter.py"))
+        result = self.run_gate(candidate)
+        report = json.loads(result.stdout)
+        self.assertNotIn("new unresolved debt ids are forbidden", result.stdout)
+        self.assertFalse([e for e in report["errors"] if "G1.found_and_fixed" in e],
+                         report["errors"])
+
+    def test_unreadable_ledger_is_current_debt(self):
+        """读不出来的账本不是「没有债务」：截断的 JSON 必须记成未解决记录。"""
+        path = self.tmpdir / "broken.json"
+        path.write_text('{"schema": "atlas.obligation_ledger/1", "obligations": [{"id": "real.debt",'
+                        ' "status": "unresolved"}]', encoding="utf-8")
+        result = ACCEPTANCE_GATE.unresolved_workspace(self.tmpdir)
+        self.assertTrue(result["obligations"], "读不出来的账本必须算未解决债务")
+        self.assertEqual(result["obligations"][0]["source"], "broken.json")
+        self.assertEqual(result["obligations"][0]["status"], "unreadable")
+
+    def test_non_object_json_is_not_a_ledger(self):
+        """合法 JSON 但不是对象：账本必须是带 schema 的对象，这是正面判定而非读取失败。"""
+        path = self.tmpdir / "array.json"
+        path.write_text('[1, 2, 3]', encoding="utf-8")
+        self.assertEqual(ACCEPTANCE_GATE.unresolved_workspace(self.tmpdir),
+                         {"acceptance_debt": [], "obligations": []})
+
 if __name__ == "__main__":
     unittest.main()

@@ -20,7 +20,7 @@ import os
 from typing import Any, Dict, List, Optional
 
 
-from ..schema import kind_of_schema, validate as schema_validate
+from ..schema import ROOT_SCHEMA_IDS, kind_of_schema, validate as schema_validate
 
 
 # --------------------------------------------------------------------- 数值
@@ -75,48 +75,157 @@ def check_declaration(decl: Dict[str, Any], warn: Optional[List[str]] = None) ->
 
 
 # --------------------------------------------------------------------- 快照
-def check_snapshot(root: str, warn: Optional[List[str]] = None) -> List[str]:
+def _find_manifest(root: str):
+    """找清单：库布局（snapshots/<id>/manifest.json）优先，其次根上的兼容别名。"""
+    snaps = os.path.join(root, "snapshots")
+    found = []
+    if os.path.isdir(snaps):
+        for name in sorted(os.listdir(snaps)):
+            path = os.path.join(snaps, name, "manifest.json")
+            if os.path.isfile(path):
+                found.append(path)
+    alias = os.path.join(root, "manifest.json")
+    if os.path.isfile(alias):
+        found.append(alias)
+    if not found:
+        return None, None
+    preferred = os.path.join(snaps, os.path.basename(root), "manifest.json")
+    if preferred in found:
+        found.remove(preferred)
+        found.insert(0, preferred)
+    path = found[0]
+    with open(path, encoding="utf-8") as fh:
+        return path, json.load(fh)
+
+
+def _blob_path(objects: str, digest) -> str:
+    """blob 的落盘位置：objects/<hash[0:2]>/<hash>（PROTOCOL §2）。"""
+    return os.path.join(objects, str(digest)[:2], str(digest))
+
+
+def _read_sidecar(objects: str, digest, key: str, snapshot_id: str, errs: List[str]):
+    """取 sidecar；取不到就记一条**具名缺失边**（不补 0、不当「没有量」）。"""
+    if not isinstance(digest, str) or not digest:
+        errs.append("missing edge: snapshot %s reaches %s（清单里的摘要不是字符串：%r）"
+                    % (snapshot_id, key, digest))
+        return None
+    path = _blob_path(objects, digest)
+    if not os.path.isfile(path):
+        errs.append("missing edge: snapshot %s reaches %s（sidecar blob %s 不在 %s）"
+                    % (snapshot_id, key, digest, objects))
+        return None
+    with open(path, "rb") as fh:
+        raw = fh.read()
+    try:
+        doc = json.loads(raw.decode("utf-8"))
+    except Exception as exc:
+        errs.append("sidecar %s（blob %s）不是合法 JSON：%s" % (key, digest, exc))
+        return None
+    if not isinstance(doc, dict):
+        errs.append("sidecar %s（blob %s）不是 JSON 对象" % (key, digest))
+        return None
+    return doc
+
+
+def _read_value(objects: str, digest, key: str, snapshot_id: str, errs: List[str]):
+    """取值 blob；取不到就记一条**具名缺失边**。"""
+    if not isinstance(digest, str) or not digest:
+        errs.append("missing edge: snapshot %s reaches %s（sidecar 的 value.digest 不是字符串：%r）"
+                    % (snapshot_id, key, digest))
+        return None
+    path = _blob_path(objects, digest)
+    if not os.path.isfile(path):
+        errs.append("missing edge: snapshot %s reaches %s（值 blob %s 不在 %s）"
+                    % (snapshot_id, key, digest, objects))
+        return None
+    with open(path, "rb") as fh:
+        return fh.read()
+
+
+def _expected_bytes(dtype, shape) -> Optional[int]:
+    """按 dtype/shape 算应有的字节数；dtype 不认识就返回 None（不猜宽度）。"""
+    from ..contract.core import NUMPY_BY_DTYPE
+    name = NUMPY_BY_DTYPE.get(dtype)
+    if name is None:
+        return None
     import numpy as np
+    total = np.dtype(name).itemsize
+    for dim in shape:
+        total *= int(dim)
+    return total
+
+
+def check_snapshot(root: str, warn: Optional[List[str]] = None) -> List[str]:
+    """按 **PROTOCOL §2 的库布局**检查一个快照目录。
+
+    闸门与写入器用**同一个契约**：清单与 sidecar 都按**它们自己声明的 kind**
+    校验（`kind_of_schema` 反查，不写死 kind）；缺 blob 报**具名缺失边**
+    （`missing edge: ... reaches ...`），不补 0、不当成「没有量」。
+    """
     errs: List[str] = []
-    mp = os.path.join(root, "manifest.json")
-    if not os.path.exists(mp):
+    man_path, man = _find_manifest(root)
+    if man is None:
         return ["快照没有 manifest.json：%s" % root]
-    with open(mp, encoding="utf-8") as fh:
-        man = json.load(fh)
-    errs += ["manifest: %s" % e for e in schema_validate("snapshot", man)]
-    listed = set(man.get("bundles") or [])
-    bdir = os.path.join(root, "bundles")
-    if not os.path.isdir(bdir):
-        errs.append("快照没有 bundles/ 目录")
+    schema_id = str(man.get("schema") or "")
+    kind = kind_of_schema(schema_id) if schema_id else None
+    if kind is None:
+        return ["清单 %s 的 schema 标识 %r 不在 Rust 注册表里 ⇒ 无法确定按哪个契约校验"
+                % (man_path, schema_id)]
+    snapshot_id = str(man.get("snapshot_id") or "")
+    listed = man.get("bundles")
+    if schema_id != ROOT_SCHEMA_IDS.get("snapshot") or not isinstance(listed, dict):
+        names = ", ".join(str(n) for n in listed) if isinstance(listed, list) else "?"
+        errs.append("missing edge: snapshot %s reaches %s（清单声明 %r，bundles 是 %s）"
+                    "⇒ 格式版本与形状不符；v1 的迁移在 Rust 侧（atlas-store::migrate），"
+                    "Python 侧不自写迁移"
+                    % (snapshot_id, names, schema_id, type(listed).__name__))
         return errs
-    on_disk = set()
-    for fn in sorted(os.listdir(bdir)):
-        if not fn.endswith(".json"):
+    errs += ["manifest: %s" % e for e in schema_validate(kind, man)]
+    objects = os.path.join(root, "objects")
+    for key in sorted(listed):
+        sidecar = _read_sidecar(objects, listed[key], key, snapshot_id, errs)
+        if sidecar is None:
             continue
-        with open(os.path.join(bdir, fn), encoding="utf-8") as fh:
-            d = json.load(fh)
-        on_disk.add(d.get("key", ""))
-        errs += ["bundle %s: %s" % (d.get("key"), e) for e in schema_validate("bundle", d)]
-        npz = os.path.join(bdir, fn[:-5] + ".npz")
-        if os.path.exists(npz):
-            with np.load(npz) as z:
-                v = z["value"]
-            ax = d.get("axes") or {}
-            prim = (d.get("meta") or {}).get("primary_axis")
-            if prim and prim in ax and v.ndim >= 1:
-                want = len(ax[prim].get("labels") or [])
-                if want and v.shape[0] != want:
-                    errs.append("bundle %s: 轴 %s 长度 %d != 值首维 %d"
-                                % (d.get("key"), prim, want, v.shape[0]))
-            _nonfinite(v, "bundle %s 的值" % d.get("key"), errs, warn)
-    missing = listed - on_disk
-    extra = on_disk - listed
-    if missing:
-        errs.append("manifest 列了但盘上没有：%s" % sorted(missing)[:8])
-    if extra:
-        errs.append("盘上有但 manifest 没列：%s" % sorted(extra)[:8])
-    if man.get("n_bundles") != len(on_disk):
-        errs.append("manifest.n_bundles=%s != 实际 %d" % (man.get("n_bundles"), len(on_disk)))
+        skind = kind_of_schema(str(sidecar.get("schema") or ""))
+        if skind is None:
+            errs.append("sidecar %s 的 schema 标识 %r 不在 Rust 注册表里 ⇒ 无法确定按哪个契约校验"
+                        % (key, sidecar.get("schema")))
+            continue
+        errs += ["sidecar %s: %s" % (key, e) for e in schema_validate(skind, sidecar)]
+        value_ref = sidecar.get("value") or {}
+        raw = _read_value(objects, value_ref.get("digest"), key, snapshot_id, errs)
+        if raw is None:
+            continue
+        expected = _expected_bytes(value_ref.get("dtype"), value_ref.get("shape") or [])
+        if expected is None:
+            errs.append("sidecar %s: 值的 dtype %r 不在协议的类型集合里 ⇒ 不猜宽度"
+                        % (key, value_ref.get("dtype")))
+            continue
+        if expected != len(raw):
+            errs.append("sidecar %s: 值的字节数 %d 与声明的 dtype/shape 不符（应为 %d）"
+                        % (key, len(raw), expected))
+        axes = sidecar.get("axes") or {}
+        prim = (sidecar.get("meta") or {}).get("primary_axis")
+        shape = list(value_ref.get("shape") or [])
+        if prim and prim in axes and shape:
+            want = len(axes[prim].get("labels") or [])
+            if want and shape[0] != want:
+                errs.append("bundle %s: 轴 %s 长度 %d != 值首维 %d"
+                            % (key, prim, want, shape[0]))
+        import numpy as np
+        from ..contract.core import NUMPY_BY_DTYPE
+        name = NUMPY_BY_DTYPE.get(value_ref.get("dtype"))
+        if name and raw:
+            _nonfinite(np.frombuffer(raw, dtype=np.dtype(name).newbyteorder("<")),
+                        "bundle %s 的值" % key, errs, warn)
+    if man.get("n_bundles") != len(listed):
+        errs.append("manifest.n_bundles=%s != 实际 %d" % (man.get("n_bundles"), len(listed)))
+    alias = os.path.join(root, "manifest.json")
+    if man_path != alias and os.path.isfile(alias):
+        with open(alias, encoding="utf-8") as fh:
+            alias_doc = json.load(fh)
+        if alias_doc != man:
+            errs.append("清单 %s 与兼容别名 %s 内容不一致 ⇒ 两处必须同一份" % (man_path, alias))
     return errs
 
 
@@ -167,23 +276,50 @@ def check_artifact(path: str, warn: Optional[List[str]] = None) -> List[str]:
         if os.path.exists(os.path.join(p, "manifest.json")):
             return check_snapshot(p, warn)
         if os.path.exists(os.path.join(p, "declaration.json")):
-            with open(os.path.join(p, "declaration.json"), encoding="utf-8") as fh:
-                return check_declaration(json.load(fh), warn)
+            decl_path = os.path.join(p, "declaration.json")
+            with open(decl_path, encoding="utf-8") as fh:
+                doc = json.load(fh)
+            if not isinstance(doc, dict):
+                return ["%s 的顶层不是 object（实际是 %s）⇒ 产物契约要求 JSON 对象"
+                        % (decl_path, type(doc).__name__)]
+            return check_declaration(doc, warn)
+        # 库布局（PROTOCOL §2）：快照在 snapshots/<id>/manifest.json。
+        snaps = os.path.join(p, "snapshots")
+        if os.path.isdir(snaps) and any(
+                os.path.isfile(os.path.join(snaps, name, "manifest.json"))
+                for name in os.listdir(snaps)):
+            return check_snapshot(p, warn)
         return ["不知道该检查什么（既不是快照也不是声明目录）：%s" % p]
     if p.endswith(".json"):
         with open(p, encoding="utf-8") as fh:
             doc = json.load(fh)
-        if doc.get("schema", "").startswith("atlas.scene/"):
+        if not isinstance(doc, dict):
+            return ["%s 的顶层不是 object（实际是 %s）⇒ 产物契约要求 JSON 对象"
+                    % (p, type(doc).__name__)]
+        schema_id = str(doc.get("schema") or "")
+        kind = kind_of_schema(schema_id) if schema_id else None
+        if schema_id.startswith("atlas.scene/"):
             return check_scene(doc, warn)
-        if doc.get("schema", "").startswith("atlas.snapshot/"):
-            errs = list(schema_validate("snapshot", doc))
-            for k in doc.get("bundles") or []:
-                if not isinstance(k, str):
-                    errs.append("bundles 里有非字符串条目")
+        if kind is None:
+            if schema_id:
+                return ["schema 标识 %r 不在 Rust 注册表里 ⇒ 无法确定按哪个契约校验"
+                        % schema_id]
+            if "roles" in doc and "n_layers" in doc:
+                return check_declaration(doc)
+            return ["不认识的 json（没有 schema 标识）：%s" % p]
+        if kind == "snapshot":
+            if schema_id != ROOT_SCHEMA_IDS.get("snapshot"):
+                return ["清单声明 %s（旧格式）⇒ 迁移在 Rust 侧（atlas-store::migrate），"
+                        "Python 侧不自写迁移" % schema_id]
+            errs = list(schema_validate(kind, doc))
+            listed = doc.get("bundles")
+            if not isinstance(listed, dict):
+                errs.append("bundles 不是 {key: digest} 映射（实际是 %s）⇒ 格式版本与形状不符"
+                            % type(listed).__name__)
+            else:
+                for name, digest in listed.items():
+                    if not isinstance(digest, str):
+                        errs.append("bundles[%r] 的摘要不是字符串" % name)
             return errs
-        if doc.get("schema", "").startswith("atlas.bundle/"):
-            return list(schema_validate("bundle", doc))
-        if "roles" in doc and "n_layers" in doc:
-            return check_declaration(doc)
-        return ["不认识的 json（没有 schema 标识）：%s" % p]
+        return list(schema_validate(kind, doc))
     return ["不认识的产物类型：%s" % p]

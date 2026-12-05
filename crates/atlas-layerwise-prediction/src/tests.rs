@@ -366,3 +366,107 @@ fn bootstrap_request_does_not_fabricate_a_ci() {
         .expect("reason")
         .contains("bootstrap_ci_not_implemented"));
 }
+
+// ---------------------------------------------------------------------------
+// 公式单一实现：KL 经公式库登记行 `kl` 求值（P0-B / W90）
+// ---------------------------------------------------------------------------
+
+/// 公式 `kl` 的实参装配：与登记行形参顺序 `(p, q, floor)` 一一对应。
+fn kl_formula_args(p: &[f64], q: &[f64], floor: f64) -> [atlas_formula::Value; 3] {
+    [
+        atlas_formula::Value::Vector(p.to_vec()),
+        atlas_formula::Value::Vector(q.to_vec()),
+        atlas_formula::Value::Scalar(floor),
+    ]
+}
+
+/// 独立 oracle：手写 KL 归约，只作差分参照（生产路径没有这份算式）。
+fn kl_oracle(p: &[f64], q: &[f64]) -> f64 {
+    p.iter()
+        .zip(q)
+        .filter(|(a, _)| **a > 0.0)
+        .map(|(a, b)| a * (a / b).ln())
+        .sum()
+}
+
+/// 生产路径**真的**经公式求值：登记行把两侧质量 clamp 到 `[floor, 1.0]`，手写同式不会。
+///
+/// 质量 > 1 时公式给 clamp 后的数（`1.0 * ln(1.0/0.5)`），手写给 `2.0 * ln(2.0/0.5)`；
+/// 生产路径拒绝域外输入。三条读数都可复算，差别本身就是「delegate 了没有」的证据。
+#[test]
+fn kl_delegates_to_the_formula_row_which_would_clamp_mass_above_one() {
+    let (p, q) = (&[2.0, 0.0][..], &[0.5, 0.5][..]);
+    let clamped = atlas_compute::eval_finite_scalar("kl", &kl_formula_args(p, q, 1e-300))
+        .expect("formula kl evaluates");
+    // 比值两端 clamp：分子 2.0 → 1.0、分母保持 0.5 ⇒ 1/0.5 = 2；外侧乘子仍是原 p=2.0。
+    approx(clamped, 2.0 * (1.0f64 / 0.5).ln(), 1e-15);
+    let naive = kl_oracle(p, q);
+    approx(naive, 2.0 * (2.0f64 / 0.5).ln(), 1e-15);
+    assert!(clamped < naive, "clamped {clamped} vs naive {naive}");
+    let error = x8::kl(p, q).expect_err("mass above 1 must be rejected, not clamped");
+    assert!(error.contains("mass above 1"), "{error}");
+}
+
+/// 生产路径的读数与公式库的直接求值**逐位相同**（同一条求和顺序、同一个 floor 口径）。
+#[test]
+fn kl_matches_the_formula_library_bit_for_bit() {
+    let n = 257usize;
+    let mut p = Vec::with_capacity(n);
+    let mut q = Vec::with_capacity(n);
+    for k in 0..n {
+        let a = ((k * 37 % 101) + 1) as f64 / 101.0 * 0.9;
+        p.push(a);
+        q.push(a * (1.0 + ((k * 13 % 7) as f64) / 1e6));
+    }
+    let library = atlas_compute::eval_finite_scalar("kl", &kl_formula_args(&p, &q, 1e-300))
+        .expect("formula kl evaluates");
+    let got = x8::kl(&p, &q).expect("kl evaluates");
+    assert_eq!(got.to_bits(), library.to_bits(), "prod {got:?} vs library {library:?}");
+    approx(got, kl_oracle(&p, &q), 1e-12);
+
+    // floor 口径的判别用例：`q_i` 低于 floor 时公式把分母抬到 floor（手写同式不会）。
+    // 这是「真经公式库」与「手写同式」在这条登记行上的可观测差别。
+    let (pb, qb) = (&[1.0, 0.0][..], &[1e-305, 1.0][..]);
+    let library_b = atlas_compute::eval_finite_scalar("kl", &kl_formula_args(pb, qb, 1e-300))
+        .expect("formula kl evaluates");
+    let got_b = x8::kl(pb, qb).expect("kl evaluates");
+    assert_eq!(got_b.to_bits(), library_b.to_bits(), "prod {got_b:?} vs library {library_b:?}");
+    let naive_b = kl_oracle(pb, qb);
+    assert!(
+        naive_b > got_b,
+        "naive {naive_b} should exceed the floored reading {got_b}"
+    );
+}
+
+/// `p_i = 0` 的项：手写口径直接跳过；公式口径靠 `floor` 把 `0 * log(0/0)` 归零。
+///
+/// 负控：`floor = 0.0` 时公式因子母为 0 失败——`floor` 是承重的口径参数，不是装饰。
+#[test]
+fn kl_zero_mass_terms_use_the_declared_floor_not_nan() {
+    let (p, q) = (&[0.0, 1.0, 0.0][..], &[0.0, 1.0, 0.5][..]);
+    let got = x8::kl(p, q).expect("zero-mass terms are in domain");
+    assert_eq!(got.to_bits(), 0.0f64.to_bits(), "signed zero must be normalized: {got:?}");
+    let error = atlas_compute::eval_finite_scalar("kl", &kl_formula_args(p, q, 0.0))
+        .expect_err("floor 0 makes 0/0 undefined");
+    assert!(format!("{error}").contains("分母为 0"), "{error}");
+}
+
+/// 登记表只声明公式真正产出的量，且登记行的形参顺序与生产调用的实参顺序一致。
+#[test]
+fn formula_bindings_name_the_kl_row_and_its_parameter_order() {
+    let bindings = x8::formula_bindings();
+    assert_eq!(
+        bindings["formula_bindings"]["kl_divergence"],
+        serde_json::json!("kl")
+    );
+    let library = atlas_formula::library();
+    let row = library.get("kl").expect("formula `kl` must be registered");
+    assert_eq!(row.formula.name, "kl");
+    let params: Vec<&str> = row
+        .formula
+        .params
+        .iter()
+        .map(|param| param.name.as_str())
+        .collect();
+    assert_eq!(params, ["p", "q", "floor"]);
+}

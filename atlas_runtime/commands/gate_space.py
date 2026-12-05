@@ -14,8 +14,7 @@ from atlas_runtime.py_discipline import recognition
 
 **本模块不是进程入口**（设计 §3.2 PY-8：Python 只有一个进程入口 = worker，由 ``atlas`` 调起）：
 不解析 argv、没有 argparse。这是**执行类**检查的函数形态 ``main() -> int``
-（无输入参数：它检查的是仓库里的那六条码级判据）；命令行表面属于唯一的 ``atlas`` 二进制，
-待迁 op 清单见 ``work/ir_python_standard_20261101/retired/MANIFEST.md``。
+（无输入参数：它检查的是仓库里的那六条码级判据）；命令行表面属于唯一的 ``atlas`` 二进制。
 """
 import os
 import re

@@ -59,7 +59,7 @@ Atlas 在二维标本上枚举了元素取 −2 至 2 的全部 625 个矩阵。
 | 数学 Python | 0.01200 | 0.01341 | 0.000793 | 0.03906 |
 | 唐诗 | 0.02329 | 0.02439 | 0.000732 | 0.03906 |
 
-四份文档的目标概率与实际概率的 L1 差介于 0.00228 和 0.02236。实数可达证书给出精确相等的输出，FP16 物理干预提供了可复验的近似和误差。在所有层都切换 eager 的初次运行中，原边界的严格复现检查失败。缩小观测内核的改动后四份原边界全部通过。实验回答的是施加 Q 权重干预后的可达性，自然输入本身产生同一对分布仍缺证据。[冻结干预](../fixtures/specimen_lab/attention-query-protocol.json) · [实际注意力、投影误差与前向收据](../fixtures/specimen_lab/evidence/attention-query-witness.json)
+四份文档的目标概率与实际概率的 L1 差介于 0.00228 和 0.02236。实数可达证书给出精确相等的输出，FP16 物理干预提供了可复验的近似和误差。在所有层都切换 eager 的初次运行中，原边界的严格复现检查失败。缩小观测内核的改动后四份原边界全部通过。实验回答的是施加 Q 权重干预后的可达性。[冻结干预](../fixtures/specimen_lab/attention-query-protocol.json) · [实际注意力、投影误差与前向收据](../fixtures/specimen_lab/evidence/attention-query-witness.json)
 
 ## 复算
 

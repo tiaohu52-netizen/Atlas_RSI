@@ -86,9 +86,9 @@ pub(crate) fn mean_of(values: &[f64]) -> f64 {
         return f64::NAN;
     }
     let args = [atlas_formula::Value::Vector(values.to_vec())];
-    match atlas_formula::library().eval("estimator_mean", &args) {
-        Some(Ok(atlas_formula::Value::Scalar(value))) => value,
-        other => panic!("`atlas.estimator_mean` 必须分发并返回标量，实际：{other:?}"),
+    match atlas_compute::eval_scalar("estimator_mean", &args) {
+        Ok(value) => value,
+        Err(error) => panic!("`atlas.estimator_mean` 必须分发并返回标量，实际：{error}"),
     }
 }
 
@@ -101,9 +101,9 @@ fn sub_vectors(left: &[f64], right: &[f64]) -> Vec<f64> {
         atlas_formula::Value::Vector(left.to_vec()),
         atlas_formula::Value::Vector(right.to_vec()),
     ];
-    match atlas_formula::library().eval("sub", &args) {
-        Some(Ok(atlas_formula::Value::Vector(values))) => values,
-        other => panic!("`atlas.sub` 必须分发并返回数组，实际：{other:?}"),
+    match atlas_compute::eval_vector("sub", &args) {
+        Ok(values) => values,
+        Err(error) => panic!("`atlas.sub` 必须分发并返回数组，实际：{error}"),
     }
 }
 
@@ -113,9 +113,9 @@ fn sub_scalar(left: f64, right: f64) -> f64 {
         atlas_formula::Value::Scalar(left),
         atlas_formula::Value::Scalar(right),
     ];
-    match atlas_formula::library().eval("sub", &args) {
-        Some(Ok(atlas_formula::Value::Scalar(value))) => value,
-        other => panic!("`atlas.sub` 必须分发并返回标量，实际：{other:?}"),
+    match atlas_compute::eval_scalar("sub", &args) {
+        Ok(value) => value,
+        Err(error) => panic!("`atlas.sub` 必须分发并返回标量，实际：{error}"),
     }
 }
 
@@ -125,9 +125,9 @@ fn ratio_of(numerator: f64, denominator: f64) -> f64 {
         atlas_formula::Value::Scalar(numerator),
         atlas_formula::Value::Scalar(denominator),
     ];
-    match atlas_formula::library().eval("ratio", &args) {
-        Some(Ok(atlas_formula::Value::Scalar(value))) => value,
-        other => panic!("`atlas.ratio` 必须分发并返回标量，实际：{other:?}"),
+    match atlas_compute::eval_scalar("ratio", &args) {
+        Ok(value) => value,
+        Err(error) => panic!("`atlas.ratio` 必须分发并返回标量，实际：{error}"),
     }
 }
 
@@ -352,10 +352,29 @@ pub fn scope_label(scope: &Scope) -> &str {
     }
 }
 
+/// 端口 → 公式行 id：三个读数原语都由 `atlas_compute::eval_*` 从登记行取出。
+///
+/// 这张表只记录委派事实，算术不在表里。
+#[must_use]
+pub fn formula_bindings() -> serde_json::Value {
+    serde_json::json!({
+        "formula_bindings": {
+            "mean": "estimator_mean",
+            "difference": "sub",
+            "ratio": "ratio"
+        }
+    })
+}
+
 /// 一阶差分 Δ(A→B) = B − A。
 ///
 /// 口径不同 ⇒ 报错；key 不同、形状不同 ⇒ 报错。**任何一种不兼容都不出数**。
 pub fn delta(a: &Readout, b: &Readout) -> Result<Delta> {
+    evaluate_delta(a, b)
+}
+
+/// 一阶差分 Δ(A→B) = B − A 的公共执行入口（`explore.readout_delta` 臂调用本名）。
+pub fn evaluate_delta(a: &Readout, b: &Readout) -> Result<Delta> {
     if a.key != b.key {
         return Err(ExploreError::KeyMismatch {
             a: a.key.clone(),

@@ -12,6 +12,16 @@ from __future__ import annotations
 from typing import Callable, Optional, Sequence, Tuple
 
 
+def split_scheme(spec: str) -> Tuple[str, str, str]:
+    """spec 的**冒号头拆解**（唯一实现）：``"scheme:location"`` ⇒ ``(head, sep, rest)``。
+
+    「spec 怎么拆」只有这一处实现：``claim()`` 用它判归属，适配器给拒绝理由时
+    也调它——任何地方都不许自己再写一遍 ``partition(":")``（纪律规则
+    ``spec_claim_has_one_implementation``：判据只允许落在这一个文件里）。
+    """
+    return str(spec).partition(":")
+
+
 def claim(
     spec: str,
     kinds: Sequence[str],
@@ -27,7 +37,7 @@ def claim(
     for kind in kinds:
         if s.startswith(kind):
             return kind, s[len(kind):]
-    head, sep, rest = s.partition(":")
+    head, sep, rest = split_scheme(s)
     if sep and head == adapter_name:
         return head + ":", rest
     if artifact_claim is not None and artifact_claim(s):

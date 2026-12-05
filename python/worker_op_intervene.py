@@ -47,8 +47,14 @@ def _reading_dtype_name(value) -> str:
         str(arr.dtype), str(arr.dtype))
 
 
+operation_description = "按臂临时改写模型，交回该臂读到的 L1 张量（logits/target/eval_mask），ΔNLL 等派生量不在 worker 里算。"
+operation_when_not = "改写模块不在模型里时该臂只给 missing 错误行而不抄基线；命中次数为 0 的改写报 not_executed 且不给读数；声明的 L1 读数没产出就记 missing 并计入 n_errors，不补零；NLL、熵、命中率要用 IR 文档在 Rust 侧求值。"
+
 operation_effect = "mutate"
 operation_required = ["model"]
+operation_goals = [
+   "逐臂临时改写并交回该臂读到的 L1 张量", "干预臂读数", "run per arm temporary interventions and return L1 readings",
+   "intervention arm logits target and eval mask readings", "干预臂 L1 读数"]
 operation_port_gap = "Temporary hook interventions produce one reading bundle per measured arm and row."
 
 

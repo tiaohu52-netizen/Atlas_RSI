@@ -194,20 +194,18 @@ pub fn improvement_proposal_violations(p: &ImprovementProposal) -> Vec<String> {
 }
 
 /// 由证据三态重算裁定：有反驳 ⇒ rejected，缺证据 ⇒ undetermined，全满足 ⇒ accepted_for_review。
+///
+/// 判定本身由 Lean 形式化层提取的受信内核执行：atlas-formal-bridge 的
+/// verdict_of_flags 由 Conformance/emit_verdict.lean 的 Lean 内核判定表生成
+/// （生成器 atlas-formal/scripts/generate_bridge.py），对应定理
+/// Atlas.Extract.verdictOfFlags_accepted_iff。本函数只做参数归并，不再持有
+/// 第二份手写判据；差分一致性由 cargo test -p atlas-formal-bridge 守住。
 pub fn recompute_verdict_value(
     satisfied: &[String],
     refuted: &[String],
     missing: &[String],
 ) -> &'static str {
-    if !refuted.is_empty() {
-        VERDICT_REJECTED
-    } else if !missing.is_empty() {
-        VERDICT_UNDETERMINED
-    } else if !satisfied.is_empty() {
-        VERDICT_ACCEPTED_FOR_REVIEW
-    } else {
-        VERDICT_UNDETERMINED
-    }
+    atlas_formal_bridge::verdict::recompute_verdict_value(satisfied, refuted, missing)
 }
 
 /// 门控纯生产者：收集逐条证据，产四元组裁定（authority 永远 proposal）。

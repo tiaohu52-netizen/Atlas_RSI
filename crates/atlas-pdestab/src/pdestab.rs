@@ -202,8 +202,15 @@ pub fn evaluate_pdestab(request: &PdeStabRequest) -> Result<PdeStab, PdeStabErro
             "formula_bindings": {
                 "cfl_number": "pde_cfl",
             },
+            "declared_not_formula": {
+                "amplification_max": {
+                    "kind": "independent_reference",
+                    "subkind": "input_echo",
+                    "reason": "max|g(θ)| 由调用方显式声明，读数原样回显；库内登记行是恒等，无独立算术可迁",
+                },
+            },
             "note": "显式放大因子/CFL/相容声明上的离散稳定性与 Lax 等价判据；不执行离散格式。\
-                     amplification_max 是输入回显（公式 pde_amplification_bound 是恒等登记），\
+                     amplification_max 是输入回显（不经公式求值，见 declared_not_formula），\
                      von_neumann_stable/cfl_satisfied/convergent 是声明判定，不是闭式算术",
         }),
     })

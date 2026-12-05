@@ -294,6 +294,26 @@ def _reading_result(computes: str, payload: Any) -> Dict[str, Any]:
             "needs_formula": meta["needs_formula"]}
 
 
+#: `atlas.observation_plan/1` 里标识一条计划项的通路模式字段。
+_PLAN_ITEM_PATH_FIELD = "path"
+
+
+def _plan_item_status(item: Dict[str, Any]) -> Optional[str]:
+    """计划项的可用性：``status`` 必须由计划声明；缺字段不是就绪。
+
+    ``atlas.observation_plan/1`` 的计划项以 ``path``（声明里的通路模式）标识；
+    带 ``path`` 却没有 ``status`` 的项是残项 => ``None``，由执行器记入 missing。
+    只有 ``quantity`` / ``pathway_id`` / ``computes`` / ``invocation`` 的项是
+    协议 §1.1 的直接测量请求，本身没有可用性字段。
+    """
+    if "status" in item:
+        status = item.get("status")
+        return status if isinstance(status, str) and status else None
+    if _PLAN_ITEM_PATH_FIELD in item:
+        return None
+    return "ready"
+
+
 def run_plan(model, ids, plan: Sequence[Dict[str, Any]], eval_pos=None, *, forward_call=None):
     """按计划执行 ⇒ (读数清单, 缺失清单)。
 
@@ -308,7 +328,7 @@ def run_plan(model, ids, plan: Sequence[Dict[str, Any]], eval_pos=None, *, forwa
     import numpy as np
     seen = set()
     for item in plan:
-        if (item.get("status") or "ready") != "ready":
+        if _plan_item_status(item) != "ready":
             continue
         key = (item.get("quantity"), item.get("pathway_id"))
         if key in seen:
@@ -316,7 +336,7 @@ def run_plan(model, ids, plan: Sequence[Dict[str, Any]], eval_pos=None, *, forwa
         seen.add(key)
     wanted: Dict[str, str] = {}          # pathway_id -> quantity（一个通路可能读多个量）
     for item in plan:
-        if (item.get("status") or "ready") != "ready":
+        if _plan_item_status(item) != "ready":
             continue
         pid = item.get("pathway_id")
         if not pid:
@@ -329,10 +349,14 @@ def run_plan(model, ids, plan: Sequence[Dict[str, Any]], eval_pos=None, *, forwa
     missing: List[Dict[str, Any]] = []
     for item in plan:
         qty = item.get("quantity", "?")
-        status = item.get("status") or "ready"
+        status = _plan_item_status(item)
         if status != "ready":
             missing.append({"quantity": qty, "path": item.get("path", ""),
-                            "reason": item.get("reason", "声明里说该通路不提供此量")})
+                            "reason": (item.get("reason") or
+                                       ("计划项缺 status（缺字段或不是非空字符串）："
+                                        "未声明的可用性不是 ready"
+                                        if status is None else
+                                        "声明里说该通路不提供此量"))})
             continue
         computes = item.get("computes", "")
         fn = REGISTRY.get(computes)

@@ -3,18 +3,21 @@
   "definitions": {
     "CooperativePatch": {
       "additionalProperties": false,
+      "description": "Content-addressed record of one cooperative edit: the parameter blocks written, the history it extends, and the proposal it came from.",
       "properties": {
         "base_model_digest": {
           "description": "Exact fingerprint of the initial named weights, buffers and aliases.",
           "type": "string"
         },
         "blocks": {
+          "description": "Changed blocks in stored order; each block carries its own before and after digests.",
           "items": {
             "$ref": "#/definitions/PatchBlock"
           },
           "type": "array"
         },
         "child_chain": {
+          "description": "Content identity of the update history after this patch is applied.",
           "type": "string"
         },
         "id": {
@@ -30,6 +33,7 @@
           "type": "string"
         },
         "schema": {
+          "description": "Contract identifier; the cooperative patch schema on every patch this crate writes.",
           "type": "string"
         }
       },
@@ -46,14 +50,18 @@
     },
     "PatchBlock": {
       "additionalProperties": false,
+      "description": "One contiguous region of a named parameter that this patch rewrites.",
       "properties": {
         "after_digest": {
+          "description": "Digest of the block bytes after the rewrite.",
           "type": "string"
         },
         "before_digest": {
+          "description": "Digest of the block bytes before the rewrite.",
           "type": "string"
         },
         "cols": {
+          "description": "Half-open column range inside the named parameter.",
           "items": {
             "format": "uint",
             "minimum": 0.0,
@@ -68,15 +76,19 @@
           "type": "string"
         },
         "dtype": {
+          "description": "Storage dtype of the block bytes, such as `f32` or `bf16`.",
           "type": "string"
         },
         "id": {
+          "description": "Block identity, unique within the enclosing patch and used to address it in receipts.",
           "type": "string"
         },
         "parameter": {
+          "description": "Name of the parameter the block belongs to, as the model manifest names it.",
           "type": "string"
         },
         "rows": {
+          "description": "Half-open row range inside the named parameter.",
           "items": {
             "format": "uint",
             "minimum": 0.0,
@@ -100,41 +112,57 @@
       "type": "object"
     }
   },
+  "description": "Measured weight-edit report for one study, with its rounds, audit and final patch.",
   "properties": {
-    "audit": true,
+    "audit": {
+      "description": "Audit of the final state; absent when no audit was requested."
+    },
     "backwards": {
+      "description": "Backward passes charged to the study.",
       "format": "uint",
       "minimum": 0.0,
       "type": "integer"
     },
     "base_digest": {
+      "description": "Digest of the unedited base model.",
       "type": "string"
     },
-    "campaign": true,
+    "campaign": {
+      "description": "Campaign result as measured; absent when the study ran without a campaign."
+    },
     "contexts": {
+      "description": "Per-context measurements.",
       "items": true,
       "type": "array"
     },
     "emitted_tokens": {
+      "description": "Tokens emitted while measuring the study.",
       "format": "uint",
       "minimum": 0.0,
       "type": "integer"
     },
     "final_model_digest": {
+      "description": "Digest of the model as it stands after the last round.",
       "type": "string"
     },
     "final_revision": {
+      "description": "Revision counter of the final state.",
       "format": "uint",
       "minimum": 0.0,
       "type": "integer"
     },
     "forwards": {
+      "description": "Decoder forward passes charged to the study.",
       "format": "uint",
       "minimum": 0.0,
       "type": "integer"
     },
-    "frame": true,
-    "initial_validation": true,
+    "frame": {
+      "description": "Declared frame the edit was expressed in."
+    },
+    "initial_validation": {
+      "description": "Validation taken before any edit, used as the comparison floor."
+    },
     "inverse_patch": {
       "anyOf": [
         {
@@ -143,15 +171,19 @@
         {
           "type": "null"
         }
-      ]
+      ],
+      "description": "Patch that undoes the cumulative edit; absent when no patch was applied."
     },
     "model": {
+      "description": "Model identity the report applies to.",
       "type": "string"
     },
     "one_model_instance": {
+      "description": "Whether the whole study ran on a single model instance.",
       "type": "boolean"
     },
     "output_head_calls": {
+      "description": "Output-head calls charged to the study.",
       "format": "uint",
       "minimum": 0.0,
       "type": "integer"
@@ -164,20 +196,27 @@
         {
           "type": "null"
         }
-      ]
+      ],
+      "description": "Cumulative patch actually applied; absent when the study applied none."
     },
     "reference": {
+      "description": "Digest of the state the first round compared against.",
       "type": "string"
     },
     "rounds": {
+      "description": "One row per executed round.",
       "items": true,
       "type": "array"
     },
     "schema": {
+      "description": "Schema id this report is written under; equals REPORT.",
       "type": "string"
     },
-    "screen": true,
+    "screen": {
+      "description": "Screen that shortlisted the regions to edit."
+    },
     "status": {
+      "description": "Outcome word for the study.",
       "type": "string"
     }
   },

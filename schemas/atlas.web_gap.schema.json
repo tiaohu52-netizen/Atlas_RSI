@@ -1,0 +1,173 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "definitions": {
+    "Nullable_for_String": {
+      "anyOf": [
+        {
+          "description": "没有值（键仍在）。",
+          "type": "null"
+        },
+        {
+          "description": "有值。",
+          "type": "string"
+        }
+      ],
+      "description": "「键恒在、值可为 null」的字段类型。\n\n为什么不用裸 `Option<T>`：`Option` 在 serde 里有隐式默认值，schemars 因此 不把它列进 `required`，JSON Schema 就会允许键**缺失**——那比真实产物更松。 这里用 `#[serde(untagged)]` 枚举表达「null 或 T」：枚举既不是 `Option`、也没有 serde 默认值，所以字段是 **required**，而值仍然是 `null` 或 T。"
+    },
+    "WebGapSource": {
+      "description": "缺口来源（封闭词表，与 [`GAP_SOURCES`] 同集）。",
+      "oneOf": [
+        {
+          "description": "任务。",
+          "enum": [
+            "task"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "步骤。",
+          "enum": [
+            "step"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "一次执行。",
+          "enum": [
+            "attempt"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "实时帧。",
+          "enum": [
+            "live"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "手算 loop。",
+          "enum": [
+            "handcalc"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "宿主自身。",
+          "enum": [
+            "host"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "WebGapStatus": {
+      "description": "诚实的缺口状态（封闭词表，与 [`GAP_STATUSES`] 同集；`ok` 不是缺口）。",
+      "oneOf": [
+        {
+          "description": "需要的后端没有注册。",
+          "enum": [
+            "needs_backend"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "跑完了但状态未裁定。",
+          "enum": [
+            "undetermined"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "缺输入 / 没有回执。",
+          "enum": [
+            "missing"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "执行失败。",
+          "enum": [
+            "error"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "预算用尽。",
+          "enum": [
+            "budget_exhausted"
+          ],
+          "type": "string"
+        }
+      ]
+    }
+  },
+  "description": "一行缺口（`atlas.web_gap/1`）。\n\n八个键恒在：`next_edge` / `route` / `evidence_ref` 没有值时是 `null` 而不是缺键——缺失与「有键但没值」是两回事，不许折成同一个。 缺口行不带数值字段：没有读数就没有数字。",
+  "properties": {
+    "evidence_ref": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Nullable_for_String"
+        }
+      ],
+      "description": "证据引用；没有就是 `null`。"
+    },
+    "next_edge": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Nullable_for_String"
+        }
+      ],
+      "description": "补齐它要补的那条边；没有就是 `null`。"
+    },
+    "reason": {
+      "description": "为什么没有读数。",
+      "type": "string"
+    },
+    "route": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Nullable_for_String"
+        }
+      ],
+      "description": "补齐它要走的那条路；没有就是 `null`。"
+    },
+    "schema": {
+      "description": "契约 id。",
+      "type": "string"
+    },
+    "source": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/WebGapSource"
+        }
+      ],
+      "description": "缺口来自哪里（封闭词表）。"
+    },
+    "status": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/WebGapStatus"
+        }
+      ],
+      "description": "诚实的状态（封闭词表；`ok` 不是缺口）。"
+    },
+    "subject": {
+      "description": "缺的是哪件事。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "evidence_ref",
+    "next_edge",
+    "reason",
+    "route",
+    "schema",
+    "source",
+    "status",
+    "subject"
+  ],
+  "title": "WebGap",
+  "type": "object"
+}

@@ -109,8 +109,9 @@ impl From<atlas_compute::ExecFailure> for QuadError {
 ///
 /// 这是 **u32 整数饱和记账**，不是浮点闭式：产物字段 `exactness_degree` 是 `u32`，
 /// 且 `n = 0` 时仍要产出带 `undetermined` 状态的读数（见 `evaluate_quad`）。
-/// 公式 `quad_gauss_exactness` 登记的是 scalar 版 `2n−1`，无法表达整数饱和语义与
-/// `n = 0` 的既有约定 ⇒ 如实留在 Rust，不强行改成 `Result` 而破坏读数形状。
+/// 库内对应登记行是 scalar 版 `2n−1`：无法表达整数饱和语义与 `n = 0` 的既有约定，
+/// 且 `n` 取到 u32 上界时 scalar 结果本身就超出 `u32` ⇒ 如实留在 Rust，不强行改成
+/// `Result` 而破坏读数形状；不迁声明见 provenance 的 `declared_not_formula`。
 pub fn gauss_exactness_degree(n: u32) -> u32 {
     n.saturating_mul(2).saturating_sub(1)
 }
@@ -190,8 +191,15 @@ pub fn evaluate_quad(request: &QuadRequest) -> Result<Quad, QuadError> {
             "formula_bindings": {
                 "spectral_error_bound": "quad_spectral_error_bound",
             },
+            "declared_not_formula": {
+                "exactness_degree": {
+                    "kind": "independent_reference",
+                    "subkind": "integer_saturation",
+                    "reason": "u32 饱和整数记账：n=0 取 0、上溢取 u32::MAX；库内登记行是 scalar 2n−1，口径不同，不经公式求值",
+                },
+            },
             "note": "显式 n/ρ/C 上的求积误差界；不执行求积。exactness_degree 是 u32 整数饱和记账\
-                     （n=0 仍产出读数），spectral_accuracy 是判据，均不是浮点闭式公式量",
+                     （n=0 仍产出读数），spectral_accuracy 是判据，均不是浮点闭式公式量（exactness_degree 的不迁声明见 declared_not_formula）",
         }),
     })
 }

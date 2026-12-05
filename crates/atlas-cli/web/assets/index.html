@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas 工作台</title>
+<link rel="stylesheet" href="/assets/app.css">
+</head>
+<body>
+<header class="top">
+  <h1>Atlas 工作台</h1>
+  <p class="sub">面板声明来自 <code>web</code> 组件（<code>web.panels</code>），宿主只转述与校验，不产生新读数。</p>
+  <p class="sub">
+    <button id="refresh" type="button">刷新</button>
+    <span id="status" role="status" aria-live="polite">加载中…</span>
+  </p>
+</header>
+<main id="panels" aria-live="polite">
+  <p class="pending">正在读取面板声明…</p>
+</main>
+<footer class="foot">
+  <p>状态词表：ok / undetermined / needs_backend / missing / error / budget_exhausted / 未执行 / 未验证。缺失的读数显示为「—」，永远不显示为 0。</p>
+</footer>
+<script src="/assets/app.js"></script>
+</body>
+</html>

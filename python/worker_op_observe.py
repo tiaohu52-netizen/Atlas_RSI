@@ -14,8 +14,14 @@ from worker_inputs import event_status, finite_number, int_ids, optional_int, re
 from worker_receipts import ExecutionCost
 
 
+operation_description = "把观测计划挂到模型上跑一次前向，回观测事件行与执行收据；只搬运节点算好的统计，不重算任何量。"
+operation_when_not = "plan 与 model 都必填，请求 device 与 worker 实际 device 不一致会被拒；事件缺 status 时它报错而不是默认 ok，被丢弃的采集以 needs_backend 带原因上报。"
+
 operation_effect = "read"
 operation_required = ["model", "plan"]
+operation_goals = [
+   "把观测计划挂到模型上并回观测事件", "节点观测事件", "attach an observation plan to the model and stream events",
+   "observation plan event stream with receipts", "观测计划事件"]
 operation_port_gap = "An observation-plan path selects a stream of events and tap-specific readings."
 
 

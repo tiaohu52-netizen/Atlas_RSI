@@ -99,7 +99,8 @@ impl From<atlas_compute::ExecFailure> for NormdynError {
     }
 }
 
-/// Pre-Norm 方差递推：`v_L = v0 + Σ_l c_l² f_l²`。
+/// Pre-Norm 方差递推闭式 `v_L = v0 + Σ_l c_l² f_l²`：数学定义唯一来源是公式
+/// `norm_pre_norm_variance`，生产路径经求值器取值（数组归约不再是本 crate 的算式）。
 pub fn pre_norm_variance(
     v0: f64,
     residual_scale: &[f64],
@@ -117,12 +118,14 @@ pub fn pre_norm_variance(
             increment_variance.len()
         )));
     }
-    let sum: f64 = residual_scale
-        .iter()
-        .zip(increment_variance.iter())
-        .map(|(c, f2)| c * c * f2)
-        .sum();
-    Ok(v0 + sum)
+    eval_scalar(
+        "norm_pre_norm_variance",
+        &[
+            atlas_formula::Value::Scalar(v0),
+            atlas_formula::Value::Vector(residual_scale.to_vec()),
+            atlas_formula::Value::Vector(increment_variance.to_vec()),
+        ],
+    )
 }
 
 /// Post-Norm 方差：`ε=0` 且 `γ=1` 时恒为 1（精确尺度不变）；否则 `undetermined`。
@@ -258,17 +261,19 @@ pub fn evaluate_norm_dynamics(
                 "relative_increment": "norm_relative_increment",
                 "snr": "norm_final_snr",
                 "scale_invariance_bound": "norm_scale_deviation_bound",
+                "final_variance": "norm_pre_norm_variance",
             },
             "inputs": "declared",
             "recentering": recentering,
             "rescale": rescale,
-            "note": "相对增量/层 L 信噪比/尺度偏差界经公式求值器；variance_trajectory 与 final_variance 是\
-                     逐层迭代递推、pre_norm_variance 是数组归约、explosion_depth 需 ceil 内核、\
+            "note": "相对增量/层 L 信噪比/尺度偏差界/闭式终值经公式求值器；variance_trajectory 是\
+                     逐层迭代递推、explosion_depth 需 ceil 内核、\
                      post_norm_variance 是 ε=0∧γ=1 的条件恒等判定，均非闭式标量公式量，留在 Rust 纯函数",
         }),
     };
 
-    // 方差递推：v_{l+1} = v_l + c_l² f_l²
+    // 方差轨迹：逐层前缀和 v_{l+1} = v_l + c_l² f_l²（公式语言无 cumsum 内核，轨迹留在
+    // Rust；它只是递推的逐层展示，闭式终值必须来自公式库）。
     let mut trajectory = Vec::with_capacity(n_layers as usize + 1);
     let mut v = v0;
     trajectory.push(v);
@@ -277,12 +282,14 @@ pub fn evaluate_norm_dynamics(
         trajectory.push(v);
     }
     recurrence.variance_trajectory = trajectory;
-    recurrence.final_variance = Some(v);
+    // 闭式终值 v_L = v0 + Σ c_l² f_l²：数学定义唯一来源是公式 norm_pre_norm_variance。
+    let final_v = pre_norm_variance(v0, &residual_scale, &increment_variance)?;
+    recurrence.final_variance = Some(final_v);
     if v0 != 0.0 {
         // 相对增量 (v_L − v0)/v0：数学定义唯一来源是公式 norm_relative_increment。
         match eval_scalar(
             "norm_relative_increment",
-            &[atlas_formula::Value::Scalar(v), atlas_formula::Value::Scalar(v0)],
+            &[atlas_formula::Value::Scalar(final_v), atlas_formula::Value::Scalar(v0)],
         ) {
             Ok(ri) => recurrence.relative_increment = Some(ri),
             Err(error) => reasons.push(error.reason().to_string()),
@@ -293,11 +300,11 @@ pub fn evaluate_norm_dynamics(
         .zip(increment_variance.last())
         .map(|(c, f2)| c * c * f2);
     if let Some(c2f2) = last_c2f2 {
-        if c2f2 > 0.0 && v > c2f2 {
+        if c2f2 > 0.0 && final_v > c2f2 {
             // 层 L 信噪比 v_L/(v_L − c²f²)：数学定义唯一来源是公式 norm_final_snr。
             match eval_scalar(
                 "norm_final_snr",
-                &[atlas_formula::Value::Scalar(v), atlas_formula::Value::Scalar(c2f2)],
+                &[atlas_formula::Value::Scalar(final_v), atlas_formula::Value::Scalar(c2f2)],
             ) {
                 Ok(snr) => recurrence.snr = Some(snr),
                 Err(error) => reasons.push(error.reason().to_string()),

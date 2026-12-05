@@ -126,8 +126,7 @@ pub fn evaluate_query(request: &QueryRequest) -> Result<Query, QueryError> {
             "note": "显式 n/ε 上的下界；不执行协议",
         }),
         binary_search_queries: queries,
-        // 通信下界目前是「给了 ε 就回显 n」的恒等回显，不是闭式计算：
-        // 属 T7 降级/补真计算范围，本轮原样保留，不绑定公式、不发明算式。
+        // 通信下界目前是「给了 ε 就回显 n」的恒等回显，不是闭式计算。
         communication_lower_bound: request.epsilon.map(|_| request.n as f64),
     };
     Ok(reading)

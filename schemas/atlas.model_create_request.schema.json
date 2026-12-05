@@ -2,9 +2,10 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "definitions": {
     "ModelConfig": {
+      "description": "Native backends a create request can instantiate.",
       "oneOf": [
         {
-          "description": "合成 BF16 模型的配置。",
+          "description": "BF16 classifier: token embedding, one hidden layer and a class readout.",
           "properties": {
             "batch": {
               "description": "每步批大小。",
@@ -80,6 +81,7 @@
           "type": "object"
         },
         {
+          "description": "BF16 decoder: one causal self-attention block with BF16 parameters.",
           "properties": {
             "context": {
               "description": "Number of learned positions, and the maximum prefix length.",
@@ -88,6 +90,7 @@
               "type": "integer"
             },
             "init_scale": {
+              "description": "Half-width of the uniform initialization interval; finite and positive.",
               "format": "double",
               "type": "number"
             },
@@ -98,16 +101,19 @@
               "type": "string"
             },
             "seed": {
+              "description": "Seed of the parameter initializer; fixing it reproduces the initial weights.",
               "format": "uint64",
               "minimum": 0.0,
               "type": "integer"
             },
             "vocab": {
+              "description": "Token vocabulary size; at least two.",
               "format": "uint",
               "minimum": 0.0,
               "type": "integer"
             },
             "width": {
+              "description": "Residual stream width, which is also every projection's output size.",
               "format": "uint",
               "minimum": 0.0,
               "type": "integer"
@@ -126,11 +132,18 @@
       ]
     }
   },
+  "description": "Create one native model from a declared configuration.",
   "properties": {
     "config": {
-      "$ref": "#/definitions/ModelConfig"
+      "allOf": [
+        {
+          "$ref": "#/definitions/ModelConfig"
+        }
+      ],
+      "description": "Backend configuration; selects the classifier or decoder and fixes its tensor layout."
     },
     "schema": {
+      "description": "Version tag carried by the request; creation dispatches on `config`.",
       "type": "string"
     }
   },

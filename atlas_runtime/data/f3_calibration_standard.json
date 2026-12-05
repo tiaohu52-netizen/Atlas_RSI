@@ -1,0 +1,199 @@
+{
+  "schema": "atlas.fictional_model_calibration_standard/1",
+  "standard_id": "f3.calibration_standard.v1",
+  "contract": "docs/FICTIONAL_MODEL_STRATA.md",
+  "construction": {
+    "continuous_dag": {
+      "substrate": "continuous_dag",
+      "constant": "5",
+      "axes": [
+        {
+          "name": "k0",
+          "coefficient": "1",
+          "role": "active",
+          "question": "dag.derivative.active_k0"
+        },
+        {
+          "name": "k1",
+          "coefficient": "2",
+          "role": "active",
+          "question": "dag.derivative.active_k1"
+        },
+        {
+          "name": "k_v1",
+          "coefficient": null,
+          "role": "placebo",
+          "kind": "structural_zero",
+          "question": null
+        },
+        {
+          "name": "k_v2",
+          "coefficient": "0",
+          "role": "placebo",
+          "kind": "weight_zero",
+          "question": "dag.derivative.placebo_k_v2"
+        }
+      ],
+      "weight_probe": "3"
+    },
+    "multilinear": {
+      "format": "atlas-multilinear-specimen-v1",
+      "axes": [
+        "x",
+        "y",
+        "z"
+      ],
+      "terms": [
+        {
+          "axes": [],
+          "coefficient": [
+            "2"
+          ]
+        },
+        {
+          "axes": [
+            "x"
+          ],
+          "coefficient": [
+            "1"
+          ]
+        },
+        {
+          "axes": [
+            "y"
+          ],
+          "coefficient": [
+            "3"
+          ]
+        },
+        {
+          "axes": [
+            "x",
+            "y"
+          ],
+          "coefficient": [
+            "5"
+          ]
+        }
+      ],
+      "readout": {
+        "leaves": []
+      },
+      "reference": {
+        "active": []
+      }
+    }
+  },
+  "truth": {
+    "readings": {
+      "dag.derivative.active_k0": {
+        "mode": "exact_rational",
+        "expected": "1",
+        "basis": "the construction wires k0 with weight 1"
+      },
+      "dag.derivative.active_k1": {
+        "mode": "exact_rational",
+        "expected": "2",
+        "basis": "the construction wires k1 with weight 2"
+      },
+      "dag.derivative.placebo_k_v2": {
+        "mode": "exact_rational",
+        "expected": "0",
+        "basis": "k_v2 is wired with weight zero: the exact derivative is the zero constant"
+      },
+      "dag.support.placebo_k_v1": {
+        "mode": "fact",
+        "expected": "absent",
+        "basis": "k_v1 never enters the graph, so the output does not depend on it structurally"
+      },
+      "dag.support.placebo_k_v2": {
+        "mode": "fact",
+        "expected": "present",
+        "basis": "k_v2 is wired into the graph: its zero is weight-level, not structural"
+      },
+      "dag.weight_probe.placebo_k_v2": {
+        "mode": "exact_rational",
+        "expected": "3",
+        "basis": "replacing the k_v2 weight by a nonzero one makes the derivative nonzero: the zero is decided per weight instance"
+      },
+      "oracle.active_language_contains_placebo": {
+        "mode": "fact",
+        "expected": "absent",
+        "basis": "answering the active-axis question needs no edge of the inert axis"
+      },
+      "oracle.placebo_effect": {
+        "mode": "exact_rational",
+        "expected": "0",
+        "basis": "no term of the multilinear specimen mentions the inert axis"
+      },
+      "shapley.placebo_z": {
+        "mode": "exact_rational",
+        "expected": "0",
+        "basis": "closed form: no term contains z, so its Shapley value is the zero constant"
+      },
+      "shapley.active_x": {
+        "mode": "exact_rational",
+        "expected": "7/2",
+        "basis": "closed form: c_{x}/1 + c_{xy}/2"
+      },
+      "shapley.active_y": {
+        "mode": "exact_rational",
+        "expected": "11/2",
+        "basis": "closed form: c_{y}/1 + c_{xy}/2"
+      },
+      "shapley.efficiency": {
+        "mode": "exact_rational",
+        "expected": "9",
+        "basis": "sum of the Shapley values equals v(full) - v(empty)"
+      }
+    },
+    "placebo_questions": [
+      "dag.derivative.placebo_k_v2",
+      "oracle.placebo_effect",
+      "shapley.placebo_z"
+    ],
+    "classifications": {
+      "k_v1": "structural_zero",
+      "k_v2": "weight_zero"
+    },
+    "rows": [
+      {
+        "quantity": "d(output)/d(k_v2)",
+        "location": "continuous_dag/k_v2",
+        "expected_value": "0",
+        "tolerance_source": "exact-rational-zero",
+        "derivation": "k_v2 is wired with weight 0; the exact derivative is the zero constant"
+      },
+      {
+        "quantity": "d(output)/d(k_v1)",
+        "location": "continuous_dag/k_v1",
+        "expected_value": "absent",
+        "tolerance_source": "structural-absence",
+        "derivation": "k_v1 never enters the graph; the support excludes it"
+      },
+      {
+        "quantity": "d(output)/d(k_v2) under weight probe",
+        "location": "continuous_dag/k_v2",
+        "expected_value": "3",
+        "tolerance_source": "exact-rational",
+        "derivation": "the weight-level zero is decided per weight instance, not structurally"
+      },
+      {
+        "quantity": "effect of z",
+        "location": "multilinear/z",
+        "expected_value": "0",
+        "tolerance_source": "exact-rational-zero",
+        "derivation": "no term of the multilinear specimen mentions z"
+      },
+      {
+        "quantity": "Shapley(z)",
+        "location": "multilinear/z",
+        "expected_value": "0",
+        "tolerance_source": "exact-rational-zero",
+        "derivation": "closed form: no term contains z"
+      }
+    ]
+  },
+  "truth_digest": "sha256:926d81070b4ca4978f9959960a2f6802c6657b54b137f6cb052ad2e7ac759f58",
+  "semantics": "truth is locked at construction from the construction spec alone and travels with the specimen; the gate compares readings against it and never recomputes it"
+}

@@ -19,20 +19,19 @@ pub(crate) fn clamp_interval(mut interval: [f64; 2]) -> [f64; 2] {
     [interval[0].max(0.0), interval[1].max(0.0)]
 }
 
+/// 90% 双侧正态分位数。
+const WILSON_Z_90: f64 = 1.644_853_626_951_472_2;
+
 /// Wilson 比例区间（90% 双侧）。
+///
+/// 区间代数只有 `atlas_foundry::calibration::wilson_bounds` 一份；本处只定 90% 分位与
+/// 无样本口径（`n = 0` 时区间取满 [0, 1]）。
 pub(crate) fn wilson(p: f64, n: u64) -> [f64; 2] {
     if n == 0 {
         return [0.0, 1.0];
     }
-    let n = n as f64;
-    let z = 1.644_853_626_951_472_2;
-    let denom = 1.0 + z * z / n;
-    let center = p + z * z / (2.0 * n);
-    let half = z * ((p * (1.0 - p) / n) + z * z / (4.0 * n * n)).sqrt();
-    [
-        ((center - half) / denom).clamp(0.0, 1.0),
-        ((center + half) / denom).clamp(0.0, 1.0),
-    ]
+    let (_, lo, hi) = atlas_foundry::calibration::wilson_bounds(p, n, WILSON_Z_90);
+    [lo, hi]
 }
 
 /// 低秩候选的逐模块统计。

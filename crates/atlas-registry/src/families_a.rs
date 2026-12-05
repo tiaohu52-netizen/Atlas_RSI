@@ -84,6 +84,14 @@ pub(crate) static FAMILIES_A: &[Family] = &[
         aliases: &[],
     },
     Family {
+        name: "handcalc",
+        kinds: &atlas_handcalc_contract::schema::SCHEMA_KINDS,
+        ids: &atlas_handcalc_contract::schema::SCHEMA_IDS,
+        schema_of: atlas_handcalc_contract::schema::schema_of,
+        kind_of_schema: atlas_handcalc_contract::schema::kind_of_schema,
+        aliases: &[],
+    },
+    Family {
         name: "assembly_contract",
         kinds: &atlas_assembly_contract::schema::SCHEMA_KINDS,
         ids: &atlas_assembly_contract::schema::SCHEMA_IDS,

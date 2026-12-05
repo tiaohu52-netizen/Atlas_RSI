@@ -60,8 +60,7 @@ from .flow_plan import (DEFAULT_BIN, FlowError, MissingInput, PlanRejected,   # 
                         validate_plan_schema, validate_plan_with_rust)
 
 SCHEMA_RUN = artifact_id("plan.run", 1)
-# 默认语料：本仓库**没有**语料解析器（`atlas_runtime.paths` 只覆盖模型 / 行集 / 模板等
-# handover 工件），所以不猜——只认环境变量 `ATLAS_CORPUS`；未设置即没有默认语料，
+# 默认语料：只认环境变量 `ATLAS_CORPUS`；未设置即没有默认语料，
 # 由 `Executor` 在缺语料时报明确错误（见 Executor.__init__）。
 DEFAULT_CORPUS = os.environ.get("ATLAS_CORPUS")
 

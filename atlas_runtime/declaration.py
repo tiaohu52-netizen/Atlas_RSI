@@ -225,6 +225,7 @@ def declare(model: TorchModule, name: str = "", extra: Optional[dict] = None) ->
 
     total, trainable = _n_params(model)
     n_layers = 0
+    layer_index_unresolved: List[str] = []
     for r in roles["attention-like"] + roles["ssm-like"]:
         parts = r.split(".")
         for i, p in enumerate(parts):
@@ -232,7 +233,9 @@ def declare(model: TorchModule, name: str = "", extra: Optional[dict] = None) ->
                 try:
                     n_layers = max(n_layers, int(parts[i + 1]) + 1)
                 except ValueError:
-                    pass
+                    # 层号解析失败不是通过：模块名进 structure.unmapped，
+                    # n_layers 只作已归入层的计数，缺口有名字可查。
+                    layer_index_unresolved.append(r)
 
     # 权重哈希（用少量张量的统计，避免整模型读一遍）
     h = hashlib.sha256()
@@ -270,6 +273,12 @@ def declare(model: TorchModule, name: str = "", extra: Optional[dict] = None) ->
     structure = {"layers": [layer_blocks[i] for i in sorted(layer_blocks)]}
     if layer_blocks:
         n_layers = max(layer_blocks) + 1      # **层数按聚出来的层算**（与家族命名无关）
+    if layer_index_unresolved:
+        # 解析不出层号的名字 = 没归进任何层：按清单的 unmapped 契约列出来，
+        # 不静默丢掉；n_unmapped 与列表长度同源。
+        unmapped = sorted(set(structure.get("unmapped") or []) | set(layer_index_unresolved))
+        structure["unmapped"] = unmapped
+        structure["n_unmapped"] = len(unmapped)
 
     from .nodes.generation import cache_length
     cached_tokens = cache_length(getattr(model, "past_key_values", None))

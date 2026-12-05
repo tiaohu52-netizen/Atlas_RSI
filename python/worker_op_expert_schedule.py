@@ -8,7 +8,13 @@ import time
 
 from worker_protocol import digest_json, now, plain_bundle
 
+operation_description = "按显式的多 expert 残差深度调度跑各臂，拿每臂逐样本的原生 teacher-forced 损失（L1）。"
+operation_when_not = "它要求各 expert 的外壳参数逐一相等（equal_shell_parameters），不等就报错；它只给损失读数，不给生成结果，也不做权重更新。"
+
 operation_effect = "write"
+operation_goals = [
+   "多 expert 残差深度调度的逐臂原生损失", "调度臂损失读数", "measure multi expert residual depth schedule arms",
+   "per arm native loss for expert schedules", "多 expert 调度臂损失"]
 operation_port_gap = "The operation streams one loss bundle per scheduled arm and writes its evidence and manifest."
 
 

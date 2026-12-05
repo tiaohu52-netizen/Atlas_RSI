@@ -1,7 +1,7 @@
 """Construct experimental architectures as executable fictional models, then apply training and edit operators.
 
 Run from the repository root:
-    python -m examples.experimental_architectures work/experimental-architectures --steps 600
+    python -m examples.experimental_architectures "$ATLAS_WORK/experimental-architectures" --steps 600
 Every artifact is a TorchScript module with bundled example inputs, so the public adapter can load it.
 The switchable decoder takes its architecture switches as inputs. No Atlas adapter depends on this module.
 """

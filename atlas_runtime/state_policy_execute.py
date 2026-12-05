@@ -9,7 +9,7 @@ from .cooperative_measure import isolate_torch_rng
 from .full_document_likelihood import _decomposition
 from .state_control import decide
 from .state_study_contracts import feature_mapping
-from .state_observations import FEATURES,collect,padded_prefix,prefix_hidden,row_addresses
+from .state_observations import DIRECTION_FEATURE,DIRECTION_UNDETERMINED,FEATURES,collect,padded_prefix,prefix_hidden,row_addresses,undetermined_direction
 from .stream_training_loss import _call,_logits
 from .transfer_fit import fixed_parent
 from .weight_coordinates import WeightCoordinates
@@ -72,7 +72,7 @@ def execute(loaded,req,device):
             set_weights(j,1.)
             delta=(head.weight[rows].double()-original.double()).float()
             set_weights(j,0.)
-            observed=[];last=0.;transitions=[];sensor_forwards=0
+            observed=[];last=0.;transitions=[];sensor_forwards=0;undetermined_steps=0;undetermined_reason=None
             settings=observation_options(model,req,edit)
             captures=set(req.get("capture_score_steps",[]))
             if any(type(i) is not int or not 0<=i<len(steps) for i in captures):
@@ -88,6 +88,12 @@ def execute(loaded,req,device):
                 observation,used=parent_observation(body,head,rows,delta,ids,req["sequence_block"],req["vocab_block"],
                                                   **settings)
                 sensor_forwards+=used
+                # A direction reading that is a named state travels with the receipt: it is never a
+                # number, and a policy that reads it is refused below instead of acting on it.
+                state=undetermined_direction([observation[name] for name in FEATURES])
+                if state["readings"]:
+                    undetermined_steps+=state["readings"]
+                    undetermined_reason=state["reason"]
                 level=decide(policy,observation)
                 if last!=level:transitions.append(dict(step=i,previous=last,chosen=level))
                 if level:set_weights(j,level)
@@ -104,7 +110,12 @@ def execute(loaded,req,device):
                 observed.append(result)
                 if level:set_weights(j,0.)
                 last=level
+    feature_status={}
+    if undetermined_steps:
+        feature_status[DIRECTION_FEATURE]=dict(state="undetermined",marker=DIRECTION_UNDETERMINED,
+                                                readings=undetermined_steps,reason=undetermined_reason)
     return dict(results=observed,transitions=transitions,physical_digests=physical_digests,
                 parent_restored=True,kv_replay="independent complete prefix under chosen weights; parent re-observed every step",
                 decisions=len(observed),native_output_forwards=len(observed),sensor_backbone_forwards=sensor_forwards,
-                sensor_prefix_shape=settings["prefix_shape"],output_prefix_shape=output_shape)
+                sensor_prefix_shape=settings["prefix_shape"],output_prefix_shape=output_shape,
+                feature_status=feature_status)

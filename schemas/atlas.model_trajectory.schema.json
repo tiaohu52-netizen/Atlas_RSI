@@ -2,6 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "definitions": {
     "CaseProbability": {
+      "description": "Observed probabilities of one case, optionally beside its baseline.",
       "properties": {
         "baseline": {
           "anyOf": [
@@ -11,13 +12,24 @@
             {
               "type": "null"
             }
-          ]
+          ],
+          "description": "Probabilities measured on the baseline; present only when a baseline was supplied."
         },
         "case": {
-          "$ref": "#/definitions/TrajectoryCase"
+          "allOf": [
+            {
+              "$ref": "#/definitions/TrajectoryCase"
+            }
+          ],
+          "description": "The case as declared in the request."
         },
         "observed": {
-          "$ref": "#/definitions/TrajectoryProbability"
+          "allOf": [
+            {
+              "$ref": "#/definitions/TrajectoryProbability"
+            }
+          ],
+          "description": "Probabilities measured on the target model."
         }
       },
       "required": [
@@ -27,16 +39,20 @@
       "type": "object"
     },
     "ContinuationProbability": {
+      "description": "Probability of one accepted continuation.",
       "properties": {
         "conditional_on_acceptance": {
+          "description": "Share of this continuation inside the accepted set; sums to one across the set.",
           "format": "double",
           "type": "number"
         },
         "log_probability": {
+          "description": "Natural-log probability of the full continuation given the prefix.",
           "format": "double",
           "type": "number"
         },
         "tokens": {
+          "description": "Continuation tokens appended after the case prefix.",
           "items": {
             "format": "uint",
             "minimum": 0.0,
@@ -53,12 +69,14 @@
       "type": "object"
     },
     "ModelRef": {
+      "description": "Content-addressed pointer to one stored model manifest.",
       "properties": {
         "digest": {
           "description": "Digest of the model manifest in the task's content-addressed store.",
           "type": "string"
         },
         "schema": {
+          "description": "Contract identifier; a reference resolves only when this carries the model reference schema.",
           "type": "string"
         }
       },
@@ -69,6 +87,7 @@
       "type": "object"
     },
     "TrajectoryCase": {
+      "description": "One prefix together with the accepted continuations to score.",
       "properties": {
         "accepted": {
           "description": "Accepted continuations constitute a prefix-free set. Repetitions count once.",
@@ -83,9 +102,11 @@
           "type": "array"
         },
         "id": {
+          "description": "Case identifier; repeated in diagnostics and report correlation.",
           "type": "string"
         },
         "prefix": {
+          "description": "Context tokens prepended before every accepted continuation.",
           "items": {
             "format": "uint",
             "minimum": 0.0,
@@ -102,12 +123,15 @@
       "type": "object"
     },
     "TrajectoryProbability": {
+      "description": "Mass of the accepted set and each continuation's share of it.",
       "properties": {
         "accepted_mass": {
+          "description": "Sum of the continuation probabilities; may underflow for long continuations.",
           "format": "double",
           "type": "number"
         },
         "continuations": {
+          "description": "One entry per accepted continuation, in sorted deduplicated order.",
           "items": {
             "$ref": "#/definitions/ContinuationProbability"
           },
@@ -129,11 +153,14 @@
       "type": "object"
     },
     "TrajectoryProvenance": {
+      "description": "Model identity plus forward-pass counts of a trajectory measurement.",
       "properties": {
         "backend": {
+          "description": "Backend identifier of that version.",
           "type": "string"
         },
         "baseline_forward_passes": {
+          "description": "Forward passes spent on the baseline during this measurement; absent when no baseline was supplied.",
           "format": "uint",
           "minimum": 0.0,
           "type": [
@@ -142,12 +169,18 @@
           ]
         },
         "forward_passes": {
+          "description": "Decoder forward passes spent on the measured model; one per distinct prefix.",
           "format": "uint",
           "minimum": 0.0,
           "type": "integer"
         },
         "model": {
-          "$ref": "#/definitions/ModelRef"
+          "allOf": [
+            {
+              "$ref": "#/definitions/ModelRef"
+            }
+          ],
+          "description": "Reference to the measured model version."
         }
       },
       "required": [
@@ -158,9 +191,15 @@
       "type": "object"
     }
   },
+  "description": "Measured continuation masses for one model, optionally beside a baseline.",
   "properties": {
     "provenance": {
-      "$ref": "#/definitions/TrajectoryProvenance"
+      "allOf": [
+        {
+          "$ref": "#/definitions/TrajectoryProvenance"
+        }
+      ],
+      "description": "Which model ran and what each side cost in forward passes."
     },
     "reference": {
       "anyOf": [
@@ -170,15 +209,19 @@
         {
           "type": "null"
         }
-      ]
+      ],
+      "description": "Baseline model that the `baseline` probabilities refer to; absent when none was supplied."
     },
     "schema": {
+      "description": "Schema identifier of the measurement.",
       "type": "string"
     },
     "uncertainty": {
+      "description": "Stated measurement limitation of this backend.",
       "type": "string"
     },
     "value": {
+      "description": "One entry per requested case, in request order.",
       "items": {
         "$ref": "#/definitions/CaseProbability"
       },

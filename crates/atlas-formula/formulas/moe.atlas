@@ -23,7 +23,8 @@ formula moe_load_share(loads: token[], total: token) -> ratio[] = loads / total
 
 /// 使用熵 `H = −Σ q_e ln q_e`（nat）；`q_e = 0` 的项由 clamp 归零。
 formula moe_entropy_nats(shares: scalar[], floor: scalar) -> scalar =
-  -sum(shares .* log(clamp(shares, floor, 1.0)))
+  0.0 - sum(shares .* log(clamp(shares, floor, 1.0)))
+/// 零值按 0.0 - Σ 归一：H = 0 给 +0.0（与公式库的 entropy 同一条合同）。
 
 /// 归一化熵 `H / ln E`。
 formula moe_entropy_norm(shares: scalar[], n_experts: scalar, floor: scalar) -> ratio =

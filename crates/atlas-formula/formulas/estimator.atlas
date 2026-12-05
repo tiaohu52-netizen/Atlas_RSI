@@ -10,7 +10,8 @@
 // mean 不写成 `sum(x)/size(x)`：那会把返回类型标成 `u/count`，
 // 用 same_quantity 掩盖单位错误，不如把「数组归约为元素单位」直接陈述为类型规则。
 
-formula estimator_mean<u>(x: u[]) -> u = mean(x)
+/// 算式唯一来源是 train_mean（本行是到它的显式引用，保留 estimator_<名字> 解析口径）。
+formula estimator_mean<u>(x: u[]) -> u = train_mean(x)
 
 formula estimator_sum<u>(x: u[]) -> u = sum(x)
 

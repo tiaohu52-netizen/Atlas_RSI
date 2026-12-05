@@ -119,7 +119,9 @@ pub(crate) fn execution_entry(entry: &BackendEntry) -> Result<Cow<'_, BackendEnt
             .and_then(|runtime| runtime.path.join("backends").canonicalize().ok());
         if registry.is_some() && registry == bundled {
             command[1] = crate::worker::locate_worker(None)?.to_string_lossy().into_owned();
-            let executable = std::env::current_exe().map_err(|error| Fault::Runtime(error.to_string()))?;
+            // The callback path must survive this process; see worker::atlas_callback_binary.
+            let executable = crate::worker::atlas_callback_binary()
+                .map_err(|error| Fault::Runtime(error.to_string()))?;
             bound.manifest.transport.env.insert("ATLAS_BIN".into(), executable.to_string_lossy().into_owned());
             bound.manifest.transport.env.insert("PYTHONDONTWRITEBYTECODE".into(), "1".into());
         }

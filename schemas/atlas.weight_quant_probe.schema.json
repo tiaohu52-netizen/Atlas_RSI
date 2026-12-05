@@ -1,21 +1,37 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "Replayable account of one loop operation: the measured evidence, the execution resources it cost and the decision taken from it.",
   "properties": {
     "action": {
+      "description": "Loop operation the report was measured for; the replayer dispatches on this name.",
       "type": "string"
     },
-    "baseline": true,
-    "evidence": true,
+    "baseline": {
+      "description": "Reference loop the measured implementation is compared against."
+    },
+    "evidence": {
+      "description": "Measured evidence the operation produced: paired external losses, timed cache rates and the physical shape accounting."
+    },
     "model": {
+      "description": "Model identity the loop runs on.",
       "type": "string"
     },
-    "protocol": true,
-    "provenance": true,
-    "resources": true,
+    "protocol": {
+      "description": "Timing protocol: the decode steps and warmup positions every arm was measured over."
+    },
+    "provenance": {
+      "description": "Receipt of the runs these numbers came from."
+    },
+    "resources": {
+      "description": "Execution accounting: forwards, head calls, windows and reused score rows charged to the measurement."
+    },
     "schema": {
+      "description": "Schema id this report is written under; equals REPORT.",
       "type": "string"
     },
-    "selection": true
+    "selection": {
+      "description": "Decision taken from the evidence, such as the accepted operator or the verified load."
+    }
   },
   "required": [
     "action",

@@ -7,7 +7,7 @@
 //! ⇒ `needs_backend`（缺受控后端）。与 **K29** `cost.adcost`（AD **代价**）划界：本组件是
 //! AD **舍入误差**算术，不是代价。
 //!
-//! 注册语义：`cost` 组件由 K5/K29/K35 等共同拥有，而 [`crate::index::catalog::Catalog`]
+//! 注册语义：`cost` 组件由 K5/K29/K35 等共同拥有，而 [`crate::discovery::catalog::Catalog`]
 //! 在重新注册一个 owner 时会整组替换其路由。本 adapter 因此复用既有 [`CostComponents`]
 //! 的声明并追加 `cost.ad_error`，使注册后既有 cost 路由不丢失；未识别的 operation 交回
 //! 既有 cost adapter 处理。

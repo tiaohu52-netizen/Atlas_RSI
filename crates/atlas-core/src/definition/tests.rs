@@ -104,7 +104,8 @@ fn one_side_without_definition_is_undetermined() {
 
 #[test]
 fn digest_written_as_estimator_name_upgrades_identity() {
-    let item = DefinitionIdentity::parse("sha256:deadbeef");
+    let full = format!("sha256:{}", "a".repeat(64));
+    let item = DefinitionIdentity::parse(&full);
     assert!(item.is_defined());
     assert_eq!(item.strength(), IdentityStrength::Defined);
     assert!(!DefinitionIdentity::parse("atlas_forward.run_row").is_defined());
@@ -116,11 +117,13 @@ fn caliber_reads_declared_digest_and_equivalences() {
         "mean",
         "mean_over_rows",
         json!({
-            "estimator_digest": "sha256:aa",
-            "aggregation_digest": "sha256:cc",
+            "estimator_digest": format!("sha256:{}", "a".repeat(64)),
+            "aggregation_digest": format!("sha256:{}", "c".repeat(64)),
             "estimator_equivalences": [
-                {"from": "sha256:aa", "to": "sha256:dd", "via": "eq.mean"},
-                {"from": "sha256:aa", "to": "sha256:ee"}
+                {"from": format!("sha256:{}", "a".repeat(64)),
+                 "to": format!("sha256:{}", "d".repeat(64)), "via": "eq.mean"},
+                {"from": format!("sha256:{}", "a".repeat(64)),
+                 "to": format!("sha256:{}", "e".repeat(64))}
             ]
         }),
     );

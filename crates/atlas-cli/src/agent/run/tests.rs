@@ -1,4 +1,5 @@
 use super::*;
+use super::verdict::step_status;
 use crate::agent::task::Step;
 use serde_json::json;
 use std::path::PathBuf;
@@ -40,6 +41,7 @@ fn attempt(request: StepRequest, status: StepStatus) -> Attempt {
         result_schema: None,
         binding: None,
         has_output: false,
+        worker_status: None,
         issues: Vec::new(),
         error: None,
     }
@@ -226,4 +228,74 @@ fn parallel_cap_bounds_the_batch() {
     let (batch, _) = begin(&mut record, Path::new("."), None, 2).unwrap();
     assert_eq!(batch_ids(&batch), vec!["a", "b"]);
     assert!(record.steps[2].next.is_some());
+}
+
+fn receipt(status: Option<&str>, n_forward: Option<u64>, reading: bool) -> worker_step::Receipt {
+    worker_step::Receipt {
+        output: reading.then(|| atlas_assembly::TypedValue {
+            schema: "atlas.value.json/1".into(),
+            value: json!({"reading": 1.0}),
+        }),
+        status: status.map(str::to_string),
+        n_forward,
+    }
+}
+
+#[test]
+fn needs_backend_receipt_is_not_ready() {
+    let verdict = step_status(&receipt(Some("needs_backend"), Some(0), false));
+    assert_eq!(verdict, StepStatus::NeedsComponent);
+    assert!(verdict.is_undecided());
+}
+
+#[test]
+fn undetermined_receipt_is_not_ready() {
+    let verdict = step_status(&receipt(Some("undetermined"), Some(0), false));
+    assert_eq!(verdict, StepStatus::Undetermined);
+    assert!(verdict.is_undecided());
+}
+
+#[test]
+fn legacy_receipt_without_status_keeps_the_old_behavior() {
+    // 老回执没有 status：行为不变（不改判，也不猜）。
+    assert_eq!(step_status(&receipt(None, Some(0), false)), StepStatus::Ready);
+    assert_eq!(step_status(&receipt(None, None, false)), StepStatus::Ready);
+}
+
+#[test]
+fn ready_receipt_with_reading_stays_ready() {
+    assert_eq!(
+        step_status(&receipt(Some("ready"), Some(3), true)),
+        StepStatus::Ready
+    );
+}
+
+#[test]
+fn ready_receipt_without_any_reading_is_undetermined() {
+    // 声明 ready 却零前向又没有读数：这是没测出来，不是测好了。
+    assert_eq!(
+        step_status(&receipt(Some("ready"), Some(0), false)),
+        StepStatus::Undetermined
+    );
+}
+
+#[test]
+fn unknown_worker_status_never_folds_into_ready() {
+    assert_eq!(
+        step_status(&receipt(Some("whatever"), None, false)),
+        StepStatus::Undetermined
+    );
+}
+
+#[test]
+fn undecided_step_keeps_the_task_out_of_completed() {
+    let request = invoke_request("a", vec![]);
+    let record = task(vec![Step {
+        id: "a".into(),
+        next: None,
+        attempts: vec![attempt(request, StepStatus::Undetermined)],
+    }]);
+    assert_eq!(record.status(), "needs_attention");
+    assert_eq!(record.undecided_steps().len(), 1);
+    assert_eq!(record.undecided_steps()[0].0, "a");
 }

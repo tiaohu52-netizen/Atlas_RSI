@@ -17,6 +17,18 @@ CONTRACT_FILE = ROOT / "atlas_runtime" / "data" / "worker_protocol.json"
 
 
 class ProtocolStructureTest(unittest.TestCase):
+    def _modules_defining(self, symbol: str) -> list:
+        """在 python/ 下找到定义该符号的模块文本（worker 拆分后模块会搬家，不写死文件名）。"""
+        found = []
+        base = ROOT / "python"
+        for path in sorted(base.rglob("*.py")):
+            if "tests" in path.relative_to(base).parts:
+                continue
+            text = path.read_text(encoding="utf-8")
+            if "def %s(" % symbol in text:
+                found.append(text)
+        return found
+
     def test_contract_declares_its_own_discipline_scope(self) -> None:
         doc = json.loads(CONTRACT_FILE.read_text(encoding="utf-8"))
         paths = doc.get("discipline", {}).get("single_source_values", [])
@@ -43,7 +55,13 @@ class ProtocolStructureTest(unittest.TestCase):
         self.assertNotIn("from atlas_runtime import", worker,
                          "线格式层不得依赖运行时包（ATLAS_RUNTIME_ROOT 可指向替身运行时）")
         entry = (ROOT / "python" / "atlas_worker.py").read_text(encoding="utf-8")
-        self.assertIn("worker_protocol_version()", entry)
+        # worker 拆分后：入口把每个请求交给版本守卫，版本值由守卫从唯一事实源取。
+        self.assertIn("worker_protocol_version", entry)
+        self.assertIn("require_supported_version(", entry)
+        guards = self._modules_defining("require_supported_version")
+        self.assertTrue(guards, "python/ 下找不到 require_supported_version 的定义")
+        self.assertTrue(any("worker_protocol_version()" in text for text in guards),
+                        "版本守卫必须真的调用 worker_protocol_version()（值来自唯一事实源）")
         channels = (ROOT / "atlas_runtime" / "channels" / "protocol.py").read_text(encoding="utf-8")
         self.assertIn('data_tables.ref("worker_protocol", "value_states"', channels)
 

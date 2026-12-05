@@ -12,30 +12,44 @@ use super::super::surface::Answer;
 use super::hash;
 use super::judge::{Judge, PairedScore};
 
+/// One planted old, new and truth triple of a judge control.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 pub struct ControlPair {
+    /// Reference-side answer.
     pub old: Answer,
+    /// Candidate-side answer.
     pub new: Answer,
+    /// Planted reference answer.
     pub truth: Answer,
 }
 
+/// One pre-labelled control the tested judge must accept or reject.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 pub struct JudgeControl {
+    /// Control identifier, stable across runs.
     pub id: String,
+    /// Whether a calibrated judge must accept this control.
     pub should_accept: bool,
+    /// Sealed-side pairs of the control.
     pub sealed: Vec<ControlPair>,
+    /// Regression-side pairs of the control.
     pub regression: Vec<ControlPair>,
 }
 
+/// Calibration evidence of the judge plus its planted controls.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 pub struct CalibrationAudit {
+    /// Every control the judge was tested on.
     pub controls: Vec<JudgeControl>,
+    /// Foundry calibration result, including its paired intervals.
     pub result: JudgeCalibration,
     /// Passing the planted examples is not a population error bound (see the Wilson CIs).
     pub passed_controls: bool,
     /// Shared one-time control costs, not charged four times as policy work.
     pub control_reveals: usize,
+    /// Answer-level judgments spent on the control pairs.
     pub answer_judgments: usize,
+    /// Proposal-level decisions spent, one per control.
     pub proposal_judgments: usize,
 }
 

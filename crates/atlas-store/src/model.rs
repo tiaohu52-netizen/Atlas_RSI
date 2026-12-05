@@ -1,11 +1,9 @@
 //! 存储层的数据模型与公共常量。
 
-use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
-use serde_json::{Map, Value};
 
-use atlas_core::{Axis, BundleKind, BundleMeta, Caliber, DType, Provenance, Unit};
+use atlas_core::DType;
 
 /// 内容寻址摘要：直接复用 atlas-core 的 newtype，避免同一个摘要出现两种表示。
 pub use atlas_core::Digest;
@@ -68,73 +66,13 @@ pub struct ValuePayload {
     pub data: Vec<u8>,
 }
 
-/// 值引用：sidecar 里对值 blob 的引用（PROTOCOL §2 的 `value.digest`）。
+/// 落盘 sidecar 的值引用与 sidecar 本身住在 atlas-core（PROTOCOL §1.2 / §2）。
 ///
-/// 为什么不直接用 atlas-core 的 `ValueRef`：它的 `data_base64` 是「值就在 bundle 里」的形态，
-/// 而 sidecar 里不能带字节，只能带摘要。
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct StoredValueRef {
-    /// 数值类型：解读字节时按它决定宽度。
-    pub dtype: DType,
-    /// 逐维长度。
-    pub shape: Vec<u64>,
-    /// 值 blob 的摘要。
-    pub digest: Digest,
-}
-
-/// sidecar 的元信息部分：与 atlas-core 的 `BundleMeta` 同形，但**不含值**。
-///
-/// 为什么不是直接用 `BundleMeta`：它的 `value` 字段是内联 base64 的传输形态，
-/// 与「sidecar 只记摘要」冲突。字段名保持一致，是为了让 sidecar 的 JSON 形状
-/// 仍然是 PROTOCOL §1.2 的 bundle 形状 —— 校验器可以按同一套 schema 验它。
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-pub struct SidecarMeta {
-    /// 格式版本。
-    pub schema: String,
-    /// 全局唯一且稳定的 key。
-    pub key: String,
-    /// 形状类别。
-    pub kind: BundleKind,
-    /// 单位。
-    pub unit: Unit,
-    /// 轴集合。
-    pub axes: BTreeMap<String, Axis>,
-    /// 口径。
-    pub caliber: Caliber,
-    /// 溯源。
-    pub provenance: Provenance,
-    /// 自由元信息。
-    #[serde(default)]
-    pub meta: Map<String, Value>,
-}
-
-impl SidecarMeta {
-    /// 从 atlas-core 的 bundle 元信息里取出「不含值」的那部分。
-    ///
-    /// 字段对应关系只在这一处写死：atlas-core 改字段时，改这里一处就行。
-    pub fn from_bundle_meta(meta: &BundleMeta) -> Self {
-        Self {
-            schema: meta.schema.clone(),
-            key: meta.key.clone(),
-            kind: meta.kind.clone(),
-            unit: meta.unit.clone(),
-            axes: meta.axes.clone(),
-            caliber: meta.caliber.clone(),
-            provenance: meta.provenance.clone(),
-            meta: meta.meta.clone(),
-        }
-    }
-}
-
-/// sidecar：bundle 的元信息 + 值引用（只有摘要，没有值字节）。
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-pub struct BundleSidecar {
-    /// 摊平的 bundle 元信息。
-    #[serde(flatten)]
-    pub meta: SidecarMeta,
-    /// 值引用。
-    pub value: StoredValueRef,
-}
+/// **为什么在这里转发而不是另立一份**：落盘 sidecar 与 wire bundle 形状不同
+/// （sidecar 只带 `value.digest`，wire 的 `atlas.bundle/2` 把值内联成 base64），
+/// 形状不同就必须各有一个契约 id —— 契约的**唯一**声明处是 atlas-core 的类型，
+/// 存储层只消费它。两份定义 = 两个契约来源。
+pub use atlas_core::{BundleSidecar, SidecarMeta, StoredValueRef};
 
 /// 一次 put_bundle 的结果：值与 sidecar 各自在库里的位置。
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

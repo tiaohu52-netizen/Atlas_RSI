@@ -205,12 +205,14 @@
       "description": "收尾统计（PROTOCOL §1.2 的 `done`）。",
       "properties": {
         "caliber_ref": {
+          "description": "口径块引用；核对观测条件时按它取上游口径。",
           "type": [
             "string",
             "null"
           ]
         },
         "channel": {
+          "description": "通道名（`stdout` / `stream`），缺省值由协议数据文件给出。",
           "type": [
             "string",
             "null"
@@ -239,6 +241,7 @@
           ]
         },
         "evidence_refs": {
+          "description": "这一行引用的证据 id 列表；空 = 未引用任何证据。",
           "items": {
             "type": "string"
           },
@@ -256,6 +259,7 @@
           ]
         },
         "interface": {
+          "description": "响应行的 interface 名，与协议数据文件同源，不在此处另写一份。",
           "type": [
             "string",
             "null"
@@ -311,6 +315,7 @@
           ]
         },
         "operation": {
+          "description": "产生这一行的操作类型，取 `op` 的线格式名。",
           "type": [
             "string",
             "null"
@@ -337,6 +342,7 @@
           ]
         },
         "provenance_ref": {
+          "description": "出处块引用；按它取上游字节与摘要。",
           "type": [
             "string",
             "null"
@@ -347,6 +353,13 @@
           "format": "int64",
           "type": [
             "integer",
+            "null"
+          ]
+        },
+        "status": {
+          "description": "收尾状态：这次收尾是「测到读数」还是「没测出来」。\n\n词表在 worker_protocol.json（tables.done_statuses），Rust 不再抄一份； 缺省 = 未声明（旧回执），由消费方按旧行为处理， 不许把「没测出来」猜成「测好了」。",
+          "type": [
+            "string",
             "null"
           ]
         },
@@ -364,18 +377,21 @@
       "description": "错误信息（PROTOCOL §1.2）。",
       "properties": {
         "caliber_ref": {
+          "description": "口径块引用；核对观测条件时按它取上游口径。",
           "type": [
             "string",
             "null"
           ]
         },
         "channel": {
+          "description": "通道名（`stdout` / `stream`），缺省值由协议数据文件给出。",
           "type": [
             "string",
             "null"
           ]
         },
         "evidence_refs": {
+          "description": "这一行引用的证据 id 列表；空 = 未引用任何证据。",
           "items": {
             "type": "string"
           },
@@ -389,6 +405,7 @@
           ]
         },
         "interface": {
+          "description": "响应行的 interface 名，与协议数据文件同源，不在此处另写一份。",
           "type": [
             "string",
             "null"
@@ -399,12 +416,14 @@
           "type": "string"
         },
         "operation": {
+          "description": "产生这一行的操作类型，取 `op` 的线格式名。",
           "type": [
             "string",
             "null"
           ]
         },
         "provenance_ref": {
+          "description": "出处块引用；按它取上游字节与摘要。",
           "type": [
             "string",
             "null"
@@ -471,24 +490,28 @@
       "description": "一条观测事件（`atlas.observation_plan/1` 的执行输出行）。\n\n与 `atlas.observation/1` 的记录的区别：这是**逐行流**，允许 `progress` 处于 `running` / `pending`；聚合与整体状态由 Rust 侧 `atlas observe record` 负责，worker 不代替控制面下结论。",
       "properties": {
         "caliber_ref": {
+          "description": "口径块引用；核对观测条件时按它取上游口径。",
           "type": [
             "string",
             "null"
           ]
         },
         "channel": {
+          "description": "通道名（`stdout` / `stream`），缺省值由协议数据文件给出。",
           "type": [
             "string",
             "null"
           ]
         },
         "evidence_refs": {
+          "description": "这一行引用的证据 id 列表；空 = 未引用任何证据。",
           "items": {
             "type": "string"
           },
           "type": "array"
         },
         "interface": {
+          "description": "响应行的 interface 名，与协议数据文件同源，不在此处另写一份。",
           "type": [
             "string",
             "null"
@@ -499,6 +522,7 @@
           "type": "string"
         },
         "operation": {
+          "description": "产生这一行的操作类型，取 `op` 的线格式名。",
           "type": [
             "string",
             "null"
@@ -516,6 +540,7 @@
           ]
         },
         "provenance_ref": {
+          "description": "出处块引用；按它取上游字节与摘要。",
           "type": [
             "string",
             "null"
@@ -1106,6 +1131,7 @@
       "type": "object"
     },
     "WorkerResponse": {
+      "description": "worker → Rust 的响应行：bundle / done / error / observe 四选一，线形状由 externally tagged 枚举固定。",
       "oneOf": [
         {
           "additionalProperties": false,

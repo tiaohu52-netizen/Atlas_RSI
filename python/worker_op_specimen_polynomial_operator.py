@@ -4,6 +4,9 @@ from atlas_runtime.specimens.polynomial_operators import study_polynomial
 from worker_contracts import specimen_done
 from worker_protocol import schema_id
 
+operation_description = "在参数化多项式样本与约束理想上搬运精确的声明式算子：逐点、微分、平均、系数改写与梯度训练五类算子都在代数层做，不跑模型前向。"
+operation_when_not = "字段超出允许集合直接报错，状态不是 transportable 就当失败交回，失败报告会给出差异、理想不变性见证、域样本或耗尽的预算；它只对多项式样本有效，多线性面走 specimen_operator。"
+
 operation_effect = "pure"
 operation_readout = False
 operation_ports = {"inputs": {}, "output": schema_id("specimen_operator_report")}

@@ -57,7 +57,16 @@ def indices(mask):
 
 
 def magnitude(vector):
-    return max(map(abs, vector), default=0.)
+    """The infinity norm of a readout vector.
+
+    An empty vector has no magnitude: there is nothing to measure, so the answer is
+    unknown -- not zero. A silent zero here would turn "nothing was read" into "the
+    prediction was perfect".
+    """
+    values = list(map(abs, vector))
+    if not values:
+        raise ValueError("magnitude of an empty readout vector is unknown, not zero")
+    return max(values)
 
 
 def error(left, right):

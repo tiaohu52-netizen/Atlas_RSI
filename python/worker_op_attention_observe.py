@@ -3,10 +3,16 @@ from atlas_runtime.attention_observation_contract import OBSERVATION_SCHEMA
 from worker_inputs import reject_unsupported_primitives, same_execution_device
 
 
+operation_description = "在一次模型前向里取证注意力算子的真实操作数。"
+operation_when_not = "它每次都跑一次完整只读前向，不能用于已打开的修订。"
+
 operation_effect = "read"
 operation_returns = OBSERVATION_SCHEMA
 operation_required = ["model", "frame"]
 operation_ports = {"output": OBSERVATION_SCHEMA}
+operation_goals = [
+   "在一次前向里取证注意力算子的真实操作数", "注意力算子输入取证", "witness the eager attention operator operands in one forward",
+   "attention operator observation with checkpoint attestation", "注意力算子操作数取证"]
 operation_context = {"model": "/model", "frame": "/frame"}
 operation_context_optional = {"expected_checkpoint": "/checkpoint", "expected_revision": "/revision", "device": "/device"}
 operation_subject = "/subject"

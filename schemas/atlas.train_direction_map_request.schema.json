@@ -1,0 +1,190 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "definitions": {
+    "DirectionEstimator": {
+      "description": "Direction estimator identity.",
+      "oneOf": [
+        {
+          "description": "Row-wise mean of wrong-minus-human state differences.",
+          "enum": [
+            "mean_wrong_minus_human"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "DirectionGroup": {
+      "additionalProperties": false,
+      "description": "One chapter or layer with raw human and wrong state matrices.",
+      "properties": {
+        "human": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/MatrixInput"
+            }
+          ],
+          "description": "Raw human state matrix in row-major order."
+        },
+        "id": {
+          "description": "Stable chapter or layer identity.",
+          "type": "string"
+        },
+        "wrong": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/MatrixInput"
+            }
+          ],
+          "description": "Raw wrong state matrix in the same row and column order."
+        }
+      },
+      "required": [
+        "human",
+        "id",
+        "wrong"
+      ],
+      "type": "object"
+    },
+    "EvidenceRef": {
+      "additionalProperties": false,
+      "description": "Source identity for one supplied measurement.",
+      "properties": {
+        "digest": {
+          "description": "Optional content digest supplied by the producer.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source": {
+          "description": "Caller-visible source name or URI.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source"
+      ],
+      "type": "object"
+    },
+    "MatrixInput": {
+      "additionalProperties": false,
+      "description": "Inline or file-backed raw state matrix.",
+      "properties": {
+        "backend": {
+          "description": "Backend expected to supply the matrix when it is absent.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "dtype": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RawMatrixDtype"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Declared raw file dtype."
+        },
+        "path": {
+          "description": "Raw little-endian matrix file.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "shape": {
+          "description": "Declared `[rows, columns]` shape for a file-backed matrix.",
+          "items": {
+            "format": "uint",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "source": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/EvidenceRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Measurement provenance."
+        },
+        "value": {
+          "description": "Inline row-major matrix for small inputs.",
+          "items": {
+            "items": {
+              "format": "double",
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "RawMatrixDtype": {
+      "description": "Raw little-endian matrix dtype.",
+      "oneOf": [
+        {
+          "description": "Little-endian IEEE-754 f32.",
+          "enum": [
+            "f32"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Little-endian IEEE-754 f64.",
+          "enum": [
+            "f64"
+          ],
+          "type": "string"
+        }
+      ]
+    }
+  },
+  "description": "Request for a raw-state direction map.",
+  "properties": {
+    "estimator": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/DirectionEstimator"
+        }
+      ],
+      "description": "Explicit direction estimator."
+    },
+    "groups": {
+      "description": "Ordered chapter or layer groups.",
+      "items": {
+        "$ref": "#/definitions/DirectionGroup"
+      },
+      "type": "array"
+    },
+    "unit": {
+      "description": "Unit label for state differences.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "estimator",
+    "groups",
+    "unit"
+  ],
+  "title": "DirectionMapRequest",
+  "type": "object"
+}

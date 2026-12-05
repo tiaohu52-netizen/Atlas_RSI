@@ -11,8 +11,19 @@ useful scales from destructive ones on a real model?
 """
 
 import json
+import os
+from pathlib import Path
 
 import torch
+
+
+def _atlas_work() -> Path:
+    value = os.environ.get("ATLAS_WORK")
+    if not value:
+        raise RuntimeError("ATLAS_WORK must point at the workspace artifact directory")
+    return Path(value)
+
+WORK = _atlas_work()
 
 
 def logprob(model, ids, target_pos, target_token):
@@ -89,7 +100,7 @@ def main():
            "direction": "activation-aligned rank-1", "unit": "0.01 × scale"},
            "measurements": results, "veto_frontier": frontier,
            "semantics": "real weights, real forwards; veto geometry identical to specimen campaign predicates"}
-    with open("work/panopticon-20261125/rsi-real-edit-tinystories.json", "w", encoding="utf-8") as f:
+    with open(WORK / "panopticon-20261125" / "rsi-real-edit-tinystories.json", "w", encoding="utf-8") as f:
         json.dump(out, f, indent=2)
     print("frontier:", json.dumps(frontier))
 

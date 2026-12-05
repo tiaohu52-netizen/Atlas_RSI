@@ -243,7 +243,11 @@ pub fn compose_units(request: &UnitCompositionRequest) -> UnitCompositionResult 
     let a = response_a.value;
     let b = response_b.value;
     let interaction = request.interaction;
-    let combined = a + b + interaction.unwrap_or(0.0);
+    // 声明的可加模型：没有 interaction 项时组合值就是 a + b（契约见 total_observation）。
+    let combined = match interaction {
+        Some(value) => a + b + value,
+        None => a + b,
+    };
     if !combined.is_finite() {
         return fail(
             result,

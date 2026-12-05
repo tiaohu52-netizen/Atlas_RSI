@@ -3809,6 +3809,123 @@
   ],
   "title": "BundleMeta"
  },
+ "bundle_sidecar": {
+  "definitions": {
+   "Axis": {
+    "properties": [
+     "labels",
+     "name"
+    ],
+    "required": [
+     "labels",
+     "name"
+    ]
+   },
+   "BundleKind": {
+    "properties": [],
+    "required": []
+   },
+   "Caliber": {
+    "properties": [
+     "aggregation",
+     "estimator",
+     "extra",
+     "n",
+     "rowset",
+     "scope"
+    ],
+    "required": [
+     "aggregation",
+     "estimator",
+     "n",
+     "rowset",
+     "scope"
+    ]
+   },
+   "DType": {
+    "properties": [],
+    "required": []
+   },
+   "NullBandEntry": {
+    "properties": [
+     "mean",
+     "n",
+     "sd",
+     "source"
+    ],
+    "required": [
+     "mean",
+     "n",
+     "sd"
+    ]
+   },
+   "Provenance": {
+    "properties": [
+     "artifact",
+     "backend",
+     "code_version",
+     "created",
+     "model_hash",
+     "script",
+     "snapshot_id"
+    ],
+    "required": []
+   },
+   "Reference": {
+    "properties": [],
+    "required": []
+   },
+   "Scope": {
+    "properties": [],
+    "required": []
+   },
+   "StoredValueRef": {
+    "properties": [
+     "digest",
+     "dtype",
+     "shape"
+    ],
+    "required": [
+     "digest",
+     "dtype",
+     "shape"
+    ]
+   },
+   "Uncertainty": {
+    "properties": [],
+    "required": []
+   },
+   "Unit": {
+    "properties": [],
+    "required": []
+   }
+  },
+  "properties": [
+   "axes",
+   "axis_of_dim",
+   "caliber",
+   "key",
+   "kind",
+   "level",
+   "meta",
+   "provenance",
+   "reference",
+   "schema",
+   "uncertainty",
+   "unit",
+   "value"
+  ],
+  "required": [
+   "axes",
+   "caliber",
+   "key",
+   "kind",
+   "schema",
+   "unit",
+   "value"
+  ],
+  "title": "BundleSidecar"
+ },
  "cache_policy_assessment": {
   "definitions": {},
   "properties": [
@@ -4278,12 +4395,7 @@
      "p90_tokens",
      "short_ratio"
     ],
-    "required": [
-     "mean_tokens",
-     "p50_tokens",
-     "p90_tokens",
-     "short_ratio"
-    ]
+    "required": []
    },
    "TokenCount": {
     "properties": [
@@ -6570,6 +6682,18 @@
      "vocabulary"
     ]
    },
+   "CapturePlaceboDeclaration": {
+    "properties": [
+     "axes",
+     "carried",
+     "note"
+    ],
+    "required": [
+     "axes",
+     "carried",
+     "note"
+    ]
+   },
    "ChallengeProposal": {
     "properties": [
      "comparator",
@@ -6764,11 +6888,27 @@
      "name"
     ]
    },
+   "PlaceboPlant": {
+    "properties": [
+     "axis",
+     "injection",
+     "kind",
+     "weight"
+    ],
+    "required": [
+     "axis",
+     "injection",
+     "kind"
+    ]
+   },
    "PlaceboReading": {
     "properties": [
      "axis",
+     "expected_effect",
+     "injection",
      "kind",
      "observed_effect",
+     "probe_effect",
      "provenance",
      "status",
      "tolerance"
@@ -7308,6 +7448,7 @@
      "hidden",
      "lr",
      "median_rule",
+     "placebo_plants",
      "ridge_lambda",
      "scales",
      "sealed_n",
@@ -7337,10 +7478,13 @@
    },
    "VirtualModelCertificate": {
     "properties": [
+     "capture_placebo",
      "controls",
      "ideal_trajectory",
      "independent_truth_examples",
+     "placebo_control_effect",
      "placebo_readings",
+     "placebo_violations",
      "representation",
      "spec",
      "spec_digest",
@@ -7348,6 +7492,7 @@
      "substrate_violations"
     ],
     "required": [
+     "capture_placebo",
      "controls",
      "ideal_trajectory",
      "independent_truth_examples",
@@ -7448,6 +7593,19 @@
      "name"
     ]
    },
+   "PlaceboPlant": {
+    "properties": [
+     "axis",
+     "injection",
+     "kind",
+     "weight"
+    ],
+    "required": [
+     "axis",
+     "injection",
+     "kind"
+    ]
+   },
    "ProjectionConfig": {
     "properties": [
      "learning_rate",
@@ -7508,6 +7666,7 @@
      "hidden",
      "lr",
      "median_rule",
+     "placebo_plants",
      "ridge_lambda",
      "scales",
      "sealed_n",
@@ -11214,12 +11373,7 @@
      "p90_tokens",
      "short_ratio"
     ],
-    "required": [
-     "mean_tokens",
-     "p50_tokens",
-     "p90_tokens",
-     "short_ratio"
-    ]
+    "required": []
    },
    "TokenCount": {
     "properties": [
@@ -15559,6 +15713,542 @@
   ],
   "title": "FftRequest"
  },
+ "fictional_model_calibration_standard": {
+  "definitions": {
+   "ContinuousDagConstruction": {
+    "properties": [
+     "axes",
+     "constant",
+     "substrate",
+     "weight_probe"
+    ],
+    "required": [
+     "axes",
+     "constant",
+     "substrate",
+     "weight_probe"
+    ]
+   },
+   "DagAxis": {
+    "properties": [
+     "coefficient",
+     "kind",
+     "name",
+     "question",
+     "role"
+    ],
+    "required": [
+     "coefficient",
+     "name",
+     "question",
+     "role"
+    ]
+   },
+   "MultilinearConstruction": {
+    "properties": [
+     "axes",
+     "format",
+     "readout",
+     "reference",
+     "terms"
+    ],
+    "required": [
+     "axes",
+     "format",
+     "readout",
+     "reference",
+     "terms"
+    ]
+   },
+   "MultilinearReadout": {
+    "properties": [
+     "leaves"
+    ],
+    "required": [
+     "leaves"
+    ]
+   },
+   "MultilinearReference": {
+    "properties": [
+     "active"
+    ],
+    "required": [
+     "active"
+    ]
+   },
+   "MultilinearTerm": {
+    "properties": [
+     "axes",
+     "coefficient"
+    ],
+    "required": [
+     "axes",
+     "coefficient"
+    ]
+   },
+   "Nullable_for_String": {
+    "properties": [],
+    "required": []
+   },
+   "StandardConstruction": {
+    "properties": [
+     "continuous_dag",
+     "multilinear"
+    ],
+    "required": [
+     "continuous_dag",
+     "multilinear"
+    ]
+   },
+   "StandardTruth": {
+    "properties": [
+     "classifications",
+     "placebo_questions",
+     "readings",
+     "rows"
+    ],
+    "required": [
+     "classifications",
+     "placebo_questions",
+     "readings",
+     "rows"
+    ]
+   },
+   "TruthReading": {
+    "properties": [
+     "basis",
+     "expected",
+     "mode"
+    ],
+    "required": [
+     "basis",
+     "expected",
+     "mode"
+    ]
+   },
+   "TruthRow": {
+    "properties": [
+     "derivation",
+     "expected_value",
+     "location",
+     "quantity",
+     "tolerance_source"
+    ],
+    "required": [
+     "derivation",
+     "expected_value",
+     "location",
+     "quantity",
+     "tolerance_source"
+    ]
+   }
+  },
+  "properties": [
+   "construction",
+   "contract",
+   "schema",
+   "semantics",
+   "standard_id",
+   "truth",
+   "truth_digest"
+  ],
+  "required": [
+   "construction",
+   "contract",
+   "schema",
+   "semantics",
+   "standard_id",
+   "truth",
+   "truth_digest"
+  ],
+  "title": "FictionalModelCalibrationStandard"
+ },
+ "fictional_model_catalogue": {
+  "definitions": {
+   "CatalogueFilters": {
+    "properties": [
+     "module",
+     "precision",
+     "role",
+     "stratum"
+    ],
+    "required": [
+     "module",
+     "precision",
+     "role",
+     "stratum"
+    ]
+   },
+   "EntryPointer": {
+    "properties": [
+     "module",
+     "symbol"
+    ],
+    "required": [
+     "module",
+     "symbol"
+    ]
+   },
+   "FictionalModelEntry": {
+    "properties": [
+     "admissible_evidence",
+     "dummy_strata",
+     "entry",
+     "forbidden_uses",
+     "id",
+     "modules",
+     "placebo_axes",
+     "precision",
+     "role",
+     "self_check",
+     "summary",
+     "title",
+     "truth_source"
+    ],
+    "required": [
+     "admissible_evidence",
+     "dummy_strata",
+     "entry",
+     "forbidden_uses",
+     "id",
+     "modules",
+     "placebo_axes",
+     "precision",
+     "role",
+     "self_check",
+     "summary",
+     "title",
+     "truth_source"
+    ]
+   },
+   "Nullable_for_String": {
+    "properties": [],
+    "required": []
+   },
+   "Nullable_for_TruthSource": {
+    "properties": [],
+    "required": []
+   },
+   "PlaceboAxis": {
+    "properties": [
+     "kind",
+     "name",
+     "tolerance"
+    ],
+    "required": [
+     "kind",
+     "name"
+    ]
+   },
+   "SelfCheck": {
+    "properties": [
+     "method",
+     "test"
+    ],
+    "required": [
+     "method",
+     "test"
+    ]
+   },
+   "TruthSource": {
+    "properties": [
+     "distribution",
+     "locked_at"
+    ],
+    "required": [
+     "distribution",
+     "locked_at"
+    ]
+   }
+  },
+  "properties": [
+   "contract",
+   "count",
+   "entries",
+   "filters",
+   "schema"
+  ],
+  "required": [
+   "contract",
+   "count",
+   "entries",
+   "filters",
+   "schema"
+  ],
+  "title": "FictionalModelCatalogue"
+ },
+ "fictional_model_gate": {
+  "definitions": {
+   "InstrumentReport": {
+    "properties": [
+     "answers",
+     "classifications",
+     "instrument_id",
+     "readings",
+     "violations"
+    ],
+    "required": [
+     "answers",
+     "classifications",
+     "instrument_id",
+     "readings",
+     "violations"
+    ]
+   },
+   "PlaceboRow": {
+    "properties": [
+     "exactly_zero",
+     "expected",
+     "instrument_id",
+     "observed",
+     "question"
+    ],
+    "required": [
+     "exactly_zero",
+     "expected",
+     "instrument_id",
+     "observed",
+     "question"
+    ]
+   }
+  },
+  "properties": [
+   "instruments",
+   "placebo",
+   "schema",
+   "semantics",
+   "standard_id",
+   "status",
+   "truth_digest",
+   "truth_locked_at",
+   "violations"
+  ],
+  "required": [
+   "instruments",
+   "placebo",
+   "schema",
+   "semantics",
+   "standard_id",
+   "status",
+   "truth_digest",
+   "truth_locked_at",
+   "violations"
+  ],
+  "title": "FictionalModelGate"
+ },
+ "fictional_model_registry": {
+  "definitions": {
+   "EntryPointer": {
+    "properties": [
+     "module",
+     "symbol"
+    ],
+    "required": [
+     "module",
+     "symbol"
+    ]
+   },
+   "FictionalModelEntry": {
+    "properties": [
+     "admissible_evidence",
+     "dummy_strata",
+     "entry",
+     "forbidden_uses",
+     "id",
+     "modules",
+     "placebo_axes",
+     "precision",
+     "role",
+     "self_check",
+     "summary",
+     "title",
+     "truth_source"
+    ],
+    "required": [
+     "admissible_evidence",
+     "dummy_strata",
+     "entry",
+     "forbidden_uses",
+     "id",
+     "modules",
+     "placebo_axes",
+     "precision",
+     "role",
+     "self_check",
+     "summary",
+     "title",
+     "truth_source"
+    ]
+   },
+   "Nullable_for_TruthSource": {
+    "properties": [],
+    "required": []
+   },
+   "PlaceboAxis": {
+    "properties": [
+     "kind",
+     "name",
+     "tolerance"
+    ],
+    "required": [
+     "kind",
+     "name"
+    ]
+   },
+   "PrecisionDescriptions": {
+    "properties": [
+     "P0",
+     "P1",
+     "P2",
+     "P3",
+     "P4"
+    ],
+    "required": [
+     "P0",
+     "P1",
+     "P2",
+     "P3",
+     "P4"
+    ]
+   },
+   "RegistryCoverageCounts": {
+    "properties": [
+     "claimed_modules",
+     "entries",
+     "implementation_modules",
+     "orphan_modules",
+     "unknown_claimed_modules"
+    ],
+    "required": [
+     "claimed_modules",
+     "entries",
+     "implementation_modules",
+     "orphan_modules",
+     "unknown_claimed_modules"
+    ]
+   },
+   "RoleDescriptions": {
+    "properties": [
+     "F1",
+     "F2",
+     "F3"
+    ],
+    "required": [
+     "F1",
+     "F2",
+     "F3"
+    ]
+   },
+   "SelfCheck": {
+    "properties": [
+     "method",
+     "test"
+    ],
+    "required": [
+     "method",
+     "test"
+    ]
+   },
+   "StratumDescriptions": {
+    "properties": [
+     "V1",
+     "V2",
+     "V3"
+    ],
+    "required": [
+     "V1",
+     "V2",
+     "V3"
+    ]
+   },
+   "TruthSource": {
+    "properties": [
+     "distribution",
+     "locked_at"
+    ],
+    "required": [
+     "distribution",
+     "locked_at"
+    ]
+   }
+  },
+  "properties": [
+   "contract",
+   "counts",
+   "coverage_rule",
+   "dummy_strata",
+   "entries",
+   "precisions",
+   "roles",
+   "schema",
+   "version"
+  ],
+  "required": [
+   "contract",
+   "counts",
+   "coverage_rule",
+   "dummy_strata",
+   "entries",
+   "precisions",
+   "roles",
+   "schema",
+   "version"
+  ],
+  "title": "FictionalModelRegistry"
+ },
+ "fictional_model_registry_check": {
+  "definitions": {
+   "PrecisionCounts": {
+    "properties": [
+     "P0",
+     "P1",
+     "P2",
+     "P3",
+     "P4"
+    ],
+    "required": []
+   },
+   "RegistryCheckCounts": {
+    "properties": [
+     "claimed_modules",
+     "entries",
+     "implementation_modules",
+     "orphan_modules",
+     "precisions",
+     "roles"
+    ],
+    "required": [
+     "claimed_modules",
+     "entries",
+     "implementation_modules",
+     "orphan_modules",
+     "precisions",
+     "roles"
+    ]
+   },
+   "RoleCounts": {
+    "properties": [
+     "F1",
+     "F2",
+     "F3"
+    ],
+    "required": []
+   }
+  },
+  "properties": [
+   "counts",
+   "schema",
+   "status",
+   "violations"
+  ],
+  "required": [
+   "counts",
+   "schema",
+   "status",
+   "violations"
+  ],
+  "title": "FictionalModelRegistryCheck"
+ },
  "field_probe": {
   "definitions": {
    "FieldProbeCorpus": {
@@ -18126,6 +18816,29 @@
   ],
   "title": "GnnRequest"
  },
+ "goal_relations": {
+  "definitions": {
+   "GoalRelation": {
+    "properties": [
+     "concept",
+     "surfaces"
+    ],
+    "required": [
+     "concept",
+     "surfaces"
+    ]
+   }
+  },
+  "properties": [
+   "relations",
+   "schema"
+  ],
+  "required": [
+   "relations",
+   "schema"
+  ],
+  "title": "GoalRelations"
+ },
  "gqa_quotient": {
   "definitions": {},
   "properties": [
@@ -18155,6 +18868,802 @@
    "schema"
   ],
   "title": "GroupShift"
+ },
+ "handcalc_check_report": {
+  "definitions": {
+   "HandcalcRecomputed": {
+    "properties": [
+     "budget_ok",
+     "evidence_digests_ok",
+     "ledger_rules_ok",
+     "receipt_chain_ok",
+     "session_rules_ok"
+    ],
+    "required": [
+     "budget_ok",
+     "evidence_digests_ok",
+     "ledger_rules_ok",
+     "receipt_chain_ok",
+     "session_rules_ok"
+    ]
+   },
+   "HandcalcViolation": {
+    "properties": [
+     "code",
+     "message",
+     "path",
+     "unlock"
+    ],
+    "required": [
+     "code",
+     "message",
+     "path",
+     "unlock"
+    ]
+   }
+  },
+  "properties": [
+   "loop_id",
+   "recomputed",
+   "schema",
+   "status",
+   "violations"
+  ],
+  "required": [
+   "loop_id",
+   "recomputed",
+   "schema",
+   "status"
+  ],
+  "title": "HandcalcCheckReport"
+ },
+ "handcalc_edge": {
+  "definitions": {},
+  "properties": [
+   "accepted_schema",
+   "atlas_route",
+   "blocked_by",
+   "instruction",
+   "key",
+   "kind",
+   "loop_id",
+   "obligation_id",
+   "required",
+   "schema",
+   "subject_id",
+   "unlock_condition"
+  ],
+  "required": [
+   "accepted_schema",
+   "instruction",
+   "key",
+   "kind",
+   "loop_id",
+   "obligation_id",
+   "required",
+   "schema",
+   "subject_id"
+  ],
+  "title": "HandcalcEdge"
+ },
+ "handcalc_evidence": {
+  "definitions": {
+   "HandcalcCondition": {
+    "properties": [
+     "condition",
+     "estimator",
+     "reference",
+     "scope",
+     "unit"
+    ],
+    "required": [
+     "condition",
+     "estimator",
+     "scope",
+     "unit"
+    ]
+   },
+   "HandcalcProducer": {
+    "properties": [
+     "at",
+     "kind",
+     "method",
+     "name"
+    ],
+    "required": [
+     "at",
+     "kind",
+     "method",
+     "name"
+    ]
+   },
+   "HandcalcSubject": {
+    "properties": [
+     "candidate_digest",
+     "subject_id"
+    ],
+    "required": [
+     "subject_id"
+    ]
+   }
+  },
+  "properties": [
+   "atlas_computed",
+   "condition",
+   "edge_kind",
+   "key",
+   "loop_id",
+   "notes",
+   "obligation_id",
+   "producer",
+   "schema",
+   "status",
+   "subject",
+   "unresolved",
+   "value"
+  ],
+  "required": [
+   "atlas_computed",
+   "condition",
+   "edge_kind",
+   "key",
+   "loop_id",
+   "obligation_id",
+   "producer",
+   "schema",
+   "status",
+   "subject"
+  ],
+  "title": "HandcalcEvidence"
+ },
+ "handcalc_loop": {
+  "definitions": {
+   "HandcalcBudget": {
+    "properties": [
+     "max_revisions",
+     "max_steps",
+     "used_revisions",
+     "used_steps"
+    ],
+    "required": [
+     "max_revisions",
+     "max_steps",
+     "used_revisions",
+     "used_steps"
+    ]
+   },
+   "HandcalcClaim": {
+    "properties": [
+     "candidate_digest",
+     "proposition_kind",
+     "statement",
+     "subject_id"
+    ],
+    "required": [
+     "proposition_kind",
+     "statement",
+     "subject_id"
+    ]
+   },
+   "HandcalcRevision": {
+    "properties": [
+     "at",
+     "from",
+     "reason",
+     "to"
+    ],
+    "required": [
+     "at",
+     "from",
+     "reason",
+     "to"
+    ]
+   }
+  },
+  "properties": [
+   "budget",
+   "claim",
+   "created_at",
+   "id",
+   "ledger_ref",
+   "meta",
+   "receipts_head",
+   "revisions",
+   "schema",
+   "session_ref",
+   "status",
+   "title"
+  ],
+  "required": [
+   "budget",
+   "claim",
+   "created_at",
+   "id",
+   "ledger_ref",
+   "schema",
+   "session_ref",
+   "status"
+  ],
+  "title": "HandcalcLoop"
+ },
+ "handcalc_open_request": {
+  "definitions": {
+   "ExplanationObligation": {
+    "properties": [
+     "candidate_digest",
+     "counterexample_refs",
+     "dependency_obligation_refs",
+     "evidence_bindings",
+     "id",
+     "owner",
+     "proposition_kind",
+     "provenance",
+     "required_evidence",
+     "schema",
+     "status",
+     "subject_id",
+     "unavailable_authority",
+     "unlock_condition",
+     "unresolved",
+     "verifier_refs"
+    ],
+    "required": [
+     "candidate_digest",
+     "id",
+     "owner",
+     "proposition_kind",
+     "required_evidence",
+     "schema",
+     "status",
+     "subject_id"
+    ]
+   },
+   "HandcalcBudget": {
+    "properties": [
+     "max_revisions",
+     "max_steps",
+     "used_revisions",
+     "used_steps"
+    ],
+    "required": [
+     "max_revisions",
+     "max_steps",
+     "used_revisions",
+     "used_steps"
+    ]
+   },
+   "HandcalcClaim": {
+    "properties": [
+     "candidate_digest",
+     "proposition_kind",
+     "statement",
+     "subject_id"
+    ],
+    "required": [
+     "proposition_kind",
+     "statement",
+     "subject_id"
+    ]
+   },
+   "HandcalcRequiredEvidence": {
+    "properties": [
+     "comparison_relations",
+     "counterfactual_required",
+     "independent_verifier_required",
+     "negative_cases_required",
+     "observation_kinds"
+    ],
+    "required": []
+   },
+   "ObligationLedger": {
+    "properties": [
+     "obligations",
+     "schema"
+    ],
+    "required": [
+     "schema"
+    ]
+   },
+   "OpenName": {
+    "properties": [],
+    "required": []
+   },
+   "RequiredEvidence": {
+    "properties": [
+     "comparison_relations",
+     "counterfactual_required",
+     "independent_verifier_required",
+     "negative_cases_required",
+     "observation_kinds"
+    ],
+    "required": []
+   }
+  },
+  "properties": [
+   "atlas_routes",
+   "budget",
+   "claim",
+   "created_at",
+   "id",
+   "ledger",
+   "meta",
+   "required_evidence",
+   "schema",
+   "title"
+  ],
+  "required": [
+   "budget",
+   "claim",
+   "created_at",
+   "id",
+   "schema"
+  ],
+  "title": "HandcalcOpenRequest"
+ },
+ "handcalc_receipt": {
+  "definitions": {},
+  "properties": [
+   "action",
+   "at",
+   "digest",
+   "edges_after",
+   "edges_before",
+   "inputs_digest",
+   "loop_id",
+   "note",
+   "outputs_digest",
+   "prev_digest",
+   "schema",
+   "seq",
+   "status_after"
+  ],
+  "required": [
+   "action",
+   "at",
+   "digest",
+   "inputs_digest",
+   "loop_id",
+   "outputs_digest",
+   "schema",
+   "seq",
+   "status_after"
+  ],
+  "title": "HandcalcReceipt"
+ },
+ "handcalc_request": {
+  "definitions": {
+   "HandcalcCondition": {
+    "properties": [
+     "condition",
+     "estimator",
+     "reference",
+     "scope",
+     "unit"
+    ],
+    "required": [
+     "condition",
+     "estimator",
+     "scope",
+     "unit"
+    ]
+   },
+   "HandcalcEvidence": {
+    "properties": [
+     "atlas_computed",
+     "condition",
+     "edge_kind",
+     "key",
+     "loop_id",
+     "notes",
+     "obligation_id",
+     "producer",
+     "schema",
+     "status",
+     "subject",
+     "unresolved",
+     "value"
+    ],
+    "required": [
+     "atlas_computed",
+     "condition",
+     "edge_kind",
+     "key",
+     "loop_id",
+     "obligation_id",
+     "producer",
+     "schema",
+     "status",
+     "subject"
+    ]
+   },
+   "HandcalcProducer": {
+    "properties": [
+     "at",
+     "kind",
+     "method",
+     "name"
+    ],
+    "required": [
+     "at",
+     "kind",
+     "method",
+     "name"
+    ]
+   },
+   "HandcalcSubject": {
+    "properties": [
+     "candidate_digest",
+     "subject_id"
+    ],
+    "required": [
+     "subject_id"
+    ]
+   },
+   "ModelBinding": {
+    "properties": [
+     "adapter",
+     "fingerprint",
+     "model",
+     "revision"
+    ],
+    "required": [
+     "model"
+    ]
+   }
+  },
+  "properties": [
+   "binding",
+   "evidence",
+   "loop_id",
+   "reason",
+   "schema",
+   "to"
+  ],
+  "required": [
+   "loop_id",
+   "schema"
+  ],
+  "title": "HandcalcRequest"
+ },
+ "handcalc_result": {
+  "definitions": {
+   "ExplanationObligation": {
+    "properties": [
+     "candidate_digest",
+     "counterexample_refs",
+     "dependency_obligation_refs",
+     "evidence_bindings",
+     "id",
+     "owner",
+     "proposition_kind",
+     "provenance",
+     "required_evidence",
+     "schema",
+     "status",
+     "subject_id",
+     "unavailable_authority",
+     "unlock_condition",
+     "unresolved",
+     "verifier_refs"
+    ],
+    "required": [
+     "candidate_digest",
+     "id",
+     "owner",
+     "proposition_kind",
+     "required_evidence",
+     "schema",
+     "status",
+     "subject_id"
+    ]
+   },
+   "HandcalcBudget": {
+    "properties": [
+     "max_revisions",
+     "max_steps",
+     "used_revisions",
+     "used_steps"
+    ],
+    "required": [
+     "max_revisions",
+     "max_steps",
+     "used_revisions",
+     "used_steps"
+    ]
+   },
+   "HandcalcCheckReport": {
+    "properties": [
+     "loop_id",
+     "recomputed",
+     "schema",
+     "status",
+     "violations"
+    ],
+    "required": [
+     "loop_id",
+     "recomputed",
+     "schema",
+     "status"
+    ]
+   },
+   "HandcalcClaim": {
+    "properties": [
+     "candidate_digest",
+     "proposition_kind",
+     "statement",
+     "subject_id"
+    ],
+    "required": [
+     "proposition_kind",
+     "statement",
+     "subject_id"
+    ]
+   },
+   "HandcalcEdge": {
+    "properties": [
+     "accepted_schema",
+     "atlas_route",
+     "blocked_by",
+     "instruction",
+     "key",
+     "kind",
+     "loop_id",
+     "obligation_id",
+     "required",
+     "schema",
+     "subject_id",
+     "unlock_condition"
+    ],
+    "required": [
+     "accepted_schema",
+     "instruction",
+     "key",
+     "kind",
+     "loop_id",
+     "obligation_id",
+     "required",
+     "schema",
+     "subject_id"
+    ]
+   },
+   "HandcalcLoop": {
+    "properties": [
+     "budget",
+     "claim",
+     "created_at",
+     "id",
+     "ledger_ref",
+     "meta",
+     "receipts_head",
+     "revisions",
+     "schema",
+     "session_ref",
+     "status",
+     "title"
+    ],
+    "required": [
+     "budget",
+     "claim",
+     "created_at",
+     "id",
+     "ledger_ref",
+     "schema",
+     "session_ref",
+     "status"
+    ]
+   },
+   "HandcalcReceipt": {
+    "properties": [
+     "action",
+     "at",
+     "digest",
+     "edges_after",
+     "edges_before",
+     "inputs_digest",
+     "loop_id",
+     "note",
+     "outputs_digest",
+     "prev_digest",
+     "schema",
+     "seq",
+     "status_after"
+    ],
+    "required": [
+     "action",
+     "at",
+     "digest",
+     "inputs_digest",
+     "loop_id",
+     "outputs_digest",
+     "schema",
+     "seq",
+     "status_after"
+    ]
+   },
+   "HandcalcRecomputed": {
+    "properties": [
+     "budget_ok",
+     "evidence_digests_ok",
+     "ledger_rules_ok",
+     "receipt_chain_ok",
+     "session_rules_ok"
+    ],
+    "required": [
+     "budget_ok",
+     "evidence_digests_ok",
+     "ledger_rules_ok",
+     "receipt_chain_ok",
+     "session_rules_ok"
+    ]
+   },
+   "HandcalcRevision": {
+    "properties": [
+     "at",
+     "from",
+     "reason",
+     "to"
+    ],
+    "required": [
+     "at",
+     "from",
+     "reason",
+     "to"
+    ]
+   },
+   "HandcalcViolation": {
+    "properties": [
+     "code",
+     "message",
+     "path",
+     "unlock"
+    ],
+    "required": [
+     "code",
+     "message",
+     "path",
+     "unlock"
+    ]
+   },
+   "ModelBinding": {
+    "properties": [
+     "adapter",
+     "fingerprint",
+     "model",
+     "revision"
+    ],
+    "required": [
+     "model"
+    ]
+   },
+   "ObligationLedger": {
+    "properties": [
+     "obligations",
+     "schema"
+    ],
+    "required": [
+     "schema"
+    ]
+   },
+   "OpenName": {
+    "properties": [],
+    "required": []
+   },
+   "RequiredEvidence": {
+    "properties": [
+     "comparison_relations",
+     "counterfactual_required",
+     "independent_verifier_required",
+     "negative_cases_required",
+     "observation_kinds"
+    ],
+    "required": []
+   },
+   "Session": {
+    "properties": [
+     "bindings",
+     "created_at",
+     "entries",
+     "id",
+     "meta",
+     "revisions",
+     "schema",
+     "title"
+    ],
+    "required": [
+     "created_at",
+     "id",
+     "schema"
+    ]
+   },
+   "SessionBinding": {
+    "properties": [
+     "condition",
+     "meta",
+     "model",
+     "name",
+     "view"
+    ],
+    "required": [
+     "model",
+     "name"
+    ]
+   },
+   "SessionEntry": {
+    "properties": [
+     "evidence",
+     "inputs",
+     "meta",
+     "operation",
+     "question",
+     "result_ref",
+     "seq",
+     "status",
+     "unresolved"
+    ],
+    "required": [
+     "operation",
+     "question",
+     "seq",
+     "status"
+    ]
+   },
+   "SessionRevalidation": {
+    "properties": [
+     "affected_entries",
+     "binding",
+     "from",
+     "reason",
+     "schema",
+     "session",
+     "status",
+     "to"
+    ],
+    "required": [
+     "binding",
+     "from",
+     "reason",
+     "schema",
+     "session",
+     "status",
+     "to"
+    ]
+   },
+   "SessionRevision": {
+    "properties": [
+     "at",
+     "from",
+     "reason",
+     "to"
+    ],
+    "required": [
+     "at",
+     "from",
+     "reason",
+     "to"
+    ]
+   }
+  },
+  "properties": [
+   "closable",
+   "edge",
+   "ledger",
+   "loop",
+   "loop_id",
+   "receipt",
+   "remaining",
+   "report",
+   "revalidation",
+   "schema",
+   "session",
+   "status"
+  ],
+  "required": [
+   "closable",
+   "loop_id",
+   "schema",
+   "status"
+  ],
+  "title": "HandcalcResult"
  },
  "hardware_params": {
   "definitions": {},
@@ -18813,12 +20322,7 @@
      "p90_tokens",
      "short_ratio"
     ],
-    "required": [
-     "mean_tokens",
-     "p50_tokens",
-     "p90_tokens",
-     "short_ratio"
-    ]
+    "required": []
    },
    "TokenCount": {
     "properties": [
@@ -20363,6 +21867,26 @@
   ],
   "required": [],
   "title": "InquiryRequest"
+ },
+ "instrument_certificate": {
+  "definitions": {},
+  "properties": [
+   "instrument_id",
+   "placebo_readings",
+   "schema",
+   "standard_id",
+   "truth_digest",
+   "verdict"
+  ],
+  "required": [
+   "instrument_id",
+   "placebo_readings",
+   "schema",
+   "standard_id",
+   "truth_digest",
+   "verdict"
+  ],
+  "title": "InstrumentCertificateArtifact"
  },
  "instrument_faces": {
   "definitions": {},
@@ -23719,6 +25243,18 @@
      "zero_points"
     ]
    },
+   "CapturePlaceboDeclaration": {
+    "properties": [
+     "axes",
+     "carried",
+     "note"
+    ],
+    "required": [
+     "axes",
+     "carried",
+     "note"
+    ]
+   },
    "ChallengeProposal": {
     "properties": [
      "comparator",
@@ -24146,11 +25682,27 @@
      "name"
     ]
    },
+   "PlaceboPlant": {
+    "properties": [
+     "axis",
+     "injection",
+     "kind",
+     "weight"
+    ],
+    "required": [
+     "axis",
+     "injection",
+     "kind"
+    ]
+   },
    "PlaceboReading": {
     "properties": [
      "axis",
+     "expected_effect",
+     "injection",
      "kind",
      "observed_effect",
+     "probe_effect",
      "provenance",
      "status",
      "tolerance"
@@ -24824,6 +26376,7 @@
      "hidden",
      "lr",
      "median_rule",
+     "placebo_plants",
      "ridge_lambda",
      "scales",
      "sealed_n",
@@ -24869,10 +26422,13 @@
    },
    "VirtualModelCertificate": {
     "properties": [
+     "capture_placebo",
      "controls",
      "ideal_trajectory",
      "independent_truth_examples",
+     "placebo_control_effect",
      "placebo_readings",
+     "placebo_violations",
      "representation",
      "spec",
      "spec_digest",
@@ -24880,6 +26436,7 @@
      "substrate_violations"
     ],
     "required": [
+     "capture_placebo",
      "controls",
      "ideal_trajectory",
      "independent_truth_examples",
@@ -25090,6 +26647,19 @@
      "name"
     ]
    },
+   "PlaceboPlant": {
+    "properties": [
+     "axis",
+     "injection",
+     "kind",
+     "weight"
+    ],
+    "required": [
+     "axis",
+     "injection",
+     "kind"
+    ]
+   },
    "ProjectionConfig": {
     "properties": [
      "learning_rate",
@@ -25184,6 +26754,7 @@
      "hidden",
      "lr",
      "median_rule",
+     "placebo_plants",
      "ridge_lambda",
      "scales",
      "sealed_n",
@@ -31470,8 +33041,11 @@
   "definitions": {},
   "properties": [
    "axis",
+   "expected_effect",
+   "injection",
    "kind",
    "observed_effect",
+   "probe_effect",
    "provenance",
    "status",
    "tolerance"
@@ -34080,12 +35654,7 @@
      "p90_tokens",
      "short_ratio"
     ],
-    "required": [
-     "mean_tokens",
-     "p50_tokens",
-     "p90_tokens",
-     "short_ratio"
-    ]
+    "required": []
    },
    "TokenCount": {
     "properties": [
@@ -35061,6 +36630,7 @@
      "peak_memory_bytes",
      "provenance_ref",
      "seed",
+     "status",
      "version"
     ],
     "required": []
@@ -41912,6 +43482,18 @@
      "schema"
     ]
    },
+   "CapturePlaceboDeclaration": {
+    "properties": [
+     "axes",
+     "carried",
+     "note"
+    ],
+    "required": [
+     "axes",
+     "carried",
+     "note"
+    ]
+   },
    "ChallengeProposal": {
     "properties": [
      "comparator",
@@ -42288,6 +43870,22 @@
      "value"
     ]
    },
+   "InstrumentCertificate": {
+    "properties": [
+     "instrument_id",
+     "placebo_readings",
+     "standard_id",
+     "truth_digest",
+     "verdict"
+    ],
+    "required": [
+     "instrument_id",
+     "placebo_readings",
+     "standard_id",
+     "truth_digest",
+     "verdict"
+    ]
+   },
    "InstrumentInvalidation": {
     "properties": [
      "after",
@@ -42422,11 +44020,27 @@
      "name"
     ]
    },
+   "PlaceboPlant": {
+    "properties": [
+     "axis",
+     "injection",
+     "kind",
+     "weight"
+    ],
+    "required": [
+     "axis",
+     "injection",
+     "kind"
+    ]
+   },
    "PlaceboReading": {
     "properties": [
      "axis",
+     "expected_effect",
+     "injection",
      "kind",
      "observed_effect",
+     "probe_effect",
      "provenance",
      "status",
      "tolerance"
@@ -43196,6 +44810,7 @@
    "SpecimenRound": {
     "properties": [
      "authority",
+     "instrument_certificate",
      "provenance",
      "reference",
      "report_digest",
@@ -43249,6 +44864,7 @@
      "hidden",
      "lr",
      "median_rule",
+     "placebo_plants",
      "ridge_lambda",
      "scales",
      "sealed_n",
@@ -43278,10 +44894,13 @@
    },
    "VirtualModelCertificate": {
     "properties": [
+     "capture_placebo",
      "controls",
      "ideal_trajectory",
      "independent_truth_examples",
+     "placebo_control_effect",
      "placebo_readings",
+     "placebo_violations",
      "representation",
      "spec",
      "spec_digest",
@@ -43289,6 +44908,7 @@
      "substrate_violations"
     ],
     "required": [
+     "capture_placebo",
      "controls",
      "ideal_trajectory",
      "independent_truth_examples",
@@ -43475,6 +45095,19 @@
      "name"
     ]
    },
+   "PlaceboPlant": {
+    "properties": [
+     "axis",
+     "injection",
+     "kind",
+     "weight"
+    ],
+    "required": [
+     "axis",
+     "injection",
+     "kind"
+    ]
+   },
    "ProjectionConfig": {
     "properties": [
      "learning_rate",
@@ -43535,6 +45168,7 @@
      "hidden",
      "lr",
      "median_rule",
+     "placebo_plants",
      "ridge_lambda",
      "scales",
      "sealed_n",
@@ -50306,6 +51940,22 @@
      "supplied_scores"
     ]
    },
+   "InstrumentCertificate": {
+    "properties": [
+     "instrument_id",
+     "placebo_readings",
+     "standard_id",
+     "truth_digest",
+     "verdict"
+    ],
+    "required": [
+     "instrument_id",
+     "placebo_readings",
+     "standard_id",
+     "truth_digest",
+     "verdict"
+    ]
+   },
    "Policy": {
     "properties": [
      "instrument_utility",
@@ -50382,6 +52032,7 @@
   },
   "properties": [
    "authority",
+   "instrument_certificate",
    "provenance",
    "reference",
    "report_digest",
@@ -50489,6 +52140,22 @@
      "trials"
     ]
    },
+   "InstrumentCertificate": {
+    "properties": [
+     "instrument_id",
+     "placebo_readings",
+     "standard_id",
+     "truth_digest",
+     "verdict"
+    ],
+    "required": [
+     "instrument_id",
+     "placebo_readings",
+     "standard_id",
+     "truth_digest",
+     "verdict"
+    ]
+   },
    "LogMass": {
     "properties": [
      "new",
@@ -50578,6 +52245,7 @@
    "SpecimenRound": {
     "properties": [
      "authority",
+     "instrument_certificate",
      "provenance",
      "reference",
      "report_digest",
@@ -52705,6 +54373,19 @@
      "words"
     ]
    },
+   "PlaceboPlant": {
+    "properties": [
+     "axis",
+     "injection",
+     "kind",
+     "weight"
+    ],
+    "required": [
+     "axis",
+     "injection",
+     "kind"
+    ]
+   },
    "SteeringReading": {
     "properties": [
      "basis_readout_changed",
@@ -52755,6 +54436,7 @@
      "hidden",
      "lr",
      "median_rule",
+     "placebo_plants",
      "ridge_lambda",
      "scales",
      "sealed_n",
@@ -52814,6 +54496,19 @@
      "seed_bits",
      "weight_bits"
     ]
+   },
+   "PlaceboPlant": {
+    "properties": [
+     "axis",
+     "injection",
+     "kind",
+     "weight"
+    ],
+    "required": [
+     "axis",
+     "injection",
+     "kind"
+    ]
    }
   },
   "properties": [
@@ -52825,6 +54520,7 @@
    "hidden",
    "lr",
    "median_rule",
+   "placebo_plants",
    "ridge_lambda",
    "scales",
    "sealed_n",
@@ -54209,6 +55905,1441 @@
   ],
   "title": "TopologyTrainRequest"
  },
+ "train_benchmark": {
+  "definitions": {
+   "EvidenceRef": {
+    "properties": [
+     "digest",
+     "source"
+    ],
+    "required": [
+     "source"
+    ]
+   },
+   "MetricReading": {
+    "properties": [
+     "formula",
+     "reason",
+     "status",
+     "unit",
+     "value"
+    ],
+    "required": [
+     "formula",
+     "status",
+     "unit"
+    ]
+   },
+   "TrainReceipt": {
+    "properties": [
+     "algorithms",
+     "digest_scope",
+     "formulas",
+     "implementation",
+     "input_sources",
+     "operation",
+     "parameters",
+     "request_digest",
+     "request_schema",
+     "result_digest",
+     "result_schema",
+     "schema"
+    ],
+    "required": [
+     "algorithms",
+     "digest_scope",
+     "formulas",
+     "implementation",
+     "input_sources",
+     "operation",
+     "parameters",
+     "request_digest",
+     "request_schema",
+     "result_digest",
+     "result_schema",
+     "schema"
+    ]
+   },
+   "TrainState": {
+    "properties": [],
+    "required": []
+   }
+  },
+  "properties": [
+   "active_fraction",
+   "backward_share",
+   "grad_norm",
+   "kl_share",
+   "loss",
+   "positions",
+   "reason",
+   "receipt",
+   "schema",
+   "seconds_per_window",
+   "status",
+   "throughput_positions_per_second",
+   "update_share"
+  ],
+  "required": [
+   "active_fraction",
+   "backward_share",
+   "grad_norm",
+   "kl_share",
+   "loss",
+   "positions",
+   "receipt",
+   "schema",
+   "seconds_per_window",
+   "status",
+   "throughput_positions_per_second",
+   "update_share"
+  ],
+  "title": "BenchmarkResult"
+ },
+ "train_benchmark_request": {
+  "definitions": {
+   "EvidenceRef": {
+    "properties": [
+     "digest",
+     "source"
+    ],
+    "required": [
+     "source"
+    ]
+   },
+   "MeasuredInput_for_double": {
+    "properties": [
+     "backend",
+     "source",
+     "value"
+    ],
+    "required": []
+   },
+   "MeasuredInput_for_uint64": {
+    "properties": [
+     "backend",
+     "source",
+     "value"
+    ],
+    "required": []
+   }
+  },
+  "properties": [
+   "active_tokens",
+   "backward_s",
+   "grad_norm",
+   "kl_s",
+   "loss",
+   "train_ctx",
+   "update_s",
+   "wall_s",
+   "windows"
+  ],
+  "required": [
+   "active_tokens",
+   "backward_s",
+   "grad_norm",
+   "kl_s",
+   "loss",
+   "train_ctx",
+   "update_s",
+   "wall_s",
+   "windows"
+  ],
+  "title": "BenchmarkRequest"
+ },
+ "train_chapter_effects": {
+  "definitions": {
+   "ChapterDelta": {
+    "properties": [
+     "arm",
+     "arm_source",
+     "baseline",
+     "baseline_source",
+     "delta",
+     "id",
+     "reason",
+     "status"
+    ],
+    "required": [
+     "id",
+     "status"
+    ]
+   },
+   "EffectEstimator": {
+    "properties": [],
+    "required": []
+   },
+   "EvidenceRef": {
+    "properties": [
+     "digest",
+     "source"
+    ],
+    "required": [
+     "source"
+    ]
+   },
+   "TrainReceipt": {
+    "properties": [
+     "algorithms",
+     "digest_scope",
+     "formulas",
+     "implementation",
+     "input_sources",
+     "operation",
+     "parameters",
+     "request_digest",
+     "request_schema",
+     "result_digest",
+     "result_schema",
+     "schema"
+    ],
+    "required": [
+     "algorithms",
+     "digest_scope",
+     "formulas",
+     "implementation",
+     "input_sources",
+     "operation",
+     "parameters",
+     "request_digest",
+     "request_schema",
+     "result_digest",
+     "result_schema",
+     "schema"
+    ]
+   },
+   "TrainState": {
+    "properties": [],
+    "required": []
+   }
+  },
+  "properties": [
+   "chapters",
+   "ddof",
+   "effect_size",
+   "estimator",
+   "mean_delta",
+   "n_missing",
+   "n_observed",
+   "reason",
+   "receipt",
+   "schema",
+   "sd_delta",
+   "status",
+   "unit",
+   "variance_delta"
+  ],
+  "required": [
+   "chapters",
+   "ddof",
+   "estimator",
+   "n_missing",
+   "n_observed",
+   "receipt",
+   "schema",
+   "status",
+   "unit"
+  ],
+  "title": "ChapterEffectsResult"
+ },
+ "train_chapter_effects_request": {
+  "definitions": {
+   "EffectEstimator": {
+    "properties": [],
+    "required": []
+   },
+   "EvidenceRef": {
+    "properties": [
+     "digest",
+     "source"
+    ],
+    "required": [
+     "source"
+    ]
+   },
+   "MeasuredInput_for_double": {
+    "properties": [
+     "backend",
+     "source",
+     "value"
+    ],
+    "required": []
+   },
+   "PairedObservation": {
+    "properties": [
+     "arm",
+     "baseline",
+     "id"
+    ],
+    "required": [
+     "arm",
+     "baseline",
+     "id"
+    ]
+   }
+  },
+  "properties": [
+   "chapters",
+   "estimator",
+   "unit"
+  ],
+  "required": [
+   "chapters",
+   "estimator",
+   "unit"
+  ],
+  "title": "ChapterEffectsRequest"
+ },
+ "train_direction_map": {
+  "definitions": {
+   "DirectionAlignment": {
+    "properties": [
+     "id",
+     "reason",
+     "status",
+     "value"
+    ],
+    "required": [
+     "id",
+     "status"
+    ]
+   },
+   "DirectionEstimator": {
+    "properties": [],
+    "required": []
+   },
+   "EvidenceRef": {
+    "properties": [
+     "digest",
+     "source"
+    ],
+    "required": [
+     "source"
+    ]
+   },
+   "GroupDirection": {
+    "properties": [
+     "direction",
+     "human_source",
+     "id",
+     "reason",
+     "status",
+     "wrong_source"
+    ],
+    "required": [
+     "id",
+     "status"
+    ]
+   },
+   "PairwiseCosine": {
+    "properties": [
+     "left",
+     "reason",
+     "right",
+     "status",
+     "value"
+    ],
+    "required": [
+     "left",
+     "right",
+     "status"
+    ]
+   },
+   "TrainReceipt": {
+    "properties": [
+     "algorithms",
+     "digest_scope",
+     "formulas",
+     "implementation",
+     "input_sources",
+     "operation",
+     "parameters",
+     "request_digest",
+     "request_schema",
+     "result_digest",
+     "result_schema",
+     "schema"
+    ],
+    "required": [
+     "algorithms",
+     "digest_scope",
+     "formulas",
+     "implementation",
+     "input_sources",
+     "operation",
+     "parameters",
+     "request_digest",
+     "request_schema",
+     "result_digest",
+     "result_schema",
+     "schema"
+    ]
+   },
+   "TrainState": {
+    "properties": [],
+    "required": []
+   }
+  },
+  "properties": [
+   "alignments",
+   "directions",
+   "estimator",
+   "mean_human_wrong_direction",
+   "n_missing",
+   "n_observed",
+   "pairwise",
+   "pairwise_cosine_mean",
+   "pairwise_cosine_min",
+   "reason",
+   "receipt",
+   "schema",
+   "status",
+   "unit"
+  ],
+  "required": [
+   "alignments",
+   "directions",
+   "estimator",
+   "n_missing",
+   "n_observed",
+   "pairwise",
+   "receipt",
+   "schema",
+   "status",
+   "unit"
+  ],
+  "title": "DirectionMapResult"
+ },
+ "train_direction_map_request": {
+  "definitions": {
+   "DirectionEstimator": {
+    "properties": [],
+    "required": []
+   },
+   "DirectionGroup": {
+    "properties": [
+     "human",
+     "id",
+     "wrong"
+    ],
+    "required": [
+     "human",
+     "id",
+     "wrong"
+    ]
+   },
+   "EvidenceRef": {
+    "properties": [
+     "digest",
+     "source"
+    ],
+    "required": [
+     "source"
+    ]
+   },
+   "MatrixInput": {
+    "properties": [
+     "backend",
+     "dtype",
+     "path",
+     "shape",
+     "source",
+     "value"
+    ],
+    "required": []
+   },
+   "RawMatrixDtype": {
+    "properties": [],
+    "required": []
+   }
+  },
+  "properties": [
+   "estimator",
+   "groups",
+   "unit"
+  ],
+  "required": [
+   "estimator",
+   "groups",
+   "unit"
+  ],
+  "title": "DirectionMapRequest"
+ },
+ "train_direction_rank": {
+  "definitions": {},
+  "properties": [
+   "id",
+   "value"
+  ],
+  "required": [
+   "id",
+   "value"
+  ],
+  "title": "DirectionRank"
+ },
+ "train_direction_rank_input": {
+  "definitions": {
+   "EvidenceRef": {
+    "properties": [
+     "digest",
+     "source"
+    ],
+    "required": [
+     "source"
+    ]
+   },
+   "MeasuredInput_for_double": {
+    "properties": [
+     "backend",
+     "source",
+     "value"
+    ],
+    "required": []
+   }
+  },
+  "properties": [
+   "id",
+   "value"
+  ],
+  "required": [
+   "id",
+   "value"
+  ],
+  "title": "DirectionRankInput"
+ },
+ "train_evidence_ref": {
+  "definitions": {},
+  "properties": [
+   "digest",
+   "source"
+  ],
+  "required": [
+   "source"
+  ],
+  "title": "EvidenceRef"
+ },
+ "train_measurements": {
+  "definitions": {
+   "EvidenceRef": {
+    "properties": [
+     "digest",
+     "source"
+    ],
+    "required": [
+     "source"
+    ]
+   },
+   "MetricReading": {
+    "properties": [
+     "formula",
+     "reason",
+     "status",
+     "unit",
+     "value"
+    ],
+    "required": [
+     "formula",
+     "status",
+     "unit"
+    ]
+   },
+   "TrainReceipt": {
+    "properties": [
+     "algorithms",
+     "digest_scope",
+     "formulas",
+     "implementation",
+     "input_sources",
+     "operation",
+     "parameters",
+     "request_digest",
+     "request_schema",
+     "result_digest",
+     "result_schema",
+     "schema"
+    ],
+    "required": [
+     "algorithms",
+     "digest_scope",
+     "formulas",
+     "implementation",
+     "input_sources",
+     "operation",
+     "parameters",
+     "request_digest",
+     "request_schema",
+     "result_digest",
+     "result_schema",
+     "schema"
+    ]
+   },
+   "TrainState": {
+    "properties": [],
+    "required": []
+   }
+  },
+  "properties": [
+   "gradient_cosine",
+   "gradient_norm_ratio",
+   "nll_delta",
+   "nll_relative_delta",
+   "reason",
+   "receipt",
+   "schema",
+   "seconds_per_window",
+   "status",
+   "throughput_positions_per_second"
+  ],
+  "required": [
+   "gradient_cosine",
+   "gradient_norm_ratio",
+   "nll_delta",
+   "nll_relative_delta",
+   "receipt",
+   "schema",
+   "seconds_per_window",
+   "status",
+   "throughput_positions_per_second"
+  ],
+  "title": "MeasurementsResult"
+ },
+ "train_measurements_request": {
+  "definitions": {
+   "EvidenceRef": {
+    "properties": [
+     "digest",
+     "source"
+    ],
+    "required": [
+     "source"
+    ]
+   },
+   "MeasuredInput_for_Array_of_double": {
+    "properties": [
+     "backend",
+     "source",
+     "value"
+    ],
+    "required": []
+   },
+   "MeasuredInput_for_double": {
+    "properties": [
+     "backend",
+     "source",
+     "value"
+    ],
+    "required": []
+   },
+   "MeasuredInput_for_uint64": {
+    "properties": [
+     "backend",
+     "source",
+     "value"
+    ],
+    "required": []
+   }
+  },
+  "properties": [
+   "arm_gradient",
+   "arm_nll",
+   "baseline_gradient",
+   "baseline_nll",
+   "positions",
+   "seconds",
+   "windows"
+  ],
+  "required": [
+   "arm_gradient",
+   "arm_nll",
+   "baseline_gradient",
+   "baseline_nll",
+   "positions",
+   "seconds",
+   "windows"
+  ],
+  "title": "MeasurementsRequest"
+ },
+ "train_metric_reading": {
+  "definitions": {
+   "TrainState": {
+    "properties": [],
+    "required": []
+   }
+  },
+  "properties": [
+   "formula",
+   "reason",
+   "status",
+   "unit",
+   "value"
+  ],
+  "required": [
+   "formula",
+   "status",
+   "unit"
+  ],
+  "title": "MetricReading"
+ },
+ "train_nll": {
+  "definitions": {
+   "EvidenceRef": {
+    "properties": [
+     "digest",
+     "source"
+    ],
+    "required": [
+     "source"
+    ]
+   },
+   "NllCaseResult": {
+    "properties": [
+     "id",
+     "nll",
+     "status",
+     "tokens"
+    ],
+    "required": [
+     "id",
+     "status"
+    ]
+   },
+   "TrainReceipt": {
+    "properties": [
+     "algorithms",
+     "digest_scope",
+     "formulas",
+     "implementation",
+     "input_sources",
+     "operation",
+     "parameters",
+     "request_digest",
+     "request_schema",
+     "result_digest",
+     "result_schema",
+     "schema"
+    ],
+    "required": [
+     "algorithms",
+     "digest_scope",
+     "formulas",
+     "implementation",
+     "input_sources",
+     "operation",
+     "parameters",
+     "request_digest",
+     "request_schema",
+     "result_digest",
+     "result_schema",
+     "schema"
+    ]
+   },
+   "TrainState": {
+    "properties": [],
+    "required": []
+   }
+  },
+  "properties": [
+   "cases",
+   "n_missing",
+   "n_observed",
+   "reason",
+   "receipt",
+   "schema",
+   "status",
+   "total_tokens",
+   "weighted_mean_nll"
+  ],
+  "required": [
+   "cases",
+   "n_missing",
+   "n_observed",
+   "receipt",
+   "schema",
+   "status",
+   "total_tokens"
+  ],
+  "title": "NllResult"
+ },
+ "train_nll_case": {
+  "definitions": {
+   "EvidenceRef": {
+    "properties": [
+     "digest",
+     "source"
+    ],
+    "required": [
+     "source"
+    ]
+   },
+   "MeasuredInput_for_double": {
+    "properties": [
+     "backend",
+     "source",
+     "value"
+    ],
+    "required": []
+   },
+   "MeasuredInput_for_uint64": {
+    "properties": [
+     "backend",
+     "source",
+     "value"
+    ],
+    "required": []
+   }
+  },
+  "properties": [
+   "id",
+   "nll",
+   "tokens"
+  ],
+  "required": [
+   "id",
+   "nll",
+   "tokens"
+  ],
+  "title": "NllCase"
+ },
+ "train_nll_case_result": {
+  "definitions": {
+   "TrainState": {
+    "properties": [],
+    "required": []
+   }
+  },
+  "properties": [
+   "id",
+   "nll",
+   "status",
+   "tokens"
+  ],
+  "required": [
+   "id",
+   "status"
+  ],
+  "title": "NllCaseResult"
+ },
+ "train_nll_request": {
+  "definitions": {
+   "EvidenceRef": {
+    "properties": [
+     "digest",
+     "source"
+    ],
+    "required": [
+     "source"
+    ]
+   },
+   "MeasuredInput_for_double": {
+    "properties": [
+     "backend",
+     "source",
+     "value"
+    ],
+    "required": []
+   },
+   "MeasuredInput_for_uint64": {
+    "properties": [
+     "backend",
+     "source",
+     "value"
+    ],
+    "required": []
+   },
+   "NllCase": {
+    "properties": [
+     "id",
+     "nll",
+     "tokens"
+    ],
+    "required": [
+     "id",
+     "nll",
+     "tokens"
+    ]
+   }
+  },
+  "properties": [
+   "cases"
+  ],
+  "required": [
+   "cases"
+  ],
+  "title": "NllRequest"
+ },
+ "train_paired_inference": {
+  "definitions": {
+   "ConfidenceInterval": {
+    "properties": [
+     "confidence_level",
+     "lower",
+     "method",
+     "upper"
+    ],
+    "required": [
+     "confidence_level",
+     "lower",
+     "method",
+     "upper"
+    ]
+   },
+   "EvidenceRef": {
+    "properties": [
+     "digest",
+     "source"
+    ],
+    "required": [
+     "source"
+    ]
+   },
+   "ObservationGap": {
+    "properties": [
+     "id",
+     "reason",
+     "status"
+    ],
+    "required": [
+     "id",
+     "reason",
+     "status"
+    ]
+   },
+   "PairedInferenceEstimator": {
+    "properties": [],
+    "required": []
+   },
+   "TrainReceipt": {
+    "properties": [
+     "algorithms",
+     "digest_scope",
+     "formulas",
+     "implementation",
+     "input_sources",
+     "operation",
+     "parameters",
+     "request_digest",
+     "request_schema",
+     "result_digest",
+     "result_schema",
+     "schema"
+    ],
+    "required": [
+     "algorithms",
+     "digest_scope",
+     "formulas",
+     "implementation",
+     "input_sources",
+     "operation",
+     "parameters",
+     "request_digest",
+     "request_schema",
+     "result_digest",
+     "result_schema",
+     "schema"
+    ]
+   },
+   "TrainState": {
+    "properties": [],
+    "required": []
+   }
+  },
+  "properties": [
+   "bootstrap_ci",
+   "estimator",
+   "gaps",
+   "n_missing",
+   "n_observed",
+   "observed_mean_delta",
+   "permutation_p_value",
+   "reason",
+   "receipt",
+   "schema",
+   "status"
+  ],
+  "required": [
+   "estimator",
+   "gaps",
+   "n_missing",
+   "n_observed",
+   "receipt",
+   "schema",
+   "status"
+  ],
+  "title": "PairedInferenceResult"
+ },
+ "train_paired_inference_request": {
+  "definitions": {
+   "EvidenceRef": {
+    "properties": [
+     "digest",
+     "source"
+    ],
+    "required": [
+     "source"
+    ]
+   },
+   "MeasuredInput_for_double": {
+    "properties": [
+     "backend",
+     "source",
+     "value"
+    ],
+    "required": []
+   },
+   "PairedInferenceEstimator": {
+    "properties": [],
+    "required": []
+   },
+   "PairedObservation": {
+    "properties": [
+     "arm",
+     "baseline",
+     "id"
+    ],
+    "required": [
+     "arm",
+     "baseline",
+     "id"
+    ]
+   }
+  },
+  "properties": [
+   "bootstrap_resamples",
+   "confidence_level",
+   "estimator",
+   "observations",
+   "permutations",
+   "seed"
+  ],
+  "required": [
+   "bootstrap_resamples",
+   "confidence_level",
+   "estimator",
+   "observations",
+   "permutations",
+   "seed"
+  ],
+  "title": "PairedInferenceRequest"
+ },
+ "train_paired_sample_size": {
+  "definitions": {
+   "EvidenceRef": {
+    "properties": [
+     "digest",
+     "source"
+    ],
+    "required": [
+     "source"
+    ]
+   },
+   "TrainReceipt": {
+    "properties": [
+     "algorithms",
+     "digest_scope",
+     "formulas",
+     "implementation",
+     "input_sources",
+     "operation",
+     "parameters",
+     "request_digest",
+     "request_schema",
+     "result_digest",
+     "result_schema",
+     "schema"
+    ],
+    "required": [
+     "algorithms",
+     "digest_scope",
+     "formulas",
+     "implementation",
+     "input_sources",
+     "operation",
+     "parameters",
+     "request_digest",
+     "request_schema",
+     "result_digest",
+     "result_schema",
+     "schema"
+    ]
+   },
+   "TrainState": {
+    "properties": [],
+    "required": []
+   }
+  },
+  "properties": [
+   "continuous_n",
+   "n_pairs",
+   "reason",
+   "receipt",
+   "schema",
+   "sd_pair_derivation",
+   "sd_pair_used",
+   "status",
+   "z_alpha",
+   "z_power"
+  ],
+  "required": [
+   "receipt",
+   "schema",
+   "status"
+  ],
+  "title": "PairedSampleSizeResult"
+ },
+ "train_paired_sample_size_request": {
+  "definitions": {
+   "Alternative": {
+    "properties": [],
+    "required": []
+   },
+   "EvidenceRef": {
+    "properties": [
+     "digest",
+     "source"
+    ],
+    "required": [
+     "source"
+    ]
+   },
+   "MeasuredInput_for_double": {
+    "properties": [
+     "backend",
+     "source",
+     "value"
+    ],
+    "required": []
+   },
+   "SampleSizeEstimator": {
+    "properties": [],
+    "required": []
+   }
+  },
+  "properties": [
+   "alpha",
+   "alternative",
+   "estimator",
+   "mde",
+   "power",
+   "sd_chapter",
+   "sd_pair"
+  ],
+  "required": [
+   "alpha",
+   "alternative",
+   "estimator",
+   "mde",
+   "power"
+  ],
+  "title": "PairedSampleSizeRequest"
+ },
+ "train_plan": {
+  "definitions": {
+   "TrainState": {
+    "properties": [],
+    "required": []
+   }
+  },
+  "properties": [
+   "authority",
+   "base_model",
+   "baseline",
+   "execution_request",
+   "experience_refs",
+   "measured",
+   "reason",
+   "receipts",
+   "schema",
+   "selected_chapters",
+   "status"
+  ],
+  "required": [
+   "authority",
+   "base_model",
+   "execution_request",
+   "measured",
+   "receipts",
+   "schema",
+   "selected_chapters",
+   "status"
+  ],
+  "title": "TrainPlan"
+ },
+ "train_rank_directions": {
+  "definitions": {
+   "DirectionRank": {
+    "properties": [
+     "id",
+     "value"
+    ],
+    "required": [
+     "id",
+     "value"
+    ]
+   },
+   "EvidenceRef": {
+    "properties": [
+     "digest",
+     "source"
+    ],
+    "required": [
+     "source"
+    ]
+   },
+   "TrainReceipt": {
+    "properties": [
+     "algorithms",
+     "digest_scope",
+     "formulas",
+     "implementation",
+     "input_sources",
+     "operation",
+     "parameters",
+     "request_digest",
+     "request_schema",
+     "result_digest",
+     "result_schema",
+     "schema"
+    ],
+    "required": [
+     "algorithms",
+     "digest_scope",
+     "formulas",
+     "implementation",
+     "input_sources",
+     "operation",
+     "parameters",
+     "request_digest",
+     "request_schema",
+     "result_digest",
+     "result_schema",
+     "schema"
+    ]
+   },
+   "TrainState": {
+    "properties": [],
+    "required": []
+   }
+  },
+  "properties": [
+   "bottom_half",
+   "ranking",
+   "reason",
+   "receipt",
+   "schema",
+   "selected",
+   "status",
+   "top_half"
+  ],
+  "required": [
+   "bottom_half",
+   "ranking",
+   "receipt",
+   "schema",
+   "selected",
+   "status",
+   "top_half"
+  ],
+  "title": "RankDirectionsResult"
+ },
+ "train_rank_directions_request": {
+  "definitions": {
+   "DirectionRankInput": {
+    "properties": [
+     "id",
+     "value"
+    ],
+    "required": [
+     "id",
+     "value"
+    ]
+   },
+   "EvidenceRef": {
+    "properties": [
+     "digest",
+     "source"
+    ],
+    "required": [
+     "source"
+    ]
+   },
+   "MeasuredInput_for_double": {
+    "properties": [
+     "backend",
+     "source",
+     "value"
+    ],
+    "required": []
+   }
+  },
+  "properties": [
+   "items",
+   "select",
+   "split_half"
+  ],
+  "required": [
+   "items"
+  ],
+  "title": "RankDirectionsRequest"
+ },
+ "train_receipt": {
+  "definitions": {
+   "EvidenceRef": {
+    "properties": [
+     "digest",
+     "source"
+    ],
+    "required": [
+     "source"
+    ]
+   }
+  },
+  "properties": [
+   "algorithms",
+   "digest_scope",
+   "formulas",
+   "implementation",
+   "input_sources",
+   "operation",
+   "parameters",
+   "request_digest",
+   "request_schema",
+   "result_digest",
+   "result_schema",
+   "schema"
+  ],
+  "required": [
+   "algorithms",
+   "digest_scope",
+   "formulas",
+   "implementation",
+   "input_sources",
+   "operation",
+   "parameters",
+   "request_digest",
+   "request_schema",
+   "result_digest",
+   "result_schema",
+   "schema"
+  ],
+  "title": "TrainReceipt"
+ },
+ "train_state": {
+  "definitions": {},
+  "properties": [],
+  "required": [],
+  "title": "TrainState"
+ },
+ "train_status": {
+  "definitions": {
+   "TrainState": {
+    "properties": [],
+    "required": []
+   }
+  },
+  "properties": [
+   "component",
+   "formulas",
+   "implementation",
+   "operations",
+   "schema",
+   "states"
+  ],
+  "required": [
+   "component",
+   "formulas",
+   "implementation",
+   "operations",
+   "schema",
+   "states"
+  ],
+  "title": "TrainStatus"
+ },
+ "training_audit": {
+  "definitions": {
+   "TrainingAuditCheck": {
+    "properties": [
+     "details",
+     "name",
+     "ok"
+    ],
+    "required": [
+     "details",
+     "name",
+     "ok"
+    ]
+   }
+  },
+  "properties": [
+   "checks",
+   "evaluation",
+   "experiment",
+   "head",
+   "run",
+   "schema",
+   "status"
+  ],
+  "required": [
+   "checks",
+   "schema",
+   "status"
+  ],
+  "title": "TrainingAudit"
+ },
+ "training_audit_check": {
+  "definitions": {},
+  "properties": [
+   "details",
+   "name",
+   "ok"
+  ],
+  "required": [
+   "details",
+   "name",
+   "ok"
+  ],
+  "title": "TrainingAuditCheck"
+ },
+ "training_baseline": {
+  "definitions": {},
+  "properties": [
+   "cases",
+   "experiment_id",
+   "model_sha256",
+   "nll",
+   "receipt",
+   "schema",
+   "validation_digest"
+  ],
+  "required": [
+   "cases",
+   "experiment_id",
+   "model_sha256",
+   "nll",
+   "receipt",
+   "schema",
+   "validation_digest"
+  ],
+  "title": "TrainingBaseline"
+ },
+ "training_baseline_request": {
+  "definitions": {},
+  "properties": [
+   "engine",
+   "experiment_id",
+   "head_store",
+   "out_dir",
+   "schema"
+  ],
+  "required": [
+   "engine",
+   "experiment_id",
+   "head_store",
+   "out_dir",
+   "schema"
+  ],
+  "title": "TrainingBaselineRequest"
+ },
  "training_dynamics": {
   "definitions": {
    "Status": {
@@ -54266,6 +57397,143 @@
   ],
   "required": [],
   "title": "TrainingDynamicsRequest"
+ },
+ "training_evaluation": {
+  "definitions": {
+   "TrainState": {
+    "properties": [],
+    "required": []
+   },
+   "TrainingGate": {
+    "properties": [
+     "id",
+     "observed",
+     "reason",
+     "status",
+     "threshold",
+     "unit"
+    ],
+    "required": [
+     "id",
+     "observed",
+     "status",
+     "threshold",
+     "unit"
+    ]
+   }
+  },
+  "properties": [
+   "baseline",
+   "candidate",
+   "gates",
+   "inference",
+   "measurements",
+   "reason",
+   "run_id",
+   "schema",
+   "status"
+  ],
+  "required": [
+   "baseline",
+   "candidate",
+   "gates",
+   "inference",
+   "measurements",
+   "run_id",
+   "schema",
+   "status"
+  ],
+  "title": "TrainingEvaluation"
+ },
+ "training_experiment": {
+  "definitions": {},
+  "properties": [
+   "adapter",
+   "base_model",
+   "created_at_unix_s",
+   "head_store",
+   "id",
+   "lineage",
+   "schema",
+   "status",
+   "validation",
+   "windows"
+  ],
+  "required": [
+   "adapter",
+   "base_model",
+   "created_at_unix_s",
+   "head_store",
+   "id",
+   "lineage",
+   "schema",
+   "status",
+   "validation",
+   "windows"
+  ],
+  "title": "TrainingExperiment"
+ },
+ "training_experiment_request": {
+  "definitions": {},
+  "properties": [
+   "adapter_init",
+   "base_model",
+   "head_store",
+   "id",
+   "schema",
+   "validation",
+   "windows"
+  ],
+  "required": [
+   "base_model",
+   "head_store",
+   "id",
+   "schema",
+   "validation",
+   "windows"
+  ],
+  "title": "TrainingExperimentRequest"
+ },
+ "training_gate": {
+  "definitions": {},
+  "properties": [
+   "id",
+   "observed",
+   "reason",
+   "status",
+   "threshold",
+   "unit"
+  ],
+  "required": [
+   "id",
+   "observed",
+   "status",
+   "threshold",
+   "unit"
+  ],
+  "title": "TrainingGate"
+ },
+ "training_head": {
+  "definitions": {},
+  "properties": [
+   "candidate",
+   "candidate_digest",
+   "digest",
+   "evaluation_digest",
+   "promoted_at_unix_s",
+   "run_id",
+   "schema"
+  ],
+  "required": [
+   "candidate",
+   "candidate_digest",
+   "digest",
+   "evaluation_digest",
+   "promoted_at_unix_s",
+   "run_id",
+   "schema"
+  ],
+  "title": "TrainingHead"
  },
  "training_plan": {
   "definitions": {
@@ -54657,6 +57925,198 @@
    "schema"
   ],
   "title": "TrainingPlan"
+ },
+ "training_promotion": {
+  "definitions": {
+   "TrainingHead": {
+    "properties": [
+     "candidate",
+     "candidate_digest",
+     "digest",
+     "evaluation_digest",
+     "promoted_at_unix_s",
+     "run_id",
+     "schema"
+    ],
+    "required": [
+     "candidate",
+     "candidate_digest",
+     "digest",
+     "evaluation_digest",
+     "promoted_at_unix_s",
+     "run_id",
+     "schema"
+    ]
+   }
+  },
+  "properties": [
+   "head",
+   "previous",
+   "run_id",
+   "schema",
+   "status"
+  ],
+  "required": [
+   "head",
+   "run_id",
+   "schema",
+   "status"
+  ],
+  "title": "TrainingPromotion"
+ },
+ "training_rejection": {
+  "definitions": {},
+  "properties": [
+   "created_at_unix_s",
+   "evaluation_digest",
+   "head_digest",
+   "reason",
+   "run_id",
+   "schema"
+  ],
+  "required": [
+   "created_at_unix_s",
+   "evaluation_digest",
+   "reason",
+   "run_id",
+   "schema"
+  ],
+  "title": "TrainingRejection"
+ },
+ "training_run_receipt": {
+  "definitions": {
+   "TrainingRunRequest": {
+    "properties": [
+     "adapter",
+     "authority",
+     "dry_run",
+     "id",
+     "kl_beta",
+     "lr",
+     "max_grad_norm",
+     "model",
+     "output",
+     "schema",
+     "train_ctx",
+     "windows"
+    ],
+    "required": [
+     "adapter",
+     "authority",
+     "dry_run",
+     "id",
+     "kl_beta",
+     "lr",
+     "max_grad_norm",
+     "model",
+     "output",
+     "schema",
+     "train_ctx",
+     "windows"
+    ]
+   }
+  },
+  "properties": [
+   "adapter_sha256",
+   "engine",
+   "engine_sha256",
+   "engine_stderr",
+   "hardware",
+   "info",
+   "model_sha256",
+   "optimizer_state",
+   "plan",
+   "run_id",
+   "saved",
+   "schema",
+   "step",
+   "telemetry",
+   "wall_s"
+  ],
+  "required": [
+   "adapter_sha256",
+   "engine",
+   "engine_sha256",
+   "engine_stderr",
+   "info",
+   "model_sha256",
+   "plan",
+   "run_id",
+   "schema",
+   "step",
+   "telemetry",
+   "wall_s"
+  ],
+  "title": "TrainingRunReceipt"
+ },
+ "training_run_request": {
+  "definitions": {},
+  "properties": [
+   "adapter",
+   "authority",
+   "dry_run",
+   "id",
+   "kl_beta",
+   "lr",
+   "max_grad_norm",
+   "model",
+   "output",
+   "schema",
+   "train_ctx",
+   "windows"
+  ],
+  "required": [
+   "adapter",
+   "authority",
+   "dry_run",
+   "id",
+   "kl_beta",
+   "lr",
+   "max_grad_norm",
+   "model",
+   "output",
+   "schema",
+   "train_ctx",
+   "windows"
+  ],
+  "title": "TrainingRunRequest"
+ },
+ "training_status": {
+  "definitions": {
+   "TrainingHead": {
+    "properties": [
+     "candidate",
+     "candidate_digest",
+     "digest",
+     "evaluation_digest",
+     "promoted_at_unix_s",
+     "run_id",
+     "schema"
+    ],
+    "required": [
+     "candidate",
+     "candidate_digest",
+     "digest",
+     "evaluation_digest",
+     "promoted_at_unix_s",
+     "run_id",
+     "schema"
+    ]
+   }
+  },
+  "properties": [
+   "baseline",
+   "experiment",
+   "head",
+   "head_store",
+   "run",
+   "schema"
+  ],
+  "required": [
+   "head_store",
+   "schema"
+  ],
+  "title": "TrainingStatus"
  },
  "traj_trace": {
   "definitions": {
@@ -56220,8 +59680,7 @@
     "required": [
      "basis",
      "covered_roles",
-     "gaps",
-     "value"
+     "gaps"
     ]
    },
    "Identifiability": {
@@ -56430,6 +59889,279 @@
    "schema"
   ],
   "title": "WeightsWorkerPayload"
+ },
+ "web_gap": {
+  "definitions": {
+   "Nullable_for_String": {
+    "properties": [],
+    "required": []
+   },
+   "WebGapSource": {
+    "properties": [],
+    "required": []
+   },
+   "WebGapStatus": {
+    "properties": [],
+    "required": []
+   }
+  },
+  "properties": [
+   "evidence_ref",
+   "next_edge",
+   "reason",
+   "route",
+   "schema",
+   "source",
+   "status",
+   "subject"
+  ],
+  "required": [
+   "evidence_ref",
+   "next_edge",
+   "reason",
+   "route",
+   "schema",
+   "source",
+   "status",
+   "subject"
+  ],
+  "title": "WebGap"
+ },
+ "web_gap_report": {
+  "definitions": {
+   "WebViolation": {
+    "properties": [
+     "code",
+     "message",
+     "path",
+     "unlock"
+    ],
+    "required": [
+     "code",
+     "message",
+     "path",
+     "unlock"
+    ]
+   }
+  },
+  "properties": [
+   "ok",
+   "schema",
+   "violations"
+  ],
+  "required": [
+   "ok",
+   "schema",
+   "violations"
+  ],
+  "title": "WebGapReport"
+ },
+ "web_panels": {
+  "definitions": {
+   "Nullable_for_String": {
+    "properties": [],
+    "required": []
+   },
+   "WebCursorBody": {
+    "properties": [
+     "after",
+     "stream",
+     "wait_ms"
+    ],
+    "required": [
+     "after",
+     "stream",
+     "wait_ms"
+    ]
+   },
+   "WebPanel": {
+    "properties": [
+     "actions",
+     "empty_state",
+     "fields",
+     "honesty",
+     "id",
+     "purpose",
+     "sources",
+     "title"
+    ],
+    "required": [
+     "empty_state",
+     "fields",
+     "honesty",
+     "id",
+     "purpose",
+     "sources",
+     "title"
+    ]
+   },
+   "WebPanelAction": {
+    "properties": [
+     "cost",
+     "effects",
+     "launch",
+     "note",
+     "route",
+     "tool"
+    ],
+    "required": [
+     "cost",
+     "effects",
+     "launch",
+     "note",
+     "route",
+     "tool"
+    ]
+   },
+   "WebPanelCost": {
+    "properties": [],
+    "required": []
+   },
+   "WebPanelEffect": {
+    "properties": [],
+    "required": []
+   },
+   "WebPanelField": {
+    "properties": [
+     "level",
+     "name",
+     "nullable",
+     "unit"
+    ],
+    "required": [
+     "level",
+     "name",
+     "nullable"
+    ]
+   },
+   "WebPanelLaunch": {
+    "properties": [],
+    "required": []
+   },
+   "WebPanelSource": {
+    "properties": [
+     "body",
+     "body_schema",
+     "kind",
+     "method",
+     "note",
+     "parameters",
+     "path"
+    ],
+    "required": [
+     "kind",
+     "method",
+     "note",
+     "path"
+    ]
+   },
+   "WebReadingLevel": {
+    "properties": [],
+    "required": []
+   }
+  },
+  "properties": [
+   "panels",
+   "schema"
+  ],
+  "required": [
+   "panels",
+   "schema"
+  ],
+  "title": "WebPanels"
+ },
+ "web_snapshot": {
+  "definitions": {
+   "Nullable_for_AnyValue": {
+    "properties": [],
+    "required": []
+   },
+   "Nullable_for_String": {
+    "properties": [],
+    "required": []
+   },
+   "Nullable_for_WebSnapshotNarration": {
+    "properties": [],
+    "required": []
+   },
+   "WebReadingLevel": {
+    "properties": [],
+    "required": []
+   },
+   "WebSnapshotField": {
+    "properties": [
+     "level",
+     "missing",
+     "name",
+     "reason",
+     "value"
+    ],
+    "required": [
+     "level",
+     "name",
+     "reason",
+     "value"
+    ]
+   },
+   "WebSnapshotNarration": {
+    "properties": [
+     "evidence_digest",
+     "verified"
+    ],
+    "required": []
+   },
+   "WebSnapshotReading": {
+    "properties": [
+     "level",
+     "name",
+     "value"
+    ],
+    "required": [
+     "level"
+    ]
+   }
+  },
+  "properties": [
+   "executed",
+   "fields",
+   "n_forward",
+   "narration",
+   "panel",
+   "readings"
+  ],
+  "required": [
+   "panel"
+  ],
+  "title": "WebSnapshot"
+ },
+ "web_snapshot_report": {
+  "definitions": {
+   "WebViolation": {
+    "properties": [
+     "code",
+     "message",
+     "path",
+     "unlock"
+    ],
+    "required": [
+     "code",
+     "message",
+     "path",
+     "unlock"
+    ]
+   }
+  },
+  "properties": [
+   "ok",
+   "schema",
+   "violations"
+  ],
+  "required": [
+   "ok",
+   "schema",
+   "violations"
+  ],
+  "title": "WebSnapshotReport"
  },
  "weight_address_book": {
   "definitions": {
@@ -57516,11 +61248,8 @@
   ],
   "required": [
    "architecture",
-   "context_length",
-   "heads",
    "is_moe",
    "kind",
-   "kv_heads",
    "layer_kinds",
    "layers",
    "meta",

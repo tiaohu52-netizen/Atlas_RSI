@@ -18,13 +18,21 @@ pub const SCHEMA_COOPERATIVE_EDIT_RECIPE: &str = "atlas.cooperative_edit_recipe/
 #[derive(Clone, Debug, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct EditRecipe {
+    /// Contract identifier naming the edit recipe document.
     pub schema: String,
+    /// Caller-assigned recipe identity, carried into the search receipts the recipe produces.
     pub id: String,
+    /// Identifier of the source stream the cases index into, as the caller named it.
     pub source: String,
+    /// Model regions the edit may touch; each region names one parameter range.
     pub regions: Vec<EditRegion>,
+    /// Cases that define the acceptance targets and their relative weights.
     pub cases: Vec<RecipeCase>,
+    /// Search settings: optimizer, step budget and candidate policy for this recipe.
     pub search: EditSearch,
+    /// Acceptance thresholds applied to every candidate before it can be adopted.
     pub policy: EditPolicy,
+    /// Forward and backward passes the search may spend.
     pub budget: EditBudget,
 }
 
@@ -33,13 +41,21 @@ pub struct EditRecipe {
 #[derive(Clone, Debug, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct RecipeCase {
+    /// Case identity, unique within the recipe and used in receipts and reports.
     pub id: String,
+    /// Data split this case belongs to: fit builds the direction or protection subspace, validation selects candidates, audit evaluates the fixed selection on independent observations.
     pub split: CaseSplit,
+    /// Behavioral role of this case: goal improves the target behavior, retain bounds regressions on the pre-edit model.
     pub role: CaseRole,
+    /// Local population whose regression is bounded; cases in one group are audited together.
     pub group: String,
+    /// Weight of this case in the aggregate acceptance score; unitless and relative to the other cases.
     pub weight: f64,
+    /// Zero-based chapter index inside the fingerprinted source stream.
     pub chapter: usize,
+    /// Token position of the last input in this chapter; the first target sits at position plus one.
     pub position: usize,
+    /// What this case measures against: observed tokens, a declared event, or an ideal trajectory.
     pub target: CaseTarget,
 }
 
@@ -48,9 +64,15 @@ pub struct RecipeCase {
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 pub enum CaseTarget {
     /// Use the actual next tokens from this chapter.
-    Observed { length: usize },
+    Observed {
+        /// 从该章取用的实际下一 token 个数。
+        length: usize,
+    },
     /// A caller-specified, finite prefix-free event. Measured against the full model vocabulary.
-    Declared { continuations: Vec<Vec<u32>> },
+    Declared {
+        /// 调用方声明的有限前缀无关事件，每个事件是一串词表内 token id。
+        continuations: Vec<Vec<u32>>,
+    },
     /// Recover the frozen, data-defined acceptable next-token set.
     IdealTrajectory,
     /// Use empirical ideal-model scores, normalized over the seen tokens in that set.

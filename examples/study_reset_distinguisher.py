@@ -16,7 +16,9 @@ Protocol validation here uses torch64 bitwise comparison; distribution-level com
 the fallback when bitwise identity fails for numerical rather than stochastic reasons —
 the two failure modes are distinguished by the ACROSS-repetition comparison, not tolerance.
 """
+import os
 import sys
+from pathlib import Path
 
 sys.path.insert(0, ".")
 sys.path.insert(0, "examples")
@@ -25,7 +27,16 @@ import torch
 
 from examples.probe_region_decomposition import torch_clone
 
-ARTIFACT = "work/graded-architectures-20261125/models/graded.artifact"
+
+def _atlas_work() -> Path:
+    value = os.environ.get("ATLAS_WORK")
+    if not value:
+        raise RuntimeError("ATLAS_WORK must point at the workspace artifact directory")
+    return Path(value)
+
+WORK = _atlas_work()
+
+ARTIFACT = str(WORK / "graded-architectures-20261125" / "models" / "graded.artifact")
 
 
 def fresh_clone(noise_step=None, seed=0):

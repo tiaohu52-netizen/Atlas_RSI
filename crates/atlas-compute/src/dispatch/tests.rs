@@ -223,7 +223,9 @@
     #[test]
     fn merge_adopts_external_values_for_gaps() {
         let computation = computation();
-        let internal = crate::evaluate::evaluate_with_values(&computation).unwrap();
+        let mut internal = crate::evaluate::evaluate_with_values(&computation).unwrap();
+        // 内部一侧没有耗时读数：总耗时不可知，不能按 0 相加。
+        internal.result.provenance.elapsed_ms = None;
         let dispatch = build(&computation, &internal);
         let mut external = ComputationResult {
             schema: crate::SCHEMA_COMPUTATION_RESULT.to_string(),
@@ -257,6 +259,10 @@
         assert_eq!(merged.outputs[1].value, Some(serde_json::json!(0.75)));
         assert!(merged.provenance.needs_backend.is_empty());
         assert_eq!(merged.meta["adopted_outputs"], 1);
+        assert_eq!(
+            merged.provenance.elapsed_ms, None,
+            "内部耗时未测时总耗时必须未知，不能把缺失折成 0"
+        );
     }
 
     #[test]

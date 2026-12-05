@@ -31,7 +31,9 @@ def test_frozen_coordinates_require_same_parent_and_exact_stored_writes(tmp_path
 
 
 def test_independent_graph_detects_observationally_equal_response_with_wrong_edit_mapping(tmp_path,monkeypatch):
-    import onnx
+    onnx = pytest.importorskip(
+        "onnx",
+        reason="ONNX 独立图对照需要 onnx 运行时；本机未装（可选后端缺失 ⇒ Atlas 口径是 needs_backend，不是测试失败）")
     from onnx import helper as h, TensorProto as T, numpy_helper
     import numpy as np
     from atlas_runtime.graph_correspondence import compare

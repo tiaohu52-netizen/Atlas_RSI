@@ -39,6 +39,8 @@ Atlas 从当前 Worker 的 Python 环境发现 `atlas.worker_ops` 入口点。�
 
 模型适配器可通过 `atlas.model_adapters` 发布继承 `ModelAdapter` 的类。循环计划由模型的 `atlas_loop_plans()` 或 `atlas.loop_plans` 的提供者给出，后者实现 `supports(model)` 与 `__call__(model)`。执行实现可通过 `atlas.loop_operators` 发布 `Operator`。它提供代码身份与绑定上下文，可以声明设备条件和计划工厂。已保存的执行配置按实现核对权重和代码身份。
 
+跨非线性、非结构性与结构性计算可通过 `atlas.compute_providers` 发布统一 `ProviderManifest` 和 `ComputeProvider`。公共 Worker 操作 `open_compute` 支持 `inventory`、`resolve`、`invoke`；解析只接受唯一、可用且版本兼容的 provider，缺失、歧义和依赖失败分别保留为显式状态。合同与内置实现见 [OPEN_COMPUTE.md](docs/OPEN_COMPUTE.md)。
+
 模块计时协议可用 `profile_modules` 把实际模块路径映射到任意分组名。省略 `loop_count` 会测量模型当前的执行。CUDA Graph 研究可用 `capture_regions` 指定适合重复捕获的模块，例如 `{"blocks.2.mix":{"group":"mix"}}`。提供者负责确认捕获时可重复执行且所有可变状态都在被跟踪的输入中。审计和重载使用选定路径、源码和实现摘要。原有图配方使用其原实现。
 
 计算包的单个输出可设置 `"require_reference": true`。只有声明了这个条件的裁定会因缺少参照而返回 `undetermined`。同一节点可以另行输出其数值。
@@ -96,13 +98,13 @@ threads、chunks、memory_bytes 和 timeout_seconds。结果记录后半窗口�
 
 ### 循环出口到输出分布的测量
 
-`atlas.loop_weight_edit/1` 与 `atlas.loop_footprint/1` 描述表征测量。若 `output_head_calls` 为 0，输出分布比较的状态是未测，不能从 `first_gap` 或 `final_drift` 补出 KL。过去五个完整权重研究阶段 A 至 E 的这条边均未测。历史资源账
+`atlas.loop_weight_edit/1` 与 `atlas.loop_footprint/1` 描述表征测量。若 `output_head_calls` 为 0，输出分布比较的状态是未测，不能从 `first_gap` 或 `final_drift` 补出 KL。历史资源账按阶段记录完整前向次数、输出头调用次数、产出 token 数与对应摘要。
 
 `worker.loop_distribution` 用同一原始模型、已冻结的权重补丁和源文件，在所有输入位置分别执行 `eval_count=1` 与 `2`。两种路径都走完循环后的物理层和最终归一化，读取全部词表的下一 token 分布。运行时先在拟合文件前缀上按版本和长度，对照普通模型前向的完整 logits。逐项相同时，可以将两条路径合并成一次输出头计算。无法匹配时使用普通前向。报告中的前向和输出头调用由钩子实计，匹配对照单列在总数中。输出类型为 `atlas.loop_distribution/1`。
 
-在相同输入位置，以自然对数计算 KL，窗口内各位置等权。`loop_shortening` 以同版权重的两遍输出为参照，比较该版一遍输出。`final_preservation` 以原始两遍输出为参照，比较编辑后的两遍输出。`first_to_teacher` 将编辑后的一遍输出与原始两遍输出比较。每项均保留逐位置 KL、窗口均值、最差位置与完整 logits 的最大绝对差。拟合文件中满足给定 `final_drift` 条件的窗口用于确定经验上界，登记后才打开其他输出分布面板。裁决记录条件内外的文件数、越界文件及幅度。拟合或检验中缺少条件内窗口时，结论记作 `undetermined` 并记录原因。该检查只回答给定权重和输入位置的输出分布问题。冻结协议
+在相同输入位置，以自然对数计算 KL，窗口内各位置等权。`loop_shortening` 以同版权重的两遍输出为参照，比较该版一遍输出。`final_preservation` 以原始两遍输出为参照，比较编辑后的两遍输出。`first_to_teacher` 将编辑后的一遍输出与原始两遍输出比较。每项均保留逐位置 KL、窗口均值、最差位置与完整 logits 的最大绝对差。拟合文件中满足给定 `final_drift` 条件的窗口用于确定经验上界，登记后才打开其他输出分布面板。裁决记录条件内外的文件数、越界文件及幅度。拟合或检验中缺少条件内窗口时，结论记作 `undetermined` 并记录原因。该检查只回答给定权重和输入位置的输出分布问题。冻结协议固定各分区的窗口数、拟合规则与 0.01 的漂移阈值。
 
-同一 `worker.loop_distribution` 步骤可用 `reference_corpus` 指向带 SHA-256 的外部 token 清单，按 `loop_count` 在两个冻结的编辑版本上读取相同目标。这种请求返回 `atlas.loop_reference_likelihood/1`。条件前缀的最后一个位置预测参考文本的第一个 token，损失只在参考位置上累加。报告给出逐 token 负对数似然、各版本实际前向与物理循环次数，以及按来源分层、按父题或文档配对重采样的差异区间。原始权重用于核验两份补丁和恢复现场。面壁训练数据的冻结口径
+同一 `worker.loop_distribution` 步骤可用 `reference_corpus` 指向带 SHA-256 的外部 token 清单，按 `loop_count` 在两个冻结的编辑版本上读取相同目标。这种请求返回 `atlas.loop_reference_likelihood/1`。条件前缀的最后一个位置预测参考文本的第一个 token，损失只在参考位置上累加。报告给出逐 token 负对数似然、各版本实际前向与物理循环次数，以及按来源分层、按父题或文档配对重采样的差异区间。原始权重用于核验两份补丁和恢复现场。面壁训练数据的冻结口径固定参考与候选版本、按任务分层（每任务 128 条）、语料窗口以及 10,000 次配对重采样的 0.95 区间。
 
 `worker.loop_efficiency` 的 `action` 决定测量或写入的对象，各动作返回 `atlas.loop_efficiency/1`。同一原生 Agent 研究可以将前一步的类型化回执直接绑定到下一步，也可以通过路径和 SHA-256 重用已冻结的结果。[研究程序与输入](docs/LOOP_WEIGHT_EDITING.md#外部参考与循环效率)
 

@@ -208,3 +208,60 @@ fn out_of_domain_facts_are_undetermined_not_fabricated() {
     assert!(r.reasons.iter().any(|x| x.contains("gamma_invalid")));
     assert!(r.final_variance.is_some());
 }
+
+/// 闭式终值必须来自公式库；手写数组归约若回来，读数就绕开了登记行。
+#[test]
+fn final_variance_is_formula_evaluated_not_handwritten_reduction() {
+    let recurrence = evaluate_norm_dynamics(&declaration()).expect("ready");
+    assert_eq!(
+        recurrence.provenance["formula_bindings"]["final_variance"].as_str(),
+        Some("norm_pre_norm_variance")
+    );
+    let formula_value = match library()
+        .eval(
+            "norm_pre_norm_variance",
+            &[
+                Value::Scalar(1.0),
+                Value::Vector(vec![0.5, 0.5, 0.5, 0.5]),
+                Value::Vector(vec![1.0, 1.0, 1.0, 1.0]),
+            ],
+        )
+        .unwrap()
+        .unwrap()
+    {
+        Value::Scalar(v) => v,
+        other => panic!("norm_pre_norm_variance 应返回标量，得到 {other:?}"),
+    };
+    assert_eq!(recurrence.final_variance, Some(formula_value), "终值必须逐位来自求值器");
+    assert_eq!(
+        recurrence.variance_trajectory.last().copied(),
+        Some(formula_value),
+        "逐层轨迹的末项必须等于闭式终值"
+    );
+    // 手写归约的影子：源码里若重新出现数组求和，这条绑定就是假的。
+    let source = include_str!("normdyn.rs");
+    assert!(!source.contains("let sum: f64"), "闭式终值不得回到手写数组归约");
+    let needle = format!("{:?}", "norm_pre_norm_variance");
+    assert!(
+        source.contains(&needle),
+        "闭式终值必须按名交给求值器"
+    );
+    assert!(
+        source.contains("let final_v = pre_norm_variance(v0, &residual_scale, &increment_variance)?;"),
+        "读数终值必须由 pre_norm_variance（公式求值）给出，不得用循环值或字面量顶替"
+    );
+}
+
+/// v0 ≤ 0 是公式定义域外：具名 missing，不再静默递推。
+#[test]
+fn v0_out_of_formula_domain_is_missing_not_silently_recurred() {
+    assert!(matches!(
+        crate::normdyn::pre_norm_variance(0.0, &[0.5], &[1.0]),
+        Err(NormdynError::Missing(_))
+    ));
+    let decl = NormDynamics { v0: Some(0.0), ..declaration() };
+    match evaluate_norm_dynamics(&decl) {
+        Err(NormdynError::Missing(reason)) => assert!(reason.contains("v0_invalid"), "{reason}"),
+        other => panic!("v0 ≤ 0 必须 missing，得到 {other:?}"),
+    }
+}

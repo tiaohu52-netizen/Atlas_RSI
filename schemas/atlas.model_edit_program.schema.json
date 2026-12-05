@@ -2,32 +2,39 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "definitions": {
     "ModelEditRequest": {
+      "description": "Request that applies an ordered batch of low-rank edits to one tensor of a stored version.",
       "properties": {
         "drift_tolerance": {
+          "description": "Largest permitted activation drift on protected rows, in the units of the measured activations.",
           "format": "double",
           "type": "number"
         },
         "edits": {
+          "description": "Ordered low-rank edits applied to the target tensor; each edit carries its own identity and coefficients.",
           "items": {
             "$ref": "#/definitions/WeightEdit"
           },
           "type": "array"
         },
         "id": {
+          "description": "Caller-assigned edit identity, recorded in the stored program and the receipt so a result can be traced back.",
           "type": "string"
         },
         "numeric_tolerance": {
+          "description": "Absolute tolerance used when comparing expected and stored values.",
           "format": "double",
           "type": "number"
         },
         "preservation": {
           "default": [],
+          "description": "Constraints that must keep holding after the edit; each names protected input rows.",
           "items": {
             "$ref": "#/definitions/PreservationConstraint"
           },
           "type": "array"
         },
         "schema": {
+          "description": "Contract identifier; the edit request schema this crate accepts.",
           "type": "string"
         }
       },
@@ -41,12 +48,14 @@
       "type": "object"
     },
     "ModelRef": {
+      "description": "Content-addressed pointer to one stored model manifest.",
       "properties": {
         "digest": {
           "description": "Digest of the model manifest in the task's content-addressed store.",
           "type": "string"
         },
         "schema": {
+          "description": "Contract identifier; a reference resolves only when this carries the model reference schema.",
           "type": "string"
         }
       },
@@ -57,6 +66,7 @@
       "type": "object"
     },
     "ModelTensorRef": {
+      "description": "Address of one tensor inside a specific stored model version.",
       "properties": {
         "model": {
           "allOf": [
@@ -276,15 +286,27 @@
       "type": "object"
     }
   },
+  "description": "Stored, replayable inputs of an applied edit: the target address and the exact edit request.",
   "properties": {
     "request": {
-      "$ref": "#/definitions/ModelEditRequest"
+      "allOf": [
+        {
+          "$ref": "#/definitions/ModelEditRequest"
+        }
+      ],
+      "description": "The exact edit request that was applied, kept so the result can be replayed."
     },
     "schema": {
+      "description": "Contract identifier; the stored program schema.",
       "type": "string"
     },
     "target": {
-      "$ref": "#/definitions/ModelTensorRef"
+      "allOf": [
+        {
+          "$ref": "#/definitions/ModelTensorRef"
+        }
+      ],
+      "description": "Address of the tensor the program edits inside its parent version."
     }
   },
   "required": [

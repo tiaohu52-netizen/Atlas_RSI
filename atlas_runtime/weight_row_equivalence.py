@@ -7,6 +7,7 @@ import struct
 from collections import defaultdict
 from pathlib import Path
 
+from .adapters import registry
 from .contract.generated import schema_id
 from .cooperative_lineage import digest
 from .weights import read_safetensors_index
@@ -61,7 +62,7 @@ def scan_matrix(data, start, size, rows, width):
 
 
 def measure(raw, protocol, emit=None):
-    src = Path(raw["model"].removeprefix("hf:")).resolve(strict=True)
+    src = Path(registry.declared_location("hf", raw["model"])).resolve(strict=True)
     index_file = src / protocol["index_file"]
     index = json.loads(index_file.read_bytes())["weight_map"]
     by_file = defaultdict(set)

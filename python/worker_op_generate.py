@@ -14,8 +14,14 @@ from typing import Any, Callable, Dict, List, Optional
 from worker_inputs import event_status, int_ids, optional_int, reject_unsupported_primitives, same_execution_device
 from worker_receipts import ExecutionCost
 
+operation_description = "贪心生成一段 token，并把生成相位与 KV cache 长度作为观测事实对账出来。"
+operation_when_not = "不给 max_new_tokens 就不生成（宁可报错也不默认预算）；生成路径不暴露 cache 时只会回 needs_backend/undetermined，相位读不到时回 missing。"
+
 operation_effect = "read"
 operation_required = ["model", "input_ids", "max_new_tokens"]
+operation_goals = [
+   "贪心生成 token 并对账 KV cache", "生成序列与缓存长度", "greedy generation with KV cache reconciliation",
+   "generate tokens and report cache counters", "贪心生成与 KV cache 对账"]
 operation_port_gap = "Generated token sequences, optional phase observations and cache counters use separate stream records."
 
 

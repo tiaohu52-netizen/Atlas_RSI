@@ -1,7 +1,7 @@
 """Build the truth dossier of a total specimen: construction-time answers to what Atlas would measure.
 
 Run from the repository root:
-    python -m examples.panopticon_dossier work/graded-architectures-20261125/models work/panopticon-20261125
+    python -m examples.panopticon_dossier "$ATLAS_WORK/graded-architectures-20261125/models" "$ATLAS_WORK/panopticon-20261125"
 
 The fictional model doctrine says the specimen is equivalent to its source inside a measurement language.
 For the graded family that language is: 4 token positions flipped between two bundled rows, 4 continuous

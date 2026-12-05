@@ -1,0 +1,249 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "definitions": {
+    "Nullable_for_AnyValue": {
+      "anyOf": [
+        {
+          "description": "没有值（键仍在）。",
+          "type": "null"
+        },
+        {
+          "description": "有值。"
+        }
+      ],
+      "description": "「键恒在、值可为 null」的字段类型。\n\n为什么不用裸 `Option<T>`：`Option` 在 serde 里有隐式默认值，schemars 因此 不把它列进 `required`，JSON Schema 就会允许键**缺失**——那比真实产物更松。 这里用 `#[serde(untagged)]` 枚举表达「null 或 T」：枚举既不是 `Option`、也没有 serde 默认值，所以字段是 **required**，而值仍然是 `null` 或 T。"
+    },
+    "Nullable_for_String": {
+      "anyOf": [
+        {
+          "description": "没有值（键仍在）。",
+          "type": "null"
+        },
+        {
+          "description": "有值。",
+          "type": "string"
+        }
+      ],
+      "description": "「键恒在、值可为 null」的字段类型。\n\n为什么不用裸 `Option<T>`：`Option` 在 serde 里有隐式默认值，schemars 因此 不把它列进 `required`，JSON Schema 就会允许键**缺失**——那比真实产物更松。 这里用 `#[serde(untagged)]` 枚举表达「null 或 T」：枚举既不是 `Option`、也没有 serde 默认值，所以字段是 **required**，而值仍然是 `null` 或 T。"
+    },
+    "Nullable_for_WebSnapshotNarration": {
+      "anyOf": [
+        {
+          "description": "没有值（键仍在）。",
+          "type": "null"
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/definitions/WebSnapshotNarration"
+            }
+          ],
+          "description": "有值。"
+        }
+      ],
+      "description": "「键恒在、值可为 null」的字段类型。\n\n为什么不用裸 `Option<T>`：`Option` 在 serde 里有隐式默认值，schemars 因此 不把它列进 `required`，JSON Schema 就会允许键**缺失**——那比真实产物更松。 这里用 `#[serde(untagged)]` 枚举表达「null 或 T」：枚举既不是 `Option`、也没有 serde 默认值，所以字段是 **required**，而值仍然是 `null` 或 T。"
+    },
+    "WebReadingLevel": {
+      "description": "读数层级（封闭词表，与 [`READING_LEVELS`] 同集）。",
+      "oneOf": [
+        {
+          "description": "L1：来源原样读出。",
+          "enum": [
+            "L1"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "L2：宿主按声明规则投影。",
+          "enum": [
+            "L2"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "L3：宿主聚合。",
+          "enum": [
+            "L3"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "来源没给层级，不得猜测。",
+          "enum": [
+            "unknown"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "WebSnapshotField": {
+      "additionalProperties": false,
+      "description": "快照里的一个字段读数（`atlas.web_snapshot/1`）。\n\n`value` 恒在：没有值时是 `null`。缺失的字段必须写 `missing` 与原因， 不许写成 0。",
+      "properties": {
+        "level": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/WebReadingLevel"
+            }
+          ],
+          "description": "层级（封闭词表；必须有）。"
+        },
+        "missing": {
+          "description": "是否声明为缺失（可缺省）。",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "name": {
+          "description": "字段名。",
+          "type": "string"
+        },
+        "reason": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Nullable_for_String"
+            }
+          ],
+          "description": "为什么没有这个读数；没有原因就是 `null`。"
+        },
+        "value": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Nullable_for_AnyValue"
+            }
+          ],
+          "description": "读数；没有值就是 `null`。"
+        }
+      },
+      "required": [
+        "level",
+        "name",
+        "reason",
+        "value"
+      ],
+      "type": "object"
+    },
+    "WebSnapshotNarration": {
+      "additionalProperties": false,
+      "description": "快照里的转述卡。\n\n`verified` 与 `evidence_digest` 必须同时出现或同时缺席：宿主核对证据字节 之后才标 verified。",
+      "properties": {
+        "evidence_digest": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Nullable_for_String"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "证据摘要；没有就是 `null`（键也可缺省）。"
+        },
+        "verified": {
+          "description": "是否已核对证据（可缺省）。",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "WebSnapshotReading": {
+      "additionalProperties": false,
+      "description": "快照里的一条读数。",
+      "properties": {
+        "level": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/WebReadingLevel"
+            }
+          ],
+          "description": "层级（封闭词表；必须有）。"
+        },
+        "name": {
+          "description": "读数名（可缺省）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "value": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Nullable_for_AnyValue"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "读数；没有值就是 `null`（键也可缺省）。"
+        }
+      },
+      "required": [
+        "level"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "一个面板快照（`atlas.web_snapshot/1`）。\n\n`fields` / `readings` / `narration` / `executed` / `n_forward` 按快照 带的东西出现，可缺省；`panel` 恒在——没有面板名的快照不知道在说什么。 载荷里没有契约 id 字段：快照的 id 由端口声明携带（组件不校验它）。",
+  "properties": {
+    "executed": {
+      "description": "是否执行过（可缺省）。",
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "fields": {
+      "description": "字段读数（可缺省）。",
+      "items": {
+        "$ref": "#/definitions/WebSnapshotField"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "n_forward": {
+      "description": "前向步数（可缺省）。",
+      "format": "uint64",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "narration": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/Nullable_for_WebSnapshotNarration"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "转述卡（可缺省；`null` 与缺省同义）。"
+    },
+    "panel": {
+      "description": "面板 id。",
+      "type": "string"
+    },
+    "readings": {
+      "description": "读数条目（可缺省）。",
+      "items": {
+        "$ref": "#/definitions/WebSnapshotReading"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "panel"
+  ],
+  "title": "WebSnapshot",
+  "type": "object"
+}

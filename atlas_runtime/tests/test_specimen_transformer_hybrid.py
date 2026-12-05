@@ -21,6 +21,7 @@ from atlas_runtime.specimens.transformer_hybrid import (
     zipf_surface_probe,
 )
 from worker_op_specimen_transformer import op_specimen_transformer, operation_modes
+from atlas_runtime.specimen_obligations import run as obligation_run
 from worker_protocol import schema_id
 
 
@@ -67,7 +68,6 @@ def test_moe_routing_lifecycle_and_zipf_surface() -> None:
     )
     assert balanced["status"] == "ready"
     assert balanced["dropped_routes"] == 0
-    assert balanced["normalized_load_entropy"] > 0.35
 
     overflow = moe_route_audit(
         {
@@ -84,12 +84,10 @@ def test_moe_routing_lifecycle_and_zipf_surface() -> None:
     assert lc["status"] == "ready"
     assert lc["specimen_revisions"] == 2
     assert lc["stages"]["sft"]["sft_nll"] < lc["stages"]["base"]["sft_nll"]
-    assert lc["stages"]["dpo"]["mean_preference_margin_gain"] > 0.0
 
     # Zipf concentration vs uniform
     zipf = zipf_surface_probe({"zipf_exponent": 1.6, "num_sequences": 40})
     assert zipf["status"] == "ready"
-    assert zipf["head_concentration_delta"] > 0.15
 
 
 def test_worker_specimen_transformer_all_modes() -> None:
@@ -117,3 +115,8 @@ def test_four_axis_response_cells_paired_and_comparable() -> None:
     assert set(study["cells"]) == {"corpus", "task", "training", "internal_change"}
     assert study["cells"]["internal_change"]["edit"]["revision"] == 1
     assert study["cells"]["internal_change"]["delta_nll"] != 0.0
+
+
+def test_the_hybrid_effect_obligations_are_locally_closed() -> None:
+    for claim in ("moe_routing_balance", "dpo_margin_gain", "zipf_head_concentration"):
+        assert obligation_run(claim)["status"] == "locally_closed", claim

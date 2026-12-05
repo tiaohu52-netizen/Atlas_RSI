@@ -3,10 +3,13 @@
 //! 数学定义来自 K6 报告（`research/kseries_20261107/K6/`，文献见该报告 §1）：
 //! Higham (2002) 后向误差框架、Demmel (1992) 实现等价、
 //! Sundaram et al. (2018) 变形关系覆盖、Srivastava et al. (2018) 差分测试。
-//! 闭式量同时登记在公式语言里（`formulas/equivalence.atlas`）。
+//! 闭式量（前向分歧 / 前向误差 / 覆盖比）的唯一实现是公式库 `formulas/equivalence.atlas`，
+//! 生产路径经 `atlas_compute::eval_scalar` 取值；后向误差残差 / 归因 / bootstrap / 符号检验
+//! 是本模块的判据与循环（不在公式语言里）。
 //!
 //! 本模块只做纯算术，不执行两条实现路径，不读任何矩阵 payload。
 
+use atlas_formula::Value as FormulaValue;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 #[cfg(feature = "schema")]
@@ -208,6 +211,18 @@ pub struct MetamorphicCoverage {
     pub provenance: Value,
 }
 
+impl From<atlas_compute::ExecFailure> for EquivalenceError {
+    fn from(failure: atlas_compute::ExecFailure) -> Self {
+        EquivalenceError::undetermined(failure.reason().to_string())
+    }
+}
+
+/// 闭式量的唯一实现是公式库：按 `formula_id` 取值，失败如实报 `undetermined`，
+/// 不回退手写算式（无影子算式、不补默认值）。
+fn eval_scalar(name: &str, args: &[FormulaValue]) -> Result<f64, EquivalenceError> {
+    atlas_compute::eval_scalar(name, args).map_err(EquivalenceError::from)
+}
+
 fn l2_norm(x: &[f64]) -> f64 {
     x.iter().map(|v| v * v).sum::<f64>().sqrt()
 }
@@ -224,25 +239,36 @@ fn mat_vec(a: &[Vec<f64>], x: &[f64]) -> Vec<f64> {
 
 /// 前向分歧 `fd = 2‖xp−xq‖/(‖xp‖+‖xq‖)`（零尺度 ⇒ undetermined）。
 pub fn forward_divergence(xp: &[f64], xq: &[f64]) -> Result<f64, EquivalenceError> {
-    let np = l2_norm(xp);
-    let nq = l2_norm(xq);
-    if np + nq == 0.0 {
+    // 域外分支（零尺度）由本 crate 判定；定义域内的读数只由公式求值。
+    if l2_norm(xp) + l2_norm(xq) == 0.0 {
         return Err(EquivalenceError::undetermined(
             "zero_scale: ‖xp‖+‖xq‖ = 0 ⇒ 相对分歧无定义",
         ));
     }
-    Ok(2.0 * l2_norm(&sub(xp, xq)) / (np + nq))
+    eval_scalar(
+        "equiv_forward_divergence",
+        &[
+            FormulaValue::Vector(xp.to_vec()),
+            FormulaValue::Vector(xq.to_vec()),
+        ],
+    )
 }
 
 /// 前向误差 `‖xhat−xstar‖/‖xstar‖`（零尺度 ⇒ undetermined）。
 pub fn forward_error(xhat: &[f64], xstar: &[f64]) -> Result<f64, EquivalenceError> {
-    let ns = l2_norm(xstar);
-    if ns == 0.0 {
+    // 域外分支（零参照）由本 crate 判定。
+    if l2_norm(xstar) == 0.0 {
         return Err(EquivalenceError::undetermined(
             "zero_scale: ‖x*‖ = 0 ⇒ 相对前向误差无定义",
         ));
     }
-    Ok(l2_norm(&sub(xhat, xstar)) / ns)
+    eval_scalar(
+        "equiv_forward_error",
+        &[
+            FormulaValue::Vector(xhat.to_vec()),
+            FormulaValue::Vector(xstar.to_vec()),
+        ],
+    )
 }
 
 /// 后向误差残差 `‖A·xhat−b‖/(‖A‖_F·‖xhat‖+‖b‖)`（零分母 ⇒ undetermined）。
@@ -313,13 +339,22 @@ fn binom(n: u64, k: u64) -> f64 {
 
 /// 覆盖比 `covered/(total−missing)`（`missing` 不计入分母）。
 pub fn coverage_ratio(covered: u64, total: u64, missing: u64) -> Result<f64, EquivalenceError> {
+    // `missing >= total` 时旧口径的分母饱和归零（域外），与公式的负分母区分开；
+    // 定义域内 `total - missing` 与饱和减法的整数值一致（计数 <= 2^53 时精确）。
     let denom = total.saturating_sub(missing);
     if denom == 0 {
         return Err(EquivalenceError::undetermined(
             "zero_denominator: total−missing = 0 ⇒ 覆盖比无定义",
         ));
     }
-    Ok(covered as f64 / denom as f64)
+    eval_scalar(
+        "equiv_coverage",
+        &[
+            FormulaValue::Scalar(covered as f64),
+            FormulaValue::Scalar(total as f64),
+            FormulaValue::Scalar(missing as f64),
+        ],
+    )
 }
 
 /// 由声明产出分歧测量。
@@ -457,13 +492,18 @@ pub fn evaluate_divergence(
         provenance: json!({
             "estimator": "divergence_metric",
             "source": "explicit_output_arithmetic",
-            "formulas": [
-                "equiv_forward_divergence", "equiv_forward_error",
+            "evaluator": "atlas_formula",
+            "formula_bindings": {
+                "fd": "equiv_forward_divergence",
+                "fe": "equiv_forward_error",
+            },
+            "formulas": ["equiv_forward_divergence", "equiv_forward_error"],
+            "crate_local_components": [
                 "equiv_backward_error_residual", "equiv_attribution",
                 "equiv_bootstrap_ci", "equiv_sign_test_p",
             ],
             "inputs": "declared",
-            "note": "显式输出集算术（synthetic-only / 零模型）；不执行两条实现路径",
+            "note": "fd/fe 经公式库求值；后向误差残差 / 归因 / bootstrap CI / 符号检验是 crate 内判据与循环（公式语言不覆盖），列在 crate_local_components 而不是 formulas",
         }),
     })
 }
@@ -552,6 +592,10 @@ pub fn evaluate_metamorphic_coverage(
         provenance: json!({
             "estimator": "metamorphic_coverage",
             "source": "declared_test_set",
+            "evaluator": "atlas_formula",
+            "formula_bindings": {
+                "coverage_ratio": "equiv_coverage",
+            },
             "formulas": ["equiv_coverage"],
             "inputs": "declared",
         }),

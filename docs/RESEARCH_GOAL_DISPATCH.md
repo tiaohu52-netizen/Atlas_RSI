@@ -23,7 +23,7 @@ atlas agent research --goal "注意力缓存误差上界"
 
 ## 怎样扩展问题
 
-问题表述和可计算的产物由已安装方法声明。通用调度器从目标类型往回追踪可执行的读取和纯计算操作，从 `operation_context` 取得实际实验条件，按 `operation_source_calls` 计量来源调用，按 `operation_subject` 和可选的科学证据校验绑定主体。新方法可给出自己的 `operation_goals`；外部包还可在发行元数据 `atlas_worker_ops.json` 中公布 Worker 的目标、端口和调用约束，发现时不导入实现。目标名允许声明的别名、大小写和常见祈使前缀。未登记的自由文本不会被猜成某个科学问题。
+问题表述和可计算的产物由已安装方法声明。通用调度器从目标类型往回追踪可执行的读取和纯计算操作，从 `operation_context` 取得实际实验条件，按 `operation_source_calls` 计量来源调用，按 `operation_subject` 和可选的科学证据校验绑定主体。新方法可给出自己的 `operation_goals`；外部包还可在发行元数据 `atlas_worker_ops.json` 中公布 Worker 的目标、端口和调用约束，发现时不导入实现。目标名允许声明的别名、大小写和常见祈使前缀。选择链由强到弱：规范化后相等、祈使包装、目标词元被问法包含、问法收窄目标、共享词元、声明的概念关系（`atlas.goal_relations/1`，Rust 注册表登记的契约：`concept → surface` 表在导入时按该 schema 校验，空清单、非字符串、单字 CJK 表面都过不去）；放宽级只增加候选，强级先决定。同一个目标名由多个操作声明时，编译同一程序的一组声明收口到唯一 owner 地址（`goal_resolution.method_identity`），其余声明显式要求选择方法（`goal_resolution.goal_collisions` 与 `conflict.distinguishing`）。问法本身带关系表未覆盖的实词时，逐对相似度是未定（`similarity_undetermined`，分数为空而不是零）；目标解析状态 `unknown_goal`陈述已声明目标集里没有该问法，而零分表示在已声明证据内没有关系。
 
 例如 `atlas agent research --goal "归档量化读出的最稳健配方"` 使用同一入口。调度器找到已有的量化选择报告，取出实测候选损失，计算在这些阵例的所有混合比例下最坏后悔最小的配方。此问题不指定额外的字节预算；报告保留原各阵例的选择与成本。
 

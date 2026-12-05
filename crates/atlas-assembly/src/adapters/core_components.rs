@@ -567,7 +567,7 @@ pub fn invoke(operation: &Operation, inputs: &BTreeMap<String, TypedValue>) -> O
         "recursion.specimen_round_feedback" => (|| {
             let proposal = parse::<specimen_round::SpecimenRound>(operation, inputs, "proposal")?;
             let observation = parse::<specimen_round::feedback::RoundObservation>(operation, inputs, "observation")?;
-            serialize(specimen_round::feedback::observe(&proposal, &observation)
+            serialize(specimen_round::feedback::evaluate_round_feedback(&proposal, &observation)
                 .map_err(|reason| failure(operation, reason))?)
         })(),
         "recursion.closed_loop" => (|| {
@@ -589,7 +589,7 @@ pub fn invoke(operation: &Operation, inputs: &BTreeMap<String, TypedValue>) -> O
         "explore.delta" => (|| {
             let a = parse::<atlas_explore::Readout>(operation, inputs, "a")?;
             let b = parse::<atlas_explore::Readout>(operation, inputs, "b")?;
-            serialize(atlas_explore::delta(&a, &b).map_err(|error| failure(operation, error.to_string()))?)
+            serialize(atlas_explore::evaluate_delta(&a, &b).map_err(|error| failure(operation, error.to_string()))?)
         })(),
         "explore.delta_delta" => (|| {
             let first = parse::<atlas_explore::Delta>(operation, inputs, "first")?;

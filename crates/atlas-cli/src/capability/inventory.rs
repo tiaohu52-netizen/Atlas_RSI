@@ -191,6 +191,7 @@ impl Inventory {
         formulas::add(&mut inventory, methods.as_ref())?;
         inventory.workers(args);
         data::add(&mut inventory, args.flag("data"))?;
+        inventory.adapters(args);
         let (root,collections,issues)=super::archive::collections(args)?;
         inventory.sources.insert("research_collections".into(),json!({
             "root":root,"count":collections.len(),"status":if issues.is_empty() {"loaded"} else {"partial"},"issues":issues}));
@@ -393,6 +394,66 @@ impl Inventory {
         }
     }
 
+    /// 适配器 manifest 的 `execution` 自述：判定与能力路由同一份（`atlas_capability::execution_verdict`）。
+    ///
+    /// 自述进不去执行路径的适配器照样列出来，`execution_path` 里带它自己的 `status` 与 `reason`；
+    /// 不折成 false，也不替它补一个没给的原因。
+    fn adapters(&mut self, args: &Args) {
+        let declared = args
+            .flag("adapters")
+            .map(str::to_string)
+            .or_else(|| std::env::var("ATLAS_ADAPTERS").ok())
+            .filter(|path| !path.trim().is_empty());
+        let Some(path) = declared else {
+            self.sources.insert(
+                "adapters".into(),
+                json!({
+                    "status": "missing",
+                    "reason": "需要 --adapters、ATLAS_ADAPTERS 或 `atlas model adapters --out <文件>` 产出的适配器索引",
+                }),
+            );
+            return;
+        };
+        let rows = match adapter_index_rows(Path::new(&path)) {
+            Ok(rows) => rows,
+            Err(reason) => {
+                self.sources.insert(
+                    "adapters".into(),
+                    json!({"status": "missing", "reason": reason}),
+                );
+                return;
+            }
+        };
+        self.sources.insert(
+            "adapters".into(),
+            json!({"status": "loaded", "path": path, "count": rows.len()}),
+        );
+        for row in rows {
+            let name = row["name"]
+                .as_str()
+                .or_else(|| row["id"].as_str())
+                .unwrap_or("?")
+                .to_string();
+            let manifest = row
+                .get("extensions")
+                .and_then(|extensions| extensions.get("adapter"))
+                .cloned()
+                .unwrap_or_else(|| row.clone());
+            let execution = atlas_capability::execution_verdict(&manifest);
+            self.entry(
+                "adapter",
+                &name,
+                json!({
+                    "name": name,
+                    "index_status": row.get("status").cloned().unwrap_or(Value::Null),
+                    "manifest": manifest,
+                    "execution_path": execution,
+                }),
+                None,
+            );
+        }
+    }
+
     fn find(&self, query: &str) -> Result<&Entry, Fault> {
         if let Some(entry) = self.entries.get(query) {
             return Ok(entry);
@@ -450,6 +511,43 @@ impl Inventory {
     }
 }
 
+/// 读适配器索引：`atlas model adapters --out` 写出的数组、`{"components": […]}` 信封或单条记录。
+fn adapter_index_rows(path: &Path) -> Result<Vec<Value>, String> {
+    let text = std::fs::read_to_string(path)
+        .map_err(|error| format!("读 {}：{error}", path.display()))?;
+    let value: Value = serde_json::from_str(&text)
+        .map_err(|error| format!("{} 不是合法 JSON：{error}", path.display()))?;
+    let rows = match value {
+        Value::Array(rows) => rows,
+        Value::Object(mut object) => {
+            match object
+                .remove("components")
+                .or_else(|| object.remove("adapters"))
+            {
+                Some(Value::Array(rows)) => rows,
+                Some(_) => {
+                    return Err(format!("{} 的 components/adapters 不是数组", path.display()))
+                }
+                None if object.contains_key("id") || object.contains_key("name") => {
+                    vec![Value::Object(object)]
+                }
+                None => {
+                    return Err(format!(
+                        "{} 里没有适配器记录数组（components / adapters）",
+                        path.display()
+                    ))
+                }
+            }
+        }
+        _ => {
+            return Err(format!(
+                "{} 不是适配器索引（顶层既不是数组也不是对象）",
+                path.display()
+            ))
+        }
+    };
+    Ok(rows)
+}
 pub(super) fn list(args: &Args) -> Result<(), Fault> {
     let inventory = Inventory::load(args)?;
     let query = args.flag("query").map(str::to_lowercase);
@@ -515,6 +613,20 @@ pub(super) fn prepare(args: &Args) -> Result<(), Fault> {
     let inventory = Inventory::load(args)?;
     let entry = inventory.find(id)?;
     let call = entry.call.as_ref().ok_or_else(|| {
+        // 适配器自述「进不去执行路径」⇒ 能力面按它自己的 reason 具名拒绝。
+        if entry.node.kind == "adapter" {
+            let path = &entry.declaration["execution_path"];
+            if path["enterable"].as_bool() == Some(false) {
+                return Fault::Runtime(format!(
+                    "{} 自述不能进执行路径（execution.status={}）：{}",
+                    entry.node.id,
+                    path["status"].as_str().unwrap_or("?"),
+                    path["reason"]
+                        .as_str()
+                        .unwrap_or("（适配器没有给出 reason）"),
+                ));
+            }
+        }
         Fault::Usage(format!(
             "{} 没有直接调用入口；请查看 capability explain 的相邻声明",
             entry.node.id

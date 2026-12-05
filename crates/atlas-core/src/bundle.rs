@@ -8,6 +8,8 @@ use serde_json::{Map, Value};
 
 use crate::identity::{Reference, Uncertainty};
 use crate::open::{BundleKind, DType, Scope, Unit};
+use crate::schema::SCHEMA_BUNDLE_SIDECAR;
+use crate::snapshot::Digest;
 
 // ---------------------------------------------------------------------------
 // §1.2 bundle 的组成部分
@@ -164,4 +166,96 @@ impl BundleMeta {
     pub fn axis(&self, name: &str) -> Option<&Axis> {
         self.axes.get(name)
     }
+}
+
+// ---------------------------------------------------------------------------
+// §2 存储：落盘 sidecar 的契约
+// ---------------------------------------------------------------------------
+
+/// 落盘 sidecar 的值引用（PROTOCOL §2）：**只有摘要**，没有字节。
+///
+/// 为什么不直接用 `ValueRef`：它的 `data_base64` 是「值就在 bundle 里」的传输形态，
+/// 而 sidecar 里不能带字节，只能带摘要（PROTOCOL §2「值与 sidecar 分开存」）。
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
+pub struct StoredValueRef {
+    /// 数值类型：解读字节时按它决定宽度。
+    pub dtype: DType,
+    /// 逐维长度。
+    pub shape: Vec<u64>,
+    /// 值 blob 的摘要（`objects/<hash[0:2]>/<hash>`）。
+    pub digest: Digest,
+}
+
+/// 落盘 sidecar 的元信息部分：与 `BundleMeta` 同形，但**不含内联的值**。
+///
+/// 字段名与 `BundleMeta` 保持一致，是为了让 sidecar 的 JSON 形状仍然是
+/// PROTOCOL §1.2 的 bundle 形状 —— 校验器可以按同一套字段读它。
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
+pub struct SidecarMeta {
+    /// 格式版本（`atlas.bundle_sidecar/1`）。
+    pub schema: String,
+    /// 值的算术来源级别（`l1` / `l2` / `l3`）。
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub level: Option<String>,
+    /// 全局唯一且稳定的 key。
+    pub key: String,
+    /// 形状类别。
+    pub kind: BundleKind,
+    /// 单位（开放词表）。
+    pub unit: Unit,
+    /// 轴集合。
+    pub axes: BTreeMap<String, Axis>,
+    /// 每一维是哪条轴。
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub axis_of_dim: Vec<String>,
+    /// 口径。
+    pub caliber: Caliber,
+    /// 溯源。
+    #[serde(default, skip_serializing_if = "Provenance::is_empty")]
+    pub provenance: Provenance,
+    /// 自由元信息。
+    #[serde(default)]
+    pub meta: Map<String, Value>,
+    /// 生产方提供的比较参照。
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reference: Option<Reference>,
+    /// 值的不确定性。
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub uncertainty: Option<Uncertainty>,
+}
+
+impl SidecarMeta {
+    /// 从 atlas-core 的 bundle 元信息里取出「不含值」的那部分。
+    ///
+    /// 字段对应关系只在这一处写死：atlas-core 改字段时，改这里一处就行。
+    pub fn from_bundle_meta(meta: &BundleMeta) -> Self {
+        Self {
+            schema: SCHEMA_BUNDLE_SIDECAR.to_string(),
+            level: meta.level.clone(),
+            key: meta.key.clone(),
+            kind: meta.kind.clone(),
+            unit: meta.unit.clone(),
+            axes: meta.axes.clone(),
+            axis_of_dim: meta.axis_of_dim.clone(),
+            caliber: meta.caliber.clone(),
+            provenance: meta.provenance.clone(),
+            meta: meta.meta.clone(),
+            reference: meta.reference.clone(),
+            uncertainty: meta.uncertainty.clone(),
+        }
+    }
+}
+
+/// 落盘 sidecar：bundle 的元信息（摊平）+ 值引用（只有摘要，没有值字节）。
+///
+/// **它有自己的契约 id**（`atlas.bundle_sidecar/1`），不用 wire bundle 的
+/// `atlas.bundle/2`：wire 形态把值内联成 base64，落盘形态只带摘要，
+/// 形状不同就必须各有一个契约 —— 否则就会出现「盖着 bundle/2 的名却写 sidecar 的形状」。
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
+pub struct BundleSidecar {
+    /// 摊平的 bundle 元信息。
+    #[serde(flatten)]
+    pub meta: SidecarMeta,
+    /// 值引用。
+    pub value: StoredValueRef,
 }

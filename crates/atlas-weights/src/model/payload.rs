@@ -6,9 +6,13 @@ use super::ModelError;
 pub(super) const STORE_SOURCE: &str = "atlas.store";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+/// Storage dtype of a tensor frame; each variant fixes the element width the store codec uses.
 pub enum WeightDtype {
+    /// 64-bit IEEE-754 elements, little-endian.
     F64,
+    /// 32-bit IEEE-754 elements, little-endian.
     F32,
+    /// 16-bit brain-float elements, little-endian, widened by zeroing the low mantissa bits.
     Bf16,
 }
 
@@ -47,10 +51,12 @@ pub fn bf16_quantize(value: f32) -> u16 {
     (bits.wrapping_add(0x7FFF + lsb) >> 16) as u16
 }
 
+/// Widen a bf16 bit pattern to f32 by placing it in the high half of the f32 word.
 pub fn bf16_to_f32(bits: u16) -> f32 {
     f32::from_bits((bits as u32) << 16)
 }
 
+/// Read a tensor's values from the store as f64; a dtype or source without a native codec is reported as needing a backend.
 pub fn read_tensor(store: &Store, tensor: &TensorRef) -> Result<Vec<f64>, ModelError> {
     if tensor.source != STORE_SOURCE {
         return Err(ModelError::NeedsBackend(format!(
@@ -91,6 +97,7 @@ pub(super) fn decode_tensor(tensor: &TensorRef, bytes: &[u8]) -> Result<Vec<f64>
     Ok(values)
 }
 
+/// Encode values into the declared dtype, store the bytes, and return the reference that addresses them.
 pub fn write_tensor(
     store: &Store,
     key: &str,

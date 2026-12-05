@@ -72,6 +72,7 @@ pub struct IdentityRef {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub parts_from: Option<String>,
     #[serde(default)]
+    /// 每个 part 对象里承载摘要的键名，缺省 `digest`；`parts_from` 决定取哪些子对象。
     pub parts_path: Option<String>,
 }
 

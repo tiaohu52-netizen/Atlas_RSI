@@ -14,9 +14,9 @@
 //! 判定可比性时把标签交给 `atlas_core::Unit` 与 `atlas_formula::equivalent_units` 的
 //! 单位代数去算，不在这里维护第二套单位规则。
 //!
-//! 字段名与 JSON 形状以当日真跑过的 `envelope.assess` 载荷为准
-//! （`work/models_review_20261030/clover_envelope_request.json`）；类型不加
-//! `deny_unknown_fields`，因为控制面要能读进别人写的产物。
+//! 字段名与 JSON 形状由 `src/tests.rs` 的 `CLOVER_PAYLOAD` 锁住：该载荷逐字解析进本
+//! 模块的 `AnswerableRequest`，解析不了测试即红；类型不加 `deny_unknown_fields`，
+//! 因为控制面要能读进别人写的产物。
 mod answerable;
 mod identity;
 mod sensitivity;

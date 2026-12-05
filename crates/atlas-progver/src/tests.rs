@@ -11,9 +11,6 @@ fn hand_values_match() {
     assert_eq!(reading.wp_depth, 5.0);
     assert!(reading.hoare_composable);}
 
-/// 公式库里已登记 `progver_wp_depth`，但**生产路径尚未绑定**：
-/// `wp_depth` 目前是恒等回显（T7 降级/补真计算范围）。
-/// 这条测试只核对公式行本身的手算真值，不声称生产值来自求值器。
 fn request(statements: u32, n: u32) -> ProgVerRequest {
     serde_json::from_value(json!({"n": n, "statements": statements})).unwrap()
 }
@@ -23,7 +20,7 @@ fn identity_and_constant_echoes_are_preserved_not_reinvented() {
     for statements in [0u32, 1, 5, 77] {
         let reading = evaluate_progver(&request(statements, 1)).unwrap();
         assert_eq!(reading.wp_depth, statements as f64, "statements={statements}");
-        // 常量回显：可组合性恒为 true，本轮不改判定语义。
+        // 常量回显：可组合性恒为 true。
         assert!(reading.hoare_composable);
         assert_eq!(reading.status, "ready");
     }

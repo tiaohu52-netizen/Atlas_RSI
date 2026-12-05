@@ -1,0 +1,23 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "description": "Source identity for one supplied measurement.",
+  "properties": {
+    "digest": {
+      "description": "Optional content digest supplied by the producer.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "source": {
+      "description": "Caller-visible source name or URI.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "source"
+  ],
+  "title": "EvidenceRef",
+  "type": "object"
+}

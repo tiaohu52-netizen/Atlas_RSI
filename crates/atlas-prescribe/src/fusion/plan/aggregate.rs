@@ -21,7 +21,16 @@ pub(crate) fn aggregate(field: &FieldArtifact) -> Result<Aggregated, String> {
         if target <= 0.0 {
             continue;
         }
-        let response = module.response_rms_weight.unwrap_or(0.0).powi(2) * module.weight_numel;
+        let response = module
+            .response_rms_weight
+            .ok_or_else(|| {
+                format!(
+                    "模块 {} 缺 response_rms_weight：响应能量未测，不能按 0 计入 response_share",
+                    module.module
+                )
+            })?
+            .powi(2)
+            * module.weight_numel;
         let cell = cells.entry((layer, module.role.clone())).or_default();
         cell.target += target;
         cell.response += response;

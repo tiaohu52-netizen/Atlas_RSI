@@ -1,0 +1,43 @@
+{
+  "schema": "atlas.formal_provenance/1",
+  "catalog": {
+    "path": "atlas_runtime/formal/claims_catalog.json",
+    "schema": "atlas.formal_claims/1",
+    "counts": {
+      "verified": 243,
+      "total": 243
+    }
+  },
+  "generator": {
+    "path": "atlas-formal/scripts/build_claims_catalog.py",
+    "sha256": "sha256:7def73ae3e1cfb8ca3c3d4e59c98cda5aec5200766655aee02157b307a2e3fdc"
+  },
+  "generator_modules": [
+    {
+      "path": "atlas-formal/scripts/axis_classifier.py",
+      "sha256": "sha256:9bb5b548352c6d4cd32a07273ac90ee88703f5c9378ff8040f9b0b17361dba27"
+    },
+    {
+      "path": "atlas-formal/scripts/formal_conformance.py",
+      "sha256": "sha256:08a230a72cf4f917229a48cb040fa61c4fd6daad5568d3bdca96392c8c8baf94"
+    }
+  ],
+  "renderer": {
+    "path": "atlas-formal/scripts/render_axis_monograph.py",
+    "sha256": "sha256:122a0daf2b5061ec47d5b1fc6567bde3906770c5ae702d9e196c7d6ce9b9040a"
+  },
+  "inputs": {
+    "map_sha256": "sha256:98a35185bdcbb50df0081ee0e7df601f21bca6fc071b32bce3ea260d9a8299cc",
+    "ledger_sha256": "sha256:0063180f3e02c9ad03b86893564d695ad5a8b1465556a931016777aad6571739",
+    "claim_evidence_sha256": "sha256:6763f9f3666d30fd22efd31e58692d8e4dac62a1df7ca3762278191956f8256a",
+    "axis_definitions_sha256": "sha256:224a6beb8174bec618c4b2e726bd0ae60079b6674f3d39b3ea6dcbd152228296",
+    "universe_declaration_sha256": "sha256:7ea84308ef1b5e4264df9757747a6a6f57c6324a69e6e0490fb7006f8ea223cf"
+  },
+  "gate": {
+    "stages": 9,
+    "ledger_stage": 2,
+    "catalog_stage": 9,
+    "script": "atlas-formal/scripts/formal_gate.sh",
+    "ledger_epoch": "sha256:18c82c2ad434154c3387d7036ba05c213a1d37bb0472f6607fb952509d4527bb"
+  }
+}

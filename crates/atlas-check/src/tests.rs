@@ -234,6 +234,7 @@ fn sample_done_line() -> Value {
         peak_memory_bytes: None,
         ir_digest: None,
         ir_missing: None,
+        status: None,
         refs: Default::default(),
     }))
     .expect("样例 done 行序列化失败")
@@ -639,7 +640,7 @@ fn auto_detect_picks_the_right_layer() {
     // 推不出种类 ⇒ 明确未执行，不崩、不假装通过。
     let report = check_artifact_auto(&json!({"foo": 1}));
     assert!(!report.ok, "推不出种类时不能报通过");
-    assert_eq!(report.checks[0].name, "contract:unknown");
+    assert_eq!(report.checks[0].name, "contract:unknown:unverified");
     assert!(report.checks[0]
         .details
         .iter()
@@ -652,7 +653,7 @@ fn unknown_kind_is_unverified_without_panic() {
     let contract = report
         .checks
         .iter()
-        .find(|entry| entry.name == "contract:no_such_kind")
+        .find(|entry| entry.name == "contract:no_such_kind:unverified")
         .expect("应该有契约层的未执行项");
     assert!(!contract.ok, "未执行不等于通过");
     assert!(

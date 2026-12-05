@@ -14,7 +14,7 @@ def declared_contract(entry):
     if contract is None:
         return None
     fields={"ports","effect","request","required","port_gap","modes","goals","context","context_optional",
-            "source_calls","subject"}
+            "source_calls","subject","description","when_not"}
     if not isinstance(contract,dict) or set(contract)-fields:
         raise ValueError("invalid installed Worker research declaration")
     ports=contract.get("ports",{})
@@ -27,7 +27,7 @@ def declared_contract(entry):
         if field in contract and (not isinstance(contract[field],list) or
                 not all(isinstance(value,str) and value.strip() for value in contract[field])):
             raise ValueError(f"invalid installed Worker {field}")
-    if type(contract.get("source_calls",0)) is not int or contract.get("source_calls",0)<0:
+    if "source_calls" in contract and (type(contract["source_calls"]) is not int or contract["source_calls"] < 0):
         raise ValueError("invalid installed Worker cost")
     for field in ("context","context_optional"):
         if field in contract and (not isinstance(contract[field],dict) or

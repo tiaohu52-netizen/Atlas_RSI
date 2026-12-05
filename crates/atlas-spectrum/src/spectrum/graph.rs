@@ -7,7 +7,6 @@ use super::types::{GraphDecl, SpectrumError};
 /// 权重矩阵 + 节点索引。
 pub(super) struct Weighted {
     pub(super) node_ids: Vec<String>,
-    pub(super) index: BTreeMap<String, usize>,
     pub(super) w: Vec<Vec<f64>>,
     pub(super) degrees: Vec<f64>,
     pub(super) total_volume: f64,
@@ -143,7 +142,6 @@ pub(super) fn build_weighted(graph: &GraphDecl, symmetrization: Option<&str>) ->
     let components = components_of(&w);
     Ok(Weighted {
         node_ids,
-        index,
         w,
         degrees,
         total_volume,

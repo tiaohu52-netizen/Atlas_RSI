@@ -16,6 +16,9 @@ from worker_protocol import schema_id
 
 REPORT_SCHEMA = schema_id("continuous_equivalence_report")
 
+operation_description = "对连续标本做精确有理与区间算术：捕获计算 DAG、认证盒内条件、区域体积与逐区敏感性区间。"
+operation_when_not = "它只对连续标本文件有效，普通权重模型走 forward/attention 那套；认证不成立时只回 undetermined；它不做前向、不占 GPU。"
+
 operation_effect = "pure"
 operation_readout = False
 operation_ports = {"inputs": {}, "output": REPORT_SCHEMA}
@@ -166,7 +169,7 @@ def op_continuous_equivalence(worker: Any, req: Dict[str, Any]) -> List[Dict[str
             report = {
                 "schema": REPORT_SCHEMA,
                 "action": action,
-                "status": "certified" if cert.get("certified_volume_fraction", 0) > 0 else "undetermined",
+                "status": "certified" if cert.get("certified_volume_fraction") is not None and cert["certified_volume_fraction"] > 0 else "undetermined",
                 "precision": "P1",
                 "provenance": {"artifact": str(artifact), "tokens": tokens, "dps": dps},
                 **cert,

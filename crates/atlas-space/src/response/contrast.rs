@@ -491,6 +491,11 @@ pub enum ContrastError {
     Invalid(String),
 }
 
+/// Report id 的口径：同一 `recipe_digest` ⇒ 同一 id；`sha256:` 前缀不进入 id 文本。
+fn contrast_report_id(recipe_digest: &str) -> String {
+    format!("response_contrast.{}", recipe_digest.trim_start_matches("sha256:"))
+}
+
 /// Compute a cross-space contrast from an existing response batch.
 ///
 /// 观测口径只能到声明档（`declared` / `unknown`）：批次自己写了什么就是什么。
@@ -587,7 +592,7 @@ pub fn contrast_responses_with(
                 .and_then(|repeat| finite(repeat.nll_abs_noise)),
         })
         .collect();
-    let id = format!("response_contrast.{}", &provenance.recipe_digest[..16.min(provenance.recipe_digest.len())]);
+    let id = contrast_report_id(&provenance.recipe_digest);
     let mut readout_observations = BTreeMap::new();
     let readouts = build_readouts(batch, &contrasts, spec, &input, &observation,
                                   &mut readout_observations, &mut missing);
@@ -619,11 +624,6 @@ pub fn contrast_responses_with(
     })
 }
 
-/// 这份报告的数字估的是什么、不估什么。
-///
-/// 出处是见证时多一条边界：核对只覆盖「口径出自哪份产物、那份字节当时是什么」，
-/// 不覆盖「那份产物真的执行过前向」，也不覆盖「本报告的数值由那份产物产生」——
-/// 后者需要逐读数的 lineage，生产者不能替它说话。
 fn uncertainty_scope(witnessed: bool) -> Vec<String> {
     let mut out = vec![
         "response functional is scalar NLL change; frames may differ and are not mapped".to_string(),
@@ -638,5 +638,25 @@ fn uncertainty_scope(witnessed: bool) -> Vec<String> {
         );
     }
     out
+}
+
+
+#[cfg(test)]
+mod digest_width {
+    use super::contrast_report_id;
+
+    #[test]
+    fn prefixed_recipe_digest_keeps_the_full_hex_body() {
+        let recipe = format!("sha256:{}", "a".repeat(64));
+        let id = contrast_report_id(&recipe);
+        assert_eq!(id, format!("response_contrast.{}", "a".repeat(64)));
+        assert_eq!(id.len(), "response_contrast.".len() + 64);
+    }
+
+    #[test]
+    fn bare_recipe_digest_is_carried_verbatim() {
+        let recipe = "0123456789abcdef";
+        assert_eq!(contrast_report_id(recipe), format!("response_contrast.{}", recipe));
+    }
 }
 

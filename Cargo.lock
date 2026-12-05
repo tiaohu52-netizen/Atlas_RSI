@@ -200,6 +200,7 @@ dependencies = [
  "atlas-foundry",
  "atlas-game",
  "atlas-gnn",
+ "atlas-handcalc",
  "atlas-init",
  "atlas-input-attribution",
  "atlas-inquiry",
@@ -232,7 +233,7 @@ dependencies = [
  "atlas-nystrom",
  "atlas-odestab",
  "atlas-online",
- "atlas-onlineSoftmax",
+ "atlas-online-softmax",
  "atlas-optimizer",
  "atlas-optlegit",
  "atlas-oracle",
@@ -289,6 +290,7 @@ dependencies = [
  "atlas-tensorid",
  "atlas-tensorrank",
  "atlas-tokens",
+ "atlas-train",
  "atlas-training-dynamics",
  "atlas-typesys",
  "atlas-uncertainty",
@@ -508,8 +510,10 @@ dependencies = [
  "atlas-explore",
  "atlas-flow",
  "atlas-formula",
+ "atlas-handcalc",
  "atlas-ledger",
  "atlas-observe",
+ "atlas-open-compute",
  "atlas-prescribe",
  "atlas-recursion",
  "atlas-registry",
@@ -519,6 +523,7 @@ dependencies = [
  "atlas-space",
  "atlas-store",
  "atlas-tokens",
+ "atlas-train",
  "base64",
  "fs2",
  "getrandom 0.3.4",
@@ -707,6 +712,8 @@ dependencies = [
 name = "atlas-equivalence"
 version = "0.1.0"
 dependencies = [
+ "atlas-compute",
+ "atlas-formula",
  "schemars",
  "serde",
  "serde_json",
@@ -734,6 +741,7 @@ dependencies = [
 name = "atlas-explore"
 version = "0.1.0"
 dependencies = [
+ "atlas-compute",
  "atlas-core",
  "atlas-formula",
  "atlas-space",
@@ -809,6 +817,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "atlas-formal-bridge"
+version = "0.1.0"
+
+[[package]]
 name = "atlas-format"
 version = "0.1.0"
 dependencies = [
@@ -855,6 +867,34 @@ version = "0.1.0"
 dependencies = [
  "atlas-compute",
  "atlas-formula",
+ "schemars",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "atlas-handcalc"
+version = "0.1.0"
+dependencies = [
+ "atlas-check",
+ "atlas-core",
+ "atlas-handcalc-contract",
+ "atlas-process",
+ "atlas-session",
+ "hex",
+ "schemars",
+ "serde",
+ "serde_json",
+ "sha2",
+]
+
+[[package]]
+name = "atlas-handcalc-contract"
+version = "0.1.0"
+dependencies = [
+ "atlas-core",
+ "atlas-process",
+ "atlas-session",
  "schemars",
  "serde",
  "serde_json",
@@ -946,6 +986,8 @@ dependencies = [
 name = "atlas-layerwise-prediction"
 version = "0.1.0"
 dependencies = [
+ "atlas-compute",
+ "atlas-formula",
  "schemars",
  "serde",
  "serde_json",
@@ -1223,7 +1265,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "atlas-onlineSoftmax"
+name = "atlas-online-softmax"
 version = "0.1.0"
 dependencies = [
  "atlas-compute",
@@ -1231,6 +1273,20 @@ dependencies = [
  "schemars",
  "serde",
  "serde_json",
+]
+
+[[package]]
+name = "atlas-open-compute"
+version = "0.1.0"
+dependencies = [
+ "gmp-mpfr-sys",
+ "hex",
+ "num-bigint",
+ "num-rational",
+ "rug",
+ "serde",
+ "serde_json",
+ "sha2",
 ]
 
 [[package]]
@@ -1311,6 +1367,7 @@ dependencies = [
 name = "atlas-predictive-uncertainty"
 version = "0.1.0"
 dependencies = [
+ "atlas-formula",
  "schemars",
  "serde",
  "serde_json",
@@ -1321,6 +1378,7 @@ name = "atlas-prescribe"
 version = "0.1.0"
 dependencies = [
  "atlas-core",
+ "atlas-foundry",
  "atlas-nla-core",
  "hex",
  "schemars",
@@ -1453,17 +1511,22 @@ dependencies = [
  "atlas-attribution",
  "atlas-capability",
  "atlas-composition",
+ "atlas-compute",
  "atlas-core",
  "atlas-digest",
  "atlas-envelope",
  "atlas-equivalence",
+ "atlas-formal-bridge",
  "atlas-formula",
  "atlas-foundry",
  "atlas-nla-core",
+ "atlas-open-compute",
  "atlas-proposition",
  "atlas-store",
  "atlas-weights",
  "hex",
+ "num-bigint",
+ "num-rational",
  "schemars",
  "serde",
  "serde_json",
@@ -1527,6 +1590,7 @@ dependencies = [
  "atlas-foundry",
  "atlas-game",
  "atlas-gnn",
+ "atlas-handcalc-contract",
  "atlas-init",
  "atlas-input-attribution",
  "atlas-inquiry",
@@ -1560,7 +1624,7 @@ dependencies = [
  "atlas-observe",
  "atlas-odestab",
  "atlas-online",
- "atlas-onlineSoftmax",
+ "atlas-online-softmax",
  "atlas-optimizer",
  "atlas-optlegit",
  "atlas-oracle",
@@ -1601,6 +1665,7 @@ dependencies = [
  "atlas-sparseatt",
  "atlas-sparsefill",
  "atlas-specdecode",
+ "atlas-specimens",
  "atlas-spectral",
  "atlas-spectrum",
  "atlas-ssa",
@@ -1615,6 +1680,7 @@ dependencies = [
  "atlas-tensorid",
  "atlas-tensorrank",
  "atlas-tokens",
+ "atlas-train",
  "atlas-training-dynamics",
  "atlas-typesys",
  "atlas-uncertainty",
@@ -1712,6 +1778,8 @@ dependencies = [
 name = "atlas-routestat"
 version = "0.1.0"
 dependencies = [
+ "atlas-compute",
+ "atlas-formula",
  "schemars",
  "serde",
  "serde_json",
@@ -1834,9 +1902,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "atlas-specimens"
+version = "0.1.0"
+dependencies = [
+ "atlas-recursion",
+ "schemars",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "atlas-spectral"
 version = "0.1.0"
 dependencies = [
+ "atlas-compute",
+ "atlas-formula",
  "schemars",
  "serde",
  "serde_json",
@@ -1922,6 +2002,7 @@ dependencies = [
 name = "atlas-sufficiency"
 version = "0.1.0"
 dependencies = [
+ "atlas-formula",
  "schemars",
  "serde",
  "serde_json",
@@ -1989,6 +2070,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "atlas-train"
+version = "0.1.0"
+dependencies = [
+ "atlas-compute",
+ "atlas-digest",
+ "atlas-formula",
+ "schemars",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "atlas-training-dynamics"
 version = "0.1.0"
 dependencies = [
@@ -2024,6 +2117,7 @@ dependencies = [
 name = "atlas-uq"
 version = "0.1.0"
 dependencies = [
+ "atlas-compute",
  "atlas-formula",
  "schemars",
  "serde",
@@ -2045,9 +2139,11 @@ dependencies = [
 name = "atlas-weights"
 version = "0.1.0"
 dependencies = [
+ "atlas-compute",
  "atlas-core",
  "atlas-digest",
  "atlas-eig",
+ "atlas-formula",
  "atlas-store",
  "regex",
  "schemars",
@@ -2070,6 +2166,12 @@ name = "autocfg"
 version = "1.5.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f2032f911046de80f0a198e0901378627c33f59ea0ac00e363d481118bd70a53"
+
+[[package]]
+name = "az"
+version = "1.3.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "be5eb007b7cacc6c660343e96f650fedf4b5a77512399eb952ca6642cf8d13f7"
 
 [[package]]
 name = "base64"
@@ -2275,6 +2377,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "gmp-mpfr-sys"
+version = "1.6.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "362a6cc3cbe9f41aebe49c03b91aee8fa8fc69d32fb90533f6ed965a882e08e3"
+dependencies = [
+ "libc",
+ "windows-sys",
+]
+
+[[package]]
 name = "hex"
 version = "0.4.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2361,6 +2473,12 @@ name = "libc"
 version = "0.2.191"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "65cd87c9a6d60536580b316ad985726104730a5151c99845f2490428ef91240a"
+
+[[package]]
+name = "libm"
+version = "0.2.16"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "b6d2cec3eae94f9f509c767b45932f1ada8350c4bdb85af2fcab4a3c14807981"
 
 [[package]]
 name = "lock_api"
@@ -2584,6 +2702,18 @@ name = "regex-syntax"
 version = "0.8.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d6f6ff9a378485b298a5286656da665ba74413d36db0979633275d2e708145d4"
+
+[[package]]
+name = "rug"
+version = "1.24.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a8df4099c6fa90a1a7f5ddc0c7fba50991080fa2084d5a78808a5a3cab406bb9"
+dependencies = [
+ "az",
+ "gmp-mpfr-sys",
+ "libc",
+ "libm",
+]
 
 [[package]]
 name = "rustversion"
@@ -2920,6 +3050,79 @@ name = "windows-link"
 version = "0.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f0805222e57f7521d6a62e36fa9163bc891acd422f971defe97d64e70d0a4fe5"
+
+[[package]]
+name = "windows-sys"
+version = "0.52.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "282be5f36a8ce781fad8c8ae18fa3f9beff57ec1b52cb3de0789201425d9a33d"
+dependencies = [
+ "windows-targets",
+]
+
+[[package]]
+name = "windows-targets"
+version = "0.52.6"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "9b724f72796e036ab90c1021d4780d4d3d648aca59e491e6b98e725b84e99973"
+dependencies = [
+ "windows_aarch64_gnullvm",
+ "windows_aarch64_msvc",
+ "windows_i686_gnu",
+ "windows_i686_gnullvm",
+ "windows_i686_msvc",
+ "windows_x86_64_gnu",
+ "windows_x86_64_gnullvm",
+ "windows_x86_64_msvc",
+]
+
+[[package]]
+name = "windows_aarch64_gnullvm"
+version = "0.52.6"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "32a4622180e7a0ec044bb555404c800bc9fd9ec262ec147edd5989ccd0c02cd3"
+
+[[package]]
+name = "windows_aarch64_msvc"
+version = "0.52.6"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "09ec2a7bb152e2252b53fa7803150007879548bc709c039df7627cabbd05d469"
+
+[[package]]
+name = "windows_i686_gnu"
+version = "0.52.6"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "8e9b5ad5ab802e97eb8e295ac6720e509ee4c243f69d781394014ebfe8bbfa0b"
+
+[[package]]
+name = "windows_i686_gnullvm"
+version = "0.52.6"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "0eee52d38c090b3caa76c563b86c3a4bd71ef1a819287c19d586d7334ae8ed66"
+
+[[package]]
+name = "windows_i686_msvc"
+version = "0.52.6"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "240948bc05c5e7c6dabba28bf89d89ffce3e303022809e73deaefe4f6ec56c66"
+
+[[package]]
+name = "windows_x86_64_gnu"
+version = "0.52.6"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "147a5c80aabfbf0c7d901cb5895d1de30ef2907eb21fbbab29ca94c5b08b1a78"
+
+[[package]]
+name = "windows_x86_64_gnullvm"
+version = "0.52.6"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "24d5b23dc417412679681396f2b49f3de8c1473deb516bd34410872eff51ed0d"
+
+[[package]]
+name = "windows_x86_64_msvc"
+version = "0.52.6"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "589f6da84c646204747d1270a2a5661ea66ed1cced2631d546fdfb155959f9ec"
 
 [[package]]
 name = "wit-bindgen"

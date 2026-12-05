@@ -1,0 +1,36 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "description": "Explicit request to measure a frozen base validation baseline.",
+  "properties": {
+    "engine": {
+      "description": "Prism engine path.",
+      "type": "string"
+    },
+    "experiment_id": {
+      "description": "Experiment id.",
+      "type": "string"
+    },
+    "head_store": {
+      "description": "Experiment head-store directory.",
+      "type": "string"
+    },
+    "out_dir": {
+      "description": "Baseline output directory.",
+      "type": "string"
+    },
+    "schema": {
+      "description": "Request schema id.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "engine",
+    "experiment_id",
+    "head_store",
+    "out_dir",
+    "schema"
+  ],
+  "title": "TrainingBaselineRequest",
+  "type": "object"
+}

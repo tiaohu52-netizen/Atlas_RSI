@@ -11,6 +11,15 @@
 //!   `sobol_main_index` / `sobol_interaction_index` / `morris_mu_star` / `morris_sigma`）；
 //! - 一组纯函数（[`uq::evaluate_pce`] / [`uq::evaluate_sobol`] / [`uq::evaluate_morris`] …）。
 //!
+//! # 读数来自公式库
+//!
+//! `μ*` / `σ` / PCE 方差 / 截断残差 / Sobol 份额**不在本 crate 里做算术**：每个值都按
+//! `crates/atlas-formula/formulas/uq.atlas` 的登记行，经公共执行切片
+//! [`atlas_compute::eval_scalar`] 取出。绑定表见 [`formula_bindings`]，每条读数的来源回执
+//! 写进产物的 `provenance.formula_eval`。留在纯函数里的只有登记为「不在公式语言里」的部分：
+//! PCE 系数的张量 Gauss–Legendre 求积（无 `expectation`/`quad` 原语）、multi-index 枚举、
+//! 支持集分组、Morris 基点采样。
+//!
 //! # 零模型、零 payload
 //!
 //! 输入是**显式给定**的多项式函数 `f`、显式输入分布声明、维度、次数与样本量。
@@ -20,15 +29,18 @@
 //!
 //! 输入分布只支持**均匀**（Legendre 基）；其他族 ⇒ `undetermined(distribution_family_unsupported)`，
 //! **不硬编码**。`V ≤ zero_tol` ⇒ `undetermined(vanishing_variance)`。真实模型的可观测量绑定
-//! ⇒ `needs_backend`（缺 L1/L2 的函数求值）。PCE 系数的期望/张量求积、multi-index 枚举、
-//! Saltelli 采样与 bootstrap 都**不在公式语言里**（无 `expectation`/`quad` 原语），如实登记。
+//! ⇒ `needs_backend`（缺 L1/L2 的函数求值）。非有限读数由公式库点名拒收 ⇒ `undetermined`
+//! （不把 NaN / Inf 当读数）。
 
 #![forbid(unsafe_code)]
 #![warn(missing_docs)]
 
+mod eval;
+pub mod bindings;
 pub mod schema;
 pub mod uq;
 
+pub use bindings::formula_bindings;
 pub use uq::{
     evaluate_morris, evaluate_pce, evaluate_sobol, morris_elementary_effects, morris_reference,
     polynomial_reference, grade, InputDecl, MorrisRequest, MorrisScreening, PceCoefficient,

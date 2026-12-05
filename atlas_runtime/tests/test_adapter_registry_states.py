@@ -107,7 +107,8 @@ def test_unknown_spec_is_no_adapter():
         res.require()
     assert not isinstance(err.value, adapters.AdapterUnavailable), \
         "没人认领不得被报成环境故障"
-    with pytest.raises(KeyError):
+    # W10：业务状态不再用 KeyError 表达（是 Atlas 自己的类型）。
+    with pytest.raises(adapters.NoAdapterClaims):
         adapters.resolve("nonsense:zzz")
 
 
@@ -167,7 +168,8 @@ def test_unavailable_require_resolve_and_identity_fail_explicitly(fresh_registry
     assert isinstance(err.value, adapters.NoAdapterClaims), \
         "旧调用方的 except NoAdapterClaims 必须继续成立"
     assert err.value.resolution is res
-    with pytest.raises(KeyError):
+    # W10：依赖坏了 ⇒ AdapterUnavailable（NoAdapterClaims 的子类），不是 KeyError。
+    with pytest.raises(adapters.AdapterUnavailable):
         adapters.resolve("synth:dense")
     with pytest.raises(adapters.AdapterUnavailable):
         adapters.model_identity("synth:dense", strict=True)
@@ -240,7 +242,8 @@ def test_reset_retries_import_and_stays_unavailable_while_dependency_is_broken(f
 def test_unavailable_adapter_name_is_reported_by_get(fresh_registry, monkeypatch):
     """按名字取适配器时，导入失败的同名适配器要被指出来（不是"没有适配器"）。"""
     monkeypatch.setattr(registry, "_import_adapter_class", _broken_import)
-    with pytest.raises(KeyError) as err:
+    # W10：按名字取不到适配器也是业务状态 ⇒ Atlas 自己的类型，不是 KeyError。
+    with pytest.raises(adapters.UnknownAdapter) as err:
         adapters.get("synth")
     assert "synth" in str(err.value)
     assert "导入失败" in str(err.value)

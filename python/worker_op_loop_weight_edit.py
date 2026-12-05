@@ -2,8 +2,14 @@
 
 from atlas_runtime.contract.generated import schema_id
 
+operation_description = "用驻留模型自身的轨迹作为物理权重编辑的目标。"
+operation_when_not = "没有驻留会话或没有匹配轨迹时不要用；确定性权重编辑用 param_edit。"
+
 operation_effect = "mutate"
 operation_ports = {"output": schema_id("loop_weight_edit")}
+operation_goals = [
+   "用常驻模型自身轨迹作为物理权重改写的目标", "循环轨迹引导的权重编辑", "edit weights toward the resident model's own trajectory",
+   "loop weight edit with checkpoint commit", "轨迹引导权重编辑"]
 operation_required = ["id", "study"]
 
 

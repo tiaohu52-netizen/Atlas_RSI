@@ -42,7 +42,7 @@ fn kruskal_inputs_are_bounded_and_rank_required() {
     assert!(oversized_rank.reason.as_deref().unwrap_or("").contains("cp_rank_above_bound"));
 }
 
-/// CP 秩上界是任意模数的向量归约，本轮不迁公式；这里锁定它与 3 模公式行一致，
+/// CP 秩上界是任意模数的向量归约；这里锁定它与 3 模公式行一致，
 /// 并证明 4 模仍可表达（迁到 3 模标量签名会缩窄语义）。
 #[test]
 fn cp_bound_stays_an_n_mode_reduction() {

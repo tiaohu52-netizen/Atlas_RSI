@@ -20,12 +20,10 @@ use serde_json::{json, Value};
 
 use crate::{SCHEMA_SDE, SCHEMA_SDE_REQUEST};
 
-/// Euler–Maruyama 强收敛阶（发表定理常量，声明回显；闭式登记见公式 `sde_em_strong_order`）。
-pub const EM_STRONG_ORDER: f64 = 0.5;
-/// Euler–Maruyama 弱收敛阶（发表定理常量，声明回显；闭式登记见公式 `sde_em_weak_order`）。
-pub const EM_WEAK_ORDER: f64 = 1.0;
-/// Milstein 强收敛阶（发表定理常量，声明回显；闭式登记见公式 `sde_milstein_strong_order`）。
-pub const MILSTEIN_STRONG_ORDER: f64 = 1.0;
+// Euler–Maruyama / Milstein 的强、弱收敛阶登记在 `crates/atlas-formula/formulas/sde.atlas`，
+// 生产读数经公共执行切片 `atlas_compute::eval_scalar` 取值（见 [`em_strong_order`]、
+// [`em_weak_order`]、[`milstein_strong_order`]）。本 crate 不再声明同值常量——常量回显会在
+// 读数源头造出第二份数学定义（与库内登记行同式双写）。
 
 /// 求值失败：三态，携带原因。
 #[derive(Debug, Clone, PartialEq)]
@@ -136,6 +134,20 @@ pub fn mean_square_factor(lambda: f64, mu: f64, dt: f64) -> Result<f64, SdeError
         ],
     )
 }
+/// Euler–Maruyama 强收敛阶 `1/2`：数学定义唯一来源是公式 `sde_em_strong_order`。
+pub fn em_strong_order() -> Result<f64, SdeError> {
+    eval_scalar("sde_em_strong_order", &[])
+}
+
+/// Euler–Maruyama 弱收敛阶 `1`：数学定义唯一来源是公式 `sde_em_weak_order`。
+pub fn em_weak_order() -> Result<f64, SdeError> {
+    eval_scalar("sde_em_weak_order", &[])
+}
+
+/// Milstein 强收敛阶 `1`：数学定义唯一来源是公式 `sde_milstein_strong_order`。
+pub fn milstein_strong_order() -> Result<f64, SdeError> {
+    eval_scalar("sde_milstein_strong_order", &[])
+}
 
 /// 由请求产出 SDE 读数。
 pub fn evaluate_sde(request: &SdeRequest) -> Result<Sde, SdeError> {
@@ -146,9 +158,9 @@ pub fn evaluate_sde(request: &SdeRequest) -> Result<Sde, SdeError> {
     let stable = factor.map(|f| f < 1.0);
     let mut reading = Sde {
         schema: SCHEMA_SDE.into(),
-        em_strong_order: EM_STRONG_ORDER,
-        em_weak_order: EM_WEAK_ORDER,
-        milstein_strong_order: MILSTEIN_STRONG_ORDER,
+        em_strong_order: em_strong_order()?,
+        em_weak_order: em_weak_order()?,
+        milstein_strong_order: milstein_strong_order()?,
         mean_square_factor: factor,
         mean_square_stable: stable,
         status: "ready".into(),
@@ -161,11 +173,14 @@ pub fn evaluate_sde(request: &SdeRequest) -> Result<Sde, SdeError> {
             "zero_model": true,
             "evaluator": "atlas_formula",
             "formula_bindings": {
+                "em_strong_order": "sde_em_strong_order",
+                "em_weak_order": "sde_em_weak_order",
                 "mean_square_factor": "sde_em_ms_factor",
+                "milstein_strong_order": "sde_milstein_strong_order",
             },
             "note": "显式 SDE 系数/步长上的收敛阶与均方稳定判据；不执行 SDE 积分。\
-                     em_strong_order/em_weak_order/milstein_strong_order 是发表定理常量（声明回显），\
-                     mean_square_stable 是判据，均不是闭式公式量",
+                     em_strong_order/em_weak_order/milstein_strong_order 均经公式求值器取值，\
+                     mean_square_stable 是判据，不是闭式公式量",
         }),
     };
     if request.request_talay_tubaro {

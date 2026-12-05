@@ -205,3 +205,269 @@ fn overflowed_metric_is_not_a_ready_reading() {
     assert_eq!(frobenius.value, None);
     assert_eq!(frobenius.status, "undetermined");
 }
+
+// ---------------------------------------------------------------------------
+// `effective_rank` 公式委派契约
+// ---------------------------------------------------------------------------
+//
+// 判别点不是「数值相等」：手写同式在绝大多数谱上给出同样的数。判别点是
+// **公式行声明的口径**与**委派链本身**——下面四条分别钉住
+// (1) clamp 只护 `log` 的域、权重仍是真概率 p（零奇异值不贡献 floor 伪熵）；
+// (2) `exp(ln k) = k` 的恒等式（常数短路 / 尺度错必然红）；
+// (3) 生产读数与 `atlas_compute::eval_finite_scalar` 直算一致 + 绑定表存在；
+// (4) 公式域外失败具名，不补 0、不丢原因。
+
+/// 契约一：**公式声明的 clamp 口径**。
+///
+/// 登记行是 `exp(-sum(p .* log(clamp(p, floor, 1.0))))`：clamp 只护 `log` 的域，
+/// 权重仍是真实概率 `p`，所以 `p = 0` 的分量按 `0·log(...) = 0` 贡献（与
+/// `0 log 0 = 0` 的极限一致）。旧的同式手写算术把**权重也钳成 floor**
+/// （`q·log q`，`q = max(p, floor)`），给每个零分量塞进 `floor·|log floor|` 的伪熵：
+/// `diag(1, 0)` + `floor = 1e-15` 上旧算术给 `1 + 3.45e-14`，公式给精确 `1.0`。
+/// 这条差异就是「真经公式库」与「手写同式」的判别点。
+#[test]
+fn effective_rank_follows_the_formula_floor_contract_on_a_zero_singular_value() {
+    let out = analyze_spectrum(&req(vec![1.0, 0.0, 0.0, 0.0], 2, 2)).unwrap();
+    let metric = out
+        .metrics
+        .iter()
+        .find(|m| m.name == "effective_rank")
+        .unwrap();
+    assert_eq!(
+        metric.value,
+        Some(1.0),
+        "零奇异值不得经 floor 加权贡献伪熵（那是手写算术口径，不是登记行）：{metric:?}"
+    );
+    assert_eq!(metric.status, "ready");
+}
+
+/// 契约二：等奇异值 ⇒ 有效秩就是秩（`exp(ln k) = k`）。恒等式对「常数短路」与
+/// 任何尺度错误都敏感——把 eval 入口短路成常数会在这里红。
+#[test]
+fn effective_rank_of_a_3x3_identity_is_its_rank() {
+    let out = analyze_spectrum(&req(
+        vec![1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0],
+        3,
+        3,
+    ))
+    .unwrap();
+    let value = out
+        .metrics
+        .iter()
+        .find(|m| m.name == "effective_rank")
+        .unwrap()
+        .value
+        .unwrap();
+    assert!(
+        (value - 3.0).abs() < 1e-12,
+        "3×3 单位阵的奇异值全相等 ⇒ 有效秩 3，得到 {value}"
+    );
+}
+
+/// 契约三：生产读数与公式库**直接调用**一致，且绑定表把量名指向登记 id。
+///
+/// 这条不是「再看一眼数值」，而是钉住委派事实：同一对 `(矩阵, floor)` 上，
+/// 生产路径与 `atlas_compute::eval_finite_scalar` 必须给同一个数；绑定表则是
+/// 清单生成器与审计读到的结构证据（量名 → 公式 id）。
+#[test]
+fn effective_rank_matches_a_direct_library_call_and_declares_its_binding() {
+    let request = req(vec![3.0, 0.0, 0.0, 2.0], 2, 2);
+    let out = analyze_spectrum(&request).unwrap();
+    let reported = out
+        .metrics
+        .iter()
+        .find(|m| m.name == "effective_rank")
+        .unwrap()
+        .value
+        .unwrap();
+    let library = atlas_compute::eval_finite_scalar(
+        "effective_rank",
+        &[
+            atlas_formula::Value::Matrix {
+                rows: 2,
+                cols: 2,
+                data: request.matrix.clone(),
+            },
+            atlas_formula::Value::Scalar(request.entropy_floor),
+        ],
+    )
+    .expect("公式 effective_rank 必须可求值");
+    assert!(
+        (reported - library).abs() < 1e-12,
+        "生产读数 {reported} 与公式库直算 {library} 不一致"
+    );
+    let bindings = crate::spectrum::formula_bindings();
+    assert_eq!(
+        bindings["formula_bindings"]["effective_rank"],
+        "effective_rank"
+    );
+}
+
+/// 契约四：公式域外失败必须具名，不能退化成「零读数」或空 reason。
+///
+/// 零矩阵让归一化概率未定义（`0/0`），公式层报错；生产路径把失败原文写进
+/// `reason`，`value` 保持 `None`（不补 0、不把失败说成 undefined-for-empty）。
+#[test]
+fn effective_rank_zero_spectrum_failure_is_attributed_to_the_formula() {
+    let out = analyze_spectrum(&req(vec![0.0; 4], 2, 2)).unwrap();
+    let metric = out
+        .metrics
+        .iter()
+        .find(|m| m.name == "effective_rank")
+        .unwrap();
+    assert_eq!(metric.value, None);
+    let reason = metric.reason.as_deref().unwrap_or("");
+    assert!(
+        reason.contains("formula_effective_rank"),
+        "缺失原因必须点名公式，得到 {reason:?}"
+    );
+}
+
+// ---------------------------------------------------------------------------
+// `matrix_entropy` 公式委派契约
+// ---------------------------------------------------------------------------
+//
+// `matrix_entropy` 与 `effective_rank` 共用同一条内层式子 `-Σ p·log(clamp(p, floor, 1))`，
+// 外层只差 `exp`。判别点因此是三条：
+// (1) 生产读数与 `atlas_compute::eval_finite_scalar("matrix_entropy", …)` **逐位**相等；
+// (2) sub-floor 分量上 `effective_rank == exp(matrix_entropy)` 逐位成立；
+// (3) 旧手写算术（把 floor 也当权重：q = max(p, floor) 的 q·log q）在同一谱上给出不同位型，
+//     用 `assert_ne!` 钉住生产路径不是手写同式。
+
+/// 合约一：生产读数与公式库直算**逐位**相等（不是近似相等）。
+///
+/// `diag(1, 1e-16)`：归一谱的第二分量 1e-16 落在 `floor = 1e-15` 以下。
+#[test]
+fn matrix_entropy_reading_is_bitwise_equal_to_the_library_value() {
+    let request = req(vec![1.0, 0.0, 0.0, 1e-16], 2, 2);
+    let out = analyze_spectrum(&request).unwrap();
+    let metric = out.metrics.iter().find(|m| m.name == "matrix_entropy").unwrap();
+    assert_eq!(metric.unit, "nat");
+    let reported = metric.value.unwrap();
+    let library = atlas_compute::eval_finite_scalar(
+        "matrix_entropy",
+        &[
+            atlas_formula::Value::Matrix {
+                rows: 2,
+                cols: 2,
+                data: request.matrix.clone(),
+            },
+            atlas_formula::Value::Scalar(request.entropy_floor),
+        ],
+    )
+    .expect("公式 matrix_entropy 必须可求值");
+    assert_eq!(
+        reported.to_bits(),
+        library.to_bits(),
+        "生产读数 {reported:?} 与公式库直算 {library:?} 的位型不同"
+    );
+    let bindings = crate::spectrum::formula_bindings();
+    assert_eq!(bindings["formula_bindings"]["matrix_entropy"], "matrix_entropy");
+}
+
+/// 合约二（本批核心判据）：sub-floor 分量上 `effective_rank == exp(matrix_entropy)`。
+///
+/// `diag(1, 1e-16)` 的归一谱是 [1.0, 1e-16]，第二分量低于 `floor = 1e-15`：公式口径把
+/// `log` 的域钳到 floor、权重仍取真概率，两条登记行因此共用同一个内层和，外层只差 `exp`。
+/// 把 floor 也当权重的手写同式（q·log q）在这里给出 ≈3.45e-14 的伪熵，`exp` 后与
+/// `effective_rank` 差 ≈3.45e-14，不是同一个数。
+#[test]
+fn effective_rank_equals_exp_of_matrix_entropy_on_a_sub_floor_component() {
+    let out = analyze_spectrum(&req(vec![1.0, 0.0, 0.0, 1e-16], 2, 2)).unwrap();
+    let erank = out.metrics.iter().find(|m| m.name == "effective_rank").unwrap().value.unwrap();
+    let entropy = out.metrics.iter().find(|m| m.name == "matrix_entropy").unwrap().value.unwrap();
+    assert_eq!(
+        erank.to_bits(),
+        entropy.exp().to_bits(),
+        "effective_rank {erank:?} 必须逐位等于 exp(matrix_entropy) {:?}",
+        entropy.exp()
+    );
+}
+
+/// 合约三：多个 sub-floor 分量（k_sub = 3）上同一条恒等式仍逐位成立。
+///
+/// `diag(1, 1e-17, 1e-17, 1e-17)`：三个分量都低于 `floor = 1e-15`，每个按真概率
+/// `1e-17 × log(1e-15)` 贡献，内层和是 3 × 3.45e-16 量级；两条登记行必须同时看见它。
+#[test]
+fn effective_rank_equals_exp_of_matrix_entropy_with_several_sub_floor_components() {
+    let out = analyze_spectrum(&req(
+        vec![
+            1.0, 0.0, 0.0, 0.0,
+            0.0, 1e-17, 0.0, 0.0,
+            0.0, 0.0, 1e-17, 0.0,
+            0.0, 0.0, 0.0, 1e-17,
+        ],
+        4,
+        4,
+    ))
+    .unwrap();
+    let erank = out.metrics.iter().find(|m| m.name == "effective_rank").unwrap().value.unwrap();
+    let entropy = out.metrics.iter().find(|m| m.name == "matrix_entropy").unwrap().value.unwrap();
+    let reference = 0.0 - 3.0 * 1e-17 * (1e-15f64).ln();
+    assert!(
+        (entropy - reference).abs() < 1e-29,
+        "内层和必须是真概率 × log(clamp(...))（{reference:?}），得到 {entropy:?}"
+    );
+    assert_eq!(
+        erank.to_bits(),
+        entropy.exp().to_bits(),
+        "effective_rank {erank:?} 必须逐位等于 exp(matrix_entropy) {:?}",
+        entropy.exp()
+    );
+}
+
+/// 合约四（负向）：旧手写算术（`q = max(p, floor)` 连权重一起钳）的位型与生产读数不同。
+///
+/// 这条不靠「数值差不多」：它按位比较，手写同式复辟即红。
+#[test]
+fn matrix_entropy_is_not_the_hand_written_clamped_weight_form() {
+    let request = req(vec![1.0, 0.0, 0.0, 1e-16], 2, 2);
+    let out = analyze_spectrum(&request).unwrap();
+    let reading = out.metrics.iter().find(|m| m.name == "matrix_entropy").unwrap().value.unwrap();
+    let sum: f64 = out.singular_values.iter().sum();
+    let handwritten: f64 = out
+        .singular_values
+        .iter()
+        .map(|x| {
+            let q = (x / sum).max(request.entropy_floor);
+            -q.ln() * q
+        })
+        .sum();
+    assert_ne!(
+        reading.to_bits(),
+        handwritten.to_bits(),
+        "生产读数与手写 q·log q 同式位型相同：{reading:?} / {handwritten:?}"
+    );
+    assert_ne!(
+        reading.exp().to_bits(),
+        handwritten.exp().to_bits(),
+        "exp 之后两者仍必须不同：{reading:?} / {handwritten:?}"
+    );
+}
+
+/// 合约五：H = 0 的读数只有 `+0.0` 一种字节形态。
+///
+/// 1×1 矩阵的归一谱是 [1.0]；公式按 `0.0 - Σ` 归一，一元负号写法会给出 `-0.0`。
+#[test]
+fn matrix_entropy_of_a_single_component_is_positive_zero() {
+    let out = analyze_spectrum(&req(vec![2.5], 1, 1)).unwrap();
+    let metric = out.metrics.iter().find(|m| m.name == "matrix_entropy").unwrap();
+    let value = metric.value.unwrap();
+    assert_eq!(value.to_bits(), 0, "H = 0 的读数必须是 +0.0，得到 {value:?}");
+    assert_eq!(metric.status, "ready");
+}
+
+/// 合约六：零能量谱让归一化概率未定义，公式层点名失败；`value` 保持 `None`，
+/// 不折成 0，也不被「empty or zero-energy spectrum」的默认文案顶替。
+#[test]
+fn matrix_entropy_zero_spectrum_failure_is_attributed_to_the_formula() {
+    let out = analyze_spectrum(&req(vec![0.0; 4], 2, 2)).unwrap();
+    let metric = out.metrics.iter().find(|m| m.name == "matrix_entropy").unwrap();
+    assert_eq!(metric.value, None);
+    assert_eq!(metric.status, "undetermined");
+    let reason = metric.reason.as_deref().unwrap_or("");
+    assert!(
+        reason.contains("formula_matrix_entropy"),
+        "缺失原因必须点名公式，得到 {reason:?}"
+    );
+}

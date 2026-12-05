@@ -173,6 +173,7 @@
   "description": "Optional outputs from merge analysis; unavailable computations remain absent.",
   "properties": {
     "dare": {
+      "description": "每个丢弃概率下的 DARE 读数序列。",
       "items": {
         "$ref": "#/definitions/MergeResult"
       },
@@ -182,6 +183,7 @@
       ]
     },
     "error": {
+      "description": "非 ready 时的原因。",
       "type": [
         "string",
         "null"
@@ -195,12 +197,19 @@
         {
           "type": "null"
         }
-      ]
+      ],
+      "description": "任务向量指标（范数、余弦等）。"
     },
     "status": {
-      "$ref": "#/definitions/MergeStatus"
+      "allOf": [
+        {
+          "$ref": "#/definitions/MergeStatus"
+        }
+      ],
+      "description": "整体状态词；空输入、全丢弃、零范数等终态由它区分。"
     },
     "task_vectors": {
+      "description": "逐任务的向量读数；该段缺失表示没算出。",
       "items": {
         "$ref": "#/definitions/TaskVector"
       },
@@ -217,7 +226,8 @@
         {
           "type": "null"
         }
-      ]
+      ],
+      "description": "TIES 合并的读数。"
     },
     "weighted_soup": {
       "anyOf": [
@@ -227,7 +237,8 @@
         {
           "type": "null"
         }
-      ]
+      ],
+      "description": "加权平均合并的读数。"
     }
   },
   "required": [

@@ -2,12 +2,14 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "definitions": {
     "ModelRef": {
+      "description": "Content-addressed pointer to one stored model manifest.",
       "properties": {
         "digest": {
           "description": "Digest of the model manifest in the task's content-addressed store.",
           "type": "string"
         },
         "schema": {
+          "description": "Contract identifier; a reference resolves only when this carries the model reference schema.",
           "type": "string"
         }
       },
@@ -18,25 +20,36 @@
       "type": "object"
     }
   },
+  "description": "Receipt of an imported safetensors file: the stored version, its format, digest and byte size.",
   "properties": {
     "bytes": {
+      "description": "Size of the imported file in bytes.",
       "format": "uint",
       "minimum": 0.0,
       "type": "integer"
     },
     "digest": {
+      "description": "Content digest of the imported file bytes.",
       "type": "string"
     },
     "format": {
+      "description": "Container format tag of the imported file.",
       "type": "string"
     },
     "model": {
-      "$ref": "#/definitions/ModelRef"
+      "allOf": [
+        {
+          "$ref": "#/definitions/ModelRef"
+        }
+      ],
+      "description": "Stored model version produced by the import."
     },
     "path": {
+      "description": "Path the source file was read from.",
       "type": "string"
     },
     "schema": {
+      "description": "Contract identifier; the artifact schema.",
       "type": "string"
     }
   },

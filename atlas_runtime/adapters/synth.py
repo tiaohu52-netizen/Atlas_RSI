@@ -5,7 +5,7 @@ import os
 from typing import Optional
 
 from ..declaration import declare
-from .base import Loaded, ModelAdapter, RowSource
+from .base import EXECUTION_READY, Loaded, ModelAdapter, RowSource, execution_declaration
 
 
 class SynthAdapter(ModelAdapter):
@@ -14,6 +14,7 @@ class SynthAdapter(ModelAdapter):
     summary = "合成稠密/MoE/复制机制夹具（CPU、零下载）"
     synthetic = True
     capabilities = ("readout",)
+    execution = execution_declaration(EXECUTION_READY, surface=["forward", "logits"])
 
     @staticmethod
     def _factories():
@@ -34,6 +35,7 @@ class SynthAdapter(ModelAdapter):
         man = declare(model, name="synth-%s" % kind, extra={"spec": spec, "device": device,
                                                             "adapter": self.name,
                                                             "synthetic": True})
+        man["execution"] = self.execution_for_load(device=device)
         attachment = self.attachment(model, man)
         return Loaded(model=model, manifest=man,
                       meta={"name": "synth-%s" % kind, "spec": spec, "device": device},

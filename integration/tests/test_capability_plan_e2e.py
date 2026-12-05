@@ -620,6 +620,8 @@ def test_capability_run_all_discovery_targets(tmp_path):
         "atlas.capability_contract/1",
         "atlas.capability_explanation/1",
         "atlas.capability_route/1",
+        # web.panels 没有输入：注册 atlas.web_panels/1 之后它就是可达目标。
+        "atlas.web_panels/1",
         "atlas.weight_spectrum/1",
         "atlas.lowrank_bound/1",
         "atlas.randnla_bound/1",
@@ -654,9 +656,10 @@ def test_capability_run_all_discovery_targets(tmp_path):
             run.stdout, run.stderr))
     result = json.loads(run_path.read_text(encoding="utf-8"))
     assert result["complete"] is True
-    assert len(result["roots"]) == 8
+    # web.panels 没有输入：注册 atlas.web_panels/1 之后可达目标从 8 个变成 9 个。
+    assert len(result["roots"]) == 9
     assert set(result["root_schemas"].values()) == targets
-    assert result["evaluations"] == 8
+    assert result["evaluations"] == 9
     assert all(step["status"] == "ready" for step in result["steps"].values())
 
     conflict = subprocess.run(

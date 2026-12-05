@@ -35,8 +35,14 @@ from typing import Any, Dict, List
 from worker_inputs import optional_int, reject_unsupported_primitives
 from worker_protocol import digest_json, now
 
+operation_description = "在显式 opt_in 的 L4 面上采集目标模块的梯度向量或 Hessian 向量积载荷。"
+operation_when_not = "必须显式 opt_in=true 才会跑；模块路径必须是 named_modules 里的 exact 路径，缺模块只记 Missing、没参与前向的模块记 GradientNotExecuted，都不补零；它也不在 no_grad 面上跑。"
+
 operation_effect = "mutate"  # The implementation enables requires_grad on resident parameters and writes evidence.
 operation_required = ["opt_in", "model", "modules", "evidence_path"]
+operation_goals = [
+   "采集模块梯度向量或 Hessian 向量积", "梯度与 HVP 载荷采集", "collect module gradient vectors or Hessian vector payloads",
+   "L4 gradient collection with explicit opt in", "梯度与 HVP 载荷"]
 operation_port_gap = "Gradient and Hessian-vector payloads are written per module and microbatch with separate evidence rows."
 
 #: 模式词表：两个模式不是「算子名表」，是本 op 自己的 API 选择面
@@ -166,7 +172,7 @@ def _write_vector_payload(handle, module_name: str, label: str, reading: List[fl
     vector = np.asarray(reading, dtype=np.float64)
     cast = vector.astype(np.float32 if vector_dtype == "float32" else np.float64)
     digest = "sha256:" + hashlib.sha256(cast.tobytes()).hexdigest()
-    payload_path = str(output.parent / (digest.split(":", 1)[-1][:16] + ".grad.bin"))
+    payload_path = str(output.parent / (digest.split(":", 1)[-1] + ".grad.bin"))
     cast.tofile(payload_path)
     # sidecar 字段名与 capture artifact 的 sidecar 同纪律（dtype/shape/digest/payload_path），
     # 让 measurement export 的解码边对两类载荷同一套判据。

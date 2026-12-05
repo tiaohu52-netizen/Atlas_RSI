@@ -524,6 +524,37 @@
       ],
       "type": "object"
     },
+    "PlaceboPlant": {
+      "description": "安慰剂轴在基质里的种植声明（构造期产物，不是读数）。",
+      "properties": {
+        "axis": {
+          "description": "安慰剂轴名称。",
+          "type": "string"
+        },
+        "injection": {
+          "description": "注入点位点标识。",
+          "type": "string"
+        },
+        "kind": {
+          "description": "轴类别：structural_zero / weight_zero / resolution_bounded。",
+          "type": "string"
+        },
+        "weight": {
+          "description": "注入点权重：structural_zero 不接线（`None`）；weight_zero 为零； resolution_bounded 为有限非零。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "axis",
+        "injection",
+        "kind"
+      ],
+      "type": "object"
+    },
     "ProjectionConfig": {
       "description": "两条轨迹提案器共用的投影与 SFT 配置。",
       "properties": {
@@ -820,7 +851,7 @@
           "type": "integer"
         },
         "difficulty": {
-          "description": "虚构模型的难度旋钮（透传 [`generate_family_kinds`]）。",
+          "description": "虚构模型的难度旋钮（透传 [`generate_family_kinds`](crate::rsi::tasks::generate_family_kinds)）。",
           "format": "uint32",
           "minimum": 0.0,
           "type": "integer"
@@ -848,6 +879,13 @@
           "default": "median_upper",
           "description": "`median_eigen` 的排序口径；历史缺省为 `median_upper`，不再靠排除偶数宽度回避定义。",
           "type": "string"
+        },
+        "placebo_plants": {
+          "description": "种植的安慰剂轴（构造期声明的注入点与权重）；空 = 没有安慰剂种植。",
+          "items": {
+            "$ref": "#/definitions/PlaceboPlant"
+          },
+          "type": "array"
         },
         "ridge_lambda": {
           "description": "岭回归正则系数（随机基座载体）。",

@@ -1,8 +1,14 @@
 """Execute a goal-led investigation in a dedicated Atlas Worker."""
 import time
 
+operation_description = "在专用 Atlas Worker 里执行一次目标驱动的研究。"
+operation_when_not = "它按预算自主跑多轮；只要一次读数时用 measure。"
+
 operation_effect = "mutate"
 operation_required = ["study", "id", "goal"]
+operation_goals = [
+   "在专用 worker 里执行目标导向的模型调查", "多轮模型研究", "execute a goal led model investigation in a dedicated worker",
+   "multi round model research report", "目标导向模型调查"]
 operation_port_gap = "The dedicated model investigation returns a multi-round report in done.research."
 
 

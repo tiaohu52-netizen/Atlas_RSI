@@ -708,8 +708,7 @@ fn run_with_backend(
     let adopted = merged
         .meta
         .get("adopted_outputs")
-        .and_then(|value| value.as_u64())
-        .unwrap_or(0);
+        .and_then(|value| value.as_u64());
     eprintln!(
         "[backend] {} 执行完成（exit={}，{} ms，外部补上 {} 条输出{}）",
         backend_id,
@@ -717,7 +716,7 @@ fn run_with_backend(
             .map(|code| code.to_string())
             .unwrap_or_else(|| "-".to_string()),
         run.elapsed_ms,
-        adopted,
+        adopted.map_or_else(|| "未知（缺失）".to_string(), |count| count.to_string()),
         if run.cache_hit { "，cache hit" } else { "" }
     );
     Ok(merged)

@@ -79,16 +79,20 @@ def _registry():
 
 @lru_cache()
 def _validator(kind: str):
-    if not HAVE_JSONSCHEMA:
-        return None
+    """缓存的是**校验器对象**；可用性判定不在这里（见 validate）。
+
+    把「jsonschema 装没装」一起缓存下来，会让一次降级永久钉死：进程里只要有一次在
+    降级态下问过某个 kind，那个 kind 就永远返回「未执行」，即使可用性已经恢复。
+    可用性因此在每次 validate 调用时重新判定，缓存只留校验器对象本身。
+    """
     return Draft202012Validator(load_schema(kind))
 
 
 def validate(kind: str, doc: Any) -> List[str]:
     """按 schema 校验一份产物 ⇒ 问题列表（空 = 过）。"""
-    v = _validator(kind)
-    if v is None:
+    if not HAVE_JSONSCHEMA:
         return ["validator-unavailable: jsonschema 未安装，schema 层未执行"]
+    v = _validator(kind)
     errs = []
     for e in sorted(v.iter_errors(doc), key=lambda x: list(x.absolute_path)):
         path = "/".join(str(p) for p in e.absolute_path) or "(根)"
@@ -111,8 +115,7 @@ def load_root_schema(kind: str) -> Dict[str, Any]:
 
 @lru_cache()
 def _root_validator(kind: str):
-    if not HAVE_JSONSCHEMA:
-        return None
+    """缓存的是**校验器对象**；可用性判定不在这里（见 validate_root）。"""
     return Draft202012Validator(load_root_schema(kind))
 
 
@@ -120,9 +123,9 @@ def validate_root(kind: str, doc: Any) -> List[str]:
     """Validate a Rust-owned component contract snapshot."""
     if kind not in RUNTIME_KINDS:
         raise KeyError("未知 root schema 类型 %r" % (kind,))
-    validator = _root_validator(kind)
-    if validator is None:
+    if not HAVE_JSONSCHEMA:
         return ["validator-unavailable: jsonschema 未安装，root schema 层未执行"]
+    validator = _root_validator(kind)
     return [e.message for e in sorted(validator.iter_errors(doc), key=lambda x: list(x.absolute_path))]
 
 

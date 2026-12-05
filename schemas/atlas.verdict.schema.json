@@ -122,16 +122,18 @@
           "type": "object"
         },
         "value": {
-          "description": "数值；口径不全时只是结构层下界。",
+          "description": "数值；口径不全时只是结构层下界。**未测时缺省**（不是 0.0）。",
           "format": "double",
-          "type": "number"
+          "type": [
+            "number",
+            "null"
+          ]
         }
       },
       "required": [
         "basis",
         "covered_roles",
-        "gaps",
-        "value"
+        "gaps"
       ],
       "type": "object"
     },

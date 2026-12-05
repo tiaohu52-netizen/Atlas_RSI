@@ -15,7 +15,7 @@ module = importlib.util.spec_from_file_location(
 )
 example = importlib.util.module_from_spec(module)
 module.loader.exec_module(example)
-BIN = Path(os.environ.get("ATLAS_BIN") or ROOT / "target/debug/atlas.exe")
+BIN = Path(os.environ.get("ATLAS_BIN") or ROOT / "target/debug" / ("atlas.exe" if os.name == "nt" else "atlas"))
 
 
 def fixture():

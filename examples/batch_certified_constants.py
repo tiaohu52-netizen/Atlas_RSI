@@ -27,13 +27,21 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from examples.exact_graph import (Capture, capture_symbolic, dag_support, evaluate_float,
                                   isolate_plane_root_hybrid, margin_support_analysis)
 
+def _atlas_work() -> Path:
+    value = os.environ.get("ATLAS_WORK")
+    if not value:
+        raise RuntimeError("ATLAS_WORK must point at the workspace artifact directory")
+    return Path(value)
+
+WORK = _atlas_work()
+
 PANEL = [
     [3, 11, 5, 29], [5, 2, 9, 7], [17, 1, 23, 4], [0, 1, 2, 3],
     [0, 0, 0, 0], [15, 15, 15, 15], [1, 2, 4, 8], [31, 30, 29, 28],
 ]
 SHADOW = [Fraction(1, 3), Fraction(1, 7), Fraction(5, 11), Fraction(2, 5)]
-ARTIFACT = "work/graded-architectures-20261125/models/graded.artifact"
-OUT = Path("work/panopticon-20261125/certified-constants.jsonl")
+ARTIFACT = str(WORK / "graded-architectures-20261125" / "models" / "graded.artifact")
+OUT = WORK / "panopticon-20261125" / "certified-constants.jsonl"
 
 
 def scan_crossings(cap, tokens, shadow):

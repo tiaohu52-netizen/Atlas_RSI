@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 
 from .cooperative_lineage import digest
-from .state_control import actions
+from .state_control import prescriptions
 
 
 def validated_data(ref):
@@ -20,11 +20,18 @@ def validated_data(ref):
     return path
 
 
-def leaves(policy,names,x):
+def leaves(policy,names,x,scope="leaf analysis"):
     """Give different branches different identities even when they prescribe the same dose."""
     if policy.get("support"):
         raise ValueError("leaf analysis requires the support gate to be included in the submitted tree")
-    level=actions(policy,names,x)
+    result=prescriptions(policy,names,x)
+    if result["undefined"].any():
+        # A row without a dose has no leaf identity: the gap is an edge, not a low branch.
+        raise ValueError("undetermined direction reading: %d of %d rows have no defined dose and no leaf in "
+                         "the %s, because the direction geometry did not resolve (%s)"
+                         % (int(np.count_nonzero(result["undefined"])),len(x),scope,
+                            result["undetermined"]["reason"]))
+    level=result["amplitude"]
     labels=np.empty(len(x),dtype=object)
     def walk(node,ix,path):
         if "action" in node:
@@ -56,7 +63,8 @@ def profile(req, *, outcomes):
     first,second=req["contrast"]
     if first["amplitudes"]!=alphas or second["amplitudes"]!=alphas:
         raise ValueError("requested policy dose grid differs from measurements")
-    la,aa=leaves(first,names,x); lb,ab=leaves(second,names,x)
+    la,aa=leaves(first,names,x,"material reversal profile")
+    lb,ab=leaves(second,names,x,"material reversal profile")
     arm={a:j for j,a in enumerate(alphas)}
     if outcomes:
         iy=np.arange(len(x))

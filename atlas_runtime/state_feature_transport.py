@@ -2,6 +2,7 @@
 import numpy as np
 
 from .cooperative_lineage import digest
+from .state_observations import DIRECTION_FEATURE,DIRECTION_UNDETERMINED,DIRECTION_UNDETERMINED_REASON,undetermined_direction
 
 
 def transform(mapping,names,values):
@@ -11,11 +12,14 @@ def transform(mapping,names,values):
         raise ValueError("supply a matrix with one finite column per distinct feature")
     if set(names)!=set(mapping["columns"]):
         raise ValueError("feature mapping is missing a column or names a different observation surface")
+    undetermined=undetermined_direction(x,names)
     out=x.astype(np.float64,copy=True)
     for i,name in enumerate(names):
         rule=mapping["columns"][name]
         if rule["status"]=="target_constant":
             # No target ranks are observed, so there is no identified scaling on this coordinate.
+            if name==DIRECTION_FEATURE and rule.get("observed_value")==DIRECTION_UNDETERMINED:
+                raise ValueError("the direction scale was identified from an undetermined reading; there is no map")
             continue
         if rule["status"]!="rank_map":
             raise ValueError("unknown feature mapping method")
@@ -23,7 +27,15 @@ def transform(mapping,names,values):
         if (len(tx)<2 or len(tx)!=len(sy) or not np.isfinite(tx).all() or not np.isfinite(sy).all()
                 or not (np.diff(tx)>0).all() or not (np.diff(sy)>=0).all()):
             raise ValueError("quantile map requires finite monotone knots")
-        out[:,i]=np.interp(x[:,i],tx,sy)
+        if name==DIRECTION_FEATURE:
+            # The named state travels with the reading: an undetermined direction has no scale to map.
+            if np.any(tx==DIRECTION_UNDETERMINED):
+                raise ValueError("the direction scale was fitted on an undetermined reading; there is no map")
+            judged=~undetermined["mask"]
+            out[judged,i]=np.interp(x[judged,i],tx,sy)
+            out[~judged,i]=DIRECTION_UNDETERMINED
+        else:
+            out[:,i]=np.interp(x[:,i],tx,sy)
     return out
 
 
@@ -41,19 +53,33 @@ def calibrate(source,target,knots):
     if (x.shape!=y.shape or x.ndim!=2 or x.shape[1]!=len(names) or not 0<n<len(x) or
             not np.isfinite(y).all() or not np.isfinite(x).all()):
         raise ValueError("require finite aligned anchor matrices and an independent holdout")
+    # A direction reading that is a named state has no scale to fit. It leaves the direction map
+    # and is counted, so the map states the readings it was identified from.
+    unusable=undetermined_direction(y,names)["mask"]|undetermined_direction(x,names)["mask"]
     probabilities=np.linspace(0,1,knots)
     columns={}
     diagnostics={}
+    excluded={}
     for j,name in enumerate(names):
-        tx=np.quantile(x[:n,j],probabilities)
+        if name==DIRECTION_FEATURE:
+            fit_rows=~unusable[:n];hold_rows=~unusable[n:]
+            if not fit_rows.any():
+                raise ValueError("the direction scale has no determined reading in the fit split; there is no map")
+            excluded[name]=dict(fit=int(np.count_nonzero(~fit_rows)),
+                                holdout=int(np.count_nonzero(~hold_rows)))
+        else:
+            fit_rows=np.ones(n,dtype=bool);hold_rows=np.ones(len(x)-n,dtype=bool)
+        tx=np.quantile(x[:n,j][fit_rows],probabilities)
         distinct,first,counts=np.unique(tx,return_index=True,return_counts=True)
         if len(distinct)==1:
             columns[name]={"status":"target_constant","observed_value":float(distinct[0])}
         else:
             # Repeated empirical quantiles have uncertain ranks; use the midpoint of that rank interval.
             ranks=(probabilities[first]+probabilities[first+counts-1])*.5
-            sy=np.quantile(y[:n,j],ranks)
+            sy=np.quantile(y[:n,j][fit_rows],ranks)
             columns[name]=dict(status="rank_map",target_knots=distinct.tolist(),source_knots=sy.tolist())
+        if name in excluded:
+            columns[name]["undetermined_excluded"]=excluded[name]["fit"]
     mapping=dict(columns=columns,source_parent=source["parent_sha256"],source_edit=source["edit_sha256"],
                  target_parent=target["parent_sha256"],target_edit=target["edit_sha256"],anchor_sha256=source["anchor_sha256"],
                  fit_count=n,requested_knots=knots,interpolation="linear, clamp beyond fit endpoints; tied quantiles use midrank; unidentified constant target passes through")
@@ -62,13 +88,24 @@ def calibrate(source,target,knots):
     mapping["target_observation_profile"]={k:target[k] for k in profile_keys if k in target}
     mapped=transform(mapping,names,x[n:])
     for j,name in enumerate(names):
-        a,b,c=x[n:,j],y[n:,j],mapped[:,j]
+        if name in excluded:
+            fit_rows=~unusable[:n];hold_rows=~unusable[n:]
+        else:
+            fit_rows=np.ones(n,dtype=bool);hold_rows=np.ones(len(x)-n,dtype=bool)
+        a,b,c=x[n:,j][hold_rows],y[n:,j][hold_rows],mapped[:,j][hold_rows]
         old=float(np.sqrt(np.mean((a-b)**2)))
         new=float(np.sqrt(np.mean((c-b)**2)))
         corr=float(np.corrcoef(a,b)[0,1]) if np.std(a)>0 and np.std(b)>0 else None
-        diagnostics[name]=dict(raw_rmse=old,mapped_rmse=new,improved=new<old,
-            paired_context_correlation=corr,target_holdout_outside_fit=int(((a<x[:n,j].min())|(a>x[:n,j].max())).sum()))
-    return dict(mapping=mapping,holdout=diagnostics,holdout_anchors=len(x)-n,map_sha256=digest(mapping))
+        entry=dict(raw_rmse=old,mapped_rmse=new,improved=new<old,paired_context_correlation=corr,
+            target_holdout_outside_fit=int(((a<x[:n,j][fit_rows].min())|(a>x[:n,j][fit_rows].max())).sum()))
+        if name in excluded:
+            entry["undetermined_excluded"]=excluded[name]["holdout"]
+        diagnostics[name]=entry
+    return dict(mapping=mapping,holdout=diagnostics,holdout_anchors=len(x)-n,map_sha256=digest(mapping),
+                undetermined=dict(feature=DIRECTION_FEATURE,marker=DIRECTION_UNDETERMINED,
+                                  fit_excluded=excluded.get(DIRECTION_FEATURE,{}).get("fit",0),
+                                  holdout_excluded=excluded.get(DIRECTION_FEATURE,{}).get("holdout",0),
+                                  reason=DIRECTION_UNDETERMINED_REASON))
 
 
 def observe(loaded,req,device):

@@ -1,7 +1,7 @@
 """Independent audit of the recursive (Lipschitz-envelope) study against exhaustive ground truth.
 
 Run from the repository root:
-    python -m examples.audit_recursive_envelope work/experimental-architectures-20261125
+    python -m examples.audit_recursive_envelope "$ATLAS_WORK/experimental-architectures-20261125"
 Question answered: the recursion fitted an envelope with 59 of 256 cube vertices and reported
 `audit_points: []`, so its extrapolation to the other 197 vertices was never checked. The sibling case
 `architecture` measured all 256 vertices, and its fitted model reproduces the TorchScript source to 1e-14,

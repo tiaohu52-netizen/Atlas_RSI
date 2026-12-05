@@ -5,12 +5,41 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
+use atlas_formula::Value;
+use serde_json::json;
+
 use crate::schema::{
     CompareVerdict, LayerJs, LayerMetrics, MetricsSource, ReportStatus, RouteCompare,
     RouteLayerInput, RouteReport, RouteSnapshot, SkippedLayer, SCHEMA_COMPARE, SCHEMA_LAYER,
     SCHEMA_REPORT, SCHEMA_SNAPSHOT,
 };
 use crate::RouteError;
+
+/// 公共执行切片：公式 id → 有限标量读数。
+///
+/// 未登记 / 载荷不合约 / 读数非有限都以 NaN 传播，不折成数字：调用方见到 NaN 就知道
+/// 这一读数不可用，不会被一个看似合理的 0 骗过去。
+fn formula_scalar(name: &str, args: &[Value]) -> f64 {
+    match atlas_compute::eval_finite_scalar(name, args) {
+        Ok(value) => value,
+        Err(_) => f64::NAN,
+    }
+}
+
+/// 计数型读数：公式返回的 `count` 必须是非负整数。
+///
+/// 不四舍五入、不截断：带小数的计数说明绑定口径错了，这里具名失败而不是把 2.7
+/// 说成 2。
+fn formula_count(name: &str, args: &[Value]) -> Result<usize, RouteError> {
+    let value = formula_scalar(name, args);
+    if !value.is_finite() || value < 0.0 || value.fract() != 0.0 {
+        return Err(RouteError::FormulaFailure {
+            formula: name.to_string(),
+            reason: format!("count 读数不是非负整数：{value}"),
+        });
+    }
+    Ok(value as usize)
+}
 
 fn validate_snapshot(snapshot: &RouteSnapshot) -> Result<(), RouteError> {
     if snapshot.schema != SCHEMA_SNAPSHOT {
@@ -60,14 +89,121 @@ fn normalize(values: &[f64], layer: u32, expected_len: Option<usize>) -> Result<
     Ok(values.iter().map(|value| value / total).collect())
 }
 
+/// 香农熵（nat）的定义只有一份：`crates/atlas-formula/formulas/model_math.atlas` 的
+/// `entropy(p, floor) = 0.0 - sum(p .* log(clamp(p, floor, 1.0)), vocab)`。
+///
+/// `floor` 取最小正次正规数 `2^-1074`：clamp 对任何正概率是恒等，零项按 `0 ln 0 = 0`
+/// 归零（公式在 H = 0 给规范正零）。`max(0.0)` 是本 crate 的调用方口径，保留。
 fn entropy_nats(p: &[f64]) -> f64 {
-    let mut h = 0.0;
-    for value in p {
-        if *value > 0.0 {
-            h -= value * value.ln();
-        }
+    // 公共执行切片：公式对非有限载荷报错；以 NaN 传播，不折成 0。
+    let value = formula_scalar(
+        "entropy",
+        &[Value::Vector(p.to_vec()), Value::Scalar(f64::from_bits(1))],
+    );
+    if value.is_nan() {
+        value
+    } else {
+        value.max(0.0)
     }
-    h.max(0.0)
+}
+
+/// 负载 CV 的生产口径：已登记的 `moe_load_cv_clamped`，不是无 clamp 的 `moe_load_cv`。
+///
+/// 公式定义只有一份：`crates/atlas-formula/formulas/moe.atlas` 的
+/// `moe_load_cv_clamped(shares, n_experts) = sqrt(max(n_experts·Σq² − 1.0, 0.0))`。
+/// 严格式 `moe_load_cv`（同文件）没有 clamp：完全均衡负载在浮点左 fold 下会给出
+/// `E·Σq² − 1 ∈ [−2.2e-16, −1.1e-16]`（实测 E=19/21/35/38/39/42/43/49），而求值器的
+/// `sqrt` 对负操作数直接报错（实数范围内无定义）——生产路径因此取 clamped 登记式，
+/// 本 crate 不是 `moe_load_cv` 的生产方。
+///
+/// `max(0.0)` 与 NaN 放行是本 crate 的调用方口径（与 `entropy_nats` 同一条 guard）：
+/// 求值失败以 NaN 传播，不折成 0。
+pub const LOAD_CV_FORMULA: &str = "moe_load_cv_clamped";
+
+#[cfg(test)]
+mod probe {
+    //! 契约测试探针：记录**确实经公式库求值**的次数；生产构建为空实现。
+    use std::cell::Cell;
+
+    thread_local! {
+        static LOAD_CV_EVAL_COUNT: Cell<usize> = const { Cell::new(0) };
+    }
+
+    /// 记录一次成功的公式求值。
+    pub(crate) fn record() {
+        LOAD_CV_EVAL_COUNT.with(|count| count.set(count.get() + 1));
+    }
+
+    /// 本线程累计的公式求值次数。
+    pub(crate) fn count() -> usize {
+        LOAD_CV_EVAL_COUNT.with(Cell::get)
+    }
+
+    /// 清零本线程的求值记录。
+    pub(crate) fn reset() {
+        LOAD_CV_EVAL_COUNT.with(|count| count.set(0));
+    }
+}
+
+#[cfg(not(test))]
+mod probe {
+    //! 生产构建不记录求值探针（零成本）。
+    /// 生产构建里没有可记录的求值探针。
+    pub(crate) fn record() {}
+}
+
+#[cfg(test)]
+/// 契约测试：本线程累计的公式求值次数。
+pub(crate) fn load_cv_eval_count() -> usize {
+    probe::count()
+}
+
+#[cfg(test)]
+/// 契约测试：清零本线程的公式求值记录。
+pub(crate) fn reset_load_cv_eval_count() {
+    probe::reset()
+}
+
+fn load_cv(p: &[f64], n_f: f64) -> f64 {
+    let value = formula_scalar(
+        LOAD_CV_FORMULA,
+        &[Value::Vector(p.to_vec()), Value::Scalar(n_f)],
+    );
+    if value.is_nan() {
+        // 公式对不可求值的载荷报错；以 NaN 传播，不折成 0（no_silent_fallback）。
+        return value;
+    }
+    // 探针只记成功的求值：契约测试锁「每层恰经公式库求值一次」。
+    probe::record();
+    value.max(0.0)
+}
+
+/// 逐量公式绑定（口径与 `atlas-moe` 的 provenance 相同）：
+/// 只记**实际经公共执行切片取值**的读数；域分支与未登记量不冒充绑定。
+pub fn provenance() -> serde_json::Value {
+    json!({
+        "evaluator": "atlas_formula",
+        "formulas": [
+            "entropy",
+            "moe_entropy_norm",
+            "moe_effective_experts",
+            "moe_dead_experts",
+            "moe_dead_fraction",
+            "moe_load_cv_clamped",
+            "moe_max_share",
+            "moe_min_share",
+        ],
+        "formula_bindings": {
+            "usage_entropy_nats": "entropy",
+            "usage_entropy_norm": "moe_entropy_norm",
+            "effective_experts": "moe_effective_experts",
+            "dead_experts": "moe_dead_experts",
+            "dead_fraction": "moe_dead_fraction",
+            "load_cv": "moe_load_cv_clamped",
+            "max_share": "moe_max_share",
+            "min_share": "moe_min_share",
+        },
+    })
 }
 
 fn layer_metrics(layer: &RouteLayerInput) -> Result<LayerMetrics, RouteError> {
@@ -94,18 +230,30 @@ fn layer_metrics(layer: &RouteLayerInput) -> Result<LayerMetrics, RouteError> {
     if let Some(usage) = &layer.usage {
         let p = normalize(usage, layer.layer, Some(n))?;
         let h = entropy_nats(&p);
-        let norm = if n > 1 { h / ln_e } else { 0.0 };
-        let dead = p.iter().filter(|value| **value == 0.0).count();
-        let sum_sq: f64 = p.iter().map(|value| value * value).sum();
-        let cv = (n_f * sum_sq - 1.0).max(0.0).sqrt();
-        let max = p.iter().copied().fold(f64::NEG_INFINITY, f64::max);
-        let min = p.iter().copied().fold(f64::INFINITY, f64::min);
+        let floor = Value::Scalar(f64::from_bits(1));
+        let shares = Value::Vector(p.clone());
+        // 定义域分支：E = 1 时 ln E = 0，`moe_entropy_norm` 的登记式在实数上无定义；
+        // crate 给精确 0（与摘要降级路径 `nats = norm·ln E` 的 0 口径一致）。
+        let norm = if n > 1 {
+            formula_scalar(
+                "moe_entropy_norm",
+                &[shares.clone(), Value::Scalar(n_f), floor.clone()],
+            )
+        } else {
+            0.0
+        };
+        let effective = formula_scalar("moe_effective_experts", &[shares.clone(), floor.clone()]);
+        let dead = formula_count("moe_dead_experts", &[shares.clone()])?;
+        let dead_fraction = formula_scalar("moe_dead_fraction", &[shares.clone()]);
+        let cv = load_cv(&p, n_f);
+        let max = formula_scalar("moe_max_share", &[shares.clone()]);
+        let min = formula_scalar("moe_min_share", &[shares]);
         metrics.source = MetricsSource::Histogram;
         metrics.usage_entropy_nats = Some(h);
         metrics.usage_entropy_norm = Some(norm.clamp(0.0, 1.0));
-        metrics.effective_experts = Some(h.exp());
+        metrics.effective_experts = Some(effective);
         metrics.dead_experts = Some(dead);
-        metrics.dead_fraction = Some(dead as f64 / n_f);
+        metrics.dead_fraction = Some(dead_fraction);
         metrics.load_cv = Some(cv);
         metrics.max_share = Some(max);
         metrics.min_share = Some(min);
@@ -194,6 +342,11 @@ fn layer_metrics(layer: &RouteLayerInput) -> Result<LayerMetrics, RouteError> {
         .push("usage_histogram".to_string());
     metrics.missing.push("usage_summary".to_string());
     Ok(metrics)
+}
+
+/// 求值入口（`evaluate_*` 命名契约）：assembly 的 invoke 臂直呼本函数。
+pub fn evaluate_report(snapshot: &RouteSnapshot) -> Result<RouteReport, RouteError> {
+    report(snapshot)
 }
 
 /// 计算整份快照的逐层度量与汇总。

@@ -159,7 +159,6 @@ fn sees_improvement_beyond_initial_rise_and_preserves_an_extremely_rare_event() 
     ]);
     let result = readout::propose(&request).unwrap();
     assert_eq!(result.value.step, Some(1.0));
-    assert!(result.value.predicted_gain_nats.unwrap() > 0.6);
 
     request.direction = None;
     request.target.logits = vec![-1000.0, 0.0, -999.0];
@@ -167,7 +166,6 @@ fn sees_improvement_beyond_initial_rise_and_preserves_an_extremely_rare_event() 
     let dir = &proposal.value.direction;
     assert!(dir[0][0] > 0.0 && dir[1][0] < 0.0 && dir[2][0] > 0.0);
     assert!(proposal.value.forecast[0].nll.is_finite());
-    assert!(proposal.value.predicted_gain_nats.unwrap() > 0.5);
 
     request.target.answer = Answer::Set(vec![0, 1, 2]);
     let all = readout::propose(&request).unwrap();

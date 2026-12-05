@@ -129,3 +129,48 @@ fn out_of_domain_facts_are_undetermined_not_fabricated() {
     assert_eq!(reading.exactness_degree, 0);
     assert_eq!(reading.spectral_error_bound, None);
 }
+
+/// 整数饱和记账是**显式不迁**：provenance 标 independent_reference，且库内登记行口径不同。
+#[test]
+fn exactness_degree_is_declared_not_formula_and_the_library_row_has_a_different_scope() {
+    let reading =
+        evaluate_quad(&serde_json::from_value(json!({"n": 3, "rho": 2.0})).unwrap()).unwrap();
+    assert_eq!(reading.provenance["source"].as_str(), Some("declared_inputs"));
+    let label = &reading.provenance["declared_not_formula"]["exactness_degree"];
+    assert_eq!(label["kind"].as_str(), Some("independent_reference"), "{label:?}");
+    assert_eq!(label["subkind"].as_str(), Some("integer_saturation"), "{label:?}");
+    assert!(
+        reading.provenance["formula_bindings"]
+            .get("exactness_degree")
+            .is_none(),
+        "整数饱和记账不得出现在 formula_bindings 里"
+    );
+
+    // 口径差：库内登记行是 scalar `2n−1`，无法表达 u32 饱和与 n=0 的既有约定。
+    let lib = library();
+    let formula_at_zero = match lib
+        .eval("quad_gauss_exactness", &[Value::Scalar(0.0)])
+        .unwrap()
+        .unwrap()
+    {
+        Value::Scalar(v) => v,
+        other => panic!("quad_gauss_exactness 应返回标量，得到 {other:?}"),
+    };
+    assert_eq!(formula_at_zero, -1.0, "公式在 n=0 给 −1");
+    assert_eq!(gauss_exactness_degree(0), 0, "crate 在 n=0 给 0（既有约定）");
+
+    // n = 2^31：scalar 2n−1 = 2^32−1，而 u32 饱和记账给 u32::MAX−1。
+    let n = 1u32 << 31;
+    let formula_at_saturation = match lib
+        .eval("quad_gauss_exactness", &[Value::Scalar(n as f64)])
+        .unwrap()
+        .unwrap()
+    {
+        Value::Scalar(v) => v,
+        other => panic!("quad_gauss_exactness 应返回标量，得到 {other:?}"),
+    };
+    assert_eq!(formula_at_saturation, 4294967295.0, "公式给 2^32−1");
+    assert_eq!(gauss_exactness_degree(n), u32::MAX - 1, "饱和记账给 u32::MAX−1");
+    assert_eq!(gauss_exactness_degree(u32::MAX), u32::MAX - 1);
+    assert_ne!(formula_at_saturation as u64, gauss_exactness_degree(n) as u64);
+}

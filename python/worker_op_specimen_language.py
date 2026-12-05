@@ -30,6 +30,9 @@ from worker_contracts import specimen_done
 from worker_protocol import schema_id
 
 _REPORT_SCHEMA = schema_id("specimen_operator_report")
+operation_description = "在多项式环与理想上算商环下的最小测量语言、Rabinowitsch 意义下的内在变量独立、k 路交互的参与者归因，并按 P0-P4 分层强制认识论结论。"
+operation_when_not = "只对虚构的多项式与布尔理想样本有效；预算超限回 SpecimenLanguageBudgetExceeded、跨层引用低层证据回 EpistemicLevelConfusion，都是失败闭的；Groebner 环的极限有限，变量一多就顶到上限。"
+
 operation_effect = "pure"
 operation_readout = False
 operation_ports = {"inputs": {}, "output": _REPORT_SCHEMA}

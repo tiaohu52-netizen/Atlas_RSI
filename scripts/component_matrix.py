@@ -10,12 +10,42 @@
         /tmp/catalog.json /tmp/rules.json /tmp/schemas.txt \
         work/component-contract-matrix.md "$(TZ=Asia/Shanghai date '+%Y-%m-%d %H:%M CST')" schemas
 
-矩阵里没有人工判断成分：每个格子都来自上面的输出。改代码后重跑即可。
+`availability`、端口、闸数、确定性/只读来自上面的输出；
+`callable` / `dispatchable` / `executable` / `observed` 四列是脚本写死的静态口径列，
+不是命令输出。改代码后重跑即可。
 """
 import json
 import sys
 from collections import defaultdict
 from pathlib import Path
+
+STATIC_STATUS_VALUES = {
+    "callable": "yes",
+    "dispatchable": "where contract exists",
+    "executable": "current operation path",
+    "observed": "separate evidence record",
+}
+STATIC_STATUS_NOTE = (
+    "`callable`、`dispatchable`、`executable`、`observed` 四列是**静态口径列**："
+    "值由本脚本固定写出，表示四个判定层级的口径，不是命令输出。"
+)
+
+
+def _bool_cell(op: dict, key: str) -> str:
+    value = op.get(key)
+    if value is True:
+        return "是"
+    if value is False:
+        return "否"
+    return "未声明"
+
+
+def _kind_of(schema: str):
+    head = schema.split("/", 1)[0]
+    if not head.startswith("atlas.") or "." not in head:
+        return None
+    return head.split(".", 1)[1]
+
 
 catalog = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8-sig"))
 rules = json.loads(Path(sys.argv[2]).read_text(encoding="utf-8-sig"))
@@ -41,8 +71,9 @@ A = L.append
 A("# 组件分工矩阵（实测生成）")
 A("")
 A("> **状态口径**：`callable` 表示统一入口可调用；`dispatchable` 表示存在可形成/接收的派发契约；`executable` 表示当前 operation 路径有实现；`observed` 只表示另有真实对象/真实模型运行证据。`availability=ready` 只覆盖调用/构造层，不自动升级为 `observed` 或 `real_evidence`。")
-A("> 本文是 **CLI 实测快照**：唯一事实源是下面三条 `atlas` 命令的输出，生成时间 %s。" % now)
-A("> **不要手改**：矩阵里没有人工判断成分，每个格子都是命令输出。改代码后重跑即可。")
+A("> **列来源**：`availability`、端口、闸数、确定性/只读由下面三条命令输出派生；`callable`、`dispatchable`、`executable`、`observed` 是静态口径列，不是命令输出。")
+A("> 本文是 **CLI 实测快照**：`availability`、端口、闸数、确定性/只读来自下面三条 `atlas` 命令的输出，生成时间 %s。" % now)
+A("> **不要手改**：除四个静态口径列外，矩阵每个格子都来自命令输出。改代码后重跑即可。")
 A("> 唯一来源命令：`atlas component catalog --out <f>`、`atlas check --list-rules --json`、`atlas schema --list`。")
 A("> 排版器是 `scripts/component_matrix.py`：它只把上面三条命令的输出排成表，")
 A("> 不是事实源（旧版只排版的那份已于 2026-11-05 归档到")
@@ -63,20 +94,31 @@ A("")
 A("## 2. 组件内部：每个 operation 的端口与状态")
 A("")
 A("端口只写 schema id，写法为 `名字: schema`；`availability` 直接取目录值，不做乐观解释。`闸` 列表示该输出 kind 是否已有 `atlas check` 规则可校验。")
+A(STATIC_STATUS_NOTE)
+A("")
 for c in components:
     A("")
     A("### `%s`" % c["id"])
     A("")
-    A("| operation | availability | callable | dispatchable | executable | observed | 确定性 | 只读 | 输入端口 | 输出端口 | 输出 kind 的闸 |")
+    A("| operation | availability | callable（静态口径） | dispatchable（静态口径） | executable（静态口径） | observed（静态口径） | 确定性 | 只读 | 输入端口 | 输出端口 | 输出 kind 的闸 |")
     A("|---|---|---|---|---|---|---|---|---|---|---|")
     for op in c["operations"]:
         ins = "、".join("`%s: %s`" % (p["name"], p["schema"]) for p in op["inputs"]) or "—"
         outs = "、".join("`%s: %s`" % (p["name"], p["schema"]) for p in [op["output"]])
-        kind = op["output"]["schema"].split("/")[0].split(".", 1)[1]
-        n = len(rule_by_kind.get(kind, []))
-        gate = "%d 条" % n if n else "无"
-        A("| `%s` | %s | yes | where contract exists | current operation path | separate evidence record | 是 | 是 | %s | %s | %s |"
-          % (op["id"], op["availability"], ins, outs, gate))
+        kind = _kind_of(op["output"]["schema"])
+        n = len(rule_by_kind.get(kind, [])) if kind else 0
+        if n:
+            gate = "%d 条" % n
+        elif kind is None:
+            gate = "—（非 atlas schema）"
+        else:
+            gate = "无"
+        A("| `%s` | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s |"
+          % (op["id"], op["availability"],
+             STATIC_STATUS_VALUES["callable"], STATIC_STATUS_VALUES["dispatchable"],
+             STATIC_STATUS_VALUES["executable"], STATIC_STATUS_VALUES["observed"],
+             _bool_cell(op, "deterministic"), _bool_cell(op, "read_only"),
+             ins, outs, gate))
 A("")
 A("## 3. 组件之间：谁生产、谁消费")
 A("")

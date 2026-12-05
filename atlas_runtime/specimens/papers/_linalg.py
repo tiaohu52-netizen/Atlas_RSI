@@ -10,6 +10,13 @@ import math
 from typing import List, Optional, Sequence, Tuple
 
 
+#: DEFINITION (not a fold): the scale of the zero matrix is zero.  The zero
+#: matrix has no entry of larger magnitude, so the maximum over an empty (or
+#: all-zero) entry set is *defined* to be zero here -- it is the scale of the
+#: zero operator, not an absent measurement.
+SCALE_OF_ZERO_MATRIX = 0.0
+
+
 def finite(raw: object, name: str) -> float:
     if isinstance(raw, bool) or not isinstance(raw, (int, float)):
         raise ValueError(f"{name} must be numeric")
@@ -83,7 +90,8 @@ def solve_linear(matrix: Sequence[Sequence[float]], rhs: Sequence[float], tol: f
         return None
     a = [list(row) for row in matrix]
     b = list(rhs)
-    scale = max((abs(v) for row in a for v in row), default=0.0)
+    # DEFINITION (not a fold): see SCALE_OF_ZERO_MATRIX.
+    scale = max((abs(v) for row in a for v in row), default=SCALE_OF_ZERO_MATRIX)
     threshold = tol * max(1.0, scale)
     for col in range(size):
         pivot = max(range(col, size), key=lambda r: abs(a[r][col]))
@@ -121,7 +129,8 @@ def matrix_rank(matrix: Sequence[Sequence[float]], tol: float = 1e-10) -> int:
     rows = [list(row) for row in matrix]
     n_rows = len(rows)
     n_cols = len(rows[0]) if rows else 0
-    scale = max((abs(v) for row in rows for v in row), default=0.0)
+    # DEFINITION (not a fold): see SCALE_OF_ZERO_MATRIX.
+    scale = max((abs(v) for row in rows for v in row), default=SCALE_OF_ZERO_MATRIX)
     threshold = tol * max(1.0, scale)
     rank = 0
     col = 0

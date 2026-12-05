@@ -1,7 +1,8 @@
 //! `atlas.plan/1` 在 `atlas check` 中的真实校验。
 //!
 //! 计划没有 Rust 生成的 JSON Schema，但 `atlas-flow` 有端口/引用/拓扑/预算检查。
-//! 这些测试保证 `atlas check` 不再只贴一个 `legacy:recognized` 就放行。
+//! 这些测试保证 `atlas check` 不再只贴一个披露项就放行：契约层未验证 ⇒ 整体不通过，
+//! 同时 flow 的端口/引用/拓扑/预算校验必须真的执行。
 
 use atlas_check::check_artifact;
 use serde_json::{json, Value};
@@ -50,9 +51,11 @@ fn entry<'a>(report: &'a atlas_check::CheckReport, name: &str) -> &'a atlas_chec
 #[test]
 fn valid_plan_is_validated_not_just_recognized() {
     let report = check_artifact("legacy", &base_plan());
-    assert!(report.ok, "{:?}", report.checks);
-    assert!(entry(&report, "legacy:recognized").ok);
+    // 契约层没有字段级判据 ⇒ 整体不能报通过；但 flow 的真实校验必须通过。
+    assert!(!report.ok, "{:?}", report.checks);
+    assert!(!entry(&report, "legacy:unverified").ok);
     assert!(entry(&report, "lint:flow.plan_valid").ok);
+    assert_eq!(atlas_check::report_label(&report), "unverified");
 }
 
 #[test]
@@ -64,6 +67,11 @@ fn broken_plan_is_rejected_by_flow() {
     let flow = entry(&report, "lint:flow.plan_valid");
     assert!(!flow.ok);
     assert!(!flow.details.is_empty());
+    assert_eq!(
+        atlas_check::report_label(&report),
+        "fail",
+        "真违例必须标成 fail，不能被 unverified 掩盖"
+    );
 }
 
 #[test]
@@ -77,4 +85,6 @@ fn non_plan_legacy_does_not_get_plan_checks() {
             .all(|check| check.name != "lint:flow.plan_valid"),
         "非计划产物不应跑 flow 校验"
     );
+    assert!(!report.ok, "没有字段级判据的旧格式不能报通过");
+    assert!(!entry(&report, "legacy:unverified").ok);
 }

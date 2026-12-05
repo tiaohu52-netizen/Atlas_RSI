@@ -132,6 +132,70 @@ fn measured_counterexample_changes_both_policies_and_locks_the_next_parent() {
 }
 
 #[test]
+fn a_certified_round_carries_the_instrument_receipt_and_a_broken_one_is_refused() {
+    use super::instrument::{InstrumentCertificate, VERDICT_PASS};
+
+    let request = request();
+    let certificate = InstrumentCertificate {
+        standard_id: "f3.calibration_standard.v1".into(),
+        truth_digest:
+            "sha256:926d81070b4ca4978f9959960a2f6802c6657b54b137f6cb052ad2e7ac759f58".into(),
+        instrument_id: "atlas.fictional_model_gate".into(),
+        placebo_readings: [
+            ("gate/dag.derivative.placebo_k_v2".to_string(), "0".to_string()),
+            ("gate/oracle.placebo_effect".to_string(), "0".to_string()),
+            ("gate/shapley.placebo_z".to_string(), "0".to_string()),
+        ]
+        .into_iter()
+        .collect(),
+        verdict: VERDICT_PASS.into(),
+    };
+
+    let uncertified = propose(&request, None).unwrap();
+    assert!(uncertified.instrument_certificate.is_none());
+
+    let round = propose_certified(&request, None, &certificate).unwrap();
+    let carried = round.instrument_certificate.as_ref().unwrap();
+    assert_eq!(carried.instrument_id, "atlas.fictional_model_gate");
+    assert!(violations(&round).is_empty());
+
+    let observed = observations(&round);
+    let feedback = observe(&round, &observed).unwrap();
+    assert_eq!(
+        feedback
+            .proposal
+            .instrument_certificate
+            .as_ref()
+            .unwrap()
+            .instrument_id,
+        "atlas.fictional_model_gate"
+    );
+
+    let mut broken = certificate.clone();
+    broken
+        .placebo_readings
+        .insert("gate/shapley.placebo_z".into(), "1e-15".into());
+    let error = propose_certified(&request, None, &broken).unwrap_err();
+    assert!(error.contains("must be exactly zero"), "{}", error);
+
+    let mut failed = certificate.clone();
+    failed.verdict = "fail".into();
+    let error = propose_certified(&request, None, &failed).unwrap_err();
+    assert!(error.contains("certificate is invalid"), "{}", error);
+
+    // the recomputation kernel refuses a round whose receipt was tampered with: that
+    // is what makes the receipt auditable by atlas check.
+    let mut tampered = round.clone();
+    tampered
+        .instrument_certificate
+        .as_mut()
+        .unwrap()
+        .placebo_readings
+        .insert("gate/shapley.placebo_z".into(), "1e-15".into());
+    assert!(!violations(&tampered).is_empty());
+}
+
+#[test]
 fn unresolved_old_task_and_frozen_observations_cannot_train_the_policy() {
     let mut request = request();
     let round = propose(&request, None).unwrap();

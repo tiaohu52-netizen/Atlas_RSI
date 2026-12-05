@@ -1,0 +1,45 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "description": "Recorded aggregate candidate rejection.",
+  "properties": {
+    "created_at_unix_s": {
+      "description": "Rejection time in Unix seconds.",
+      "format": "uint64",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "evaluation_digest": {
+      "description": "Evaluation digest.",
+      "type": "string"
+    },
+    "head_digest": {
+      "description": "Head digest at rejection time.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "reason": {
+      "description": "Caller-supplied rejection reason.",
+      "type": "string"
+    },
+    "run_id": {
+      "description": "Rejected run id.",
+      "type": "string"
+    },
+    "schema": {
+      "description": "Rejection schema id.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "created_at_unix_s",
+    "evaluation_digest",
+    "reason",
+    "run_id",
+    "schema"
+  ],
+  "title": "TrainingRejection",
+  "type": "object"
+}

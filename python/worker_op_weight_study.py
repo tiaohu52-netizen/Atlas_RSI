@@ -1,7 +1,13 @@
 """Run a reference measurement, paired comparison, or recursive edit on a resident weight-bearing model."""
 
+operation_description = "在常驻带权模型上按调用方给的研究方案跑参考损失、配对位移或递归改写，跑完核对权重摘要没被偷偷改掉。"
+operation_when_not = "只有 recursive_edit 能提交被测改写，别的方案要提交直接报错；objective.kind=token_nll 在这里不接，那要用因果研究面；声明的物理父模型对不上就报错；有活跃常驻生成会话时先关掉。"
+
 operation_effect = "mutate"
 operation_required = ["model", "study"]
+operation_goals = [
+   "在常驻带权模型上做参考测量、配对比较与递归改写", "权重研究", "run reference measurement and recursive weight edits",
+   "weight study with paired shifts and recursive edits", "权重参考测量与递归编辑"]
 operation_port_gap = "Reference loss, paired shifts and recursive edits return different reports. Recursive edits may commit stored weights."
 
 

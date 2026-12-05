@@ -64,7 +64,7 @@ fn saturation_matches_closed_form() {
     assert_eq!(result.status, ResultStatus::Ready, "{result:#?}");
     let output = result.output.unwrap();
     assert_eq!(output.schema, atlas_attention::SCHEMA_ATTENTION_SATURATION);
-    let expect = ((99.0 * 0.95 / 0.05f64).ln());
+    let expect = (99.0 * 0.95 / 0.05f64).ln();
     assert!((output.value["r_sat"].as_f64().unwrap() - expect).abs() < 1e-12);
     let expect_h = 100.0f64.ln();
     assert!((output.value["entropy_lower_bound"].as_f64().unwrap() - expect_h).abs() < 1e-12);

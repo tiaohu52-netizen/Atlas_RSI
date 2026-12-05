@@ -78,7 +78,7 @@ def compare_positions(text_bytes, tokenizer_a, tokenizer_b, byte_offset):
     return {
         "status": "exact" if exact else "bounded",
         "position_a": pa, "position_b": pb,
-        "error_bound_bytes": pa.get("drift_bytes", 0) + pb.get("drift_bytes", 0),
+        "error_bound_bytes": None if pa.get("drift_bytes") is None or pb.get("drift_bytes") is None else pa["drift_bytes"] + pb["drift_bytes"],
         "synchronized": exact,
         "semantics": "byte offsets are the tokenizer-independent truth; exact comparison exists "
                      "at synchronization points (boundaries in both tokenizers)",

@@ -174,7 +174,9 @@ class Measurement:
             arm = f"{name}@{count}"
             losses = defaultdict(lambda: defaultdict(list))
             handoff_counter = getattr(self.plans.text, "_atlas_handoff_calls", {})
-            start_transfers = handoff_counter.get("transfers", 0)
+            # 没装 handoff 插桩 ⇒ 该 decoder 结构上不可能发生 transfer（不是缺测）；
+            # 装了插桩时 counts 由 {"transfers": 0} 预置（loop_handoff_core.py 的创建点）。
+            start_transfers = handoff_counter["transfers"] if handoff_counter else 0
             with self.arm(arm), self.plans.plan(count):
                 for i, case in enumerate(cases):
                     if arm in self.hash_arms:
@@ -211,7 +213,9 @@ class Measurement:
                     losses[case["panel"]][case["group"]].append(r["mean_nll_nats"])
                     if (i + 1) % 32 == 0 or i + 1 == len(cases):
                         self.progress(arm=arm, measured=i + 1, total=len(cases))
-            self.handoff_visits[arm] = handoff_counter.get("transfers", 0) - start_transfers
+            self.handoff_visits[arm] = (
+                handoff_counter["transfers"] if handoff_counter else 0
+            ) - start_transfers
             expected = Counter(
                 decoder_forwards=len(cases),
                 output_head_calls=len(cases),

@@ -17,7 +17,9 @@ use serde::{Deserialize, Serialize};
 
 use super::trajectory::{TrajectoryMeasurement, TrajectoryPanel, TrajectoryRequest};
 
+/// Versioned identifier of a model search request.
 pub const SCHEMA_MODEL_SEARCH_REQUEST: &str = "atlas.model_search_request/1";
+/// Schema identifier written into every search report.
 pub const SCHEMA_MODEL_SEARCH_REPORT: &str = "atlas.model_search_report/1";
 
 /// One declared derivation of a candidate from the seed's applied edit.
@@ -25,9 +27,10 @@ pub const SCHEMA_MODEL_SEARCH_REPORT: &str = "atlas.model_search_report/1";
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum SearchDerivation {
     /// Multiply every alpha in the seed's program by the declared factor.
-    Scale { factor: f64 },
+    Scale { #[doc = "Multiplier applied to every alpha in the seed program."] factor: f64 },
     /// Apply caller-declared mutation directives to the seed's program.
     Mutate {
+        /// Mutation directives applied to the seed program; empty leaves it unchanged.
         #[serde(default)]
         mutations: Vec<ModelMutationDirective>,
     },
@@ -38,16 +41,20 @@ pub enum SearchDerivation {
 pub struct SearchArm {
     /// Arm id; becomes the derived program id.
     pub id: String,
+    /// How this arm's program is derived from the seed edit.
     pub derivation: SearchDerivation,
 }
 
+/// Declared candidate arms over one seed edit, measured on a shared fitness panel.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 pub struct ModelSearchRequest {
+    /// Request schema; must equal `SCHEMA_MODEL_SEARCH_REQUEST`.
     pub schema: String,
     /// Search id; recorded in the report.
     pub id: String,
     /// Child version carrying the applied edit every arm varies.
     pub seed: ModelRef,
+    /// One arm per declared candidate; ids become the derived program ids.
     pub arms: Vec<SearchArm>,
     /// Fitness cases measured for every derived candidate and the seed.
     pub fitness: TrajectoryRequest,
@@ -56,18 +63,25 @@ pub struct ModelSearchRequest {
 /// Outcome of one arm: either receipt + fitness, or the failure as data.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 pub struct ArmSearchOutcome {
+    /// Arm id this outcome belongs to.
     pub arm: String,
+    /// Applied-edit receipt of the derived candidate; absent when derivation failed.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub edit: Option<ModelEditResult>,
+    /// Fitness trajectory measured against the seed; absent when derivation or measurement failed.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub trajectory: Option<TrajectoryMeasurement>,
+    /// Failure text carried as data; absent on success.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub error: Option<String>,
 }
 
+/// Where the search started and what it cost in seed forward passes.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 pub struct SearchProvenance {
+    /// Seed version every arm derives from.
     pub seed: ModelRef,
+    /// Backend identifier of the seed.
     pub backend: String,
     /// Actual seed decoder calls across this search, including any failed reference measurement.
     /// Older reports charged the seed per arm and omit the aggregate count.
@@ -75,8 +89,10 @@ pub struct SearchProvenance {
     pub baseline_forward_passes: Option<usize>,
 }
 
+/// Data-only report of one search round; adoption stays with the caller.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 pub struct ModelSearchReport {
+    /// Schema identifier of the report; fixed to `SCHEMA_MODEL_SEARCH_REPORT`.
     pub schema: String,
     /// One outcome per declared arm, in declared order.
     pub value: Vec<ArmSearchOutcome>,
@@ -84,6 +100,7 @@ pub struct ModelSearchReport {
     pub reference: ModelRef,
     /// Measurement limitations stated instead of hidden.
     pub uncertainty: String,
+    /// Seed identity and the aggregated seed forward-pass count.
     pub provenance: SearchProvenance,
 }
 

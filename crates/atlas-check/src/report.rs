@@ -87,4 +87,51 @@ pub fn violation(rule_id: &str, threshold: &str, remediation: &str, at: &str) ->
 // 机器可读的报告
 // ---------------------------------------------------------------------------
 
-pub use atlas_assembly_contract::{CheckEntry, CheckReport};
+pub use atlas_assembly_contract::{CheckEntry, CheckReport, UNVERIFIED_SUFFIX};
+
+// ---------------------------------------------------------------------------
+// 判定标签（文本层与退出码消息的唯一出口）
+// ---------------------------------------------------------------------------
+
+/// 条目在文本层的标签：ok / unverified / fail。
+///
+/// 未验证不是失败：判据没有执行，渲染成 unverified 才不会把「没查」说成「查出错」。
+pub fn entry_label(entry: &CheckEntry) -> &'static str {
+    if entry.ok {
+        "ok"
+    } else if entry.is_unverified() {
+        "unverified"
+    } else {
+        "fail"
+    }
+}
+
+/// 报告整体标签：全通过 ok；只有未验证项 unverified；有真违例 fail。
+pub fn report_label(report: &CheckReport) -> &'static str {
+    if report.ok {
+        "ok"
+    } else if report.checks.iter().all(|entry| entry.ok || entry.is_unverified()) {
+        "unverified"
+    } else {
+        "fail"
+    }
+}
+
+/// 报告未通过时给调用方的消息：区分「没查」与「查出错」。
+pub fn failure_message(report: &CheckReport) -> String {
+    let failed = report
+        .checks
+        .iter()
+        .filter(|entry| !entry.ok && !entry.is_unverified())
+        .count();
+    let unverified = report
+        .checks
+        .iter()
+        .filter(|entry| entry.is_unverified())
+        .count();
+    match (failed, unverified) {
+        (0, u) => format!("{u} 项检查未验证（判据未执行，不视为通过）"),
+        (f, 0) => format!("{f} 项检查未通过"),
+        (f, u) => format!("{f} 项检查未通过；另有 {u} 项未验证（判据未执行）"),
+    }
+}

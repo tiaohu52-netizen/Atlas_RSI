@@ -1,0 +1,21 @@
+[package]
+name = "atlas-specimens"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "虚构模型（标本）侧产物契约：注册表载荷 / 自检 / 目录 / F3 校准标准 / 常设仪器闸 / 仪器证书"
+
+[features]
+default = ["schema"]
+schema = ["dep:schemars"]
+
+[dependencies]
+# 仪器证书的 schema id 由拥有该类型的 crate 声明（纪律：同一个 id 只声明一次）。
+atlas-recursion = { path = "../atlas-recursion", features = ["schema"] }
+serde = { workspace = true }
+serde_json = { workspace = true }
+schemars = { workspace = true, optional = true }
+
+[dev-dependencies]
+serde_json = { workspace = true }

@@ -7,6 +7,7 @@ from types import SimpleNamespace
 
 import torch
 
+from .adapters import registry
 from .contract.generated import schema_id
 from .loop_compaction_study import (
     Measurement,
@@ -70,7 +71,7 @@ def confirm(worker, raw, cases, protocol, emit=None, exported=None):
         ):
             raise ValueError("confirmation requires a verified checkpoint export")
         manifest = receipt["evidence"]["manifest"]
-        child = dict(model="hf:" + manifest["destination"], digest=manifest["child_digest"])
+        child = dict(model=registry.compose("hf", manifest["destination"]), digest=manifest["child_digest"])
         if receipt["action"] == "handoff_export":
             child["program_id"] = manifest["recipe_id"]
         if "compact" in checkpoints and checkpoints["compact"] != child:

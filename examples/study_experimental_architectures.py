@@ -1,7 +1,7 @@
 """Research the experimental architectures through the native Agent, then compare the fitted models.
 
 Run from the repository root after building the artifacts:
-    python -m examples.study_experimental_architectures --atlas target/debug/atlas.exe --out work/experimental-architectures-20261125
+    python -m examples.study_experimental_architectures --atlas target/debug/atlas.exe --out "$ATLAS_WORK/experimental-architectures-20261125"
 Every measurement is submitted with `atlas agent research`. The fitted model of each case is then compared with
 its TorchScript source at every measured input through an independent forward.
 """

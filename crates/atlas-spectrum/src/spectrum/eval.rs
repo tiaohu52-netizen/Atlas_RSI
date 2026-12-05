@@ -50,9 +50,8 @@ pub fn evaluate_laplacian(request: &SpectrumRequest) -> Result<LaplacianReading,
 /// 由请求产出 Fiedler 读数。
 pub fn evaluate_fiedler(request: &SpectrumRequest) -> Result<FiedlerReading, SpectrumError> {
     let weighted = build_weighted(&request.graph, request.symmetrization.as_deref())?;
-    let n = weighted.node_ids.len();
     let components = weighted.components;
-    let mut gaps: Vec<String> = Vec::new();
+    let gaps: Vec<String> = Vec::new();
     let mut null_reference: Option<NullReference> = None;
 
     if components > 1 {

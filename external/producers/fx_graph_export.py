@@ -312,8 +312,8 @@ def _without_address(text: str) -> str:
     地址不是信息：它在任何别的一次运行里都指不回来，换一次进程就换一个值。
     它留在文档里会把整篇 `atlas.model_graph/1` 的内容摘要一起改掉 ——
     同一份模型两次导出得到两个摘要 ⇒ 摘要不能当身份、跨运行比较一律落 `incomparable`
-    （实测：`work/ir_python_standard_20261101/structure_e2e/annotation.json` 里
-    `inputs.graph` 每跑一次测试就变一次）。其余原文照留。
+    （`integration/tests/test_graph_export_producer.py::ReproducibleGraphExportTest`
+    钉住「两次导出逐字一致」）。其余原文照留。
     """
     return _ADDRESS.sub("", text)
 

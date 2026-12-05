@@ -17,6 +17,7 @@ from atlas_runtime.quant_attribution_contract import ARM_SCHEMA, COMPARISON_SCHE
 
 
 ROOT = Path(__file__).resolve().parents[2]
+WORK = Path(os.environ["ATLAS_WORK"]) if os.environ.get("ATLAS_WORK") else None
 
 
 def reports():
@@ -119,12 +120,16 @@ def test_failed_model_load_restores_the_checkpoint_declaration(tmp_path):
 
 
 def test_actual_split_deployment_arms_compare_through_worker_transport(tmp_path):
-    path = ROOT / "work" / "loop-speed-20261121"
+    receipts = WORK / "loop-speed-20261121" if WORK else None
     pins = {"mixed": "ae56fecf9f86ce9cf3d891670a9bb1409779b23b41e9c5796c130ef28bae4a24",
             "bf16": "a21385cc44b55241abe069b0e8a82d656efafae4117c2afd83cdf54bf2bf56bc"}
-    files = {name: path / f"quant-deploy-split-{name}-report.json" for name in pins}
-    if not all(path.is_file() for path in files.values()):
-        pytest.skip("historical two-arm receipts are not present in this checkout")
+    if receipts is None:
+        pytest.skip("historical two-arm receipts are not supplied via ATLAS_WORK")
+    files = {name: receipts / f"quant-deploy-split-{name}-report.json" for name in pins}
+    missing = [p.name for p in files.values() if not p.is_file()]
+    if missing:
+        pytest.skip("historical two-arm receipts are not supplied via ATLAS_WORK: %s"
+                    % ", ".join(missing))
     data = {name: f.read_bytes() for name, f in files.items()}
     assert {name: sha256(raw).hexdigest() for name, raw in data.items()} == pins
     mixed, bf16 = json.loads(data["mixed"]), json.loads(data["bf16"])

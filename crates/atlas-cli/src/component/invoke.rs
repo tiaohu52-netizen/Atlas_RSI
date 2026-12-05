@@ -35,7 +35,7 @@ pub(super) fn run(args: &Args) -> Result<(), Fault> {
     let completed = BTreeMap::new();
 
     if let Some(request) = request {
-        let result = evaluate_invocation(&invoker, &contracts, &request, args.flag("variant"), &completed);
+        let result = evaluate_invocation(&invoker, &contracts, &request, args.flag("variant"), &completed)?;
         write(&result, args.flag("out").map(Path::new))?;
         return if result.status == ResultStatus::Ready {
             Ok(())
@@ -46,11 +46,12 @@ pub(super) fn run(args: &Args) -> Result<(), Fault> {
         };
     }
     stream(io::stdin().lock(), io::stdout().lock(), |request| {
-        let result = evaluate_invocation(&invoker, &contracts, &request, args.flag("variant"), &completed);
+        let result = evaluate_invocation(&invoker, &contracts, &request, args.flag("variant"), &completed)?;
         if auto_promote {
-            let _ = invoker.promote_from_result(&result);
+            // 提升失败必须让这一轮停下来：解析失败不能伪装成「没有可提升组合」。
+            invoker.promote_from_result(&result)?;
         }
-        result
+        Ok(result)
     })
 }
 
@@ -60,11 +61,11 @@ fn evaluate_invocation(
     request: &Invocation,
     variant: Option<&str>,
     completed: &BTreeMap<String, TypedValue>,
-) -> OperationResult {
+) -> Result<OperationResult, Fault> {
     match contracts {
-        Some(contracts) => contracts.evaluate(&invoker.catalog, request, || {
-            invoker.call(request, variant, completed)
-        }),
+        Some(contracts) => Ok(contracts.evaluate(&invoker.catalog, request, || {
+            invoker.call_in(&invoker.catalog, request, variant, completed)
+        })),
         None => invoker.call(request, variant, completed),
     }
 }
@@ -72,7 +73,7 @@ fn evaluate_invocation(
 fn stream(
     source: impl BufRead,
     mut output: impl Write,
-    mut evaluate: impl FnMut(Invocation) -> OperationResult,
+    mut evaluate: impl FnMut(Invocation) -> Result<OperationResult, Fault>,
 ) -> Result<(), Fault> {
     for (index, line) in source.lines().enumerate() {
         let line = line.map_err(|error| Fault::Runtime(format!("读取组件请求流：{error}")))?;
@@ -85,7 +86,8 @@ fn stream(
                 index + 1
             ))
         })?;
-        serde_json::to_writer(&mut output, &evaluate(request))
+        let result = evaluate(request)?;
+        serde_json::to_writer(&mut output, &result)
             .map_err(|error| Fault::Runtime(format!("写出组件结果：{error}")))?;
         output
             .write_all(b"\n")
@@ -95,11 +97,22 @@ fn stream(
     Ok(())
 }
 
+/// The lazily expanded catalogs cache the registration failure as a value, and `Fault`
+/// is not `Clone`; re-emitting the same variant keeps the exit-code contract (usage
+/// versus runtime failure) intact for every reader.
+fn fault_copy(error: &Fault) -> Fault {
+    match error {
+        Fault::Usage(message) => Fault::Usage(message.clone()),
+        Fault::Runtime(message) => Fault::Runtime(message.clone()),
+        Fault::Exit(code) => Fault::Exit(*code),
+    }
+}
+
 pub(crate) struct Invoker {
     catalog: Catalog,
     store: Option<Store>,
-    worker_catalog: std::sync::OnceLock<Catalog>,
-    native_catalog: std::sync::OnceLock<Catalog>,
+    worker_catalog: std::sync::OnceLock<Result<Catalog, Fault>>,
+    native_catalog: std::sync::OnceLock<Result<Catalog, Fault>>,
 }
 
 impl Invoker {
@@ -134,36 +147,60 @@ impl Invoker {
         })
     }
 
-    pub(crate) fn catalog(&self) -> &Catalog {
+    /// The catalog every caller reads: the compiled components **plus** the
+    /// `worker.*` operations the Worker declares. Worker operations are registered
+    /// on an expanded copy of the catalog, so reading the base catalog alone hides
+    /// them from callers that look for operations by goal.
+    /// A failed registration is an error on every read, never an empty surface. A
+    /// caller that reads zero `worker.*` operations while the declarations could not
+    /// be read would conclude the Worker declared nothing, and then report an unknown
+    /// operation instead of the registration failure that actually happened.
+    /// The compiled components, before the `worker.*` and `native.*` expansions.
+    /// A caller that looks up a native operation by id reads this surface, so a
+    /// worker registration failure cannot turn a readable native contract into a
+    /// failed tool call: the native contract does not depend on the Worker.
+    pub(crate) fn base_catalog(&self) -> &Catalog {
         &self.catalog
     }
 
-    pub(crate) fn worker_catalog(&self) -> &Catalog {
-        self.worker_catalog.get_or_init(|| {
-            let mut expanded = self.catalog.clone();
-            if let Some(executor) = expanded.worker_bridge().cloned() {
-                let _ = crate::catalog::register_worker_operations(&mut expanded, executor);
-            }
-            expanded
-        })
+    pub(crate) fn catalog(&self) -> Result<&Catalog, Fault> {
+        self.worker_catalog()
     }
 
-    pub(crate) fn native_catalog(&self) -> &Catalog {
-        self.native_catalog.get_or_init(|| {
-            let mut expanded = self.catalog.clone();
-            let _ = crate::catalog::register_native_groups(&mut expanded);
-            expanded
-        })
+    pub(crate) fn worker_catalog(&self) -> Result<&Catalog, Fault> {
+        self.worker_catalog
+            .get_or_init(|| {
+                let mut expanded = self.catalog.clone();
+                match expanded.worker_bridge().cloned() {
+                    Some(executor) => {
+                        crate::catalog::register_worker_operations(&mut expanded, executor)
+                            .map(|()| expanded)
+                    }
+                    None => Ok(expanded),
+                }
+            })
+            .as_ref()
+            .map_err(fault_copy)
     }
 
-    fn effective_catalog(&self, operation_id: &str) -> &Catalog {
+    pub(crate) fn native_catalog(&self) -> Result<&Catalog, Fault> {
+        self.native_catalog
+            .get_or_init(|| {
+                let mut expanded = self.catalog.clone();
+                crate::catalog::register_native_groups(&mut expanded).map(|()| expanded)
+            })
+            .as_ref()
+            .map_err(fault_copy)
+    }
+
+    fn effective_catalog(&self, operation_id: &str) -> Result<&Catalog, Fault> {
         if operation_id.starts_with("worker.") && self.catalog.operation(operation_id).is_none() {
             return self.worker_catalog();
         }
         if operation_id.starts_with("native.") && self.catalog.operation(operation_id).is_none() {
             return self.native_catalog();
         }
-        &self.catalog
+        Ok(&self.catalog)
     }
 
     pub(crate) fn save_output(&self, value: &TypedValue) -> Result<InputValue, Fault> {
@@ -185,8 +222,20 @@ impl Invoker {
         request: &Invocation,
         variant: Option<&str>,
         completed: &BTreeMap<String, TypedValue>,
+    ) -> Result<OperationResult, Fault> {
+        let catalog = self.effective_catalog(&request.operation)?;
+        Ok(self.call_in(catalog, request, variant, completed))
+    }
+
+    /// Invoke against a catalog the caller already resolved. The pure-contract guard
+    /// hands its own catalog snapshot here so the callback cannot escape that surface.
+    fn call_in(
+        &self,
+        catalog: &Catalog,
+        request: &Invocation,
+        variant: Option<&str>,
+        completed: &BTreeMap<String, TypedValue>,
     ) -> OperationResult {
-        let catalog = self.effective_catalog(&request.operation);
         let globals = BTreeMap::new();
         let store = self.store.as_ref();
         let resolver = Resolver::new(store, &globals, completed);
@@ -253,18 +302,25 @@ impl Invoker {
                 }
             }
             "atlas.plan_crystal/1" => {
-                if let Ok(crystal) = serde_json::from_value::<atlas_capability::PlanCrystal>(output.value.clone()) {
-                    for candidate in crystal.candidates {
-                        let id = candidate.composition.id.clone();
-                        match self.catalog.promote_composition(candidate.composition) {
-                            Ok(true) => promoted.push(id),
-                            Ok(false) => {}
-                            Err(errors) => {
-                                return Err(Fault::Runtime(format!(
-                                    "自动提升组合 `{id}` 失败：{}",
-                                    errors.join("；")
-                                )));
-                            }
+                // 解析失败不是「没有可提升组合」：输出不合 PlanCrystal 契约必须报错。
+                let crystal = serde_json::from_value::<atlas_capability::PlanCrystal>(
+                    output.value.clone(),
+                )
+                .map_err(|error| {
+                    Fault::Runtime(format!(
+                        "atlas.plan_crystal/1 输出无法按 PlanCrystal 解析：{error}"
+                    ))
+                })?;
+                for candidate in crystal.candidates {
+                    let id = candidate.composition.id.clone();
+                    match self.catalog.promote_composition(candidate.composition) {
+                        Ok(true) => promoted.push(id),
+                        Ok(false) => {}
+                        Err(errors) => {
+                            return Err(Fault::Runtime(format!(
+                                "自动提升组合 `{id}` 失败：{}",
+                                errors.join("；")
+                            )));
                         }
                     }
                 }

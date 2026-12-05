@@ -410,7 +410,7 @@ pub fn evaluate_edit_program(request: &WeightEditRequest) -> Result<WeightEditRe
     for constraint in &request.preservation {
         all_rows.extend_from_slice(&constraint.rows);
     }
-    let (basis, skipped) = orthonormal_basis(&all_rows, total_rows, request.cols, request.numeric_tolerance);
+    let (basis, _skipped) = orthonormal_basis(&all_rows, total_rows, request.cols, request.numeric_tolerance);
 
     let mut matrix = request.parent_matrix.clone();
     let mut certificates = Vec::new();

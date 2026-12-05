@@ -1,7 +1,7 @@
 """Calibrate the Lipschitz-envelope metric on measured fictions, without calling any model.
 
 Run from the repository root:
-    python -m examples.calibrate_envelope_metric work/experimental-architectures-20261125
+    python -m examples.calibrate_envelope_metric "$ATLAS_WORK/experimental-architectures-20261125"
 Why: `recursive_study` measures envelope width to choose where to spend a call, and it uses the coordinate
 sup norm (atlas_runtime/specimens/envelope.py:distance). On a Boolean cube every distinct pair of vertices is
 at sup distance exactly 1, so width cannot vary and the choice carries no information. The fictions already on

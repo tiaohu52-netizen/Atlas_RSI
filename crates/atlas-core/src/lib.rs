@@ -35,7 +35,10 @@ pub mod open;
 pub mod rows;
 pub mod tensor;
 
-pub use bundle::{Axis, Bundle, BundleMeta, Caliber, Provenance, ValueRef};
+pub use bundle::{
+    Axis, Bundle, BundleMeta, BundleSidecar, Caliber, Provenance, SidecarMeta, StoredValueRef,
+    ValueRef,
+};
 pub use definition::{
     canonical_json, compare_definition, declared_equivalences, digest_from_str, digest_of,
     estimator_admission, Admission, Comparability, DeclaredEquivalence, DefinitionIdentity,
@@ -60,7 +63,8 @@ pub use scene::{
 };
 pub use schema::{
     kind_of_schema, schema_of, try_schema_of, SchemaError, SCHEMA_ALIASES, SCHEMA_BUNDLE,
-    SCHEMA_IDS, SCHEMA_KINDS, SCHEMA_PROTOCOL, SCHEMA_SCENE, SCHEMA_SNAPSHOT,
+    SCHEMA_BUNDLE_SIDECAR, SCHEMA_IDS, SCHEMA_KINDS, SCHEMA_PROTOCOL, SCHEMA_SCENE,
+    SCHEMA_SNAPSHOT,
 };
 pub use snapshot::{Digest, SnapshotManifest};
 

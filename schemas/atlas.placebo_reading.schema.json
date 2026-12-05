@@ -1,17 +1,40 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "description": "虚构模型的可复算证书。",
+  "description": "一条安慰剂读数：**真值**与**读数**是两个可区分的字段。\n\n为什么必须分开：真值由构造（kind）决定并在构造期锁死，读数只能来自仪器对被测对象的 测量。两者压进同一个字段时，「种植真值」就能冒充「仪器读数」——证书不可证伪， 任何坏仪器都会「通过」。",
   "properties": {
     "axis": {
       "description": "对应的安慰剂轴名称。",
       "type": "string"
     },
+    "expected_effect": {
+      "description": "构造期锁死的期望效应：V1/V2 = 恰好零；V3 没有精确真值。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "injection": {
+      "description": "种植位点（注入点）；没有种植时为空。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
     "kind": {
-      "description": "轴类别：V1/V2/V3。",
+      "description": "轴类别：V1/V2/V3（声明面，构造期锁定）。",
       "type": "string"
     },
     "observed_effect": {
-      "description": "paired effect 测量值；当前 substrate 未提供该读数时为空。",
+      "description": "仪器实测的配对效应；没有测量通道时为空（不许用声明推出的常量顶替）。",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "probe_effect": {
+      "description": "权重探针实测：把注入点权重换成非零探针后的配对效应；没有测量通道时为空。",
       "format": "double",
       "type": [
         "number",

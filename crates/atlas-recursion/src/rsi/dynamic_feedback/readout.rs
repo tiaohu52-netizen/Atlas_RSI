@@ -1,7 +1,7 @@
 //! Finite steps for accepted action events on a frozen affine readout.
 
 use super::digest;
-use atlas_formula::{library, Axis, Tensor, Value};
+use atlas_formula::{Axis, Tensor, Value};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
@@ -314,10 +314,7 @@ fn matrix<'a>(items: impl IntoIterator<Item = &'a [f64]>, cols: usize) -> Value 
 }
 
 fn eval(name: &str, args: &[Value]) -> Result<Value, String> {
-    library()
-        .eval(name, args)
-        .ok_or_else(|| format!("missing formula `{name}`"))?
-        .map_err(|err| format!("{name}: {err}"))
+    atlas_compute::eval_value(name, args).map_err(|err| format!("{name}: {err}"))
 }
 
 pub(super) fn nll(logits: Value, answers: &[usize]) -> Result<Vec<f64>, String> {

@@ -11,9 +11,6 @@ fn hand_values_match() {
     assert_eq!(reading.lr_states_bound, 12.0);
     assert!(reading.parseable_uniquely);}
 
-/// 公式库里已登记 `format_lr_states`，但**生产路径尚未绑定**：
-/// `lr_states_bound` 目前是恒等回显（T7 降级/补真计算范围）。
-/// 这条测试只核对公式行本身的手算真值，不声称生产值来自求值器。
 fn request(productions: u32, unambiguous: bool, n: u32) -> FormatRequest {
     serde_json::from_value(json!({"n": n, "productions": productions, "unambiguous": unambiguous})).unwrap()
 }

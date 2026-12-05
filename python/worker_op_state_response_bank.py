@@ -2,8 +2,14 @@
 from atlas_runtime.state_study_contracts import RESPONSE_BANK
 from worker_contracts import typed_output
 
+operation_description = "测量整篇文档的前缀父状态与各幅度下的物理动作响应，写成一个带坐标与回执的响应库。"
+operation_when_not = "幅度集合必须互异且含 0 与 1，控制前缀至少 3 个 token，注册文档的摘要与库路径都要核对，对不上直接报错；有活跃常驻生成会话时先关掉；它只测响应，不拟合控制器也不在线决策。"
+
 operation_effect = "write"
 operation_ports = {"output": RESPONSE_BANK}
+operation_goals = [
+   "测量整篇文档的父状态内部状态与物理动作响应", "状态响应库", "measure parent states and physical action responses per document",
+   "build a typed response bank of states and responses", "状态与动作响应库"]
 operation_request = {"output_contract": RESPONSE_BANK}
 operation_required = ["model", "edit", "documents", "bank_path", "amplitudes", "sequence_block", "vocab_block",
                       "tile_elements", "fingerprint_chunk_bytes", "control_sequences", "control_max_abs_nll_error"]

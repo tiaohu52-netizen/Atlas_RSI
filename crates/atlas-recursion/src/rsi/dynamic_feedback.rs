@@ -84,10 +84,16 @@ pub enum FeedbackStatus {
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum ObservationNeed {
     /// Collect the missing logits at the declared child checkpoint.
-    ChildLogits { probes: Vec<String> },
+    ChildLogits {
+        /// Probe identities whose child logits are still missing.
+        probes: Vec<String>,
+    },
     /// Capture the input to the readout and its logits at both checkpoints.
     /// These observations can distinguish a changed feature from an affine forecast error.
-    ReadoutPair { probes: Vec<String> },
+    ReadoutPair {
+        /// Probe identities whose readout input and logits must both be captured.
+        probes: Vec<String>,
+    },
 }
 
 /// Comparison and next-round decision.

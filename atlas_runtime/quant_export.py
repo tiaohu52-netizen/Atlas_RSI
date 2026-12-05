@@ -18,6 +18,7 @@ import torch
 from safetensors import safe_open
 from safetensors.torch import save_file
 
+from .adapters import registry
 from .contract.generated import schema_id
 from .group_quant import deployment_group
 from .loop_quant_kernel import _quantize, implementation_identity
@@ -48,7 +49,7 @@ def export(worker, raw, protocol, adopt_report, *, evidence_path=None):
     widths_by_name = {g["name"]: deployment_group(g) for g in protocol["groups"]}
     if len(set(widths_by_name.values())) > 1 and adopt_report["evidence"]["joint"].get("groups") != widths_by_name:
         raise ValueError("mixed grids require the per-group widths used in the accepted joint measurement")
-    src = Path(raw["model"].removeprefix("hf:")).resolve(strict=True)
+    src = Path(registry.declared_location("hf", raw["model"])).resolve(strict=True)
     dest = Path(protocol["destination"]).resolve()
     if dest.exists() or src in dest.parents or dest in src.parents:
         raise ValueError("quant export needs an unused, separate checkpoint directory")

@@ -16,10 +16,12 @@ pub(crate) fn build_profile(
 ) -> ProfileEstimate {
     let target = objective.target_rungs.clone();
     let mut measured = Vec::new();
+    let mut measured_need: Vec<f64> = Vec::new();
     let mut unmeasured = Vec::new();
     for r in &target {
-        if needs.get(r).is_some() {
+        if let Some(value) = needs.get(r) {
             measured.push(r.clone());
+            measured_need.push(value);
         } else {
             unmeasured.push(r.clone());
         }
@@ -30,13 +32,10 @@ pub(crate) fn build_profile(
             unmeasured.push(r.to_string());
         }
     }
-    let alignment = if measured.is_empty() {
+    let alignment = if measured_need.is_empty() {
         None
     } else {
-        let need = measured
-            .iter()
-            .map(|r| needs.get(r).unwrap_or(0.0))
-            .collect::<Vec<_>>();
+        let need = &measured_need;
         let sq: f64 = need.iter().map(|v| v * v).sum();
         if sq > 0.0 {
             Some(need.iter().sum::<f64>() / (measured.len() as f64 * sq).sqrt())

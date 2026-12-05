@@ -632,7 +632,7 @@ def test_caliber_and_provenance_come_from_the_probe(model):
 
 
 def test_intervene_only_reads_the_readout_probe(model):
-    """其它读数口径尚未接入 ⇒ 明确拒绝并给原因，不是悄悄用 readout 代替。"""
+    """明确拒绝并给原因，不是悄悄用 readout 代替。"""
     runner = make_runner(model)
     with pytest.raises(ValueError, match="readout"):
         runner.handle(request([{"module": "layers.1", "primitive": "ablate",

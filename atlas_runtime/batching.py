@@ -31,7 +31,7 @@ def file_hash(path: str, n: int = 1 << 20) -> str:
             if not b:
                 break
             h.update(b)
-    return h.hexdigest()[:16]
+    return h.hexdigest()
 
 
 @dataclass

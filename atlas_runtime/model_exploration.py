@@ -4,11 +4,18 @@ import json
 from pathlib import Path
 import sqlite3
 import struct
+from typing import Any, Dict
 
 from . import adapters
 from .extensions import installed
 from .specimens.active import magnitude, research
 from .specimens.history import exchange
+
+
+#: 这次探索的状态词（与运行时 compute provider 的 result status 词表同源：
+#: ``ready`` / ``needs_input`` / ``needs_backend`` / ``undetermined`` / ``error``）。
+#: **不导入**那一份模块：那个目录由并行批次提供，worker 不该因为它改名而挂掉。
+_RESULT_STATUSES = ("ready", "needs_input", "needs_backend", "undetermined", "error")
 
 
 def _discovery_options(options, budget):
@@ -182,7 +189,47 @@ def _loaded_surface(loaded, report, worker, options, budget):
         return discover(loaded, wide, worker.device, axis_budget=pool, pair=pair)
 
 
+def _status(report: Dict[str, Any]) -> str:
+    """这次探索的**诚实状态**：没测出东西就不许说成测过了。
+
+    词表见本模块 `_RESULT_STATUSES`（与运行时 compute provider 的 result status 同源）：
+      * ``ready`` —— 真的观测到了输入/输出配对（有 specimen 的读数）；
+      * ``needs_backend`` —— 缺执行后端/可观测面（原因带 ``needs_backend`` 标记，
+        或适配器的依赖在本机坏了）；
+      * ``undetermined`` —— 跑完了但一个读数也没有。
+    """
+    experiment = report.get("experiment") or {}
+    if experiment.get("observed_inputs"):
+        status = "ready"
+    else:
+        access = report.get("access") or {}
+        status = "undetermined"
+        if access.get("status") == "unavailable":
+            status = "needs_backend"
+        else:
+            for key in ("observation_error", "reason", "internal_observation_error"):
+                if str(access.get(key) or "").startswith("needs_backend"):
+                    status = "needs_backend"
+                    break
+    return status if status in _RESULT_STATUSES else "undetermined"
+
+
 def explore(worker, request):
+    """探索工件暴露出来的结构，并**如实报告**这次到底测没测出来。
+
+    回执里写三件事：状态（``ready`` / ``needs_backend`` / ``undetermined``）、实际用的
+    设备、以及设备是怎么协商出来的（请求的 / 适配器声明的 / 最终采用的 / 试过哪几次）。
+    """
+    report = _explore(worker, request)
+    report["status"] = _status(report)
+    negotiation = (getattr(worker, "device_negotiations", None) or {}).get(str(request.get("model")))
+    if negotiation:
+        report["device"] = negotiation.get("selected")
+        report["device_negotiation"] = negotiation
+    return report
+
+
+def _explore(worker, request):
     spec = request["model"]
     options = request.get("experiment", {})
     trials = request.get("trials", 24)

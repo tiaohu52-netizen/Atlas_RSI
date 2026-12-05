@@ -7,8 +7,14 @@
 //! 口径全部是信息论/统计量，不含阈值判断：
 //! - `H = -Σ p ln p`（nat），`H_norm = H / ln E`；
 //! - 有效专家数 `N_eff = exp(H)`（使用分布 perplexity）；
-//! - 负载 CV `= SD(p) / mean(p) = sqrt(E·Σp² - 1)`；
+//! - 负载 CV `= SD(p) / mean(p) = sqrt(max(E·Σp² - 1, 0))`；生产口径是已登记的
+//!   `moe_load_cv_clamped`（`crates/atlas-formula/formulas/moe.atlas`）。严格式
+//!   `moe_load_cv` 无 clamp，均衡负载的舍入负 radicand 会让求值器的 `sqrt` 直接
+//!   报错——本 crate 不是它的生产方（见 [`LOAD_CV_FORMULA`]）；
 //! - 两分布 `JS = ½ Σ p ln(p/m) + ½ Σ q ln(q/m)`，`m=(p+q)/2`。
+//!
+//! 每层读数经 `atlas_compute` 公共执行切片按登记公式求值，逐量绑定见
+//! [`provenance`]；失败以 NaN 传播或具名失败，不折成数字。
 //!
 //! 「是否漂移」必须由调用方声明阈值（`threshold`）；没声明就是
 //! `undetermined`，组件不发明阈值、不按经验值下结论。
@@ -26,7 +32,9 @@
 pub mod schema;
 mod metrics;
 
-pub use metrics::{compare, js_divergence, report};
+pub use metrics::{
+    compare, evaluate_report, js_divergence, provenance, report, LOAD_CV_FORMULA,
+};
 pub use schema::*;
 
 /// 路由统计错误。
@@ -113,6 +121,14 @@ pub enum RouteError {
     /// 独立传入的分布非法（负值 / 非有限 / 总和为 0）。
     #[error("分布非法：{0}")]
     InvalidDistribution(String),
+    /// 公式求值失败（未登记 / 载荷不合约 / 读数非有限）；失败不折成数字。
+    #[error("公式 {formula} 求值失败：{reason}")]
+    FormulaFailure {
+        /// 公式 id。
+        formula: String,
+        /// 求值器给出的具名原因。
+        reason: String,
+    },
     /// 专家数必须为正。
     #[error("层 {layer} 的 n_experts 必须为正")]
     ZeroExperts {

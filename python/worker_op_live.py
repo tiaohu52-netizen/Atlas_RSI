@@ -1,8 +1,14 @@
 """Drive a resident editable model through serial, token-boundary requests."""
 from __future__ import annotations
 
+operation_description = "驱动一个常驻可编辑模型的串行会话：open/peek/step/edit/research/probe/handoff/cooperate/adopt/restore/close 每步都要对上修订号与 token 边界。"
+operation_when_not = "一个 worker 同时只持有一个驻留会话，每步还要带上会话 id 与期望修订号；权重回滚失败会抛 LiveSessionLost 并要求弃用该 worker；批量单点读数请改用 forward 或 measure 系列。"
+
 operation_entry = "live"
 operation_port_gap = "Resident actions inspect, advance, edit or close a named session. Each action has its own result shape."
+operation_goals = [
+   "驱动常驻可编辑模型的串行请求会话", "打开推进编辑并关闭驻留会话", "drive a resident editable model session",
+   "open step edit and close a live model session", "常驻可编辑模型会话"]
 
 import time
 from typing import Any

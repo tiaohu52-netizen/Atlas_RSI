@@ -4,27 +4,34 @@
   "definitions": {
     "DevObservation": {
       "additionalProperties": false,
+      "description": "One development prompt's parent reading, classified against its task value.",
       "properties": {
         "conflict": {
+          "description": "Whether the prompt's terminal cue differs from its task value.",
           "type": "boolean"
         },
         "decision": {
+          "description": "Sign of `score`; zero denotes a tie.",
           "format": "int8",
           "type": "integer"
         },
         "index": {
+          "description": "Position of this row in `ProbeRequest::development`.",
           "format": "uint",
           "minimum": 0.0,
           "type": "integer"
         },
         "missed": {
+          "description": "Whether the parent decision differs from the task value.",
           "type": "boolean"
         },
         "score": {
+          "description": "Frozen parent score before sign comparison.",
           "format": "double",
           "type": "number"
         },
         "task_value": {
+          "description": "Task answer read from the prompt's last write; -1 or +1.",
           "format": "int8",
           "type": "integer"
         }
@@ -41,32 +48,39 @@
     },
     "ProbeRequest": {
       "additionalProperties": false,
+      "description": "Frozen parent plus the development and candidate pools a selection reads.",
       "properties": {
         "batch_examples": {
+          "description": "Number of candidates the selection must propose; at most the pool size.",
           "format": "uint",
           "minimum": 0.0,
           "type": "integer"
         },
         "candidates": {
+          "description": "Ordered candidate pool the selection draws from.",
           "items": {
             "$ref": "#/definitions/Prompt"
           },
           "type": "array"
         },
         "development": {
+          "description": "Development prompts scored once to identify which kinds of miss to cover.",
           "items": {
             "$ref": "#/definitions/Prompt"
           },
           "type": "array"
         },
         "hint_scale": {
+          "description": "Cue multiplier used when scoring development and candidate prompts.",
           "format": "double",
           "type": "number"
         },
         "parent_state_id": {
+          "description": "State identity of that parent; must equal the digest of `parent_weights` and `hint_scale`.",
           "type": "string"
         },
         "parent_weights": {
+          "description": "The frozen parent's two gains, in the order matching value then scaled cue.",
           "items": {
             "format": "double",
             "type": "number"
@@ -76,9 +90,11 @@
           "type": "array"
         },
         "provenance": {
+          "description": "Free-form provenance of the probe; must be non-empty.",
           "type": "string"
         },
         "schema": {
+          "description": "Request schema; the proposal only accepts `SCHEMA_PROBE_REQUEST`.",
           "type": "string"
         }
       },
@@ -96,6 +112,7 @@
     },
     "ProbeWork": {
       "additionalProperties": false,
+      "description": "Work actually spent producing a proposal, in counted units.",
       "properties": {
         "candidates_examined": {
           "description": "Task labels read to identify candidate strata, not candidate model forwards.",
@@ -104,11 +121,13 @@
           "type": "integer"
         },
         "parent_forwards": {
+          "description": "Parent forward passes spent, one per development prompt.",
           "format": "uint",
           "minimum": 0.0,
           "type": "integer"
         },
         "proposed_examples": {
+          "description": "Candidates proposed; equals the number of selected indices.",
           "format": "uint",
           "minimum": 0.0,
           "type": "integer"
@@ -126,10 +145,12 @@
       "description": "Ordered writes, followed by a query and a separate terminal cue. Values/cues are ±1.",
       "properties": {
         "hint": {
+          "description": "Terminal cue read beside the key/value memory; -1 or +1, multiplied by `RetrievalCase::hint_scale`.",
           "format": "int8",
           "type": "integer"
         },
         "keys": {
+          "description": "Addresses written in presentation order; a later write to the same address supersedes the earlier one during replay.",
           "items": {
             "format": "uint32",
             "minimum": 0.0,
@@ -138,11 +159,13 @@
           "type": "array"
         },
         "query": {
+          "description": "Address probed after the writes; it must occur in `keys`, and the last write to it supplies the read value.",
           "format": "uint32",
           "minimum": 0.0,
           "type": "integer"
         },
         "values": {
+          "description": "Stored value per write, one entry for each `keys` element; every value is -1 or +1.",
           "items": {
             "format": "int8",
             "type": "integer"
@@ -159,8 +182,10 @@
       "type": "object"
     }
   },
+  "description": "Read-only selection derived from one frozen parent and its pools.",
   "properties": {
     "authority": {
+      "description": "Authority tag of the artifact; a proposal never acts as a decision.",
       "type": "string"
     },
     "indices": {
@@ -180,22 +205,36 @@
       "type": "array"
     },
     "parent_state_id": {
+      "description": "State identity of the parent the observations came from.",
       "type": "string"
     },
     "proposal_digest": {
+      "description": "Digest over the whole proposal; `violations` recomputes it.",
       "type": "string"
     },
     "request": {
-      "$ref": "#/definitions/ProbeRequest"
+      "allOf": [
+        {
+          "$ref": "#/definitions/ProbeRequest"
+        }
+      ],
+      "description": "The request this proposal answers, copied verbatim."
     },
     "request_digest": {
+      "description": "Digest of `request`; binds the proposal to its inputs.",
       "type": "string"
     },
     "schema": {
+      "description": "Schema identifier; fixed to `SCHEMA_SELECTION_PROPOSAL`.",
       "type": "string"
     },
     "work": {
-      "$ref": "#/definitions/ProbeWork"
+      "allOf": [
+        {
+          "$ref": "#/definitions/ProbeWork"
+        }
+      ],
+      "description": "Counted work spent on this proposal."
     }
   },
   "required": [

@@ -6,8 +6,9 @@ rust-version.workspace = true
 license.workspace = true
 description = "中间层预测解码：logit lens、affine tuned lens、逐层收敛；零模型、零 payload"
 
-# 依赖纪律与 atlas-adcost / atlas-lowrank / atlas-predictive-uncertainty 一致：
-# serde / serde_json / schemars。不读任何模型 payload，不执行前向，不训练权重。
+# 依赖纪律与 atlas-spectral / atlas-moe 一致：serde / serde_json / schemars +
+# 公式库与公共执行切片（KL 的归约只在 `formulas/model_math.atlas` 的 `kl` 行里）。
+# 本 crate 不读任何模型 payload，不执行前向，不训练权重。
 [features]
 default = ["schema"]
 schema = ["dep:schemars"]
@@ -15,6 +16,8 @@ schema = ["dep:schemars"]
 [dependencies]
 serde = { workspace = true }
 serde_json = { workspace = true }
+atlas-formula = { path = "../atlas-formula" }
+atlas-compute = { path = "../atlas-compute" }
 schemars = { workspace = true, optional = true }
 
 [dev-dependencies]

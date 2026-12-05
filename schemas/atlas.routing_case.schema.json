@@ -3,16 +3,19 @@
   "description": "One input and both revisions of the parameter fixture. No implicit model defaults.",
   "properties": {
     "base_version": {
+      "description": "Revision label of the unedited fixture; not part of the condition digest.",
       "format": "uint64",
       "minimum": 0.0,
       "type": "integer"
     },
     "edited_version": {
+      "description": "Revision label of the edited fixture; not part of the condition digest.",
       "format": "uint64",
       "minimum": 0.0,
       "type": "integer"
     },
     "expert_weights": {
+      "description": "Expert coefficients, `[below threshold, at or above threshold]`.",
       "items": {
         "format": "double",
         "type": "number"
@@ -22,14 +25,17 @@
       "type": "array"
     },
     "input": {
+      "description": "Scalar input entering both calls.",
       "format": "double",
       "type": "number"
     },
     "shared_weight": {
+      "description": "Shared parameter `w` read by both calls.",
       "format": "double",
       "type": "number"
     },
     "threshold": {
+      "description": "Comparison threshold on `w` that selects the expert.",
       "format": "double",
       "type": "number"
     },

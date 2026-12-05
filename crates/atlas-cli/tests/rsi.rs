@@ -371,3 +371,19 @@ fn debts_from_live_catalog_carry_resolution_paths() {
         );
     }
 }
+
+/// 回归守门：靶子必须落在现有程序空间之外。
+///
+/// 同一条断言已经在 `discovery_finds_a_novel_formula_outside_program_space` 里覆盖了
+/// 一组分族大小；这里再钉一族更大的靶子族——族越大，撞上种植格点恒等式的机会越多，
+/// 所以「基线必须为 0」必须对分族大小成立，而不是只对某一组成立。
+#[test]
+fn discovery_baseline_stays_zero_on_a_larger_target_family() {
+    let scratch = Scratch::new();
+    let report = success(scratch.atlas(&[
+        "rsi", "discovery", "--seed", "7", "--difficulty", "3", "--dev", "24", "--sealed", "24",
+    ]));
+    assert_eq!(report["schema"], "atlas.rsi_discovery/1");
+    assert_eq!(report["baseline_program_solved"], 0);
+    assert!(!report["discovered"].as_array().unwrap().is_empty());
+}

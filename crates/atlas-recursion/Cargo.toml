@@ -15,6 +15,9 @@ atlas-capability = { path = "../atlas-capability" }
 atlas-attention = { path = "../atlas-attention" }
 atlas-attribution = { path = "../atlas-attribution" }
 atlas-composition = { path = "../atlas-composition" }
+# 公共公式执行切片：本 crate 的按名求值只走 atlas_compute::eval_*，不再各写一份
+# library().eval 的四分支映射。
+atlas-compute = { path = "../atlas-compute" }
 atlas-core = { path = "../atlas-core" }
 atlas-digest = { path = "../atlas-digest" }
 # 门控证据收集生产者消费三类上游产物的判定核（单一实现，不在 recursion 里抄第二份判据）：
@@ -31,6 +34,13 @@ atlas-nla-core = { path = "../atlas-nla-core" }
 # 候选空间是「Atlas 本身能算的东西」，不是 RSI 自己维护的算子表。
 atlas-formula = { path = "../atlas-formula" }
 atlas-proposition = { path = "../atlas-proposition" }
+# 证据三态聚合的裁定由 Lean 提取的受信内核执行（atlas-formal-bridge），
+# 本 crate 不再维护第二份手写判据；提取内容见 Atlas.Extract.Verdict。
+atlas-formal-bridge = { path = "../atlas-formal-bridge" }
+# 仪器闸的 Rust 侧独立复算：精确有理算术，加上本 workspace 自己的 DAG / oracle 内核。
+atlas-open-compute = { path = "../atlas-open-compute" }
+num-bigint = "0.4"
+num-rational = "0.4"
 serde = { workspace = true }
 serde_json = { workspace = true }
 schemars = { workspace = true, optional = true }

@@ -1,0 +1,629 @@
+{
+  "source": "GGUF ⇒ 可执行因果模块的**布局表**（架构元数据键、张量名 → 规范模块参数路径、转置口径、约定默认）：2026-12-03 由 W1b 依 GGUF v3 容器规范与 llama.cpp 的 llama 系张量命名建立。名字、键与口径属于数据，不属于代码：新增一个 llama 系架构 = 在这里加一条 `architectures` 记录，不改 Python。；2026-12-04 由 W78 补齐两个非 llama 骨架：gpt2（Conv1D 融合 QKV + 学习式位置表 + 无偏置 LayerNorm + 两矩阵 GELU 前馈 + tied 输出）与 mixtral（llama 注意力骨架 + 逐层稠密/稀疏 MoE）。新增的 module 字段点名装配入口（llama_dense / gpt2_conv1d / moe_sparse）；split（融合张量按轴等分）、expert（按专家号展开）、layer_kind（只在稠密/稀疏层生效）、shape_facts（从张量形状取的事实）、moe_marker（层类型判据）都是数据。qwen35 仍不登记：GDN 六条递推语义与维度关系按发布契约登记在 unsupported_families.qwen35.gdn_semantics / dimension_relations；树内 mixed_qwen35.gguf 的参数不构成这些关系的实例，拒绝理由逐条给出数字。",
+  "note": "口径：\n  * `architectures`：GGUF 的 `general.architecture` → 布局名。已登记的架构才有可执行路径；未登记的按 `unsupported_families` 给出结构化拒绝（缺哪条事实）。\n  * `layouts.*.metadata_facts`：架构事实 ← GGUF 元数据键模板（`{arch}` 占位）。键不存在 ⇒ 该事实缺失：按 `required_facts` 判拒绝，或按 `convention_defaults` 取约定默认（并在声明里标成 convention-default，绝不冒充工件事实）。\n  * `layouts.*.fact_derivations`：从已有事实推出的事实（规则只有 copy / divide 两种，写在这里；来源标 derived）。\n  * `layouts.*.vocab_source` / `output_vocab_source`：词表大小由**张量形状**给出（工件自己的形状事实，不是猜的）。\n  * `layouts.*.tensor_map`：GGUF 张量名 → 规范模块参数路径。规范名沿用 `atlas_runtime/adapters/raw_weights.py` 的模块树（embed_tokens / layers.N.self_attn.q_proj / layers.N.mlp.gate_proj / layers.N.input_layernorm / layers.N.post_attention_layernorm / norm / lm_head）。`sources` 列出等价名字（取第一个存在的）；`transpose` 指 GGUF 的 ne 序（ne[0]=输入维）与 torch 的 (out, in) 相反 ⇒ 需要转置；`layer: true` 的条目按 `layer_prefix` 展开。\n  * `unsupported_families`：已知但本批未实现的家族，附缺哪条事实。\n  * **轴序**：GGUF 的张量载荷按 ggml 的 ne 序存放（ne[0] 最快）。二维张量的矩阵轴序是 (ne1, ne0)：线性层是 (out, in)、嵌入是 (vocab, dim) ⇒ 与 torch 的参数形状一致，**不需要转置**；解码后把轴序翻回来即可。",
+  "convention_defaults": {
+    "rope_theta": {
+      "value": 10000,
+      "why": "llama.cpp 在 {arch}.rope.freq_base 缺失时的默认"
+    },
+    "rms_norm_eps": {
+      "value": 1e-05,
+      "why": "llama.cpp 在 {arch}.attention.layer_norm_rms_epsilon 缺失时的默认"
+    },
+    "layer_norm_eps": {
+      "value": 1e-05,
+      "why": "同上（本布局只做 RMSNorm；保留字段以便声明一致）"
+    },
+    "routing_topk_renormalize": {
+      "value": true,
+      "why": "MoE 的 top-k 路由权重是否重新归一化：工件（GGUF 元数据）没有这条声明。本表取「重新归一化」——参照实现 transformers 的 MixtralTopKRouter 在 softmax 后把所选 top-k 概率除以它们的和；取其它口径的工件应在元数据里显式声明 {arch}.expert.routing_topk_renormalize=false。用了这条就会在声明里标成 convention-default，绝不冒充工件事实"
+    }
+  },
+  "architectures": {
+    "llama": {
+      "layout": "llama_dense",
+      "why": "Llama 系稠密解码器：GQA + RoPE + RMSNorm + SwiGLU"
+    },
+    "qwen2": {
+      "layout": "llama_dense",
+      "why": "Qwen2 与 llama 同名同形；但带 q/k/v 偏置（本批的规范注意力模块没有分开的偏置口径 ⇒ 装载时结构化拒绝）"
+    },
+    "qwen3": {
+      "layout": "llama_dense",
+      "why": "Qwen3 稠密：同 llama 骨架 + 每头 q/k RMSNorm"
+    },
+    "mistral": {
+      "layout": "llama_dense",
+      "why": "Mistral 稠密：同 llama 骨架"
+    },
+    "mixtral": {
+      "layout": "llama_dense_mixtral",
+      "why": "Mixtral：llama 的注意力/归一化骨架 + 逐层稠密或稀疏（路由张量存在 ⇒ 稀疏层）的 MoE 前馈"
+    },
+    "gpt2": {
+      "layout": "gpt2_conv1d",
+      "why": "GPT-2：Conv1D 融合 QKV（(in, out) 布局，按输出轴切分）+ 学习式位置表 + 无偏置 LayerNorm + 两矩阵 GELU(tanh) 前馈 + tied 输出"
+    }
+  },
+  "layouts": {
+    "llama_dense": {
+      "why": "稠密 + GQA + RoPE + RMSNorm + SwiGLU 的 llama 系骨架（llama / qwen3 / mistral / qwen2 共用）",
+      "layer_prefix": "blk.{layer}.",
+      "metadata_facts": {
+        "n_layers": [
+          "{arch}.block_count"
+        ],
+        "hidden_size": [
+          "{arch}.embedding_length"
+        ],
+        "num_attention_heads": [
+          "{arch}.attention.head_count"
+        ],
+        "num_key_value_heads": [
+          "{arch}.attention.head_count_kv"
+        ],
+        "intermediate_size": [
+          "{arch}.feed_forward_length"
+        ],
+        "rope_theta": [
+          "{arch}.rope.freq_base"
+        ],
+        "rms_norm_eps": [
+          "{arch}.attention.layer_norm_rms_epsilon"
+        ],
+        "head_dim": [
+          "{arch}.attention.key_length"
+        ],
+        "rope_dimension_count": [
+          "{arch}.rope.dimension_count"
+        ]
+      },
+      "required_facts": [
+        "n_layers",
+        "hidden_size",
+        "num_attention_heads",
+        "intermediate_size"
+      ],
+      "fact_derivations": {
+        "num_key_value_heads": {
+          "from": "num_attention_heads",
+          "rule": "copy",
+          "why": "MHA ⇒ KV 头数 = 头数"
+        },
+        "head_dim": {
+          "from": [
+            "hidden_size",
+            "num_attention_heads"
+          ],
+          "rule": "divide",
+          "why": "没有 key_length 时按隐藏维/头数"
+        }
+      },
+      "vocab_source": {
+        "tensor": "token_embd.weight",
+        "axis": 1,
+        "why": "词表大小 = token_embd 的 ne[1]"
+      },
+      "output_vocab_source": {
+        "tensor": "output.weight",
+        "axis": 1,
+        "optional": true,
+        "why": "输出词表 = output 的 ne[1]；没有该张量 ⇒ 与输入词表相同（tie）"
+      },
+      "tensor_map": [
+        {
+          "sources": [
+            "token_embd.weight"
+          ],
+          "target": "embed_tokens.weight"
+        },
+        {
+          "sources": [
+            "output_norm.weight"
+          ],
+          "target": "norm.weight"
+        },
+        {
+          "sources": [
+            "output.weight"
+          ],
+          "target": "lm_head.weight",
+          "optional": true
+        },
+        {
+          "sources": [
+            "attn_norm.weight"
+          ],
+          "target": "layers.{layer}.input_layernorm.weight",
+          "layer": true
+        },
+        {
+          "sources": [
+            "attn_q.weight"
+          ],
+          "target": "layers.{layer}.self_attn.q_proj.weight",
+          "layer": true
+        },
+        {
+          "sources": [
+            "attn_k.weight"
+          ],
+          "target": "layers.{layer}.self_attn.k_proj.weight",
+          "layer": true
+        },
+        {
+          "sources": [
+            "attn_v.weight"
+          ],
+          "target": "layers.{layer}.self_attn.v_proj.weight",
+          "layer": true
+        },
+        {
+          "sources": [
+            "attn_output.weight"
+          ],
+          "target": "layers.{layer}.self_attn.o_proj.weight",
+          "layer": true
+        },
+        {
+          "sources": [
+            "ffn_gate.weight"
+          ],
+          "target": "layers.{layer}.mlp.gate_proj.weight",
+          "layer": true
+        },
+        {
+          "sources": [
+            "ffn_up.weight"
+          ],
+          "target": "layers.{layer}.mlp.up_proj.weight",
+          "layer": true
+        },
+        {
+          "sources": [
+            "ffn_down.weight"
+          ],
+          "target": "layers.{layer}.mlp.down_proj.weight",
+          "layer": true
+        },
+        {
+          "sources": [
+            "ffn_norm.weight",
+            "post_attention_norm.weight"
+          ],
+          "target": "layers.{layer}.post_attention_layernorm.weight",
+          "layer": true
+        },
+        {
+          "sources": [
+            "attn_q_norm.weight"
+          ],
+          "target": "layers.{layer}.self_attn.q_norm.weight",
+          "optional": true,
+          "layer": true
+        },
+        {
+          "sources": [
+            "attn_k_norm.weight"
+          ],
+          "target": "layers.{layer}.self_attn.k_norm.weight",
+          "optional": true,
+          "layer": true
+        }
+      ],
+      "unmapped_policy": {
+        ".bias": {
+          "reason": "文件带投影偏置（attn_q.bias 一类）；本批的规范注意力/前馈模块只有一份偏置开关，装不出 llama/Qwen3/Mistral 与带偏置家族同用的口径（⇒ 家族不匹配或布局未登记）"
+        }
+      }
+    },
+    "llama_dense_mixtral": {
+      "why": "llama 系注意力/归一化 + 逐层稠密或稀疏 MoE。稠密层同 llama_dense 的三矩阵 SwiGLU；稀疏层的路由张量（输出维 = 专家数）+ 每专家 w1/w2/w3，按 top-k 加权求和。层类型由路由张量是否存在判定（工件事实），不从层号猜。",
+      "module": "moe_sparse",
+      "layer_prefix": "blk.{layer}.",
+      "moe_marker": "ffn_gate_inp.weight",
+      "metadata_facts": {
+        "n_layers": [
+          "{arch}.block_count"
+        ],
+        "hidden_size": [
+          "{arch}.embedding_length"
+        ],
+        "num_attention_heads": [
+          "{arch}.attention.head_count"
+        ],
+        "num_key_value_heads": [
+          "{arch}.attention.head_count_kv"
+        ],
+        "intermediate_size": [
+          "{arch}.feed_forward_length"
+        ],
+        "n_experts": [
+          "{arch}.expert_count"
+        ],
+        "n_experts_per_tok": [
+          "{arch}.expert_used_count"
+        ],
+        "routing_topk_renormalize": [
+          "{arch}.expert.routing_topk_renormalize"
+        ],
+        "rope_theta": [
+          "{arch}.rope.freq_base"
+        ],
+        "rms_norm_eps": [
+          "{arch}.attention.layer_norm_rms_epsilon"
+        ],
+        "head_dim": [
+          "{arch}.attention.key_length"
+        ],
+        "rope_dimension_count": [
+          "{arch}.rope.dimension_count"
+        ]
+      },
+      "shape_facts": [
+        {
+          "fact": "moe_intermediate_size",
+          "tensor": "blk.{layer}.ffn_gate_exps0.exps.0.w1.weight",
+          "axis": 1,
+          "layer": "first_moe",
+          "why": "专家前馈宽度 = 第一个稀疏层第 0 个专家的 w1 的 ne[1]"
+        }
+      ],
+      "required_facts": [
+        "n_layers",
+        "hidden_size",
+        "num_attention_heads",
+        "intermediate_size",
+        "n_experts",
+        "n_experts_per_tok",
+        "moe_intermediate_size"
+      ],
+      "fact_derivations": {
+        "num_key_value_heads": {
+          "from": "num_attention_heads",
+          "rule": "copy",
+          "why": "MHA ⇒ KV 头数 = 头数"
+        },
+        "head_dim": {
+          "from": [
+            "hidden_size",
+            "num_attention_heads"
+          ],
+          "rule": "divide",
+          "why": "没有 key_length 时按隐藏维/头数"
+        }
+      },
+      "vocab_source": {
+        "tensor": "token_embd.weight",
+        "axis": 1,
+        "why": "词表大小 = token_embd 的 ne[1]"
+      },
+      "output_vocab_source": {
+        "tensor": "output.weight",
+        "axis": 1,
+        "optional": true,
+        "why": "输出词表 = output 的 ne[1]；没有该张量 ⇒ 与输入词表相同（tie）"
+      },
+      "tensor_map": [
+        {
+          "sources": [
+            "token_embd.weight"
+          ],
+          "target": "embed_tokens.weight"
+        },
+        {
+          "sources": [
+            "output_norm.weight"
+          ],
+          "target": "norm.weight"
+        },
+        {
+          "sources": [
+            "output.weight"
+          ],
+          "target": "lm_head.weight",
+          "optional": true
+        },
+        {
+          "sources": [
+            "attn_norm.weight"
+          ],
+          "target": "layers.{layer}.input_layernorm.weight",
+          "layer": true
+        },
+        {
+          "sources": [
+            "attn_q.weight"
+          ],
+          "target": "layers.{layer}.self_attn.q_proj.weight",
+          "layer": true
+        },
+        {
+          "sources": [
+            "attn_k.weight"
+          ],
+          "target": "layers.{layer}.self_attn.k_proj.weight",
+          "layer": true
+        },
+        {
+          "sources": [
+            "attn_v.weight"
+          ],
+          "target": "layers.{layer}.self_attn.v_proj.weight",
+          "layer": true
+        },
+        {
+          "sources": [
+            "attn_output.weight"
+          ],
+          "target": "layers.{layer}.self_attn.o_proj.weight",
+          "layer": true
+        },
+        {
+          "sources": [
+            "ffn_norm.weight",
+            "post_attention_norm.weight"
+          ],
+          "target": "layers.{layer}.post_attention_layernorm.weight",
+          "layer": true
+        },
+        {
+          "sources": [
+            "ffn_gate.weight"
+          ],
+          "target": "layers.{layer}.mlp.gate_proj.weight",
+          "layer": true,
+          "layer_kind": "dense"
+        },
+        {
+          "sources": [
+            "ffn_up.weight"
+          ],
+          "target": "layers.{layer}.mlp.up_proj.weight",
+          "layer": true,
+          "layer_kind": "dense"
+        },
+        {
+          "sources": [
+            "ffn_down.weight"
+          ],
+          "target": "layers.{layer}.mlp.down_proj.weight",
+          "layer": true,
+          "layer_kind": "dense"
+        },
+        {
+          "sources": [
+            "ffn_gate_inp.weight"
+          ],
+          "target": "layers.{layer}.mlp.gate_inp.weight",
+          "layer": true,
+          "layer_kind": "moe"
+        },
+        {
+          "sources": [
+            "ffn_gate_exps{expert}.exps.{expert}.w1.weight"
+          ],
+          "target": "layers.{layer}.mlp.experts.{expert}.w1.weight",
+          "layer": true,
+          "expert": true,
+          "layer_kind": "moe"
+        },
+        {
+          "sources": [
+            "ffn_gate_exps{expert}.exps.{expert}.w2.weight"
+          ],
+          "target": "layers.{layer}.mlp.experts.{expert}.w2.weight",
+          "layer": true,
+          "expert": true,
+          "layer_kind": "moe"
+        },
+        {
+          "sources": [
+            "ffn_gate_exps{expert}.exps.{expert}.w3.weight"
+          ],
+          "target": "layers.{layer}.mlp.experts.{expert}.w3.weight",
+          "layer": true,
+          "expert": true,
+          "layer_kind": "moe"
+        }
+      ],
+      "unmapped_policy": {
+        ".bias": {
+          "reason": "文件带投影偏置；本批的规范注意力/前馈/专家模块都没有偏置口径（⇒ 家族不匹配或布局未登记）"
+        }
+      }
+    },
+    "gpt2_conv1d": {
+      "why": "GPT-2 的 Conv1D 稠密骨架（h.N.* 命名）：融合 QKV 按输出轴切成 q/k/v、学习式位置表（无 RoPE）、无偏置 LayerNorm、两矩阵 GELU(tanh) 前馈、tied 输出。宽度与前馈宽度从张量形状推出（元数据里没有 embedding_length / feed_forward_length）。",
+      "module": "gpt2_conv1d",
+      "layer_prefix": "h.{layer}.",
+      "norm_kind": "layernorm",
+      "norm_placement": "pre",
+      "activation": "gelu_tanh",
+      "metadata_facts": {
+        "n_layers": [
+          "{arch}.block_count"
+        ],
+        "num_attention_heads": [
+          "{arch}.attention.head_count"
+        ],
+        "num_key_value_heads": [
+          "{arch}.attention.head_count_kv"
+        ],
+        "n_positions": [
+          "{arch}.context_length"
+        ],
+        "layer_norm_eps": [
+          "{arch}.attention.layer_norm_rms_epsilon"
+        ]
+      },
+      "shape_facts": [
+        {
+          "fact": "hidden_size",
+          "tensor": "wte.weight",
+          "axis": 0,
+          "why": "隐藏维 = wte 的 ne[0]"
+        },
+        {
+          "fact": "intermediate_size",
+          "tensor": "h.{layer}.ffn_c_fc.weight",
+          "axis": 1,
+          "layer": 0,
+          "why": "前馈宽度 = 第 0 层 c_fc 的 ne[1]"
+        }
+      ],
+      "required_facts": [
+        "n_layers",
+        "hidden_size",
+        "num_attention_heads",
+        "intermediate_size",
+        "n_positions"
+      ],
+      "fact_derivations": {
+        "num_key_value_heads": {
+          "from": "num_attention_heads",
+          "rule": "copy",
+          "why": "MHA ⇒ KV 头数 = 头数"
+        },
+        "head_dim": {
+          "from": [
+            "hidden_size",
+            "num_attention_heads"
+          ],
+          "rule": "divide",
+          "why": "融合 QKV 宽度 = 3 倍隐藏维 ⇒ 头维 = 隐藏维/头数"
+        }
+      },
+      "vocab_source": {
+        "tensor": "wte.weight",
+        "axis": 1,
+        "why": "词表大小 = wte 的 ne[1]"
+      },
+      "tensor_map": [
+        {
+          "sources": [
+            "wte.weight"
+          ],
+          "target": "embed_tokens.weight"
+        },
+        {
+          "sources": [
+            "wpe.weight"
+          ],
+          "target": "pos_embed.weight"
+        },
+        {
+          "sources": [
+            "ln_f.weight"
+          ],
+          "target": "norm.weight"
+        },
+        {
+          "sources": [
+            "ln_1_norm.weight"
+          ],
+          "target": "layers.{layer}.input_layernorm.weight",
+          "layer": true
+        },
+        {
+          "sources": [
+            "attn_c_attn.weight"
+          ],
+          "targets": [
+            "layers.{layer}.self_attn.q_proj.weight",
+            "layers.{layer}.self_attn.k_proj.weight",
+            "layers.{layer}.self_attn.v_proj.weight"
+          ],
+          "split": {
+            "axis": 1,
+            "why": "Conv1D 的 (in, out)：输出轴 ne1 上依次是 Q / K / V 三段（各段宽 = 隐藏维），切完再各自转置成 (out, in)"
+          },
+          "layer": true
+        },
+        {
+          "sources": [
+            "attn_c_proj.weight"
+          ],
+          "target": "layers.{layer}.self_attn.o_proj.weight",
+          "layer": true
+        },
+        {
+          "sources": [
+            "ln_2_norm.weight"
+          ],
+          "target": "layers.{layer}.post_attention_layernorm.weight",
+          "layer": true
+        },
+        {
+          "sources": [
+            "ffn_c_fc.weight"
+          ],
+          "target": "layers.{layer}.mlp.c_fc.weight",
+          "layer": true
+        },
+        {
+          "sources": [
+            "ffn_c_proj.weight"
+          ],
+          "target": "layers.{layer}.mlp.c_proj.weight",
+          "layer": true
+        }
+      ],
+      "unmapped_policy": {
+        ".bias": {
+          "reason": "文件带偏置（ln_1.bias / c_attn.bias 一类）：本批的 GPT-2 装配只有 weight 口径（树内工件的 ln 与投影都没有偏置张量），装不出带偏置的 GPT-2 变体"
+        }
+      }
+    }
+  },
+  "unsupported_families": {
+    "qwen35": {
+      "reason": "混合注意力家族（GDN 线性注意力层与全注意力层交替）：六条递推语义与维度关系按发布契约登记在 gdn_semantics / dimension_relations（出处 llama.cpp qwen35.cpp、src/models/delta-net-base.cpp 与 transformers Qwen3Next）。树内 mixed_qwen35.gguf 的参数不构成这些关系的实例，逐条见 artifact_violations：ssm.time_step_rank=48 与 ssm_norm 宽 128 同时要求 num_v_heads=48 与 num_v_heads=2；ssm.inner_size=256 要求 head_v_dim=256/48 非整数；attn_qkv ne1=384 与 ssm_conv1d ne1=384 要求 num_k_heads=0.5；全注意力层 attn_q ne1=512 缺 fused query⊕gate。装载按结构化拒绝，缺的是该工件的生成配置（num_k_heads、head_k_dim、num_v_heads、head_v_dim 四元组），它不在容器里。",
+      "gdn_semantics": {
+        "qkv_split": "attn_qkv 沿输出轴按 group 序切成 [q: key_dim][k: key_dim][v: value_dim]，key_dim = head_k_dim × num_k_heads，value_dim = head_v_dim × num_v_heads；每段内 head_k_dim 最快、head 索引次之（不是逐头交错）。切分后 q、k 各按 head_k_dim 做 l2 归一化（eps = rms_norm_eps），delta rule 再乘 1/sqrt(head_k_dim)。",
+        "gates": "num_v_heads = ssm.time_step_rank，head_v_dim = ssm.inner_size / num_v_heads；ssm_a 是 A 的对数，decay 乘子 = -exp(ssm_a)；ssm_dt 是 softplus 之前的偏置：g = -exp(ssm_a) ⊙ softplus(ssm_alpha·x + ssm_dt)，每个 (v 头, 步) 一个标量；ssm_beta 给出 beta = sigmoid(ssm_beta·x)，同形。rank 直接等于 v 头数，不与状态维分组。",
+        "conv": "ssm_conv1d 是逐通道因果卷积：groups = conv_channels = ssm.inner_size + 2 × num_k_heads × head_k_dim，bias = false，左侧 padding = conv_kernel - 1，卷积态是每通道 conv_kernel - 1 个历史值；激活 silu 在卷积之后。",
+        "norm": "ssm_norm 是门控 RMSNorm，宽 = head_v_dim；输出 = silu(z) ⊙ RMSNorm(o)，z = attn_gate·x，eps = rms_norm_eps。",
+        "out_proj": "ssm_out 的输入只有门控归一化后的递推输出（value_dim 行 → n_embd 行），与门控不拼接。",
+        "attn_gate": "线性层：attn_gate 以 SiLU 进门控 RMSNorm（在递推之后、ssm_out 之前）。全注意力层：门来自 attn_q 融合输出里的 gate 段，以 sigmoid 作用在注意力输出之后、attn_output 之前。",
+        "cache": "GDN 层缓存卷积态（conv_kernel - 1 × conv_channels）与递推态（head_v_dim × head_v_dim × num_v_heads）；全注意力层缓存标准 KV（head_count_kv 个头 × head_dim）。"
+      },
+      "dimension_relations": {
+        "head_k_dim": "ssm.state_size",
+        "num_k_heads": "ssm.group_count",
+        "num_v_heads": "ssm.time_step_rank",
+        "head_v_dim": "ssm.inner_size / num_v_heads",
+        "value_dim": "head_v_dim × num_v_heads",
+        "conv_dim": "2 × head_k_dim × num_k_heads + value_dim",
+        "conv_channels": "ssm.inner_size + 2 × num_k_heads × head_k_dim",
+        "state": "head_v_dim × head_v_dim × num_v_heads（delta rule 要求 head_k_dim = head_v_dim）",
+        "attn_qkv_out": "conv_dim",
+        "ssm_alpha_beta": "(n_embd, num_v_heads)",
+        "ssm_a_dt": "(num_v_heads)",
+        "ssm_norm": "(head_v_dim)",
+        "ssm_out": "(value_dim, n_embd)",
+        "attn_q_out": "2 × head_dim × head_count（query ⊕ gate，逐头按 head_dim 交错）"
+      },
+      "artifact_violations": [
+        "ssm.time_step_rank=48 ⇒ num_v_heads=48，而 ssm.inner_size=256 ⇒ head_v_dim=256/48=5.333…，与 ssm_norm 宽 128 冲突（后者要求 num_v_heads=2）",
+        "conv_channels = ssm.inner_size + 2 × num_k_heads × head_k_dim = 256 + 256 × num_k_heads，工件 ssm_conv1d ne1=384 ⇒ num_k_heads=0.5（非整数）",
+        "attn_qkv ne1 = 2 × head_k_dim × num_k_heads + value_dim = 256 + 256 × num_k_heads，工件 ne1=384 ⇒ num_k_heads=0.5（同上）",
+        "全注意力层 attn_q ne1=512 = head_dim × head_count，缺 fused gate 段（契约要求 2 × head_dim × head_count = 1024）",
+        "缺张量 attn_post_norm（每层）、attn_q_norm / attn_k_norm（全注意力层）；缺元数据 qwen35.ssm.group_count 与 tokenizer.ggml.tokens",
+        "缺必需元数据 qwen35.rope.dimension_sections（llama.cpp qwen35.cpp:70 以必需键读取；实测该分支在此键处拒绝：key not found in model: qwen35.rope.dimension_sections）"
+      ]
+    },
+    "qwen3_next": {
+      "reason": "混合注意力家族（同 qwen35 的 GDN 骨架）：六条递推语义与维度关系见 unsupported_families.qwen35.gdn_semantics / dimension_relations。"
+    },
+    "gptneox": {
+      "reason": "融合 QKV 家族：缺 query_key_value 的规范映射与旋转位置口径（GPT-NeoX 用 RoPE，不是学习式位置表 ⇒ 不共用 gpt2_conv1d 的装配）"
+    },
+    "phi3": {
+      "reason": "融合 QKV 家族：缺 query_key_value 的规范映射（且带偏置）"
+    },
+    "bert": {
+      "reason": "双向编码器家族：没有因果解码语义"
+    }
+  }
+}

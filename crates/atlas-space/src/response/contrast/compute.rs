@@ -135,12 +135,16 @@ pub(super) fn outcome_for(
         );
     };
     if scale <= 0.0 {
+        // 拟合尺度退化（两侧符号相反）⇒ 残差不存在。
+        // 没有计算就没有读数：0.0 在这套语义里恰是「完全吻合」的值
+        // （residual ≤ tolerance ⇒ ApproximateWithinTolerance），
+        // 报 0.0 会让只看残差的消费方读成「两个空间完美一致」。
         return (
             ContrastOutcome::EquivalenceRejected,
             Some(format!(
                 "fitted scale {scale:.6} is not positive; response signs differ"
             )),
-            Some(0.0),
+            None,
         );
     }
     let Some(residual) = max_relative_residual(points, scale) else {

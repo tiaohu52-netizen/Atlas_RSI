@@ -8,6 +8,7 @@ import torch
 from torch.nn import functional as F
 
 from atlas_runtime.attention_observation_contract import decode_tensor, verify_event, verify_observation
+from atlas_runtime import attention_observe
 from atlas_runtime.attention_observe import AttentionScope, run_attention_observation
 from atlas_runtime.cooperative_lineage import digest
 from atlas_runtime.model_identity import state_sha256
@@ -344,3 +345,51 @@ def test_worker_rechecks_checkpoint_loaded_bytes_and_refuses_stale_residents(tmp
     with pytest.raises(ValueError, match="no attestation for this checkpoint"):
         op_attention_observe(worker, frame)
     assert model.forwards == 2 and worker.resident
+def test_contract_violations_are_undetermined_not_unimplemented():
+    """输入不合观察契约 ⇒ 契约错误（undetermined），不是「Atlas 做不到」。"""
+    q = torch.ones(1, 2, 3, 8)
+    k = torch.ones(1, 2, 4, 6)
+    v = torch.ones(1, 2, 4, 6)
+    with pytest.raises(ValueError) as caught:
+        attention_observe._coordinates(q, k, v, False)
+    assert not isinstance(caught.value, NotImplementedError)
+    assert "contract" in str(caught.value)
+    assert type(caught.value).__name__ == "AttentionContractViolation"
+    with pytest.raises(ValueError) as empty:
+        attention_observe._coordinates(torch.ones(0, 3, 8), torch.ones(1, 3, 8),
+                                       torch.ones(1, 3, 8), False)
+    assert not isinstance(empty.value, NotImplementedError)
+
+
+def test_contract_violation_keeps_the_event_fail_closed_with_a_named_reason():
+    """契约不成立时事件仍然 fail-closed，但理由是「契约」而不是「未实现」。"""
+    class Dropout(torch.nn.Module):
+        def forward(self):
+            q = torch.ones((1, 1, 2, 2))
+            k = torch.ones((1, 1, 3, 2))
+            return F.scaled_dot_product_attention(q, k, k, dropout_p=0.5)
+
+    result = run_attention_observation(loaded(Dropout()), {"frame": {}}, "cpu")
+    assert result["status"] == "unsupported" and result["model_forward_calls"] == 1
+    reason = result["events"][0]["reason"]
+    assert "contract" in reason and "not implemented" not in reason.lower()
+    verify_event(result["events"][0])
+
+
+def test_combined_causal_and_explicit_mask_keeps_a_needs_backend_refusal():
+    """causal 标志与显式 mask 并用需要后端语义：这是 needs_backend，不是契约错误。"""
+    class Combined(torch.nn.Module):
+        def forward(self):
+            q = torch.ones((1, 1, 3, 2))
+            k = torch.ones((1, 1, 3, 2))
+            return F.scaled_dot_product_attention(q, k, k, torch.zeros((3, 3)), is_causal=True)
+
+    result = run_attention_observation(loaded(Combined()), {"frame": {}}, "cpu")
+    assert result["status"] == "unsupported"
+    assert result["events"][0]["reason"].startswith("needs_backend:")
+
+def test_missing_forward_surface_stays_a_needs_backend_refusal():
+    """真缺执行面（没有可调用 forward）仍然是 needs_backend：这条不能被改没。"""
+    surface = SimpleNamespace(model=object(), meta={}, manifest={})
+    with pytest.raises(NotImplementedError, match="needs_backend"):
+        AttentionScope(surface, {"frame": {}}, "cpu").invoke()

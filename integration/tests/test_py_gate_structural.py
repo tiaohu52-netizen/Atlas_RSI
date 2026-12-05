@@ -240,6 +240,84 @@ class PyRuleCoverageTest(unittest.TestCase):
                                {"max_lines": 800, "py10_heavy_deps": ["torch"]})
         self.assertTrue(hits, "模块级重依赖必须报")
 
+class Py6ChannelGuardTest(unittest.TestCase):
+    """W162：入参不是无条件豁免——只有同函数内的显式非 None 守卫才成立调用方通道。
+
+    Python 入参可以是 None；`x or 0` 正是把缺失折成 0。收紧后三条基本形态全报，
+    同时给守卫形态留出可执行、可审查的豁免，并用 break-it 锁住「守卫必须支配折叠点」。
+    """
+
+    def _reported(self, source: str) -> bool:
+        return bool(gate.scan_py_6(ast.parse(source), "probe.py"))
+
+    def test_bare_parameter_folds_are_reported(self) -> None:
+        for source in ("def f(x):\n    return x or 0\n",
+                       "def f(d):\n    return d.get('k', 0.0)\n",
+                       "def f(d):\n    return d['k'] or 0\n"):
+            self.assertTrue(self._reported(source), source)
+
+    def test_explicit_non_none_guard_is_a_channel(self) -> None:
+        for source in ("def f(x):\n    assert x is not None\n    return x or 0\n",
+                       "def f(x):\n    if x is None:\n        raise ValueError('x')\n"
+                       "    return x or 0\n",
+                       "def f(x):\n    if x is not None:\n        return x or 0\n"
+                       "    return None\n",
+                       "def f(d):\n    assert d is not None\n    return d['k'] or 0\n"):
+            self.assertFalse(self._reported(source), source)
+
+    def test_guard_must_dominate_the_fold(self) -> None:
+        """break-it：不支配折叠点的守卫不得豁免（收紧判据不是开后门）。"""
+        for source in ("def f(x, flag):\n    if flag:\n        assert x is not None\n"
+                       "    return x or 0\n",
+                       "def f(x):\n    assert other is not None\n    return x or 0\n",
+                       "def f(x):\n    r = x or 0\n    assert x is not None\n    return r\n",
+                       "def f(x):\n    if x is None:\n        print('none')\n"
+                       "    return x or 0\n"):
+            self.assertTrue(self._reported(source), source)
+
+    def test_closure_parameter_is_not_exempted_by_the_outer_guard(self) -> None:
+        source = ("def outer(x):\n"
+                  "    assert x is not None\n"
+                  "    def inner():\n"
+                  "        return x or 0\n"
+                  "    return inner\n")
+        self.assertTrue(self._reported(source), source)
+
+
+class UnparseableSourceTest(unittest.TestCase):
+    """语法错误不是「零违例」：闸门必须点名无法解析的文件并失败。"""
+
+    BROKEN = "def f(:\n    return 1\n"
+    CLEAN = "def f():\n    return 1\n"
+
+    def _root(self, source: str) -> Path:
+        import tempfile
+        root = Path(tempfile.mkdtemp(prefix="py-gate-unparseable-"))
+        (root / "atlas_runtime").mkdir()
+        (root / "atlas_runtime" / "broken.py").write_text(source, encoding="utf-8")
+        return root
+
+    def _baseline(self, root: Path) -> Path:
+        baseline = root / "baseline.json"
+        baseline.write_text(gate.json.dumps(
+            {"roots": ["atlas_runtime"], "known_violations": [], "enforced_rules": []}),
+            encoding="utf-8")
+        return baseline
+
+    def test_scan_all_reports_unparseable_files(self) -> None:
+        root = self._root(self.BROKEN)
+        report = gate.scan_all(root, {"roots": ["atlas_runtime"], "known_violations": []})
+        self.assertTrue(report["unparseable"], "无法解析的文件必须被点名")
+        self.assertEqual(report["unparseable"][0]["path"], "atlas_runtime/broken.py")
+
+    def test_main_fails_when_a_source_file_cannot_be_parsed(self) -> None:
+        root = self._root(self.BROKEN)
+        self.assertEqual(gate.main(["--root", str(root), "--baseline", str(self._baseline(root))]), 1)
+
+    def test_parseable_tree_still_passes(self) -> None:
+        root = self._root(self.CLEAN)
+        self.assertEqual(gate.main(["--root", str(root), "--baseline", str(self._baseline(root))]), 0)
+
 
 if __name__ == "__main__":
     unittest.main()

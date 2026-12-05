@@ -17,9 +17,15 @@ from worker_contracts import required_port
 from worker_inputs import optional_int, reject_unsupported_primitives
 from worker_receipts import ExecutionCost
 
+operation_description = "按 capture.taps 声明装抽头，在一个前向里取显式切片并落盘（L1 读数）。"
+operation_when_not = "它是单次前向的抽头面，不做聚合也不做梯度：跨步骤编排用 compute_sequence；取不到模块或没触发钩子只记 missing/not_executed，不会补读数。"
+
 operation_ports = {
     "inputs": {"declaration": required_port("capture_taps")},
 }
+operation_goals = [
+   "按 capture.taps 声明抽头做一次前向并取显式切片", "抽头观测与切片落盘", "run capture taps with explicit slicing in one forward",
+   "capture tap observations with payload digest", "抽头切片观测"]
 operation_required = ["model"]
 operation_effect = "write"  # Explicit out may retain payloads and tap sidecars.
 operation_port_gap = "Capture returns one observe frame per tap. A single typed session requires measurement.capture."

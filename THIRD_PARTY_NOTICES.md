@@ -20,6 +20,7 @@ recorded in the package manifest and the bundled Python environment.
 | SymPy / mpmath | BSD-3-Clause | Caller-supplied optional symbolic backend |
 | pyarrow | Apache-2.0 | Caller-supplied optional parquet backend |
 | Triton | MIT | Caller-supplied optional Linux backend |
+| rug / GMP / MPFR | LGPL-3.0+ (rug); GMP LGPL-3.0+ or GPL-2.0+; MPFR LGPL-3.0+ | Native directed-rounding interval kernel; linked or bundled according to the build |
 
 This file records the components known to the packager. It is not a
 replacement for the license files shipped by each upstream project. When

@@ -176,7 +176,7 @@ def build(args: argparse.Namespace) -> dict[str, object]:
             shutil.copy2(ROOT / name, staging / name)
         docs = staging / "docs"
         docs.mkdir()
-        for name in ("README.md", "ATLAS.md", "PROTOCOL.md", "AGENTS.md"):
+        for name in ("README.md", "README_EN.md", "ATLAS.md", "PROTOCOL.md", "AGENTS.md"):
             shutil.copy2(ROOT / name, staging / name)
         for name in ("AGENT_ENVIRONMENT.md", "COOPERATIVE_EDITING.md", "SPECIMEN_LAB.md",
                      "INTERPRETABILITY.md", "RESEARCH_CAPABILITIES.md", "PR_REVIEW.md"):

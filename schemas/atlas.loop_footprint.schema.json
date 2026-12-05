@@ -2,27 +2,33 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "definitions": {
     "VisitResponse": {
+      "description": "Response of one transformer layer at one visit of the loop trajectory.",
       "properties": {
         "changed_positions": {
+          "description": "Positions whose activation changed.",
           "format": "uint",
           "minimum": 0.0,
           "type": "integer"
         },
         "layer": {
+          "description": "Layer index the response was measured at, counted from the model input.",
           "format": "uint",
           "minimum": 0.0,
           "type": "integer"
         },
         "positions": {
+          "description": "Number of token positions the visit scored.",
           "format": "uint",
           "minimum": 0.0,
           "type": "integer"
         },
         "relative_l2": {
+          "description": "Relative L2 difference of the layer output against the state the trace starts from.",
           "format": "double",
           "type": "number"
         },
         "visit": {
+          "description": "Visit index within the trajectory; zero is the first pass.",
           "format": "uint",
           "minimum": 0.0,
           "type": "integer"
@@ -38,51 +44,69 @@
       "type": "object"
     }
   },
+  "description": "Visit-level trace of a direct weight edit, from the original model through its seed to the measured child.",
   "properties": {
-    "child": true,
+    "child": {
+      "description": "Child side of the comparison, as measured."
+    },
     "child_digest": {
+      "description": "Digest of the edited child state the trace ends at.",
       "type": "string"
     },
     "contexts": {
+      "description": "Evaluation contexts the trace covers, one row per context.",
       "items": true,
       "type": "array"
     },
-    "decision": true,
+    "decision": {
+      "description": "Decision taken from the seed-to-child measurements."
+    },
     "emitted_tokens": {
+      "description": "Tokens emitted while measuring the trace.",
       "format": "uint",
       "minimum": 0.0,
       "type": "integer"
     },
     "forwards": {
+      "description": "Decoder forward passes charged to this trace.",
       "format": "uint",
       "minimum": 0.0,
       "type": "integer"
     },
     "model": {
+      "description": "Model identity the edit was applied to.",
       "type": "string"
     },
     "output_head_calls": {
+      "description": "Output-head calls charged to this trace.",
       "format": "uint",
       "minimum": 0.0,
       "type": "integer"
     },
     "root_digest": {
+      "description": "Digest of the original unedited model.",
       "type": "string"
     },
     "root_to_child": {
+      "description": "Visit responses between the original model and the child.",
       "items": {
         "$ref": "#/definitions/VisitResponse"
       },
       "type": "array"
     },
     "schema": {
+      "description": "Schema id this footprint is written under; equals FOOTPRINT.",
       "type": "string"
     },
-    "seed": true,
+    "seed": {
+      "description": "Seed side of the comparison, as measured."
+    },
     "seed_digest": {
+      "description": "Digest of the seed state the edit was derived from.",
       "type": "string"
     },
     "seed_to_child": {
+      "description": "Visit responses between the seed state and the child.",
       "items": {
         "$ref": "#/definitions/VisitResponse"
       },

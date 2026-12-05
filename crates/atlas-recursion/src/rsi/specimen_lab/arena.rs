@@ -43,8 +43,11 @@ pub use trials::{JudgedSubmission, Opening, Submission, TaskCard};
 /// per window. Extra inputs are charged for materialization but cannot supply feedback.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 pub struct ArenaConfig {
+    /// Number of development rounds; each round opens one window of candidates.
     pub rounds: usize,
+    /// Distinct dev offers per round; exactly one is selected from each window.
     pub candidates_per_round: usize,
+    /// Protocol-unit cap applied identically to every arm; overspend is reported, never padded.
     pub max_protocol_units_per_arm: u64,
     /// One caller-declared absolute tolerance in the question's units, including calibration.
     pub absolute_tolerance: f64,
@@ -69,24 +72,34 @@ impl ArenaConfig {
     }
 }
 
+/// Pairwise final-panel contrast between two arms.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 pub struct ArmContrast {
+    /// Earlier arm in the arm order, used as the comparison's reference side.
     pub reference_arm: Arm,
+    /// Later arm, used as the comparison's candidate side.
     pub candidate_arm: Arm,
+    /// Paired comparison over identical final rows.
     pub comparison: Comparison,
 }
 
+/// Evidence of one replayable arena run over the supplied panel.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 pub struct ArenaReport {
+    /// Protocol identifier of this arena run.
     pub protocol: String,
     /// The reported counts are logical protocol events, not model FLOPs or timings.
     pub cost_basis: String,
+    /// Configuration the run was executed with.
     pub config: ArenaConfig,
+    /// Task-card inventory derived from the supplied trials.
     pub tasks: Vec<TaskCard>,
     /// A nonempty overlap precludes an unseen-cohort claim. Even disjoint labels are declarations,
     /// not proof that two mechanisms or physical models are independent.
     pub dev_sealed_cohort_overlap: Vec<String>,
+    /// Judge calibration audit, including its planted controls.
     pub calibration: CalibrationAudit,
+    /// One arm report per arm, in arm order.
     pub arms: Vec<ArmReport>,
     /// Binds every arm's final panel submission before any final opening. Not a timestamp.
     pub tournament_commitment: String,

@@ -68,15 +68,15 @@ fn dispatch(service: &mut Service<'_>, line: &str) -> Option<Value> {
                 "protocolVersion": version,
                 "serverInfo": {"name": "atlas", "title": "Atlas", "version": env!("CARGO_PKG_VERSION")},
                 "capabilities": {"tools": {"listChanged": false}},
-                "instructions": "Start with atlas_environment to inspect task_root, runtime/worker availability, full parameter_programming JSON Schemas, cooperative editing contracts, and protocol definitions. Use atlas_catalog (pass coverage=true for component, planner, Worker, formula, backend and CLI coverage) and atlas_schema to discover typed operations across all components, compiled formulas (compute.evaluate), native model.* versioning/editing/evolution, and Worker operations (real models, loops, quantization, exact linear/polynomial/multilinear specimens, specimen operators, certified oracles, continuous DAG/affine verification). Use atlas_invoke for single typed operations, atlas_task for validate/create/run/research/evolve/show/list/result workflows (combining typed solve targets with explicit invoke/worker/live/native steps), atlas_check to replay and verify artifacts, atlas_live to inspect activations, swap handoffs, edit weights at token boundaries, and measure/adopt cooperative edits on resident models, and atlas_watch to drain task state changes and hook events read-only with a resumable cursor. atlas_task run accepts resume=true to requeue interrupted steps and parallel=N to run independent steps concurrently."
+                "instructions": tools::INSTRUCTIONS,
             })
         }
         "ping" => json!({}),
         "tools/list" => json!({"tools": tools::definitions()}),
         "tools/call" => {
-            let call: ToolCall = match serde_json::from_value(message["params"].clone()) {
+            let call = match ToolCall::parse(&message["params"]) {
                 Ok(call) => call,
-                Err(error) => return Some(failure(id, -32602, &error.to_string())),
+                Err(detail) => return Some(failure(id, -32602, &detail)),
             };
             let (value, is_error) = match service.call(call) {
                 Ok(value) => (value, false),

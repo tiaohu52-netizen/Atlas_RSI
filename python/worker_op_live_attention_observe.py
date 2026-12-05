@@ -7,9 +7,15 @@ import subprocess
 from atlas_runtime.attention_observation_contract import OBSERVATION_SCHEMA
 
 
+operation_description = "向原生宿主请求一次已打开会话的注意力读数，按钉住的边界、位置与修订号核对回执后交出观察。"
+operation_when_not = "它只读常驻前缀、不接受调用方自带的前向输入；宿主回执与钉住的边界不一致时直接报错，要重新取会话状态；会话没打开或没有原生宿主时不可用。"
+
 operation_effect = "read"
 operation_required = ["session"]
 operation_ports = {"output": OBSERVATION_SCHEMA}
+operation_goals = [
+   "向原生宿主请求已开会话的一次注意力读数", "常驻会话注意力读取", "read attention once from an already open host session",
+   "live attention observation from the resident session", "已开会话的注意力读取"]
 operation_context = {"session": "/session"}
 operation_context_optional = {"session_root": "/session_root", "boundary": "/boundary", "boundary_version": "/version",
                               "position": "/position", "expected_model": "/model", "expected_revision": "/revision",

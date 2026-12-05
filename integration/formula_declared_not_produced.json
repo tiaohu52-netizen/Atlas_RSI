@@ -1,0 +1,49 @@
+{
+  "schema": "atlas.formula_declared_not_produced/1",
+  "artifact": "formula_declared_not_produced",
+  "note": "公式库里已登记、但生产侧以 provenance.declared_not_formula 显式声明不作为生产方的公式。本台账是 formulas_without_registered_producer 的扣除口径：清单里的 id 必须仍登记在公式库、不得进入任何迁移行的 formula_ids、不得出现在生产源文本里。",
+  "subkinds": {
+    "no_independent_arithmetic": {
+      "class": "B",
+      "definition": "库内登记行没有独立算术（恒等或回显），迁移只是把同一个数再取一遍，不产生算术收敛"
+    },
+    "different_representation": {
+      "class": "C",
+      "definition": "库内登记行与生产实现的数域/边界约定不同，同一登记行无法同时表达两侧的读数"
+    }
+  },
+  "entries": [
+    {
+      "formula_id": "pde_amplification_bound",
+      "crate": "atlas-pdestab",
+      "source": "crates/atlas-pdestab/src/pdestab",
+      "provenance_key": "amplification_max",
+      "subkind": "no_independent_arithmetic",
+      "reason": "PdeStabRequest.amplification_max 由调用方显式声明，evaluate_pdestab 用 `amplification_max: request.amplification_max` 原样回显，不经公式求值；库内登记行 `formula pde_amplification_bound(amplification_max: scalar) -> scalar` 的右端就是 `amplification_max`（恒等），经求值只把同一个数再取一遍，没有独立算术可迁。生产源以 provenance.declared_not_formula.amplification_max（kind=independent_reference / subkind=input_echo）声明不迁。"
+    },
+    {
+      "formula_id": "typesys_derivation",
+      "crate": "atlas-typesys",
+      "source": "crates/atlas-typesys/src/typesys",
+      "provenance_key": "derivation_complexity",
+      "subkind": "no_independent_arithmetic",
+      "reason": "`pub fn derivation_complexity(rules: u32) -> f64 { rules as f64 }` 是恒等回显；库内登记行 `formula typesys_derivation(n: scalar) -> scalar = n` 同为恒等（形参名 n 与 rules 不同，算术相同），迁过去不改变任何数值路径，没有独立算术可迁。生产源以 provenance.declared_not_formula.derivation_complexity（kind=independent_reference / subkind=identity_echo）声明不迁。"
+    },
+    {
+      "formula_id": "ssa_phi_bound",
+      "crate": "atlas-ssa",
+      "source": "crates/atlas-ssa/src/ssa",
+      "provenance_key": "phi_bound",
+      "subkind": "no_independent_arithmetic",
+      "reason": "`pub fn phi_bound(edges: u32) -> f64 { edges as f64 }` 是恒等回显；库内登记行 `formula ssa_phi_bound(edges: scalar) -> scalar = edges` 同为恒等，没有独立算术可迁。同 crate 的 dominance_complexity 仍经 ssa_dominance_complexity 求值（provenance.formula_bindings 有登记），说明本 crate 的执行面已收敛，例外只此一条。生产源以 provenance.declared_not_formula.phi_bound（kind=independent_reference / subkind=identity_echo）声明不迁。"
+    },
+    {
+      "formula_id": "quad_gauss_exactness",
+      "crate": "atlas-quad",
+      "source": "crates/atlas-quad/src/quad",
+      "provenance_key": "exactness_degree",
+      "subkind": "different_representation",
+      "reason": "生产实现是 u32 饱和整数记账 `n.saturating_mul(2).saturating_sub(1)`；库内登记行 `formula quad_gauss_exactness(n: scalar) -> scalar = 2.0 * n - 1.0` 是 scalar 浮点。口径不同：n=0 时公式给 −1、crate 给 0（saturating_sub 从 0 减 1 饱和回 0）；n=2^31 时公式给 4294967295、crate 给 4294967294（saturating_mul(2) 先饱和到 u32::MAX 再减 1）；读数形状是 u32、公式返回 f64。生产源以 provenance.declared_not_formula.exactness_degree（kind=independent_reference / subkind=integer_saturation）声明不迁。"
+    }
+  ]
+}

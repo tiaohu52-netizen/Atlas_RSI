@@ -1,0 +1,642 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "Axis": {
+      "description": "一条轴（层 / 位置 / 模块 / 行）。\n\n标签用 `Value` 而不是 String：层标签是 `model.layers.0`， 但行标签可能是数字 —— 轴标签的统一表示只能是任意 JSON。",
+      "properties": {
+        "labels": {
+          "description": "逐个位置的标签；长度必须等于值在该维的长度（PROTOCOL §1.3 不变量 3）。",
+          "items": true,
+          "type": "array"
+        },
+        "name": {
+          "description": "轴名（如 `layer` / `position` / `row`）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "labels",
+        "name"
+      ],
+      "type": "object"
+    },
+    "BundleKind": {
+      "type": "string"
+    },
+    "Caliber": {
+      "description": "口径：读数**怎么算出来的**。判据靠它拒绝不可比的求值（PROTOCOL §1.3 不变量 4）。",
+      "properties": {
+        "aggregation": {
+          "description": "聚合口径（如 `mean_over_rows(mean_over_positions)`）。",
+          "type": "string"
+        },
+        "estimator": {
+          "description": "估计器名（如 `atlas_forward.run_row`）。判据靠它判断两个读数能不能比。",
+          "type": "string"
+        },
+        "extra": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "口径补充：放估计器特有的参数，但**不能**放模型专属记号。",
+          "type": "object"
+        },
+        "n": {
+          "description": "参与聚合的位置 / 行数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "rowset": {
+          "description": "行集口径（如 `pool_compliant`）。",
+          "type": "string"
+        },
+        "scope": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Scope"
+            }
+          ],
+          "description": "作用域。"
+        }
+      },
+      "required": [
+        "aggregation",
+        "estimator",
+        "n",
+        "rowset",
+        "scope"
+      ],
+      "type": "object"
+    },
+    "DType": {
+      "type": "string"
+    },
+    "NullBandEntry": {
+      "description": "匹配零假设带里的一臂。",
+      "properties": {
+        "mean": {
+          "description": "均值。",
+          "format": "double",
+          "type": "number"
+        },
+        "n": {
+          "description": "样本数。",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "sd": {
+          "description": "标准差。",
+          "format": "double",
+          "type": "number"
+        },
+        "source": {
+          "default": "",
+          "description": "这一臂的来源 / 冻结口径。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "mean",
+        "n",
+        "sd"
+      ],
+      "type": "object"
+    },
+    "Provenance": {
+      "description": "溯源：这个量是谁、什么时候、从哪个产物算出来的（PROTOCOL §1.3 不变量 5）。",
+      "properties": {
+        "artifact": {
+          "description": "产物文件（快照 / sidecar 的名字或路径）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "backend": {
+          "description": "执行后端身份；缺省 = 产物未声明是谁执行的。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "code_version": {
+          "description": "产出该值的代码版本（如提交号 / 发行版）；缺省 = 未声明。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "created": {
+          "description": "创建时间（ISO 8601 字符串；这里不做时间解析，免得为一个时间戳引依赖）。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "model_hash": {
+          "description": "模型 / 权重哈希。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "script": {
+          "description": "生产方提供的复跑命令。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "snapshot_id": {
+          "description": "所属快照 id。",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "Reference": {
+      "description": "一条 L3 裁定的参照。缺失参照不是「默认 0」，而是 `undetermined`。",
+      "oneOf": [
+        {
+          "description": "训练前基线。",
+          "properties": {
+            "kind": {
+              "enum": [
+                "baseline"
+              ],
+              "type": "string"
+            },
+            "source": {
+              "description": "来源 / 冻结口径。",
+              "type": "string"
+            },
+            "unit": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/Unit"
+                }
+              ],
+              "description": "单位；必须等于被裁定的值。"
+            },
+            "value": {
+              "description": "参照值。",
+              "format": "double",
+              "type": "number"
+            }
+          },
+          "required": [
+            "kind",
+            "source",
+            "unit",
+            "value"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "同口径实测参照。",
+          "properties": {
+            "kind": {
+              "enum": [
+                "measured"
+              ],
+              "type": "string"
+            },
+            "source": {
+              "description": "来源 / 可复跑命令。",
+              "type": "string"
+            },
+            "unit": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/Unit"
+                }
+              ],
+              "description": "单位。"
+            },
+            "value": {
+              "description": "参照值。",
+              "format": "double",
+              "type": "number"
+            }
+          },
+          "required": [
+            "kind",
+            "source",
+            "unit",
+            "value"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "理想参照（零训练构造、冻结在 t=0）。",
+          "properties": {
+            "kind": {
+              "enum": [
+                "ideal"
+              ],
+              "type": "string"
+            },
+            "source": {
+              "description": "构造口径。",
+              "type": "string"
+            },
+            "unit": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/Unit"
+                }
+              ],
+              "description": "单位。"
+            },
+            "value": {
+              "description": "参照值。",
+              "format": "double",
+              "type": "number"
+            }
+          },
+          "required": [
+            "kind",
+            "source",
+            "unit",
+            "value"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "匹配零假设带：按臂给 mean / sd / n。",
+          "properties": {
+            "arms": {
+              "additionalProperties": {
+                "$ref": "#/definitions/NullBandEntry"
+              },
+              "description": "臂名 → 带。",
+              "type": "object"
+            },
+            "kind": {
+              "enum": [
+                "null_band"
+              ],
+              "type": "string"
+            },
+            "source": {
+              "description": "冻结口径 / 多 seed 来源。",
+              "type": "string"
+            },
+            "unit": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/Unit"
+                }
+              ],
+              "description": "单位。"
+            }
+          },
+          "required": [
+            "arms",
+            "kind",
+            "source",
+            "unit"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "外部参照：Atlas 不认识其结构，但不丢。",
+          "properties": {
+            "kind": {
+              "enum": [
+                "external"
+              ],
+              "type": "string"
+            },
+            "meta": {
+              "additionalProperties": true,
+              "default": {},
+              "description": "自由补充。",
+              "type": "object"
+            },
+            "source": {
+              "description": "来源 / 定位符。",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "source"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "Scope": {
+      "type": "string"
+    },
+    "StoredValueRef": {
+      "description": "落盘 sidecar 的值引用（PROTOCOL §2）：**只有摘要**，没有字节。\n\n为什么不直接用 `ValueRef`：它的 `data_base64` 是「值就在 bundle 里」的传输形态， 而 sidecar 里不能带字节，只能带摘要（PROTOCOL §2「值与 sidecar 分开存」）。",
+      "properties": {
+        "digest": {
+          "description": "值 blob 的摘要（`objects/<hash[0:2]>/<hash>`）。",
+          "type": "string"
+        },
+        "dtype": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/DType"
+            }
+          ],
+          "description": "数值类型：解读字节时按它决定宽度。"
+        },
+        "shape": {
+          "description": "逐维长度。",
+          "items": {
+            "format": "uint64",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "digest",
+        "dtype",
+        "shape"
+      ],
+      "type": "object"
+    },
+    "Uncertainty": {
+      "description": "不确定性的估计口径。",
+      "oneOf": [
+        {
+          "description": "标准差。",
+          "properties": {
+            "kind": {
+              "enum": [
+                "sd"
+              ],
+              "type": "string"
+            },
+            "method": {
+              "description": "估计方法。",
+              "type": "string"
+            },
+            "n": {
+              "description": "样本数。",
+              "format": "uint64",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "unit": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/Unit"
+                }
+              ],
+              "description": "单位；必须等于值单位。"
+            },
+            "value": {
+              "description": "标准差。",
+              "format": "double",
+              "type": "number"
+            }
+          },
+          "required": [
+            "kind",
+            "method",
+            "n",
+            "unit",
+            "value"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "区间。",
+          "properties": {
+            "high": {
+              "description": "上界。",
+              "format": "double",
+              "type": "number"
+            },
+            "kind": {
+              "enum": [
+                "interval"
+              ],
+              "type": "string"
+            },
+            "level": {
+              "description": "置信水平（0–1）。",
+              "format": "double",
+              "type": "number"
+            },
+            "low": {
+              "description": "下界。",
+              "format": "double",
+              "type": "number"
+            },
+            "method": {
+              "description": "估计方法。",
+              "type": "string"
+            },
+            "unit": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/Unit"
+                }
+              ],
+              "description": "单位。"
+            }
+          },
+          "required": [
+            "high",
+            "kind",
+            "level",
+            "low",
+            "method",
+            "unit"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "分位点。",
+          "properties": {
+            "kind": {
+              "enum": [
+                "quantiles"
+              ],
+              "type": "string"
+            },
+            "method": {
+              "description": "估计方法。",
+              "type": "string"
+            },
+            "unit": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/Unit"
+                }
+              ],
+              "description": "单位。"
+            },
+            "values": {
+              "additionalProperties": {
+                "format": "double",
+                "type": "number"
+              },
+              "description": "分位名（如 `p05`）→ 值。",
+              "type": "object"
+            }
+          },
+          "required": [
+            "kind",
+            "method",
+            "unit",
+            "values"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "外部不确定性：结构不归 Atlas 解释，但不丢。",
+          "properties": {
+            "kind": {
+              "enum": [
+                "external"
+              ],
+              "type": "string"
+            },
+            "meta": {
+              "additionalProperties": true,
+              "default": {},
+              "description": "自由补充。",
+              "type": "object"
+            },
+            "source": {
+              "description": "来源 / 定位符。",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "source"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "Unit": {
+      "type": "string"
+    }
+  },
+  "description": "落盘 sidecar：bundle 的元信息（摊平）+ 值引用（只有摘要，没有值字节）。\n\n**它有自己的契约 id**（`atlas.bundle_sidecar/1`），不用 wire bundle 的 `atlas.bundle/2`：wire 形态把值内联成 base64，落盘形态只带摘要， 形状不同就必须各有一个契约 —— 否则就会出现「盖着 bundle/2 的名却写 sidecar 的形状」。",
+  "properties": {
+    "axes": {
+      "additionalProperties": {
+        "$ref": "#/definitions/Axis"
+      },
+      "description": "轴集合。",
+      "type": "object"
+    },
+    "axis_of_dim": {
+      "description": "每一维是哪条轴。",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "caliber": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Caliber"
+        }
+      ],
+      "description": "口径。"
+    },
+    "key": {
+      "description": "全局唯一且稳定的 key。",
+      "type": "string"
+    },
+    "kind": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/BundleKind"
+        }
+      ],
+      "description": "形状类别。"
+    },
+    "level": {
+      "description": "值的算术来源级别（`l1` / `l2` / `l3`）。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "meta": {
+      "additionalProperties": true,
+      "default": {},
+      "description": "自由元信息。",
+      "type": "object"
+    },
+    "provenance": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Provenance"
+        }
+      ],
+      "description": "溯源。"
+    },
+    "reference": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/Reference"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "生产方提供的比较参照。"
+    },
+    "schema": {
+      "description": "格式版本（`atlas.bundle_sidecar/1`）。",
+      "type": "string"
+    },
+    "uncertainty": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/Uncertainty"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "值的不确定性。"
+    },
+    "unit": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Unit"
+        }
+      ],
+      "description": "单位（开放词表）。"
+    },
+    "value": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/StoredValueRef"
+        }
+      ],
+      "description": "值引用。"
+    }
+  },
+  "required": [
+    "axes",
+    "caliber",
+    "key",
+    "kind",
+    "schema",
+    "unit",
+    "value"
+  ],
+  "title": "BundleSidecar",
+  "type": "object"
+}

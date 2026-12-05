@@ -39,7 +39,8 @@ def stable(value: Any) -> str:
 
 
 def digest(value: Any) -> str:
-    return "sha256:" + hashlib.sha256(stable(value).encode("utf-8")).hexdigest()[:16]
+    """Stable JSON rendering 的 sha256（`sha256:<64 hex>`）：文档对账按内容身份使用。"""
+    return "sha256:" + hashlib.sha256(stable(value).encode("utf-8")).hexdigest()
 
 
 def _clean(name: str) -> str:

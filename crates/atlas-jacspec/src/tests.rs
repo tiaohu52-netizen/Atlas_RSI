@@ -5,14 +5,6 @@ use serde_json::json;
 
 use crate::jacspec::*;
 
-fn approx(actual: f64, expected: f64, tol: f64) {
-    let scale = expected.abs().max(1.0);
-    assert!(
-        (actual - expected).abs() <= tol * scale,
-        "expected {expected}, got {actual} (tol {tol}, scale {scale})"
-    );
-}
-
 fn request(sigma_max: f64, n: u32) -> JacSpecRequest {
     serde_json::from_value(json!({
         "n": n, "sigma_max": sigma_max

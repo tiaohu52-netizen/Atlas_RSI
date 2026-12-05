@@ -204,14 +204,21 @@ def unresolved_workspace(root: Path = ROOT) -> dict:
     obligations: list[dict] = []
     debt_kind, ledger_kind, report_kind = (tool_schema_id(k) for k in ("acceptance_debt", "obligation_ledger", "obligation_report"))
     for path in _ledger_files(root):
+        rel = str(path.relative_to(root))
         try:
             data = read(path)
-        except (OSError, ValueError, json.JSONDecodeError):
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+            # 读不出来 ≠ 没有债务：截断或写坏的账本必须记成未解决记录，
+            # 否则门禁会把「看不见的债务」当成「没有债务」。
+            obligations.append({"source": rel, "id": None, "status": "unreadable",
+                                "unresolved": ["ledger-unreadable: %s" % exc]})
+            continue
+        except ValueError:
+            # 合法 JSON 但不是对象：账本必须是带 schema 的对象，这是正面判定而非读取失败。
             continue
         schema = data.get("schema")
         if schema not in (debt_kind, ledger_kind, report_kind) or not _record_is_active(data, path, root):
             continue
-        rel = str(path.relative_to(root))
         if schema == debt_kind:
             for e in data.get("entries", []):
                 if isinstance(e, dict) and e.get("status") in UNRESOLVED:
@@ -245,8 +252,17 @@ def main(argv=None) -> int:
     removed = sorted(set(old) - set(new))
     if removed:
         errors.append("debt ids cannot disappear; retain lineage and mark resolved: " + ", ".join(removed))
-    if introduced:
-        errors.append("new debt ids are forbidden: " + ", ".join(introduced))
+    # A newly discovered gap may only enter the ledger already closed. Recording
+    # open debt would dilute the ratchet; a found-and-fixed gap keeps its lineage
+    # and still has to pass the same evidence binding as a baseline row.
+    introduced_open = [debt_id for debt_id in introduced if new[debt_id].get("status") in UNRESOLVED]
+    if introduced_open:
+        errors.append("new unresolved debt ids are forbidden: " + ", ".join(introduced_open))
+    for debt_id in introduced:
+        if not str(new[debt_id].get("introduced_by") or "").strip():
+            errors.append(f"{debt_id}: a newly introduced debt id must declare introduced_by")
+        if new[debt_id].get("status") == "resolved":
+            verify_references(new[debt_id], debt_id, errors)
     for debt_id in sorted(set(old) & set(new)):
         a, b = old[debt_id], new[debt_id]
         label = f"{debt_id}"

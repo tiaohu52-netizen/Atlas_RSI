@@ -2,6 +2,8 @@
 //!
 //! 只放契约；判定逻辑在 `judge.rs`。schema 与 CLI 都从这里取类型。
 
+use std::fmt;
+
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -56,11 +58,62 @@ pub struct ReachLayers {
     pub budget: Option<f64>,
 }
 
+/// 覆盖读数的数值槽：已测为 `Some(v)`，未测为 `None`（缺测不是 0）。
+///
+/// 用 newtype 承载 `Option<f64>` 而不是裸 `Option<f64>`：CLI 侧要按数值宽度打印
+/// 这个槽（`coverage={:.4}`），`Option<f64>` 没有 `Display`；裸 `f64` 又表达不了
+/// 「未测」。JSON 形状与 `Option<f64>` 一致（数值或缺省），不是新契约。
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+#[serde(transparent)]
+pub struct CoverageValue(Option<f64>);
+
+impl CoverageValue {
+    /// 已测的数值。
+    pub fn measured(value: f64) -> Self {
+        CoverageValue(Some(value))
+    }
+
+    /// 未测（缺测不是 0）。
+    pub fn unmeasured() -> Self {
+        CoverageValue(None)
+    }
+
+    /// 取已测数值；未测为 `None`。
+    pub fn get(self) -> Option<f64> {
+        self.0
+    }
+
+    /// 是否未测（serde `skip_serializing_if` 用）。
+    pub fn is_unmeasured(&self) -> bool {
+        self.0.is_none()
+    }
+}
+
+impl Default for CoverageValue {
+    fn default() -> Self {
+        CoverageValue(None)
+    }
+}
+
+impl fmt::Display for CoverageValue {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self.0 {
+            Some(value) => match f.precision() {
+                Some(digits) => write!(f, "{value:.*}", digits),
+                None => write!(f, "{value}"),
+            },
+            None => f.write_str("未测"),
+        }
+    }
+}
+
 /// coverage 与其口径。
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 pub struct Coverage {
-    /// 数值；口径不全时只是结构层下界。
-    pub value: f64,
+    /// 数值；口径不全时只是结构层下界。**未测时缺省**（不是 0.0）。
+    #[serde(default, skip_serializing_if = "CoverageValue::is_unmeasured")]
+    #[schemars(with = "Option<f64>")]
+    pub value: CoverageValue,
     /// `structural_only` / `support_only` / `full`。
     pub basis: String,
     /// 覆盖到的代数角色。

@@ -30,8 +30,11 @@ use crate::rsi::specimen_lab::routing::{
 use crate::rsi::events::{RsiEvent, RsiTriggerProposal, SCHEMA_RSI_EVENT, SCHEMA_RSI_TRIGGER_PROPOSAL};
 use crate::rsi::virtual_model::{PlaceboAxis, PlaceboReading, VirtualAxisSpec, VirtualEditProposal};
 
+/// 虚拟模型可编辑轴描述的 schema id。
 pub const SCHEMA_VIRTUAL_AXIS_SPEC: &str = "atlas.virtual_axis_spec/1";
+/// 虚构模型主动提出的可证伪编辑的 schema id。
 pub const SCHEMA_VIRTUAL_EDIT_PROPOSAL: &str = "atlas.virtual_edit_proposal/1";
+/// F3 安慰剂维度声明的 schema id。
 pub const SCHEMA_PLACEBO_AXIS: &str = "atlas.placebo_axis/1";
 use crate::rsi::specimen_lab::{
     LabReport, LabRequest, SCHEMA_SPECIMEN_LAB_REPORT, SCHEMA_SPECIMEN_LAB_REQUEST,

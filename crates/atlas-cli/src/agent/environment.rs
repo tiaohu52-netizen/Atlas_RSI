@@ -9,6 +9,15 @@ use super::{local_host, serve::tools};
 use crate::worker::{resolve_python, resolve_worker};
 use crate::{jsonio, Args, Fault};
 
+/// The PEP 621 entry-point group that third-party packages publish worker operations under.
+///
+/// It is the worker protocol interface plus '_ops', derived exactly the way the Python
+/// worker derives it ('python/worker_protocol.py::_worker_ops_group'), so the CLI text and
+/// the runtime discovery read one name instead of keeping two copies of it.
+fn worker_ops_entry_point_group() -> String {
+    format!("{}_ops", atlas_core::worker_protocol_interface())
+}
+
 pub(super) fn run(args: &Args, tasks: &Tasks, workspace: &Path) -> Result<(), Fault> {
     let manifest = manifest(&tasks.root, workspace);
     if args.switch("json") || args.flag("out").is_some() {
@@ -136,7 +145,7 @@ pub(crate) fn route_table() -> Value {
                 "name": "extend",
                 "title": "扩展能力面（Worker 操作、公式方法包、后端）",
                 "when": "需要新增 Python Worker 操作、纯公式方法或注册外部执行后端时",
-                "cli": "python/worker_op_<name>.py 或包入口 [project.entry-points.\"atlas.worker_ops\"]；ATLAS_MATH_METHODS / ATLAS_COMPOSITIONS；atlas backend register；登记 command_routes.json 的命令组自动暴露为 native.<group> 目录操作（component invoke / atlas_invoke / 任务 invoke 步骤直调）"
+                "cli": format!("python/worker_op_<name>.py 或包入口 [project.entry-points.\"{}\"]；ATLAS_MATH_METHODS / ATLAS_COMPOSITIONS；atlas backend register；登记 command_routes.json 的命令组自动暴露为 native.<group> 目录操作（component invoke / atlas_invoke / 任务 invoke 步骤直调）", worker_ops_entry_point_group()),
             }
         ],
         "soundness_rules": [

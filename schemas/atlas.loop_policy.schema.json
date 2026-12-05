@@ -2,14 +2,18 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "definitions": {
     "Formula": {
+      "description": "A named formula available to a readout program.",
       "properties": {
         "body_digest": {
+          "description": "Digest of the compiled body.",
           "type": "string"
         },
         "name": {
+          "description": "Formula name, unique within the program.",
           "type": "string"
         },
         "source": {
+          "description": "Declared formula source the body was compiled from.",
           "type": "string"
         }
       },
@@ -21,17 +25,21 @@
       "type": "object"
     },
     "Identity": {
+      "description": "Model, implementation and execution plans that every measurement of this policy was produced under.",
       "properties": {
         "adapter_fingerprint": {
+          "description": "Fingerprint of the adapter loaded with the model; absent when the model runs unadapted.",
           "type": [
             "string",
             "null"
           ]
         },
         "implementation": {
+          "description": "Name of the loop implementation under test.",
           "type": "string"
         },
         "model": {
+          "description": "Model identifier the measurements were produced on.",
           "type": "string"
         },
         "plans": {
@@ -43,6 +51,7 @@
             },
             "type": "array"
           },
+          "description": "Execution plan per generated-token count, keyed by that count as a string and holding the token-id sequence.",
           "type": "object"
         }
       },
@@ -54,10 +63,13 @@
       "type": "object"
     },
     "Program": {
+      "description": "Executable loop program: a fixed visit count, or a measured readout.",
       "oneOf": [
         {
+          "description": "A program that runs a fixed number of visits.",
           "properties": {
             "count": {
+              "description": "Number of visits the program runs.",
               "format": "uint",
               "minimum": 0.0,
               "type": "integer"
@@ -69,7 +81,12 @@
               "type": "string"
             },
             "validation": {
-              "$ref": "#/definitions/Selection"
+              "allOf": [
+                {
+                  "$ref": "#/definitions/Selection"
+                }
+              ],
+              "description": "Validation counts measured for this program."
             }
           },
           "required": [
@@ -80,17 +97,21 @@
           "type": "object"
         },
         {
+          "description": "A program whose exit is decided by a measured affine readout.",
           "properties": {
             "checkpoint": {
+              "description": "Checkpoint the readout was measured at.",
               "type": "string"
             },
             "formulas": {
+              "description": "Formulas the readout program may evaluate.",
               "items": {
                 "$ref": "#/definitions/Formula"
               },
               "type": "array"
             },
             "frame": {
+              "description": "Frame the readout coordinates are expressed in.",
               "type": "string"
             },
             "kind": {
@@ -100,12 +121,23 @@
               "type": "string"
             },
             "scale": {
-              "$ref": "#/definitions/Scale"
+              "allOf": [
+                {
+                  "$ref": "#/definitions/Scale"
+                }
+              ],
+              "description": "Normalisation applied to the readout input."
             },
             "validation": {
-              "$ref": "#/definitions/Selection"
+              "allOf": [
+                {
+                  "$ref": "#/definitions/Selection"
+                }
+              ],
+              "description": "Validation counts measured for this program."
             },
             "weights": {
+              "description": "Readout weight matrix, one row per output.",
               "items": {
                 "items": {
                   "format": "double",
@@ -130,8 +162,10 @@
       ]
     },
     "Scale": {
+      "description": "Normalisation applied to readout weights before they act as a program.",
       "properties": {
         "center": {
+          "description": "Per-coordinate centre subtracted from the readout input.",
           "items": {
             "format": "double",
             "type": "number"
@@ -139,6 +173,7 @@
           "type": "array"
         },
         "spread": {
+          "description": "Per-coordinate scale the centred input is divided by.",
           "items": {
             "format": "double",
             "type": "number"
@@ -153,6 +188,7 @@
       "type": "object"
     },
     "Search": {
+      "description": "Search result over the declared program space, with the validation counts it was decided from.",
       "properties": {
         "best_measured_readout": {
           "anyOf": [
@@ -162,30 +198,41 @@
             {
               "type": "null"
             }
-          ]
+          ],
+          "description": "Best readout program actually measured; absent when none was measured."
         },
         "formula_names": {
+          "description": "Formula names the search was allowed to use.",
           "items": {
             "type": "string"
           },
           "type": "array"
         },
         "frame": {
+          "description": "Frame the search expressed its readouts in.",
           "type": "string"
         },
         "labeled_fit_cases": {
+          "description": "Number of labelled cases used to fit the readout.",
           "format": "uint",
           "minimum": 0.0,
           "type": "integer"
         },
         "rounds": {
+          "description": "One row per executed search round.",
           "items": true,
           "type": "array"
         },
         "selected": {
-          "$ref": "#/definitions/Program"
+          "allOf": [
+            {
+              "$ref": "#/definitions/Program"
+            }
+          ],
+          "description": "Program the search selected."
         },
         "validation_cases": {
+          "description": "Number of held-out cases used to validate the selection.",
           "format": "uint",
           "minimum": 0.0,
           "type": "integer"
@@ -202,18 +249,22 @@
       "type": "object"
     },
     "Selection": {
+      "description": "Validation counts for one candidate program.",
       "properties": {
         "correct": {
+          "description": "Cases the candidate answered correctly.",
           "format": "uint",
           "minimum": 0.0,
           "type": "integer"
         },
         "new_failures": {
+          "description": "Cases the candidate broke that the reference answered correctly.",
           "format": "uint",
           "minimum": 0.0,
           "type": "integer"
         },
         "repeat_token_visits": {
+          "description": "Loop visits spent repeating an already emitted token.",
           "format": "uint",
           "minimum": 0.0,
           "type": "integer"
@@ -227,11 +278,18 @@
       "type": "object"
     }
   },
+  "description": "Selected loop policy for one model and example set, with both search arms it was decided from.",
   "properties": {
     "builtin": {
-      "$ref": "#/definitions/Search"
+      "allOf": [
+        {
+          "$ref": "#/definitions/Search"
+        }
+      ],
+      "description": "Search restricted to the built-in formula set."
     },
     "counts": {
+      "description": "Generated-token counts the policy covers.",
       "items": {
         "format": "uint",
         "minimum": 0.0,
@@ -240,42 +298,60 @@
       "type": "array"
     },
     "decision": {
+      "description": "Decision word naming which search arm was adopted.",
       "type": "string"
     },
     "development_digest": {
+      "description": "Digest of the development example set.",
       "type": "string"
     },
     "development_ids": {
+      "description": "Example identities the policy was developed on.",
       "items": {
         "type": "string"
       },
       "type": "array"
     },
     "development_prompts": {
+      "description": "Prompts the policy was developed on.",
       "items": {
         "type": "string"
       },
       "type": "array"
     },
     "digest": {
+      "description": "Digest of the selected policy.",
       "type": "string"
     },
     "expanded": {
-      "$ref": "#/definitions/Search"
+      "allOf": [
+        {
+          "$ref": "#/definitions/Search"
+        }
+      ],
+      "description": "Search allowed to use the external jump formulas as well."
     },
     "identity": {
-      "$ref": "#/definitions/Identity"
+      "allOf": [
+        {
+          "$ref": "#/definitions/Identity"
+        }
+      ],
+      "description": "Model, implementation and plans the policy applies to."
     },
     "jump_digest": {
+      "description": "Digest of the external jump programs the policy was allowed to expand with.",
       "type": "string"
     },
     "jump_programs": {
+      "description": "Formula sources contributed by the external jump.",
       "items": {
         "$ref": "#/definitions/Formula"
       },
       "type": "array"
     },
     "schema": {
+      "description": "Schema id this policy is written under; equals POLICY.",
       "type": "string"
     }
   },

@@ -14,6 +14,16 @@ from tempfile import TemporaryDirectory
 
 
 WORKSPACE = Path(__file__).resolve().parents[1]
+
+
+def _atlas_work() -> Path:
+    value = os.environ.get("ATLAS_WORK")
+    if not value:
+        raise RuntimeError("ATLAS_WORK must point at the workspace artifact directory")
+    return Path(value)
+
+WORK = _atlas_work()
+
 QWEN_SNAPSHOT = "060db6499f32faf8b98477b0a26969ef7d8b9987"
 TINY_SNAPSHOT = "77f1b168e219585646439073245fe87e56b3023e"
 QWEN_MODULE = "model.layers.0.self_attn.q_proj"
@@ -156,8 +166,8 @@ def future_queries(tiny, root):
 
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument("--qwen", type=Path, default=WORKSPACE / "work/models/Qwen2.5-0.5B" / QWEN_SNAPSHOT)
-    cli.add_argument("--tinystories", type=Path, default=WORKSPACE / "work/models/TinyStories-1M" / TINY_SNAPSHOT)
+    cli.add_argument("--qwen", type=Path, default=WORK / "models" / "Qwen2.5-0.5B" / QWEN_SNAPSHOT)
+    cli.add_argument("--tinystories", type=Path, default=WORK / "models" / "TinyStories-1M" / TINY_SNAPSHOT)
     cli.add_argument("--temp-root", required=True, type=Path)
     cli.add_argument("--out", type=Path)
     args = cli.parse_args()

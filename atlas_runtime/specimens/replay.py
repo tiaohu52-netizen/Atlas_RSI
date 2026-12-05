@@ -1,4 +1,8 @@
-"""Reload a measured specimen through the adapter registry and compare the same reads."""
+"""Reload a measured specimen through the adapter registry and compare the same reads.
+
+Nothing measured is not the same as nothing wrong: with no readout at all the
+consistency verdict is unknown (None), not "consistent".
+"""
 
 from .. import adapters
 from .active import error
@@ -22,7 +26,8 @@ def verify(path, experiment):
         for row in experiment.get("audit", {}).get("trials", ()):
             if "prediction" in row:
                 frozen.append(compare(row, "prediction"))
-        worst = max([*fit, *frozen], default=0.)
+        measured = [*fit, *frozen]
+        worst = max(measured) if measured else None
         from .commitment import check
         committed = [*experiment["trials"], *experiment.get("interior_trials", ()),
                      *experiment.get("audit", {}).get("trials", ()),
@@ -30,7 +35,8 @@ def verify(path, experiment):
         chain_ok, chain_checked = check(committed)
         return dict(specimen_forward_calls=calls, fitting_readouts=len(fit), frozen_forecasts=len(frozen),
                     max_fitting_error=max(fit, default=None), max_forecast_difference=max(frozen, default=None),
-                    consistent=worst <= experiment["tolerance"],
+                    max_readout_error=worst,
+                    consistent=None if worst is None else worst <= experiment["tolerance"],
                     commit_chain_valid=(chain_ok if chain_checked else None),
                     committed_rows=chain_checked)
     finally:

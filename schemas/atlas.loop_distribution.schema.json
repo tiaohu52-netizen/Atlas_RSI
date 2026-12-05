@@ -2,38 +2,46 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "definitions": {
     "Resources": {
+      "description": "Decoder work charged to one measurement, in forwards, head calls, windows and tokens.",
       "properties": {
         "control_decoder_forwards": {
+          "description": "Decoder forward passes of the frozen control model that supplies the reference.",
           "format": "uint",
           "minimum": 0.0,
           "type": "integer"
         },
         "control_head_calls": {
+          "description": "Output-head calls spent on the control model.",
           "format": "uint",
           "minimum": 0.0,
           "type": "integer"
         },
         "decoder_forwards": {
+          "description": "Decoder forward passes over a full window.",
           "format": "uint",
           "minimum": 0.0,
           "type": "integer"
         },
         "emitted_tokens": {
+          "description": "Tokens the measured model emitted while producing its own continuation.",
           "format": "uint",
           "minimum": 0.0,
           "type": "integer"
         },
         "input_positions": {
+          "description": "Total input positions read across all scored windows.",
           "format": "uint",
           "minimum": 0.0,
           "type": "integer"
         },
         "output_head_calls": {
+          "description": "Calls to the output head, one per scored position.",
           "format": "uint",
           "minimum": 0.0,
           "type": "integer"
         },
         "windows": {
+          "description": "Number of context windows scored.",
           "format": "uint",
           "minimum": 0.0,
           "type": "integer"
@@ -51,29 +59,51 @@
       "type": "object"
     }
   },
+  "description": "Calibrated loop-exit measurement for one model, with matched logits and per-panel residuals.",
   "properties": {
-    "calibration": true,
-    "matched_logits": true,
+    "calibration": {
+      "description": "Fitted map from the measured loop-exit statistic to next-token probability."
+    },
+    "matched_logits": {
+      "description": "Count of positions where measured and reference logits were actually compared."
+    },
     "model": {
+      "description": "Model identity the calibration applies to.",
       "type": "string"
     },
-    "panels": true,
-    "protocol": true,
-    "provenance": true,
+    "panels": {
+      "description": "Grouping of rows by continuation length and window position."
+    },
+    "protocol": {
+      "description": "Decoder protocol declaration that every forward in the calibration obeys."
+    },
+    "provenance": {
+      "description": "Receipt of the measurements and of the reference probabilities they were matched against."
+    },
     "resources": {
-      "$ref": "#/definitions/Resources"
+      "allOf": [
+        {
+          "$ref": "#/definitions/Resources"
+        }
+      ],
+      "description": "Decoder work charged to this calibration."
     },
     "rows": {
+      "description": "One row per version and context pair, carrying the calibrated measurement.",
       "items": true,
       "type": "array"
     },
     "schema": {
+      "description": "Schema id this report is written under; equals REPORT.",
       "type": "string"
     },
     "uncertainty": {
+      "description": "Declared uncertainty statement for the calibrated measurement.",
       "type": "string"
     },
-    "versions": true
+    "versions": {
+      "description": "Weight versions this calibration covers, each named by its own digest."
+    }
   },
   "required": [
     "calibration",

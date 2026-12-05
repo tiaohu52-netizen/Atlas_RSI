@@ -21,7 +21,7 @@ use crate::adapters::adapter::{
     with_constraints, ComponentAdapter,
 };
 use crate::{Component, Operation, OperationResult, TypedValue};
-use atlas_weights::{analyze_spectrum, resolve_weight_structure, SpectralRequest, WeightIndex};
+use atlas_weights::{evaluate_spectrum, resolve_weight_structure, SpectralRequest, WeightIndex};
 use atlas_weights::spectrum::SpectralError;
 use serde_json::Value;
 use std::collections::BTreeMap;
@@ -305,7 +305,7 @@ pub fn invoke(operation: &Operation, inputs: &BTreeMap<String, TypedValue>) -> O
                     "bind `request` 或链上 merge.analyze + select",
                 );
             };
-            return match analyze_spectrum(&request) {
+            return match evaluate_spectrum(&request) {
                 Ok(result) => crate::adapters::adapter::ready(operation, serde_json::json!(result), inputs),
                 Err(SpectralError::NeedsBackend { rows, cols }) => failure(
                     operation,

@@ -10,6 +10,9 @@ else:
 from worker_protocol import schema_id
 
 REPORT_SCHEMA = schema_id("mixture_selection")
+operation_description = "在硬预算与不确定来源比例下从已测候选里挑最稳健配方（极小极大后悔），也可直接用归档的量化选择报告。"
+operation_when_not = "用归档报告时不能再自带 losses、costs、budget 等配方参数，否则报错；它选配方，不判定哪个来源比例是真的。"
+
 operation_effect = "pure"
 operation_required = []
 operation_ports = {

@@ -450,5 +450,5 @@ fn comparison_id(
             hasher.update([0u8]);
         }
     }
-    format!("comparison.{}", &hex_encode(hasher.finalize())[..16])
+    format!("comparison.{}", hex_encode(hasher.finalize()))
 }

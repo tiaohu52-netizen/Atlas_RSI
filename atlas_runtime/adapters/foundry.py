@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 from ..declaration import declare
-from .base import Loaded, ModelAdapter, RowSource
+from .base import EXECUTION_READY, Loaded, ModelAdapter, RowSource, execution_declaration
 
 
 def _artifact_roots() -> List[Path]:
@@ -169,6 +169,7 @@ class FoundryAdapter(ModelAdapter):
     summary = "Atlas 虚构模型（atlas.model_spec/1 铸造的 HF 工件）"
     #: 它是**构造出来的**模型，不是真实 checkpoint；测量仍按真实前向执行。
     synthetic = True
+    execution = execution_declaration(EXECUTION_READY, surface=["forward", "logits", "parameters"])
 
     # ---- 位置解析 ----
     def artifact_path(self, spec: str) -> Path:
@@ -246,6 +247,7 @@ class FoundryAdapter(ModelAdapter):
             "spec": s, "device": device, "adapter": self.name,
             "hf_config": cfg_name, "fictional": True, "foundry": foundry,
         })
+        man["execution"] = self.execution_for_load(device=device)
         synthetic = True
         if state is not None:
             foundry["specimen_state"] = state

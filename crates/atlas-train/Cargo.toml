@@ -1,0 +1,19 @@
+[package]
+name = "atlas-train"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Atlas-native paired training measurement, inference, metrics, and replay receipts"
+
+[features]
+default = ["schema"]
+schema = []
+
+[dependencies]
+atlas-compute = { path = "../atlas-compute" }
+atlas-digest = { path = "../atlas-digest" }
+atlas-formula = { path = "../atlas-formula" }
+serde = { workspace = true }
+serde_json = { workspace = true }
+schemars = { workspace = true }

@@ -2,20 +2,25 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "definitions": {
     "Example": {
+      "description": "One captured example with a measured generation for every arm it was run under.",
       "properties": {
         "arms": {
           "additionalProperties": {
             "$ref": "#/definitions/Generation"
           },
+          "description": "Measured generation per arm name.",
           "type": "object"
         },
         "group": {
+          "description": "Grouping key that keeps related examples together across splits.",
           "type": "string"
         },
         "id": {
+          "description": "Example identity, unique within one capture.",
           "type": "string"
         },
         "order": {
+          "description": "Arm indices in execution order, so a positional bias stays separable from an arm effect.",
           "items": {
             "format": "uint",
             "minimum": 0.0,
@@ -24,17 +29,21 @@
           "type": "array"
         },
         "prompt_digest": {
+          "description": "Digest of the prompt every arm was run with.",
           "type": "string"
         },
         "prompt_length": {
+          "description": "Prompt length in tokens.",
           "format": "uint",
           "minimum": 0.0,
           "type": "integer"
         },
         "source": {
+          "description": "Source the example was drawn from.",
           "type": "string"
         },
         "split": {
+          "description": "Split the example belongs to.",
           "type": "string"
         }
       },
@@ -51,21 +60,31 @@
       "type": "object"
     },
     "Generation": {
+      "description": "Full measured generation of one arm on one example, with prefill and decode timing.",
       "properties": {
         "correct": {
+          "description": "Whether the answer matched the expected result of the task.",
           "type": "boolean"
         },
         "decode_seconds": {
+          "description": "Decode phase duration, in seconds.",
           "format": "double",
           "type": "number"
         },
         "ended": {
+          "description": "Whether generation reached the model's stop condition instead of the token cap.",
           "type": "boolean"
         },
         "handoff": {
-          "$ref": "#/definitions/Handoff"
+          "allOf": [
+            {
+              "$ref": "#/definitions/Handoff"
+            }
+          ],
+          "description": "Cosine agreement between the states a loop hands from one visit to the next."
         },
         "matrix": {
+          "description": "Cosine matrix over the four boundary states of two consecutive visits, rows and columns in boundary order.",
           "items": {
             "items": {
               "format": "double",
@@ -80,17 +99,21 @@
           "type": "array"
         },
         "prefill_seconds": {
+          "description": "Prefill phase duration, in seconds.",
           "format": "double",
           "type": "number"
         },
         "seconds": {
+          "description": "Wall time the answer took, in seconds.",
           "format": "double",
           "type": "number"
         },
         "text": {
+          "description": "Answer text as emitted, before any normalisation.",
           "type": "string"
         },
         "tokens": {
+          "description": "Emitted token ids in emission order.",
           "items": {
             "format": "uint64",
             "minimum": 0.0,
@@ -113,8 +136,10 @@
       "type": "object"
     },
     "Handoff": {
+      "description": "Cosine agreement between the states a loop hands on between successive visits.",
       "properties": {
         "entry_exit_cosine": {
+          "description": "Cosine between the entry and the exit state of each visit.",
           "items": {
             "format": "double",
             "type": "number"
@@ -122,6 +147,7 @@
           "type": "array"
         },
         "exit_to_next_entry_cosine": {
+          "description": "Cosine between the exit state of one visit and the entry state of the next.",
           "items": {
             "format": "double",
             "type": "number"
@@ -129,6 +155,7 @@
           "type": "array"
         },
         "visits": {
+          "description": "Number of loop visits these measurements cover.",
           "format": "uint",
           "minimum": 0.0,
           "type": "integer"
@@ -142,17 +169,21 @@
       "type": "object"
     },
     "Identity": {
+      "description": "Model, implementation and execution plans that every measurement of this policy was produced under.",
       "properties": {
         "adapter_fingerprint": {
+          "description": "Fingerprint of the adapter loaded with the model; absent when the model runs unadapted.",
           "type": [
             "string",
             "null"
           ]
         },
         "implementation": {
+          "description": "Name of the loop implementation under test.",
           "type": "string"
         },
         "model": {
+          "description": "Model identifier the measurements were produced on.",
           "type": "string"
         },
         "plans": {
@@ -164,6 +195,7 @@
             },
             "type": "array"
           },
+          "description": "Execution plan per generated-token count, keyed by that count as a string and holding the token-id sequence.",
           "type": "object"
         }
       },
@@ -175,12 +207,17 @@
       "type": "object"
     }
   },
+  "description": "Raw capture of every arm on every example, taken before any policy is selected.",
   "properties": {
     "cases_digest": {
+      "description": "Digest of the example set the capture was taken on.",
       "type": "string"
     },
-    "compiler": true,
+    "compiler": {
+      "description": "Declared compiler settings the plans were produced with."
+    },
     "counts": {
+      "description": "Generated-token counts the capture covers.",
       "items": {
         "format": "uint",
         "minimum": 0.0,
@@ -189,20 +226,28 @@
       "type": "array"
     },
     "identity": {
-      "$ref": "#/definitions/Identity"
+      "allOf": [
+        {
+          "$ref": "#/definitions/Identity"
+        }
+      ],
+      "description": "Model, implementation and plans the capture was produced under."
     },
     "n_forward": {
+      "description": "Forward passes charged to the capture.",
       "format": "uint",
       "minimum": 0.0,
       "type": "integer"
     },
     "rows": {
+      "description": "One captured example per row.",
       "items": {
         "$ref": "#/definitions/Example"
       },
       "type": "array"
     },
     "schema": {
+      "description": "Schema id this capture is written under; equals CAPTURE.",
       "type": "string"
     }
   },

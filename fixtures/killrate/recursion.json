@@ -37,8 +37,8 @@
       "replacement": [],
       "mutation": "清空本轮动作列表",
       "rationale": "budget_used 必须由动作逐条复算（负例同时把 budget_used.actions 改成 0）；清空动作后计数与逐条必然不一致",
-      "source_test": "crates/atlas-check/src/rules/recursion/tests.rs::hand_edited_actions_fail_the_rule",
-      "baseline": "crates/atlas-check/src/rules/recursion/tests.rs::valid_report_value()（kernel_output_passes_the_rule）"
+      "source_test": "crates/atlas-check/src/rules/recursion/tests/round.rs::hand_edited_actions_fail_the_rule",
+      "baseline": "crates/atlas-check/src/rules/recursion/tests/round.rs::valid_report_value()（kernel_output_passes_the_rule）"
     },
     {
       "check": "recursion.convergence_lie",
@@ -47,8 +47,8 @@
       "replacement": true,
       "mutation": "自称收敛却没有证据",
       "rationale": "converged 必须由 gaps/targets 复算（负例同时清空 gaps 并把 open_gaps 改成 0）",
-      "source_test": "crates/atlas-check/src/rules/recursion/tests.rs::claimed_convergence_without_evidence_fails",
-      "baseline": "crates/atlas-check/src/rules/recursion/tests.rs::valid_report_value()"
+      "source_test": "crates/atlas-check/src/rules/recursion/tests/round.rs::claimed_convergence_without_evidence_fails",
+      "baseline": "crates/atlas-check/src/rules/recursion/tests/round.rs::valid_report_value()"
     },
     {
       "check": "recursion.round2_convergence_lie",
@@ -57,7 +57,7 @@
       "replacement": false,
       "mutation": "跨层报告把收敛改成 false",
       "rationale": "converged 必须与跨层目标复算一致",
-      "source_test": "crates/atlas-check/src/rules/recursion/tests.rs::tampered_cross_layer_report_fails",
+      "source_test": "crates/atlas-check/src/rules/recursion/tests/round2.rs::tampered_cross_layer_report_fails",
       "baseline": "crates/atlas-check/src/rules/recursion/tests.rs::minimal_report2()（cross_layer_report_passes_the_rule）"
     },
     {
@@ -67,8 +67,8 @@
       "replacement": null,
       "mutation": "链条第二轮抹掉内嵌报告",
       "rationale": "每轮必须内嵌自己的报告，缺报告不得按通过处理",
-      "source_test": "crates/atlas-check/src/rules/recursion/tests.rs::chain_without_embedded_report_fails",
-      "baseline": "crates/atlas-check/src/rules/recursion/tests.rs::chain_value()"
+      "source_test": "crates/atlas-check/src/rules/recursion/tests/chain.rs::chain_without_embedded_report_fails",
+      "baseline": "crates/atlas-check/src/rules/recursion/tests/chain.rs::chain_value()"
     },
     {
       "check": "recursion.chain_prior_digest_lie",
@@ -77,8 +77,8 @@
       "replacement": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
       "mutation": "把前一轮报告摘要换成全 f",
       "rationale": "链条必须逐轮 digest 向前绑定；prior_report 必须等于上一轮报告摘要",
-      "source_test": "crates/atlas-check/src/rules/recursion/tests.rs::broken_chain_link_fails",
-      "baseline": "crates/atlas-check/src/rules/recursion/tests.rs::chain_value()"
+      "source_test": "crates/atlas-check/src/rules/recursion/tests/chain.rs::broken_chain_link_fails",
+      "baseline": "crates/atlas-check/src/rules/recursion/tests/chain.rs::chain_value()"
     },
     {
       "check": "recursion.verdict_value_lie",
@@ -87,8 +87,8 @@
       "replacement": "rejected",
       "mutation": "把门控裁定改成 rejected",
       "rationale": "裁定必须由提案 + 证据 + 误收率复算",
-      "source_test": "crates/atlas-check/src/rules/recursion/tests.rs::tampered_improvement_verdict_value_fails",
-      "baseline": "crates/atlas-check/src/rules/recursion/tests.rs::improvement_verdict_value()（sound_improvement_verdict_passes）"
+      "source_test": "crates/atlas-check/src/rules/recursion/tests/verdict.rs::tampered_improvement_verdict_value_fails",
+      "baseline": "crates/atlas-check/src/rules/recursion/tests/verdict.rs::improvement_verdict_value()（sound_improvement_verdict_passes）"
     },
     {
       "check": "recursion.verdict_authority_escalation",
@@ -97,8 +97,8 @@
       "replacement": "user_ratified",
       "mutation": "裁定自称已获执行批准",
       "rationale": "动作半环属用户，裁定不得自升级权威",
-      "source_test": "crates/atlas-check/src/rules/recursion/tests.rs::improvement_verdict_claiming_execution_authority_fails",
-      "baseline": "crates/atlas-check/src/rules/recursion/tests.rs::improvement_verdict_value()"
+      "source_test": "crates/atlas-check/src/rules/recursion/tests/verdict.rs::improvement_verdict_claiming_execution_authority_fails",
+      "baseline": "crates/atlas-check/src/rules/recursion/tests/verdict.rs::improvement_verdict_value()"
     },
     {
       "check": "recursion.proposal_without_requirements",
@@ -107,8 +107,8 @@
       "replacement": [],
       "mutation": "改进提案清空证据需求",
       "rationale": "提案必须声明证据需求，否则无法门控",
-      "source_test": "crates/atlas-check/src/rules/recursion/tests.rs::improvement_proposal_empty_requirements_fails",
-      "baseline": "crates/atlas-check/src/rules/recursion/tests.rs::improvement_verdict_value() 的请求里内嵌的 proposal（evidence_requirements 原为 [\"equivalence.divergence\"]）"
+      "source_test": "crates/atlas-check/src/rules/recursion/tests/verdict.rs::improvement_proposal_empty_requirements_fails",
+      "baseline": "crates/atlas-check/src/rules/recursion/tests/verdict.rs::improvement_verdict_value() 的请求里内嵌的 proposal（evidence_requirements 原为 [\"equivalence.divergence\"]）"
     },
     {
       "check": "recursion.invalidation_set_lie",
@@ -117,8 +117,8 @@
       "replacement": [],
       "mutation": "把失效面列表抹空",
       "rationale": "invalidated 必须由前后 instrument faces 复算（负例同时把 retained 写成全量）",
-      "source_test": "crates/atlas-check/src/rules/recursion/tests.rs::tampered_invalidated_set_fails",
-      "baseline": "crates/atlas-check/src/rules/recursion/tests.rs::invalidation_value()"
+      "source_test": "crates/atlas-check/src/rules/recursion/tests/invalidation.rs::tampered_invalidated_set_fails",
+      "baseline": "crates/atlas-check/src/rules/recursion/tests/invalidation.rs::invalidation_value()"
     },
     {
       "check": "recursion.invalidation_delta_lie",
@@ -127,8 +127,8 @@
       "replacement": [],
       "mutation": "把面差异抹空",
       "rationale": "delta 必须由前后面对比复算",
-      "source_test": "crates/atlas-check/src/rules/recursion/tests.rs::tampered_delta_fails",
-      "baseline": "crates/atlas-check/src/rules/recursion/tests.rs::invalidation_value()"
+      "source_test": "crates/atlas-check/src/rules/recursion/tests/invalidation.rs::tampered_delta_fails",
+      "baseline": "crates/atlas-check/src/rules/recursion/tests/invalidation.rs::invalidation_value()"
     },
     {
       "check": "recursion.invalidation_unknown_face",
@@ -139,8 +139,8 @@
       ],
       "mutation": "工件依赖指向不存在的面",
       "rationale": "依赖面必须在 instrument faces 里声明",
-      "source_test": "crates/atlas-check/src/rules/recursion/tests.rs::unknown_dependency_face_fails",
-      "baseline": "crates/atlas-check/src/rules/recursion/tests.rs::invalidation_value()"
+      "source_test": "crates/atlas-check/src/rules/recursion/tests/invalidation.rs::unknown_dependency_face_fails",
+      "baseline": "crates/atlas-check/src/rules/recursion/tests/invalidation.rs::invalidation_value()"
     },
     {
       "check": "recursion.gate_evidence_status_lie",
@@ -149,8 +149,8 @@
       "replacement": "satisfied",
       "mutation": "把 moe 轴的证据状态从 refuted 改成 satisfied",
       "rationale": "逐条状态必须由内嵌上游产物复算（moe 孪生指纹相同 ⇒ 未实现）",
-      "source_test": "crates/atlas-check/src/rules/recursion/tests.rs::tampered_gate_evidence_status_fails",
-      "baseline": "crates/atlas-check/src/rules/recursion/tests.rs::gate_evidence_value()（sound_gate_evidence_collection_passes）"
+      "source_test": "crates/atlas-check/src/rules/recursion/tests/gate_evidence.rs::tampered_gate_evidence_status_fails",
+      "baseline": "crates/atlas-check/src/rules/recursion/tests/gate_evidence.rs::gate_evidence_value()（sound_gate_evidence_collection_passes）"
     },
     {
       "check": "recursion.gate_evidence_counts_lie",
@@ -159,8 +159,8 @@
       "replacement": 3,
       "mutation": "把 satisfied 计数从 2 抬到 3",
       "rationale": "计数必须与逐条证据重算一致",
-      "source_test": "crates/atlas-check/src/rules/recursion/tests.rs::tampered_gate_evidence_counts_fail",
-      "baseline": "crates/atlas-check/src/rules/recursion/tests.rs::gate_evidence_value()"
+      "source_test": "crates/atlas-check/src/rules/recursion/tests/gate_evidence.rs::tampered_gate_evidence_counts_fail",
+      "baseline": "crates/atlas-check/src/rules/recursion/tests/gate_evidence.rs::gate_evidence_value()"
     },
     {
       "check": "recursion.gate_evidence_preview_lie",
@@ -169,8 +169,8 @@
       "replacement": "accepted_for_review",
       "mutation": "把裁定预览从 rejected 改成 accepted_for_review",
       "rationale": "预览必须由证据充分性复算（有一条 refuted 就不该被接受）",
-      "source_test": "crates/atlas-check/src/rules/recursion/tests.rs::tampered_gate_evidence_preview_fails",
-      "baseline": "crates/atlas-check/src/rules/recursion/tests.rs::gate_evidence_value()"
+      "source_test": "crates/atlas-check/src/rules/recursion/tests/gate_evidence.rs::tampered_gate_evidence_preview_fails",
+      "baseline": "crates/atlas-check/src/rules/recursion/tests/gate_evidence.rs::gate_evidence_value()"
     },
     {
       "check": "recursion.gate_evidence_upstream_fingerprint",
@@ -179,8 +179,8 @@
       "replacement": "sha256:left",
       "mutation": "改内嵌上游孪生报告的右指纹，使 norm_kind 变成未实现",
       "rationale": "记录声称 satisfied，但按内嵌上游产物复算已不成立；篡改上游同样必红",
-      "source_test": "crates/atlas-check/src/rules/recursion/tests.rs::tampered_upstream_artifact_inside_the_request_fails",
-      "baseline": "crates/atlas-check/src/rules/recursion/tests.rs::gate_evidence_value()"
+      "source_test": "crates/atlas-check/src/rules/recursion/tests/gate_evidence.rs::tampered_upstream_artifact_inside_the_request_fails",
+      "baseline": "crates/atlas-check/src/rules/recursion/tests/gate_evidence.rs::gate_evidence_value()"
     },
     {
       "check": "recursion.gate_evidence_authority_escalation",
@@ -189,8 +189,8 @@
       "replacement": "user_ratified",
       "mutation": "证据收集自称已获用户批准",
       "rationale": "收集器不得自升级权威（动作半环属用户）",
-      "source_test": "crates/atlas-check/src/rules/recursion/tests.rs::escalated_gate_evidence_authority_fails",
-      "baseline": "crates/atlas-check/src/rules/recursion/tests.rs::gate_evidence_value()"
+      "source_test": "crates/atlas-check/src/rules/recursion/tests/gate_evidence.rs::escalated_gate_evidence_authority_fails",
+      "baseline": "crates/atlas-check/src/rules/recursion/tests/gate_evidence.rs::gate_evidence_value()"
     },
     {
       "check": "recursion.transition2_hand_injected_action",
@@ -205,8 +205,8 @@
       },
       "mutation": "往 /2 转移的动作序列里夹带一条核没排出的动作",
       "rationale": "transition_sound_2 要求动作必须等于内嵌报告（或核结构性重算）的动作序列——手注入即断言与核不一致，必红",
-      "source_test": "crates/atlas-check/src/rules/recursion/tests.rs::hand_injected_action_fails_the_transition_sound_2_rule",
-      "baseline": "crates/atlas-check/src/rules/recursion/tests.rs::minimal_transition2()（cross_layer_transition_replay_passes_the_rule）"
+      "source_test": "crates/atlas-check/src/rules/recursion/tests/transition2.rs::hand_injected_action_fails_the_transition_sound_2_rule",
+      "baseline": "crates/atlas-check/src/rules/recursion/tests/transition2.rs::minimal_transition2()（cross_layer_transition_replay_passes_the_rule）"
     },
     {
       "check": "recursion.chain2_tampered_digest",
@@ -215,8 +215,8 @@
       "replacement": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
       "mutation": "篡改 /2 链第一轮的 report_digest",
       "rationale": "chain_sound_2 逐轮从内嵌报告重算三个摘要并与链记录比对——摘要与内嵌报告不一致即断链，必红",
-      "source_test": "crates/atlas-check/src/rules/recursion/tests.rs::tampered_chain_digest_fails_the_chain_sound_2_rule",
-      "baseline": "crates/atlas-check/src/rules/recursion/tests.rs::minimal_chain2()（cross_layer_chain_replay_passes_the_rule）"
+      "source_test": "crates/atlas-check/src/rules/recursion/tests/chain2.rs::tampered_chain_digest_fails_the_chain_sound_2_rule",
+      "baseline": "crates/atlas-check/src/rules/recursion/tests/chain2.rs::minimal_chain2()（cross_layer_chain_replay_passes_the_rule）"
     }
   ],
   "uncovered_rules": [

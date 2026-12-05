@@ -18,8 +18,15 @@ worker 认出这是一条 backend 请求（**结构判定**：有 ``quantity``�
 """
 from __future__ import annotations
 
+operation_description = "经唯一 Python 进程入口执行已注册后端（atlas.backend_request/1）。"
+operation_when_not = "后端未注册时先注册后端，不要绕过注册表直接调用。"
+
 operation_entry = "backend"
 operation_port_gap = "The backend transport emits its own result envelope directly; quantity handlers supply the payload and effects."
+operation_goals = [
+   "把后端请求分派到已登记该量名的实现", "执行后端实现并返回带出处的 backend_result",
+   "dispatch a backend request to its registered quantity handler",
+   "backend result envelope with adapter provenance", "后端量名分派"]
 
 import importlib
 import os

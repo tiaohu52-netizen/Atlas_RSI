@@ -1,14 +1,37 @@
 """First-class executable fictional models, symbolic operators, and epistemic certification.
 
-Organizes F1/F2/F3 functional roles, P0-P4 precision strata (``evidence_levels``),
-V1/V2/V3 dummy-variable hierarchies, exact multilinear & parametric-polynomial operators
-(``operators``, ``polynomial``, ``polynomial_operators``, ``operator_contract``, ``oracle``,
-``bridge``), Gröbner quotient measurement languages & subset-minimality (``continuous_language``,
-``minimal_language``), rational equivalence & extensions (``linear_model``, ``monomial_lift``,
-``pwl_island``), structural provenance/revision/idempotency/interactions, continuation event
-compilers (``counting_events``, ``nested_events``, ``tokenizer_mapping``, ``continuation_porting``),
-and active learning/calibration modules (``active``, ``rsi_calibration``, ``intervention_controls``).
+The self-description of this package is not in this docstring. It is in the registry:
+atlas_runtime/data/fictional_models.json, read through atlas_runtime.specimens.registry.
 
-Submodules are imported lazily by callers so pure-symbolic components remain usable without
-optional tensor/model packages installed.
+    from atlas_runtime.specimens import registry
+    registry.describe()             # every fictional-model object, structured
+    registry.describe(role="F3")    # only the calibration standards
+    registry.self_check()           # completeness and consistency census
+
+This docstring used to carry a prose list of about twenty groups of module names. That
+list was a second, hand-maintained copy of the truth -- which is exactly why the system
+could not describe itself: prose cannot answer "what does each object do, and what must
+it never be used for", and it rots the moment a module is added. The registry is now the
+only authoritative list; this docstring says where to find it.
+
+Submodules are imported lazily by callers so pure-symbolic components remain usable
+without optional tensor/model packages installed.
 """
+
+from __future__ import annotations
+
+_LAZY = ("registry", "describe", "self_check", "entries", "entry")
+
+
+def __getattr__(name):
+    if name in _LAZY:
+        import importlib
+
+        module = importlib.import_module(".registry", __name__)
+        if name == "registry":
+            return module
+        return getattr(module, name)
+    raise AttributeError("module %r has no attribute %r" % (__name__, name))
+
+
+__all__ = ["registry", "describe", "self_check", "entries", "entry"]

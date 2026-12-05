@@ -1,0 +1,102 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "definitions": {
+    "EvidenceRef": {
+      "additionalProperties": false,
+      "description": "Source identity for one supplied measurement.",
+      "properties": {
+        "digest": {
+          "description": "Optional content digest supplied by the producer.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source": {
+          "description": "Caller-visible source name or URI.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "Digest and method identity sufficient to replay one computation.",
+  "properties": {
+    "algorithms": {
+      "description": "Non-formula algorithm names used by the computation.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "digest_scope": {
+      "description": "Scope used for `result_digest`.",
+      "type": "string"
+    },
+    "formulas": {
+      "description": "Formula names used by the computation.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "implementation": {
+      "description": "Implementation identity.",
+      "type": "string"
+    },
+    "input_sources": {
+      "description": "Source identities supplied by the caller.",
+      "items": {
+        "$ref": "#/definitions/EvidenceRef"
+      },
+      "type": "array"
+    },
+    "operation": {
+      "description": "Public operation name.",
+      "type": "string"
+    },
+    "parameters": {
+      "description": "Explicit estimator and sampling parameters."
+    },
+    "request_digest": {
+      "description": "Digest of the canonical request value.",
+      "type": "string"
+    },
+    "request_schema": {
+      "description": "Request schema id.",
+      "type": "string"
+    },
+    "result_digest": {
+      "description": "Digest of the canonical result with `receipt` removed.",
+      "type": "string"
+    },
+    "result_schema": {
+      "description": "Result schema id.",
+      "type": "string"
+    },
+    "schema": {
+      "description": "Receipt schema id.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "algorithms",
+    "digest_scope",
+    "formulas",
+    "implementation",
+    "input_sources",
+    "operation",
+    "parameters",
+    "request_digest",
+    "request_schema",
+    "result_digest",
+    "result_schema",
+    "schema"
+  ],
+  "title": "TrainReceipt",
+  "type": "object"
+}

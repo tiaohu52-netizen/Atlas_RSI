@@ -672,7 +672,7 @@ fn variant_with_different_ports_is_rejected() {
 /// 提供方索引必须满足与它同名、同 schema id 的那份契约。
 ///
 /// 曾经的事实：`atlas-assembly-contract::ComponentIndex`（生成 `atlas.component_index.schema.json`
-/// 的类型）要求 `id`，而 CLI 真正产出的 `index::provider::ComponentIndex` 接住调用方给的 id 却
+/// 的类型）要求 `id`，而 CLI 真正产出的 `discovery::provider::ComponentIndex` 接住调用方给的 id 却
 /// 把它丢掉，于是 `atlas component index` 的产物过不了 `atlas check`。一个契约 id 不允许有两种形状。
 #[test]
 fn provider_index_satisfies_the_shared_component_index_contract() {

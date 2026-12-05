@@ -536,3 +536,108 @@ fn crate_contains_no_model_format_names() {
     ));
     assert_ne!(mutated.targets[0].status, build("alpha-provider").targets[0].status);
 }
+
+/// 适配器 manifest 的 `execution` 自述：进不去执行路径时，路由与协商都必须按它具名拒绝。
+fn params_only_adapter_declaration() -> Value {
+    json!({
+        "execution": {"status": "not_ready", "surface": ["forward"],
+                       "reason": "adapter exposes parameters only; no logits execution"},
+        "capabilities": {"execution": false, "parameter_surface": true},
+    })
+}
+
+#[test]
+fn adapter_execution_not_ready_is_named_refusal_in_route_and_negotiate() {
+    let declaration = params_only_adapter_declaration();
+    let build = |declaration: Value| {
+        request(
+            vec![target("readout.nll", &["forward"], &["measured"])],
+            vec![surface("forward", "ready", &["measured"], None)],
+            vec![provider(
+                "params-only-adapter",
+                Some(true),
+                vec![capability(
+                    "readout.nll",
+                    &["forward"],
+                    &["measured"],
+                    Some("ready"),
+                    BTreeMap::new(),
+                )],
+                Some(declaration),
+            )],
+        )
+    };
+
+    let routed = route(&build(declaration.clone()));
+    let route_gaps: Vec<String> = routed.routes[0]
+        .gaps
+        .iter()
+        .map(|gap| format!("{} {}", gap.kind, gap.edge))
+        .collect();
+    assert!(
+        route_gaps.iter().any(|text| text.contains("blocked_declaration")
+            && text.contains("provider:params-only-adapter.execution.status=not_ready")),
+        "路由必须点名适配器自述：{route_gaps:?}"
+    );
+    assert_ne!(routed.routes[0].status, "answerable");
+
+    let contract = negotiate(&build(declaration));
+    let blocked: Vec<String> = contract.targets[0]
+        .gaps
+        .iter()
+        .map(|gap| format!("{} {}", gap.edge, gap.detail))
+        .collect();
+    assert!(
+        blocked.iter().any(|text| text.contains("execution.status=not_ready")
+            && text.contains("adapter exposes parameters only; no logits execution")),
+        "协商必须把适配器自己的 reason 带出来：{blocked:?}"
+    );
+    assert_ne!(contract.targets[0].status, "answerable");
+}
+
+#[test]
+fn adapter_execution_ready_is_not_blocked() {
+    let build = |execution: Value, target: TargetQuantity| {
+        request(
+            vec![target],
+            vec![surface("forward", "ready", &["measured"], None)],
+            vec![provider(
+                "ready-adapter",
+                Some(true),
+                vec![capability(
+                    "readout.nll",
+                    &["forward"],
+                    &["measured"],
+                    Some("ready"),
+                    BTreeMap::new(),
+                )],
+                Some(json!({"execution": execution})),
+            )],
+        )
+    };
+
+    let ready = build(
+        json!({"status": "ready", "surface": ["forward"], "reason": null}),
+        target("readout.nll", &["forward"], &["measured"]),
+    );
+    let contract = negotiate(&ready);
+    assert_eq!(contract.targets[0].status, "answerable", "自述 ready 不构成阻塞");
+    assert!(contract.targets[0]
+        .gaps
+        .iter()
+        .all(|gap| gap.kind != "blocked_declaration"));
+
+    // 目标量自己声明不触达模型 ⇒ 适配器的执行面自述不参与该量的判定。
+    let mut parameter_only = target("parameter.norm", &["parameter_surface"], &["measured"]);
+    parameter_only.requires_model_access = Some(false);
+    let bypass = build(
+        json!({"status": "not_ready", "surface": ["forward"],
+               "reason": "adapter exposes parameters only; no logits execution"}),
+        parameter_only,
+    );
+    let contract = negotiate(&bypass);
+    assert!(!contract.targets[0]
+        .gaps
+        .iter()
+        .any(|gap| gap.edge.contains("execution.status")));
+}

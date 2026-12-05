@@ -31,12 +31,14 @@
       "type": "object"
     },
     "ModelRef": {
+      "description": "Content-addressed pointer to one stored model manifest.",
       "properties": {
         "digest": {
           "description": "Digest of the model manifest in the task's content-addressed store.",
           "type": "string"
         },
         "schema": {
+          "description": "Contract identifier; a reference resolves only when this carries the model reference schema.",
           "type": "string"
         }
       },
@@ -93,6 +95,7 @@
       "type": "array"
     },
     "schema": {
+      "description": "Contract identifier; the mutate request schema.",
       "type": "string"
     },
     "source": {

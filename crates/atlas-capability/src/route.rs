@@ -63,6 +63,10 @@ pub fn route(request: &CapabilityRequest) -> CapabilityRoute {
                         "补 `status: ready`（或 ok）",
                     ));
                 }
+                // 适配器 manifest 的 `execution` 自述：进不去执行路径 ⇒ 具名阻塞。
+                if let Some(gate) = crate::execution_gap(provider, target) {
+                    gaps.push(gate);
+                }
                 let scoped: Vec<String> = target.required_surfaces.clone();
                 for (path, detail) in provider
                     .declaration

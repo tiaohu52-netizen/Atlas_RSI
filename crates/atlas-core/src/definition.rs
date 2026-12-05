@@ -260,13 +260,20 @@ impl DefinitionIdentity {
     }
 }
 
-/// 把字符串认成摘要（只在带算法前缀时成立，避免把普通名字误升级为 defined）。
+/// 把字符串认成摘要：算法前缀与该算法的十六进制宽度同时成立；普通名字保持 name_only。
 pub fn digest_from_str(value: &str) -> Option<Digest> {
     let trimmed = value.trim();
-    DIGEST_PREFIXES
-        .iter()
-        .find(|prefix| trimmed.starts_with(**prefix))
-        .map(|_| Digest(trimmed.to_string()))
+    DIGEST_PREFIXES.iter().find_map(|prefix| {
+        let hex = trimmed.strip_prefix(*prefix)?;
+        let width = match *prefix {
+            "sha512:" => 128usize,
+            _ => 64usize,
+        };
+        let lowercase_hex = hex
+            .bytes()
+            .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b));
+        (hex.len() == width && lowercase_hex).then(|| Digest(trimmed.to_string()))
+    })
 }
 
 /// 从 JSON 值里取定义摘要：接受 `estimator_digest` 这类键的字符串或 `{ "digest": … }` 形态。
@@ -412,3 +419,27 @@ fn write_value(value: &Value, out: &mut String) -> Result<(), String> {
 
 #[cfg(test)]
 mod tests;
+
+
+#[cfg(test)]
+mod digest_width {
+    use super::digest_from_str;
+
+    #[test]
+    fn truncated_digests_are_not_definition_identities() {
+        for value in ["sha256:0000", "sha256:a", "sha256:deadbeef", "sha256:ABCDEF"] {
+            assert!(digest_from_str(value).is_none(), "{}", value);
+        }
+    }
+
+    #[test]
+    fn full_width_digests_are_definition_identities() {
+        for value in [
+            format!("sha256:{}", "a".repeat(64)),
+            format!("sha512:{}", "b".repeat(128)),
+            format!("blake3:{}", "c".repeat(64)),
+        ] {
+            assert!(digest_from_str(&value).is_some(), "{}", value);
+        }
+    }
+}

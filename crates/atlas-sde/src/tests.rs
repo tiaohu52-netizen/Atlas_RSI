@@ -7,9 +7,10 @@ use crate::sde::*;
 
 #[test]
 fn sde_laws_match_hand_values() {
-    assert_eq!(EM_STRONG_ORDER, 0.5);
-    assert_eq!(EM_WEAK_ORDER, 1.0);
-    assert_eq!(MILSTEIN_STRONG_ORDER, 1.0);
+    // 手算真值：Euler–Maruyama 强阶 1/2、弱阶 1，Milstein 强阶 1（独立于被测实现）。
+    assert_eq!(em_strong_order().unwrap(), 0.5);
+    assert_eq!(em_weak_order().unwrap(), 1.0);
+    assert_eq!(milstein_strong_order().unwrap(), 1.0);
     // λ=-2, μ=0.1, dt=0.5 ⇒ (1−1)² + 0.01·0.5 = 0.005。
     assert!((mean_square_factor(-2.0, 0.1, 0.5).unwrap() - 0.005).abs() < 1e-15);
     match mean_square_factor(-2.0, 0.1, 0.0) {
@@ -96,4 +97,50 @@ fn out_of_domain_facts_are_undetermined_not_fabricated() {
     assert_eq!(reading.mean_square_factor, None);
     assert_eq!(reading.mean_square_stable, None);
     assert_eq!(reading.status, "ready");
+}
+
+/// 收敛阶读数必须来自公式库，而不是 crate 里的同值常量（常量回显 = 第二份数学定义）。
+#[test]
+fn order_readings_come_from_the_formula_library_not_declared_constants() {
+    let lib = library();
+    let reading = evaluate_sde(&serde_json::from_value(json!({})).unwrap()).unwrap();
+    assert_eq!(reading.status, "ready", "{reading:#?}");
+    for (field, formula, value) in [
+        ("em_strong_order", "sde_em_strong_order", reading.em_strong_order),
+        ("em_weak_order", "sde_em_weak_order", reading.em_weak_order),
+        ("milstein_strong_order", "sde_milstein_strong_order", reading.milstein_strong_order),
+    ] {
+        assert_eq!(
+            reading.provenance["formula_bindings"][field].as_str(),
+            Some(formula),
+            "读数必须绑定公式 {formula}"
+        );
+        let formula_value = match lib.eval(formula, &[]).unwrap().unwrap() {
+            Value::Scalar(v) => v,
+            other => panic!("{formula} 应返回标量，得到 {other:?}"),
+        };
+        assert_eq!(value, formula_value, "读数 {field} 必须逐位来自公式求值器");
+    }
+    // 影子常量：同值 `pub const` 若回来，读数可以绕开公式库，本测试必须红。
+    let source = include_str!("sde.rs");
+    for banned in [
+        "pub const EM_STRONG_ORDER",
+        "pub const EM_WEAK_ORDER",
+        "pub const MILSTEIN_STRONG_ORDER",
+    ] {
+        assert!(!source.contains(banned), "不得保留同值常量影子：{banned}");
+    }
+    for formula in [
+        "sde_em_strong_order",
+        "sde_em_weak_order",
+        "sde_milstein_strong_order",
+    ] {
+        let call = format!("eval_scalar({:?}, &[])", formula);
+        assert!(source.contains(&call), "生产路径必须按名求值：{call}");
+    }
+    // 字段初始化必须直接把求值结果写进读数；换成字面量就绕开了公式库。
+    for field in ["em_strong_order", "em_weak_order", "milstein_strong_order"] {
+        let init = format!("{0}: {0}()?,", field);
+        assert!(source.contains(&init), "字段初始化必须来自求值器：{init}");
+    }
 }

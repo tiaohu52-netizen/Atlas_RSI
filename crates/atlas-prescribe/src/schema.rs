@@ -45,29 +45,44 @@ use crate::verdict::{
     SCHEMA_OPERATOR_REGISTRY, SCHEMA_VERDICT,
 };
 
+/// 合并分析请求的 schema 标识；请求里给出基座与各任务张量。
 pub const SCHEMA_MERGE_ANALYSIS_REQUEST: &str = "atlas.merge_analysis_request/1";
+/// 合并分析结果的 schema 标识；产物按可选段给出各合并法的读数。
 pub const SCHEMA_MERGE_ANALYSIS_RESULT: &str = "atlas.merge_analysis_result/1";
 
 /// Caller-supplied tensors and parameters for merge analysis.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize, schemars::JsonSchema)]
 pub struct MergeAnalysisRequest {
+    /// 基座张量集合；任务向量由基座与任务张量逐元素相减得到。
     pub base: TensorMap,
+    /// 每个任务一组命名张量，顺序决定合并顺序。
     pub tasks: Vec<NamedTensorMap>,
+    /// 各任务的合并权重；须有限且非负，加权平均按总和归一。
     pub weights: Vec<f64>,
+    /// TIES 的裁剪密度，取值 `[0,1]`，按每张量保留绝对值最大的这一比例。
     pub ties_density: f64,
+    /// DARE 的丢弃概率，取值 `[0,1]`；1 表示整张量丢弃。
     pub dare_drop_probability: f64,
+    /// DARE 随机掩码的种子；同一 seed 复跑得到同一掩码。
     pub seed: u64,
 }
 
 /// Optional outputs from merge analysis; unavailable computations remain absent.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize, schemars::JsonSchema)]
 pub struct MergeAnalysisResult {
+    /// 逐任务的向量读数；该段缺失表示没算出。
     pub task_vectors: Option<Vec<TaskVector>>,
+    /// 加权平均合并的读数。
     pub weighted_soup: Option<MergeResult>,
+    /// TIES 合并的读数。
     pub ties: Option<MergeResult>,
+    /// 每个丢弃概率下的 DARE 读数序列。
     pub dare: Option<Vec<MergeResult>>,
+    /// 任务向量指标（范数、余弦等）。
     pub metrics: Option<TaskVectorMetrics>,
+    /// 整体状态词；空输入、全丢弃、零范数等终态由它区分。
     pub status: MergeStatus,
+    /// 非 ready 时的原因。
     pub error: Option<String>,
 }
 

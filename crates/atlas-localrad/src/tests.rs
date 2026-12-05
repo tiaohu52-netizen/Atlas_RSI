@@ -1,7 +1,6 @@
 //! K83 接入测试：闭式参照取自 K83 §7 的实测对照表与手算值，独立于被测实现。
 
 use atlas_formula::{library, Value};
-use serde_json::json;
 
 use crate::localrad::*;
 
@@ -143,6 +142,7 @@ fn evaluate_paths_are_honest() {
         method: "exact_enum".into(),
         n: Some(2),
         values: Some(counterexample_values()),
+        c: Some(1.0),
         ..Default::default()
     };
     let reading = evaluate_local_rademacher(&request).unwrap();
@@ -198,6 +198,22 @@ fn evaluate_paths_are_honest() {
     match evaluate_fast_rate(&request) {
         Err(LocalradError::Missing(reason)) => assert!(reason.contains("delta"), "{reason}"),
         other => panic!("必须产出 Missing，得到 {other:?}"),
+    }
+}
+
+#[test]
+fn missing_c_is_named_missing_not_not_vacuous() {
+    // c（函数类一致上界）未声明时，空泛判定的「> c」这一支无法计算：
+    // 不得折成「不空泛」（false），必须具名缺失（c）。
+    let request = LocalRademacherRequest {
+        method: "exact_enum".into(),
+        n: Some(2),
+        values: Some(counterexample_values()),
+        ..Default::default()
+    };
+    match evaluate_local_rademacher(&request) {
+        Err(LocalradError::Missing(reason)) => assert!(reason.contains("c"), "{reason}"),
+        other => panic!("缺 c 必须产出 Missing，得到 {other:?}"),
     }
 }
 
@@ -302,6 +318,7 @@ fn production_binds_formula_not_shadow_arithmetic() {
         n: Some(8),
         b: Some(1.0),
         x_max: Some(2.0),
+        c: Some(1.0),
         ..Default::default()
     })
     .unwrap();
@@ -323,6 +340,7 @@ fn production_binds_formula_not_shadow_arithmetic() {
         b: Some(1.0),
         x_max: Some(1.0),
         d: Some(10),
+        c: Some(1.0),
         ..Default::default()
     })
     .unwrap();
@@ -347,6 +365,7 @@ fn production_binds_formula_not_shadow_arithmetic() {
         method: "exact_enum".into(),
         n: Some(2),
         values: Some(vec![vec![1.0, 1.0], vec![1.0, -1.0]]),
+        c: Some(1.0),
         ..Default::default()
     })
     .unwrap();
@@ -361,6 +380,7 @@ fn production_binds_formula_not_shadow_arithmetic() {
         eps0: Some(1.0),
         p: Some(2.0),
         diam: Some(0.5),
+        c: Some(1.0),
         ..Default::default()
     })
     .unwrap();

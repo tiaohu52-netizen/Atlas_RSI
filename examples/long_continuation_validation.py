@@ -1,7 +1,6 @@
 """Real long-continuation validation of counting-event probability coverage.
 
-TODO validation target: verify acceptance-probability coverage and error on real long
-continuations. Design: exact interval bounds from truncated prefix-tree enumeration
+Design: exact interval bounds from truncated prefix-tree enumeration
 (teacher-forced real model conditionals) vs Monte Carlo empirical frequencies.
 
 The validation logic: Monte Carlo frequencies must fall inside the exact bounds for the

@@ -17,17 +17,14 @@ This test pins the classification itself. For each synthetic GGUF fixture it
 compares the full structure output against
 `atlas_runtime/fixtures/weights_structure_golden.json`.
 
-Comparison rules, matching exactly what was verified non-narrowing in
-`work/py5_cutover_differential/` (narrowing=0 against the pre-cutover Python
-name route):
+Comparison rules:
 
   * strict equality for layer count, unmapped count, n_params, layer_kinds,
     capabilities, root_blocks, every block's role and params;
-  * tensor membership compared as a SET, not a sequence. The structural route
-    emits the same tensors in a different order than the retired name route
-    (68 blocks across the four fixtures). That ordering is deterministic and
-    cosmetic -- unit identity derives from role_key, not region order -- so
-    pinning the sequence would only create false alarms.
+  * tensor membership compared in emitted sequence. The emission order of
+    `resolve_structure` is deterministic (stable across PYTHONHASHSEED) and the
+    golden stores that exact sequence, so a positional comparison pins both
+    membership and order.
 
 Regenerating the golden is a deliberate act: if a change is supposed to alter
 classification, update the fixture and say so in the commit message. An
@@ -48,7 +45,7 @@ sys.path.insert(0, PKG_PARENT)
 
 from atlas_runtime import weights, weights_families
 
-FIXTURE_ORDER = ["dense_llama", "moe_mixtral", "mixed_qwen35", "gpt2_style"]
+FIXTURE_ORDER = ["dense_llama", "moe_mixtral", "mixed_qwen35", "gpt2_style", "dense_llama_f32"]
 GOLDEN = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                       "..", "fixtures", "weights_structure_golden.json")
 
@@ -71,7 +68,7 @@ def _actual(src):
         "blocks": [
             {"index": L["index"],
              "blocks": {k: {"role": b["role"], "params": b["params"],
-                            "tensors": sorted(b.get("tensors", []))}
+                            "tensors": list(b.get("tensors", []))}
                         for k, b in L["blocks"].items()}}
             for L in s.get("layers", [])
         ],
@@ -105,8 +102,9 @@ def test_structure_matches_golden_snapshot(name):
     """Classification must not narrow: full structure equals the golden."""
     golden = _load_golden()
     assert name in golden, f"golden has no entry for {name}"
-    info = weights_families.build_fixture(name)
-    actual = _actual(weights.source_from_path(info["path"]))
+    path = os.path.join(weights_families.FIXTURE_DIR, name + ".gguf")
+    assert os.path.isfile(path), f"missing shipped fixture: {path}"
+    actual = _actual(weights.source_from_path(path))
     diffs = _diff(golden[name], actual)
     assert not diffs, (
         f"[{name}] structure diverged from golden ({len(diffs)} difference(s)); "

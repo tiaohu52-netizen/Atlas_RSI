@@ -66,6 +66,7 @@ fn rate_matches_gd_closed_form() {
         "lambdas": [0.5, 1.0, 2.0],
         "recurrence_form": "gd",
         "eta": 0.5,
+        "beta": 0.0,
         "linearization_valid": true
     });
     let inputs = BTreeMap::from([(
@@ -86,6 +87,7 @@ fn singular_hessian_is_undetermined() {
         "bounds": {"mu": 0.0, "l": 2.0},
         "recurrence_form": "gd",
         "eta": 0.5,
+        "beta": 0.0,
         "linearization_valid": true
     });
     let inputs = BTreeMap::from([(

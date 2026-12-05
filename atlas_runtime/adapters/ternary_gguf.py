@@ -13,7 +13,7 @@ from contextlib import nullcontext
 from typing import Any, Dict, Optional
 
 from .. import paths
-from .base import Loaded, ModelAdapter, RowSource
+from .base import EXECUTION_READY, Loaded, ModelAdapter, RowSource, execution_declaration
 from .registry import artifact_declaration
 
 
@@ -69,6 +69,7 @@ class TernaryGGUFAdapter(ModelAdapter):
     # 家族自己的事实：这一族有 `lora_step<step>.pt` 这样的增量权重（位置见 `adapter_path`）。
     # 上层要判断「这一臂有没有 checkpoint 可挂」时读这个声明，不要看 spec 长相或模型名字。
     has_incremental_checkpoint = True
+    execution = execution_declaration(EXECUTION_READY, surface=["forward", "logits", "parameters"])
 
     def load(self, spec: str, device: str = "cuda", **kw) -> Loaded:
         arg = self.location_of(spec)          # 由唯一的 spec 拆解处给出
@@ -116,6 +117,7 @@ class TernaryGGUFAdapter(ModelAdapter):
                                                "patched": patched, "uri": gguf,
                                                "artifact_declared": declared,
                                                "identity_missing": identity_missing})
+        man["execution"] = self.execution_for_load(device=device)
         attachment = self.attachment(model, man, **kw)
         return Loaded(model=model, manifest=man,
                       meta={"name": name, "spec": spec, "device": device,

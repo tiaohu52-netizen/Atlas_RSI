@@ -1,5 +1,6 @@
 use super::*;
 use atlas_formula::library;
+use crate::SCHEMA_HARDWARE_PARAMS;
 
 fn hardware() -> HardwareParams {
     HardwareParams {

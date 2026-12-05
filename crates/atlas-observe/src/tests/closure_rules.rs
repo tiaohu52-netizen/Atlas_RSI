@@ -60,7 +60,6 @@ fn side_event_artifact_are_legal_sinks() {
     let mut plan = two_node_plan(primary("ratio", Unit::Ratio), false);
     plan.nodes[1].outputs = vec![ObservationPort::sink("sink", PortKind::from_name("x"))];
     let violations = closure_violations(&plan);
-    // 只剩 upstream 未接线。
     assert_eq!(violations.len(), 1);
     assert_eq!(violations[0].subject, "upstream#stats");
 }

@@ -12,6 +12,7 @@ from pathlib import Path
 import torch
 from safetensors.torch import save_file
 
+from .adapters import registry
 from .checkpoint_patch import _clone_file
 from .contract.generated import schema_id
 from .cooperative_lineage import digest
@@ -92,7 +93,7 @@ def export(worker, raw, cases, protocol, search, recurrence=None):
         or recipe["parent_digest"] != raw["weight_digest"]
     ):
         raise ValueError("handoff definition or parent differs")
-    src = Path(raw["model"].removeprefix("hf:")).resolve(strict=True)
+    src = Path(registry.declared_location("hf", raw["model"])).resolve(strict=True)
     dest = Path(protocol["destination"]).resolve()
     if dest.exists() or src in dest.parents:
         raise ValueError("handoff export requires a fresh directory outside its parent")
@@ -266,7 +267,7 @@ def export(worker, raw, cases, protocol, search, recurrence=None):
             if (src / filename).is_file():
                 frozen[filename] = json.loads((src / filename).read_bytes())
         put(staged / ".atlas-handoff-program.json", frozen)
-        ss = "hf:" + str(staged)
+        ss = registry.compose("hf", staged)
         actual = worker.load(ss)
         try:
             restored = state_sha256(actual.model, chunk)
@@ -321,7 +322,7 @@ def export(worker, raw, cases, protocol, search, recurrence=None):
     return dict(
         schema=schema_id("loop_efficiency"),
         action="handoff_export",
-        model="hf:" + str(dest),
+        model=registry.compose("hf", dest),
         baseline=dict(digest=raw["weight_digest"]),
         protocol=protocol,
         evidence=dict(manifest=manifest, parent=before, live_official=expected, reloaded=reloaded),

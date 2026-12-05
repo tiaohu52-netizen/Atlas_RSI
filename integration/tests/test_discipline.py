@@ -7,6 +7,8 @@
 from __future__ import annotations
 
 import json
+import os
+import sys
 import unittest
 from pathlib import Path
 from typing import Any, List
@@ -343,3 +345,124 @@ class RefusalInventoryTest(unittest.TestCase):
             self.assertIn("已不存在的 code", stale[0]["detail"])
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
+
+
+class ScientificClaimBindingTest(unittest.TestCase):
+    """科学性主张的证据闸自测：登记在册的机器义务放行，手写断言必须红。"""
+
+    def setUp(self) -> None:
+        import shutil
+
+        # 登记处的核验命令以 $ATLAS_PYTHON 起头；自测把它钉到当前解释器，
+        # 让可执行性判据在任何 PATH 下都真的被执行到。
+        self._environ = dict(os.environ)
+        os.environ["ATLAS_PYTHON"] = sys.executable
+        self.tmp = ROOT / "integration" / "tests" / "_claim_tmp"
+        shutil.rmtree(self.tmp, ignore_errors=True)
+        self.tmp.mkdir(parents=True, exist_ok=True)
+        self.source = self.tmp / "impl.py"
+        self.source.write_text("def measured_value(n):\n    return n\n", encoding="utf-8")
+        self.relative = self.source.relative_to(ROOT).as_posix()
+        self.catalog = self.tmp / "claims.json"
+        self.rule = {
+            "id": "claim_binding_self_test",
+            "kind": "scientific_claim_binding",
+            "catalog": self.catalog.relative_to(ROOT).as_posix(),
+            "provenance_keys": ["map_sha256", "ledger_sha256"],
+            "site_exclude": ["fixtures"],
+        }
+
+    def tearDown(self) -> None:
+        import shutil
+
+        shutil.rmtree(self.tmp, ignore_errors=True)
+        os.environ.clear()
+        os.environ.update(self._environ)
+
+    def _claim(self) -> dict:
+        return {
+            "id": "Atlas.Fixture.measuredValue_eq",
+            "axis": "linearity",
+            "lean_declaration": "Atlas.Fixture.measuredValue_eq",
+            "implementation": "%s::measured_value" % self.relative,
+            "method": "differential",
+            "verify_command": "$ATLAS_PYTHON scripts/formal_verify.py --key differential",
+            "evidence_tier": "P0",
+            "status": "verified",
+        }
+
+    def _document(self, claim: dict) -> dict:
+        return {
+            "schema": "atlas.formal_claims/1",
+            "generated_by": "fixture",
+            "sources": {"map_sha256": "sha256:" + "a" * 64,
+                        "ledger_sha256": "sha256:" + "b" * 64},
+            "statuses": [{"id": "verified", "counts_as_verified": True,
+                          "required_fields": ["verify_command", "evidence_tier", "method"]}],
+            "verify_commands": {
+                "differential": "$ATLAS_PYTHON scripts/formal_verify.py --key differential"},
+            "evidence_tiers": [{"id": "P0"}, {"id": "P1"}],
+            "axes": [{"id": "linearity", "admissible_tiers": ["P0", "P1"],
+                      "admissible_methods": ["differential"]}],
+            "counts": {"total": 1, "verified": 1},
+            "by_axis": {"linearity": {"total": 1, "verified": 1}},
+            "global_exclusions": [],
+            "claims": [claim],
+        }
+
+    def _check(self, document: dict) -> list:
+        self.catalog.write_text(json.dumps(document), encoding="utf-8")
+        return engine.check_scientific_claim_binding(self.rule)
+
+    def test_registered_obligation_on_real_source_is_green(self) -> None:
+        self.assertEqual(self._check(self._document(self._claim())), [])
+
+    def test_handwritten_command_is_red(self) -> None:
+        claim = dict(self._claim(), verify_command="我们复跑过，结果一致。")
+        violations = self._check(self._document(claim))
+        self.assertTrue(any("不是登记处的命令" in row["detail"] for row in violations), violations)
+
+    def test_citation_of_absent_code_is_red(self) -> None:
+        absent = dict(self._claim(), implementation="%s::absent_symbol" % self.relative)
+        self.assertTrue(any("断言的符号不在生产源里" in row["detail"]
+                            for row in self._check(self._document(absent))))
+        gone = dict(self._claim(),
+                    implementation="integration/tests/_claim_tmp/gone.py::measured_value")
+        self.assertTrue(any("断言位置文件不存在" in row["detail"]
+                            for row in self._check(self._document(gone))))
+
+    def test_unbound_or_duplicated_lean_declaration_is_red(self) -> None:
+        blank = dict(self._claim(), lean_declaration="")
+        self.assertTrue(any("没有 Lean 声明绑定" in row["detail"]
+                            for row in self._check(self._document(blank))))
+        first = self._claim()
+        document = self._document(first)
+        document["claims"].append(dict(first, id="Atlas.Fixture.other_eq"))
+        document["counts"] = {"total": 2, "verified": 2}
+        document["by_axis"] = {"linearity": {"total": 2, "verified": 2}}
+        self.assertTrue(any("被两条主张同时引用" in row["detail"]
+                            for row in self._check(document)))
+
+    def test_status_and_counts_must_close(self) -> None:
+        self.assertTrue(self._check(self._document(dict(self._claim(), status="open"))))
+        document = self._document(self._claim())
+        document["counts"] = {"total": 2, "verified": 1}
+        self.assertTrue(any("counts.total" in row["detail"] for row in self._check(document)))
+        document = self._document(self._claim())
+        document["by_axis"] = {"linearity": {"total": 1, "verified": 0}}
+        self.assertTrue(any("by_axis" in row["detail"] for row in self._check(document)))
+
+    def test_assertion_site_outside_production_source_is_red(self) -> None:
+        staged = dict(self._claim(),
+                      implementation="integration/tests/_claim_tmp/impl.py::measured_value")
+        strict = dict(self.rule, site_exclude=["tests"])
+        self.catalog.write_text(json.dumps(self._document(staged)), encoding="utf-8")
+        self.assertTrue(any("测试/夹具目录" in row["detail"]
+                            for row in engine.check_scientific_claim_binding(strict)))
+
+    def test_identical_source_digests_are_red(self) -> None:
+        document = self._document(self._claim())
+        document["sources"] = {"map_sha256": "sha256:" + "a" * 64,
+                               "ledger_sha256": "sha256:" + "a" * 64}
+        self.assertTrue(any("不是互相独立的输入" in row["detail"]
+                            for row in self._check(document)))

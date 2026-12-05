@@ -1,13 +1,14 @@
 """Select by source IDs before any model forward and tokenize only original reference data."""
 
 from collections import Counter
-import argparse
 import hashlib
 import heapq
 import json
 from pathlib import Path
 import subprocess
 import sys
+
+from .adapters import registry
 
 def sha(data):
     return hashlib.sha256(data).hexdigest()
@@ -260,7 +261,7 @@ def prepare(args, protocol, sources):
             "fingerprint_chunk_bytes",
         )
     }
-    template_model = Path(cfg["model"].removeprefix("hf:")).resolve()
+    template_model = Path(registry.declared_location("hf", cfg["model"])).resolve()
     distinct_tokenizer_directory = template_model != args.model.resolve()
     if distinct_tokenizer_directory:
         if not template_model.is_dir() or tokenize(examples, template_model, protocol) != rows:
@@ -358,32 +359,3 @@ def prepare(args, protocol, sources):
         "external target tokens; max input",
         max(len(r["prefix_ids"]) + len(r["target_ids"]) - 1 for r in rows),
     )
-
-
-def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
-    for arg in ("data-dir", "sources", "protocol"):
-        parser.add_argument("--" + arg, type=Path, required=True)
-    parser.add_argument("--extract", action="store_true")
-    parser.add_argument("--verify-inputs", action="store_true")
-    parser.add_argument("--out", type=Path)
-    parser.add_argument("--from-task", type=Path)
-    parser.add_argument("--reader-python")
-    parser.add_argument("--model", type=Path)
-    parser.add_argument("--exclude", type=Path, action="append", default=[])
-    args = parser.parse_args(argv)
-    protocol = json.loads(args.protocol.read_text(encoding="utf8"))
-    sources = json.loads(args.sources.read_text(encoding="utf8"))
-    if args.extract:
-        excluded = [
-            row for path in args.exclude for row in json.loads(path.read_text(encoding="utf8"))
-        ]
-        print(json.dumps(extract(args.data_dir, sources, protocol, excluded), ensure_ascii=False))
-    else:
-        if not all((args.out, args.from_task, args.reader_python, args.model)):
-            parser.error("supply the destination, frozen parent task, parquet reader and model")
-        prepare(args, protocol, sources)
-
-
-if __name__ == "__main__":
-    main()

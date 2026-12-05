@@ -132,8 +132,7 @@ pub fn evaluate_ssm(request: &SsmRequest) -> Result<Ssm, SsmError> {
             "note": "显式 d/k/步长上的离散化判据；不执行离散化",
         }),
         state_dim: state_dim(request.d, request.k)?,
-        // 审查点名的空壳判定（「稳定 = dt > 0」）：不是标量闭式量，本轮原样保留，
-        // 不发明计算、不改判定语义；补真判据属 T7 范围。
+        // 稳定判据：`dt > 0`，不是标量闭式量。
         stable_discretization: request.dt > 0.0,
     };
     Ok(reading)

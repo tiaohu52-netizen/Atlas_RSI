@@ -194,3 +194,62 @@ use std::collections::{BTreeMap, BTreeSet};
             );
         }
     }
+
+
+    /// atlas-recursion 声明的仪器证书 id 必须**已登记**成 instrument_certificate kind。
+    ///
+    /// 那个 crate 拥有证书类型；它声明的 id 不该是一张空头支票——注册表里查得到，
+    /// 才有人能按版本寻址它（artifact_id("instrument_certificate", 1)）。
+    #[test]
+    fn the_declared_instrument_certificate_id_is_registered() {
+        let declared =
+            atlas_recursion::rsi::specimen_round::instrument::SCHEMA_INSTRUMENT_CERTIFICATE;
+        assert_eq!(
+            kind_of_schema(declared),
+            Some("instrument_certificate"),
+            "atlas-recursion 声明的证书 id {declared} 没被注册成 instrument_certificate kind"
+        );
+        assert_eq!(
+            entry_of_kind("instrument_certificate").map(|entry| entry.schema_id),
+            Some(declared),
+            "注册表里的 instrument_certificate 与拥有该类型的 crate 声明的 id 不一致"
+        );
+    }
+
+
+    /// Web 表面的五个契约 id 必须已登记成 `web` 家族的 kind。
+    ///
+    /// 这五个 id 之前只在组件里声明：声明了但没登记 ⇒ 无法按版本寻址、
+    /// 没有生成 schema、Python 侧 `schema_id(kind)` 查不到。
+    #[test]
+    fn the_web_family_is_registered_with_its_five_ids() {
+        let family = families()
+            .find(|family| family.name == "web")
+            .expect("注册表里必须有 web 家族");
+        let registered: BTreeMap<&str, &str> = family.ids.iter().copied().collect();
+        let expected = [
+            ("web_panels", "atlas.web_panels/1"),
+            ("web_gap", "atlas.web_gap/1"),
+            ("web_gap_report", "atlas.web_gap_report/1"),
+            ("web_snapshot", "atlas.web_snapshot/1"),
+            ("web_snapshot_report", "atlas.web_snapshot_report/1"),
+        ];
+        for (kind, schema_id) in expected {
+            assert_eq!(
+                registered.get(kind),
+                Some(&schema_id),
+                "web 家族里的 {kind} 的 id 与声明不一致"
+            );
+            assert_eq!(
+                kind_of_schema(schema_id),
+                Some(kind),
+                "{schema_id} 反查不回 {kind}"
+            );
+            assert!(schema_of(kind).is_some(), "{kind} 生成不出 schema");
+        }
+        assert_eq!(
+            family.kinds.len(),
+            expected.len(),
+            "web 家族多出了或少了 kind"
+        );
+    }

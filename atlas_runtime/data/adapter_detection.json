@@ -69,6 +69,11 @@
       "module": "ternary_gguf",
       "class": "TernaryGGUFAdapter",
       "why": "三值 GGUF 解码 + LoRA"
+    },
+    {
+      "module": "raw_weights",
+      "class": "RawWeightsAdapter",
+      "why": "裸权重容器（safetensors / torch / numpy）：按张量名与形状推断架构后前向"
     }
   ]
 }

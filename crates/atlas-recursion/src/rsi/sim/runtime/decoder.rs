@@ -10,13 +10,18 @@ use super::{parameter, save_initialized};
 
 pub const BACKEND: &str = "atlas.bf16_decoder/1";
 
+/// Weights and shape of one BF16 causal decoder block.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 pub struct DecoderConfig {
+    /// Seed of the parameter initializer; fixing it reproduces the initial weights.
     pub seed: u64,
+    /// Token vocabulary size; at least two.
     pub vocab: usize,
+    /// Residual stream width, which is also every projection's output size.
     pub width: usize,
     /// Number of learned positions, and the maximum prefix length.
     pub context: usize,
+    /// Half-width of the uniform initialization interval; finite and positive.
     pub init_scale: f64,
 }
 

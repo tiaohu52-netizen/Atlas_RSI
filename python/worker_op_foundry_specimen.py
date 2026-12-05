@@ -13,8 +13,14 @@ from pathlib import Path
 from atlas_runtime.specimens.hf_kv_twins.experiment import addresses, envelope, load_prepared, prepare
 from atlas_runtime.specimens.hf_kv_twins.snapshot_io import file_sha, load_json, new_json, read_snapshot
 
+operation_description = "编排外部 Foundry 样本的产出与观测：prepare/run 新建派生的本地 checkpoint，observe 只写证据，predict 先写预测，read 只回字节与身份。"
+operation_when_not = "它不会更新调用方给的那个模型，也不训练也不下载任何东西；predict 必须早于 observe 且要显式的有限非负容差，否则直接报错；read 只能读已经准备好的快照目录。"
+
 operation_readout = False  # producer is NOT a read-only auto-executable catalog operation
 operation_effect = "write"
+operation_goals = [
+   "编排外部 Foundry 样本的产出与观测", "派生本地 checkpoint 与证据文件", "prepare run and observe an external foundry specimen",
+   "foundry producer with derived local checkpoints", "外部样本产出编排"]
 operation_port_gap = "Preparing, predicting, observing and reading expose different records and file artifacts."
 
 

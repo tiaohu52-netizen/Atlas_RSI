@@ -7,6 +7,12 @@
 
 use super::*;
 
+mod jacobi;
+mod row_span;
+
+use self::jacobi::jacobi_eigenvalues;
+use self::row_span::row_span_residual;
+
 /// 内置原语；不是原语返回 `None`，由调用方按公式名继续查。
 pub(super) fn builtin(name: &str, args: &[EvalArg]) -> Option<Result<Value, FormulaError>> {
     if !BUILTINS.contains(&name) {
@@ -754,122 +760,3 @@ fn builtin_call(name: &str, args: &[EvalArg]) -> Result<Value, FormulaError> {
     }
 }
 
-/// Project query rows onto the complement of the retained right singular vectors.
-fn row_span_residual(args: &[EvalArg]) -> Result<Value, FormulaError> {
-    let name = "row_span_residual";
-    if args.len() != 3 {
-        return Err(arity_error(name, 3, args.len()));
-    }
-    let span_value = args[0].value(name, 0)?;
-    let query_value = args[1].value(name, 1)?;
-    let span = tensor::as_tensor(span_value, name)?;
-    let queries = tensor::as_tensor(query_value, name)?;
-    if span.axes.len() != 2 {
-        return Err(type_error(name, "矩阵", span_value));
-    }
-    if queries.axes.len() != 2 {
-        return Err(type_error(name, "矩阵", query_value));
-    }
-    let width = span.axes[1].len;
-    if width != queries.axes[1].len {
-        return Err(FormulaError::new("value", usize::MAX, "row_span_residual 的特征轴长度不同"));
-    }
-    let cutoff = match args[2].value(name, 2)? {
-        Value::Scalar(value) if value.is_finite() && *value >= 0.0 => *value,
-        value => return Err(type_error(name, "有限的非负标量阈值", value)),
-    };
-    let svd = atlas_nla_core::svd::svd_vectors(&span.data, span.axes[0].len, width)
-        .map_err(|error| FormulaError::new("value", usize::MAX, format!("{name}：{error}")))?;
-    let stride = svd.values.len();
-    let threshold = cutoff * svd.values[0];
-    let rank = svd.values.iter().take_while(|&&value| value > threshold).count();
-    let mut data = queries.data.clone();
-    for (query, remainder) in queries.data.chunks_exact(width).zip(data.chunks_exact_mut(width)) {
-        for column in 0..rank {
-            let direction = svd.right.chunks_exact(stride).map(|row| row[column]);
-            let coefficient: f64 = query.iter().zip(direction.clone()).map(|(x, v)| x * v).sum();
-            for (out, v) in remainder.iter_mut().zip(direction) {
-                *out -= coefficient * v;
-            }
-        }
-    }
-    Ok(Value::demote(finite_tensor(Tensor::new(queries.axes, data))?))
-}
-
-/// 圆法 Jacobi 求实对称矩阵的特征值：`row_major` 是 n×n 行主序元素，返回**升序**谱。
-///
-/// 为什么自己写而不引线代库：唯一入口与依赖表由 PROTOCOL 钉住（不引第二套 BLAS），
-/// 而且这里只要特征值（不要特征向量），一屏就能写完并逐位核对。
-///
-/// 旋转取 (p,q) 平面内把 `a[p][q]` 消成 0 的那个角：
-/// `θ = 0.5 · atan2(2 a_pq, a_qq − a_pp)`（于是 `|θ| ≤ π/4`，这是圆法收敛的标准取角），
-/// 其余行列按 `Jᵀ A J` **显式**写出（不用累积式技巧：写错一个符号不会报错，
-/// 只会静默交出错的谱 —— 这份实现与 `numpy.linalg.eigvalsh` 逐位对到 1e-13，
-/// 见 `atlas_runtime/tests/test_spectral_kernel_oracle.py`）。
-/// 120 轮上限是数值口径：不收敛就点名报错，不把未收敛的近似当特征值交出。
-fn jacobi_eigenvalues(row_major: &[f64], n: usize) -> Result<Vec<f64>, FormulaError> {
-    let mut a = row_major.to_vec();
-    let scale = a.iter().fold(0.0f64, |acc, item| acc.max(item.abs()));
-    if scale == 0.0 {
-        return Ok(vec![0.0; n]);
-    }
-    let stop = scale * 1e-12;
-    let ignore = scale * 1e-17;
-    let mut converged = false;
-    for _sweep in 0..120usize {
-        let mut off = 0.0f64;
-        for p in 0..n {
-            for q in (p + 1)..n {
-                off += a[p * n + q] * a[p * n + q];
-            }
-        }
-        if off <= stop * stop {
-            converged = true;
-            break;
-        }
-        for p in 0..n {
-            for q in (p + 1)..n {
-                let pivot = a[p * n + q];
-                if pivot.abs() <= ignore {
-                    continue;
-                }
-                let angle = 0.5 * (2.0 * pivot).atan2(a[q * n + q] - a[p * n + p]);
-                let (cos, sin) = (angle.cos(), angle.sin());
-                let (pp, qq) = (a[p * n + p], a[q * n + q]);
-                a[p * n + p] = cos * cos * pp - 2.0 * sin * cos * pivot + sin * sin * qq;
-                a[q * n + q] = sin * sin * pp + 2.0 * sin * cos * pivot + cos * cos * qq;
-                a[p * n + q] = 0.0;
-                a[q * n + p] = 0.0;
-                for k in 0..n {
-                    if k == p || k == q {
-                        continue;
-                    }
-                    let (kp, kq) = (a[k * n + p], a[k * n + q]);
-                    a[k * n + p] = cos * kp - sin * kq;
-                    a[p * n + k] = a[k * n + p];
-                    a[k * n + q] = sin * kp + cos * kq;
-                    a[q * n + k] = a[k * n + q];
-                }
-            }
-        }
-    }
-    if !converged {
-        return Err(FormulaError::new(
-            "value",
-            usize::MAX,
-            format!("eigvalsh 在 120 轮 Jacobi 内没有收敛（{n}×{n}）；不把未收敛的近似当特征值交出"),
-        ));
-    }
-    let mut eigen: Vec<f64> = (0..n).map(|index| a[index * n + index]).collect();
-    eigen.sort_by(|left, right| left.partial_cmp(right).unwrap_or(std::cmp::Ordering::Equal));
-    for item in &eigen {
-        if !item.is_finite() {
-            return Err(FormulaError::new(
-                "value",
-                usize::MAX,
-                format!("eigvalsh 得到非有限特征值 {item}；这样的谱没有定义"),
-            ));
-        }
-    }
-    Ok(eigen)
-}

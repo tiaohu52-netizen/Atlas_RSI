@@ -9,7 +9,6 @@
 //! - **单位**：返回单位按 `atlas-formula` 的**类型实例化**读出并核对，测试里不维护名单；
 //!   端口声明与实例化不一致时由求值器拒绝。
 
-use atlas_backend::BackendStatus;
 use atlas_compute::identity::Level;
 use atlas_compute::op_meta::{same_quantity, slice_operator};
 use atlas_compute::slice_address::{declare, Payload, SliceFamily};

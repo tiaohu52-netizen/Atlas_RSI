@@ -238,10 +238,14 @@ def search(worker, raw, cases, protocol, emit=None):
             resources=dict(
                 windows=len(fit) + len(selection),
                 by_phase=reads,
-                decoder_forwards=sum(v.get("decoder_forwards", 0) for v in reads.values()),
+                # resource_counts() 按 phase 切片：某 phase 没记这个事件就不贡献，
+                # 而不是给它补一个 0 计数值。
+                decoder_forwards=sum(v["decoder_forwards"] for v in reads.values()
+                                     if "decoder_forwards" in v),
                 root_forwards=0,
                 emitted_tokens=0,
-                output_head_calls=sum(v.get("output_head_calls", 0) for v in reads.values()),
+                output_head_calls=sum(v["output_head_calls"] for v in reads.values()
+                                      if "output_head_calls" in v),
             ),
             provenance=dict(
                 portable_source_sha256=portable_digest,

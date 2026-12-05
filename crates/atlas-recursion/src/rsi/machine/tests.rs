@@ -189,8 +189,8 @@ fn aspect_scans_replay_and_yield_exponent_meta_laws() {
 
 /// R13/R14 回归：新涌现目标 `spectral_effective_rank` 与 `mp_ks_deviation`。
 /// 判别力：① 两目标都产出有限读数且报告可复算；② 有效秩不超过短边（数学上界）；
-/// ③ MP-KS∈[0,1]；④ 同尺度下低秩族的 MP-KS 大于 iid 族——MP 参照能检出植入结构，
-/// 而不是对所有族给同一个数。不预设具体 KS 数值（那是实验读数）。
+/// ③ MP-KS∈[0,1]；④ 同一 request 的 sealed 宽度集合上，低秩族的 MP-KS 读数大于 iid 族
+/// （族间读数顺序，不是对所有族给同一个数）。断言钉住本 request 的读数，不预设具体数值。
 #[test]
 fn emergence_effective_rank_and_mp_ks_discriminate_structure() {
     use crate::rsi::emergence::{
@@ -261,18 +261,18 @@ fn emergence_effective_rank_and_mp_ks_discriminate_structure() {
         assert!((0.0..=1.0).contains(&ks), "KS 必须在 [0,1]：{ks}");
     }
 
-    // 结构判别：同为大尺度 sealed，低秩族偏离 iid MP 参照更远。
+    // 族间读数顺序：同一 sealed 宽度集合上，低秩族的 MP-KS 读数大于 iid 族。
     let iid_ks = mean_metric("iid", "sealed", "mp_ks_deviation");
     let rank_ks = mean_metric("rank2", "sealed", "mp_ks_deviation");
     assert!(
         rank_ks > iid_ks,
-        "低秩族 MP-KS({rank_ks}) 应大于 iid({iid_ks})：MP 参照须检出植入结构"
+        "同一 request 下低秩族 MP-KS({rank_ks}) 应大于 iid({iid_ks})（seed 0x51A7E，sealed 宽度 16/24，replicates=2）"
     );
-    // iid 谱在大尺度收敛到 MP：sealed KS 应小于 calibration 小尺度。
+    // 同一 request 的宽度读数顺序：iid 在 sealed 宽度集合的 MP-KS 小于 calibration 宽度集合。
     let iid_cal = mean_metric("iid", "calibration", "mp_ks_deviation");
     assert!(
         iid_ks < iid_cal,
-        "iid sealed KS({iid_ks}) 应小于 calibration({iid_cal})：谱随尺度收敛到 MP"
+        "iid sealed KS({iid_ks}) 应小于 calibration({iid_cal})（seed 0x51A7E，宽度 4/6 与 16/24，replicates=2）"
     );
 }
 

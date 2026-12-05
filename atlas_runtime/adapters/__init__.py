@@ -18,17 +18,25 @@
 """
 from __future__ import annotations
 
-from .base import Loaded, ModelAdapter, RowSource
+from .base import (EXECUTION_KEYS, EXECUTION_NOT_READY, EXECUTION_READY, INGEST_MISSING,
+                   INGEST_NEEDS_BACKEND, INGEST_UNDETERMINED, IngestRefusal,
+                   Loaded, MissingEdge, MissingInput, ModelAdapter, NeedsBackend, RowSource,
+                   UndeterminedArtifact, execution_declaration, resolve_request_device)
 from .registry import (NO_ADAPTER, RESOLVED, UNAVAILABLE, AdapterUnavailable, NoAdapterClaims,
-                       SpecResolution, UnavailableAdapter, adapter_for, artifact_declaration,
-                       available, self_index, get, load, load_observed, model_identity, register,
-                       reset, resolve, location, unavailable)
+                       SpecResolution, UnknownAdapter, UnavailableAdapter, adapter_for,
+                       artifact_declaration, available, compose, self_index, get, load,
+                       load_observed,
+                       model_identity, register, reset, resolve, location, unavailable)
 
 __all__ = ["Loaded", "ModelAdapter", "RowSource", "SpecResolution", "NoAdapterClaims",
-           "AdapterUnavailable", "UnavailableAdapter", "RESOLVED", "NO_ADAPTER", "UNAVAILABLE",
-           "adapter_for", "artifact_declaration", "available", "unavailable", "self_index",
-           "get", "load", "register", "resolve", "location", "load_observed", "load_model",
-           "declare_model", "model_identity", "reset"]
+           "AdapterUnavailable", "UnknownAdapter", "UnavailableAdapter", "RESOLVED", "NO_ADAPTER",
+           "UNAVAILABLE", "IngestRefusal", "MissingInput", "NeedsBackend", "UndeterminedArtifact",
+           "MissingEdge", "INGEST_MISSING", "INGEST_NEEDS_BACKEND", "INGEST_UNDETERMINED",
+           "EXECUTION_KEYS", "EXECUTION_READY", "EXECUTION_NOT_READY", "execution_declaration",
+           "resolve_request_device", "adapter_for", "artifact_declaration", "available",
+           "compose",
+           "unavailable", "self_index", "get", "load", "register", "resolve", "location",
+           "load_observed", "load_model", "declare_model", "model_identity", "reset"]
 
 
 def load_model(spec: str, device: str = "cpu", **kw):

@@ -1,2 +1,2 @@
-/// 遗憾界（leading 阶 `√(T·log N)`）。
-formula regret_leading(t: scalar, n_experts: scalar) -> scalar = sqrt(t * log(n_experts))
+/// 遗憾界（leading 阶 `√(T·log N)`）；算式唯一来源是 online_hedge_bound（本行是到它的显式引用）。
+formula regret_leading(t: scalar, n_experts: scalar) -> scalar = online_hedge_bound(t, n_experts)

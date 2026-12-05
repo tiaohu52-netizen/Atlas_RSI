@@ -268,6 +268,6 @@ def recursive_study(observe, points, *, trials, depth=2, virtual_trials=3, seed=
     report["audit_parent_calls"]=report["parent_calls"]-report["fit_parent_calls"]
     report["envelope_scope"] = ("conditional on supplied global Lipschitz bound" if report["status"]=="ready" and declared is not None and
         report["root_repeat_error"] in (None, 0.) and
-        not report["slope_violations"] and not any(r.get("interval_excess",0)>0 for r in report["audit"])
+        not report["slope_violations"] and all("interval_excess" in r for r in report["audit"]) and not any(r["interval_excess"] > 0 for r in report["audit"])
         else "empirical slope, unobserved inputs require validation")
     return report

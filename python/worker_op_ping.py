@@ -7,8 +7,14 @@ from __future__ import annotations
 
 from typing import Any, Dict, List
 
+operation_description = "探活 worker 并返回零读数；带 inventory=true 时附带已注册操作、模式索引与投影索引。"
+operation_when_not = "它不碰模型也不产读数，收据字段留空而不是编 0；取模型命令清单时 worker_op_command 不可用只会报 needs_backend。"
+
 operation_effect = "read"
 operation_required = []
+operation_goals = [
+   "探活 worker 并返回零读数", "列出已注册操作与投影索引", "ping the worker and list registered operations",
+   "worker liveness check with operation inventory", "worker 探活与操作清单"]
 
 
 def op_ping(session: Any, req: Dict[str, Any] | None = None) -> List[Dict[str, Any]]:

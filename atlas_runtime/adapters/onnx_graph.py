@@ -2,7 +2,7 @@
 import math
 from pathlib import Path
 
-from .base import Loaded, ModelAdapter
+from .base import EXECUTION_READY, Loaded, ModelAdapter, execution_declaration
 
 
 def _varint(stream):
@@ -105,6 +105,7 @@ class OnnxAdapter(ModelAdapter):
     kinds = ("onnx:",)
     capabilities = ("forward",)
     summary = "使用 ONNX 参考执行器读取计算图及外部权重"
+    execution = execution_declaration(EXECUTION_READY, surface=["forward"])
 
     def claims_artifact(self, location):
         return _has_model_fields(Path(location))
@@ -130,6 +131,8 @@ class OnnxAdapter(ModelAdapter):
         evaluator = _Graph(graph)
         storage = {t.name: dict(shape=list(t.dims), dtype=onnx.TensorProto.DataType.Name(t.data_type))
                    for t in graph.graph.initializer}
-        return Loaded(model=evaluator, manifest=dict(name=graph.graph.name, n_params=sum(math.prod(t.dims) for t in graph.graph.initializer),
-                      initializers=storage, external_files=external), meta=dict(spec=spec, device="cpu", adapter=self.name,
+        manifest = dict(name=graph.graph.name, n_params=sum(math.prod(t.dims) for t in graph.graph.initializer),
+                        initializers=storage, external_files=external)
+        manifest["execution"] = self.execution_for_load(device="cpu")
+        return Loaded(model=evaluator, manifest=manifest, meta=dict(spec=spec, device="cpu", adapter=self.name,
                       tensor_inputs=True, experiment_inputs=evaluator.examples))

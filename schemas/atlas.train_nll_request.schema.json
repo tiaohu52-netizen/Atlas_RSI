@@ -1,0 +1,141 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "definitions": {
+    "EvidenceRef": {
+      "additionalProperties": false,
+      "description": "Source identity for one supplied measurement.",
+      "properties": {
+        "digest": {
+          "description": "Optional content digest supplied by the producer.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source": {
+          "description": "Caller-visible source name or URI.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source"
+      ],
+      "type": "object"
+    },
+    "MeasuredInput_for_double": {
+      "additionalProperties": false,
+      "description": "A measured value, an explicit gap, or a named backend requirement.",
+      "properties": {
+        "backend": {
+          "description": "Backend expected to supply the value when it is absent.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/EvidenceRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Measurement provenance."
+        },
+        "value": {
+          "description": "Supplied measurement.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "MeasuredInput_for_uint64": {
+      "additionalProperties": false,
+      "description": "A measured value, an explicit gap, or a named backend requirement.",
+      "properties": {
+        "backend": {
+          "description": "Backend expected to supply the value when it is absent.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/EvidenceRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Measurement provenance."
+        },
+        "value": {
+          "description": "Supplied measurement.",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "NllCase": {
+      "additionalProperties": false,
+      "description": "One frozen validation case.",
+      "properties": {
+        "id": {
+          "description": "Stable case identity.",
+          "type": "string"
+        },
+        "nll": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/MeasuredInput_for_double"
+            }
+          ],
+          "description": "Measured mean NLL for the case."
+        },
+        "tokens": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/MeasuredInput_for_uint64"
+            }
+          ],
+          "description": "Measured target-token count for the case."
+        }
+      },
+      "required": [
+        "id",
+        "nll",
+        "tokens"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "Request for token-weighted validation NLL.",
+  "properties": {
+    "cases": {
+      "description": "Frozen validation cases.",
+      "items": {
+        "$ref": "#/definitions/NllCase"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "cases"
+  ],
+  "title": "NllRequest",
+  "type": "object"
+}

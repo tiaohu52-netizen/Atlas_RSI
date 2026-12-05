@@ -210,7 +210,9 @@ def study(worker, raw, cases, protocol, audit, emit=None):
                 complete_distributions_equal=exact,
                 graph_calls=calls,
             ),
-            selection=dict(accepted=exact and calls.get("replays", 0) > 0, recipe=recipe),
+            # engine.calls 是只增的 Counter（loop_cuda_graph 的 counted("replays")）：
+            # 缺席 = 一次重放都没发生 ⇒ 不接受，而不是把缺测折成 0。
+            selection=dict(accepted=exact and bool(calls.get("replays")), recipe=recipe),
             resources=dict(
                 windows=len(rows),
                 target_positions=sum(r["target_tokens"] for r in rows),

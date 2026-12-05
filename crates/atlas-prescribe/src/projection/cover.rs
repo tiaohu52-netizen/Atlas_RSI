@@ -30,6 +30,17 @@ pub(super) fn role_energies(field: &FieldArtifact) -> BTreeMap<String, f64> {
     energy
 }
 
+/// 目标角色 → 投影场已测能量；该角色在投影场里没有能量读数时不返回数值。
+pub(super) fn role_energy_of(
+    role_energy: &BTreeMap<String, f64>,
+    role: &str,
+) -> Result<f64, String> {
+    let bucket = bucket_of(role);
+    role_energy.get(bucket).copied().ok_or_else(|| {
+        format!("目标角色 {role:?}（桶 {bucket:?}）在投影场里没有能量读数")
+    })
+}
+
 /// 一个候选算子的结构读数。
 pub(super) fn candidate_of(
     request: &OperatorRequest,
@@ -62,12 +73,12 @@ pub(super) fn candidate_of(
             uncovered_roles = target_roles
                 .iter()
                 .map(|role| {
-                    (
+                    Ok((
                         role.clone(),
-                        role_energy.get(bucket_of(role)).copied().unwrap_or(0.0) / target_energy,
-                    )
+                        role_energy_of(role_energy, role)? / target_energy,
+                    ))
                 })
-                .collect();
+                .collect::<Result<BTreeMap<String, f64>, String>>()?;
         }
         OperatorKind::Tangent | OperatorKind::FunctionClass => {
             // 容量是在注册表实测秩上测的；问题要求别的秩时不能把旧读数搬过来。
@@ -90,21 +101,21 @@ pub(super) fn candidate_of(
                 .collect();
             covered_roles.sort();
             covered_roles.dedup();
-            let covered_energy: f64 = covered_roles
-                .iter()
-                .map(|role| role_energy.get(bucket_of(role)).copied().unwrap_or(0.0))
-                .sum();
+            let mut covered_energy = 0.0f64;
+            for role in &covered_roles {
+                covered_energy += role_energy_of(role_energy, role)?;
+            }
             coverage = Some(covered_energy / target_energy);
             uncovered_roles = target_roles
                 .iter()
                 .filter(|role| !covered_roles.contains(*role))
                 .map(|role| {
-                    (
+                    Ok((
                         role.clone(),
-                        role_energy.get(bucket_of(role)).copied().unwrap_or(0.0) / target_energy,
-                    )
+                        role_energy_of(role_energy, role)? / target_energy,
+                    ))
                 })
-                .collect();
+                .collect::<Result<BTreeMap<String, f64>, String>>()?;
             capacity = stats.capacity.as_ref().map(|item| item.value);
             capacity_null = stats.capacity.as_ref().map(|item| item.null_mean);
             path_conflict = stats.path_conflict;
@@ -157,12 +168,12 @@ pub(super) fn select_cover(
             uncovered_roles: target_roles
                 .iter()
                 .map(|role| {
-                    (
+                    Ok((
                         role.clone(),
-                        role_energy.get(bucket_of(role)).copied().unwrap_or(0.0) / target_energy,
-                    )
+                        role_energy_of(role_energy, role)? / target_energy,
+                    ))
                 })
-                .collect(),
+                .collect::<Result<BTreeMap<String, f64>, String>>()?,
             cost: 0.0,
             fully_covered: false,
             interaction: None,
@@ -175,12 +186,12 @@ pub(super) fn select_cover(
         target_roles,
         role_energy,
         target_energy,
-    );
+    )?;
     ranked.sort_by(compare_option);
     let Some(best) = ranked.first().cloned() else {
         // 预算连一个算子都容不下：返回空集，让诊断说明预算问题，不把问题本身判失败。
         return Ok((
-            empty_selection(target_roles, role_energy, target_energy),
+            empty_selection(target_roles, role_energy, target_energy)?,
             Vec::new(),
         ));
     };
@@ -207,24 +218,24 @@ fn empty_selection(
     target_roles: &[String],
     role_energy: &BTreeMap<String, f64>,
     target_energy: f64,
-) -> CoverSelection {
-    CoverSelection {
+) -> Result<CoverSelection, String> {
+    Ok(CoverSelection {
         operators: Vec::new(),
         coverage: 0.0,
         covered_roles: Vec::new(),
         uncovered_roles: target_roles
             .iter()
             .map(|role| {
-                (
+                Ok((
                     role.clone(),
-                    role_energy.get(bucket_of(role)).copied().unwrap_or(0.0) / target_energy,
-                )
+                    role_energy_of(role_energy, role)? / target_energy,
+                ))
             })
-            .collect(),
+            .collect::<Result<BTreeMap<String, f64>, String>>()?,
         cost: 0.0,
         fully_covered: false,
         interaction: None,
-    }
+    })
 }
 
 /// 精确枚举所有非空子集。
@@ -234,7 +245,7 @@ fn enumerate(
     target_roles: &[String],
     role_energy: &BTreeMap<String, f64>,
     target_energy: f64,
-) -> Vec<CoverOption> {
+) -> Result<Vec<CoverOption>, String> {
     let n = candidates.len();
     let mut feasible = Vec::new();
     for mask in 1usize..(1usize << n) {
@@ -255,9 +266,9 @@ fn enumerate(
             target_roles,
             role_energy,
             target_energy,
-        ));
+        )?);
     }
-    feasible
+    Ok(feasible)
 }
 
 /// 预算检查。
@@ -281,35 +292,35 @@ fn option_of(
     target_roles: &[String],
     role_energy: &BTreeMap<String, f64>,
     target_energy: f64,
-) -> CoverOption {
+) -> Result<CoverOption, String> {
     let mut covered_roles: BTreeSet<&str> = BTreeSet::new();
     for candidate in selected {
         covered_roles.extend(candidate.covered_roles.iter().map(String::as_str));
     }
-    let covered_energy: f64 = covered_roles
-        .iter()
-        .map(|role| role_energy.get(bucket_of(role)).copied().unwrap_or(0.0))
-        .sum();
+    let mut covered_energy = 0.0f64;
+    for role in &covered_roles {
+        covered_energy += role_energy_of(role_energy, role)?;
+    }
     let mut operators: Vec<String> = selected.iter().map(|item| item.operator.clone()).collect();
     operators.sort();
     let uncovered_roles: BTreeMap<String, f64> = target_roles
         .iter()
         .filter(|role| !covered_roles.contains(role.as_str()))
         .map(|role| {
-            (
+            Ok((
                 role.clone(),
-                role_energy.get(bucket_of(role)).copied().unwrap_or(0.0) / target_energy,
-            )
+                role_energy_of(role_energy, role)? / target_energy,
+            ))
         })
-        .collect();
-    CoverOption {
+        .collect::<Result<BTreeMap<String, f64>, String>>()?;
+    Ok(CoverOption {
         operators,
         coverage: covered_energy / target_energy,
         covered_roles: covered_roles.into_iter().map(str::to_string).collect(),
         uncovered_roles,
         cost: selected.iter().map(|item| item.cost).sum(),
         fully_covered: covered_energy + 1e-9 >= target_energy,
-    }
+    })
 }
 
 fn compare_option(left: &CoverOption, right: &CoverOption) -> Ordering {

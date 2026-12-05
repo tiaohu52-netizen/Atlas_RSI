@@ -123,7 +123,7 @@ pub fn evaluate_synth(request: &SynthRequest) -> Result<Synth, SynthError> {
             "note": "显式搜索空间规模上的综合界；不执行综合",
         }),
         search_space: search_space(request.bits)?,
-        // 声明回显（常量字符串），不是标量闭式量：原样保留，属 T7 降级/补真计算范围。
+        // 声明回显（常量字符串），不是标量闭式量。
         constructively_correct: "by_construction".into(),
     };
     Ok(reading)

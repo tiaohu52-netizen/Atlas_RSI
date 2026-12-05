@@ -42,8 +42,7 @@ fn binary_search_matches_independent_oracle_across_sizes() {
 
 #[test]
 fn communication_bound_is_an_echo_not_a_computation() {
-    // 现状是「给了 ε 就回显 n」的恒等回显（T7 降级/补真计算范围）：
-    // 本轮不发明算式，只钉住既有形状与缺省行为。
+    // 现状是「给了 ε 就回显 n」的恒等回显。
     let with_epsilon: QueryRequest =
         serde_json::from_value(json!({"n": 8, "epsilon": 0.01})).unwrap();
     let reading = evaluate_query(&with_epsilon).unwrap();

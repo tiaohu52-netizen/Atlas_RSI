@@ -12,8 +12,19 @@ Selectivity = fit drift / guard TV at matched scale. Exact measurements, real we
 """
 
 import json
+import os
+from pathlib import Path
 
 import torch
+
+
+def _atlas_work() -> Path:
+    value = os.environ.get("ATLAS_WORK")
+    if not value:
+        raise RuntimeError("ATLAS_WORK must point at the workspace artifact directory")
+    return Path(value)
+
+WORK = _atlas_work()
 
 
 def main():
@@ -94,7 +105,7 @@ def main():
            "directions": results,
            "hypothesis": "guard-orthogonalized direction should dominate on selectivity — "
                          "veto geometry discriminates direction quality, not just scale"}
-    with open("work/panopticon-20261125/rsi-direction-selectivity.json", "w", encoding="utf-8") as f:
+    with open(WORK / "panopticon-20261125" / "rsi-direction-selectivity.json", "w", encoding="utf-8") as f:
         json.dump(out, f, indent=2)
     print(json.dumps({k: round(v["selectivity"], 3) if v["selectivity"] else None for k, v in results.items()}))
 

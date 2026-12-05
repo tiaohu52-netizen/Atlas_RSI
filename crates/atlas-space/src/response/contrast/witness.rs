@@ -42,7 +42,10 @@ pub enum PointerRead {
     /// 批次没有声明上游产物：不尝试核对，口径只能停在声明档。
     Absent,
     /// 声明了，但三项定位符不齐。
-    Incomplete { gaps: Vec<String> },
+    Incomplete {
+        /// 缺失的定位项说明；每项点名 `meta.observation_source` 里缺少的键（artifact / digest / schema），不猜值。
+        gaps: Vec<String>,
+    },
     /// 三项齐全，可以核对。
     Declared(ObservationWitness),
 }
@@ -122,11 +125,16 @@ pub enum WitnessCheck {
     Verified(Attested),
     /// **核对不上**：声明的摘要 / schema / 口径字段与上游产物矛盾。
     Conflict {
+        /// 核对不上的口径字段名，如 `digest` / `schema` / `artifact`。
         fields: Vec<String>,
+        /// 逐条矛盾说明，含批次声明值与上游产物的实际值，与 `fields` 一起写进报告 `missing`。
         detail: Vec<String>,
     },
     /// **输入不足**：还缺什么才能核对。
-    Insufficient { gaps: Vec<String> },
+    Insufficient {
+        /// 补齐核对所需的缺失事实；每项点名缺哪个口径键才能继续。
+        gaps: Vec<String>,
+    },
 }
 
 impl WitnessCheck {

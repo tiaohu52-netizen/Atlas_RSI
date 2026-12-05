@@ -7,6 +7,7 @@ from pathlib import Path
 
 import torch
 
+from .adapters import registry
 from .contract.generated import schema_id
 from .cooperative_lineage import digest
 from .cooperative_measure import isolate_torch_rng
@@ -168,7 +169,7 @@ def checkpoint_inputs(req):
     m = exported["evidence"]["manifest"]
     observed = audited["evidence"]["checkpoints"]["compact"]
     expected = {
-        "model": "hf:" + m["destination"],
+        "model": registry.compose("hf", m["destination"]),
         "digest": m["child_digest"],
         "program_id": m["recipe_id"],
     }

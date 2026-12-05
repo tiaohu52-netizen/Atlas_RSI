@@ -42,11 +42,23 @@
       "type": "object"
     },
     "CooperationMode": {
-      "enum": [
-        "discover",
-        "evaluate"
-      ],
-      "type": "string"
+      "description": "协作的两种模式：`discover` 只搜索并规划路线，`evaluate` 继续求值到读数。",
+      "oneOf": [
+        {
+          "description": "只搜索并规划路线，不求值。",
+          "enum": [
+            "discover"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "规划后继续执行，产出各目标的值。",
+          "enum": [
+            "evaluate"
+          ],
+          "type": "string"
+        }
+      ]
     },
     "TypedValue": {
       "description": "A named JSON evidence value with a stable schema identity.",
@@ -66,6 +78,7 @@
       "type": "object"
     }
   },
+  "description": "一次协作请求：模式、具名输入、已持有输入、目标与搜索预算。",
   "properties": {
     "held_inputs": {
       "additionalProperties": {
@@ -82,17 +95,24 @@
       "type": "object"
     },
     "max_routes": {
+      "description": "报告里最多保留多少条路线；超出即停。",
       "format": "uint",
       "minimum": 0.0,
       "type": "integer"
     },
     "max_solves": {
+      "description": "搜索阶段最多枚举多少个候选解；超出即停。",
       "format": "uint",
       "minimum": 0.0,
       "type": "integer"
     },
     "mode": {
-      "$ref": "#/definitions/CooperationMode"
+      "allOf": [
+        {
+          "$ref": "#/definitions/CooperationMode"
+        }
+      ],
+      "description": "协作模式，决定这条请求是否执行到读数。"
     },
     "omit_operations": {
       "default": [],
@@ -103,9 +123,11 @@
       "type": "array"
     },
     "schema": {
+      "description": "契约标识；本 crate 只接受协作请求自己的 schema。",
       "type": "string"
     },
     "targets": {
+      "description": "要求产出的目标 schema 列表；每条目标对应一条待规划的路线。",
       "items": {
         "type": "string"
       },

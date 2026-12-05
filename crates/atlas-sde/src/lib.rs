@@ -18,9 +18,8 @@ pub mod sde;
 pub mod schema;
 
 pub use sde::{
-    evaluate_sde, mean_square_factor, Sde, SdeError, SdeRequest, EM_STRONG_ORDER,
-    EM_WEAK_ORDER, MILSTEIN_STRONG_ORDER,
-
+    em_strong_order, em_weak_order, evaluate_sde, mean_square_factor, milstein_strong_order, Sde,
+    SdeError, SdeRequest,
 };
 
 /// 请求端口的载荷标识。

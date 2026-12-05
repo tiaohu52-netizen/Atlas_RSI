@@ -21,6 +21,9 @@ from worker_contracts import typed_output
 from worker_protocol import schema_id
 
 _REPORT_SCHEMA = schema_id("specimen_operator_report")
+operation_description = "跑论文复现的三联体与可复用方法：Ridge 拟合、偏差方差分解、注册表查询、方法调用、组合流水线，以及与编译公式的一致性核对。"
+operation_when_not = "全部是解析式计算，不读真实模型；native_parity 要求宿主里有编译好的 atlas-formula，否则报公式失败；run_paper 不合格时状态是 failed 而不是可用结论。"
+
 operation_effect = "pure"
 operation_readout = False
 operation_ports = {"inputs": {}, "output": _REPORT_SCHEMA}
@@ -107,7 +110,7 @@ _RIDGE_COMMON_KEYS = _PROTOCOL_META_KEYS | {
     "ridge_lambdas", "lambdas", "noise", "tol",
 }
 _GAUNTLET_META_KEYS = _PROTOCOL_META_KEYS | {"method", "params", "paper_id", "pipeline"}
-_SPEC_KEYS = {"spec_id", "claim", "samples", "features", "sigma", "seed", "recovery_tolerance", "placebo_effect_tolerance"}
+_SPEC_KEYS = {"spec_id", "claim", "samples", "features", "sigma", "seed", "recovery_tolerance"}
 _DEFAULT_NOISE = {"sigma": 0.05, "seed": 7, "repeats": 16}
 
 

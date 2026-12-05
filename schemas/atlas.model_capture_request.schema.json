@@ -2,6 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "definitions": {
     "ModelCase": {
+      "description": "One inference case: an identifier plus the token sequence to run.",
       "properties": {
         "expected_class": {
           "description": "Expected class index, or next-token ID for a decoder.",
@@ -13,9 +14,11 @@
           ]
         },
         "id": {
+          "description": "Case identifier; prefixes per-position row ids in captures.",
           "type": "string"
         },
         "tokens": {
+          "description": "Token ids in presentation order; each must fall inside the vocabulary.",
           "items": {
             "format": "uint",
             "minimum": 0.0,
@@ -31,17 +34,21 @@
       "type": "object"
     }
   },
+  "description": "Request for one tensor's input activations over declared cases.",
   "properties": {
     "cases": {
+      "description": "Cases to replay; each yields rows keyed by case id and position.",
       "items": {
         "$ref": "#/definitions/ModelCase"
       },
       "type": "array"
     },
     "schema": {
+      "description": "Version tag carried by the capture request.",
       "type": "string"
     },
     "target": {
+      "description": "Tensor key whose input activations are requested; it must exist in the stored version.",
       "type": "string"
     }
   },

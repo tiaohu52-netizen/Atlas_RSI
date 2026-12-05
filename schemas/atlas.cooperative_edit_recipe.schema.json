@@ -61,6 +61,7 @@
               "type": "string"
             },
             "length": {
+              "description": "从该章取用的实际下一 token 个数。",
               "format": "uint",
               "minimum": 0.0,
               "type": "integer"
@@ -77,6 +78,7 @@
           "description": "A caller-specified, finite prefix-free event. Measured against the full model vocabulary.",
           "properties": {
             "continuations": {
+              "description": "调用方声明的有限前缀无关事件，每个事件是一串词表内 token id。",
               "items": {
                 "items": {
                   "format": "uint32",
@@ -303,31 +305,51 @@
       "description": "Chapter is zero-based within the fingerprinted stream. Position names the last input, so the first target is at position + 1.",
       "properties": {
         "chapter": {
+          "description": "Zero-based chapter index inside the fingerprinted source stream.",
           "format": "uint",
           "minimum": 0.0,
           "type": "integer"
         },
         "group": {
+          "description": "Local population whose regression is bounded; cases in one group are audited together.",
           "type": "string"
         },
         "id": {
+          "description": "Case identity, unique within the recipe and used in receipts and reports.",
           "type": "string"
         },
         "position": {
+          "description": "Token position of the last input in this chapter; the first target sits at position plus one.",
           "format": "uint",
           "minimum": 0.0,
           "type": "integer"
         },
         "role": {
-          "$ref": "#/definitions/CaseRole"
+          "allOf": [
+            {
+              "$ref": "#/definitions/CaseRole"
+            }
+          ],
+          "description": "Behavioral role of this case: goal improves the target behavior, retain bounds regressions on the pre-edit model."
         },
         "split": {
-          "$ref": "#/definitions/CaseSplit"
+          "allOf": [
+            {
+              "$ref": "#/definitions/CaseSplit"
+            }
+          ],
+          "description": "Data split this case belongs to: fit builds the direction or protection subspace, validation selects candidates, audit evaluates the fixed selection on independent observations."
         },
         "target": {
-          "$ref": "#/definitions/CaseTarget"
+          "allOf": [
+            {
+              "$ref": "#/definitions/CaseTarget"
+            }
+          ],
+          "description": "What this case measures against: observed tokens, a declared event, or an ideal trajectory."
         },
         "weight": {
+          "description": "Weight of this case in the aggregate acceptance score; unitless and relative to the other cases.",
           "format": "double",
           "type": "number"
         }
@@ -348,33 +370,53 @@
   "description": "All model coordinates, data selection and acceptance budgets come from the caller.",
   "properties": {
     "budget": {
-      "$ref": "#/definitions/EditBudget"
+      "allOf": [
+        {
+          "$ref": "#/definitions/EditBudget"
+        }
+      ],
+      "description": "Forward and backward passes the search may spend."
     },
     "cases": {
+      "description": "Cases that define the acceptance targets and their relative weights.",
       "items": {
         "$ref": "#/definitions/RecipeCase"
       },
       "type": "array"
     },
     "id": {
+      "description": "Caller-assigned recipe identity, carried into the search receipts the recipe produces.",
       "type": "string"
     },
     "policy": {
-      "$ref": "#/definitions/EditPolicy"
+      "allOf": [
+        {
+          "$ref": "#/definitions/EditPolicy"
+        }
+      ],
+      "description": "Acceptance thresholds applied to every candidate before it can be adopted."
     },
     "regions": {
+      "description": "Model regions the edit may touch; each region names one parameter range.",
       "items": {
         "$ref": "#/definitions/EditRegion"
       },
       "type": "array"
     },
     "schema": {
+      "description": "Contract identifier naming the edit recipe document.",
       "type": "string"
     },
     "search": {
-      "$ref": "#/definitions/EditSearch"
+      "allOf": [
+        {
+          "$ref": "#/definitions/EditSearch"
+        }
+      ],
+      "description": "Search settings: optimizer, step budget and candidate policy for this recipe."
     },
     "source": {
+      "description": "Identifier of the source stream the cases index into, as the caller named it.",
       "type": "string"
     }
   },

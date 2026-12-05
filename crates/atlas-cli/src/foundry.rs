@@ -127,11 +127,14 @@ fn inspect(argv: &[String]) -> Result<(), Fault> {
         .unwrap_or(id)
         .to_string();
     let use_spec = format!("foundry:{name}");
+    let model = presence(&path.join("model.safetensors"));
+    let planted = presence(&path.join("planted.safetensors"));
+    let tokenizer = presence(&path.join("tokenizer.json"))
+        .or(presence(&path.join("tokenizer_config.json")));
     let files = json!({
-        "model": path.join("model.safetensors").is_file(),
-        "planted": path.join("planted.safetensors").is_file(),
-        "tokenizer": path.join("tokenizer.json").is_file()
-            || path.join("tokenizer_config.json").is_file(),
+        "model": model.as_json(),
+        "planted": planted.as_json(),
+        "tokenizer": tokenizer.as_json(),
     });
     if args.switch("json") {
         let spec = match (&spec_path, &spec_doc) {
@@ -167,9 +170,9 @@ fn inspect(argv: &[String]) -> Result<(), Fault> {
         );
         println!(
             "files: model={} planted={} tokenizer={}",
-            yes_no(files["model"].as_bool()),
-            yes_no(files["planted"].as_bool()),
-            yes_no(files["tokenizer"].as_bool()),
+            yes_no(&files["model"]),
+            yes_no(&files["planted"]),
+            yes_no(&files["tokenizer"]),
         );
         match (&spec_path, &spec_doc) {
             (Some(spec_path), Some(doc)) => println!(
@@ -274,10 +277,52 @@ fn scalar(value: &Value) -> String {
     }
 }
 
-fn yes_no(value: Option<bool>) -> &'static str {
-    if value.unwrap_or(false) {
-        "yes"
-    } else {
-        "no"
+/// 单个候选文件的三种状态：可读的普通文件 / 确定没有 / 取不到（不能判定）。
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Presence {
+    Present,
+    Absent,
+    Unknown,
+}
+
+impl Presence {
+    /// 三值或：任一为真即真；否则只要有一项取不到就是未知；两项都确定没有才是没有。
+    fn or(self, other: Presence) -> Presence {
+        match (self, other) {
+            (Presence::Present, _) | (_, Presence::Present) => Presence::Present,
+            (Presence::Unknown, _) | (_, Presence::Unknown) => Presence::Unknown,
+            _ => Presence::Absent,
+        }
+    }
+
+    fn as_json(self) -> Value {
+        match self {
+            Presence::Present => Value::Bool(true),
+            Presence::Absent => Value::Bool(false),
+            Presence::Unknown => Value::Null,
+        }
+    }
+}
+
+fn presence(path: &Path) -> Presence {
+    match fs::metadata(path) {
+        Ok(meta) => {
+            if meta.is_file() {
+                Presence::Present
+            } else {
+                Presence::Absent
+            }
+        }
+        // 路径不存在是确定的「没有」；其余 I/O 失败（符号链接成环、权限等）是「取不到」。
+        Err(err) if err.kind() == std::io::ErrorKind::NotFound => Presence::Absent,
+        Err(_) => Presence::Unknown,
+    }
+}
+
+fn yes_no(value: &Value) -> &'static str {
+    match value {
+        Value::Bool(true) => "yes",
+        Value::Bool(false) => "no",
+        _ => "unknown",
     }
 }

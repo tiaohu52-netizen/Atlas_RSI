@@ -32,7 +32,7 @@ const USAGE: &str = "\
   atlas model --help
         打印本说明
 
-退出码：命令自己给（0 完成 / 1 失败 / 2 Rust validator 拒绝），本命名空间不改写它。
+退出码：0 成功 / 1 运行失败 / 2 用法错（PROTOCOL）；命令自己给的结果码原样透出，本命名空间不改写它。
 模型测量不走这里：那是 worker op（ping / declare / probe / observe / measure / intervene / capture / unload）
 与 `atlas compute run` 的事。
 ";

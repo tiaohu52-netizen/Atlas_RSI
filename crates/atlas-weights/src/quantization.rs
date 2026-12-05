@@ -95,11 +95,17 @@ pub enum QuantizationError {
     /// Scale must be finite and positive, and the code range must be ordered.
     InvalidParameters,
     /// A code falls outside the declared representable range.
-    CodeOutOfRange { index: usize },
+    CodeOutOfRange {
+        /// Index of the code that lies outside the declared representable range.
+        index: usize,
+    },
     /// Original values must match the code count and be finite.
     InvalidOriginal,
     /// Dequantization or error arithmetic overflowed to a non-finite value.
-    NonFiniteResult { index: usize },
+    NonFiniteResult {
+        /// Index of the value that overflowed to a non-finite result.
+        index: usize,
+    },
 }
 
 /// Dequantize explicit codes and report observed errors and quantization bounds.

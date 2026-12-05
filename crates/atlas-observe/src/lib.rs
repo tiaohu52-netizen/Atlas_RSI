@@ -76,8 +76,7 @@ pub const SCHEMA_OBSERVATION: &str = "atlas.observation/1";
 /// 观测契约层的错误。
 ///
 /// 校验本身不返回 `Result`：违规是**数据**（[`Violation`] / [`ClosureViolation`]），
-/// 因为 `atlas check` 要把它们当 JSON 打印出来而不是崩掉。这个错误类型只覆盖
-/// 「调用方式不成立」的那几种情况（流式推进溢出、摘要非法）。
+/// 因为 `atlas check` 要把它们当 JSON 打印出来而不是崩掉。
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 pub enum ObserveError {
     /// 流式状态的计数 / 版本溢出。

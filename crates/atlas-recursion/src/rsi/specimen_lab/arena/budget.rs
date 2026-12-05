@@ -5,16 +5,19 @@
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
+/// Counters of protocol events charged to one arm, one unit per event.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct ProtocolCost {
     /// Input has already materialized one question and one private reference per bound trial.
     /// Charging the reference slot neither inspects it nor grants an arm permission to open it.
     pub supplied_tasks: u64,
+    /// Reference slots materialized, one per bound trial.
     pub supplied_references: u64,
     /// One prepaid slot for every supplied hypothesis, not just the winning theory.
     pub supplied_predictions: u64,
     /// Constructor previews one public target per offered challenge.
     pub challenge_previews: u64,
+    /// Challenge choices made, one per development round.
     pub challenge_selections: u64,
     /// Number of hypotheses ranked by all instrument versions actually consulted.
     pub theory_previews: u64,
@@ -22,16 +25,20 @@ pub struct ProtocolCost {
     pub answer_selections: u64,
     /// One opening per task per arm, shared across all the precommitted answers to it.
     pub truth_reveals: u64,
+    /// Answer-level judgments charged to this arm.
     pub answer_judgments: u64,
     /// Individual alternative-theory judgments made only AFTER a selected dev truth is opened.
     pub dev_alternative_judgments: u64,
+    /// Constructor update events charged.
     pub constructor_updates: u64,
     /// Number of theory vote records written; frozen arms incur no fictitious update costs.
     pub instrument_vote_updates: u64,
+    /// Proposal-level comparisons charged, one per history-versus-final judgment.
     pub proposal_judgments: u64,
 }
 
 impl ProtocolCost {
+    /// Sum of all counters; absent when the sum would overflow u64.
     pub fn total(&self) -> Option<u64> {
         [
             self.supplied_tasks,

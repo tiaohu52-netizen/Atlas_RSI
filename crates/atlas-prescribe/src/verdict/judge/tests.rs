@@ -73,7 +73,7 @@ fn gpt2_embed_gap_excludes_lora() {
     let v = run(&f, "lora.attn_mlp");
     assert_eq!(v.verdict, VerdictStatus::StructurallyExcluded);
     assert_eq!(v.confidence, VerdictConfidence::High);
-    assert!((v.coverage.value - 0.05).abs() < 1e-9);
+    assert!((v.coverage.value.get().unwrap() - 0.05).abs() < 1e-9);
     assert!(v.coverage.gaps["embed"] > 0.9);
     assert_eq!(v.module_coverage.len(), 3);
     assert!(v
@@ -128,6 +128,23 @@ fn low_capacity_is_reported() {
     }
     let v = run(&f, "lora.attn_mlp");
     assert_eq!(v.verdict, VerdictStatus::CapacityLimited);
+}
+
+#[test]
+fn support_without_profile_reports_unmeasured_coverage() {
+    // 支撑可达率未测 ⇒ coverage 数值必须未测（缺省），不得发布成 0.0；
+    // 同一分支的文本明写「未测」，数值不能自相矛盾。
+    let f = field(&[("attn", 60.0, 0.2), ("mlp", 40.0, 0.2)]);
+    let v = run(&f, "ngram.table");
+    assert_eq!(v.verdict, VerdictStatus::NeedsProbe);
+    assert!(v.missing_measurements.contains(&"reach_supp".to_string()));
+    assert!(v.why.iter().any(|line| line.contains("支撑可达率未测")));
+    assert_eq!(v.coverage.value.get(), None);
+    // CLI 侧按数值宽度打印这个槽：未测时必须打印「未测」，不能打印 0.0000。
+    assert_eq!(format!("{}", v.coverage.value), "未测");
+    // 未测的数值不进 JSON（缺省，不是 0.0）。
+    let json = serde_json::to_value(&v).expect("serialize verdict");
+    assert!(json["coverage"].get("value").is_none(), "{json:#?}");
 }
 
 #[test]

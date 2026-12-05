@@ -572,6 +572,7 @@ pub(crate) fn catalog_attestation_entry(
     recursion_catalog_attestation_entry(artifact, context)
 }
 
+/// 按规则 id 在注册表里查静态规则；未知 id 返回 `None`，不构造兜底规则。
 pub fn rule_by_id(id: &str) -> Option<&'static Rule> {
     rules().into_iter().find(|rule| rule.id == id)
 }

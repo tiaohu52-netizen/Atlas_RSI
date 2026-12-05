@@ -218,7 +218,7 @@ pub fn versioned_ids() -> Vec<VersionedId> {
 ///
 /// 这不是「放行一切」：id 必须逐个列出，拼错仍然是未知。校验时
 /// 只检查 `schema` 字段确实等于这些 id，字段级校验交给对应的旧工具；
-/// `atlas check` 会显式输出 `legacy:recognized`，不伪装成字段已校验。
+/// `atlas check` 会显式输出 `legacy:unverified`（ok=false），不伪装成字段已校验。
 pub const LEGACY_IDS: [&str; 26] = [
     "atlas.calibration_report/1",
     "atlas.campaign/1",

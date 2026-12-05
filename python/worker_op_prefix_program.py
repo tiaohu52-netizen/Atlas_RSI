@@ -4,11 +4,17 @@ from worker_op_prefix_selection import SELECTION_SCHEMA
 from worker_protocol import schema_id
 
 PROGRAM_SCHEMA = schema_id("prefix_program_result")
+operation_description = "按已观测前缀做决策，并在下一次打分前施加或恢复冻结的物理方向，逐步推进前缀程序。"
+operation_when_not = "带类型化 selection 的请求会校验基座摘要、候选摘要与策略摘要，不一致就报错；它需要独占模型工作区并会真的施加或恢复改写，只要位置损失不要决策时用 prefix_effects。"
+
 operation_effect = "mutate"
 operation_ports = {
     "inputs": {"selection": {"schema": SELECTION_SCHEMA, "required": True}},
     "output": PROGRAM_SCHEMA,
 }
+operation_goals = [
+   "按已观测前缀决策并在下次打分前施加或恢复物理方向", "前缀程序执行", "decide from observed prefixes and apply the physical direction",
+   "prefix program with temporary weight edits", "前缀决策与物理方向"]
 operation_request = {"output_contract": PROGRAM_SCHEMA}
 operation_required = ["model", "edit", "steps", "fingerprint_chunk_bytes", "tile_elements"]
 operation_port_gap = "Applies temporary physical edits in a dedicated Worker. Legacy requests may supply an explicit policy."

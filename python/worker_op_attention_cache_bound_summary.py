@@ -3,6 +3,9 @@
 from atlas_runtime.attention_cache_study import BOUND_SCHEMA, SUMMARY_SCHEMA, summarize
 
 
+operation_description = "把已经算好的注意力缓存误差上界汇总成一份摘要，不再跑任何前向。"
+operation_when_not = "它只汇总、不重算：手上没有 bound 就先用 attention_cache_bound 算；它也不产生新的读数。"
+
 operation_effect = "pure"
 operation_required = ["bound"]
 operation_ports = {"inputs": {"bound": {"schema": BOUND_SCHEMA, "required": True}}, "output": SUMMARY_SCHEMA}

@@ -7,6 +7,7 @@ of region count and of which decisions actually vary. It is empirical evidence f
 not a certified decomposition; certified boundary location is the next step.
 """
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -17,12 +18,21 @@ import torch
 from atlas_runtime.specimens.continuous.panopticon_reference import torch_clone
 
 
+def _atlas_work() -> Path:
+    value = os.environ.get("ATLAS_WORK")
+    if not value:
+        raise RuntimeError("ATLAS_WORK must point at the workspace artifact directory")
+    return Path(value)
+
+WORK = _atlas_work()
+
+
 def routing_pattern(clone, tokens, knobs):
     return tuple(clone(tokens, knobs))
 
 
 def main():
-    artifact = "work/graded-architectures-20261125/models/graded.artifact"
+    artifact = str(WORK / "graded-architectures-20261125" / "models" / "graded.artifact")
     module = torch_clone(torch.jit.load(artifact).eval())
     generator = torch.Generator().manual_seed(20261125)
     token_sets = [[3, 11, 5, 29], [0, 1, 2, 3], [31, 30, 29, 28]]
@@ -46,7 +56,7 @@ def main():
             "top_patterns": sorted(({"count": c, "pattern": list(p)} for p, c in patterns.items()),
                                    key=lambda row: -row["count"])[:5],
         }
-    out = Path("work/panopticon-20261125/region-probe.json")
+    out = WORK / "panopticon-20261125" / "region-probe.json"
     out.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf8")
     print(json.dumps({k: {"distinct": v["distinct_patterns"], "varying_decisions": v["decisions_that_vary"]}
                       for k, v in report.items()}))

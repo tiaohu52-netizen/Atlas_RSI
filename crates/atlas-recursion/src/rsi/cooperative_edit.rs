@@ -20,10 +20,7 @@ pub use joint::{joint_step, JointRequest, JointResult, JOINT_REQUEST, JOINT_RESU
 pub use score::CandidateScore;
 
 fn formula(name: &str, inputs: &[atlas_formula::Value]) -> Result<atlas_formula::Value, String> {
-    atlas_formula::library()
-        .eval(name, inputs)
-        .ok_or_else(|| format!("missing Atlas formula {name}"))?
-        .map_err(|error| format!("{name}: {error}"))
+    atlas_compute::eval_value(name, inputs).map_err(|error| format!("{name}: {error}"))
 }
 
 #[cfg(test)]

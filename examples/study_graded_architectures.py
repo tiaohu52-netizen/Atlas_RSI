@@ -1,7 +1,7 @@
 """Research the graded fiction through the native Agent and verify its fitted model off the corner grid.
 
 Run from the repository root after building the artifacts:
-    python -m examples.study_graded_architectures --atlas target/debug/atlas.exe --out work/graded-architectures-20261125
+    python -m examples.study_graded_architectures --atlas target/debug/atlas.exe --out "$ATLAS_WORK/graded-architectures-20261125"
 The binary family could only be checked at cube vertices because every axis had two levels. Here the fitted
 specimen claims values at fractional knob levels too, so this study compares the specimen with an independent
 TorchScript forward at corners, at interior points, and at the midpoints between them. The recursion then runs on

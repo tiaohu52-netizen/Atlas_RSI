@@ -11,6 +11,12 @@ pub(crate) mod research_components;
 pub mod envelope_components;
 #[cfg(feature = "session_components")]
 pub mod session_components;
+// 手算 loop 通道：可推进、可重开、可独立复算的手算义务闭环。
+#[cfg(feature = "handcalc_components")]
+pub mod handcalc_components;
+// Web 组件（W7）：面板声明与诚实校验的唯一来源（只声明与校验，不渲染、不产生读数）。
+#[cfg(feature = "web_components")]
+pub mod web_components;
 #[cfg(feature = "ledger_components")]
 pub mod ledger_components;
 #[cfg(feature = "prescribe_components")]
@@ -83,6 +89,8 @@ pub mod predictive_uncertainty_components;
 // X 系列研究裁决接入（X4）：已测训练轨迹的只读动力学反映，纯算术、不训练、不加载模型。
 #[cfg(feature = "training_dynamics_components")]
 pub mod training_dynamics_components;
+#[cfg(feature = "train_components")]
+pub mod train_components;
 // X 系列研究裁决接入（X5）：知识定位与影响函数，纯算术、不训练、不加载模型。
 #[cfg(feature = "attribution_components")]
 pub mod attribution_components;

@@ -468,3 +468,17 @@ fn lineage_support_is_the_receipt_upstream() {
     assert_eq!(candidate.lineage[0].support, vec![first_artifact]);
     assert_eq!(candidate.lineage[1].support, vec![second_artifact]);
 }
+
+#[test]
+fn composition_id_carries_the_full_path_digest_body() {
+    let digest = path_digest("nodes/sum");
+    let id = composition_id(&digest);
+    let body = id.strip_prefix("crystal.").expect("crystal id prefix");
+    assert_eq!(body, digest.trim_start_matches("sha256:"));
+    assert_eq!(body.len(), 64, "crystal id body must stay at sha256 width: {id}");
+    assert!(
+        body.bytes()
+            .all(|byte| byte.is_ascii_hexdigit() && !byte.is_ascii_uppercase()),
+        "crystal id body must be lowercase hex: {id}"
+    );
+}

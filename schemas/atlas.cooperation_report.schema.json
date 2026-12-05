@@ -183,13 +183,26 @@
       "type": "object"
     },
     "CooperationMode": {
-      "enum": [
-        "discover",
-        "evaluate"
-      ],
-      "type": "string"
+      "description": "协作的两种模式：`discover` 只搜索并规划路线，`evaluate` 继续求值到读数。",
+      "oneOf": [
+        {
+          "description": "只搜索并规划路线，不求值。",
+          "enum": [
+            "discover"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "规划后继续执行，产出各目标的值。",
+          "enum": [
+            "evaluate"
+          ],
+          "type": "string"
+        }
+      ]
     },
     "CooperationRequest": {
+      "description": "一次协作请求：模式、具名输入、已持有输入、目标与搜索预算。",
       "properties": {
         "held_inputs": {
           "additionalProperties": {
@@ -206,17 +219,24 @@
           "type": "object"
         },
         "max_routes": {
+          "description": "报告里最多保留多少条路线；超出即停。",
           "format": "uint",
           "minimum": 0.0,
           "type": "integer"
         },
         "max_solves": {
+          "description": "搜索阶段最多枚举多少个候选解；超出即停。",
           "format": "uint",
           "minimum": 0.0,
           "type": "integer"
         },
         "mode": {
-          "$ref": "#/definitions/CooperationMode"
+          "allOf": [
+            {
+              "$ref": "#/definitions/CooperationMode"
+            }
+          ],
+          "description": "协作模式，决定这条请求是否执行到读数。"
         },
         "omit_operations": {
           "default": [],
@@ -227,9 +247,11 @@
           "type": "array"
         },
         "schema": {
+          "description": "契约标识；本 crate 只接受协作请求自己的 schema。",
           "type": "string"
         },
         "targets": {
+          "description": "要求产出的目标 schema 列表；每条目标对应一条待规划的路线。",
           "items": {
             "type": "string"
           },
@@ -512,6 +534,7 @@
       "type": "object"
     },
     "RouteOutcome": {
+      "description": "一条路线在一次协作请求下的结果：目标、根节点、终态与输出。",
       "properties": {
         "output": {
           "anyOf": [
@@ -521,7 +544,8 @@
             {
               "type": "null"
             }
-          ]
+          ],
+          "description": "路线执行出的值；只规划时不产出。"
         },
         "root": {
           "description": "Root in the merged executable graph, absent when planning only.",
@@ -531,12 +555,15 @@
           ]
         },
         "route_id": {
+          "description": "路线标识，在一次报告内唯一，用于把结果与搜索树里的节点对上。",
           "type": "string"
         },
         "status": {
+          "description": "路线终态词，说明这条路线是产出了输出还是停在未定、缺输入或待后端。",
           "type": "string"
         },
         "target": {
+          "description": "该路线满足的目标 schema。",
           "type": "string"
         }
       },
@@ -1042,6 +1069,7 @@
       "type": "object"
     }
   },
+  "description": "一次协作的完整报告：请求、目录绑定、搜索记录、路线结果与执行收据。",
   "properties": {
     "catalog_digest": {
       "description": "Binds the actual catalog, including the approved definitions used by planning.",
@@ -1055,25 +1083,39 @@
         {
           "type": "null"
         }
-      ]
+      ],
+      "description": "执行阶段的计划收据；只规划时为 `None`。"
     },
     "report_digest": {
+      "description": "报告自身的内容摘要，使报告可作为不可变产物被引用。",
       "type": "string"
     },
     "request": {
-      "$ref": "#/definitions/CooperationRequest"
+      "allOf": [
+        {
+          "$ref": "#/definitions/CooperationRequest"
+        }
+      ],
+      "description": "被回答的那份请求，原样内联，报告与请求因此可逐字段对上。"
     },
     "routes": {
+      "description": "每条目标对应的路线结果，按目标顺序排列。",
       "items": {
         "$ref": "#/definitions/RouteOutcome"
       },
       "type": "array"
     },
     "schema": {
+      "description": "契约标识；协作报告自己的 schema。",
       "type": "string"
     },
     "search": {
-      "$ref": "#/definitions/AlternativeSearch"
+      "allOf": [
+        {
+          "$ref": "#/definitions/AlternativeSearch"
+        }
+      ],
+      "description": "搜索阶段的备选枚举记录（候选解与剪枝理由）。"
     }
   },
   "required": [

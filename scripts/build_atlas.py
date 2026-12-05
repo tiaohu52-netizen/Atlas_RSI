@@ -102,17 +102,25 @@ def _run_logged(cmd, cwd, env, log_path, *, label, verbose=False,
     一次冷构建的 cargo 进度行与逐测试行有数万行，直接透传会把真正的错误和
     `test result:` 摘要淹掉；明细写进日志，`--verbose` 恢复实时透传。
     """
-    with open(log_path, "a", encoding="utf-8") as log:
-        log.write("\n$ %s\n" % " ".join(str(part) for part in cmd))
-        log.flush()
+    # log_path is optional: without it the build keeps no log file at all.
+    log = open(log_path, "a", encoding="utf-8") if log_path is not None else None
+    try:
+        if log is not None:
+            log.write("\n$ %s\n" % " ".join(str(part) for part in cmd))
+            log.flush()
         tail = deque(maxlen=200)
         summaries = []
         outputs = set()
-        with subprocess.Popen(cmd, cwd=cwd, env=env, stdout=subprocess.PIPE,
+        with subprocess.Popen(cmd, cwd=cwd, env=env, stdin=subprocess.PIPE,
+                              stdout=subprocess.PIPE,
                               stderr=subprocess.STDOUT, text=True, encoding="utf8",
                               bufsize=1) as proc:
+            # 子进程不得继承父进程 stdin：cargo/rustc 的 target-info 探测以 `-`
+            # 读 stdin，会把残留控制台输出当 Rust 源码解析。
+            proc.stdin.close()
             for line in proc.stdout:
-                log.write(line)
+                if log is not None:
+                    log.write(line)
                 tail.append(line)
                 if verbose:
                     sys.stdout.write(line)
@@ -127,6 +135,9 @@ def _run_logged(cmd, cwd, env, log_path, *, label, verbose=False,
                             and "bin" in msg["target"]["kind"]):
                         outputs.update(Path(f).resolve() for f in msg["filenames"])
             code = proc.wait()
+    finally:
+        if log is not None:
+            log.close()
     return {"code": code, "tail": tail, "summaries": summaries, "outputs": outputs}
 
 
@@ -145,7 +156,8 @@ def _report_failure(log_path, label, tail, keep=40):
     print("[atlas-build] %s 失败（最近 %d 行）：" % (label, keep), file=sys.stderr)
     for line in list(tail)[-keep:]:
         sys.stderr.write(line)
-    print("[atlas-build] 完整日志：%s" % log_path, file=sys.stderr)
+    if log_path is not None:
+        print("[atlas-build] 完整日志：%s" % log_path, file=sys.stderr)
 
 
 def build(root, destination, scratch, *, release=False, test=False, test_profile="core",
@@ -170,14 +182,14 @@ def build(root, destination, scratch, *, release=False, test=False, test_profile
             env["PATH"] = str(Path(binutils).resolve(strict=True)) + os.pathsep + env.get("PATH", "")
         if os.name == "nt" and not shutil.which("dlltool", path=env.get("PATH")):
             compiler = env.get("RUSTC") or "rustc"
-            libdir = subprocess.check_output([compiler, "--print", "target-libdir"], env=env, cwd=root, text=True).strip()
+            libdir = subprocess.check_output([compiler, "--print", "target-libdir"], env=env, cwd=root, stdin=subprocess.PIPE, text=True).strip()
             tools = Path(libdir).parent / "bin" / "self-contained"
             if (tools / "dlltool.exe").is_file():
                 env["PATH"] = str(tools) + os.pathsep + env.get("PATH", "")
         if run:
             env.setdefault("ATLAS_BIN", str(cargo_target / ("release" if release else "debug") /
                                               ("atlas.exe" if os.name == "nt" else "atlas")))
-            subprocess.run(run, cwd=root, env=env, check=True)
+            subprocess.run(run, cwd=root, env=env, stdin=subprocess.PIPE, check=True)
             return []
         cmd = ["cargo", "build", "--locked", "-p", "atlas-cli", "--bins", "--message-format=json-render-diagnostics", *flags]
         print("[atlas-build] cargo build …", file=sys.stderr)
@@ -196,7 +208,9 @@ def build(root, destination, scratch, *, release=False, test=False, test_profile
                     test_env.setdefault("ATLAS_BIN", str(file))
             all_summaries = []
             for test_cmd in _test_commands(test_profile, flags):
-                crate = test_cmd[test_cmd.index("-p") + 1]
+                # The "full" profile runs the whole workspace in one command
+                # (no -p); label it by scope instead of crashing.
+                crate = test_cmd[test_cmd.index("-p") + 1] if "-p" in test_cmd else "workspace"
                 print("[atlas-build] test: %s" % crate, file=sys.stderr)
                 result = _run_logged(test_cmd, root, test_env, log_path, label="cargo test -p %s" % crate,
                                      verbose=verbose)
@@ -208,12 +222,12 @@ def build(root, destination, scratch, *, release=False, test=False, test_profile
                     sys.stdout.write(line)
             totals = _test_totals(all_summaries)
             print("[atlas-build] tests: %(passed)d passed, %(failed)d failed, %(ignored)d ignored; log: %(log)s"
-                  % {**totals, "log": log_path}, file=sys.stderr)
+                  % {**totals, "log": log_path or "-"}, file=sys.stderr)
         published = _atomic_publish(outputs, destination)
         if protect_dir is not None:
             _atomic_publish(outputs, protect_dir)
         if then:
-            subprocess.run(then, cwd=root, env=env, check=True)
+            subprocess.run(then, cwd=root, env=env, stdin=subprocess.PIPE, check=True)
         return published
 
 

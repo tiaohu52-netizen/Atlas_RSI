@@ -1,0 +1,20 @@
+[package]
+name = "atlas-handcalc"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Atlas 手算 loop 通道：可推进、可重开、可独立复算的手算义务闭环（不执行模型、不判定命题为真）"
+
+[dependencies]
+atlas-core = { path = "../atlas-core" }
+# 契约类型住在更低的 crate：atlas-registry 也要登记这些 schema id。
+atlas-handcalc-contract = { path = "../atlas-handcalc-contract" }
+atlas-session = { path = "../atlas-session" }
+atlas-process = { path = "../atlas-process" }
+atlas-check = { path = "../atlas-check" }
+serde = { workspace = true, features = ["derive"] }
+serde_json = { workspace = true }
+schemars = { workspace = true }
+sha2 = { workspace = true }
+hex = { workspace = true }

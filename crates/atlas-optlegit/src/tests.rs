@@ -11,9 +11,6 @@ fn hand_values_match() {
     assert_eq!(reading.dependence_length, 3.0);
     assert!(reading.reorder_legal);}
 
-/// 公式库里已登记 `optlegit_dependence_length`，但**生产路径尚未绑定**：
-/// `dependence_length` 目前是恒等回显（T7 降级/补真计算范围）。
-/// 这条测试只核对公式行本身的手算真值，不声称生产值来自求值器。
 fn request(edges: u32, alias_free: bool, n: u32) -> OptLegitRequest {
     serde_json::from_value(json!({"n": n, "edges": edges, "alias_free": alias_free})).unwrap()
 }

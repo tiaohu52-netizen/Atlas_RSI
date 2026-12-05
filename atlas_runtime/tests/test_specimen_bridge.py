@@ -37,32 +37,6 @@ def test_parametric_bridge_round_trip_is_exact():
     assert corner_table(materialized) == corner_table(BASE)
 
 
-def test_exact_symbolic_gradient_training_on_bridged_specimen():
-    one_axis = specimen(["x"], [([], [1]), (["x"], [2])])
-    declaration = to_parametric(one_axis)
-    values = measured_values(one_axis)
-    rate, weight, target = Fraction(1, 10), Fraction(2), Fraction(5)
-    train = {"kind": "gradient_step", "learning_rate": str(rate),
-             "samples": [{"inputs": {"x": "1"}, "targets": [str(target)], "weight": str(weight)}]}
-    points = [corner_point(["x"], values, corner) for corner in (0, 1)]
-    report = study_polynomial(declaration, declaration,
-                              {"constraints": [], "points": points}, {"train": train}, ["train"],
-                              max_operations=10_000_000)
-    assert report["status"] == "transportable"
-    # exact by hand: residual at x=1 is c0 + c1 - 5 = -2; each gradient is 2*w*factor*residual.
-    c0, c1 = Fraction(1), Fraction(2)
-    residual = c0 + c1 - target
-    c0_new = c0 - rate * 2 * weight * 1 * residual
-    c1_new = c1 - rate * 2 * weight * 1 * residual
-    rows = {tuple(sorted((k, v) for k, v in row["point"].items() if k == "x")): row["values"]
-            for row in report["result"]["evaluations"]}
-    at_zero = next(row["values"] for row in report["result"]["evaluations"] if row["point"]["x"] == "0")
-    at_one = next(row["values"] for row in report["result"]["evaluations"] if row["point"]["x"] == "1")
-    assert Fraction(at_zero[0]) == c0_new
-    assert Fraction(at_one[0]) == c0_new + c1_new
-    assert c0_new == Fraction(9, 5) and c1_new == Fraction(14, 5)
-
-
 def test_trained_specimen_materializes_and_composes_with_oracle():
     declaration = to_parametric(BASE)
     values = measured_values(BASE)

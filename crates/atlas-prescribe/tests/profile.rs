@@ -58,7 +58,32 @@ fn profile_counts_and_metrics() {
     assert_eq!(profile.tokens.top_tokens[0].count, 4);
     assert!(profile.tokens.unigram_entropy_bits > 0.0);
     assert!(profile.tokens.bigram_conditional_entropy_bits >= 0.0);
-    assert_eq!(profile.structure.mean_tokens, 10.0);
+    assert_eq!(profile.structure.mean_tokens, Some(10.0));
+}
+
+#[test]
+fn empty_training_corpus_reports_unmeasured_structure() {
+    // 空训练语料（train_chapters=0）：章节结构统计**未测**，
+    // 不得发布成「0 token 的文档」。
+    let stream = sample_stream();
+    let mut empty = input();
+    empty.train_chapters = 0;
+    empty.holdout_chapters = 3;
+    empty.n_chapters_total = 3;
+    let profile = build_profile(&stream, &empty).expect("profile");
+    assert_eq!(profile.structure.mean_tokens, None);
+    assert_eq!(profile.structure.p50_tokens, None);
+    assert_eq!(profile.structure.p90_tokens, None);
+    assert_eq!(profile.structure.short_ratio, None);
+    // 未测的字段不进 JSON（缺省，不是 0.0）。
+    let json = serde_json::to_value(&profile).expect("serialize profile");
+    let structure = &json["structure"];
+    for key in ["mean_tokens", "p50_tokens", "p90_tokens", "short_ratio"] {
+        assert!(
+            structure.get(key).is_none(),
+            "{key} 必须是未测缺省：{structure}"
+        );
+    }
 }
 
 #[test]

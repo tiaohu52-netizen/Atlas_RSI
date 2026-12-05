@@ -19,6 +19,6 @@ pub use registry::{
     OperatorEntry, OperatorRegistry, OperatorRegistryFile, SCHEMA_OPERATOR_REGISTRY,
 };
 pub use types::{
-    Assumptions, CapacityEstimate, Coverage, Identifiability, ModuleCoverage, ReachLayers,
-    Thresholds, Verdict, VerdictConfidence, VerdictStatus, SCHEMA_VERDICT,
+    Assumptions, CapacityEstimate, Coverage, CoverageValue, Identifiability, ModuleCoverage,
+    ReachLayers, Thresholds, Verdict, VerdictConfidence, VerdictStatus, SCHEMA_VERDICT,
 };

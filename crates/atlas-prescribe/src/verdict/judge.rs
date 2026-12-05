@@ -70,49 +70,54 @@ pub fn judge(
     let (coverage, status) = match spec.kind {
         OperatorKind::Support => {
             let supp = profile.and_then(|p| p.ngram.coverage.get("1").copied());
-            let supp_value = supp.unwrap_or(0.0);
             reach.supp = supp;
             missing.push("reach_func".to_string());
             missing.push("matched_null".to_string());
-            if supp.is_none() {
-                missing.push("reach_supp".to_string());
-                why.push("没有语料画像或画像缺 1-gram coverage：支撑可达率未测".to_string());
-                (
-                    Coverage {
-                        value: 0.0,
-                        basis: OperatorKind::Support.coverage_basis().to_string(),
-                        covered_roles: Vec::new(),
-                        gaps: std::collections::BTreeMap::new(),
-                    },
-                    VerdictStatus::NeedsProbe,
-                )
-            } else if supp_value + 1e-12 < thresholds.support_floor {
-                why.push(format!(
-                    "留出 token 覆盖率 {supp_value:.4} < 支撑下限 {:.4}：OOV 不可达",
-                    thresholds.support_floor
-                ));
-                (
-                    Coverage {
-                        value: supp_value,
-                        basis: OperatorKind::Support.coverage_basis().to_string(),
-                        covered_roles: Vec::new(),
-                        gaps: std::collections::BTreeMap::new(),
-                    },
-                    VerdictStatus::SupportUnreachable,
-                )
-            } else {
-                why.push(format!(
-                    "支撑覆盖 {supp_value:.4} 达标，但没有随机表匹配 null，效应不可辨识"
-                ));
-                (
-                    Coverage {
-                        value: supp_value,
-                        basis: OperatorKind::Support.coverage_basis().to_string(),
-                        covered_roles: Vec::new(),
-                        gaps: std::collections::BTreeMap::new(),
-                    },
-                    VerdictStatus::NeedsProbe,
-                )
+            // 支撑可达率未测 ⇒ coverage 数值缺省（不是 0.0）：同一分支的文本写「未测」，
+            // 数值也必须是未测，不能自相矛盾。
+            match supp {
+                None => {
+                    missing.push("reach_supp".to_string());
+                    why.push("没有语料画像或画像缺 1-gram coverage：支撑可达率未测".to_string());
+                    (
+                        Coverage {
+                            value: CoverageValue::unmeasured(),
+                            basis: OperatorKind::Support.coverage_basis().to_string(),
+                            covered_roles: Vec::new(),
+                            gaps: std::collections::BTreeMap::new(),
+                        },
+                        VerdictStatus::NeedsProbe,
+                    )
+                }
+                Some(supp_value) if supp_value + 1e-12 < thresholds.support_floor => {
+                    why.push(format!(
+                        "留出 token 覆盖率 {supp_value:.4} < 支撑下限 {:.4}：OOV 不可达",
+                        thresholds.support_floor
+                    ));
+                    (
+                        Coverage {
+                            value: CoverageValue::measured(supp_value),
+                            basis: OperatorKind::Support.coverage_basis().to_string(),
+                            covered_roles: Vec::new(),
+                            gaps: std::collections::BTreeMap::new(),
+                        },
+                        VerdictStatus::SupportUnreachable,
+                    )
+                }
+                Some(supp_value) => {
+                    why.push(format!(
+                        "支撑覆盖 {supp_value:.4} 达标，但没有随机表匹配 null，效应不可辨识"
+                    ));
+                    (
+                        Coverage {
+                            value: CoverageValue::measured(supp_value),
+                            basis: OperatorKind::Support.coverage_basis().to_string(),
+                            covered_roles: Vec::new(),
+                            gaps: std::collections::BTreeMap::new(),
+                        },
+                        VerdictStatus::NeedsProbe,
+                    )
+                }
             }
         }
         OperatorKind::Tangent | OperatorKind::FunctionClass => {
@@ -157,7 +162,7 @@ pub fn judge(
                 .map(|(_, share)| *share + 1e-12 >= thresholds.role_floor)
                 .unwrap_or(false);
             let cov = Coverage {
-                value: stats.struct_reach,
+                value: CoverageValue::measured(stats.struct_reach),
                 basis: spec.kind.coverage_basis().to_string(),
                 covered_roles: covered_roles.clone(),
                 gaps: stats.gaps.clone(),
@@ -203,15 +208,13 @@ pub fn judge(
                         cap.value, cap.null_mean, thresholds.capacity_null_gap
                     ));
                     (cov, VerdictStatus::NotIdentifiable)
-                } else if stats
+                } else if let Some(conflict) = stats
                     .path_conflict
-                    .map(|p| p + 1e-12 < thresholds.path_conflict_floor)
-                    .unwrap_or(false)
+                    .filter(|p| *p + 1e-12 < thresholds.path_conflict_floor)
                 {
                     why.push(format!(
                         "路径冲突 {:.4} < 下限 {:.4}：loss 降与轨迹进冲突，交用户裁定",
-                        stats.path_conflict.unwrap_or(0.0),
-                        thresholds.path_conflict_floor
+                        conflict, thresholds.path_conflict_floor
                     ));
                     (cov, VerdictStatus::Pareto)
                 } else {

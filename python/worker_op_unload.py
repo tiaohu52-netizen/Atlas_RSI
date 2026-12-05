@@ -6,8 +6,14 @@ from __future__ import annotations
 
 from typing import Any, Dict, List
 
+operation_description = "显式释放一条已装载模型，并回出它是否真的卸掉了、当前还剩哪些常驻模型与本进程 RSS。"
+operation_when_not = "它只按模型身份动本 worker 进程内的常驻缓存，别的进程或其它 worker 的驻留不受影响；模型本来没驻留时回 released=False 而不是报错。"
+
 operation_effect = "mutate"
 operation_required = ["model"]
+operation_goals = [
+   "显式释放已装载模型并报告剩余常驻", "模型卸载", "release a loaded model from the worker cache",
+   "unload a resident model and list remaining residents", "常驻模型显式释放"]
 operation_port_gap = "The control receipt reports removal from the current Worker cache and the remaining residents."
 
 

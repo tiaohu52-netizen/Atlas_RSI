@@ -13,9 +13,13 @@ pub mod feedback;
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct Prompt {
+    /// Addresses written in presentation order; a later write to the same address supersedes the earlier one during replay.
     pub keys: Vec<u32>,
+    /// Stored value per write, one entry for each `keys` element; every value is -1 or +1.
     pub values: Vec<i8>,
+    /// Address probed after the writes; it must occur in `keys`, and the last write to it supplies the read value.
     pub query: u32,
+    /// Terminal cue read beside the key/value memory; -1 or +1, multiplied by `RetrievalCase::hint_scale`.
     pub hint: i8,
 }
 
@@ -39,48 +43,70 @@ impl Prompt {
     }
 }
 
+/// A frozen memory state with content-addressed identity, ancestry and observed-example count.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct Checkpoint {
     /// [gain on matching value, gain on scaled terminal cue].
     pub weights: [f64; 2],
+    /// Content digest over the hint scale and both gains; every receipt audit recomputes it and must reproduce this string.
     pub state_id: String,
+    /// Identity of the state this checkpoint was updated from; absent only for the initial checkpoint, which has no predecessor.
     pub parent_state_id: Option<String>,
     /// Presentations in this checkpoint's own batch; excludes its ancestry and dev probes.
     pub examples_seen: usize,
 }
 
+/// Declared optimizer evidence for the three checkpoints of one case; audited against the frozen kernel, never produced here.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct TrainingReceipt {
+    /// Free-form identifier of the run that produced the checkpoints; must be non-empty.
     pub provenance: String,
     /// Generator provenance only; never used to regenerate labels, predictions or weights.
     pub seed: u64,
+    /// Optimizer recipe identifier; the audit accepts only `one-mean-gradient-step/half-squared-error-v1`.
     pub optimizer: String,
+    /// Learning rate of the warmup step that turns `initial` into `parent`.
     pub parent_rate: f64,
+    /// Learning rate of the single update step that turns `parent` into each child checkpoint.
     pub update_rate: f64,
     /// Common number of training examples per sibling. Not a total-cost equivalence.
     pub batch_examples: usize,
+    /// Prompts presented by the warmup step; their writes define the parent batch.
     pub warmup: Vec<Prompt>,
+    /// Prompts scored by the parent to drive the feedback selector; they never enter an optimizer update.
     pub development: Vec<Prompt>,
+    /// Parent scores on `development`, one per prompt in the same order.
     pub parent_dev_scores: Vec<f64>,
+    /// Candidate batch prompts; the feedback selector picks the child update sets from these.
     pub candidates: Vec<Prompt>,
+    /// Positions in `candidates` used by the no-feedback update; the audit requires the leading `batch_examples` entries.
     pub without_feedback_indices: Vec<usize>,
+    /// Positions in `candidates` chosen by the frozen development feedback.
     pub with_feedback_indices: Vec<usize>,
     /// Present only when the external trainer consumed a catalog selection proposal.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub proposal_digest: Option<String>,
 }
 
+/// Declared condition of one last-write memory study: cue scale, four checkpoints, receipts and held-out prompts.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct RetrievalCase {
+    /// Finite multiplier on the terminal cue before the second gain; shared by every checkpoint of the case.
     pub hint_scale: f64,
+    /// Starting checkpoint of the warmup step: no parent and zero observed examples.
     pub initial: Checkpoint,
+    /// Checkpoint after the warmup step; the reference behaviour all comparisons start from.
     pub parent: Checkpoint,
+    /// Child updated from `parent` on the leading batch of candidates, with no feedback selection.
     pub without_feedback: Checkpoint,
+    /// Child updated from `parent` on the feedback-selected batch.
     pub with_feedback: Checkpoint,
+    /// Receipts that must explain every update of the three checkpoints.
     pub training: TrainingReceipt,
+    /// Held-out prompts; every entry is measured under all arms, while `probe_index` only picks the blind trial.
     pub held_out: Vec<Prompt>,
     /// Blind model-output questions refer to this row; all rows are measured regardless.
     pub probe_index: usize,
@@ -129,55 +155,86 @@ impl RetrievalCase {
     }
 }
 
+/// Readout of the frozen forward pass under one intervention arm.
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize, JsonSchema)]
 pub struct Response {
+    /// Binary64 score before sign comparison; its sign, not its magnitude, is the decision.
     pub score: f64,
     /// -1 or +1; zero denotes an exact model tie, not an imputed task label.
     pub decision: i8,
 }
 
+/// The same prompt read under the three arms of the physical graph.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 pub struct Interventions {
+    /// Both branches active: key/value memory and terminal cue.
     pub intact: Response,
+    /// Cue branch disconnected before summation; the memory branch still reads the query key.
     pub mask_hint: Response,
+    /// Memory branch disconnected before summation; the cue still contributes.
     pub mask_kv: Response,
 }
 
+/// One held-out prompt measured under all three arms for each of the three checkpoints.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 pub struct RetrievalRow {
+    /// The held-out prompt that every checkpoint replays.
     pub input: Prompt,
+    /// Task answer read from the last write at `query`; -1 or +1.
     pub task_value: i8,
+    /// Number of writes addressing `query`; the last of them decides `task_value`.
     pub match_count: usize,
+    /// Readings of the warmup checkpoint under the three arms.
     pub parent: Interventions,
+    /// Readings of the no-feedback child under the three arms.
     pub without_feedback: Interventions,
+    /// Readings of the feedback child under the three arms.
     pub with_feedback: Interventions,
 }
 
 /// Intact-model hit counts on exactly the same subgroup. Raw masked scores are in `rows`.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize, JsonSchema)]
 pub struct PairedHits {
+    /// Held-out rows in this subgroup; agreement and conflict partition the measured set.
     pub examples: usize,
+    /// Rows whose intact parent decision equals the task value.
     pub parent_hits: usize,
+    /// Rows whose intact no-feedback decision equals the task value.
     pub without_feedback_hits: usize,
+    /// Rows whose intact feedback decision equals the task value.
     pub with_feedback_hits: usize,
 }
 
+/// Measured record of one case; the report carries it beside the blind trials.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 pub struct RetrievalReading {
+    /// Identity of the physical condition: hint scale, three gains, sorted held-out set and arm names.
     pub condition_digest: String,
+    /// Provenance of the training receipt this reading was audited against.
     pub training_provenance: String,
+    /// State identity of the warmup checkpoint.
     pub parent_state_id: String,
+    /// State identity of the no-feedback child checkpoint.
     pub without_feedback_state_id: String,
+    /// State identity of the feedback child checkpoint.
     pub with_feedback_state_id: String,
+    /// Presentations counted in the warmup checkpoint's own batch, excluding its ancestry.
     pub warmup_examples: usize,
+    /// Candidate prompts offered to the two child updates.
     pub candidate_examples: usize,
     /// Extra parent forwards used by the feedback selector only (not optimizer examples).
     pub parent_dev_examples: usize,
+    /// Development prompts whose intact parent decision missed the task value; the feedback selector consumes this count.
     pub parent_dev_misses: usize,
+    /// Presentations counted in the no-feedback child.
     pub without_feedback_examples: usize,
+    /// Presentations counted in the feedback child.
     pub with_feedback_examples: usize,
+    /// Subgroup whose terminal cue equals the task value.
     pub agreement: PairedHits,
+    /// Subgroup whose terminal cue differs from the task value.
     pub conflict: PairedHits,
+    /// Per-prompt rows in `held_out` order; the blind probe row sits at `probe_index`.
     pub rows: Vec<RetrievalRow>,
 }
 
@@ -418,6 +475,7 @@ fn questions(p: &Prompt) -> Result<Vec<Question>, String> {
     Ok(out)
 }
 
+/// Audit the declared case against the frozen kernel and measure every held-out prompt; returns the reading plus the probe's blind trials.
 pub fn study(spec: &RetrievalCase) -> Result<(RetrievalReading, Vec<Trial>), String> {
     let parent_dev_misses = spec.audit()?;
     let questions = questions(&spec.held_out[spec.probe_index])?;

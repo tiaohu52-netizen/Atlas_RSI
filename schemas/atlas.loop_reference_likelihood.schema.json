@@ -3,23 +3,37 @@
   "description": "Teacher-forced probability of a frozen external continuation for each edited weight version.",
   "properties": {
     "model": {
+      "description": "Model identity whose continuation probabilities are measured here.",
       "type": "string"
     },
-    "panels": true,
-    "protocol": true,
-    "provenance": true,
-    "resources": true,
+    "panels": {
+      "description": "Grouping of rows by continuation length and window position."
+    },
+    "protocol": {
+      "description": "Decoder protocol declaration: batching, precision and window that every forward obeys."
+    },
+    "provenance": {
+      "description": "Receipt of the inputs these probabilities were computed from."
+    },
+    "resources": {
+      "description": "Decoder work charged to this panel set."
+    },
     "rows": {
+      "description": "One row per version and context pair, carrying the teacher-forced probability of the frozen continuation.",
       "items": true,
       "type": "array"
     },
     "schema": {
+      "description": "Schema id this panel set is written under; equals REFERENCE_LIKELIHOOD.",
       "type": "string"
     },
     "uncertainty": {
+      "description": "Declared uncertainty statement for the reported probabilities.",
       "type": "string"
     },
-    "versions": true
+    "versions": {
+      "description": "Edited weight versions covered by this panel set, each named by its own digest."
+    }
   },
   "required": [
     "model",

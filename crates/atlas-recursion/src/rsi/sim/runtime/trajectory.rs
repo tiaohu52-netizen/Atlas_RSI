@@ -9,62 +9,93 @@ use serde::{Deserialize, Serialize};
 
 use super::{decoder::Decoder, load, NativeModel};
 
+/// Versioned identifier of a trajectory request.
 pub const SCHEMA_MODEL_TRAJECTORY_REQUEST: &str = "atlas.model_trajectory_request/1";
+/// Schema identifier written into every trajectory measurement.
 pub const SCHEMA_MODEL_TRAJECTORY: &str = "atlas.model_trajectory/1";
 
+/// Declared acceptance panel: cases whose accepted continuations must be scored.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct TrajectoryRequest {
+    /// Version tag carried by the request.
     pub schema: String,
+    /// Cases measured in order; each entry pairs a prefix with its accepted continuations.
     pub cases: Vec<TrajectoryCase>,
 }
 
+/// One prefix together with the accepted continuations to score.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct TrajectoryCase {
+    /// Case identifier; repeated in diagnostics and report correlation.
     pub id: String,
+    /// Context tokens prepended before every accepted continuation.
     pub prefix: Vec<usize>,
     /// Accepted continuations constitute a prefix-free set. Repetitions count once.
     pub accepted: Vec<Vec<usize>>,
 }
 
+/// Measured continuation masses for one model, optionally beside a baseline.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 pub struct TrajectoryMeasurement {
+    /// Schema identifier of the measurement.
     pub schema: String,
+    /// One entry per requested case, in request order.
     pub value: Vec<CaseProbability>,
+    /// Baseline model that the `baseline` probabilities refer to; absent when none was supplied.
     pub reference: Option<ModelRef>,
+    /// Which model ran and what each side cost in forward passes.
     pub provenance: TrajectoryProvenance,
+    /// Stated measurement limitation of this backend.
     pub uncertainty: String,
 }
 
+/// Model identity plus forward-pass counts of a trajectory measurement.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct TrajectoryProvenance {
+    /// Reference to the measured model version.
     pub model: ModelRef,
+    /// Backend identifier of that version.
     pub backend: String,
+    /// Decoder forward passes spent on the measured model; one per distinct prefix.
     pub forward_passes: usize,
+    /// Forward passes spent on the baseline during this measurement; absent when no baseline was supplied.
     pub baseline_forward_passes: Option<usize>,
 }
 
+/// Observed probabilities of one case, optionally beside its baseline.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 pub struct CaseProbability {
+    /// The case as declared in the request.
     pub case: TrajectoryCase,
+    /// Probabilities measured on the target model.
     pub observed: TrajectoryProbability,
+    /// Probabilities measured on the baseline; present only when a baseline was supplied.
     pub baseline: Option<TrajectoryProbability>,
 }
 
+/// Mass of the accepted set and each continuation's share of it.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 pub struct TrajectoryProbability {
+    /// Sum of the continuation probabilities; may underflow for long continuations.
     pub accepted_mass: f64,
     /// Log mass remains informative if `accepted_mass` underflows.
     pub log_accepted_mass: Option<f64>,
+    /// One entry per accepted continuation, in sorted deduplicated order.
     pub continuations: Vec<ContinuationProbability>,
 }
 
+/// Probability of one accepted continuation.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 pub struct ContinuationProbability {
+    /// Continuation tokens appended after the case prefix.
     pub tokens: Vec<usize>,
+    /// Natural-log probability of the full continuation given the prefix.
     pub log_probability: f64,
+    /// Share of this continuation inside the accepted set; sums to one across the set.
     pub conditional_on_acceptance: f64,
 }
 
+/// Enumerate the declared continuations of every case and score them against the reference.
 pub fn measure_trajectory(
     store: &Store,
     reference: &ModelRef,

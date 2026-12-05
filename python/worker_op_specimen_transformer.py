@@ -20,6 +20,9 @@ from worker_contracts import specimen_done
 from worker_protocol import schema_id
 
 _REPORT_SCHEMA = schema_id("specimen_operator_report")
+operation_description = "在统一的 Micro Transformer 虚构样本上做端到端实验：RoPE 与 KV 缓存的自回归 rollout、连续权重扰动的翻牌裕度认证、Top-k 向量 MoE 路由审计、四阶段生命周期追踪和 Zipf 尾部探针。"
+operation_when_not = "只对那个虚构的 Micro Transformer 有效，不是一般模型的探针；每个动作要各自的参数（rollout 要 prompt_tokens，hybrid_certify 还要 eps），参数不全直接报错；训练与生命周期都发生在虚构样本里，不碰真实权重。"
+
 operation_effect = "pure"
 operation_readout = False
 operation_ports = {"inputs": {}, "output": _REPORT_SCHEMA}

@@ -7,10 +7,12 @@
       "description": "Ordered writes, followed by a query and a separate terminal cue. Values/cues are ±1.",
       "properties": {
         "hint": {
+          "description": "Terminal cue read beside the key/value memory; -1 or +1, multiplied by `RetrievalCase::hint_scale`.",
           "format": "int8",
           "type": "integer"
         },
         "keys": {
+          "description": "Addresses written in presentation order; a later write to the same address supersedes the earlier one during replay.",
           "items": {
             "format": "uint32",
             "minimum": 0.0,
@@ -19,11 +21,13 @@
           "type": "array"
         },
         "query": {
+          "description": "Address probed after the writes; it must occur in `keys`, and the last write to it supplies the read value.",
           "format": "uint32",
           "minimum": 0.0,
           "type": "integer"
         },
         "values": {
+          "description": "Stored value per write, one entry for each `keys` element; every value is -1 or +1.",
           "items": {
             "format": "int8",
             "type": "integer"
@@ -40,32 +44,39 @@
       "type": "object"
     }
   },
+  "description": "Frozen parent plus the development and candidate pools a selection reads.",
   "properties": {
     "batch_examples": {
+      "description": "Number of candidates the selection must propose; at most the pool size.",
       "format": "uint",
       "minimum": 0.0,
       "type": "integer"
     },
     "candidates": {
+      "description": "Ordered candidate pool the selection draws from.",
       "items": {
         "$ref": "#/definitions/Prompt"
       },
       "type": "array"
     },
     "development": {
+      "description": "Development prompts scored once to identify which kinds of miss to cover.",
       "items": {
         "$ref": "#/definitions/Prompt"
       },
       "type": "array"
     },
     "hint_scale": {
+      "description": "Cue multiplier used when scoring development and candidate prompts.",
       "format": "double",
       "type": "number"
     },
     "parent_state_id": {
+      "description": "State identity of that parent; must equal the digest of `parent_weights` and `hint_scale`.",
       "type": "string"
     },
     "parent_weights": {
+      "description": "The frozen parent's two gains, in the order matching value then scaled cue.",
       "items": {
         "format": "double",
         "type": "number"
@@ -75,9 +86,11 @@
       "type": "array"
     },
     "provenance": {
+      "description": "Free-form provenance of the probe; must be non-empty.",
       "type": "string"
     },
     "schema": {
+      "description": "Request schema; the proposal only accepts `SCHEMA_PROBE_REQUEST`.",
       "type": "string"
     }
   },

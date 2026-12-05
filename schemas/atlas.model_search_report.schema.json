@@ -2,46 +2,58 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "definitions": {
     "AppliedEdit": {
+      "description": "Receipt of the update actually written for one edit request.",
       "properties": {
         "after": {
+          "description": "Digest of the stored tensor bytes after the edit.",
           "type": "string"
         },
         "before": {
+          "description": "Digest of the stored tensor bytes before the edit.",
           "type": "string"
         },
         "delta_frobenius": {
+          "description": "Frobenius norm of the applied update, computed from the decoded before and after values.",
           "format": "double",
           "type": "number"
         },
         "drift_tolerance": {
+          "description": "Tolerance the measured drift was compared against.",
           "format": "double",
           "type": "number"
         },
         "dtype": {
+          "description": "Storage dtype of the written tensor.",
           "type": "string"
         },
         "input_measurement": {
+          "description": "Digest of the measured input rows used for drift checks; absent when none were supplied.",
           "type": [
             "string",
             "null"
           ]
         },
         "program": {
+          "description": "Content digest of the stored edit program that produced this update.",
           "type": "string"
         },
         "projected_within_tolerance": {
+          "description": "Whether the projected update satisfied the declared drift bound before it was written.",
           "type": "boolean"
         },
         "protected_rows": {
+          "description": "Per-constraint drift measurements over the protected input rows.",
           "items": {
             "$ref": "#/definitions/MeasuredDrift"
           },
           "type": "array"
         },
         "target": {
+          "description": "Tensor key the receipt refers to.",
           "type": "string"
         },
         "within_tolerance": {
+          "description": "Whether the drift measured on the stored bytes stays within the tolerance.",
           "type": "boolean"
         }
       },
@@ -63,6 +75,7 @@
       "description": "Outcome of one arm: either receipt + fitness, or the failure as data.",
       "properties": {
         "arm": {
+          "description": "Arm id this outcome belongs to.",
           "type": "string"
         },
         "edit": {
@@ -73,9 +86,11 @@
             {
               "type": "null"
             }
-          ]
+          ],
+          "description": "Applied-edit receipt of the derived candidate; absent when derivation failed."
         },
         "error": {
+          "description": "Failure text carried as data; absent on success.",
           "type": [
             "string",
             "null"
@@ -89,7 +104,8 @@
             {
               "type": "null"
             }
-          ]
+          ],
+          "description": "Fitness trajectory measured against the seed; absent when derivation or measurement failed."
         }
       },
       "required": [
@@ -98,6 +114,7 @@
       "type": "object"
     },
     "CaseProbability": {
+      "description": "Observed probabilities of one case, optionally beside its baseline.",
       "properties": {
         "baseline": {
           "anyOf": [
@@ -107,13 +124,24 @@
             {
               "type": "null"
             }
-          ]
+          ],
+          "description": "Probabilities measured on the baseline; present only when a baseline was supplied."
         },
         "case": {
-          "$ref": "#/definitions/TrajectoryCase"
+          "allOf": [
+            {
+              "$ref": "#/definitions/TrajectoryCase"
+            }
+          ],
+          "description": "The case as declared in the request."
         },
         "observed": {
-          "$ref": "#/definitions/TrajectoryProbability"
+          "allOf": [
+            {
+              "$ref": "#/definitions/TrajectoryProbability"
+            }
+          ],
+          "description": "Probabilities measured on the target model."
         }
       },
       "required": [
@@ -123,16 +151,20 @@
       "type": "object"
     },
     "ContinuationProbability": {
+      "description": "Probability of one accepted continuation.",
       "properties": {
         "conditional_on_acceptance": {
+          "description": "Share of this continuation inside the accepted set; sums to one across the set.",
           "format": "double",
           "type": "number"
         },
         "log_probability": {
+          "description": "Natural-log probability of the full continuation given the prefix.",
           "format": "double",
           "type": "number"
         },
         "tokens": {
+          "description": "Continuation tokens appended after the case prefix.",
           "items": {
             "format": "uint",
             "minimum": 0.0,
@@ -149,8 +181,10 @@
       "type": "object"
     },
     "MeasuredDrift": {
+      "description": "Measured drift of one protected constraint under one edit.",
       "properties": {
         "constraint": {
+          "description": "Constraint identity the measurement belongs to, copied from the request.",
           "type": "string"
         },
         "value": {
@@ -169,17 +203,34 @@
       "type": "object"
     },
     "ModelEditResult": {
+      "description": "Receipt binding the child version to its parent and to the update that produced it.",
       "properties": {
         "edit": {
-          "$ref": "#/definitions/AppliedEdit"
+          "allOf": [
+            {
+              "$ref": "#/definitions/AppliedEdit"
+            }
+          ],
+          "description": "The applied update receipt, with the before and after digests of the target tensor."
         },
         "model": {
-          "$ref": "#/definitions/ModelRef"
+          "allOf": [
+            {
+              "$ref": "#/definitions/ModelRef"
+            }
+          ],
+          "description": "Child version produced by the edit."
         },
         "parent": {
-          "$ref": "#/definitions/ModelRef"
+          "allOf": [
+            {
+              "$ref": "#/definitions/ModelRef"
+            }
+          ],
+          "description": "Version the edit was applied to."
         },
         "schema": {
+          "description": "Contract identifier; the edit result schema.",
           "type": "string"
         },
         "target": {
@@ -201,12 +252,14 @@
       "type": "object"
     },
     "ModelRef": {
+      "description": "Content-addressed pointer to one stored model manifest.",
       "properties": {
         "digest": {
           "description": "Digest of the model manifest in the task's content-addressed store.",
           "type": "string"
         },
         "schema": {
+          "description": "Contract identifier; a reference resolves only when this carries the model reference schema.",
           "type": "string"
         }
       },
@@ -217,6 +270,7 @@
       "type": "object"
     },
     "ModelTensorRef": {
+      "description": "Address of one tensor inside a specific stored model version.",
       "properties": {
         "model": {
           "allOf": [
@@ -247,8 +301,10 @@
       "type": "object"
     },
     "SearchProvenance": {
+      "description": "Where the search started and what it cost in seed forward passes.",
       "properties": {
         "backend": {
+          "description": "Backend identifier of the seed.",
           "type": "string"
         },
         "baseline_forward_passes": {
@@ -261,7 +317,12 @@
           ]
         },
         "seed": {
-          "$ref": "#/definitions/ModelRef"
+          "allOf": [
+            {
+              "$ref": "#/definitions/ModelRef"
+            }
+          ],
+          "description": "Seed version every arm derives from."
         }
       },
       "required": [
@@ -331,6 +392,7 @@
       "type": "object"
     },
     "TrajectoryCase": {
+      "description": "One prefix together with the accepted continuations to score.",
       "properties": {
         "accepted": {
           "description": "Accepted continuations constitute a prefix-free set. Repetitions count once.",
@@ -345,9 +407,11 @@
           "type": "array"
         },
         "id": {
+          "description": "Case identifier; repeated in diagnostics and report correlation.",
           "type": "string"
         },
         "prefix": {
+          "description": "Context tokens prepended before every accepted continuation.",
           "items": {
             "format": "uint",
             "minimum": 0.0,
@@ -364,9 +428,15 @@
       "type": "object"
     },
     "TrajectoryMeasurement": {
+      "description": "Measured continuation masses for one model, optionally beside a baseline.",
       "properties": {
         "provenance": {
-          "$ref": "#/definitions/TrajectoryProvenance"
+          "allOf": [
+            {
+              "$ref": "#/definitions/TrajectoryProvenance"
+            }
+          ],
+          "description": "Which model ran and what each side cost in forward passes."
         },
         "reference": {
           "anyOf": [
@@ -376,15 +446,19 @@
             {
               "type": "null"
             }
-          ]
+          ],
+          "description": "Baseline model that the `baseline` probabilities refer to; absent when none was supplied."
         },
         "schema": {
+          "description": "Schema identifier of the measurement.",
           "type": "string"
         },
         "uncertainty": {
+          "description": "Stated measurement limitation of this backend.",
           "type": "string"
         },
         "value": {
+          "description": "One entry per requested case, in request order.",
           "items": {
             "$ref": "#/definitions/CaseProbability"
           },
@@ -400,12 +474,15 @@
       "type": "object"
     },
     "TrajectoryProbability": {
+      "description": "Mass of the accepted set and each continuation's share of it.",
       "properties": {
         "accepted_mass": {
+          "description": "Sum of the continuation probabilities; may underflow for long continuations.",
           "format": "double",
           "type": "number"
         },
         "continuations": {
+          "description": "One entry per accepted continuation, in sorted deduplicated order.",
           "items": {
             "$ref": "#/definitions/ContinuationProbability"
           },
@@ -427,11 +504,14 @@
       "type": "object"
     },
     "TrajectoryProvenance": {
+      "description": "Model identity plus forward-pass counts of a trajectory measurement.",
       "properties": {
         "backend": {
+          "description": "Backend identifier of that version.",
           "type": "string"
         },
         "baseline_forward_passes": {
+          "description": "Forward passes spent on the baseline during this measurement; absent when no baseline was supplied.",
           "format": "uint",
           "minimum": 0.0,
           "type": [
@@ -440,12 +520,18 @@
           ]
         },
         "forward_passes": {
+          "description": "Decoder forward passes spent on the measured model; one per distinct prefix.",
           "format": "uint",
           "minimum": 0.0,
           "type": "integer"
         },
         "model": {
-          "$ref": "#/definitions/ModelRef"
+          "allOf": [
+            {
+              "$ref": "#/definitions/ModelRef"
+            }
+          ],
+          "description": "Reference to the measured model version."
         }
       },
       "required": [
@@ -459,9 +545,15 @@
       "type": "string"
     }
   },
+  "description": "Data-only report of one search round; adoption stays with the caller.",
   "properties": {
     "provenance": {
-      "$ref": "#/definitions/SearchProvenance"
+      "allOf": [
+        {
+          "$ref": "#/definitions/SearchProvenance"
+        }
+      ],
+      "description": "Seed identity and the aggregated seed forward-pass count."
     },
     "reference": {
       "allOf": [
@@ -472,6 +564,7 @@
       "description": "The seed version every trajectory is referenced against."
     },
     "schema": {
+      "description": "Schema identifier of the report; fixed to `SCHEMA_MODEL_SEARCH_REPORT`.",
       "type": "string"
     },
     "uncertainty": {

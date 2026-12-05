@@ -8,12 +8,14 @@ mod doctor;
 mod graph;
 mod inventory;
 mod run;
+pub(crate) mod scope;
 mod surface;
 pub(crate) mod worker_inventory;
 
 use crate::{Args, Fault};
 use atlas_assembly::Catalog;
 use atlas_capability::{CapabilityPlan, OperationSpec};
+pub(crate) use doctor::capability_checks;
 use doctor::doctor_capabilities;
 use graph::{
     build_graph, load_backends, normalize_schema_id, operation_schemas,
@@ -28,13 +30,21 @@ use surface::{
     collect_receipts_capabilities, crystallize_capabilities,
 };
 
+/// Port schemas that carry no registry contract **by design**.
+///
+/// `application/json` names a media type: the native and worker subprocess bridges carry a raw
+/// JSON envelope, so the port names its media type instead of a typed contract. The list is
+/// declared here once and read by both surfaces that judge port coverage, so the audit report and
+/// the doctor cannot disagree about the same catalog.
+pub(crate) const PORT_SCHEMA_EXCEPTIONS: &[&str] = &["application/json"];
+
 const USAGE: &str = "\
 atlas capability —— 能力图：由组件目录、契约注册表和检查规则推导
 
 用法：
   atlas capability graph [--backends <目录>] [--json] [--out <文件>]
         列出已登记的组件、数据类型、操作和检查规则，以及它们之间的连接。
-  atlas capability inventory [--kind <类别>] [--query <搜索词>] [--data <数据路径>] [--backends <目录>] [--out <文件>]
+  atlas capability inventory [--kind <类别>] [--query <搜索词>] [--data <数据路径>] [--backends <目录>] [--adapters <文件>] [--out <文件>]
         从原生组件、Worker、公式、后端和本地数据目录发现能力；按类别或关键字查找。
   atlas capability artifacts <研究目录> [--work <根>] [--task <id>] [--file <相对路径>] [--schema <类型>] [--members] [--json]
         查找已有研究中的类型化值、成功步骤与 SHA-256 引用。按需检查内层数据，可从 derive.archives 继续计算。
@@ -81,15 +91,20 @@ atlas capability —— 能力图：由组件目录、契约注册表和检查�
         无法覆盖全部目标时列出仍可比较的方案。贪心求解时报告近似界 H(max_cover)。
   atlas capability audit [--json] [--out <audit.json>]
         统计当前目录的直接生产/消费连接、外部输入与终端输出，指出连通与孤立
-  atlas capability doctor [--json] [--out <doctor.json>]
-        自检 catalog / registry / 端口覆盖 / plan / shared-plan run / 规则挂载，不调用模型或后端
+  atlas capability doctor [--json] [--probe] [--out <doctor.json>]
+        自检 catalog / registry / 端口覆盖 / plan / shared-plan run / 规则挂载，不调用模型或后端；
+        目录计数默认只报 native 目录，worker.* 不探测（口径见 catalog_scope 的 covers / excludes / reason）；
+        --probe 现场把 worker.* 挂到目录克隆上测一次，报 manifest 全量 = native + worker.*
 ";
 
 pub fn run(argv: &[String]) -> Result<(), Fault> {
     if crate::args::print_help(USAGE, argv) {
         return Ok(());
     }
-    let args = Args::parse(argv, &["json", "no-plans", "summary", "all", "members", "frames", "verify"])?;
+    let args = Args::parse(
+        argv,
+        &["json", "no-plans", "summary", "all", "members", "frames", "verify", "probe"],
+    )?;
     match args.positional.first().map(String::as_str) {
         Some("graph") => {
             let (catalog, _) = crate::catalog::discover()?;
@@ -452,9 +467,16 @@ fn audit_capabilities(args: &Args) -> Result<(), Fault> {
             ports.insert(input.schema.clone());
         }
     }
+    let excepted: Vec<String> = ports
+        .iter()
+        .filter(|schema| PORT_SCHEMA_EXCEPTIONS.contains(&schema.as_str()))
+        .cloned()
+        .collect();
     let unregistered: Vec<String> = ports
         .iter()
-        .filter(|schema| !known.contains(schema.as_str()))
+        .filter(|schema| {
+            !known.contains(schema.as_str()) && !PORT_SCHEMA_EXCEPTIONS.contains(&schema.as_str())
+        })
         .cloned()
         .collect();
     report.meta.insert("port_schemas".into(), json!(ports.len()));
@@ -464,6 +486,7 @@ fn audit_capabilities(args: &Args) -> Result<(), Fault> {
     report
         .meta
         .insert("unregistered_port_schemas".into(), json!(unregistered));
+    report.meta.insert("excepted_port_schemas".into(), json!(excepted));
     report.meta.insert(
         "unregistered_note".into(),
         json!("unregistered port schemas have no registry contract; register one or document the exception"),

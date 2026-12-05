@@ -24,14 +24,14 @@
   "description": "Morris 基本效应（产物 `atlas.morris_screening/1`）。",
   "properties": {
     "mu_star": {
-      "description": "`μ* = mean|EE_i|`。",
+      "description": "`μ* = mean|EE_i|`（经公式行 `morris_mu_star`）。",
       "items": {
         "$ref": "#/definitions/SobolEntry"
       },
       "type": "array"
     },
     "provenance": {
-      "description": "输入来源与级别。"
+      "description": "输入来源与级别（含 `formula_bindings` / `formula_eval`）。"
     },
     "reason": {
       "description": "非 ready 时必填。",
@@ -48,7 +48,7 @@
       "type": "string"
     },
     "sigma": {
-      "description": "`σ = std(EE_i)`（总体标准差）。",
+      "description": "`σ = std(EE_i)`（总体标准差，经公式行 `morris_sigma`）。",
       "items": {
         "$ref": "#/definitions/SobolEntry"
       },

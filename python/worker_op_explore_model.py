@@ -1,7 +1,13 @@
 """Native Agent entry for model-led experiments on available model surfaces."""
 
+operation_description = "面向陌生模型的原生 Agent 入口：在可用模型面上自主安排实验。"
+operation_when_not = "模型不可读或没有可用执行面时不要用；改用 open_compute 声明提供者。"
+
 operation_effect = "write"  # Specimen and memory destinations are supplied by the caller.
 operation_required = ["model"]
+operation_goals = [
+   "在可用模型面上跑模型主导的实验", "模型探索与递归研究", "run model led experiments on available model surfaces",
+   "recursive model exploration report", "模型主导实验探索"]
 operation_port_gap = "The returned report depends on which executable, weight-only or opaque surface can be reached."
 
 

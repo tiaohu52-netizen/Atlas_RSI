@@ -12,7 +12,9 @@ use super::hash;
 /// Full-information development evidence for one (target, theory) pair. No answers are cached.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct TheoryRecord {
+    /// Development hits accumulated for this theory on its target.
     pub hits: u64,
+    /// Development misses accumulated for this theory on its target.
     pub misses: u64,
     /// Last receipt incorporated. Earlier receipts remain in the arm's ordered development log.
     pub last_dev_receipt: String,
@@ -23,14 +25,18 @@ pub struct TheoryRecord {
 /// declared hypothesis order. Names are opaque evidence keys, never interpreted as answers.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct InstrumentPolicy {
+    /// Target to theory to vote record; unseen pairs carry the neutral prior.
     pub by_target: BTreeMap<String, BTreeMap<String, TheoryRecord>>,
 }
 
+/// One instrument decision for a question.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 pub struct Selection {
     /// None means there was no hypothesis; a selected theory may itself explicitly abstain.
     pub theory: Option<String>,
+    /// Answer sent to judgment; abstention when no theory was selected.
     pub answer: Answer,
+    /// Development receipt of the covering counterexample, when the selected record has one.
     pub matched_dev_receipt: Option<String>,
 }
 
@@ -89,12 +95,16 @@ impl InstrumentPolicy {
 /// Otherwise use the first candidate in the preregistered window. No oracle pre-scoring.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct ConstructorPolicy {
+    /// Retained solvable miss; absence means the first candidate is taken.
     pub counterexample: Option<Counterexample>,
 }
 
+/// The last solvable development miss the constructor remembers.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct Counterexample {
+    /// Target of the missed challenge.
     pub target: String,
+    /// Development receipt that recorded the miss.
     pub dev_receipt: String,
 }
 
@@ -117,9 +127,12 @@ impl ConstructorPolicy {
     }
 }
 
+/// Content-addressed identities of one policy checkpoint's components.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct PolicyIds {
+    /// Digest of the constructor policy.
     pub constructor: String,
+    /// Digest of the instrument policy.
     pub instrument: String,
 }
 
@@ -127,7 +140,9 @@ pub struct PolicyIds {
 /// it was worse or unchanged; final evaluation never picks the best epoch after the fact.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct Checkpoint {
+    /// Constructor component state.
     pub constructor: ConstructorPolicy,
+    /// Instrument component state.
     pub instrument: InstrumentPolicy,
 }
 

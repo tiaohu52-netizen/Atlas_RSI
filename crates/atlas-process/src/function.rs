@@ -156,17 +156,13 @@ fn excluded(results: &[UnitResult]) -> Vec<String> {
 }
 
 fn shared_direction(group: &[&UnitResult]) -> Option<String> {
-    let mut directions = group.iter().map(|result| {
-        direction(
-            result
-                .response
-                .as_ref()
-                .map(|response| response.value)
-                .unwrap_or(0.0),
-        )
-    });
-    let first = directions.next()?;
-    if directions.all(|value| value == first) {
+    let mut directions = Vec::with_capacity(group.len());
+    for result in group {
+        let response = result.response.as_ref()?;
+        directions.push(direction(response.value));
+    }
+    let first = *directions.first()?;
+    if directions.iter().all(|value| *value == first) {
         Some(first.to_string())
     } else {
         None
@@ -185,19 +181,16 @@ fn shared_domain(group: &[&UnitResult]) -> Option<String> {
     }
 }
 
-fn group_by_direction<'a>(results: &[&'a UnitResult]) -> Vec<(String, Vec<&'a UnitResult>)> {
+fn group_by_direction<'a>(
+    results: &[&'a UnitResult],
+) -> Option<Vec<(String, Vec<&'a UnitResult>)>> {
     let mut groups: BTreeMap<String, Vec<&UnitResult>> = BTreeMap::new();
     for result in results {
-        let sign = direction(
-            result
-                .response
-                .as_ref()
-                .map(|response| response.value)
-                .unwrap_or(0.0),
-        );
+        let response = result.response.as_ref()?;
+        let sign = direction(response.value);
         groups.entry(sign.to_string()).or_default().push(result);
     }
-    groups.into_iter().collect()
+    Some(groups.into_iter().collect())
 }
 
 fn group_by_domain<'a>(results: &[&'a UnitResult]) -> Vec<(String, Vec<&'a UnitResult>)> {
@@ -349,7 +342,15 @@ pub fn function_candidates(request: &FunctionCandidatesRequest) -> FunctionCandi
         return result;
     }
     let groups: Vec<(String, Vec<&UnitResult>)> = match request.grouping.by.as_str() {
-        "response_direction" => group_by_direction(&usable),
+        "response_direction" => match group_by_direction(&usable) {
+            Some(groups) => groups,
+            None => {
+                result.status = "undetermined".into();
+                result.reason =
+                    Some("response_direction 分组缺 response 读数；不能把未测响应当成 0".into());
+                return result;
+            }
+        },
         "input_domain" => group_by_domain(&usable),
         "region_overlap" => group_by_region(&usable),
         other => {

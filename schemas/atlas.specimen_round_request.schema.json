@@ -3,8 +3,10 @@
   "additionalProperties": false,
   "definitions": {
     "Caliber": {
+      "description": "Thresholds that decide acquisition, retention and counterexample status for this round.",
       "properties": {
         "counterexample_weight": {
+          "description": "Layout weight added when a certified counterexample is measured.",
           "format": "double",
           "type": "number"
         },
@@ -14,14 +16,17 @@
           "type": "number"
         },
         "minimum_old_parent_mass": {
+          "description": "Smallest parent old-task mass that counts as acquired; must lie in the half-open interval (0, 1].",
           "format": "double",
           "type": "number"
         },
         "retention_band_nats": {
+          "description": "Allowed old-task loss increase, in nats, before retention counts as broken.",
           "format": "double",
           "type": "number"
         },
         "retention_cost": {
+          "description": "Cost charged per nat of old-task loss measured beyond the retention band.",
           "format": "double",
           "type": "number"
         }
@@ -36,11 +41,14 @@
       "type": "object"
     },
     "Candidate": {
+      "description": "One candidate branch of a forecast window, with the layout it belongs to.",
       "properties": {
         "id": {
+          "description": "Candidate identity, unique across both windows of one request.",
           "type": "string"
         },
         "layout": {
+          "description": "Layout group the candidate is drawn from; must be a declared layout weight key.",
           "type": "string"
         },
         "scores": {
@@ -60,12 +68,14 @@
       "type": "object"
     },
     "Policy": {
+      "description": "Strategy utility and layout distribution carried from one round into the next.",
       "properties": {
         "instrument_utility": {
           "additionalProperties": {
             "format": "double",
             "type": "number"
           },
+          "description": "Accumulated utility per strategy id; the keys must equal the strategy ids of the request.",
           "type": "object"
         },
         "layout_weights": {
@@ -73,6 +83,7 @@
             "format": "double",
             "type": "number"
           },
+          "description": "Nonnegative weight per candidate layout; at least one weight is positive.",
           "type": "object"
         }
       },
@@ -83,22 +94,32 @@
       "type": "object"
     },
     "RoundFrame": {
+      "description": "Study, lineage, checkpoint and index that identify the round this request opens.",
       "properties": {
         "checkpoint": {
+          "description": "Checkpoint the round starts from.",
           "type": "string"
         },
         "lineage": {
+          "description": "Lineage name; consecutive rounds of one lineage must consume the previous round's measured child checkpoint.",
           "type": "string"
         },
         "round": {
+          "description": "One-based round index within the study; zero is rejected.",
           "format": "uint64",
           "minimum": 0.0,
           "type": "integer"
         },
         "stage": {
-          "$ref": "#/definitions/Stage"
+          "allOf": [
+            {
+              "$ref": "#/definitions/Stage"
+            }
+          ],
+          "description": "Lifecycle stage, which decides whether prior feedback is required."
         },
         "study": {
+          "description": "Study name; nonempty and shared by every round of the study.",
           "type": "string"
         }
       },
@@ -112,19 +133,33 @@
       "type": "object"
     },
     "Stage": {
-      "enum": [
-        "development",
-        "frozen"
-      ],
-      "type": "string"
+      "description": "Lifecycle stage of a round; it fixes whether a measured child must be carried forward.",
+      "oneOf": [
+        {
+          "description": "A round inside the development lineage; from the second round on it must carry the previous measured feedback.",
+          "enum": [
+            "development"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "A round outside the development lineage; it opens without prior feedback.",
+          "enum": [
+            "frozen"
+          ],
+          "type": "string"
+        }
+      ]
     },
     "Strategy": {
       "description": "A missing score name selects the first candidate in the declared order.",
       "properties": {
         "id": {
+          "description": "Strategy name, unique within the request and matched against the policy utilities.",
           "type": "string"
         },
         "score": {
+          "description": "Estimate name the strategy ranks candidates by; absent selects the first candidate in declared order.",
           "type": [
             "string",
             "null"
@@ -137,13 +172,16 @@
       "type": "object"
     },
     "Window": {
+      "description": "Candidate pool together with the budget the caller grants it.",
       "properties": {
         "budget": {
+          "description": "Largest number of candidates this window may hold.",
           "format": "uint",
           "minimum": 0.0,
           "type": "integer"
         },
         "candidates": {
+          "description": "Ordered candidate branches; declared order breaks ties and sizes the window.",
           "items": {
             "$ref": "#/definitions/Candidate"
           },
@@ -157,29 +195,57 @@
       "type": "object"
     }
   },
+  "description": "Forecast-only input of one round: the windows, the policy and the caliber it is scored with.",
   "properties": {
     "caliber": {
-      "$ref": "#/definitions/Caliber"
+      "allOf": [
+        {
+          "$ref": "#/definitions/Caliber"
+        }
+      ],
+      "description": "Thresholds this round is scored against."
     },
     "calibration": {
-      "$ref": "#/definitions/Window"
+      "allOf": [
+        {
+          "$ref": "#/definitions/Window"
+        }
+      ],
+      "description": "Calibration window the per-strategy probes are selected from."
     },
     "challenge_score": {
+      "description": "Estimate name used to select the challenge candidate; absent selects the first challenge in declared order.",
       "type": [
         "string",
         "null"
       ]
     },
     "challenges": {
-      "$ref": "#/definitions/Window"
+      "allOf": [
+        {
+          "$ref": "#/definitions/Window"
+        }
+      ],
+      "description": "Challenge window the held-out challenge candidate is selected from."
     },
     "frame": {
-      "$ref": "#/definitions/RoundFrame"
+      "allOf": [
+        {
+          "$ref": "#/definitions/RoundFrame"
+        }
+      ],
+      "description": "Study, lineage, checkpoint and index the request opens."
     },
     "policy": {
-      "$ref": "#/definitions/Policy"
+      "allOf": [
+        {
+          "$ref": "#/definitions/Policy"
+        }
+      ],
+      "description": "Strategy utility and layout distribution applied to this window."
     },
     "prior_feedback": {
+      "description": "Digest of the previous round feedback; required exactly for development rounds after the first.",
       "type": [
         "string",
         "null"
@@ -190,6 +256,7 @@
       "type": "string"
     },
     "schema": {
+      "description": "Schema id this request is written under; equals SCHEMA_ROUND_REQUEST.",
       "type": "string"
     },
     "strategies": {

@@ -61,6 +61,9 @@ pub enum GateError {
     /// 理想轨迹不可消费：自检、绑定或与理想模型不一致。
     #[error("理想轨迹不可消费：{0}")]
     IdealTraj(String),
+    /// 缺测：输入里没有判定需要的读数。
+    #[error("缺测：{0}")]
+    Missing(String),
 }
 
 /// 筛选输入。
@@ -179,7 +182,7 @@ pub fn screen(input: ScreenInput<'_>) -> Result<TrainingPlan, GateError> {
         input.ideal_traj,
         &input.objective,
         &needs,
-    );
+    )?;
     let projection = input
         .projection
         .map(|solution| {

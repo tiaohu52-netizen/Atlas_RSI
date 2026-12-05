@@ -1,0 +1,81 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "definitions": {
+    "EvidenceRef": {
+      "additionalProperties": false,
+      "description": "Source identity for one supplied measurement.",
+      "properties": {
+        "digest": {
+          "description": "Optional content digest supplied by the producer.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source": {
+          "description": "Caller-visible source name or URI.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source"
+      ],
+      "type": "object"
+    },
+    "MeasuredInput_for_double": {
+      "additionalProperties": false,
+      "description": "A measured value, an explicit gap, or a named backend requirement.",
+      "properties": {
+        "backend": {
+          "description": "Backend expected to supply the value when it is absent.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/EvidenceRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Measurement provenance."
+        },
+        "value": {
+          "description": "Supplied measurement.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    }
+  },
+  "description": "One measured direction alignment.",
+  "properties": {
+    "id": {
+      "description": "Stable chapter or group identity.",
+      "type": "string"
+    },
+    "value": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/MeasuredInput_for_double"
+        }
+      ],
+      "description": "Measured alignment."
+    }
+  },
+  "required": [
+    "id",
+    "value"
+  ],
+  "title": "DirectionRankInput",
+  "type": "object"
+}

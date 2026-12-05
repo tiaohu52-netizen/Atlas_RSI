@@ -106,7 +106,8 @@ use super::*;
             bounds: None,
             recurrence_form: "gd".into(),
             eta: Some(0.5),
-            beta: None,
+            // 纯 GD 没有动量：β 按声明的 0.0 显式给出，不折叠到 0.0。
+            beta: Some(0.0),
             adam: None,
             linearization_valid: Some(true),
         };

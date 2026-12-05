@@ -279,6 +279,7 @@ atlas backend list --json
 | 换模型格式，或需要新的权重、激活、编辑接口 | 用 `atlas.model_adapters` 发布 `ModelAdapter`，在目标解释器中安装包。 |
 | 给已有量或执行路径接外部算子、推理服务或专用硬件 | 使用 `atlas.backend/1` 注册执行后端，按 quantity、pathway、unit 和输入选择器声明支持范围。 |
 | 新增研究操作或循环算子 | 在同一解释器中经 `atlas.worker_ops` 或 `atlas.loop_operators` 扩展。 |
+| 新增非线性、非结构性或结构性计算 provider | 经 `atlas.compute_providers` 发布统一 manifest，并用 `open_compute` Worker 操作解析和调用。 |
 
 入口点与自定义操作示例见[自定义研究](../PROTOCOL.md#自定义研究)。`ModelAdapter` 接口位于源码的 `atlas_runtime/adapters/base.py`，发行版可在 `runtime/atlas_runtime/adapters/base.py` 查看。
 

@@ -26,14 +26,26 @@
 
 #![forbid(unsafe_code)]
 #![warn(missing_docs)]
+mod container_index;
+mod structure_model;
+mod structure_rules;
 
 use std::collections::{BTreeMap, BTreeSet};
-use std::sync::OnceLock;
 
 use regex::Regex;
-use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
+pub use container_index::{read_gguf_index, read_gguf_tensor_types, read_safetensors_index, read_sharded_safetensors};
+pub use structure_model::{
+    LayerContext, MergeRule, NamePattern, Predicate, RuleSet, StructureBlock, StructureLayer,
+    WeightIndex, WeightStructure,
+};
+pub use structure_rules::{rule_set, rules_json, SCHEMA_WEIGHT_STRUCTURE_RULES};
+
+// 私有头解析器：crate 内的 safetensors 读取器按 `crate::read_safetensors_header` 取用。
+pub(crate) use container_index::read_safetensors_header;
+
+use structure_rules::rules;
 pub mod schema;
 
 pub use merge_spectrum_select::MergeSpectrumSelect;
@@ -57,7 +69,11 @@ pub use edit::{
     WeightEditDrift, WeightEditProgram, WeightEditRequest, WeightEditResult,
 };
 
-pub use spectrum::{analyze_spectrum, SpectralMetric, SpectralRequest, SpectralResult};
+pub use spectrum::{
+    analyze_spectrum, evaluate_spectrum, formula_bindings, SpectralMetric, SpectralRequest,
+    SpectralResult,
+
+};
 pub use quantization::{analyze_quantized_codes, QuantizationError, QuantizationRequest, QuantizationResult, RoundingMode};
 pub use pruning::{analyze_pruning, PruningCandidate, PruningError, PruningMetric, PruningRequest, PruningResult, PruningScope, PruningScore};
 pub use budget::{analyze_tensor_budget, BudgetError, BudgetRequest, BudgetResult, BudgetTensor, PairingRule, RouteHistogram};
@@ -67,226 +83,6 @@ pub use discovery::{
     discover_weight_structure, AxisCardinalityMatch, MatrixCompatibility, NumericCoordinateAxis,
     NumericSlotBundle, RepeatedGroup, ScalePair, ShapeCohort, WeightDiscovery,
 };
-
-/// 数据文件的 schema 标识（数据自描述）。
-pub const SCHEMA_WEIGHT_STRUCTURE_RULES: &str = "atlas.weight_structure_rules/1";
-
-/// 规则数据：嵌进二进制的那一份（与 `data/weight_structure_rules.json` 逐字节一致，
-/// 一致性由测试守住——不存在第二份定义）。
-const RULES_JSON: &str = include_str!("../data/weight_structure_rules.json");
-
-// ---------------------------------------------------------------------------
-// 数据类型
-// ---------------------------------------------------------------------------
-
-/// 输入：容器索引（`atlas.weight_index/1`）。
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-pub struct WeightIndex {
-    /// 固定为 [`crate::schema::SCHEMA_WEIGHT_INDEX`]。
-    pub schema: String,
-    /// 工件来源（路径 / 目录）。
-    #[serde(default)]
-    pub origin: String,
-    /// 容器类型：`gguf` / `safetensors`（只影响词表形状回退时取哪个维度）。
-    #[serde(default)]
-    pub kind: String,
-    /// 扁平元数据（GGUF KV / safetensors 的 `__metadata__`）。
-    #[serde(default)]
-    pub metadata: BTreeMap<String, Value>,
-    /// 张量名 → 形状（ggml ne 维度或 HF [out, in] 维度，原样）。
-    #[serde(default)]
-    pub tensors: BTreeMap<String, Vec<i64>>,
-}
-
-/// 输出：结构声明（`atlas.weight_structure/1`）。
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-pub struct WeightStructure {
-    /// 固定为 [`crate::schema::SCHEMA_WEIGHT_STRUCTURE`]。
-    pub schema: String,
-    /// 来源（原样回传）。
-    pub origin: String,
-    /// 容器类型（原样回传）。
-    pub kind: String,
-    /// 架构名（元数据 `general.architecture` / `architecture`，缺 = `?`）。
-    pub architecture: String,
-    /// 层数（最大层号 + 1；无层 = 0）。
-    pub n_layers: usize,
-    /// 参数量（**全部**张量，含未认领的）。
-    pub n_params: i64,
-    /// 宽度（元数据优先，否则形状推断）。
-    pub width: i64,
-    /// 注意力头数（元数据；缺 = 0）。
-    pub heads: i64,
-    /// KV 头数（元数据；缺 = 0）。
-    pub kv_heads: i64,
-    /// 上下文长度（元数据；缺 = 0）。
-    pub context_length: i64,
-    /// 词表大小（元数据优先，否则从 embedding/head 张量形状推）。
-    pub vocab_size: i64,
-    /// 是否 MoE（有编号专家块或元数据自报专家数）。
-    pub is_moe: bool,
-    /// 专家数（编号专家块的最大值优先，否则元数据）。
-    pub n_experts: i64,
-    /// 层类型分布：角色组合 → 层数。
-    pub layer_kinds: BTreeMap<String, i64>,
-    /// 逐层结构（按层号升序）。
-    pub layers: Vec<StructureLayer>,
-    /// 根级块（embed/lm_head/norm 等无层号张量按角色聚合）。
-    pub root_blocks: BTreeMap<String, i64>,
-    /// 未认领张量名（截断到 64 条，与 Python 一致）。
-    pub unmapped: Vec<String>,
-    /// 未认领张量总数。
-    pub n_unmapped: usize,
-    /// 标量元数据回片（前 60 条，与 Python 一致）。
-    pub meta: BTreeMap<String, Value>,
-}
-
-/// 一层：块集合 + 归并参数。
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-pub struct StructureLayer {
-    /// 层号。
-    pub index: i64,
-    /// 角色块（`moe-expert#N` 按专家号分键）。
-    pub blocks: BTreeMap<String, StructureBlock>,
-    /// 本层参数量。
-    pub params: i64,
-    /// 块数。
-    pub n_blocks: usize,
-    /// 本层出现的角色（去重排序）。
-    pub role_kinds: Vec<String>,
-}
-
-/// 一个角色块。
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-pub struct StructureBlock {
-    /// 角色。
-    pub role: String,
-    /// 参数量。
-    pub params: i64,
-    /// 张量数。
-    pub n_tensors: usize,
-    /// 张量名（归并前顺序）。
-    pub tensors: Vec<String>,
-}
-
-// ---------------------------------------------------------------------------
-// 规则数据（data/weight_structure_rules.json 的 Rust 形态）
-// ---------------------------------------------------------------------------
-
-/// 整份规则集。
-#[derive(Debug, Clone, Deserialize)]
-pub struct RuleSet {
-    /// 模式自描述 schema。
-    pub schema: String,
-    /// 有序名称模式表：先命中先赢（与 Python `_COMPILED` 同序）。
-    pub name_patterns: Vec<NamePattern>,
-    /// 有序归并规则：先命中先赢（复刻 Python 的 if-elif 链）。
-    pub merge_rules: Vec<MergeRule>,
-    /// 元数据字段 → 候选键（按序；`_meta_pick` 对每个键先试 `<arch>.<key>` 再试 `<key>`）。
-    pub field_keys: BTreeMap<String, Vec<String>>,
-    /// 家族文档表（信息性；引擎不读它做判断）。
-    pub family_docs: BTreeMap<String, Value>,
-    /// 词表回退时检查的张量名（按序）。
-    pub vocab_fallback_names: Vec<String>,
-}
-
-/// 一条名称模式。
-#[derive(Debug, Clone, Deserialize)]
-pub struct NamePattern {
-    /// 稳定 id（数据内唯一）。
-    pub id: String,
-    /// 来源表（`weights` / `weights_families`，供追溯）。
-    #[serde(default)]
-    pub source: String,
-    /// 正则（Python `re.match` 语义；模式自带 `^` 锚点）。
-    pub regex: String,
-    /// 角色候选（层内张量的最终角色由归并规则定；根级张量直接用这个）。
-    pub role: String,
-    /// 层号捕获组所在的组号；0 = 根级张量。
-    pub layer_group: usize,
-    /// 专家组号（Python 侧的死者字段，保留仅供追溯）。
-    #[serde(default)]
-    pub expert_group: usize,
-}
-
-/// 一条归并规则（数据化的 if-elif 分支）。
-#[derive(Debug, Clone, Deserialize)]
-pub struct MergeRule {
-    /// 稳定 id。
-    pub id: String,
-    /// 全部满足才命中（AND）。
-    #[serde(default)]
-    pub when: Vec<Predicate>,
-    /// 命中后的角色（与 `role_if_layer` 二选一）。
-    #[serde(default)]
-    pub role: Option<String>,
-    /// 上下文分支：层上下文谓词（如「同层有 attn_qkv 开头的 disc」）。
-    #[serde(default)]
-    pub role_if_layer: Option<LayerContext>,
-    /// 层上下文满足时的角色。
-    #[serde(default)]
-    pub then_role: Option<String>,
-    /// 层上下文不满足时的角色。
-    #[serde(default)]
-    pub else_role: Option<String>,
-    /// 专家号来源：`sub_matches:<组号>`（从本规则的 `sub_matches` 谓词捕获组取）。
-    #[serde(default)]
-    pub expert_key: Option<String>,
-    /// 为什么（对应 Python 原链的哪一条）。
-    #[serde(default)]
-    pub note: String,
-}
-
-/// 层上下文谓词（按层计算一次）。
-#[derive(Debug, Clone, Deserialize)]
-pub struct LayerContext {
-    /// 本层是否存在以该前缀开头的 disc。
-    pub layer_has_disc_starts_with: String,
-}
-
-/// 标量谓词（数据形态；`untagged` 单键结构体）。
-#[derive(Debug, Clone, Deserialize)]
-#[serde(untagged)]
-pub enum Predicate {
-    /// tail 以某前缀开头。
-    TailStartsWith { tail_starts_with: String },
-    /// tail 包含某子串。
-    TailContains { tail_contains: String },
-    /// tail 在某集合内。
-    TailIn { tail_in: Vec<String> },
-    /// disc 包含某子串。
-    DiscContains { disc_contains: String },
-    /// disc 以某后缀结尾。
-    DiscEndsWith { disc_ends_with: String },
-    /// sub 匹配某正则（可带捕获组）。
-    SubMatches { sub_matches: String },
-    /// 任一子谓词满足。
-    Any { any: Vec<Predicate> },
-    /// 子谓词不满足。
-    Not { not: Box<Predicate> },
-}
-
-/// 规则集单例（编译一次）。
-fn rules() -> &'static RuleSet {
-    static RULES: OnceLock<RuleSet> = OnceLock::new();
-    RULES.get_or_init(|| {
-        serde_json::from_str(RULES_JSON).expect("weight_structure_rules.json 必须是合法 JSON")
-    })
-}
-
-/// 导出一份规则集（供测试与工具使用）。
-pub fn rule_set() -> &'static RuleSet {
-    rules()
-}
-
-/// 数据原文（供一致性测试）。
-pub fn rules_json() -> &'static str {
-    RULES_JSON
-}
 
 // ---------------------------------------------------------------------------
 // 引擎
@@ -449,6 +245,7 @@ fn is_quantization_scale(name: &str) -> bool {
     name.ends_with("scale_inv") || name.ends_with(".scales") || name.ends_with("_scales")
 }
 
+/// 由容器索引推导权重结构：按名称规则与合并规则把每个张量归到层、角色与参数槽，并统计参数量；量化标度张量不计入参数。
 pub fn resolve_weight_structure(index: &WeightIndex) -> WeightStructure {
     let rs = rules();
     let arch = index
@@ -645,13 +442,13 @@ pub fn resolve_weight_structure(index: &WeightIndex) -> WeightStructure {
     }
     let heads = meta_pick(&index.metadata, &arch,
                           &rs.field_keys.get("heads").cloned().unwrap_or_default())
-        .map(|v| as_i64(&v)).unwrap_or(0);
+        .map(|v| as_i64(&v));
     let kv_heads = meta_pick(&index.metadata, &arch,
                              &rs.field_keys.get("kv_heads").cloned().unwrap_or_default())
-        .map(|v| as_i64(&v)).unwrap_or(0);
+        .map(|v| as_i64(&v));
     let context_length = meta_pick(&index.metadata, &arch,
                                    &rs.field_keys.get("ctx").cloned().unwrap_or_default())
-        .map(|v| as_i64(&v)).unwrap_or(0);
+        .map(|v| as_i64(&v));
 
     // 词表：元数据优先，否则按回退名扫描（gguf 取 dims[1]，否则 dims[0]）。
     let mut vocab = meta_pick(&index.metadata, &arch,
@@ -756,229 +553,6 @@ pub fn params_by_role(structure: &WeightStructure) -> BTreeMap<String, i64> {
         }
     }
     out
-}
-
-/// 读一个 safetensors 文件的**头部**（8 字节 LE 头长 + JSON），产出 `WeightIndex`：
-/// 只取张量名→形状与 `__metadata__`，**不读任何张量载荷**。
-/// 这是 Atlas 自己探测真实模型结构的能力——此前该读取在 Python 侧，Rust 只消费现成索引。
-/// 缺形状的张量按空形状处理（仍计入 n_params=0）；头部非 JSON 对象 → InvalidData。
-pub fn read_safetensors_index(path: impl AsRef<std::path::Path>) -> std::io::Result<WeightIndex> {
-    let mut file = std::fs::File::open(path.as_ref())?;
-    let value = read_safetensors_header(&mut file)?;
-    let object = value
-        .as_object()
-        .ok_or_else(|| std::io::Error::new(std::io::ErrorKind::InvalidData, "safetensors 头部不是 JSON 对象"))?;
-    let mut tensors: BTreeMap<String, Vec<i64>> = BTreeMap::new();
-    let mut metadata: BTreeMap<String, Value> = BTreeMap::new();
-    for (name, entry) in object {
-        if name == "__metadata__" {
-            if let Some(map) = entry.as_object() {
-                for (k, v) in map {
-                    metadata.insert(k.clone(), v.clone());
-                }
-            }
-            continue;
-        }
-        let shape = entry
-            .get("shape")
-            .and_then(|s| s.as_array())
-            .map(|a| a.iter().filter_map(|x| x.as_i64()).collect::<Vec<i64>>())
-            .unwrap_or_default();
-        tensors.insert(name.clone(), shape);
-    }
-    Ok(WeightIndex {
-        schema: crate::schema::SCHEMA_WEIGHT_INDEX.to_string(),
-        origin: path.as_ref().to_string_lossy().into_owned(),
-        kind: "safetensors".to_string(),
-        metadata,
-        tensors,
-    })
-}
-
-fn read_safetensors_header(file: &mut std::fs::File) -> std::io::Result<Value> {
-    use std::io::{Error, ErrorKind, Read};
-
-    let mut len_buf = [0u8; 8];
-    file.read_exact(&mut len_buf)?;
-    let header_len = u64::from_le_bytes(len_buf);
-    if header_len > file.metadata()?.len().saturating_sub(8) {
-        return Err(Error::new(ErrorKind::InvalidData, "safetensors header exceeds the file"));
-    }
-    let header_len = usize::try_from(header_len).map_err(|error| Error::new(ErrorKind::InvalidData, error))?;
-    let mut header = vec![0u8; header_len];
-    file.read_exact(&mut header)?;
-    serde_json::from_slice(&header).map_err(|error| Error::new(ErrorKind::InvalidData, error))
-}
-
-/// 读**分片**模型：传入 `model.safetensors.index.json` 或其所在目录。
-/// 解析 `weight_map`（张量名→分片文件），逐个只读分片**头部**（不读载荷），合并成完整 `WeightIndex`。
-/// 让 Atlas 对 Step-5/GLM-5 这类多分片真模型也能直接探测结构。
-pub fn read_sharded_safetensors(path: impl AsRef<std::path::Path>) -> std::io::Result<WeightIndex> {
-    let given = path.as_ref();
-    let index_path = if given.is_dir() {
-        given.join("model.safetensors.index.json")
-    } else {
-        given.to_path_buf()
-    };
-    let text = std::fs::read_to_string(&index_path)?;
-    let value: Value = serde_json::from_str(&text)
-        .map_err(|e| std::io::Error::new(std::io::ErrorKind::InvalidData, e))?;
-    let weight_map = value
-        .get("weight_map")
-        .and_then(|m| m.as_object())
-        .ok_or_else(|| std::io::Error::new(std::io::ErrorKind::InvalidData, "缺 weight_map（不是 HF 分片索引）"))?;
-    // 张量名 → 分片文件，按分片归组后每个分片只读一次头。
-    let mut by_shard: BTreeMap<String, Vec<String>> = BTreeMap::new();
-    for (name, shard) in weight_map {
-        let shard = shard.as_str().unwrap_or_default().to_string();
-        by_shard.entry(shard).or_default().push(name.clone());
-    }
-    let dir = index_path.parent().map(|p| p.to_path_buf()).unwrap_or_default();
-    let mut tensors: BTreeMap<String, Vec<i64>> = BTreeMap::new();
-    let mut metadata: BTreeMap<String, Value> = BTreeMap::new();
-    for (shard, names) in by_shard {
-        let shard_index = read_safetensors_index(dir.join(&shard))?;
-        for (k, v) in shard_index.metadata {
-            metadata.insert(k, v);
-        }
-        for name in names {
-            if let Some(shape) = shard_index.tensors.get(&name) {
-                tensors.insert(name, shape.clone());
-            }
-        }
-    }
-    Ok(WeightIndex {
-        schema: crate::schema::SCHEMA_WEIGHT_INDEX.to_string(),
-        origin: index_path.to_string_lossy().into_owned(),
-        kind: "safetensors".to_string(),
-        metadata,
-        tensors,
-    })
-}
-
-/// 读 GGUF 文件**头部**（magic `GGUF` + 版本 + 元数据 KV + 张量信息），产出 `WeightIndex`：
-/// 只取张量名→形状（GGML dims 原样）与标量元数据，**不读任何张量载荷**（张量数据在张量信息之后，
-/// 顺序流读到张量信息即止）。让 Atlas 对 GGUF 容器（量化模型）也能直接探测结构，与 safetensors 同口径。
-pub fn read_gguf_index(path: impl AsRef<std::path::Path>) -> std::io::Result<WeightIndex> {
-    use std::io::{BufReader, Read};
-    let file = std::fs::File::open(path.as_ref())?;
-    let mut r = BufReader::new(file);
-    let mut magic = [0u8; 4];
-    r.read_exact(&mut magic)?;
-    if &magic != b"GGUF" {
-        return Err(std::io::Error::new(std::io::ErrorKind::InvalidData, "不是 GGUF 文件（magic 不符）"));
-    }
-    let _version = gguf_u32(&mut r)?;
-    let tensor_count = gguf_u64(&mut r)?;
-    let kv_count = gguf_u64(&mut r)?;
-    let mut metadata: BTreeMap<String, Value> = BTreeMap::new();
-    for _ in 0..kv_count {
-        let key = gguf_string(&mut r)?;
-        let vtype = gguf_u32(&mut r)?;
-        match vtype {
-            0..=7 | 10..=12 => {
-                metadata.insert(key, gguf_scalar(&mut r, vtype)?);
-            }
-            8 => {
-                let s = gguf_string(&mut r)?;
-                metadata.insert(key, Value::String(s));
-            }
-            9 => {
-                let elem_type = gguf_u32(&mut r)?;
-                let len = gguf_u64(&mut r)?;
-                gguf_skip_array(&mut r, elem_type, len)?;
-            }
-            other => {
-                return Err(std::io::Error::new(
-                    std::io::ErrorKind::InvalidData,
-                    format!("GGUF 元数据类型 {other} 未知"),
-                ))
-            }
-        }
-    }
-    let mut tensors: BTreeMap<String, Vec<i64>> = BTreeMap::new();
-    for _ in 0..tensor_count {
-        let name = gguf_string(&mut r)?;
-        let n_dims = gguf_u32(&mut r)?;
-        let mut dims: Vec<i64> = Vec::with_capacity(n_dims as usize);
-        for _ in 0..n_dims {
-            dims.push(gguf_u64(&mut r)? as i64);
-        }
-        let _ggml_type = gguf_u32(&mut r)?;
-        let _offset = gguf_u64(&mut r)?;
-        tensors.insert(name, dims);
-    }
-    Ok(WeightIndex {
-        schema: crate::schema::SCHEMA_WEIGHT_INDEX.to_string(),
-        origin: path.as_ref().to_string_lossy().into_owned(),
-        kind: "gguf".to_string(),
-        metadata,
-        tensors,
-    })
-}
-
-fn gguf_u32<R: std::io::Read>(r: &mut R) -> std::io::Result<u32> {
-    let mut b = [0u8; 4];
-    r.read_exact(&mut b)?;
-    Ok(u32::from_le_bytes(b))
-}
-
-fn gguf_u64<R: std::io::Read>(r: &mut R) -> std::io::Result<u64> {
-    let mut b = [0u8; 8];
-    r.read_exact(&mut b)?;
-    Ok(u64::from_le_bytes(b))
-}
-
-fn gguf_string<R: std::io::Read>(r: &mut R) -> std::io::Result<String> {
-    let len = gguf_u64(r)? as usize;
-    let mut buf = vec![0u8; len];
-    r.read_exact(&mut buf)?;
-    Ok(String::from_utf8_lossy(&buf).into_owned())
-}
-
-fn gguf_scalar<R: std::io::Read>(r: &mut R, vtype: u32) -> std::io::Result<Value> {
-    let v = match vtype {
-        0 => { let mut b = [0u8; 1]; r.read_exact(&mut b)?; Value::from(b[0] as u64) }
-        1 => { let mut b = [0u8; 1]; r.read_exact(&mut b)?; Value::from(b[0] as i8 as i64) }
-        2 => { let mut b = [0u8; 2]; r.read_exact(&mut b)?; Value::from(u16::from_le_bytes(b) as u64) }
-        3 => { let mut b = [0u8; 2]; r.read_exact(&mut b)?; Value::from(i16::from_le_bytes(b) as i64) }
-        4 => { let mut b = [0u8; 4]; r.read_exact(&mut b)?; Value::from(u32::from_le_bytes(b) as u64) }
-        5 => { let mut b = [0u8; 4]; r.read_exact(&mut b)?; Value::from(i32::from_le_bytes(b) as i64) }
-        6 => { let mut b = [0u8; 4]; r.read_exact(&mut b)?; num(f32::from_le_bytes(b) as f64) }
-        7 => { let mut b = [0u8; 1]; r.read_exact(&mut b)?; Value::Bool(b[0] != 0) }
-        10 => Value::from(gguf_u64(r)?),
-        11 => { let mut b = [0u8; 8]; r.read_exact(&mut b)?; Value::from(i64::from_le_bytes(b)) }
-        12 => { let mut b = [0u8; 8]; r.read_exact(&mut b)?; num(f64::from_le_bytes(b)) }
-        _ => Value::Null,
-    };
-    Ok(v)
-}
-
-fn num(f: f64) -> Value {
-    serde_json::Number::from_f64(f).map(Value::Number).unwrap_or(Value::Null)
-}
-
-fn gguf_skip_array<R: std::io::Read + std::io::Seek>(r: &mut R, elem_type: u32, len: u64) -> std::io::Result<()> {
-    if elem_type == 8 {
-        for _ in 0..len {
-            let _ = gguf_string(r)?;
-        }
-        return Ok(());
-    }
-    let size = match elem_type {
-        0 | 1 | 7 => 1i64,
-        2 | 3 => 2,
-        4 | 5 | 6 => 4,
-        10 | 11 | 12 => 8,
-        other => {
-            return Err(std::io::Error::new(
-                std::io::ErrorKind::InvalidData,
-                format!("GGUF 数组元素类型 {other} 未知"),
-            ))
-        }
-    };
-    r.seek(std::io::SeekFrom::Current(len as i64 * size))?;
-    Ok(())
 }
 
 #[cfg(test)]

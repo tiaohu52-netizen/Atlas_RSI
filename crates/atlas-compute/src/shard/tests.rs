@@ -477,7 +477,9 @@ fn a_computation_without_gaps_has_no_shards_and_merges_to_internal() {
 #[test]
 fn a_single_shard_adopts_external_values_and_keeps_backend_provenance() {
     let computation = single_computation();
-    let (dispatch, evaluation) = prepare(&computation);
+    let (dispatch, mut evaluation) = prepare(&computation);
+    // 内部一侧没有耗时读数：总耗时不可知，不能按 0 相加。
+    evaluation.result.provenance.elapsed_ms = None;
     let plan = shard(&dispatch).expect("单片计划");
     assert_eq!(plan.shards.len(), 1);
     assert_eq!(plan.shards[0].outputs, vec!["o.entropy".to_string()]);
@@ -499,6 +501,10 @@ fn a_single_shard_adopts_external_values_and_keeps_backend_provenance() {
     assert_eq!(merged.provenance.meta["shards"][0]["backend"], "b1");
     assert!(merged.provenance.needs_backend.is_empty());
     assert_eq!(merged.provenance.evaluator, "atlas.internal+shards");
+    assert_eq!(
+        merged.provenance.elapsed_ms, None,
+        "内部耗时未测时总耗时必须未知，不能把缺失折成 0"
+    );
     assert!(merged.violations_against(&computation).is_empty());
 }
 

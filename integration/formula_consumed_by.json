@@ -1,0 +1,373 @@
+{
+  "schema": "atlas.formula_consumed_by/1",
+  "artifact": "formula_consumed_by",
+  "note": "公式库里已登记、由 python-ir 侧按名消费的公式（IR 文档 op / IR 节点装配 / 直接求值）。本台账是 formulas_without_registered_producer 的扣除口径：清单里的 id 必须仍登记在公式库、不得进入任何迁移行的 formula_ids（有 Rust 生产方的不能算 python-ir 消费）、不得与 formula_declared_not_produced 重复（两个声明类互斥）。生成器不扫 python 源：消费站点与依据由本台账逐条给出。",
+  "subkinds": {
+    "ir_document_operator": {
+      "class": "D",
+      "definition": "IR/计算文档以 op: atlas.<id> 声明节点，由 IR 执行器按公式求值；Python 侧只装配文档，不含手写算式"
+    },
+    "ir_node_construction": {
+      "class": "E",
+      "definition": "Python 侧构造 IR 节点或读数规格，把 id 作为节点算子/formula 字段/求值公式名，由公式执行器求值"
+    },
+    "direct_evaluate": {
+      "class": "F",
+      "definition": "Python 侧直接把 id 作为实参交给公式执行器求值（含只含公式名与实参的计算计划）"
+    }
+  },
+  "entries": [
+    {
+      "formula_id": "affine",
+      "consumer": "atlas_runtime/space_geometry.py",
+      "consumer_site": "atlas_runtime/space_geometry.py:213",
+      "provenance_key": "ir.request:affine",
+      "subkind": "ir_node_construction",
+      "reason": "Python 侧 atlas_runtime/space_geometry.py:213 以 `self.ir.request(spec.get(\"formula\") or \"affine\", …)` 把 affine 装配成 IR 节点，由 IR 执行器求值。"
+    },
+    {
+      "formula_id": "attn_distance_mean",
+      "consumer": "ir/head_attention.json",
+      "consumer_site": "ir/head_attention.json:263",
+      "provenance_key": "op:atlas.attn_distance_mean",
+      "subkind": "ir_document_operator",
+      "reason": "IR 计算文档 ir/head_attention.json 以 `op: atlas.attn_distance_mean` 声明该节点（estimator 同为 `atlas.attn_distance_mean`），由 IR 执行器按公式求值；Python 侧只装配文档，不含手写算式。"
+    },
+    {
+      "formula_id": "attn_entropy_mean",
+      "consumer": "ir/head_attention.json",
+      "consumer_site": "ir/head_attention.json:234",
+      "provenance_key": "op:atlas.attn_entropy_mean",
+      "subkind": "ir_document_operator",
+      "reason": "IR 计算文档 ir/head_attention.json 以 `op: atlas.attn_entropy_mean` 声明该节点（estimator 同为 `atlas.attn_entropy_mean`），由 IR 执行器按公式求值；Python 侧只装配文档，不含手写算式。"
+    },
+    {
+      "formula_id": "attn_mass_within",
+      "consumer": "ir/head_attention.json",
+      "consumer_site": "ir/head_attention.json:289",
+      "provenance_key": "op:atlas.attn_mass_within",
+      "subkind": "ir_document_operator",
+      "reason": "IR 计算文档 ir/head_attention.json 以 `op: atlas.attn_mass_within` 声明该节点（estimator 同为 `atlas.attn_mass_within`），由 IR 执行器按公式求值；Python 侧只装配文档，不含手写算式。"
+    },
+    {
+      "formula_id": "coordinate_energy_effective_count",
+      "consumer": "atlas_runtime/measure.py",
+      "consumer_site": "atlas_runtime/measure.py:164",
+      "provenance_key": "measure.formula:effective_rank",
+      "subkind": "ir_node_construction",
+      "reason": "Python 侧 atlas_runtime/measure.py:164 的读数表把 coordinate_energy_effective_count 登记为读数 effective_rank 的 formula 列，求值走公式执行器。"
+    },
+    {
+      "formula_id": "cos_matrix",
+      "consumer": "ir/probe_cosine_matrix.json",
+      "consumer_site": "ir/probe_cosine_matrix.json:72",
+      "provenance_key": "op:atlas.cos_matrix",
+      "subkind": "ir_document_operator",
+      "reason": "IR 计算文档 ir/probe_cosine_matrix.json 以 `op: atlas.cos_matrix` 声明该节点（estimator 同为 `atlas.cos_matrix`），由 IR 执行器按公式求值；Python 侧只装配文档，不含手写算式。"
+    },
+    {
+      "formula_id": "entropy_rows_in_base",
+      "consumer": "atlas_runtime/traj_trace.py",
+      "consumer_site": "atlas_runtime/traj_trace.py:118",
+      "provenance_key": "ir_fold.node:entropy_bits",
+      "subkind": "ir_node_construction",
+      "reason": "Python 侧 atlas_runtime/traj_trace.py:118 以 `ir_fold.node(\"entropy_bits\", \"entropy_rows_in_base\", …)` 把 entropy_rows_in_base 装配成 IR 节点算子，由 IR 执行器求值。"
+    },
+    {
+      "formula_id": "estimator_max",
+      "consumer": "atlas_runtime/quant.py",
+      "consumer_site": "atlas_runtime/quant.py:289",
+      "provenance_key": "quant._reduce:rel_err_max",
+      "subkind": "ir_node_construction",
+      "reason": "Python 侧 atlas_runtime/quant.py:289 以 `_reduce(…, \"estimator_max\", …)` 把 estimator_max 作为汇总量 rel_err_max 的公式，由 IR 执行器求值。"
+    },
+    {
+      "formula_id": "estimator_min",
+      "consumer": "atlas_runtime/space_cards.py",
+      "consumer_site": "atlas_runtime/space_cards.py:116",
+      "provenance_key": "space_cards.aggregate:min",
+      "subkind": "ir_node_construction",
+      "reason": "Python 侧 atlas_runtime/space_cards.py:116 以 `placer.aggregate(\"estimator_min\", …)` 把 estimator_min 作为分布量 min 的公式，由 IR 执行器求值。"
+    },
+    {
+      "formula_id": "estimator_sum",
+      "consumer": "atlas_runtime/ir_eval.py",
+      "consumer_site": "atlas_runtime/ir_eval.py:156",
+      "provenance_key": "ir_eval.sum_of",
+      "subkind": "direct_evaluate",
+      "reason": "Python 侧 atlas_runtime/ir_eval.py:156 直接把 estimator_sum 作为实参交给通用公式执行器求值。"
+    },
+    {
+      "formula_id": "flag_share",
+      "consumer": "atlas_runtime/traj_trace.py",
+      "consumer_site": "atlas_runtime/traj_trace.py:122",
+      "provenance_key": "ir_fold.node:hit_share",
+      "subkind": "ir_node_construction",
+      "reason": "Python 侧 atlas_runtime/traj_trace.py:122 以 `ir_fold.node(\"hit_share\", \"flag_share\", …)` 把 flag_share 装配成 IR 节点算子，由 IR 执行器求值。"
+    },
+    {
+      "formula_id": "head_mean",
+      "consumer": "ir/head_attention.json",
+      "consumer_site": "ir/head_attention.json:213",
+      "provenance_key": "op:atlas.head_mean",
+      "subkind": "ir_document_operator",
+      "reason": "IR 计算文档 ir/head_attention.json 以 `op: atlas.head_mean` 声明该节点（estimator 同为 `atlas.head_mean`），由 IR 执行器按公式求值；Python 侧只装配文档，不含手写算式。"
+    },
+    {
+      "formula_id": "hit_flags",
+      "consumer": "atlas_runtime/traj_trace.py",
+      "consumer_site": "atlas_runtime/traj_trace.py:120",
+      "provenance_key": "ir_fold.node:hit_flags",
+      "subkind": "ir_node_construction",
+      "reason": "Python 侧 atlas_runtime/traj_trace.py:120 以 `ir_fold.node(\"hit_flags\", \"hit_flags\", …)` 把 hit_flags 装配成 IR 节点算子，由 IR 执行器求值。"
+    },
+    {
+      "formula_id": "l2_mean",
+      "consumer": "atlas_runtime/measure.py",
+      "consumer_site": "atlas_runtime/measure.py:162",
+      "provenance_key": "measure.formula:l2_norm",
+      "subkind": "ir_node_construction",
+      "reason": "Python 侧 atlas_runtime/measure.py:162 的读数表把 l2_mean 登记为读数 l2_norm 的 formula 列，求值走公式执行器。"
+    },
+    {
+      "formula_id": "mean_over_axes",
+      "consumer": "ir/probe_cosine_matrix.json",
+      "consumer_site": "ir/probe_cosine_matrix.json:97",
+      "provenance_key": "op:atlas.mean_over_axes",
+      "subkind": "ir_document_operator",
+      "reason": "IR 计算文档 ir/probe_cosine_matrix.json 以 `op: atlas.mean_over_axes` 声明该节点（estimator 同为 `atlas.mean_over_axes`），由 IR 执行器按公式求值；Python 侧只装配文档，不含手写算式。"
+    },
+    {
+      "formula_id": "nats_to_bits",
+      "consumer": "atlas_runtime/commands/probe_prescribe.py",
+      "consumer_site": "atlas_runtime/commands/probe_prescribe.py:236",
+      "provenance_key": "ir_eval.evaluate:nats_to_bits",
+      "subkind": "direct_evaluate",
+      "reason": "Python 侧 atlas_runtime/commands/probe_prescribe.py:236 直接把 nats_to_bits 作为实参交给通用公式执行器求值。"
+    },
+    {
+      "formula_id": "nll_mean",
+      "consumer": "atlas_runtime/measure.py",
+      "consumer_site": "atlas_runtime/measure.py:174",
+      "provenance_key": "measure.formula:nll",
+      "subkind": "ir_node_construction",
+      "reason": "Python 侧 atlas_runtime/measure.py:174 的读数表把 nll_mean 登记为读数 nll 的 formula 列，求值走公式执行器。"
+    },
+    {
+      "formula_id": "output_entropy",
+      "consumer": "atlas_runtime/measure.py",
+      "consumer_site": "atlas_runtime/measure.py:167",
+      "provenance_key": "measure.formula:output_entropy",
+      "subkind": "ir_node_construction",
+      "reason": "Python 侧 atlas_runtime/measure.py:167 的读数表把 output_entropy 登记为读数 output_entropy 的 formula 列，求值走公式执行器。"
+    },
+    {
+      "formula_id": "paper_double_descent_underparam_risk",
+      "consumer": "python/worker_op_paper_gauntlet.py",
+      "consumer_site": "python/worker_op_paper_gauntlet.py:217",
+      "provenance_key": "native_parity:paper_double_descent_underparam_risk",
+      "subkind": "direct_evaluate",
+      "reason": "Python 侧 python/worker_op_paper_gauntlet.py:217 以 `(\"paper_double_descent_underparam_risk\", 实参, 参考值)` 三元组把 paper_double_descent_underparam_risk 纳入原生一致性对照，公式求值由执行器完成。"
+    },
+    {
+      "formula_id": "paper_dpo_bradley_terry_prob",
+      "consumer": "python/worker_op_paper_gauntlet.py",
+      "consumer_site": "python/worker_op_paper_gauntlet.py:242",
+      "provenance_key": "native_parity:paper_dpo_bradley_terry_prob",
+      "subkind": "direct_evaluate",
+      "reason": "Python 侧 python/worker_op_paper_gauntlet.py:242 以 `(\"paper_dpo_bradley_terry_prob\", 实参, 参考值)` 三元组把 paper_dpo_bradley_terry_prob 纳入原生一致性对照，公式求值由执行器完成。"
+    },
+    {
+      "formula_id": "paper_eos_critical_curvature",
+      "consumer": "python/worker_op_paper_gauntlet.py",
+      "consumer_site": "python/worker_op_paper_gauntlet.py:222",
+      "provenance_key": "native_parity:paper_eos_critical_curvature",
+      "subkind": "direct_evaluate",
+      "reason": "Python 侧 python/worker_op_paper_gauntlet.py:222 以 `(\"paper_eos_critical_curvature\", 实参, 参考值)` 三元组把 paper_eos_critical_curvature 纳入原生一致性对照，公式求值由执行器完成。"
+    },
+    {
+      "formula_id": "paper_gd_contraction_factor",
+      "consumer": "python/worker_op_paper_gauntlet.py",
+      "consumer_site": "python/worker_op_paper_gauntlet.py:237",
+      "provenance_key": "native_parity:paper_gd_contraction_factor",
+      "subkind": "direct_evaluate",
+      "reason": "Python 侧 python/worker_op_paper_gauntlet.py:237 以 `(\"paper_gd_contraction_factor\", 实参, 参考值)` 三元组把 paper_gd_contraction_factor 纳入原生一致性对照，公式求值由执行器完成。"
+    },
+    {
+      "formula_id": "paper_rdp_gaussian_divergence",
+      "consumer": "python/worker_op_paper_gauntlet.py",
+      "consumer_site": "python/worker_op_paper_gauntlet.py:227",
+      "provenance_key": "native_parity:paper_rdp_gaussian_divergence",
+      "subkind": "direct_evaluate",
+      "reason": "Python 侧 python/worker_op_paper_gauntlet.py:227 以 `(\"paper_rdp_gaussian_divergence\", 实参, 参考值)` 三元组把 paper_rdp_gaussian_divergence 纳入原生一致性对照，公式求值由执行器完成。"
+    },
+    {
+      "formula_id": "paper_scaling_power_term",
+      "consumer": "python/worker_op_paper_gauntlet.py",
+      "consumer_site": "python/worker_op_paper_gauntlet.py:212",
+      "provenance_key": "native_parity:paper_scaling_power_term",
+      "subkind": "direct_evaluate",
+      "reason": "Python 侧 python/worker_op_paper_gauntlet.py:212 以 `(\"paper_scaling_power_term\", 实参, 参考值)` 三元组把 paper_scaling_power_term 纳入原生一致性对照，公式求值由执行器完成。"
+    },
+    {
+      "formula_id": "population_std",
+      "consumer": "atlas_runtime/commands/probe_prescribe.py",
+      "consumer_site": "atlas_runtime/commands/probe_prescribe.py:416",
+      "provenance_key": "ir_eval.evaluate:population_std",
+      "subkind": "direct_evaluate",
+      "reason": "Python 侧 atlas_runtime/commands/probe_prescribe.py:416 直接把 population_std 作为实参交给通用公式执行器求值。"
+    },
+    {
+      "formula_id": "population_variance",
+      "consumer": "atlas_runtime/nodes/stream.py",
+      "consumer_site": "atlas_runtime/nodes/stream.py:102",
+      "provenance_key": "ir_eval.evaluate:population_variance",
+      "subkind": "direct_evaluate",
+      "reason": "Python 侧 atlas_runtime/nodes/stream.py:102 直接把 population_variance 作为实参交给通用公式执行器求值。"
+    },
+    {
+      "formula_id": "row_mean",
+      "consumer": "atlas_runtime/intervention.py",
+      "consumer_site": "atlas_runtime/intervention.py:200",
+      "provenance_key": "ir_eval.evaluate:row_mean",
+      "subkind": "direct_evaluate",
+      "reason": "Python 侧 atlas_runtime/intervention.py:200 直接把 row_mean 作为实参交给通用公式执行器求值。"
+    },
+    {
+      "formula_id": "scaled_abs",
+      "consumer": "atlas_runtime/criteria/builtins.py",
+      "consumer_site": "atlas_runtime/criteria/builtins.py:161",
+      "provenance_key": "ir_fold.node:d_hit_pp_abs",
+      "subkind": "ir_node_construction",
+      "reason": "Python 侧 atlas_runtime/criteria/builtins.py:161 以 `ir_fold.node(\"d_hit_pp_abs\", \"scaled_abs\", …)` 把 scaled_abs 装配成 IR 节点算子，由 IR 执行器求值。"
+    },
+    {
+      "formula_id": "scaled_ratio",
+      "consumer": "atlas_runtime/criteria/builtins.py",
+      "consumer_site": "atlas_runtime/criteria/builtins.py:169",
+      "provenance_key": "ir_fold.node:per_pp",
+      "subkind": "ir_node_construction",
+      "reason": "Python 侧 atlas_runtime/criteria/builtins.py:169 以 `ir_fold.node(\"per_pp\", \"scaled_ratio\", …)` 把 scaled_ratio 装配成 IR 节点算子，由 IR 执行器求值。"
+    },
+    {
+      "formula_id": "scaled_value",
+      "consumer": "atlas_runtime/criteria/builtins.py",
+      "consumer_site": "atlas_runtime/criteria/builtins.py:159",
+      "provenance_key": "ir_fold.node:d_hit_pp",
+      "subkind": "ir_node_construction",
+      "reason": "Python 侧 atlas_runtime/criteria/builtins.py:159 以 `ir_fold.node(\"d_hit_pp\", \"scaled_value\", …)` 把 scaled_value 装配成 IR 节点算子，由 IR 执行器求值。"
+    },
+    {
+      "formula_id": "slice_affordance",
+      "consumer": "data/functions_p2/low_rank_rewrite.computation.json",
+      "consumer_site": "data/functions_p2/low_rank_rewrite.computation.json:126",
+      "provenance_key": "op:atlas.slice_affordance",
+      "subkind": "ir_document_operator",
+      "reason": "IR 计算文档 data/functions_p2/low_rank_rewrite.computation.json 以 `op: atlas.slice_affordance` 声明该节点（estimator 同为 `atlas.slice_affordance`），由 IR 执行器按公式求值；Python 侧只装配文档，不含手写算式。"
+    },
+    {
+      "formula_id": "slice_align",
+      "consumer": "data/functions_p2/coordinate_change.computation.json",
+      "consumer_site": "data/functions_p2/coordinate_change.computation.json:126",
+      "provenance_key": "op:atlas.slice_align",
+      "subkind": "ir_document_operator",
+      "reason": "IR 计算文档 data/functions_p2/coordinate_change.computation.json 以 `op: atlas.slice_align` 声明该节点（estimator 同为 `atlas.slice_align`），由 IR 执行器按公式求值；Python 侧只装配文档，不含手写算式。"
+    },
+    {
+      "formula_id": "slice_diff",
+      "consumer": "atlas_runtime/quant.py",
+      "consumer_site": "atlas_runtime/quant.py:115",
+      "provenance_key": "quant._DIFF_FORMULA",
+      "subkind": "ir_node_construction",
+      "reason": "Python 侧 atlas_runtime/quant.py:115 以模块常量 `_DIFF_FORMULA = \"slice_diff\"` 持有公式名，求值调用经该常量引用（Python 不手算）。"
+    },
+    {
+      "formula_id": "slice_dot",
+      "consumer": "atlas_runtime/commands/param_space.py",
+      "consumer_site": "atlas_runtime/commands/param_space.py:53",
+      "provenance_key": "ir_eval.evaluate:slice_dot",
+      "subkind": "direct_evaluate",
+      "reason": "Python 侧 atlas_runtime/commands/param_space.py:53 直接把 slice_dot 作为实参交给通用公式执行器求值。"
+    },
+    {
+      "formula_id": "slice_norm",
+      "consumer": "atlas_runtime/quant.py",
+      "consumer_site": "atlas_runtime/quant.py:116",
+      "provenance_key": "quant._NORM_FORMULA",
+      "subkind": "ir_node_construction",
+      "reason": "Python 侧 atlas_runtime/quant.py:116 以模块常量 `_NORM_FORMULA = \"slice_norm\"` 持有公式名，求值调用经该常量引用（Python 不手算）。"
+    },
+    {
+      "formula_id": "slice_proj",
+      "consumer": "data/functions_p2/architecture_narrow.computation.json",
+      "consumer_site": "data/functions_p2/architecture_narrow.computation.json:77",
+      "provenance_key": "op:atlas.slice_proj",
+      "subkind": "ir_document_operator",
+      "reason": "IR 计算文档 data/functions_p2/architecture_narrow.computation.json 以 `op: atlas.slice_proj` 声明该节点（estimator 同为 `atlas.slice_proj`），由 IR 执行器按公式求值；Python 侧只装配文档，不含手写算式。"
+    },
+    {
+      "formula_id": "slice_residual",
+      "consumer": "python/backends/region_stats_backend.py",
+      "consumer_site": "python/backends/region_stats_backend.py:130",
+      "provenance_key": "region_stats.operation_proj_norm:slice_residual",
+      "subkind": "direct_evaluate",
+      "reason": "Python 侧 python/backends/region_stats_backend.py:130 返回只含公式名与实参的计算计划 `[\"slice_residual\", …]`，由公式执行器求值。"
+    },
+    {
+      "formula_id": "slice_row_norm",
+      "consumer": "ir/probe_anisotropy.json",
+      "consumer_site": "ir/probe_anisotropy.json:101",
+      "provenance_key": "op:atlas.slice_row_norm",
+      "subkind": "ir_document_operator",
+      "reason": "IR 计算文档 ir/probe_anisotropy.json 以 `op: atlas.slice_row_norm` 声明该节点（estimator 同为 `atlas.slice_row_norm`），由 IR 执行器按公式求值；Python 侧只装配文档，不含手写算式。"
+    },
+    {
+      "formula_id": "slice_sparsity",
+      "consumer": "atlas_runtime/parameter_intervention.py",
+      "consumer_site": "atlas_runtime/parameter_intervention.py:130",
+      "provenance_key": "ir_eval.evaluate:slice_sparsity",
+      "subkind": "direct_evaluate",
+      "reason": "Python 侧 atlas_runtime/parameter_intervention.py:130 直接把 slice_sparsity 作为实参交给通用公式执行器求值。"
+    },
+    {
+      "formula_id": "slice_stack_mean",
+      "consumer": "ir/probe_anisotropy.json",
+      "consumer_site": "ir/probe_anisotropy.json:58",
+      "provenance_key": "op:atlas.slice_stack_mean",
+      "subkind": "ir_document_operator",
+      "reason": "IR 计算文档 ir/probe_anisotropy.json 以 `op: atlas.slice_stack_mean` 声明该节点（estimator 同为 `atlas.slice_stack_mean`），由 IR 执行器按公式求值；Python 侧只装配文档，不含手写算式。"
+    },
+    {
+      "formula_id": "softmax_entropy_mean",
+      "consumer": "atlas_runtime/measure.py",
+      "consumer_site": "atlas_runtime/measure.py:169",
+      "provenance_key": "measure.formula:logit_entropy",
+      "subkind": "ir_node_construction",
+      "reason": "Python 侧 atlas_runtime/measure.py:169 的读数表把 softmax_entropy_mean 登记为读数 logit_entropy 的 formula 列，求值走公式执行器。"
+    },
+    {
+      "formula_id": "softmax_entropy_rows",
+      "consumer": "atlas_runtime/traj_trace.py",
+      "consumer_site": "atlas_runtime/traj_trace.py:117",
+      "provenance_key": "ir_fold.node:entropy",
+      "subkind": "ir_node_construction",
+      "reason": "Python 侧 atlas_runtime/traj_trace.py:117 以 `ir_fold.node(\"entropy\", \"softmax_entropy_rows\", …)` 把 softmax_entropy_rows 装配成 IR 节点算子，由 IR 执行器求值。"
+    },
+    {
+      "formula_id": "square",
+      "consumer": "atlas_runtime/joint/field_summary.py",
+      "consumer_site": "atlas_runtime/joint/field_summary.py:21",
+      "provenance_key": "ir_eval.evaluate:square",
+      "subkind": "direct_evaluate",
+      "reason": "Python 侧 atlas_runtime/joint/field_summary.py:21 直接把 square 作为实参交给通用公式执行器求值。"
+    },
+    {
+      "formula_id": "top1_hit",
+      "consumer": "atlas_runtime/measure.py",
+      "consumer_site": "atlas_runtime/measure.py:172",
+      "provenance_key": "measure.formula:top1_hit",
+      "subkind": "ir_node_construction",
+      "reason": "Python 侧 atlas_runtime/measure.py:172 的读数表把 top1_hit 登记为读数 top1_hit 的 formula 列，求值走公式执行器。"
+    }
+  ]
+}

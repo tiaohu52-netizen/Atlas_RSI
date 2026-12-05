@@ -1,0 +1,53 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "definitions": {
+    "GoalRelation": {
+      "additionalProperties": false,
+      "description": "一条 concept 关系：concept id 与命名它的表面形式清单。",
+      "properties": {
+        "concept": {
+          "description": "concept id；空字符串不可通过。",
+          "minLength": 1,
+          "type": "string"
+        },
+        "surfaces": {
+          "description": "表面形式清单；空清单不可通过。",
+          "items": {
+            "minLength": 2,
+            "pattern": "^(?:[a-z0-9_]+|[\\u4e00-\\u9fff]{2,})$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array"
+        }
+      },
+      "required": [
+        "concept",
+        "surfaces"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "目标关系表（`atlas.goal_relations/1`）。\n\n一行一条 concept：`concept` 唯一，`surfaces` 至少一条。同一表面形式不得被两个 concept 抢注——那会让读者按先到先得静默丢一个所有者，JSON Schema 表达不了这条， 由 Python 侧的读取者校验（`atlas_runtime/goal_relations.py`）。",
+  "properties": {
+    "relations": {
+      "description": "每条 concept 关系一行；空表不可通过。",
+      "items": {
+        "$ref": "#/definitions/GoalRelation"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "schema": {
+      "description": "契约 id。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "relations",
+    "schema"
+  ],
+  "title": "GoalRelations",
+  "type": "object"
+}

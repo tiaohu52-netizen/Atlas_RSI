@@ -132,7 +132,7 @@ def run_g1_2_triplet(spec: Optional[PaperBenchmarkSpec] = None) -> Dict[str, Any
                 ds["design"], ds["truth"]["beta"], ridge_lambda=0.0, noise_sigma=bench.sigma
             )
         fits[case.case_id] = fit
-    raw_score = bench.score(fits)
+    raw_score = bench.score(fits, claim_id="G1.2")
 
     # Cross-task reuse: new dimension collinear design where lambda > 0 improves Hoerl-Kennard MSE
     collinear_x = [[1.0, 0.0], [1.0, 1e-3], [0.0, 1e-3], [1.0, -1e-3]]
@@ -196,9 +196,15 @@ def run_g2_2_triplet() -> Dict[str, Any]:
         pos_error=0.0 if pos_res["variance"] > 1e-3 else 1.0,
         pos_tolerance=1e-4,
         neg_status=neg_res["status"],
-        placebo_kind="V1",
+        placebo_kind="V3",
         placebo_effect=v1_res["variance"],
         placebo_tolerance=1e-12,
+        placebo_tolerance_source=(
+            "the placebo is a fixed-design deterministic fit at zero noise, whose sampling variance "
+            "is analytically zero; the correct reading is 0.0 and the float64 floor of a variance "
+            "estimate at this design is 2.22e-16, while the positive case itself carries a "
+            "resampling variance above 1e-3 -- 1e9 times this tolerance"
+        ),
         reuse_ok=reuse_ok,
         precision_level="P1",
         details={"pos": pos_res, "neg": neg_res, "placebo_v1": v1_res, "reuse": {"indep": indep_r, "corr": corr_r}},
@@ -459,7 +465,7 @@ def compose_pipeline(pipeline: str, request: Optional[Mapping[str, Any]] = None)
         ok = (
             sup["status"] == "ready"
             and sae["status"] == "ready"
-            and float(sae["mean_max_atom_cosine"] or 0.0) >= 0.92
+            and sae["mean_max_atom_cosine"] is not None and float(sae["mean_max_atom_cosine"]) >= 0.92
         )
         return {
             "format": FORMAT_COMPOSE,

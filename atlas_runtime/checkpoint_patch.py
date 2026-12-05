@@ -17,6 +17,7 @@ import tempfile
 
 import numpy as np
 
+from .adapters import registry
 from .live_generation import LiveGeneration
 from .model_identity import state_sha256
 from .weights import read_safetensors_index
@@ -104,7 +105,7 @@ def export(worker, source, destination, patch, chunk):
     )
     blocks = patch["blocks"]
     budget = sum(len(base64.b64decode(b["data"], validate=True)) for b in blocks)
-    parent_spec = "hf:" + str(source)
+    parent_spec = registry.compose("hf", source)
     loaded = worker.load(parent_spec)
     try:
         # No forward is required to apply and fingerprint an offered program.
@@ -142,7 +143,7 @@ def export(worker, source, destination, patch, chunk):
             if Path(shard).name != shard:
                 raise ValueError("unsupported shard path in checkpoint index")
             _write_block(source / shard, staging / shard, b)
-        spec = "hf:" + str(staging)
+        spec = registry.compose("hf", staging)
         child = worker.load(spec)
         try:
             actual = state_sha256(child.model, chunk)

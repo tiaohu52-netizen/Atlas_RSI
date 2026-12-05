@@ -1,0 +1,41 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "description": "One caller-declared aggregate admission gate.",
+  "properties": {
+    "id": {
+      "description": "Stable gate id.",
+      "type": "string"
+    },
+    "observed": {
+      "description": "Observed value or structured reading."
+    },
+    "reason": {
+      "description": "Reason when the gate is missing.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "status": {
+      "description": "`passed`, `failed`, or `missing`.",
+      "type": "string"
+    },
+    "threshold": {
+      "description": "Explicit caller threshold."
+    },
+    "unit": {
+      "description": "Measurement unit.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "observed",
+    "status",
+    "threshold",
+    "unit"
+  ],
+  "title": "TrainingGate",
+  "type": "object"
+}

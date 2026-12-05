@@ -7,7 +7,7 @@ use serde::de::DeserializeOwned;
 use serde::Serialize;
 use serde_json::{json, Value};
 
-use atlas_core::{BundleMeta, SnapshotManifest};
+use atlas_core::{BundleMeta, SnapshotManifest, SCHEMA_BUNDLE_SIDECAR};
 
 use super::*;
 
@@ -112,6 +112,13 @@ impl Store {
                 ))
             }
         };
+        // sidecar 声明的是**它自己的**契约（PROTOCOL §2）：落盘形态只带 `value.digest`，
+        // 与 wire 上的 `atlas.bundle/2`（值内联成 base64）形状不同 ⇒ 不能盖着 bundle 的名，
+        // 否则闸门按 bundle/2 校验会把一个好产物判死。
+        sidecar.insert(
+            "schema".to_string(),
+            json!(SCHEMA_BUNDLE_SIDECAR),
+        );
         sidecar.insert(
             "value".to_string(),
             json!({
@@ -233,28 +240,49 @@ impl Store {
         Ok(ids)
     }
 
+    /// v1 条目（文件名）⇒ 摘要：在快照目录与库根的 `bundles/` 下找同名文件，按内容算摘要。
+    ///
+    /// 文件名会拼进路径，带分隔符的一律当作解析失败，不去猜它指向哪。
+    fn resolve_v1_digest(&self, id: &str, name: &str) -> Option<Digest> {
+        if name.contains('/') || name.contains('\\') || name.contains("..") {
+            return None;
+        }
+        let bundles_dir = self.snapshot_dir(id).ok()?.join("bundles");
+        let root_bundles = self.root.join("bundles");
+        for dir in [&bundles_dir, &root_bundles] {
+            let path = dir.join(name);
+            if path.is_file() {
+                if let Ok(bytes) = fs::read(&path) {
+                    return Some(Digest(sha256_hex(&bytes)));
+                }
+            }
+        }
+        None
+    }
+
+    /// 读快照清单并**按 schema 决定迁移路径**（PROTOCOL §2：schema 字段决定迁移路径）。
+    ///
+    /// v1（`atlas.snapshot/1`）在这里迁移成 v2 的 `{key: digest}` 映射：
+    /// 摘要按被引用文件的内容算，解析不出来就报错 —— 错的摘要比缺失更危险，
+    /// 它会让引用指向别的东西。迁移只在内存里做，**不改盘上的清单**。
+    pub fn read_manifest_migrated(&self, id: &str) -> Result<Value> {
+        let raw = self.read_manifest_json(id)?;
+        match raw.get("schema").and_then(Value::as_str) {
+            Some(SCHEMA_SNAPSHOT_V2) => Ok(raw),
+            Some(SCHEMA_SNAPSHOT_V1) => {
+                migrate_v1_to_v2_with(&raw, |name| self.resolve_v1_digest(id, name))
+            }
+            Some(other) => Err(StoreError::UnsupportedSchema(other.to_string())),
+            None => Err(StoreError::MissingField("schema")),
+        }
+    }
+
     /// 把库里的 v1 清单升级成 v2：摘要按被引用文件的内容算。
     ///
     /// 为什么先备份旧清单：迁移是单向的，写完新格式就再也看不到原来的文件名了。
     pub fn migrate_snapshot(&self, id: &str) -> Result<Value> {
         let old = self.read_manifest_json(id)?;
-        let bundles_dir = self.snapshot_dir(id)?.join("bundles");
-        let root_bundles = self.root.join("bundles");
-        let migrated = migrate_v1_to_v2_with(&old, |name| {
-            // 文件名会拼进路径，带分隔符的一律当作解析失败，不去猜它指向哪。
-            if name.contains('/') || name.contains('\\') || name.contains("..") {
-                return None;
-            }
-            for dir in [&bundles_dir, &root_bundles] {
-                let path = dir.join(name);
-                if path.is_file() {
-                    if let Ok(bytes) = fs::read(&path) {
-                        return Some(Digest(sha256_hex(&bytes)));
-                    }
-                }
-            }
-            None
-        })?;
+        let migrated = migrate_v1_to_v2_with(&old, |name| self.resolve_v1_digest(id, name))?;
         let path = self.snapshot_path(id)?;
         if path.exists() {
             let backup = self.snapshot_dir(id)?.join("manifest.v1.json");

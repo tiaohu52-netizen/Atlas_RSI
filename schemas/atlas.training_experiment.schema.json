@@ -1,0 +1,60 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "description": "Registered fresh base-derived experiment.",
+  "properties": {
+    "adapter": {
+      "description": "Fresh adapter identity and digest."
+    },
+    "base_model": {
+      "description": "Base model identity and digest."
+    },
+    "created_at_unix_s": {
+      "description": "Creation time in Unix seconds.",
+      "format": "uint64",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "head_store": {
+      "description": "Experiment head-store directory.",
+      "type": "string"
+    },
+    "id": {
+      "description": "Stable experiment id.",
+      "type": "string"
+    },
+    "lineage": {
+      "description": "Fresh base-derived lineage."
+    },
+    "schema": {
+      "description": "Experiment schema id.",
+      "type": "string"
+    },
+    "status": {
+      "description": "Lifecycle state.",
+      "type": "string"
+    },
+    "validation": {
+      "description": "Frozen validation manifest path.",
+      "type": "string"
+    },
+    "windows": {
+      "description": "Training window manifest path.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "adapter",
+    "base_model",
+    "created_at_unix_s",
+    "head_store",
+    "id",
+    "lineage",
+    "schema",
+    "status",
+    "validation",
+    "windows"
+  ],
+  "title": "TrainingExperiment",
+  "type": "object"
+}

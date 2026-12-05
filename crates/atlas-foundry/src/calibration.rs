@@ -112,21 +112,26 @@ impl CalibrationError {
     }
 }
 
-/// Wilson 分数区间数值核：给定事件数 / 样本量 / 正态分位数，返回 (率, 下界, 上界)。
+/// Wilson 分数区间数值核：给定率 / 样本量 / 正态分位数，返回 (率, 下界, 上界)。
+///
+/// 将 Wilson 区间限制在概率范围 [0, 1]；无样本口径由调用方决定。
+pub fn wilson_bounds(rate: f64, n: u64, z: f64) -> (f64, f64, f64) {
+    let nf = n as f64;
+    let z2 = z * z;
+    let denom = 1.0 + z2 / nf;
+    let center = (rate + z2 / (2.0 * nf)) / denom;
+    let half = z * (rate * (1.0 - rate) / nf + z2 / (4.0 * nf * nf)).sqrt() / denom;
+    (rate, (center - half).max(0.0), (center + half).min(1.0))
+}
+
+/// Wilson 分数区间：给定事件数 / 样本量 / 正态分位数，返回 (率, 下界, 上界)。
 ///
 /// `n = 0` 时率与区间均为 0（无样本不构成证据，调用方须把 n=0 视为未校准）。
-/// 将 Wilson 区间限制在概率范围 [0, 1]。
 pub fn wilson_interval(successes: u64, n: u64, z: f64) -> (f64, f64, f64) {
     if n == 0 {
         return (0.0, 0.0, 0.0);
     }
-    let nf = n as f64;
-    let p = successes as f64 / nf;
-    let z2 = z * z;
-    let denom = 1.0 + z2 / nf;
-    let center = (p + z2 / (2.0 * nf)) / denom;
-    let half = z * (p * (1.0 - p) / nf + z2 / (4.0 * nf * nf)).sqrt() / denom;
-    (p, (center - half).max(0.0), (center + half).min(1.0))
+    wilson_bounds(successes as f64 / n as f64, n, z)
 }
 
 fn estimate(successes: u64, n: u64, z: f64) -> RateEstimate {

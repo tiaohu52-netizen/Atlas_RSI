@@ -1,6 +1,7 @@
 //! 纯算术原语：softmax / KL / logit lens / ridge 仿射 lens / 收敛层。
 
 use super::types::*;
+use atlas_formula::Value;
 
 /// 全部有限。
 fn finite(xs: &[f64]) -> bool {
@@ -21,28 +22,68 @@ pub fn softmax(logits: &[f64]) -> Result<Vec<f64>, String> {
     Ok(ex.iter().map(|x| x / sum).collect())
 }
 
-/// `KL(p || q)`（nats）。负质量、`p>0,q=0`（无穷）、非有限 ⇒ `Err`；不补 0。
+/// 公式 `kl` 的登记 id（`crates/atlas-formula/formulas/model_math.atlas`）。
+///
+/// KL 的归约**只在公式行里实现一次**；本模块只做输入域校验，然后经公共执行切片
+/// [`atlas_compute::eval_finite_scalar`] 取值。
+pub(crate) const KL_FORMULA: &str = "kl";
+
+/// 公式 `kl` 的 `floor` 口径参数：比值两侧的显式下限。
+///
+/// `p_i = 0` 的项在公式里是 `0 * log(floor / q_i)`（极限 0），所以 `floor` 必须是正的
+/// 有限值；取 `1e-300` 与 `atlas-moe` 的 `ENTROPY_FLOOR` 同一口径。它抬高的项量级是
+/// `1e-300 * log(1e-300) ≈ -6.9e-298`，相对 O(1) 的和低于双精度分辨率，但**不是**零：
+/// `q_i < 1e-300` 的读数仍会因此改变（契约测试里有一条判别用例固定这个事实）。
+const KL_FLOOR: f64 = 1e-300;
+
+/// `KL(p || q)`（nats）：归约经公式库 `kl` 求值，本模块只保留输入域校验。
+///
+/// 域校验与迁移前逐条同口径（这些是**定义域分支**，不是第二份算式）：长度不等 / 空 /
+/// 非有限 ⇒ `Err`；负质量 ⇒ `Err`；质量 > 1 ⇒ `Err`；`p_i>0 && q_i=0`（对数发散）⇒
+/// `Err`。不补 0、不把域外输入算成被 clamp 过的读数。
+///
+/// 公式只 clamp **比值两端**（`clamp(p, floor, 1.0) / clamp(q, floor, 1.0)`），外侧乘子
+/// 仍是原 `p_i`：`floor` 让 `p_i = 0` 的项归零（极限），上界 `1.0` 是概率域。质量 > 1 时
+/// 比值侧会被截断（读数因此与手写口径不同），所以这里**显式拒绝**域外输入，不交出被改过的数。
 pub fn kl(p: &[f64], q: &[f64]) -> Result<f64, String> {
     if p.len() != q.len() || p.is_empty() || !finite(p) || !finite(q) {
         return Err("KL: malformed distribution".into());
     }
-    let mut sum = 0.0;
     for (&a, &b) in p.iter().zip(q) {
         if a < 0.0 || b < 0.0 {
             return Err("KL: negative mass".into());
         }
-        if a > 0.0 {
-            if b == 0.0 {
-                return Err("KL: infinite".into());
-            }
-            sum += a * (a / b).ln();
+        if a > 1.0 || b > 1.0 {
+            return Err("KL: mass above 1".into());
+        }
+        if a > 0.0 && b == 0.0 {
+            return Err("KL: infinite".into());
         }
     }
-    if sum.is_finite() {
-        Ok(sum)
-    } else {
-        Err("KL: non-finite".into())
-    }
+    // 公式行：sum(p .* log(clamp(p, floor, 1.0) / clamp(q, floor, 1.0)), vocab)。
+    // `eval_finite_scalar` 保留求值器给出的非有限失败原因（迁移前的有限性守卫）。
+    let args = [
+        Value::Vector(p.to_vec()),
+        Value::Vector(q.to_vec()),
+        Value::Scalar(KL_FLOOR),
+    ];
+    let value = atlas_compute::eval_finite_scalar(KL_FORMULA, &args)
+        .map_err(|failure| format!("KL: {failure}"))?;
+    // 符号零归一：迁移前的手写循环给 `+0.0`；公式求和可能给 `-0.0`（`p_i = 0` 的项是
+    // `0 * log(floor / q_i)`）。`-0.0` 会被 JSON 原样写出，故在这里归一，不留给下游。
+    Ok(if value == 0.0 { 0.0 } else { value })
+}
+
+/// 端口绑定：派生量名 → 公式库登记行 id。
+///
+/// 只声明**真的由公式产生**的量：`kl_divergence` 就是公式行 `kl` 的返回值。批内均值
+/// （`kl_sum / n`）是端口级聚合，不是公式行，本表不冒充它已登记。
+pub fn formula_bindings() -> serde_json::Value {
+    serde_json::json!({
+        "formula_bindings": {
+            "kl_divergence": "kl"
+        }
+    })
 }
 
 /// 把模型声明的 unembedding 应用到隐藏状态（logit-lens 读数）。

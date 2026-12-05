@@ -53,8 +53,8 @@ pub use engine::{
 pub use killrate::measure_rule_killrate;
 pub use model_edit::check_stored_model_edit;
 pub use report::{
-    format_message, violation, CheckEntry, CheckReport, Rule, Violation,
-    KIND_ANY, KIND_BUNDLE, KIND_MODEL_MANIFEST,
+    entry_label, failure_message, format_message, report_label, violation, CheckEntry, CheckReport,
+    Rule, Violation, UNVERIFIED_SUFFIX, KIND_ANY, KIND_BUNDLE, KIND_MODEL_MANIFEST,
     KIND_PROTOCOL, KIND_SCENE, KIND_SNAPSHOT, KIND_UNKNOWN,
 };
 pub use rules::{

@@ -140,9 +140,112 @@ def describe_attachment(spec: str, plan: str, *, device: str = "cpu") -> Dict[st
     return {"spec": spec, "nodes": describe(loaded.model, loaded.manifest, load_plan(plan))}
 
 
+# --------------------------------------------------------------------- 模型空间
+#: Atlas 的 dtype 词表（Rust 侧是闭词表）：场景摘要里的 torch dtype 名要落到这里，
+#: 否则模型空间契约认不得它（解析直接失败）。认不得的就整个不写（缺失就是缺失，不编）。
+_DTYPE_NAMES = {
+    "torch.float32": "f32", "float32": "f32", "f32": "f32",
+    "torch.float64": "f64", "float64": "f64", "f64": "f64",
+    "torch.float16": "f16", "float16": "f16", "f16": "f16",
+    "torch.bfloat16": "bf16", "bfloat16": "bf16", "bf16": "bf16",
+    "torch.int64": "i64", "int64": "i64", "i64": "i64",
+    "torch.int32": "i32", "int32": "i32", "i32": "i32",
+    "torch.uint8": "u8", "uint8": "u8", "u8": "u8",
+    "torch.bool": "bool", "bool": "bool",
+}
+
+
+def _model_identity(model: Dict[str, Any], decl: Dict[str, Any]) -> Dict[str, Any]:
+    """场景摘要的模型段 ⇒ 模型空间契约的模型身份（id / dtype / 参数量）。
+
+    **只加不改**：摘要里认得的键（dtype）要落到 Atlas 的 dtype 词表，原值留在
+    meta.dtype_name；认不得的 dtype 就整个不写。
+    """
+    out = dict(model or {})
+    meta = dict(out.get("meta") or {})
+    identity = str(out.get("name") or decl.get("spec") or "").strip()
+    if identity:
+        out["id"] = identity
+    spec = decl.get("spec")
+    if spec:
+        meta.setdefault("spec", str(spec))
+    dtype = out.get("dtype")
+    if isinstance(dtype, str) and dtype:
+        meta.setdefault("dtype_name", dtype)
+        mapped = _DTYPE_NAMES.get(dtype.strip().lower())
+        if mapped:
+            out["dtype"] = mapped
+        else:
+            out.pop("dtype")
+    count = out.get("n_params")
+    if isinstance(count, int) and not isinstance(count, bool) and count >= 0:
+        out["n_parameters"] = int(count)
+    if meta:
+        out["meta"] = meta
+    return out
+
+
+def _space_nodes(instances: List[Dict[str, Any]],
+                 edges: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """场景实例 ⇒ 模型空间节点；边引用的端点若不在实例里，补一个占位节点并记账。
+
+    悬空引用是模型空间契约的违规项（atlas space check 会报出来），不能靠少说一句
+    过关；补出来的占位节点带 meta，说明它是从边里来的，不冒充场景里的实例。
+    """
+    nodes: List[Dict[str, Any]] = []
+    known: Dict[str, bool] = {}
+    for item in instances or []:
+        node_id = str(item.get("id") or "").strip()
+        if not node_id:
+            continue
+        role = item.get("role")
+        node: Dict[str, Any] = {"id": node_id,
+                                 "kind": str(role or item.get("kind") or "module")}
+        if role:
+            node["role"] = str(role)
+        layer = item.get("layer")
+        if isinstance(layer, int) and not isinstance(layer, bool):
+            node["layer"] = int(layer)
+        node["meta"] = {"instance_kind": item.get("kind"),
+                        "provenance": item.get("provenance"),
+                        "geometry_status": item.get("geometry_status")}
+        nodes.append(node)
+        known[node_id] = True
+    for edge in edges or []:
+        for key in ("from", "to"):
+            endpoint = str(edge.get(key) or "").strip()
+            if not endpoint or endpoint in known:
+                continue
+            nodes.append({"id": endpoint, "kind": "ungrounded-endpoint",
+                          "meta": {"source": "edge_endpoint",
+                                   "note": "场景实例里没有这个节点（边引用了它）"}})
+            known[endpoint] = True
+    return nodes
+
+
+def _as_model_space(doc: Dict[str, Any], decl: Dict[str, Any]) -> Dict[str, Any]:
+    """给场景规格补上模型空间的那部分（模型身份 + 节点），场景键原样保留。
+
+    为什么在 Python 侧补：模型空间契约的消费者是 Rust 的 atlas space check；场景
+    规格的实例/连线本来就是它的节点/连线，缺的只是模型身份与节点的显式列表。
+    """
+    out = dict(doc or {})
+    out["model"] = _model_identity(out.get("model") or {}, decl or {})
+    out["nodes"] = _space_nodes(out.get("instances") or [], out.get("edges") or [])
+    meta = dict(out.get("meta") or {})
+    meta.setdefault("scene_schema", out.get("schema"))
+    out["meta"] = meta
+    return out
+
+
 # --------------------------------------------------------------------- 场景
 def scene(snapshot_dir: str) -> Dict[str, Any]:
-    """由声明 + 剖面长出**空间规格**（几何/场/动效/视图/挂载物/内部）。"""
+    """由声明 + 剖面长出**空间规格**（几何/场/动效/视图/挂载物/内部）。
+
+    产出**同时是模型空间文档**（模型身份 + 节点 + 连线）：模型空间契约的消费者是
+    Rust 的 atlas space check，而场景规格的实例/连线本来就是它的节点/连线，
+    缺的只是模型身份与节点的显式列表。场景规格的键原样保留，不丢东西。
+    """
     from .contract import Snapshot
     from .space_builder import build_scene
     decl_path = os.path.join(snapshot_dir, "declaration.json")
@@ -151,12 +254,16 @@ def scene(snapshot_dir: str) -> Dict[str, Any]:
     with open(decl_path, encoding="utf-8") as fh:
         decl = json.load(fh)
     snap = None
-    if os.path.exists(os.path.join(snapshot_dir, "manifest.json")):
+    manifest_path = os.path.join(snapshot_dir, "manifest.json")
+    if os.path.exists(manifest_path):
         try:
             snap = Snapshot.load(snapshot_dir)
-        except Exception:
-            snap = None
-    return build_scene(decl, snap).to_dict()
+        except Exception as exc:
+            # 文件存在 != 没有快照：读不出来的清单不能降级成「只有声明」的场景，
+            # 否则快照里的读数会无声消失。
+            raise ValueError("快照清单存在但读不出来：%s（%s: %s）"
+                             % (manifest_path, type(exc).__name__, exc)) from exc
+    return _as_model_space(build_scene(decl, snap).to_dict(), decl)
 
 
 # --------------------------------------------------------------------- 判决

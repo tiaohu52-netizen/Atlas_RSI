@@ -114,7 +114,13 @@ def main() -> int:
     # 组件**不依赖** fastapi/uvicorn：干净的解释器里 import 组件后，
     # fastapi/uvicorn 不该被拉进来（环境里装了不算依赖）
     import subprocess
-    code = ("import sys, atlas_runtime, atlas_runtime.api, atlas_runtime.cli;"
+    # 当前真实模块面：组件只有 `atlas_runtime` 与 `atlas_runtime.api` 两个库面，
+    # 命令面是 Rust 的 `atlas` 二进制 —— `atlas_runtime.cli` 已删除（见 api.py 的模块说明）。
+    # 断言**不放宽成永真**：干净解释器里 import 组件后 fastapi/uvicorn 不该被拉进来；
+    # 子进程起不来（stdout 不是那两行）时断言照样红。
+    chk("组件没有 cli 入口（命令面是 Rust 的 atlas）",
+        not os.path.exists(os.path.join(RUNTIME, "cli.py")))
+    code = ("import sys, atlas_runtime, atlas_runtime.api;"
             "print('fastapi' in sys.modules, 'uvicorn' in sys.modules)")
     p = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True,
                        cwd=PKG_PARENT)

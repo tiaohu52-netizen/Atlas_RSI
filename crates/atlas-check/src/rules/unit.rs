@@ -234,8 +234,11 @@ pub(crate) fn check_unit_composition(value: &Value) -> Vec<Violation> {
                     result.components.len()
                 )));
             }
-            let expected =
-                result.components.iter().sum::<f64>() + result.interaction.unwrap_or(0.0);
+            let expected = match result.interaction {
+                Some(interaction) => result.components.iter().sum::<f64>() + interaction,
+                // 声明为可加模型：没有 interaction 项时组合值等于分量之和。
+                None => result.components.iter().sum::<f64>(),
+            };
             if (value - expected).abs() > 1e-12 {
                 violations.push(push(&format!(
                     "value={value} 与 components+interaction={expected} 复算不一致"

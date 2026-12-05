@@ -62,16 +62,22 @@ pub struct StreamRefs {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub version: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    /// 响应行的 interface 名，与协议数据文件同源，不在此处另写一份。
     pub interface: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    /// 产生这一行的操作类型，取 `op` 的线格式名。
     pub operation: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    /// 通道名（`stdout` / `stream`），缺省值由协议数据文件给出。
     pub channel: Option<String>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    /// 这一行引用的证据 id 列表；空 = 未引用任何证据。
     pub evidence_refs: Vec<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    /// 口径块引用；核对观测条件时按它取上游口径。
     pub caliber_ref: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    /// 出处块引用；按它取上游字节与摘要。
     pub provenance_ref: Option<String>,
 }
 
@@ -176,6 +182,7 @@ impl WorkerResponse {
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
+/// worker → Rust 的响应行：bundle / done / error / observe 四选一，线形状由 externally tagged 枚举固定。
 pub enum WorkerResponse {
     /// 一个数据 bundle。
     ///
@@ -246,6 +253,7 @@ pub struct ObserveEvent {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub reason: Option<String>,
     #[serde(flatten)]
+    /// 这一行共享的流引用：版本、接口、操作、通道、证据、口径与出处。
     pub refs: StreamRefs,
 }
 
@@ -255,6 +263,13 @@ pub struct DoneInfo {
     /// Optional method output. The worker transport preserves its payload.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub output: Option<serde_json::Value>,
+    /// 收尾状态：这次收尾是「测到读数」还是「没测出来」。
+    ///
+    /// 词表在 worker_protocol.json（tables.done_statuses），Rust 不再抄一份；
+    /// 缺省 = 未声明（旧回执），由消费方按旧行为处理，
+    /// 不许把「没测出来」猜成「测好了」。
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub status: Option<String>,
     /// 处理成功的行数。
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub n_rows: Option<u64>,
@@ -304,6 +319,7 @@ pub struct DoneInfo {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub ir_missing: Option<serde_json::Value>,
     #[serde(flatten)]
+    /// 这一行共享的流引用：版本、接口、操作、通道、证据、口径与出处。
     pub refs: StreamRefs,
 }
 
@@ -322,6 +338,7 @@ pub struct ErrorInfo {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub hint: Option<String>,
     #[serde(flatten)]
+    /// 这一行共享的流引用：版本、接口、操作、通道、证据、口径与出处。
     pub refs: StreamRefs,
 }
 

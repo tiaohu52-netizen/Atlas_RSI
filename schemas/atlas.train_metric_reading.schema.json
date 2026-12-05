@@ -1,0 +1,80 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "definitions": {
+    "TrainState": {
+      "description": "State of a computed quantity.",
+      "oneOf": [
+        {
+          "description": "The quantity was computed from supplied measurements.",
+          "enum": [
+            "ready"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "A required measurement was not supplied.",
+          "enum": [
+            "missing"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "The supplied measurements do not determine the quantity.",
+          "enum": [
+            "undetermined"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "A named external backend must supply a measurement.",
+          "enum": [
+            "needs_backend"
+          ],
+          "type": "string"
+        }
+      ]
+    }
+  },
+  "description": "One derived scalar metric with its state and formula binding.",
+  "properties": {
+    "formula": {
+      "description": "Formula or kernel name.",
+      "type": "string"
+    },
+    "reason": {
+      "description": "Reason when not ready.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "status": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/TrainState"
+        }
+      ],
+      "description": "Computation state."
+    },
+    "unit": {
+      "description": "Unit label.",
+      "type": "string"
+    },
+    "value": {
+      "description": "Computed value when ready.",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "formula",
+    "status",
+    "unit"
+  ],
+  "title": "MetricReading",
+  "type": "object"
+}

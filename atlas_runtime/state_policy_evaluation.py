@@ -5,7 +5,7 @@ from pathlib import Path
 
 import numpy as np
 
-from .state_control import actions
+from .state_control import prescriptions
 from .state_study_contracts import bank_reference
 
 
@@ -69,7 +69,19 @@ def audit_bank(bank,req):
     if bank.alphas!=policy["amplitudes"]:
         raise ValueError("model intervention amplitudes differ from the frozen controller")
     specs={"state":policy,**package.get("ablations",{})}
-    outputs={name:actions(spec,bank.names,bank.x) for name,spec in specs.items()}
+    outputs={};undefined=np.zeros(len(bank.x),dtype=bool);reason=None
+    for name,spec in specs.items():
+        result=prescriptions(spec,bank.names,bank.x)
+        undefined|=result["undefined"]
+        outputs[name]=result["amplitude"]
+        if reason is None:reason=result["undetermined"]["reason"]
+    if undefined.any():
+        # The audit compares policies on one sample. A row where a policy has no dose carries no
+        # comparable reading, so the audit publishes nothing instead of a different sample.
+        raise ValueError("undetermined direction reading: %d of %d bank rows carry the named undetermined "
+                         "direction state, so a policy has no dose there; the audit compares policies on "
+                         "one sample and publishes no report (%s)"
+                         % (int(np.count_nonzero(undefined)),len(bank.x),reason))
     for alpha in bank.alphas:outputs["fixed/"+str(alpha)]=np.full(len(bank.x),alpha)
     pos=np.concatenate([np.arange(1,n+1) for n in bank.lengths])
     if "position_control" in req:

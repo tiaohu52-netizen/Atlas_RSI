@@ -1,7 +1,6 @@
 //! K46 接入测试：闭式参照全部手算，独立于被测实现。
 
 use atlas_formula::{library, Value};
-use serde_json::json;
 
 use crate::oracle::*;
 

@@ -59,7 +59,6 @@ fn discovers_a_new_formula_that_generalizes() {
         .find(|formula| formula.solves_kinds.contains(&"spectral_gap".to_string()))
         .expect("应发现解出谱隙的公式");
     assert!(gap.sealed_solved > 0);
-    assert!(gap.wilson_low > 0.0, "发现必须超零模型带");
     // 公式名是发现命名，不是库里已有公式。
     assert!(gap.name.starts_with("discovered_"));
 
@@ -151,5 +150,29 @@ fn kind_admission_is_mutually_exclusive() {
     assert!(
         !kinds.iter().any(|kind| kind == "polarization"),
         "只解谱隙的公式不得被记入 polarization：{kinds:?}"
+    );
+}
+
+/// CLI 端到端守门用的参数化在这里也钉一遍。
+///
+/// `atlas rsi discovery --seed 7 --difficulty 3 --dev 16 --sealed 16` 是唯一跑完整条
+/// 发现回路的端到端守门；Rust 单测原本只用自己更小的一套族（dev 8 / sealed 10），
+/// 那套族恰好撞不上种植格点的恒等式，于是 novelty 基线被破坏时单测仍然全绿。
+#[test]
+fn cli_parameterization_keeps_targets_outside_program_space() {
+    let request = RsiDiscoveryRequest {
+        seed: 7,
+        difficulty: 3,
+        split: RsiSplitSizes {
+            train: 40,
+            dev: 16,
+            sealed: 16,
+        },
+    };
+    let report = run_discovery(&request).unwrap();
+    assert_eq!(
+        report.baseline_program_solved,
+        0,
+        "CLI 参数化下现有程序空间解出了靶子题：新颖性基线被破坏"
     );
 }

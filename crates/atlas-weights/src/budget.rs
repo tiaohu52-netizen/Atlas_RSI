@@ -129,17 +129,29 @@ pub enum BudgetError {
     /// Tensor identifier is empty or duplicated.
     InvalidTensorId,
     /// Shape is empty or contains a zero dimension.
-    InvalidShape { tensor_id: String },
+    InvalidShape {
+        /// Tensor whose shape declaration was rejected.
+        tensor_id: String,
+    },
     /// Logical packing interval is zero or reversed.
-    InvalidPacking { tensor_id: String },
+    InvalidPacking {
+        /// Tensor that declared the unusable packing interval.
+        tensor_id: String,
+    },
     /// Block shape is empty, has a zero dimension, or differs in rank from shape.
-    InvalidBlockShape { tensor_id: String },
+    InvalidBlockShape {
+        /// Tensor that declared the unusable block shape.
+        tensor_id: String,
+    },
     /// Pairing references an absent tensor or has an empty identifier.
     InvalidPairing,
     /// Route evidence has an invalid total or top-k declaration.
     InvalidRouteHistogram,
     /// A route key is absent from the declared histogram.
-    UnknownRouteKey { tensor_id: String },
+    UnknownRouteKey {
+        /// Tensor whose route histogram lacks a declared route key.
+        tensor_id: String,
+    },
     /// Checked logical/activation arithmetic overflowed.
     ArithmeticOverflow,
 }

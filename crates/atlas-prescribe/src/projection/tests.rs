@@ -101,6 +101,47 @@ fn run(
     .expect("solution")
 }
 
+fn field_without_role(role: &str) -> FieldArtifact {
+    let mut field = field_artifact();
+    let removed = field.modules.iter().filter(|m| m.role == role).count();
+    assert!(removed > 0, "夹具里必须有 {role} 模块");
+    let kept_energy: f64 = field
+        .modules
+        .iter()
+        .filter(|m| m.role != role)
+        .map(crate::verdict::module_energy)
+        .sum();
+    field.modules.retain(|m| m.role != role);
+    field.summary.target_energy_total = kept_energy;
+    field
+}
+
+#[test]
+fn missing_target_role_energy_is_named_not_folded_to_zero() {
+    let problem = problem(
+        vec!["embed-like", "attention-like"],
+        vec![operator("lora.attn_mlp", 1.0)],
+        json!({}),
+    );
+    let registry = OperatorRegistry::builtin();
+    let err = solve(
+        &problem,
+        &field_without_role("embed"),
+        None,
+        None,
+        &registry,
+        &SolveContext {
+            run: "test",
+            created_at: "2026-10-22T00:00:00Z",
+            evidence: vec!["field:test".to_string()],
+            thresholds: test_solve_thresholds(),
+        },
+    )
+    .expect_err("缺 embed 能量时必须具名报错，不能折成 0");
+    assert!(err.contains("embed-like"), "错误必须点名缺测角色，实际：{err}");
+    assert!(err.contains("没有能量读数"), "错误必须说明缺测语义，实际：{err}");
+}
+
 #[test]
 fn exact_cover_selects_union_and_marks_missing_interaction() {
     let problem = problem(

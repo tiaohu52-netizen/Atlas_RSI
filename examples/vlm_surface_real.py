@@ -12,8 +12,19 @@ the checkpoint is independently pretrained (openai/clip-vit-base-patch32).
 """
 
 import json
+import os
+from pathlib import Path
 
 import torch
+
+
+def _atlas_work() -> Path:
+    value = os.environ.get("ATLAS_WORK")
+    if not value:
+        raise RuntimeError("ATLAS_WORK must point at the workspace artifact directory")
+    return Path(value)
+
+WORK = _atlas_work()
 
 
 def solid(color, size=224):
@@ -98,7 +109,7 @@ def main():
            "alignment": alignment_test, "correct_color_alignments": f"{correct}/{len(pairs)}",
            "modality_gap": gap, "matrix": matrix,
            "semantics": "controlled synthetic inputs, real pretrained weights, exact cosine measurements"}
-    with open("work/panopticon-20261125/vlm-surface-clip.json", "w", encoding="utf-8") as f:
+    with open(WORK / "panopticon-20261125" / "vlm-surface-clip.json", "w", encoding="utf-8") as f:
         json.dump(out, f, indent=2)
     print(json.dumps({"correct": out["correct_color_alignments"],
                       "gap": gap,

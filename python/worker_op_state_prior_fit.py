@@ -2,10 +2,16 @@
 from atlas_runtime.state_study_contracts import POLICY_FIT, PRIOR_FIT, RESPONSE_BANK, bank_reference
 from worker_contracts import typed_output
 
+operation_description = "只在开发响应上挑一个文档重置的证据先验，再在另一批独立文档上验证它，并给出选先验的口径与读出规则。"
+operation_when_not = "开发库与选择库不能有重叠文档，候选先验不能为空，否则直接报错；策略包里的 selected 必须等于策略本身的摘要，对不上直接报错；它只回放已测响应、不跑模型，序贯执行用 state_policy_execute。"
+
 operation_effect = "pure"
 operation_ports = {"inputs": {"fit": {"schema": RESPONSE_BANK, "required": True},
                              "selection": {"schema": RESPONSE_BANK, "required": True},
                              "policy": {"schema": POLICY_FIT, "required": True}}, "output": PRIOR_FIT}
+operation_goals = [
+   "只在开发响应上选文档重置先验并在独立文档上验证", "状态先验拟合", "choose a document reset prior on development responses only",
+   "state prior fit verified on separate documents", "文档重置证据先验"]
 operation_request = {"output_contract": PRIOR_FIT}
 operation_required = ["priors", "se_multiple"]
 

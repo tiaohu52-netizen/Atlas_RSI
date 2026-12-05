@@ -45,7 +45,7 @@ fn power_iter(
             x[i] -= projection * deflate[i];
         }
     }
-    let mut norm_x = norm(&x);
+    let norm_x = norm(&x);
     if norm_x <= tol {
         return PowerOut {
             lambda: 0.0,

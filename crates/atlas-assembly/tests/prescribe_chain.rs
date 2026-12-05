@@ -45,13 +45,6 @@ fn registry() -> Value {
     })
 }
 
-fn thresholds() -> Value {
-    json!({
-        "struct_floor": 0.95, "role_floor": 0.3, "capacity_floor": 0.85,
-        "capacity_null_gap": 0.05, "path_conflict_floor": -0.2, "support_floor": 0.5,
-    })
-}
-
 fn verdict_step(operator: &str) -> CompositionStep {
     let mut inputs = BTreeMap::new();
     inputs.insert("field".into(), inline("atlas.field.probe/1", field_probe()));

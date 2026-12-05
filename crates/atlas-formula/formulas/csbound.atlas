@@ -1,2 +1,2 @@
-/// 互相干恢复界 `(1+1/μ)/2`。
-formula csbound_coherence(mu: scalar) -> scalar = (1.0 + 1.0 / mu) / 2.0
+/// 互相干恢复界 `(1+1/μ)/2`；算式唯一来源是 csrec_l0_uniqueness_bound（本行是到它的显式引用）。
+formula csbound_coherence(mu: scalar) -> scalar = csrec_l0_uniqueness_bound(mu)

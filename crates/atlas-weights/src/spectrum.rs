@@ -1,5 +1,26 @@
 //! Explicit matrix-spectrum measurements. This module never reads a model or a file.
+//!
+//! `effective_rank` 与 `matrix_entropy` 都不是本模块算的：两者经
+//! `atlas_compute::eval_finite_scalar` 委派给公式库登记行
+//! `model_math.atlas::effective_rank` 与 `model_math.atlas::matrix_entropy`。两条登记行共享
+//! 同一条内层式子 `-Σ p·log(clamp(p, floor, 1))`（`p = svdvals(x) / sum(svdvals(x))`），
+//! 外层只差 `exp`：同一组 `(矩阵, floor)` 上 `effective_rank == exp(matrix_entropy)` 逐位成立。
+//! 本模块只提供原始矩阵与显式 `floor`。
+use atlas_formula::Value;
 use serde::{Deserialize, Serialize};
+
+/// `effective_rank` 的公式库登记 id（`crates/atlas-formula/formulas/model_math.atlas`）。
+///
+/// 生产路径只经 [`atlas_compute::eval_finite_scalar`] 取这个 id 的值——把公式名写进注释或
+/// 标签不构成求值。
+const EFFECTIVE_RANK_FORMULA: &str = "effective_rank";
+
+/// `matrix_entropy` 的公式库登记 id（`crates/atlas-formula/formulas/model_math.atlas`）。
+///
+/// 与 [`EFFECTIVE_RANK_FORMULA`] 同参同域：同一个 `(矩阵, floor)` 上两者满足
+/// `effective_rank == exp(matrix_entropy)`。生产路径同样只经
+/// [`atlas_compute::eval_finite_scalar`] 取这个 id 的值。
+const MATRIX_ENTROPY_FORMULA: &str = "matrix_entropy";
 
 #[cfg(feature = "schema")]
 use schemars::JsonSchema;
@@ -130,9 +151,23 @@ pub fn analyze_spectrum(request: &SpectralRequest) -> Result<SpectralResult, Spe
     let sum: f64 = s.iter().sum();
     let energy: f64 = s.iter().map(|x| x * x).sum();
     let smax = s.first().copied();
-    let p: Vec<f64> = if sum > 0.0 { s.iter().map(|x| x / sum).collect() } else { Vec::new() };
-    let entropy = if p.is_empty() { None } else { Some(p.iter().map(|x| -x.max(request.entropy_floor).ln() * x.max(request.entropy_floor)).sum::<f64>()) };
-    let erank = entropy.map(f64::exp);
+    // 有效秩与矩阵熵都不是本模块的算术：矩阵与 `entropy_floor` 交给公式库登记行求值。
+    // 两条登记行共享同一条内层式子，`effective_rank == exp(matrix_entropy)` 逐位成立；
+    // 把 floor 也当权重的手写同式会给出不同的字节形态，判定见模块测试。
+    let (erank, erank_reason) = eval_spectrum_formula(
+        EFFECTIVE_RANK_FORMULA,
+        &request.matrix,
+        request.rows,
+        request.cols,
+        request.entropy_floor,
+    );
+    let (entropy, entropy_reason) = eval_spectrum_formula(
+        MATRIX_ENTROPY_FORMULA,
+        &request.matrix,
+        request.rows,
+        request.cols,
+        request.entropy_floor,
+    );
     let stable_rank = smax.filter(|x| *x > 0.0).map(|x| energy / (x * x));
     let s4: f64 = s.iter().map(|x| x.powi(4)).sum();
     let participation = (s4 > 0.0).then_some(energy * energy / s4);
@@ -143,10 +178,10 @@ pub fn analyze_spectrum(request: &SpectralRequest) -> Result<SpectralResult, Spe
         metric("frobenius_norm", Some(energy.sqrt()), "u"),
         metric("spectral_norm", smax, "u"),
         metric("nuclear_norm", Some(sum), "u"),
-        metric("effective_rank", erank, "count"),
+        metric_with_reason("effective_rank", erank, "count", erank_reason),
         metric("stable_rank", stable_rank, "count"),
         metric("participation_ratio", participation, "count"),
-        metric("matrix_entropy", entropy, "nat"),
+        metric_with_reason("matrix_entropy", entropy, "nat", entropy_reason),
         metric("top_k_energy_share", top_energy, "share"),
         metric("numerical_rank", numerical_rank, "count"),
         metric("condition_number", condition, "ratio"),
@@ -154,7 +189,26 @@ pub fn analyze_spectrum(request: &SpectralRequest) -> Result<SpectralResult, Spe
     Ok(SpectralResult { schema: crate::schema::SCHEMA_WEIGHT_SPECTRUM.to_string(), shape: [request.rows, request.cols], singular_values: s, metrics, input_kind: "explicit_matrix".into(), kernel: kernel.into() })
 }
 
+/// 组件级求值入口：适配器 `weights.spectrum` 臂按这一条取谱结果。
+///
+/// 与 [`analyze_spectrum`] 同参、同域、同返回，逐位同结果。`effective_rank` 与
+/// `matrix_entropy` 两条公式库登记行的生产方入口就是这一条。
+pub fn evaluate_spectrum(request: &SpectralRequest) -> Result<SpectralResult, SpectralError> {
+    analyze_spectrum(request)
+}
+
 fn metric(name: &str, value: Option<f64>, unit: &str) -> SpectralMetric {
+    metric_with_reason(name, value, unit, None)
+}
+
+/// 同 [`metric`]，但允许调用点给出**具名缺失原因**（公式域外失败等），不被默认的
+/// 「空谱 / 零能量」文案顶替。
+fn metric_with_reason(
+    name: &str,
+    value: Option<f64>,
+    unit: &str,
+    missing: Option<String>,
+) -> SpectralMetric {
     // 非有限值（溢出 / 除零）不冒充读数：value=None、status=undetermined、reason 具名。
     let finite = value.filter(|candidate| candidate.is_finite());
     let reason = if finite.is_some() {
@@ -162,7 +216,7 @@ fn metric(name: &str, value: Option<f64>, unit: &str) -> SpectralMetric {
     } else if value.is_some() {
         Some("non_finite: 溢出或除零，数值不是可信读数".to_string())
     } else {
-        Some("undefined for empty or zero-energy spectrum".to_string())
+        missing.or_else(|| Some("undefined for empty or zero-energy spectrum".to_string()))
     };
     SpectralMetric {
         name: name.into(),
@@ -174,6 +228,59 @@ fn metric(name: &str, value: Option<f64>, unit: &str) -> SpectralMetric {
 }
 
 
+
+/// 谱类派生量的唯一求值路径：把**原始矩阵**与显式 `floor` 交给公式库登记行。
+///
+/// `effective_rank` 与 `matrix_entropy` 都从这条入口取值，只差登记 id：两条登记行的形参
+/// 同为 `x: u[a, b], floor: scalar`，同一组实参对两者就是同一次口径。
+///
+/// 为什么喂矩阵而不是已经算出的奇异值：登记行的形参就是 `x: u[a, b]`，谱原语 `svdvals`
+/// 在公式里；喂奇异值向量等于绕开登记行自己改口径。代价是每个请求多一次精确 SVD——
+/// 与 [`analyze_spectrum`] 用的 `atlas_eig::singular_values` 是同一份 `atlas_nla_core`
+/// 内核，同一输入逐位同值，不引入漂移。
+///
+/// 失败不折成 0：域外（零能量谱让归一化概率未定义）或公式层错误返回具名理由（点名公式
+/// 与失败分类），由 [`metric_with_reason`] 记成 `undetermined`、`value = None`。
+fn eval_spectrum_formula(
+    name: &str,
+    matrix: &[f64],
+    rows: usize,
+    cols: usize,
+    floor: f64,
+) -> (Option<f64>, Option<String>) {
+    let args = [
+        Value::Matrix {
+            rows,
+            cols,
+            data: matrix.to_vec(),
+        },
+        Value::Scalar(floor),
+    ];
+    match atlas_compute::eval_finite_scalar(name, &args) {
+        Ok(value) => (Some(value), None),
+        Err(failure) => (
+            None,
+            Some(format!("formula_{name}_{}: {}", failure.kind(), failure.reason())),
+        ),
+    }
+}
+
+/// 公式绑定表：派生量名 → 公式库登记 id（与 `crates/atlas-train` 的迁移事实同一口径）。
+///
+/// 表里没有算术：`effective_rank` / `matrix_entropy` 的值全部来自 [`atlas_compute::eval_finite_scalar`]
+/// 的公共执行切片。这张表只声明委派事实，给清单生成器（`formula_bindings` 扫描）与
+/// 审计提供「这个量是经公式库算的」结构证据，不是第二个实现。
+///
+/// 右边写字面量而不是 [`EFFECTIVE_RANK_FORMULA`]：清单生成器只认 JSON 里的字面量或
+/// `let` 别名，带类型注解的 `const` 不在它的别名口径里。
+pub fn formula_bindings() -> serde_json::Value {
+    serde_json::json!({
+        "formula_bindings": {
+            "effective_rank": "effective_rank",
+            "matrix_entropy": "matrix_entropy"
+        }
+    })
+}
 
 #[cfg(test)]
 mod tests;

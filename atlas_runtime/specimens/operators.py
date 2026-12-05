@@ -12,6 +12,12 @@ from ..cooperative_lineage import digest
 from .active import FORMAT
 
 OUTPUT_FORMAT = "atlas-specimen-operator-study-v1"
+
+#: DEFINITION (not a fold): the degree of the zero polynomial is zero.  The
+#: zero polynomial has no monomial at all, and the maximum over an empty set
+#: of monomial lengths is *defined* to be zero here -- it is the degree of the
+#: zero object, not an absent measurement.
+DEGREE_OF_ZERO_POLYNOMIAL = 0
 _DEFAULT_LIMITS = {
     "max_points": 4096,
     "max_width": 256,
@@ -256,7 +262,8 @@ def _expression(expr, surface, limits, depth=0):
 def _check_poly(poly, limits):
     if len(poly) > limits["max_terms"]:
         raise BudgetExceeded("max_terms", len(poly), limits["max_terms"])
-    degree = max((len(monomial) for monomial in poly), default=0)
+    # DEFINITION (not a fold): see DEGREE_OF_ZERO_POLYNOMIAL.
+    degree = max((len(monomial) for monomial in poly), default=DEGREE_OF_ZERO_POLYNOMIAL)
     if degree > limits["max_degree"]:
         raise BudgetExceeded("max_degree", degree, limits["max_degree"])
 

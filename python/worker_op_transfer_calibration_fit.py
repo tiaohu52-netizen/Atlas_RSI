@@ -2,8 +2,14 @@
 from atlas_runtime.transfer_study_contracts import CALIBRATION_FIT
 from worker_contracts import typed_output
 
+operation_description = "在冻结物理父模型上发现词表读出，并按文档累积局部曲率与不确定性，给出后续求解器要的读数包。"
+operation_when_not = "token_rows 必须是正整数，读数按声明的父模型指纹固定；发现与拟合都要独占模型工作区，有活跃常驻会话时直接报错；它只产读数，不选方向也不做校准。"
+
 operation_effect = "read"
 operation_ports = {"output": CALIBRATION_FIT}
+operation_goals = [
+   "发现词表读出并按文档累积局部曲率与不确定性", "迁移校准拟合", "discover a vocabulary readout and accumulate local curvature",
+   "transfer calibration fit readings by document", "词表读出与局部曲率"]
 operation_request = {"output_contract": CALIBRATION_FIT}
 operation_required = ["model", "fit", "token_rows", "microbatch", "fingerprint_chunk_bytes", "expected_parent_sha256",
                       "max_readout_error", "ridge_fraction"]

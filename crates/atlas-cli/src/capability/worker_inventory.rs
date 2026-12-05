@@ -48,6 +48,13 @@ pub(crate) struct WorkerMetadata {
     pub installed_contract: Option<bool>,
     #[serde(skip_serializing_if="Option::is_none")]
     pub evidence_check: Option<String>,
+    /// One human sentence saying what the operation does. Optional: without it the
+    /// catalog falls back to the declared goal phrases.
+    #[serde(skip_serializing_if="Option::is_none")]
+    pub description: Option<String>,
+    /// The counterexample boundary: when this operation must not be used. Optional.
+    #[serde(skip_serializing_if="Option::is_none")]
+    pub when_not: Option<String>,
     #[serde(skip_deserializing)]
     pub readout: Option<bool>,
     #[serde(skip_deserializing)]

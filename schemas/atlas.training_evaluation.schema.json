@@ -1,0 +1,135 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "definitions": {
+    "TrainState": {
+      "description": "State of a computed quantity.",
+      "oneOf": [
+        {
+          "description": "The quantity was computed from supplied measurements.",
+          "enum": [
+            "ready"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "A required measurement was not supplied.",
+          "enum": [
+            "missing"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "The supplied measurements do not determine the quantity.",
+          "enum": [
+            "undetermined"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "A named external backend must supply a measurement.",
+          "enum": [
+            "needs_backend"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "TrainingGate": {
+      "additionalProperties": false,
+      "description": "One caller-declared aggregate admission gate.",
+      "properties": {
+        "id": {
+          "description": "Stable gate id.",
+          "type": "string"
+        },
+        "observed": {
+          "description": "Observed value or structured reading."
+        },
+        "reason": {
+          "description": "Reason when the gate is missing.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "status": {
+          "description": "`passed`, `failed`, or `missing`.",
+          "type": "string"
+        },
+        "threshold": {
+          "description": "Explicit caller threshold."
+        },
+        "unit": {
+          "description": "Measurement unit.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "observed",
+        "status",
+        "threshold",
+        "unit"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "Aggregate evaluation of one candidate against one frozen baseline.",
+  "properties": {
+    "baseline": {
+      "description": "Baseline identity and raw measurements."
+    },
+    "candidate": {
+      "description": "Candidate identity and raw measurements."
+    },
+    "gates": {
+      "description": "Aggregate gates; no per-chapter rollback is represented here.",
+      "items": {
+        "$ref": "#/definitions/TrainingGate"
+      },
+      "type": "array"
+    },
+    "inference": {
+      "description": "Atlas paired inference."
+    },
+    "measurements": {
+      "description": "Atlas-derived measurements."
+    },
+    "reason": {
+      "description": "Reason when the evaluation is not ready.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "run_id": {
+      "description": "Evaluated run id.",
+      "type": "string"
+    },
+    "schema": {
+      "description": "Schema id.",
+      "type": "string"
+    },
+    "status": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/TrainState"
+        }
+      ],
+      "description": "Evaluation state."
+    }
+  },
+  "required": [
+    "baseline",
+    "candidate",
+    "gates",
+    "inference",
+    "measurements",
+    "run_id",
+    "schema",
+    "status"
+  ],
+  "title": "TrainingEvaluation",
+  "type": "object"
+}

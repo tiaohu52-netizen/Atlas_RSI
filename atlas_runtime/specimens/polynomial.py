@@ -8,6 +8,13 @@ from itertools import product
 import math
 
 
+#: DEFINITION (not a fold): the degree of the zero polynomial is zero.  The
+#: zero polynomial has no monomial at all, and the maximum over an empty set
+#: of monomial degrees is *defined* to be zero here -- it is the degree of the
+#: zero object, not an absent measurement.
+DEGREE_OF_ZERO_POLYNOMIAL = 0
+
+
 class BudgetExceeded(ValueError):
     def __init__(self, limit, actual, allowed):
         self.details = {"limit": limit, "actual": actual, "allowed": allowed}
@@ -92,7 +99,8 @@ class Ring:
     def check_poly(self, poly):
         if len(poly) > self.limits["max_terms"]:
             raise BudgetExceeded("max_terms", len(poly), self.limits["max_terms"])
-        degree = max((sum(monomial) for monomial in poly), default=0)
+        # DEFINITION (not a fold): see DEGREE_OF_ZERO_POLYNOMIAL.
+        degree = max((sum(monomial) for monomial in poly), default=DEGREE_OF_ZERO_POLYNOMIAL)
         if degree > self.limits["max_degree"]:
             raise BudgetExceeded("max_degree", degree, self.limits["max_degree"])
 

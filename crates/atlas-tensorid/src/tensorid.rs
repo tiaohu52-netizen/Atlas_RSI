@@ -88,10 +88,8 @@ pub struct TensorId {
 }
 /// CP 秩上界 `min_i prod_{j≠i} d_j`。
 ///
-/// **本轮不迁公式**：这是对任意模数 `dims` 的向量归约（先全体乘积、再逐模商取最小），
-/// 不是标量闭式量；公式库 `tensorid_cp_bound` 只覆盖 3 模标量签名，替换会把可表达的
-/// 模数收窄到 3，违反「只能扩充不能缩窄」。Kruskal 判据（见 `evaluate_tensorid`）
-/// 刚在 T1-12 重写过，本轮同样不动。
+/// 对任意模数 `dims` 的向量归约：先全体乘积、再逐模商取最小。Kruskal 判据见
+/// `evaluate_tensorid`；模数集合只能扩充不能缩窄。
 pub fn cp_rank_upper_bound(dims: &[u32]) -> Result<u64, TensorIdError> {
     if dims.len() < 2 || dims.iter().any(|&d| d == 0) {
         return Err(TensorIdError::undetermined("dims_invalid: 至少 2 个非零维"));

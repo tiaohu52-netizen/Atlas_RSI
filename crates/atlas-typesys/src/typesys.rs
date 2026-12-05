@@ -75,9 +75,9 @@ pub struct TypeSys {
 }
 /// 推导复杂度（leading 阶）。
 ///
-/// **恒等回显**：`O(n·α(n))` 的 leading 阶近似就是把声明的规则数原样读出，
-/// 没有独立算术可迁（公式库 `typesys_derivation(n) = n` 同样是恒等）。
-/// 属 T7「降级 / 补真计算」范围，本轮不动；不为了看起来像迁移而发明计算。
+/// **恒等回显**：`O(n·α(n))` 的 leading 阶近似就是把声明的规则数原样读出，没有独立算术可迁
+/// ——库内对应登记行本身就是恒等，经求值只会把同一个数再取一遍，故本 crate 显式声明不迁
+/// （provenance 的 `declared_not_formula`），不从公式库取值。
 pub fn derivation_complexity(rules: u32) -> f64 { rules as f64 }
 fn validate(request: &TypeSysRequest) -> Result<(), TypeSysError> {
     if request.n == 0 {
@@ -99,7 +99,14 @@ pub fn evaluate_typesys(request: &TypeSysRequest) -> Result<TypeSys, TypeSysErro
             "ka_level": "KA0",
             "synthetic_only": true,
             "zero_model": true,
-            "note": "显式规则数上的推导复杂度 leading 阶；不执行类型推导",
+            "declared_not_formula": {
+                "derivation_complexity": {
+                    "kind": "independent_reference",
+                    "subkind": "identity_echo",
+                    "reason": "规则数原样回显；库内登记行是恒等 n，无独立算术可迁，不经公式求值",
+                },
+            },
+            "note": "显式规则数上的推导复杂度 leading 阶；不执行类型推导。derivation_complexity 的恒等回显声明见 declared_not_formula",
         }),
         derivation_complexity: derivation_complexity(request.rules),
     };

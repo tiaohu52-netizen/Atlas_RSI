@@ -1,0 +1,104 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "definitions": {
+    "TrainState": {
+      "description": "State of a computed quantity.",
+      "oneOf": [
+        {
+          "description": "The quantity was computed from supplied measurements.",
+          "enum": [
+            "ready"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "A required measurement was not supplied.",
+          "enum": [
+            "missing"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "The supplied measurements do not determine the quantity.",
+          "enum": [
+            "undetermined"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "A named external backend must supply a measurement.",
+          "enum": [
+            "needs_backend"
+          ],
+          "type": "string"
+        }
+      ]
+    }
+  },
+  "description": "A measured training proposal. It never carries authority by itself.",
+  "properties": {
+    "authority": {
+      "description": "Authority declaration; `proposed` requires explicit user approval."
+    },
+    "base_model": {
+      "description": "Base model identity supplied by the caller."
+    },
+    "baseline": {
+      "description": "Optional frozen baseline artifact."
+    },
+    "execution_request": {
+      "description": "Explicit executable request; training fields are copied, never chosen here."
+    },
+    "experience_refs": {
+      "description": "Historical experience references; never lineage parents.",
+      "items": true,
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "measured": {
+      "description": "Measured inputs and Atlas-derived statistics."
+    },
+    "reason": {
+      "description": "Reason when the proposal is not ready.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "receipts": {
+      "description": "Atlas measurement receipts."
+    },
+    "schema": {
+      "description": "Schema id.",
+      "type": "string"
+    },
+    "selected_chapters": {
+      "description": "Chapters selected by the measured protocol.",
+      "items": true,
+      "type": "array"
+    },
+    "status": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/TrainState"
+        }
+      ],
+      "description": "Proposal state."
+    }
+  },
+  "required": [
+    "authority",
+    "base_model",
+    "execution_request",
+    "measured",
+    "receipts",
+    "schema",
+    "selected_chapters",
+    "status"
+  ],
+  "title": "TrainPlan",
+  "type": "object"
+}

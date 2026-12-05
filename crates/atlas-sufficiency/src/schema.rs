@@ -6,7 +6,7 @@ use schemars::schema_for;
 use serde_json::Value;
 
 use crate::sufficiency::{
-    BlackwellReading, DpiReading, FanoReading, LeCamReading, SufficiencyRequest,
+    BlackwellReading, DpiReading, FanoReading, SufficiencyRequest,
 };
 use crate::{
     SCHEMA_SUFFICIENCY_BLACKWELL, SCHEMA_SUFFICIENCY_DPI, SCHEMA_SUFFICIENCY_FANO,

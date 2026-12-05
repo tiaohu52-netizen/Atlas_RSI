@@ -22,7 +22,21 @@ use crate::profile::CorpusProfile;
 use super::estimate::{build_profile, stop_rules};
 use super::metrics::{bpc, clamp_interval, wilson};
 use super::needs::RungNeeds;
-use super::{MEASURED_RUNGS, UNMEASURED_RUNGS};
+use super::{GateError, MEASURED_RUNGS, UNMEASURED_RUNGS};
+
+/// 留出 token 覆盖率：理想轨迹的目标可达率优先，其次画像 1-gram 覆盖。
+/// 两者都没有时可达率未测，返回具名缺测而不是 0。
+fn cov1_from(traj_reachable: Option<f64>, profile: &CorpusProfile) -> Result<f64, GateError> {
+    match traj_reachable {
+        Some(value) => Ok(value),
+        None => profile.ngram.coverage.get("1").copied().ok_or_else(|| {
+            GateError::Missing(
+                "coverage[\"1\"]: 画像没有 1-gram 覆盖率，n-gram 算子的留出可达率未测"
+                    .to_string(),
+            )
+        }),
+    }
+}
 
 pub(crate) fn candidate(
     probe: &ProbeArtifact,
@@ -31,7 +45,7 @@ pub(crate) fn candidate(
     traj: Option<&IdealTrajectoryArtifact>,
     objective: &Objective,
     needs: &RungNeeds,
-) -> Candidate {
+) -> Result<Candidate, GateError> {
     let tpc = probe.corpus.tokens_per_char;
     let ideal_usable = ideal.filter(|i| i.absolute.status == "available");
     let used_ideal = ideal_usable.is_some();
@@ -42,7 +56,6 @@ pub(crate) fn candidate(
     let traj_status = traj
         .and_then(|artifact| artifact.rung("R1"))
         .map(|rung| rung.status.clone());
-
     let (
         cov1,
         cov4,
@@ -56,12 +69,7 @@ pub(crate) fn candidate(
     ) = match ideal_usable {
         Some(ideal) => (
             ideal.reachability.target_seen_rate,
-            ideal
-                .reachability
-                .context_coverage
-                .get("4")
-                .copied()
-                .unwrap_or(0.0),
+            ideal.reachability.context_coverage.get("4").copied(),
             ideal.absolute.order,
             bpc(ideal.absolute.nll_per_token, tpc),
             ideal.absolute.bootstrap,
@@ -71,9 +79,8 @@ pub(crate) fn candidate(
             ideal.class.status != "available",
         ),
         None => (
-            traj_reachable
-                .unwrap_or_else(|| profile.ngram.coverage.get("1").copied().unwrap_or(0.0)),
-            profile.ngram.coverage.get("4").copied().unwrap_or(0.0),
+            cov1_from(traj_reachable, profile)?,
+            profile.ngram.coverage.get("4").copied(),
             profile.ngram.ceiling.order,
             profile.ngram.ceiling.bpc,
             profile.ngram.ceiling.bootstrap,
@@ -125,7 +132,7 @@ pub(crate) fn candidate(
     };
     let effect = headroom.value;
     let hr_interval = headroom.interval;
-    Candidate {
+    Ok(Candidate {
         method: "ngram".to_string(),
         operator: "additive_logit_table".to_string(),
         budget: serde_json::json!({
@@ -193,5 +200,5 @@ pub(crate) fn candidate(
             }
             r
         },
-    }
+    })
 }

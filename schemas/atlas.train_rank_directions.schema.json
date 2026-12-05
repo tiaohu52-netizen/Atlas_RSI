@@ -1,0 +1,226 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "definitions": {
+    "DirectionRank": {
+      "additionalProperties": false,
+      "description": "One ranked direction.",
+      "properties": {
+        "id": {
+          "description": "Stable chapter or group identity.",
+          "type": "string"
+        },
+        "value": {
+          "description": "Measured alignment.",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "id",
+        "value"
+      ],
+      "type": "object"
+    },
+    "EvidenceRef": {
+      "additionalProperties": false,
+      "description": "Source identity for one supplied measurement.",
+      "properties": {
+        "digest": {
+          "description": "Optional content digest supplied by the producer.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source": {
+          "description": "Caller-visible source name or URI.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source"
+      ],
+      "type": "object"
+    },
+    "TrainReceipt": {
+      "additionalProperties": false,
+      "description": "Digest and method identity sufficient to replay one computation.",
+      "properties": {
+        "algorithms": {
+          "description": "Non-formula algorithm names used by the computation.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "digest_scope": {
+          "description": "Scope used for `result_digest`.",
+          "type": "string"
+        },
+        "formulas": {
+          "description": "Formula names used by the computation.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "implementation": {
+          "description": "Implementation identity.",
+          "type": "string"
+        },
+        "input_sources": {
+          "description": "Source identities supplied by the caller.",
+          "items": {
+            "$ref": "#/definitions/EvidenceRef"
+          },
+          "type": "array"
+        },
+        "operation": {
+          "description": "Public operation name.",
+          "type": "string"
+        },
+        "parameters": {
+          "description": "Explicit estimator and sampling parameters."
+        },
+        "request_digest": {
+          "description": "Digest of the canonical request value.",
+          "type": "string"
+        },
+        "request_schema": {
+          "description": "Request schema id.",
+          "type": "string"
+        },
+        "result_digest": {
+          "description": "Digest of the canonical result with `receipt` removed.",
+          "type": "string"
+        },
+        "result_schema": {
+          "description": "Result schema id.",
+          "type": "string"
+        },
+        "schema": {
+          "description": "Receipt schema id.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "algorithms",
+        "digest_scope",
+        "formulas",
+        "implementation",
+        "input_sources",
+        "operation",
+        "parameters",
+        "request_digest",
+        "request_schema",
+        "result_digest",
+        "result_schema",
+        "schema"
+      ],
+      "type": "object"
+    },
+    "TrainState": {
+      "description": "State of a computed quantity.",
+      "oneOf": [
+        {
+          "description": "The quantity was computed from supplied measurements.",
+          "enum": [
+            "ready"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "A required measurement was not supplied.",
+          "enum": [
+            "missing"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "The supplied measurements do not determine the quantity.",
+          "enum": [
+            "undetermined"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "A named external backend must supply a measurement.",
+          "enum": [
+            "needs_backend"
+          ],
+          "type": "string"
+        }
+      ]
+    }
+  },
+  "description": "Ranking result with explicit selection state.",
+  "properties": {
+    "bottom_half": {
+      "description": "Bottom half when requested.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "ranking": {
+      "description": "All items ordered by descending alignment, then ascending id.",
+      "items": {
+        "$ref": "#/definitions/DirectionRank"
+      },
+      "type": "array"
+    },
+    "reason": {
+      "description": "Reason when the request cannot produce a ranking or selection.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "receipt": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/TrainReceipt"
+        }
+      ],
+      "description": "Replay receipt."
+    },
+    "schema": {
+      "description": "Result schema id.",
+      "type": "string"
+    },
+    "selected": {
+      "description": "Selected leading ids when requested.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "status": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/TrainState"
+        }
+      ],
+      "description": "Aggregate state."
+    },
+    "top_half": {
+      "description": "Top half when requested.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "bottom_half",
+    "ranking",
+    "receipt",
+    "schema",
+    "selected",
+    "status",
+    "top_half"
+  ],
+  "title": "RankDirectionsResult",
+  "type": "object"
+}

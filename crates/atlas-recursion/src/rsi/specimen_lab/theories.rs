@@ -9,30 +9,45 @@ use serde::{Deserialize, Serialize};
 
 use super::surface::{Answer, Hypothesis, Question};
 
+/// 一条待编译的理论声明：名字、目标、公式与参数名。
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, JsonSchema)]
 pub struct TheoryDefinition {
+    /// 理论在题面上的名字；同一目标内不得重复。
     pub theory: String,
+    /// 该理论回答的题面目标。
     pub target: String,
+    /// 公式标识；必须存在于当前公式库。
     pub formula: String,
     /// 输入顺序按公式签名；名字来自题面或同请求中排在前面的理论。
     pub arguments: Vec<String>,
 }
 
+/// 实验自带的理论集合：可选源码与逐条声明。
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize, JsonSchema)]
 pub struct TheoryLibrary {
+    /// 附加的公式源码；非空时与随带库合并编译。
     #[serde(default)]
     pub sources: Vec<String>,
+    /// 逐条理论声明；编译时校验名字、目标与参数个数。
     pub definitions: Vec<TheoryDefinition>,
 }
 
+/// 一条理论在某个题面上的实际展开记录。
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, JsonSchema)]
 pub struct TheoryUse {
+    /// 理论回答的目标。
     pub target: String,
+    /// 理论名字。
     pub theory: String,
+    /// 实际求值的公式标识。
     pub formula: String,
+    /// 按签名顺序实际取到的参数预报；缺失的参数不出现在此处。
     pub arguments: Vec<Answer>,
+    /// 全部参数都有数值预报且公式求值成功。
     pub evaluated: bool,
+    /// 公式输出；未求值时为弃答。
     pub prediction: Answer,
+    /// 缺失参数或求值失败的原因列表。
     pub missing: Vec<String>,
 }
 

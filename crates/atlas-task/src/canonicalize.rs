@@ -151,7 +151,7 @@ fn answer(status: &str, canonical: Vec<String>, reason: Option<String>) -> TaskA
 
 /// `task.canonicalize` 的实现体。
 pub fn canonicalize(request: &CanonicalizeRequest) -> TaskAnswer {
-    let mut base = TaskAnswer {
+    let base = TaskAnswer {
         task: request.task.clone(),
         raw_output: request.raw_output.clone(),
         answer_form: request.rule.answer_form.clone(),

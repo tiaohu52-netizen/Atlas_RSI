@@ -31,6 +31,7 @@ fn exact_enumeration_matches_hand_value() {
         json!({
             "method": "exact_enum",
             "n": 2,
+            "c": 1.0,
             "values": [[1.0, 1.0], [1.0, -1.0]]
         }),
     );
@@ -73,7 +74,7 @@ fn dudley_and_khintchine_match_hand_values() {
         atlas_localrad::SCHEMA_LOCAL_RADEMACHER_REQUEST,
         json!({
             "method": "dudley_entropy",
-            "n": 100, "c_d": 12.0, "b": 1.0, "x_max": 1.0, "d": 10
+            "n": 100, "c": 1.0, "c_d": 12.0, "b": 1.0, "x_max": 1.0, "d": 10
         }),
     );
     assert_eq!(result.status, ResultStatus::Ready, "{result:#?}");
@@ -88,7 +89,7 @@ fn dudley_and_khintchine_match_hand_values() {
         "learning.local_rademacher",
         "request",
         atlas_localrad::SCHEMA_LOCAL_RADEMACHER_REQUEST,
-        json!({"method": "khintchine", "n": 100, "b": 1.0, "x_max": 1.0}),
+        json!({"method": "khintchine", "n": 100, "c": 1.0, "b": 1.0, "x_max": 1.0}),
     );
     assert_eq!(result.status, ResultStatus::Ready, "{result:#?}");
     let output = result.output.unwrap();

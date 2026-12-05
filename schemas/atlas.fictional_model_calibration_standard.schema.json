@@ -1,0 +1,374 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "definitions": {
+    "ContinuousDagConstruction": {
+      "additionalProperties": false,
+      "description": "连续 DAG 底物的构造规格。",
+      "properties": {
+        "axes": {
+          "description": "底物的轴。",
+          "items": {
+            "$ref": "#/definitions/DagAxis"
+          },
+          "type": "array"
+        },
+        "constant": {
+          "description": "常数项。",
+          "type": "string"
+        },
+        "substrate": {
+          "description": "底物名。",
+          "type": "string"
+        },
+        "weight_probe": {
+          "description": "判定权重级零用的探针权重。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "axes",
+        "constant",
+        "substrate",
+        "weight_probe"
+      ],
+      "type": "object"
+    },
+    "DagAxis": {
+      "additionalProperties": false,
+      "description": "连续 DAG 底物上的一条轴。",
+      "properties": {
+        "coefficient": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Nullable_for_String"
+            }
+          ],
+          "description": "系数；null 表示该轴结构上不进入图（V1）。"
+        },
+        "kind": {
+          "description": "安慰剂轴的类别（`structural_zero` / `weight_zero`）；主动轴没有这一项。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "name": {
+          "description": "轴名。",
+          "type": "string"
+        },
+        "question": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Nullable_for_String"
+            }
+          ],
+          "description": "该轴回答的问题；null 表示没有对应问题（V1）。"
+        },
+        "role": {
+          "description": "`active` 或 `placebo`。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "coefficient",
+        "name",
+        "question",
+        "role"
+      ],
+      "type": "object"
+    },
+    "MultilinearConstruction": {
+      "additionalProperties": false,
+      "description": "多线性底物的构造规格。",
+      "properties": {
+        "axes": {
+          "description": "底物的轴。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "format": {
+          "description": "底物格式标识。",
+          "type": "string"
+        },
+        "readout": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/MultilinearReadout"
+            }
+          ],
+          "description": "读出。"
+        },
+        "reference": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/MultilinearReference"
+            }
+          ],
+          "description": "参照。"
+        },
+        "terms": {
+          "description": "底物的项。",
+          "items": {
+            "$ref": "#/definitions/MultilinearTerm"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "axes",
+        "format",
+        "readout",
+        "reference",
+        "terms"
+      ],
+      "type": "object"
+    },
+    "MultilinearReadout": {
+      "additionalProperties": false,
+      "description": "多线性底物的读出。",
+      "properties": {
+        "leaves": {
+          "description": "读出的叶子。",
+          "items": true,
+          "type": "array"
+        }
+      },
+      "required": [
+        "leaves"
+      ],
+      "type": "object"
+    },
+    "MultilinearReference": {
+      "additionalProperties": false,
+      "description": "多线性底物的参照。",
+      "properties": {
+        "active": {
+          "description": "参照里被激活的轴。",
+          "items": true,
+          "type": "array"
+        }
+      },
+      "required": [
+        "active"
+      ],
+      "type": "object"
+    },
+    "MultilinearTerm": {
+      "additionalProperties": false,
+      "description": "多线性底物上的一项。",
+      "properties": {
+        "axes": {
+          "description": "这一项涉及的轴。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "coefficient": {
+          "description": "这一项的系数。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "axes",
+        "coefficient"
+      ],
+      "type": "object"
+    },
+    "Nullable_for_String": {
+      "anyOf": [
+        {
+          "description": "没有值（键仍在）。",
+          "type": "null"
+        },
+        {
+          "description": "有值。",
+          "type": "string"
+        }
+      ],
+      "description": "「键恒在、值可为 null」的字段类型。\n\n为什么不用裸 `Option<T>`：`Option` 在 serde 里有隐式默认值，schemars 因此 不把它列进 `required`，JSON Schema 就会允许键**缺失**——那比真实产物更松。 这里用 `#[serde(untagged)]` 枚举表达「null 或 T」：枚举既不是 `Option`、也没有 serde 默认值，所以字段是 **required**，而值仍然是 `null` 或 `T`。"
+    },
+    "StandardConstruction": {
+      "additionalProperties": false,
+      "description": "校准标准器的构造规格：两个底物。",
+      "properties": {
+        "continuous_dag": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/ContinuousDagConstruction"
+            }
+          ],
+          "description": "连续 DAG 底物。"
+        },
+        "multilinear": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/MultilinearConstruction"
+            }
+          ],
+          "description": "多线性底物。"
+        }
+      },
+      "required": [
+        "continuous_dag",
+        "multilinear"
+      ],
+      "type": "object"
+    },
+    "StandardTruth": {
+      "additionalProperties": false,
+      "description": "锁死的真值。",
+      "properties": {
+        "classifications": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "各轴的类别要求（按轴号）。",
+          "type": "object"
+        },
+        "placebo_questions": {
+          "description": "安慰剂问题清单。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "readings": {
+          "additionalProperties": {
+            "$ref": "#/definitions/TruthReading"
+          },
+          "description": "各问题的读数要求（按问题号）。",
+          "type": "object"
+        },
+        "rows": {
+          "description": "真值行。",
+          "items": {
+            "$ref": "#/definitions/TruthRow"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "classifications",
+        "placebo_questions",
+        "readings",
+        "rows"
+      ],
+      "type": "object"
+    },
+    "TruthReading": {
+      "additionalProperties": false,
+      "description": "锁死真值里的一条读数要求。",
+      "properties": {
+        "basis": {
+          "description": "这个期望值凭什么成立。",
+          "type": "string"
+        },
+        "expected": {
+          "description": "期望值。",
+          "type": "string"
+        },
+        "mode": {
+          "description": "比对模式（`exact_rational` / `fact`）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "basis",
+        "expected",
+        "mode"
+      ],
+      "type": "object"
+    },
+    "TruthRow": {
+      "additionalProperties": false,
+      "description": "锁死真值里的一行。",
+      "properties": {
+        "derivation": {
+          "description": "这个值怎么推出来的。",
+          "type": "string"
+        },
+        "expected_value": {
+          "description": "期望值。",
+          "type": "string"
+        },
+        "location": {
+          "description": "期望值的位置。",
+          "type": "string"
+        },
+        "quantity": {
+          "description": "被测的量。",
+          "type": "string"
+        },
+        "tolerance_source": {
+          "description": "容差来源（精确真值声明的是精确，不是区间）。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "derivation",
+        "expected_value",
+        "location",
+        "quantity",
+        "tolerance_source"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "F3 校准标准器（`atlas.fictional_model_calibration_standard/1`）。\n\n真值在构造时锁死并随标本分发：闸门只比对，从不重算。",
+  "properties": {
+    "construction": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/StandardConstruction"
+        }
+      ],
+      "description": "构造规格（照它能重建标本）。"
+    },
+    "contract": {
+      "description": "口径文档路径。",
+      "type": "string"
+    },
+    "schema": {
+      "description": "契约 id。",
+      "type": "string"
+    },
+    "semantics": {
+      "description": "这份产物的语义说明。",
+      "type": "string"
+    },
+    "standard_id": {
+      "description": "标准器 id。",
+      "type": "string"
+    },
+    "truth": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/StandardTruth"
+        }
+      ],
+      "description": "锁死的真值。"
+    },
+    "truth_digest": {
+      "description": "真值摘要（`sha256:` 前缀）。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "construction",
+    "contract",
+    "schema",
+    "semantics",
+    "standard_id",
+    "truth",
+    "truth_digest"
+  ],
+  "title": "FictionalModelCalibrationStandard",
+  "type": "object"
+}

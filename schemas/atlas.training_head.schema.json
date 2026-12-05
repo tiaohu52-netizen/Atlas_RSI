@@ -1,0 +1,47 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "description": "Atomically promoted training head.",
+  "properties": {
+    "candidate": {
+      "description": "Candidate model and lineage."
+    },
+    "candidate_digest": {
+      "description": "Candidate digest.",
+      "type": "string"
+    },
+    "digest": {
+      "description": "Head content digest.",
+      "type": "string"
+    },
+    "evaluation_digest": {
+      "description": "Evaluation digest used for promotion.",
+      "type": "string"
+    },
+    "promoted_at_unix_s": {
+      "description": "Promotion time in Unix seconds.",
+      "format": "uint64",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "run_id": {
+      "description": "Run that produced the head.",
+      "type": "string"
+    },
+    "schema": {
+      "description": "Schema id.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "candidate",
+    "candidate_digest",
+    "digest",
+    "evaluation_digest",
+    "promoted_at_unix_s",
+    "run_id",
+    "schema"
+  ],
+  "title": "TrainingHead",
+  "type": "object"
+}

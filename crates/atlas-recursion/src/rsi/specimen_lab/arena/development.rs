@@ -13,12 +13,17 @@ use super::policy::{Checkpoint, PolicyIds};
 use super::trials::{Opening, Slot};
 use super::{hash, ArenaConfig};
 
+/// The four development arms; they differ only in which policy components update.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
 pub enum Arm {
+    /// Epoch 0 checkpoint only: no policy component updates.
     Frozen,
+    /// Only the constructor policy updates.
     ConstructorOnly,
+    /// Only the instrument policy updates.
     InstrumentOnly,
+    /// Both policies update.
     Both,
 }
 
@@ -29,9 +34,12 @@ pub(super) const ARMS: [Arm; 4] = [
     Arm::Both,
 ];
 
+/// One content-addressed policy checkpoint with its identity strings.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct Version {
+    /// Content digests of the constructor and instrument components.
     pub ids: PolicyIds,
+    /// The checkpoint those identities address.
     pub policy: Checkpoint,
 }
 
@@ -44,20 +52,28 @@ impl Version {
     }
 }
 
+/// One spent development window: commitment, opening and feedback.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 pub struct DevRound {
+    /// Round number starting at 1; epoch 0 is the shared frozen opponent.
     pub epoch: usize,
+    /// Policy identities that selected the challenge and answered it before the opening.
     pub parent: PolicyIds,
     /// Task indices into the shared public inventory. The selected task is `opening.task`.
     pub offered: Vec<usize>,
     /// Binds the ordered public menu, prior constructor, reason and picked task before opening.
     pub challenge_commitment: String,
+    /// Receipt of the prior counterexample this round's constructor matched; absent when the first candidate was taken.
     pub constructor_matched_dev_receipt: Option<String>,
+    /// The opened task with one judged answer per epoch.
     pub opening: Opening,
     /// Dev feedback only; the selected answer is judged separately in `opening`.
     pub theory_hits: BTreeMap<String, bool>,
+    /// Whether the selected answer missed while at least one offered theory hit.
     pub solvable_counterexample: bool,
+    /// Digest of the feedback this round produced.
     pub dev_receipt: String,
+    /// Policy identities after the updates this arm allowed.
     pub child: PolicyIds,
 }
 

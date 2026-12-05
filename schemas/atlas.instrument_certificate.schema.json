@@ -1,0 +1,44 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "description": "仪器证书（`atlas.instrument_certificate/1`）。\n\n证书是闸门跑完的收据：它点名标准器、被锁真值的摘要、仪器与安慰剂读数。 失败的闸门只能给出失败的证书，消费方据此拒收。\n\n与 `atlas_recursion::rsi::specimen_round::instrument::InstrumentCertificate` 的 区别：那是**嵌在 round 报告里**的收据（没有 `schema` 信封），这里是**落盘 产物**（带 `schema` 信封）。字段其余部分相同，schema id 也必须相同 （由 `atlas-registry` 的测试守住）。",
+  "properties": {
+    "instrument_id": {
+      "description": "仪器 id。",
+      "type": "string"
+    },
+    "placebo_readings": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "description": "安慰剂读数（按仪器/问题），每条必须恰好为零。",
+      "type": "object"
+    },
+    "schema": {
+      "description": "契约 id。",
+      "type": "string"
+    },
+    "standard_id": {
+      "description": "被检标准器 id。",
+      "type": "string"
+    },
+    "truth_digest": {
+      "description": "被锁真值的摘要。",
+      "type": "string"
+    },
+    "verdict": {
+      "description": "闸门的结论；只有 `pass` 可用。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "instrument_id",
+    "placebo_readings",
+    "schema",
+    "standard_id",
+    "truth_digest",
+    "verdict"
+  ],
+  "title": "InstrumentCertificateArtifact",
+  "type": "object"
+}

@@ -205,12 +205,8 @@ pub fn merge(
         .result
         .provenance
         .elapsed_ms
-        .unwrap_or(0)
-        .saturating_add(
-            external_elapsed_ms
-                .or(external.provenance.elapsed_ms)
-                .unwrap_or(0),
-        );
+        .zip(external_elapsed_ms.or(external.provenance.elapsed_ms))
+        .map(|(internal_ms, external_ms)| internal_ms.saturating_add(external_ms));
     let mut meta = Map::new();
     meta.insert("backend".to_string(), Value::String(backend.to_string()));
     meta.insert(
@@ -230,7 +226,7 @@ pub fn merge(
         outputs,
         provenance: EvaluationProvenance {
             evaluator: format!("{}+exec", internal.result.provenance.evaluator),
-            elapsed_ms: Some(elapsed),
+            elapsed_ms: elapsed,
             nodes_total: internal.result.provenance.nodes_total,
             nodes_evaluated: resolved_nodes.len() as u64,
             needs_backend: needs,

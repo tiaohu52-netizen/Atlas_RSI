@@ -13,11 +13,15 @@ mod invoke;
 mod pure;
 pub(crate) use invoke::Invoker;
 
+/// native 面在 `component catalog` 里的来源：discover() 之后再注册 `--definition`。
+const NATIVE_SOURCE: &str =
+    "component catalog：crate::catalog::discover() + --definition 注册后的同一份目录";
+
 const USAGE: &str =
     "atlas component —— 组件目录、通用操作路由、组合求值与组合 operation 登记
 
 用法：
-  atlas component catalog [--component <id>] [--definition <a.json,b.json>] [--out <文件>]
+  atlas component catalog [--component <id>] [--definition <a.json,b.json>] [--probe] [--out <文件>]
   atlas component index [--backends <目录>] [--out <文件>]
   atlas component explain <组件 id> [--index <文件>] [--json]
   atlas component check-index <索引.json> [--json]
@@ -29,6 +33,8 @@ const USAGE: &str =
   atlas component schema [--out <文件>]
 
 --definition 接受逗号分隔的定义，按给出顺序加载。一个组合引用的其他组合应排在它前面。
+--probe 让 catalog_scope 现场把 worker.* 挂到目录克隆上测一次；默认只报 native 目录，
+不探测 worker，worker.* 与 manifest 的数量给 null 而不是 0。
 --stream 从标准输入逐行读取请求，每次调用后立即输出一行结果。各次调用共享组件目录和存储。
 --pure-contracts 仅接受指定签名的单 request 操作，逐次核对当前实现及组合各步均为确定性只读操作。
 操作失败时返回该次错误。遇到无法解析的 JSON 行时结束。
@@ -43,7 +49,7 @@ pub fn run(argv: &[String]) -> Result<(), Fault> {
     if crate::args::print_help(USAGE, argv) {
         return Ok(());
     }
-    let args = Args::parse(argv, &["json", "stream", "auto-promote"])?;
+    let args = Args::parse(argv, &["json", "stream", "auto-promote", "probe"])?;
     let command = args.positional.first().map(String::as_str);
     if args.switch("stream") && command != Some("invoke") {
         return Err(Fault::Usage("--stream 用于 component invoke".into()));
@@ -58,10 +64,21 @@ pub fn run(argv: &[String]) -> Result<(), Fault> {
         Some("catalog") => {
             let (mut catalog, _) = crate::catalog::discover()?;
             register_definitions(&mut catalog, args.flag("definition"))?;
-            let value = match args.flag("component") {
+            // 同一份目录的 native 面 + （可选的）worker 挂载面：数字全部来自这次测量
+            // （见 capability::scope），清单本身仍只列 native。默认不探测 worker，
+            // `--probe` 才现场挂一次；没测的字段是 null，不折成 0 或 native 数。
+            let scope = if args.switch("probe") {
+                crate::capability::scope::CatalogScope::with_worker_probe(&catalog)
+            } else {
+                crate::capability::scope::CatalogScope::native_only(&catalog)
+            };
+            let mut value = match args.flag("component") {
                 Some(id) => json!({"operations": catalog.matching_operations(Some(id), None)}),
                 None => catalog.manifest(),
             };
+            let mut published = scope.to_json(NATIVE_SOURCE);
+            published["count_scope"] = scope.listing_count_scope();
+            value["catalog_scope"] = published;
             write(&value, args.flag("out").map(Path::new))
         }
         Some("index") => {

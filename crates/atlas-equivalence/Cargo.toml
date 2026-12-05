@@ -6,8 +6,9 @@ rust-version.workspace = true
 license.workspace = true
 description = "实现等价性与差分/变形测试算术：前向分歧 / 后向误差归因 / bootstrap CI / 覆盖计数；零模型、零 payload"
 
-# 依赖纪律与其余 K 系列 crate 一致：serde / serde_json / schemars。
-# 数学定义落在公式语言（crates/atlas-formula/formulas/equivalence.atlas）与本 crate 的纯函数里；
+# 依赖纪律：serde / serde_json / schemars + 公式库（atlas-compute / atlas-formula）。
+# 三条闭式量（前向分歧 / 前向误差 / 覆盖比）的生产路径经 atlas_compute::eval_scalar 求值；
+# 后向残差 / 归因 / bootstrap / 符号检验是本 crate 的判据与循环（公式语言不覆盖）。
 # 不读任何矩阵 payload，不加载任何模型，不执行两条实现路径。
 [features]
 default = ["schema"]
@@ -17,6 +18,8 @@ schema = ["dep:schemars"]
 serde = { workspace = true }
 serde_json = { workspace = true }
 schemars = { workspace = true, optional = true }
+atlas-compute = { path = "../atlas-compute" }
+atlas-formula = { path = "../atlas-formula" }
 
 [dev-dependencies]
 serde_json = { workspace = true }

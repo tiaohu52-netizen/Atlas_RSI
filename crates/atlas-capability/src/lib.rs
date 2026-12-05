@@ -38,6 +38,7 @@ pub mod plan_cache;
 pub mod receipts;
 pub mod schema;
 mod contract;
+mod execution;
 mod negotiate;
 mod route;
 
@@ -51,6 +52,7 @@ pub use closure::*;
 pub use contract::*;
 pub use crystallize::*;
 pub use discover::*;
+pub use execution::*;
 pub use hypothesis::*;
 pub use negotiate::*;
 pub use plan::*;

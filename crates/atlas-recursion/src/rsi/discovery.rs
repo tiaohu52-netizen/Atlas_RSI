@@ -7,6 +7,11 @@
 //!    矩阵→向量→标量」程序空间算不出的量（`baseline_program_solved` 实测为证）。
 //!    注：`trace` 看似也是靶子，但它已能被现有算子链（`eigvalsh`+`sum`）算出、
 //!    `baseline_program_solved` 不为零，故**不在** [`DISCOVERY_KINDS`] 内；
+//!    「靶子在程序空间之外」不是运气：靶子族在**种植时**就实测这条不变量。种植谱
+//!    中心落在格点 `scale × (1 + 2b + 0.25 r)` 上，某些格点组合会让靶子真值**恰好**
+//!    等于某个程序空间可算的量（极化度 `|mean − median|` 在 `r2 + r3 == 4 r1` 时
+//!    正好等于 `median(列均值) = median(谱) / d`——那是格点恒等式，不是随机巧合），
+//!    所以真值被程序空间解出就按格点穷举换一组中心重种（见 `tasks::plant_target`）；
 //! 2. 候选公式体从原语（`eigvalsh` / `max` / `min` / `sum` / `mean` / `abs` …）**系统枚举**，
 //!    不是手写答案；每条经 `Library::from_sources` 在定义期做语法 / 秩 / 量纲检查，非法即拒；
 //! 3. 合法候选在公开 dev 上对种植真值求值，解出题的再上 sealed（ held-out 张量）验证泛化；
@@ -405,6 +410,8 @@ pub fn run_discovery(request: &RsiDiscoveryRequest) -> Result<RsiDiscovery, RsiE
     let enumerated = bodies.len();
 
     // novelty 基线：现有程序空间在靶子上解出多少（应为 0）。
+    // 为 0 是**实测**的结果而不是运气：靶子族在种植时就实测这条不变量，真值被程序
+    // 空间解出会按格点穷举换一组中心重种（见 `tasks::plant_target`）。
     let programs = atlas_programs();
     let baseline_program_solved = dev
         .tasks

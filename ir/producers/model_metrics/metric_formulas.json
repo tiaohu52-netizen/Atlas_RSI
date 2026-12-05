@@ -100,7 +100,7 @@
   ],
   "address_layer": {
     "kept_in_python": "atlas_runtime/tensor_capture.py —— 只做「地址 ⇒ 张量」（act / param / grad / update 桶 + 末轴切片），没有桶名单、没有算子表、没有归约。",
-    "removed_from_python": "atlas_runtime/selfdirect.py（ATOMS / UNARY_OPS / BINARY_OPS / OPS / UNIT_BY_OP / DIRECTION_BY_OP / _eval / metric_values / discover / select_grad_targets / envelope_stats / probe_training）与 atlas_runtime/selfexpr.py（文本 DSL 语法）；原文见 work/ir_python_standard_20261101/retired/。",
+    "removed_from_python": "atlas_runtime/selfdirect.py（ATOMS / UNARY_OPS / BINARY_OPS / OPS / UNIT_BY_OP / DIRECTION_BY_OP / _eval / metric_values / discover / select_grad_targets / envelope_stats / probe_training）与 atlas_runtime/selfexpr.py（文本 DSL 语法）。",
     "needs_rust_component": "formula_eval_on_captured_tensor —— 把已捕获张量交给公式引擎按公式名求值的那条边（现在 atlas compute run 只吃 computation 文档里的 inline value 或 tensor 引用；worker 侧还没有「捕获 + 求公式」的 op）。"
   },
   "direction_by_op_replaced_by": {

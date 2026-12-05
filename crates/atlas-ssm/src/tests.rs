@@ -39,8 +39,7 @@ fn state_dim_matches_independent_oracle() {
     }
 }
 
-/// 锁定既有基线：`stable_discretization` 仍是审查点名的空壳判定 `dt > 0`。
-/// 本轮不迁公式、不改判定语义；补真判据属 T7 范围。
+/// 锁定既有基线：`stable_discretization` 的判定是 `dt > 0`。
 #[test]
 fn stability_placeholder_baseline_is_unchanged() {
     assert!(evaluate_ssm(&request(4, 8, 0.01, 1)).unwrap().stable_discretization);

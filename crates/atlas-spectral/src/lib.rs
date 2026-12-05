@@ -7,8 +7,8 @@
 //!   [`schema::SCHEMA_SPECTRAL_DEVIATION`]（观测谱 vs 参照的偏离判定产物）；
 //! - 一个与经验零模型不混的 estimator 名 `analytic_null_model`（见
 //!   `crates/atlas-formula/formulas/spectral.atlas`）；
-//! - 闭式量（MP 支撑 / 矩 / BBP / Johnstone）登记为公式，数值求积（MP CDF / KS 距离）
-//!   落在本 crate 的纯函数里。
+//! - 闭式量（MP 支撑 / 原子 / 矩 / 密度 / BBP）登记为公式并经 `atlas_compute::eval_scalar`
+//!   求值；Johnstone 中心化与非闭式数值求积（MP CDF / KS 距离）落在本 crate 的纯函数里。
 //!
 //! # 零模型、零 payload
 //!
@@ -83,6 +83,21 @@ impl SpectralError {
             SpectralError::Missing(reason)
             | SpectralError::Undetermined(reason)
             | SpectralError::NeedsBackend(reason) => reason,
+        }
+    }
+}
+
+impl From<atlas_compute::ExecFailure> for SpectralError {
+    /// 公共执行片的五类失败接到本 crate 的三态：缺值与需后端原样保留，其余归入数学不适用。
+    fn from(failure: atlas_compute::ExecFailure) -> Self {
+        match failure {
+            atlas_compute::ExecFailure::Missing(reason) => SpectralError::Missing(reason),
+            atlas_compute::ExecFailure::NeedsBackend(reason) => SpectralError::NeedsBackend(reason),
+            atlas_compute::ExecFailure::InvalidInput(reason)
+            | atlas_compute::ExecFailure::Undetermined(reason)
+            | atlas_compute::ExecFailure::NumericalFailure(reason) => {
+                SpectralError::Undetermined(reason)
+            }
         }
     }
 }

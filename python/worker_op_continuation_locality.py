@@ -1,6 +1,12 @@
 """Bound sequence-distribution effects from tables or independently rerun physical histories."""
 
+operation_description = "从条件概率表或独立重跑的物理历史，给序列分布效应定上界。"
+operation_when_not = "条件表与真模型只能二选一，同时给会报错；物理那条需要没有驻留生成会话的独立 worker，它给的是上界而不是等价性判定。"
+
 operation_effect = "read"
+operation_goals = [
+   "从条件表或独立物理重跑界定序列分布效应", "续写局部性上界", "bound sequence distribution effects from conditional tables",
+   "physical continuation locality trial bound", "序列分布效应上界"]
 operation_port_gap = "Conditional tables and physical checkpoint trials return different evidence envelopes."
 
 def op_continuation_locality(worker, req):

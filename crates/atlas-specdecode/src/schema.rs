@@ -5,7 +5,7 @@ use serde_json::Value;
 
 use crate::decoding::{
     AcceptanceProfile, AcceptanceReading, DraftDivergence, DraftDivergenceReading,
-    WindowImpact, WindowImpactReading,
+    WindowImpact,
 };
 
 /// 可导出的投机解码契约 kind。

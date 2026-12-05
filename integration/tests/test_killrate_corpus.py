@@ -31,10 +31,26 @@ def referenced_symbol(ref: str) -> str:
     return match.group(0) if match else ""
 
 
+def rule_table_sources() -> list:
+    """规则表模块的全部源文件：聚合器 `table.rs` ＋ 它声明的 `table/` 子模块。
+
+    规则行曾在一个 `table.rs` 里，现在按族拆进 `table/*.rs`；聚合器只做拼接，
+    规则行都在子模块里，所以「规则表」＝这两处，不能只扫其中一处。
+    """
+    sources = []
+    aggregator = RULES / "table.rs"
+    if aggregator.is_file():
+        sources.append(aggregator)
+    sources.extend(sorted((RULES / "table").rglob("*.rs")))
+    return sources
+
+
 def rule_table_ids() -> set:
     """规则表里登记的规则 id（从 ID_* 常量解析，不手抄名单）。"""
-    table = (RULES / "table.rs").read_text(encoding="utf-8")
-    names = set(re.findall(r"id:\s*(ID_[A-Z0-9_]+)\.to_string\(\)", table))
+    names = set()
+    for path in rule_table_sources():
+        names |= set(re.findall(r"id:\s*(ID_[A-Z0-9_]+)\.to_string\(\)",
+                                path.read_text(encoding="utf-8")))
     values = {}
     for path in sorted(RULES.rglob("*.rs")):
         text = path.read_text(encoding="utf-8")

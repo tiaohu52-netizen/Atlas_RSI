@@ -248,7 +248,7 @@ fn absent_path_is_missing_not_a_fallback() {
 
 #[test]
 fn algorithm_outside_table_cannot_claim_full() {
-    let mut req = request(vec![SubjectPair {
+    let req = request(vec![SubjectPair {
         subject: "model.weights".into(),
         left: IdentityRef {
             document: None,

@@ -31,10 +31,13 @@ package-dir = { atlas_runtime = "." }
 packages = [
   "atlas_runtime", "atlas_runtime.adapters", "atlas_runtime.channels",
   "atlas_runtime.checks", "atlas_runtime.commands", "atlas_runtime.contract",
-  "atlas_runtime.contract.generated", "atlas_runtime.criteria", "atlas_runtime.evidence",
+  "atlas_runtime.contract.generated", "atlas_runtime.contract.generated._families",
+  "atlas_runtime.criteria", "atlas_runtime.evidence",
+  "atlas_runtime.compute_providers",
   "atlas_runtime.forward_cache_providers", "atlas_runtime.forward_projections",
   "atlas_runtime.execution", "atlas_runtime.index", "atlas_runtime.joint", "atlas_runtime.nodes",
   "atlas_runtime.probes", "atlas_runtime.resident_methods", "atlas_runtime.schema",
+  "atlas_runtime.specimen_obligations",
   "atlas_runtime.specimens", "atlas_runtime.specimens.continuous",
   "atlas_runtime.specimens.hf_kv_twins", "atlas_runtime.specimens.papers",
 ]
@@ -43,6 +46,6 @@ packages = [
 dependencies = { file = ["requirements.txt"] }
 
 [tool.setuptools.package-data]
-atlas_runtime = ["*.json", "data/*.json", "schema/*.json", "fixtures/*"]
+atlas_runtime = ["*.json", "data/*.json", "schema/*.json", "fixtures/*", "formal/*.json", "formal/*.md"]
 "atlas_runtime.adapters" = ["*.json"]
 "atlas_runtime.contract.generated" = ["*.json"]

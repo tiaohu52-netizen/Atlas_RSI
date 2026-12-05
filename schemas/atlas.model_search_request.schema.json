@@ -31,12 +31,14 @@
       "type": "object"
     },
     "ModelRef": {
+      "description": "Content-addressed pointer to one stored model manifest.",
       "properties": {
         "digest": {
           "description": "Digest of the model manifest in the task's content-addressed store.",
           "type": "string"
         },
         "schema": {
+          "description": "Contract identifier; a reference resolves only when this carries the model reference schema.",
           "type": "string"
         }
       },
@@ -82,7 +84,12 @@
       "description": "One candidate arm declared by the caller.",
       "properties": {
         "derivation": {
-          "$ref": "#/definitions/SearchDerivation"
+          "allOf": [
+            {
+              "$ref": "#/definitions/SearchDerivation"
+            }
+          ],
+          "description": "How this arm's program is derived from the seed edit."
         },
         "id": {
           "description": "Arm id; becomes the derived program id.",
@@ -102,6 +109,7 @@
           "description": "Multiply every alpha in the seed's program by the declared factor.",
           "properties": {
             "factor": {
+              "description": "Multiplier applied to every alpha in the seed program.",
               "format": "double",
               "type": "number"
             },
@@ -129,6 +137,7 @@
             },
             "mutations": {
               "default": [],
+              "description": "Mutation directives applied to the seed program; empty leaves it unchanged.",
               "items": {
                 "$ref": "#/definitions/ModelMutationDirective"
               },
@@ -143,6 +152,7 @@
       ]
     },
     "TrajectoryCase": {
+      "description": "One prefix together with the accepted continuations to score.",
       "properties": {
         "accepted": {
           "description": "Accepted continuations constitute a prefix-free set. Repetitions count once.",
@@ -157,9 +167,11 @@
           "type": "array"
         },
         "id": {
+          "description": "Case identifier; repeated in diagnostics and report correlation.",
           "type": "string"
         },
         "prefix": {
+          "description": "Context tokens prepended before every accepted continuation.",
           "items": {
             "format": "uint",
             "minimum": 0.0,
@@ -176,14 +188,17 @@
       "type": "object"
     },
     "TrajectoryRequest": {
+      "description": "Declared acceptance panel: cases whose accepted continuations must be scored.",
       "properties": {
         "cases": {
+          "description": "Cases measured in order; each entry pairs a prefix with its accepted continuations.",
           "items": {
             "$ref": "#/definitions/TrajectoryCase"
           },
           "type": "array"
         },
         "schema": {
+          "description": "Version tag carried by the request.",
           "type": "string"
         }
       },
@@ -194,8 +209,10 @@
       "type": "object"
     }
   },
+  "description": "Declared candidate arms over one seed edit, measured on a shared fitness panel.",
   "properties": {
     "arms": {
+      "description": "One arm per declared candidate; ids become the derived program ids.",
       "items": {
         "$ref": "#/definitions/SearchArm"
       },
@@ -214,6 +231,7 @@
       "type": "string"
     },
     "schema": {
+      "description": "Request schema; must equal `SCHEMA_MODEL_SEARCH_REQUEST`.",
       "type": "string"
     },
     "seed": {

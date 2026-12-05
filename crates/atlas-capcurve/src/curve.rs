@@ -375,14 +375,14 @@ pub fn fit(points: &CurvePoints) -> Result<CurveFit, CurveError> {
     let loo = loo_rmse(&pts, points.family);
 
     let target = if status == FitStatus::Fit {
-        target_bpw.map(|target| match points.family {
+        target_bpw.and_then(|target| match points.family {
             CurveFamily::Linear | CurveFamily::LogLinear => {
                 let log_x = points.family == CurveFamily::LogLinear;
                 let x = if log_x { target.ln() } else { target };
-                let (intercept, slope) = (
-                    coefficients.intercept.unwrap_or(0.0),
-                    coefficients.slope.unwrap_or(0.0),
-                );
+                let (intercept, slope) = match (coefficients.intercept, coefficients.slope) {
+                    (Some(intercept), Some(slope)) => (intercept, slope),
+                    _ => return None,
+                };
                 let value = intercept + slope * x;
                 let x_min = pts[0].x;
                 let x_max = pts[pts.len() - 1].x;
@@ -392,21 +392,21 @@ pub fn fit(points: &CurvePoints) -> Result<CurveFit, CurveError> {
                     } else {
                         (target - x_max, x_max)
                     };
-                    TargetPrediction {
+                    Some(TargetPrediction {
                         bits_per_weight: target,
                         predicted_delta_nll: value,
                         status: PredictionStatus::Extrapolated,
                         distance_bpw: distance,
                         nearest_observed_bpw: nearest,
-                    }
+                    })
                 } else {
-                    TargetPrediction {
+                    Some(TargetPrediction {
                         bits_per_weight: target,
                         predicted_delta_nll: value,
                         status: PredictionStatus::Interpolated,
                         distance_bpw: 0.0,
                         nearest_observed_bpw: target,
-                    }
+                    })
                 }
             }
             CurveFamily::Isotonic => {
@@ -414,13 +414,13 @@ pub fn fit(points: &CurvePoints) -> Result<CurveFit, CurveError> {
                 if status == PredictionStatus::Extrapolated {
                     notes.push("isotonic_flat_extrapolation".to_string());
                 }
-                TargetPrediction {
+                Some(TargetPrediction {
                     bits_per_weight: target,
                     predicted_delta_nll: value,
                     status,
                     distance_bpw: distance,
                     nearest_observed_bpw: nearest,
-                }
+                })
             }
         })
     } else {

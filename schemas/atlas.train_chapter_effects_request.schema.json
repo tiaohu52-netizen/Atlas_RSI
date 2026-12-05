@@ -1,0 +1,133 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "definitions": {
+    "EffectEstimator": {
+      "description": "Effect-size estimator identity.",
+      "oneOf": [
+        {
+          "description": "Mean paired difference divided by the sample standard deviation of differences.",
+          "enum": [
+            "paired_cohens_dz"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "EvidenceRef": {
+      "additionalProperties": false,
+      "description": "Source identity for one supplied measurement.",
+      "properties": {
+        "digest": {
+          "description": "Optional content digest supplied by the producer.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source": {
+          "description": "Caller-visible source name or URI.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source"
+      ],
+      "type": "object"
+    },
+    "MeasuredInput_for_double": {
+      "additionalProperties": false,
+      "description": "A measured value, an explicit gap, or a named backend requirement.",
+      "properties": {
+        "backend": {
+          "description": "Backend expected to supply the value when it is absent.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/EvidenceRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Measurement provenance."
+        },
+        "value": {
+          "description": "Supplied measurement.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "PairedObservation": {
+      "additionalProperties": false,
+      "description": "One paired observation used by chapter and inference operations.",
+      "properties": {
+        "arm": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/MeasuredInput_for_double"
+            }
+          ],
+          "description": "Comparison-arm measurement."
+        },
+        "baseline": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/MeasuredInput_for_double"
+            }
+          ],
+          "description": "Baseline measurement."
+        },
+        "id": {
+          "description": "Stable pair identity.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "arm",
+        "baseline",
+        "id"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "Request for chapter-level paired effects.",
+  "properties": {
+    "chapters": {
+      "description": "Ordered chapter pairs.",
+      "items": {
+        "$ref": "#/definitions/PairedObservation"
+      },
+      "type": "array"
+    },
+    "estimator": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/EffectEstimator"
+        }
+      ],
+      "description": "Explicit effect-size estimator."
+    },
+    "unit": {
+      "description": "Unit shared by both arms.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "chapters",
+    "estimator",
+    "unit"
+  ],
+  "title": "ChapterEffectsRequest",
+  "type": "object"
+}

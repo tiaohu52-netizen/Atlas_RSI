@@ -11,9 +11,6 @@
 //!   这里回答「模型声明自己能算哪些量」，产物是 `atlas.observation_plan/1`。
 //! - `atlas prescribe ...` 是训练决策（选方法 / 判适配度），不生成观测计划。
 //!
-//! 计划生成是纯函数（Rust），执行在 Python 通用执行器；本模块只做
-//! 「读声明 → 生成计划 → 落盘」，不碰 torch。
-
 use std::fs;
 use std::path::{Path, PathBuf};
 

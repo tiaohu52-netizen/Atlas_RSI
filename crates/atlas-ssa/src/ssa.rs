@@ -81,8 +81,9 @@ pub struct Ssa {
 }
 /// φ 函数数上界。
 ///
-/// **恒等回显**：`O(边数)` 的 leading 阶就是把声明的边数原样读出，没有独立算术可迁。
-/// 属 T7「降级 / 补真计算」范围，本轮不动；不为了看起来像迁移而发明计算。
+/// **恒等回显**：`O(边数)` 的 leading 阶就是把声明的边数原样读出，没有独立算术可迁
+/// ——库内对应登记行本身就是恒等，经求值只会把同一个数再取一遍，故本 crate 显式声明
+/// 不迁（provenance 的 `declared_not_formula`），不从公式库取值。
 pub fn phi_bound(edges: u32) -> f64 { edges as f64 }
 
 /// 支配边界复杂度（leading 阶 `块数·边数`）：数学定义唯一来源是公式
@@ -133,7 +134,14 @@ pub fn evaluate_ssa(request: &SsaRequest) -> Result<Ssa, SsaError> {
             "formula_bindings": {
                 "dominance_complexity": "ssa_dominance_complexity",
             },
-            "note": "显式 CFG 规模上的 SSA 构造界；不执行 SSA 构造",
+            "declared_not_formula": {
+                "phi_bound": {
+                    "kind": "independent_reference",
+                    "subkind": "identity_echo",
+                    "reason": "CFG 边数原样回显；库内登记行是恒等 edges，无独立算术可迁，不经公式求值",
+                },
+            },
+            "note": "显式 CFG 规模上的 SSA 构造界；不执行 SSA 构造。phi_bound 的恒等回显声明见 declared_not_formula",
         }),
         phi_bound: phi_bound(request.edges),
         dominance_complexity: dominance_complexity(request.blocks, request.edges)?,

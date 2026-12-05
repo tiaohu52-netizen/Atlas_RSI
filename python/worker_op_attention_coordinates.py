@@ -1,6 +1,12 @@
 """Study exact bilinear forms or intervene on linked attention parameters and their KV coordinates."""
 
+operation_description = "判定注意力算子的精确双线性形式，或在驻留模型上实测注意力参数与 KV 坐标。"
+operation_when_not = "forms / values / model 三条路必须分开调用，一次只能给一条；实测那条还需要没有驻留生成会话的独立事务。"
+
 operation_effect = "read"
+operation_goals = [
+   "判定精确双线性形式或测量注意力参数坐标", "注意力坐标的有限值证书", "classify exact attention bilinear forms",
+   "finite value certificate for attention coordinates", "注意力坐标与双线性形式"]
 operation_port_gap = "Exact forms, finite value certificates and checkpoint measurements return different reports."
 
 
@@ -30,6 +36,14 @@ def op_attention_coordinates(worker, req):
         except ParameterEditRestoreError:
             worker.unload(spec)
             raise
+    if "forwards" in value:
+        n_forward = value["forwards"]
+    elif "model" in req:
+        # 实测路必须自报 forward 次数；缺了就是缺测，不是 0 次
+        raise ValueError("the measured path must report the decoder forwards it performed")
+    else:
+        # 精确形式 / 有限值证书：这条符号路结构上不执行模型 forward
+        n_forward = 0
     return [{"done": dict(output={"schema": "application/json", "value": value}, device=worker.device,
-                          n_forward=value.get("forwards", 0))}]
+                          n_forward=n_forward)}]
 

@@ -1,0 +1,60 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "definitions": {
+    "WebViolation": {
+      "additionalProperties": false,
+      "description": "一条违例（校验报告里的每一条）。",
+      "properties": {
+        "code": {
+          "description": "违例代号。",
+          "type": "string"
+        },
+        "message": {
+          "description": "说了什么。",
+          "type": "string"
+        },
+        "path": {
+          "description": "违例位置。",
+          "type": "string"
+        },
+        "unlock": {
+          "description": "怎么解开。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "path",
+        "unlock"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "缺口校验报告（`atlas.web_gap_report/1`）。",
+  "properties": {
+    "ok": {
+      "description": "没有违例才是 `true`。",
+      "type": "boolean"
+    },
+    "schema": {
+      "description": "契约 id。",
+      "type": "string"
+    },
+    "violations": {
+      "description": "逐条违例。",
+      "items": {
+        "$ref": "#/definitions/WebViolation"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "ok",
+    "schema",
+    "violations"
+  ],
+  "title": "WebGapReport",
+  "type": "object"
+}

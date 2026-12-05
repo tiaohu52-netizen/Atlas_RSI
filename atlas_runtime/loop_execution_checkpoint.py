@@ -10,6 +10,7 @@ from pathlib import Path
 
 import torch
 
+from .adapters import registry
 from .contract.generated import schema_id
 from .cooperative_lineage import digest
 from .loop_compact_checkpoint import put
@@ -110,7 +111,7 @@ def export(worker, raw, cases, protocol, audit, reference):
         raise ValueError(
             "execution export requires matched independently timed and complete-reference receipts"
         )
-    src = Path(raw["model"].removeprefix("hf:")).resolve(strict=True)
+    src = Path(registry.declared_location("hf", raw["model"])).resolve(strict=True)
     dest = Path(protocol["destination"]).resolve()
     if dest.exists() or src in dest.parents or dest in src.parents:
         raise ValueError("execution export needs an unused, separate checkpoint directory")
@@ -178,7 +179,7 @@ def export(worker, raw, cases, protocol, audit, reference):
         )
         put(staged / file, profile)
         after, child_cost, child_info = measured_load(
-            worker, "hf:" + str(staged), raw, sample, protocol
+            worker, registry.compose("hf", staged), raw, sample, protocol
         )
         if (
             before != after
@@ -217,7 +218,7 @@ def export(worker, raw, cases, protocol, audit, reference):
     return dict(
         schema=schema_id("loop_efficiency"),
         action="execution_export",
-        model="hf:" + str(dest),
+        model=registry.compose("hf", dest),
         baseline=audit["baseline"],
         protocol=protocol,
         evidence=dict(

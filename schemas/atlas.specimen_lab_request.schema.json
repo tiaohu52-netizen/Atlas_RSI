@@ -90,16 +90,19 @@
           "type": "number"
         },
         "candidates_per_round": {
+          "description": "Distinct dev offers per round; exactly one is selected from each window.",
           "format": "uint",
           "minimum": 0.0,
           "type": "integer"
         },
         "max_protocol_units_per_arm": {
+          "description": "Protocol-unit cap applied identically to every arm; overspend is reported, never padded.",
           "format": "uint64",
           "minimum": 0.0,
           "type": "integer"
         },
         "rounds": {
+          "description": "Number of development rounds; each round opens one window of candidates.",
           "format": "uint",
           "minimum": 0.0,
           "type": "integer"
@@ -330,12 +333,19 @@
     },
     "CaseCooperation": {
       "additionalProperties": false,
+      "description": "One routing case's archived cooperation report.",
       "properties": {
         "case_id": {
+          "description": "Lab case identifier the report belongs to.",
           "type": "string"
         },
         "report": {
-          "$ref": "#/definitions/CooperationReport"
+          "allOf": [
+            {
+              "$ref": "#/definitions/CooperationReport"
+            }
+          ],
+          "description": "The archived catalog report for this case."
         }
       },
       "required": [
@@ -346,6 +356,7 @@
     },
     "Checkpoint": {
       "additionalProperties": false,
+      "description": "A frozen memory state with content-addressed identity, ancestry and observed-example count.",
       "properties": {
         "examples_seen": {
           "description": "Presentations in this checkpoint's own batch; excludes its ancestry and dev probes.",
@@ -354,12 +365,14 @@
           "type": "integer"
         },
         "parent_state_id": {
+          "description": "Identity of the state this checkpoint was updated from; absent only for the initial checkpoint, which has no predecessor.",
           "type": [
             "string",
             "null"
           ]
         },
         "state_id": {
+          "description": "Content digest over the hint scale and both gains; every receipt audit recomputes it and must reproduce this string.",
           "type": "string"
         },
         "weights": {
@@ -381,13 +394,26 @@
       "type": "object"
     },
     "CooperationMode": {
-      "enum": [
-        "discover",
-        "evaluate"
-      ],
-      "type": "string"
+      "description": "协作的两种模式：`discover` 只搜索并规划路线，`evaluate` 继续求值到读数。",
+      "oneOf": [
+        {
+          "description": "只搜索并规划路线，不求值。",
+          "enum": [
+            "discover"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "规划后继续执行，产出各目标的值。",
+          "enum": [
+            "evaluate"
+          ],
+          "type": "string"
+        }
+      ]
     },
     "CooperationReport": {
+      "description": "一次协作的完整报告：请求、目录绑定、搜索记录、路线结果与执行收据。",
       "properties": {
         "catalog_digest": {
           "description": "Binds the actual catalog, including the approved definitions used by planning.",
@@ -401,25 +427,39 @@
             {
               "type": "null"
             }
-          ]
+          ],
+          "description": "执行阶段的计划收据；只规划时为 `None`。"
         },
         "report_digest": {
+          "description": "报告自身的内容摘要，使报告可作为不可变产物被引用。",
           "type": "string"
         },
         "request": {
-          "$ref": "#/definitions/CooperationRequest"
+          "allOf": [
+            {
+              "$ref": "#/definitions/CooperationRequest"
+            }
+          ],
+          "description": "被回答的那份请求，原样内联，报告与请求因此可逐字段对上。"
         },
         "routes": {
+          "description": "每条目标对应的路线结果，按目标顺序排列。",
           "items": {
             "$ref": "#/definitions/RouteOutcome"
           },
           "type": "array"
         },
         "schema": {
+          "description": "契约标识；协作报告自己的 schema。",
           "type": "string"
         },
         "search": {
-          "$ref": "#/definitions/AlternativeSearch"
+          "allOf": [
+            {
+              "$ref": "#/definitions/AlternativeSearch"
+            }
+          ],
+          "description": "搜索阶段的备选枚举记录（候选解与剪枝理由）。"
         }
       },
       "required": [
@@ -433,6 +473,7 @@
       "type": "object"
     },
     "CooperationRequest": {
+      "description": "一次协作请求：模式、具名输入、已持有输入、目标与搜索预算。",
       "properties": {
         "held_inputs": {
           "additionalProperties": {
@@ -449,17 +490,24 @@
           "type": "object"
         },
         "max_routes": {
+          "description": "报告里最多保留多少条路线；超出即停。",
           "format": "uint",
           "minimum": 0.0,
           "type": "integer"
         },
         "max_solves": {
+          "description": "搜索阶段最多枚举多少个候选解；超出即停。",
           "format": "uint",
           "minimum": 0.0,
           "type": "integer"
         },
         "mode": {
-          "$ref": "#/definitions/CooperationMode"
+          "allOf": [
+            {
+              "$ref": "#/definitions/CooperationMode"
+            }
+          ],
+          "description": "协作模式，决定这条请求是否执行到读数。"
         },
         "omit_operations": {
           "default": [],
@@ -470,9 +518,11 @@
           "type": "array"
         },
         "schema": {
+          "description": "契约标识；本 crate 只接受协作请求自己的 schema。",
           "type": "string"
         },
         "targets": {
+          "description": "要求产出的目标 schema 列表；每条目标对应一条待规划的路线。",
           "items": {
             "type": "string"
           },
@@ -494,24 +544,32 @@
       "description": "Same search limits, edge omissions and prior for all cases. No label or arbitrary global port.",
       "properties": {
         "max_routes": {
+          "description": "Route budget forwarded to every projected cooperation request.",
           "format": "uint",
           "minimum": 0.0,
           "type": "integer"
         },
         "max_solves": {
+          "description": "Solve budget forwarded to every projected cooperation request.",
           "format": "uint",
           "minimum": 0.0,
           "type": "integer"
         },
         "omit_operations": {
           "default": [],
+          "description": "Catalog operations excluded from every request; entries unique and non-empty.",
           "items": {
             "type": "string"
           },
           "type": "array"
         },
         "prior": {
-          "$ref": "#/definitions/CooperativePrior"
+          "allOf": [
+            {
+              "$ref": "#/definitions/CooperativePrior"
+            }
+          ],
+          "description": "Preregistered tie preference shared by all cases."
         }
       },
       "required": [
@@ -526,13 +584,19 @@
       "description": "One complete report per routing case, including honest empty searches and blocked roots.",
       "properties": {
         "cases": {
+          "description": "One report per routing case; exactly one entry for each case id.",
           "items": {
             "$ref": "#/definitions/CaseCooperation"
           },
           "type": "array"
         },
         "config": {
-          "$ref": "#/definitions/CooperativeConfig"
+          "allOf": [
+            {
+              "$ref": "#/definitions/CooperativeConfig"
+            }
+          ],
+          "description": "Search limits and prior shared by every case."
         }
       },
       "required": [
@@ -546,6 +610,7 @@
       "description": "A preregistered zero-history preference. Only a *produced* value can benefit from it.",
       "properties": {
         "kind": {
+          "description": "Prior kind tag; validated to `prefer_root_then_seeded_routes`.",
           "type": "string"
         },
         "operation": {
@@ -673,20 +738,26 @@
       ]
     },
     "Measurement": {
+      "description": "One externally produced reading at a coordinate.",
       "properties": {
         "case_id": {
+          "description": "Case identifier inside the owning lab request; scopes the coordinate within one request.",
           "type": "string"
         },
         "conditions_digest": {
+          "description": "Digest of the observation condition; must be a sha256 digest.",
           "type": "string"
         },
         "model_digest": {
+          "description": "sha256 digest of the model content; prediction and observation sides must carry the same value.",
           "type": "string"
         },
         "target": {
+          "description": "Dotted label of the measured quantity, such as retrieval dot role dot arm.",
           "type": "string"
         },
         "value": {
+          "description": "Observed binary64 value; must be finite.",
           "format": "double",
           "type": "number"
         }
@@ -702,6 +773,7 @@
     },
     "MedianCase": {
       "additionalProperties": false,
+      "description": "Declared matrix construction plus the median rule and the candidate programs.",
       "properties": {
         "median_rule": {
           "allOf": [
@@ -749,12 +821,30 @@
       "type": "object"
     },
     "MedianRule": {
-      "enum": [
-        "median_lower",
-        "median_mean",
-        "median_upper"
-      ],
-      "type": "string"
+      "description": "Convention naming which combination of the middle pair is the planted answer.",
+      "oneOf": [
+        {
+          "description": "Lower middle eigenvalue of the sorted spectrum.",
+          "enum": [
+            "median_lower"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Arithmetic mean of the two middle eigenvalues.",
+          "enum": [
+            "median_mean"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Upper middle eigenvalue of the sorted spectrum.",
+          "enum": [
+            "median_upper"
+          ],
+          "type": "string"
+        }
+      ]
     },
     "NamedValue": {
       "description": "One caller-provided value with an explicit name (T2-13 named binding).\n\nTwo values may share a schema while staying distinct: the planner binds them by port role name or by an explicit port `value` declaration, and refuses to guess when neither disambiguates.",
@@ -906,27 +996,35 @@
       "type": "object"
     },
     "Prediction": {
+      "description": "Pre-observation forecast at one coordinate, with the absolute tolerance that decides it.",
       "properties": {
         "case_id": {
+          "description": "Case identifier inside the owning lab request; scopes the coordinate within one request.",
           "type": "string"
         },
         "conditions_digest": {
+          "description": "Digest of the observation condition; must be a sha256 digest.",
           "type": "string"
         },
         "model_digest": {
+          "description": "sha256 digest of the model content; prediction and observation sides must carry the same value.",
           "type": "string"
         },
         "target": {
+          "description": "Dotted label of the measured quantity, such as retrieval dot role dot arm.",
           "type": "string"
         },
         "theory": {
+          "description": "Theory that produced the forecast; must be non-empty.",
           "type": "string"
         },
         "tolerance": {
+          "description": "Absolute tolerance; non-negative, and an error at most this value counts as within tolerance.",
           "format": "double",
           "type": "number"
         },
         "value": {
+          "description": "Forecasted binary64 value; must be finite.",
           "format": "double",
           "type": "number"
         }
@@ -947,10 +1045,12 @@
       "description": "Ordered writes, followed by a query and a separate terminal cue. Values/cues are ±1.",
       "properties": {
         "hint": {
+          "description": "Terminal cue read beside the key/value memory; -1 or +1, multiplied by `RetrievalCase::hint_scale`.",
           "format": "int8",
           "type": "integer"
         },
         "keys": {
+          "description": "Addresses written in presentation order; a later write to the same address supersedes the earlier one during replay.",
           "items": {
             "format": "uint32",
             "minimum": 0.0,
@@ -959,11 +1059,13 @@
           "type": "array"
         },
         "query": {
+          "description": "Address probed after the writes; it must occur in `keys`, and the last write to it supplies the read value.",
           "format": "uint32",
           "minimum": 0.0,
           "type": "integer"
         },
         "values": {
+          "description": "Stored value per write, one entry for each `keys` element; every value is -1 or +1.",
           "items": {
             "format": "int8",
             "type": "integer"
@@ -981,22 +1083,35 @@
     },
     "RetrievalCase": {
       "additionalProperties": false,
+      "description": "Declared condition of one last-write memory study: cue scale, four checkpoints, receipts and held-out prompts.",
       "properties": {
         "held_out": {
+          "description": "Held-out prompts; every entry is measured under all arms, while `probe_index` only picks the blind trial.",
           "items": {
             "$ref": "#/definitions/Prompt"
           },
           "type": "array"
         },
         "hint_scale": {
+          "description": "Finite multiplier on the terminal cue before the second gain; shared by every checkpoint of the case.",
           "format": "double",
           "type": "number"
         },
         "initial": {
-          "$ref": "#/definitions/Checkpoint"
+          "allOf": [
+            {
+              "$ref": "#/definitions/Checkpoint"
+            }
+          ],
+          "description": "Starting checkpoint of the warmup step: no parent and zero observed examples."
         },
         "parent": {
-          "$ref": "#/definitions/Checkpoint"
+          "allOf": [
+            {
+              "$ref": "#/definitions/Checkpoint"
+            }
+          ],
+          "description": "Checkpoint after the warmup step; the reference behaviour all comparisons start from."
         },
         "probe_index": {
           "description": "Blind model-output questions refer to this row; all rows are measured regardless.",
@@ -1005,13 +1120,28 @@
           "type": "integer"
         },
         "training": {
-          "$ref": "#/definitions/TrainingReceipt"
+          "allOf": [
+            {
+              "$ref": "#/definitions/TrainingReceipt"
+            }
+          ],
+          "description": "Receipts that must explain every update of the three checkpoints."
         },
         "with_feedback": {
-          "$ref": "#/definitions/Checkpoint"
+          "allOf": [
+            {
+              "$ref": "#/definitions/Checkpoint"
+            }
+          ],
+          "description": "Child updated from `parent` on the feedback-selected batch."
         },
         "without_feedback": {
-          "$ref": "#/definitions/Checkpoint"
+          "allOf": [
+            {
+              "$ref": "#/definitions/Checkpoint"
+            }
+          ],
+          "description": "Child updated from `parent` on the leading batch of candidates, with no feedback selection."
         }
       },
       "required": [
@@ -1054,6 +1184,7 @@
       "type": "object"
     },
     "RouteOutcome": {
+      "description": "一条路线在一次协作请求下的结果：目标、根节点、终态与输出。",
       "properties": {
         "output": {
           "anyOf": [
@@ -1063,7 +1194,8 @@
             {
               "type": "null"
             }
-          ]
+          ],
+          "description": "路线执行出的值；只规划时不产出。"
         },
         "root": {
           "description": "Root in the merged executable graph, absent when planning only.",
@@ -1073,12 +1205,15 @@
           ]
         },
         "route_id": {
+          "description": "路线标识，在一次报告内唯一，用于把结果与搜索树里的节点对上。",
           "type": "string"
         },
         "status": {
+          "description": "路线终态词，说明这条路线是产出了输出还是停在未定、缺输入或待后端。",
           "type": "string"
         },
         "target": {
+          "description": "该路线满足的目标 schema。",
           "type": "string"
         }
       },
@@ -1093,16 +1228,19 @@
       "description": "One input and both revisions of the parameter fixture. No implicit model defaults.",
       "properties": {
         "base_version": {
+          "description": "Revision label of the unedited fixture; not part of the condition digest.",
           "format": "uint64",
           "minimum": 0.0,
           "type": "integer"
         },
         "edited_version": {
+          "description": "Revision label of the edited fixture; not part of the condition digest.",
           "format": "uint64",
           "minimum": 0.0,
           "type": "integer"
         },
         "expert_weights": {
+          "description": "Expert coefficients, `[below threshold, at or above threshold]`.",
           "items": {
             "format": "double",
             "type": "number"
@@ -1112,14 +1250,17 @@
           "type": "array"
         },
         "input": {
+          "description": "Scalar input entering both calls.",
           "format": "double",
           "type": "number"
         },
         "shared_weight": {
+          "description": "Shared parameter `w` read by both calls.",
           "format": "double",
           "type": "number"
         },
         "threshold": {
+          "description": "Comparison threshold on `w` that selects the expert.",
           "format": "double",
           "type": "number"
         },
@@ -1147,18 +1288,31 @@
       "type": "object"
     },
     "Sample": {
+      "description": "一件入样标本及其题组标签；同一请求内 `case_id` 唯一，标本条件不得重复入样。",
       "properties": {
         "case_id": {
+          "description": "请求内唯一的样本标识；报告与试次按它引用样本。",
           "type": "string"
         },
         "cohort": {
+          "description": "题组标签，把样本归入同一条筛选规则；不得为空白。",
           "type": "string"
         },
         "specimen": {
-          "$ref": "#/definitions/Specimen"
+          "allOf": [
+            {
+              "$ref": "#/definitions/Specimen"
+            }
+          ],
+          "description": "该样本实际执行的配方。"
         },
         "split": {
-          "$ref": "#/definitions/Split"
+          "allOf": [
+            {
+              "$ref": "#/definitions/Split"
+            }
+          ],
+          "description": "样本所属数据分区；由竞技场与报告原样携带。"
         }
       },
       "required": [
@@ -1596,6 +1750,7 @@
       "description": "本轮有执行器的配方，不是 Atlas 可表达的模型类型全集。",
       "oneOf": [
         {
+          "description": "带内置执行器的注意力配方。",
           "properties": {
             "family": {
               "enum": [
@@ -1614,6 +1769,7 @@
           "type": "object"
         },
         {
+          "description": "路由配方；参与协作面板时必须提供已准备的问题。",
           "properties": {
             "family": {
               "enum": [
@@ -1632,6 +1788,7 @@
           "type": "object"
         },
         {
+          "description": "中位数配方。",
           "properties": {
             "family": {
               "enum": [
@@ -1650,6 +1807,7 @@
           "type": "object"
         },
         {
+          "description": "末次写入键值记忆配方。",
           "properties": {
             "family": {
               "enum": [
@@ -1670,12 +1828,30 @@
       ]
     },
     "Split": {
-      "enum": [
-        "dev",
-        "regression",
-        "sealed"
-      ],
-      "type": "string"
+      "description": "Data partition of a sample; the lab rejects two samples with the same specimen condition even across different partitions.",
+      "oneOf": [
+        {
+          "description": "Development partition, available for iteration.",
+          "enum": [
+            "dev"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Regression partition, fixed checks that a change must keep passing.",
+          "enum": [
+            "regression"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Sealed partition, held out from iteration.",
+          "enum": [
+            "sealed"
+          ],
+          "type": "string"
+        }
+      ]
     },
     "TargetSearch": {
       "description": "Search state and diagnostics for one distinct requested target.",
@@ -1732,6 +1908,7 @@
       "type": "object"
     },
     "TheoryDefinition": {
+      "description": "一条待编译的理论声明：名字、目标、公式与参数名。",
       "properties": {
         "arguments": {
           "description": "输入顺序按公式签名；名字来自题面或同请求中排在前面的理论。",
@@ -1741,12 +1918,15 @@
           "type": "array"
         },
         "formula": {
+          "description": "公式标识；必须存在于当前公式库。",
           "type": "string"
         },
         "target": {
+          "description": "该理论回答的题面目标。",
           "type": "string"
         },
         "theory": {
+          "description": "理论在题面上的名字；同一目标内不得重复。",
           "type": "string"
         }
       },
@@ -1759,8 +1939,10 @@
       "type": "object"
     },
     "TheoryLibrary": {
+      "description": "实验自带的理论集合：可选源码与逐条声明。",
       "properties": {
         "definitions": {
+          "description": "逐条理论声明；编译时校验名字、目标与参数个数。",
           "items": {
             "$ref": "#/definitions/TheoryDefinition"
           },
@@ -1768,6 +1950,7 @@
         },
         "sources": {
           "default": [],
+          "description": "附加的公式源码；非空时与随带库合并编译。",
           "items": {
             "type": "string"
           },
@@ -1781,6 +1964,7 @@
     },
     "TrainingReceipt": {
       "additionalProperties": false,
+      "description": "Declared optimizer evidence for the three checkpoints of one case; audited against the frozen kernel, never produced here.",
       "properties": {
         "batch_examples": {
           "description": "Common number of training examples per sibling. Not a total-cost equivalence.",
@@ -1789,21 +1973,25 @@
           "type": "integer"
         },
         "candidates": {
+          "description": "Candidate batch prompts; the feedback selector picks the child update sets from these.",
           "items": {
             "$ref": "#/definitions/Prompt"
           },
           "type": "array"
         },
         "development": {
+          "description": "Prompts scored by the parent to drive the feedback selector; they never enter an optimizer update.",
           "items": {
             "$ref": "#/definitions/Prompt"
           },
           "type": "array"
         },
         "optimizer": {
+          "description": "Optimizer recipe identifier; the audit accepts only `one-mean-gradient-step/half-squared-error-v1`.",
           "type": "string"
         },
         "parent_dev_scores": {
+          "description": "Parent scores on `development`, one per prompt in the same order.",
           "items": {
             "format": "double",
             "type": "number"
@@ -1811,6 +1999,7 @@
           "type": "array"
         },
         "parent_rate": {
+          "description": "Learning rate of the warmup step that turns `initial` into `parent`.",
           "format": "double",
           "type": "number"
         },
@@ -1822,6 +2011,7 @@
           ]
         },
         "provenance": {
+          "description": "Free-form identifier of the run that produced the checkpoints; must be non-empty.",
           "type": "string"
         },
         "seed": {
@@ -1831,16 +2021,19 @@
           "type": "integer"
         },
         "update_rate": {
+          "description": "Learning rate of the single update step that turns `parent` into each child checkpoint.",
           "format": "double",
           "type": "number"
         },
         "warmup": {
+          "description": "Prompts presented by the warmup step; their writes define the parent batch.",
           "items": {
             "$ref": "#/definitions/Prompt"
           },
           "type": "array"
         },
         "with_feedback_indices": {
+          "description": "Positions in `candidates` chosen by the frozen development feedback.",
           "items": {
             "format": "uint",
             "minimum": 0.0,
@@ -1849,6 +2042,7 @@
           "type": "array"
         },
         "without_feedback_indices": {
+          "description": "Positions in `candidates` used by the no-feedback update; the audit requires the leading `batch_examples` entries.",
           "items": {
             "format": "uint",
             "minimum": 0.0,
@@ -1874,29 +2068,36 @@
       "type": "object"
     },
     "Transfer": {
+      "description": "Prediction and observation artifacts bound to one model, source and condition.",
       "properties": {
         "condition": {
+          "description": "Observation condition label; non-empty and shared by both sides.",
           "type": "string"
         },
         "model_digest": {
+          "description": "Model content digest that every coordinate repeats.",
           "type": "string"
         },
         "observations": {
+          "description": "Readings, at most one per coordinate.",
           "items": {
             "$ref": "#/definitions/Measurement"
           },
           "type": "array"
         },
         "predictions": {
+          "description": "Frozen forecasts, each carrying its own tolerance.",
           "items": {
             "$ref": "#/definitions/Prediction"
           },
           "type": "array"
         },
         "schema": {
+          "description": "Identifier that must equal `SCHEMA_TRANSFER`.",
           "type": "string"
         },
         "source": {
+          "description": "Producer of the artifacts; must be non-empty.",
           "type": "string"
         }
       },
@@ -1928,11 +2129,18 @@
       "type": "object"
     }
   },
+  "description": "一次实验的完整请求：样本清单、竞技场配置与可选的理论、迁移、协作扩展。",
   "properties": {
     "arena": {
-      "$ref": "#/definitions/ArenaConfig"
+      "allOf": [
+        {
+          "$ref": "#/definitions/ArenaConfig"
+        }
+      ],
+      "description": "竞技场配置；决定策略面板与预算。"
     },
     "cases": {
+      "description": "入样标本；两件样本的标本条件摘要必须不同。",
       "items": {
         "$ref": "#/definitions/Sample"
       },
@@ -1950,9 +2158,11 @@
       "description": "Opt-in controlled routing experiment; absent retains the historical LabReport surface."
     },
     "provenance": {
+      "description": "出处标签；不得为空白，报告原样回填。",
       "type": "string"
     },
     "schema": {
+      "description": "请求版本标识；`run` 只接受 `SCHEMA_SPECIMEN_LAB_REQUEST`。",
       "type": "string"
     },
     "theories": {
@@ -1963,7 +2173,8 @@
         {
           "type": "null"
         }
-      ]
+      ],
+      "description": "可选的公式库覆盖；缺席时退回内置公式库。"
     },
     "transfer": {
       "anyOf": [
@@ -1973,7 +2184,8 @@
         {
           "type": "null"
         }
-      ]
+      ],
+      "description": "可选的外部预测与观测配对；由迁移比较消费。"
     }
   },
   "required": [

@@ -14,8 +14,10 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import subprocess
 import sys
+import tempfile
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -43,8 +45,8 @@ class NormalizeComponentE2ETest(unittest.TestCase):
     def setUp(self):
         if not os.path.exists(ATLAS_BIN):
             self.skipTest("需要 %s；先 `cargo build --bin atlas`" % ATLAS_BIN)
-        self.tmp = os.path.join(ROOT, "work", "ir_python_standard_20261101", "normalize_e2e")
-        os.makedirs(self.tmp, exist_ok=True)
+        self.tmp = tempfile.mkdtemp(prefix="atlas-normalize-e2e-")
+        self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
 
     def _invoke(self, sources, select, shipped=True, extra_display=None):
         request = _wrap(REQUEST_SCHEMA, {

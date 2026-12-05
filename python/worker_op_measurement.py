@@ -23,11 +23,17 @@ from worker_receipts import ExecutionCost
 from atlas_runtime.contract.generated import schema_id
 
 SCHEMA_SESSION = schema_id("measurement_session")
+operation_description = "一次模型抽取写出 atlas.measurement_session/1 清单与保留的抽头载荷，供多个消费方离线复用（不做派生量）。"
+operation_when_not = "目前只接受 mode=capture 且 input_ids 必须显式非空；同一上下文只允许一次前向，重用同一 session-id 会报错而不是覆盖旧读数；抽头缺失只记 missing 计入 n_skipped 不补零，全缺时状态为 error。"
+
 operation_effect = "write"
 operation_ports = {
     "inputs": {"capture": required_port("capture_taps")},
     "output": SCHEMA_SESSION,
 }
+operation_goals = [
+   "一次模型抽取供多个消费方复用", "测量会话清单与抽头载荷", "capture one measurement session for many consumers",
+   "measurement session manifest with retained tap payloads", "测量会话与抽头载荷"]
 operation_required = ["model", "input_ids"]
 
 
@@ -42,6 +48,14 @@ def _optional_str(value: Any, where: str) -> str:
 def _digest_json(value: Any) -> str:
     raw = json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
     return "sha256:" + hashlib.sha256(raw.encode("utf-8")).hexdigest()
+
+
+def _default_session_id(spec: str, framing: Dict[str, Any], expected_state: Dict[str, Any],
+                        declaration: Any) -> str:
+    """Stable default session id: `measurement-` + the capture-context digest body."""
+    body = _digest_json({"spec": spec, **framing, **expected_state,
+                         "capture": declaration}).split(":", 1)[-1]
+    return "measurement-" + body
 
 
 def _jsonable(value: Any) -> Any:
@@ -142,10 +156,8 @@ def op_measurement(session: Any, req: Dict[str, Any]) -> List[Dict[str, Any]]:
     if "forward_context" in req:
         framing["forward_context"] = req["forward_context"]
     expected_state = {k: req[k] for k in ("expected_model_digest", "expected_config_digest") if k in req}
-    session_id = _optional_str(req.get("session_id"), "session_id") or (
-        "measurement-" + _digest_json({"spec": spec, **framing, **expected_state,
-                                        "capture": declaration}).split(":", 1)[-1][:16]
-    )
+    session_id = _optional_str(req.get("session_id"), "session_id") or _default_session_id(
+        spec, framing, expected_state, declaration)
     session_path = os.path.join(out_dir, "session.json")
     if os.path.isfile(session_path):
         with open(session_path, encoding="utf-8") as handle:

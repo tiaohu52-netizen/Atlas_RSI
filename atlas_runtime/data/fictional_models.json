@@ -1,0 +1,2143 @@
+{
+  "schema": "atlas.fictional_model_registry/1",
+  "version": "1",
+  "contract": "docs/FICTIONAL_MODEL_STRATA.md",
+  "generator": "atlas_runtime.specimens.registry",
+  "generator_version": "1",
+  "roles": {
+    "F1": "等价代表元：在声明的测量语言上与原模型等价，作为廉价研究对象代替昂贵前向；等价范围逐例声明。",
+    "F2": "透明标本：研究的目的是完全理解对象本身（几何、动力学、机制）；不要求与任何真实模型等价。",
+    "F3": "校准标准器：构造时锁死已知真值（含安慰剂维度），用于检验测量仪器；真值随标本分发。"
+  },
+  "precisions": {
+    "P0": "精确有理 / 符号：角点值、符号多项式、有理系数。定理级，可直接进入证据链。",
+    "P1": "认证区间 / 仿射：连续内部的严格封套。定理级，宽度即不确定度的全部。",
+    "P2": "结构级：支撑、布线、可达性、身份摘要。对全部权重空间同时成立。",
+    "P3": "数值浮点：扫描、过滤、假设生成。只能提议，不能定罪。",
+    "P4": "统计采样：探针频率、随机对照。仅作验证与预测对照，永远不是证书。"
+  },
+  "dummy_strata": {
+    "V1": "布线级虚拟：结构性缺席，精确导数逐位为零，对全部权重空间成立。",
+    "V2": "权重级虚拟：布线在但权重为零，须逐权重实例判定；只在布线独立于值保存的基质上存在。",
+    "V3": "动力学惰性：分辨率有界的近似，不是虚拟变量；必须声明有限正 tolerance，不得与 V1/V2 混淆。"
+  },
+  "coverage_rule": "every implementation module under atlas_runtime/specimens (excluding package markers and test modules) must be claimed by exactly one entry; an unclaimed module is an orphan and fails the registry self-check",
+  "excluded_modules": {
+    "atlas_runtime.specimens.__init__": "包标记（package marker），不是虚构模型对象。",
+    "atlas_runtime.specimens.continuous.__init__": "包标记（package marker），不是虚构模型对象。",
+    "atlas_runtime.specimens.papers.__init__": "包标记（package marker），不是虚构模型对象。",
+    "atlas_runtime.specimens.hf_kv_twins.__init__": "包标记（package marker），不是虚构模型对象。",
+    "atlas_runtime.specimens.papers.tests.*": "测试模块（test module），不是虚构模型对象；由论文组的 self_check 覆盖。"
+  },
+  "entries": [
+    {
+      "id": "f2.precision_level_enforcer",
+      "title": "证据层级执法器",
+      "role": "F2",
+      "precision": "P0",
+      "summary": "把 P0–P4 层级合同机械化：打标签、定罪、提议、失败重述为未认证",
+      "dummy_strata": [],
+      "placebo_axes": [],
+      "truth_source": null,
+      "admissible_evidence": [
+        "用 tag 后的证据按层级消费，未打标签的证据必须被拒绝",
+        "把认证失败重述为未认证（第三值），不得改写成低层成功"
+      ],
+      "forbidden_uses": [
+        "不得用它生产证据——它是执法器，不是标本",
+        "不得用它绕过 fail-closed：层级混淆必须抛 LevelConfusion"
+      ],
+      "entry": {
+        "module": "atlas_runtime.specimens.evidence_levels",
+        "symbol": "convict"
+      },
+      "self_check": {
+        "method": "atlas_runtime/tests/test_evidence_levels.py 钉住 convict/propose/restate_undecided 与层级混淆 fail-closed",
+        "test": "atlas_runtime/tests/test_evidence_levels.py"
+      },
+      "modules": [
+        "atlas_runtime.specimens.evidence_levels"
+      ]
+    },
+    {
+      "id": "f2.fictional_model_registry",
+      "title": "虚构模型注册表（本表）",
+      "role": "F2",
+      "precision": "P0",
+      "summary": "机器可读地回答「有哪些虚构模型、各自能做什么、禁止什么」",
+      "dummy_strata": [],
+      "placebo_axes": [],
+      "truth_source": null,
+      "admissible_evidence": [
+        "列出全部虚构模型对象及其角色/精度/能力/禁令",
+        "检查注册表完备性（存在实现但未登记 = 红）与自洽性"
+      ],
+      "forbidden_uses": [
+        "不得作为证据来源：注册表只描述，不测量",
+        "不得与注册表并存的第二份手写名单充当权威"
+      ],
+      "entry": {
+        "module": "atlas_runtime.specimens.registry",
+        "symbol": "describe"
+      },
+      "self_check": {
+        "method": "atlas_runtime/tests/test_fictional_model_registry.py 钉住完备性、自洽与单一入口一致性",
+        "test": "atlas_runtime/tests/test_fictional_model_registry.py"
+      },
+      "modules": [
+        "atlas_runtime.specimens.registry"
+      ]
+    },
+    {
+      "id": "f3.calibration_standard",
+      "title": "F3 校准标准器：连续 DAG + 有限多线性",
+      "role": "F3",
+      "precision": "P0",
+      "summary": "构造时锁死真值（连续 DAG 导数、多线性角点与 Shapley 真值），随标准对象分发；闸门只比对不重算",
+      "dummy_strata": [
+        "V1",
+        "V2"
+      ],
+      "placebo_axes": [
+        {
+          "name": "canonical_inert_axis",
+          "kind": "structural_zero"
+        },
+        {
+          "name": "canonical_zero_weight_axis",
+          "kind": "weight_zero"
+        }
+      ],
+      "truth_source": {
+        "locked_at": "构造时：真值由构造规格解析导出，不经任何仪器；标准对象写死后真值不可再改",
+        "distribution": "真值行与真值摘要随标准对象分发（standard.truth / truth_digest）；闸门只比对，不重算真值"
+      },
+      "admissible_evidence": [
+        "检验测量仪器：安慰剂维度的正确读数必须恰好为零",
+        "把「结构性缺席（V1）」与「权重级为零（V2）」逐例区分",
+        "作为 Atlas 仪器的常设体检：常设闸门，不是一次性测试"
+      ],
+      "forbidden_uses": [
+        "不得把安慰剂读数的「小于阈值」当作通过——V1/V2 的正确读数是零",
+        "不得让 V3（分辨率有界近似）冒充精确安慰剂零点",
+        "不得在闸门未跑过时声称仪器合格"
+      ],
+      "entry": {
+        "module": "atlas_runtime.specimens.instrument_check",
+        "symbol": "build_standard"
+      },
+      "self_check": {
+        "method": "atlas_runtime/tests/test_specimen_instrument_gate.py：标准全绿 + 故意弄坏的仪器被定罪",
+        "test": "atlas_runtime/tests/test_specimen_instrument_gate.py：标准全绿"
+      },
+      "modules": [
+        "atlas_runtime.specimens.instrument_check"
+      ]
+    },
+    {
+      "id": "f2.multilinear_surface_engine",
+      "title": "有限多线性角面引擎",
+      "role": "F2",
+      "precision": "P0",
+      "summary": "对有限多线性面做精确有理算术与算子准入",
+      "dummy_strata": [],
+      "placebo_axes": [],
+      "truth_source": null,
+      "admissible_evidence": [
+        "角点值、精确多项式与最小支撑的定理级陈述",
+        "以 P0 进入证据链"
+      ],
+      "forbidden_uses": [
+        "不得用它执行任何模型前向（面声明是唯一输入）",
+        "预算超限必须显式报 budget_exceeded，不得降级为近似结果"
+      ],
+      "entry": {
+        "module": "atlas_runtime.specimens.operators",
+        "symbol": "study"
+      },
+      "self_check": {
+        "method": "atlas_runtime/tests/test_specimen_operators.py",
+        "test": "atlas_runtime/tests/test_specimen_operators.py"
+      },
+      "modules": [
+        "atlas_runtime.specimens.operators"
+      ]
+    },
+    {
+      "id": "f2.oracle_minimal_language",
+      "title": "预言机最小测量语言",
+      "role": "F2",
+      "precision": "P0",
+      "summary": "对声明式问题给出唯一最小测量语言、计划的决定性与反例对",
+      "dummy_strata": [],
+      "placebo_axes": [],
+      "truth_source": null,
+      "admissible_evidence": [
+        "最小语言的唯一性（在角点独立假设下）",
+        "「计划不决定 ⇒ 存在两个在计划上一致但结论不同的完整模型」"
+      ],
+      "forbidden_uses": [
+        "不得把最小语言当作实验预算的自动建议——它是语言，不是策略",
+        "不得在预算超限时输出「大致最小」"
+      ],
+      "entry": {
+        "module": "atlas_runtime.specimens.oracle",
+        "symbol": "study"
+      },
+      "self_check": {
+        "method": "atlas_runtime/tests/test_specimen_oracle.py",
+        "test": "atlas_runtime/tests/test_specimen_oracle.py"
+      },
+      "modules": [
+        "atlas_runtime.specimens.oracle"
+      ]
+    },
+    {
+      "id": "f2.unified_operator_contract",
+      "title": "统一算子契约与能力矩阵",
+      "role": "F2",
+      "precision": "P0",
+      "summary": "把多线性与参数多项式两条引擎路由到一个证书信封，并诚实声明前向-only 标本缺哪些能力",
+      "dummy_strata": [],
+      "placebo_axes": [],
+      "truth_source": null,
+      "admissible_evidence": [
+        "统一的证书信封（level=P0，强制 provenance）",
+        "未知格式与越权操作必须 fail-closed 并说明缺哪种结构"
+      ],
+      "forbidden_uses": [
+        "不得为前向-only 标本模拟出它没有的代数能力",
+        "不得改写引擎原生报告——契约只规范化呈现"
+      ],
+      "entry": {
+        "module": "atlas_runtime.specimens.operator_contract",
+        "symbol": "capability_matrix"
+      },
+      "self_check": {
+        "method": "atlas_runtime/tests/test_operator_contract.py",
+        "test": "atlas_runtime/tests/test_operator_contract.py"
+      },
+      "modules": [
+        "atlas_runtime.specimens.operator_contract"
+      ]
+    },
+    {
+      "id": "f2.multilinear_polynomial_bridge",
+      "title": "多线性 ↔ 参数多项式桥",
+      "role": "F2",
+      "precision": "P0",
+      "summary": "在两种表示之间精确转换并给出训练等价证书",
+      "dummy_strata": [],
+      "placebo_axes": [],
+      "truth_source": null,
+      "admissible_evidence": [
+        "角点表与参数式之间的精确对应",
+        "训练等价证书（逐例绑定）"
+      ],
+      "forbidden_uses": [
+        "不得用它把等价证书推广到未声明的维度",
+        "不得在表示转换中引入舍入"
+      ],
+      "entry": {
+        "module": "atlas_runtime.specimens.bridge",
+        "symbol": "to_parametric"
+      },
+      "self_check": {
+        "method": "atlas_runtime/tests/test_specimen_bridge.py",
+        "test": "atlas_runtime/tests/test_specimen_bridge.py"
+      },
+      "modules": [
+        "atlas_runtime.specimens.bridge"
+      ]
+    },
+    {
+      "id": "f2.sparse_rational_polynomials",
+      "title": "稀疏有理多项式与约束理想",
+      "role": "F2",
+      "precision": "P0",
+      "summary": "精确多项式环运算、理想与商空间",
+      "dummy_strata": [],
+      "placebo_axes": [],
+      "truth_source": null,
+      "admissible_evidence": [
+        "有理系数上的多项式恒等式",
+        "商空间的支撑与可表达性"
+      ],
+      "forbidden_uses": [
+        "不得在预算超限时截断多项式并继续",
+        "不得用浮点近似代替有理恒等式"
+      ],
+      "entry": {
+        "module": "atlas_runtime.specimens.polynomial",
+        "symbol": "Ideal"
+      },
+      "self_check": {
+        "method": "atlas_runtime/tests/test_specimen_groebner_acceleration.py",
+        "test": "atlas_runtime/tests/test_specimen_groebner_acceleration.py"
+      },
+      "modules": [
+        "atlas_runtime.specimens.polynomial"
+      ]
+    },
+    {
+      "id": "f2.parametric_polynomial_operators",
+      "title": "参数多项式标本上的精确算子",
+      "role": "F2",
+      "precision": "P0",
+      "summary": "在连续参数多项式标本上做精确算子传递",
+      "dummy_strata": [],
+      "placebo_axes": [],
+      "truth_source": null,
+      "admissible_evidence": [
+        "P0 定理级算子传递证书"
+      ],
+      "forbidden_uses": [
+        "不得把参数化形式当作有限角点的等价物使用"
+      ],
+      "entry": {
+        "module": "atlas_runtime.specimens.polynomial_operators",
+        "symbol": "study_polynomial"
+      },
+      "self_check": {
+        "method": "atlas_runtime/tests/test_specimen_polynomial_operators.py",
+        "test": "atlas_runtime/tests/test_specimen_polynomial_operators.py"
+      },
+      "modules": [
+        "atlas_runtime.specimens.polynomial_operators"
+      ]
+    },
+    {
+      "id": "f2.continuous_exact_dag",
+      "title": "连续非线性精确 DAG",
+      "role": "F2",
+      "precision": "P0",
+      "summary": "连续内部的结构化精确捕获：符号 DAG、支撑、雅可比、认证区间",
+      "dummy_strata": [],
+      "placebo_axes": [],
+      "truth_source": null,
+      "admissible_evidence": [
+        "精确导数（导数是计算本身的导数，不是差分）",
+        "支撑（布线级结构事实）与逐点精确有理值"
+      ],
+      "forbidden_uses": [
+        "不得把 mpf 定点求值当作有理精确值",
+        "不得在差分扰动下报告「精确」导数"
+      ],
+      "entry": {
+        "module": "atlas_runtime.specimens.continuous.exact_graph",
+        "symbol": "dag_jacobian"
+      },
+      "self_check": {
+        "method": "atlas_runtime/tests/test_exact_graph.py",
+        "test": "atlas_runtime/tests/test_exact_graph.py"
+      },
+      "modules": [
+        "atlas_runtime.specimens.continuous.exact_graph"
+      ]
+    },
+    {
+      "id": "f2.affine_certification",
+      "title": "仿射算术认证（P1）",
+      "role": "F2",
+      "precision": "P1",
+      "summary": "对连续内部做严格封套，宽度即不确定度的全部",
+      "dummy_strata": [],
+      "placebo_axes": [],
+      "truth_source": null,
+      "admissible_evidence": [
+        "P1 认证区间/仿射形式进入证据链"
+      ],
+      "forbidden_uses": [
+        "不得把仿射区间的宽度读成 0（宽度就是全部不确定度）",
+        "不得用它替代 P0 的精确有理结论"
+      ],
+      "entry": {
+        "module": "atlas_runtime.specimens.continuous.affine",
+        "symbol": "AffineEvaluator"
+      },
+      "self_check": {
+        "method": "atlas_runtime/tests/test_exact_graph.py",
+        "test": "atlas_runtime/tests/test_exact_graph.py"
+      },
+      "modules": [
+        "atlas_runtime.specimens.continuous.affine"
+      ]
+    },
+    {
+      "id": "f2.continuous_regional_operators",
+      "title": "区域算子与区域级认证",
+      "role": "F2",
+      "precision": "P1",
+      "summary": "按认证区域回答归因/求值问题",
+      "dummy_strata": [],
+      "placebo_axes": [],
+      "truth_source": null,
+      "admissible_evidence": [
+        "区域证书（P1）与其内部的可判定陈述"
+      ],
+      "forbidden_uses": [
+        "不得把区域近似外推到未认证区域"
+      ],
+      "entry": {
+        "module": "atlas_runtime.specimens.continuous.regional_operators",
+        "symbol": "regional_attribution"
+      },
+      "self_check": {
+        "method": "atlas_runtime/tests/test_regional_operators.py",
+        "test": "atlas_runtime/tests/test_regional_operators.py"
+      },
+      "modules": [
+        "atlas_runtime.specimens.continuous.regional_operators"
+      ]
+    },
+    {
+      "id": "f2.panopticon_reference_forward",
+      "title": "分级架构的高精度参考前向",
+      "role": "F2",
+      "precision": "P3",
+      "summary": "作为独立于 torch 的参考实现，比对捕获结果",
+      "dummy_strata": [],
+      "placebo_axes": [],
+      "truth_source": null,
+      "admissible_evidence": [
+        "数值层面的对照读数（P3）"
+      ],
+      "forbidden_uses": [
+        "不得用它定罪：它是数值参考，不是证书",
+        "不得占用 GPU 做数值验收"
+      ],
+      "entry": {
+        "module": "atlas_runtime.specimens.continuous.panopticon_reference",
+        "symbol": "forward"
+      },
+      "self_check": {
+        "method": "atlas_runtime/tests/test_exact_graph.py",
+        "test": "atlas_runtime/tests/test_exact_graph.py"
+      },
+      "modules": [
+        "atlas_runtime.specimens.continuous.panopticon_reference"
+      ]
+    },
+    {
+      "id": "f2.continuous_measurement_language",
+      "title": "连续参数多项式的最小测量语言",
+      "role": "F2",
+      "precision": "P0",
+      "summary": "布尔理想、正规形与商空间支撑",
+      "dummy_strata": [],
+      "placebo_axes": [],
+      "truth_source": null,
+      "admissible_evidence": [
+        "支撑级最小语言（定理级）"
+      ],
+      "forbidden_uses": [
+        "不得在连续侧宣称有限角点式的唯一最小性而无证明"
+      ],
+      "entry": {
+        "module": "atlas_runtime.specimens.continuous_language",
+        "symbol": "measurement_language"
+      },
+      "self_check": {
+        "method": "atlas_runtime/tests/test_continuous_language.py",
+        "test": "atlas_runtime/tests/test_continuous_language.py"
+      },
+      "modules": [
+        "atlas_runtime.specimens.continuous_language"
+      ]
+    },
+    {
+      "id": "f2.quotient_minimal_language",
+      "title": "商环上的最小语言与子集极小性",
+      "role": "F2",
+      "precision": "P0",
+      "summary": "在商环中求可表达性与子集极小测量语言",
+      "dummy_strata": [],
+      "placebo_axes": [],
+      "truth_source": null,
+      "admissible_evidence": [
+        "精确的可表达性判定与子集极小语言"
+      ],
+      "forbidden_uses": [
+        "不得把子集极小当作唯一（有限角点才有唯一性）"
+      ],
+      "entry": {
+        "module": "atlas_runtime.specimens.minimal_language",
+        "symbol": "minimal_language"
+      },
+      "self_check": {
+        "method": "atlas_runtime/tests/test_specimen_groebner_acceleration.py",
+        "test": "atlas_runtime/tests/test_specimen_groebner_acceleration.py"
+      },
+      "modules": [
+        "atlas_runtime.specimens.minimal_language"
+      ]
+    },
+    {
+      "id": "f1.rational_linear_state",
+      "title": "有理线性状态表示",
+      "role": "F1",
+      "precision": "P0",
+      "summary": "脱离源模型的线性状态表示：可持久化、可重载、可实验",
+      "dummy_strata": [],
+      "placebo_axes": [],
+      "truth_source": null,
+      "admissible_evidence": [
+        "与源模型在声明测量语言上的等价（逐例绑定）",
+        "有理系数下的精确状态推演"
+      ],
+      "forbidden_uses": [
+        "等价范围必须逐例声明：未声明的维度上不代表任何东西",
+        "不得把它当作源模型的完整替代"
+      ],
+      "entry": {
+        "module": "atlas_runtime.specimens.linear_model",
+        "symbol": "ExactModel"
+      },
+      "self_check": {
+        "method": "atlas_runtime/tests/test_specimen_bridge.py",
+        "test": "atlas_runtime/tests/test_specimen_bridge.py"
+      },
+      "modules": [
+        "atlas_runtime.specimens.linear_model"
+      ]
+    },
+    {
+      "id": "f1.monomial_lift",
+      "title": "单项式提升（超越线性状态的精确等价）",
+      "role": "F1",
+      "precision": "P0",
+      "summary": "把线性表示提升到单项式基，保持精确有理等价",
+      "dummy_strata": [],
+      "placebo_axes": [],
+      "truth_source": null,
+      "admissible_evidence": [
+        "提升后的等价证书（逐例绑定）"
+      ],
+      "forbidden_uses": [
+        "不得把提升当作对任意非线性系统的通用等价",
+        "不得在提升中丢项"
+      ],
+      "entry": {
+        "module": "atlas_runtime.specimens.monomial_lift",
+        "symbol": "lift_transition"
+      },
+      "self_check": {
+        "method": "atlas_runtime/tests/test_specimen_bridge.py",
+        "test": "atlas_runtime/tests/test_specimen_bridge.py"
+      },
+      "modules": [
+        "atlas_runtime.specimens.monomial_lift"
+      ]
+    },
+    {
+      "id": "f1.affine_state_equivalence",
+      "title": "可选仿射映射的双精确表示",
+      "role": "F1",
+      "precision": "P0",
+      "summary": "同一输入族上的两种精确状态表示及其切换",
+      "dummy_strata": [],
+      "placebo_axes": [],
+      "truth_source": null,
+      "admissible_evidence": [
+        "两种表示间的精确对应与等价证书"
+      ],
+      "forbidden_uses": [
+        "不得把「未观测部分」的任意选择读成已知"
+      ],
+      "entry": {
+        "module": "atlas_runtime.specimens.affine_switching",
+        "symbol": "affine_representations"
+      },
+      "self_check": {
+        "method": "atlas_runtime/tests/test_specimen_bridge.py",
+        "test": "atlas_runtime/tests/test_specimen_bridge.py"
+      },
+      "modules": [
+        "atlas_runtime.specimens.affine_switching"
+      ]
+    },
+    {
+      "id": "f1.pwl_bounded_equivalence",
+      "title": "分段线性系统的有界时域等价",
+      "role": "F1",
+      "precision": "P0",
+      "summary": "在有界时域内判定两个分段线性系统是否等价，并给出分歧区域",
+      "dummy_strata": [],
+      "placebo_axes": [],
+      "truth_source": null,
+      "admissible_evidence": [
+        "有界时域等价判定与分歧区域（P0）"
+      ],
+      "forbidden_uses": [
+        "不得把有界结论外推到无界时域"
+      ],
+      "entry": {
+        "module": "atlas_runtime.specimens.pwl_island",
+        "symbol": "bounded_equivalence"
+      },
+      "self_check": {
+        "method": "atlas_runtime/tests/test_specimen_bridge.py",
+        "test": "atlas_runtime/tests/test_specimen_bridge.py"
+      },
+      "modules": [
+        "atlas_runtime.specimens.pwl_island"
+      ]
+    },
+    {
+      "id": "f1.pwl_region_equivalence",
+      "title": "分段多项式系统的盒式等价",
+      "role": "F1",
+      "precision": "P0",
+      "summary": "在盒域上判定分段多项式系统的等价",
+      "dummy_strata": [],
+      "placebo_axes": [],
+      "truth_source": null,
+      "admissible_evidence": [
+        "盒域上的精确等价判定"
+      ],
+      "forbidden_uses": [
+        "不得把盒域结论外推到盒外"
+      ],
+      "entry": {
+        "module": "atlas_runtime.specimens.pwl_regions",
+        "symbol": "box_equivalence"
+      },
+      "self_check": {
+        "method": "atlas_runtime/tests/test_specimen_bridge.py",
+        "test": "atlas_runtime/tests/test_specimen_bridge.py"
+      },
+      "modules": [
+        "atlas_runtime.specimens.pwl_regions"
+      ]
+    },
+    {
+      "id": "f1.onnx_specimen_materialization",
+      "title": "标准 ONNX 的可执行标本化",
+      "role": "F1",
+      "precision": "P3",
+      "summary": "把标准 ONNX 图物化为可执行标本（可选暴露内部值）",
+      "dummy_strata": [],
+      "placebo_axes": [],
+      "truth_source": null,
+      "admissible_evidence": [
+        "数值层面的标本化读数（P3）"
+      ],
+      "forbidden_uses": [
+        "不得把它当作等价证书：ONNX 物化只有数值读数",
+        "不得在物化中下载权重"
+      ],
+      "entry": {
+        "module": "atlas_runtime.specimens.onnx_model",
+        "symbol": "materialize"
+      },
+      "self_check": {
+        "method": "atlas_runtime/tests/test_specimen_quant_mount.py",
+        "test": "atlas_runtime/tests/test_specimen_quant_mount.py"
+      },
+      "modules": [
+        "atlas_runtime.specimens.onnx_model"
+      ]
+    },
+    {
+      "id": "f1.gqa_block_copy_producer",
+      "title": "Llama GQA → 独立 MHA 的块拷贝标本",
+      "role": "F1",
+      "precision": "P0",
+      "summary": "在调用者选定的本地模型上构造坐标契约明确的块拷贝标本",
+      "dummy_strata": [],
+      "placebo_axes": [],
+      "truth_source": null,
+      "admissible_evidence": [
+        "坐标契约（布局摘要）与块拷贝的结构等价",
+        "快照的不可变身份（摘要）"
+      ],
+      "forbidden_uses": [
+        "不得编辑源 checkpoint：构造只写新快照",
+        "不得把块拷贝的等价推广到未声明的维度"
+      ],
+      "entry": {
+        "module": "atlas_runtime.specimens.hf_kv_twins.layout",
+        "symbol": "Layout"
+      },
+      "self_check": {
+        "method": "atlas_runtime/tests/test_foundry_adapter.py",
+        "test": "atlas_runtime/tests/test_foundry_adapter.py"
+      },
+      "modules": [
+        "atlas_runtime.specimens.hf_kv_twins.construct",
+        "atlas_runtime.specimens.hf_kv_twins.experiment",
+        "atlas_runtime.specimens.hf_kv_twins.layout",
+        "atlas_runtime.specimens.hf_kv_twins.snapshot_io"
+      ]
+    },
+    {
+      "id": "f1.gqa_block_copy_observer",
+      "title": "外部 Foundry 标本的公开测量会话读取",
+      "role": "F1",
+      "precision": "P4",
+      "summary": "读取公开测量会话并产出观测证据",
+      "dummy_strata": [],
+      "placebo_axes": [],
+      "truth_source": null,
+      "admissible_evidence": [
+        "观测读数与锚点摘要（P4）"
+      ],
+      "forbidden_uses": [
+        "不得在观察期之前发布任何预测性断言",
+        "不得把单次读数当作证书"
+      ],
+      "entry": {
+        "module": "atlas_runtime.specimens.hf_kv_twins.observe",
+        "symbol": "observe"
+      },
+      "self_check": {
+        "method": "atlas_runtime/tests/test_foundry_adapter.py",
+        "test": "atlas_runtime/tests/test_foundry_adapter.py"
+      },
+      "modules": [
+        "atlas_runtime.specimens.hf_kv_twins.observe"
+      ]
+    },
+    {
+      "id": "f3.gqa_block_copy_preregistration",
+      "title": "GQA 标本的观测前预报（真值先于观测）",
+      "role": "F3",
+      "precision": "P3",
+      "summary": "在观测前写死预测并与标本身份绑定",
+      "dummy_strata": [],
+      "placebo_axes": [],
+      "truth_source": {
+        "locked_at": "构造时：真值由构造规格解析导出，不经任何仪器；标准对象写死后真值不可再改",
+        "distribution": "真值行与真值摘要随标准对象分发（standard.truth / truth_digest）；闸门只比对，不重算真值"
+      },
+      "admissible_evidence": [
+        "观测前的预测文档与摘要（P3，提议级）"
+      ],
+      "forbidden_uses": [
+        "不得在观测已开始后发布预测",
+        "不得把 P3 预测当作认证：预报只能被验证，不能定罪"
+      ],
+      "entry": {
+        "module": "atlas_runtime.specimens.hf_kv_twins.preregister",
+        "symbol": "predict"
+      },
+      "self_check": {
+        "method": "atlas_runtime/tests/test_foundry_adapter.py",
+        "test": "atlas_runtime/tests/test_foundry_adapter.py"
+      },
+      "modules": [
+        "atlas_runtime.specimens.hf_kv_twins.preregister"
+      ]
+    },
+    {
+      "id": "f2.active_identification",
+      "title": "反例引导的有限输入识别",
+      "role": "F2",
+      "precision": "P3",
+      "summary": "在可独立开关的有限输入集上做反例引导识别与审计",
+      "dummy_strata": [],
+      "placebo_axes": [],
+      "truth_source": null,
+      "admissible_evidence": [
+        "候选掩码、量级与误差的数值读数（P3）"
+      ],
+      "forbidden_uses": [
+        "不得把识别出的规律当作证书：浮点扫描只能提议"
+      ],
+      "entry": {
+        "module": "atlas_runtime.specimens.active",
+        "symbol": "research"
+      },
+      "self_check": {
+        "method": "atlas_runtime/tests/test_specimen_interactions.py",
+        "test": "atlas_runtime/tests/test_specimen_interactions.py"
+      },
+      "modules": [
+        "atlas_runtime.specimens.active"
+      ]
+    },
+    {
+      "id": "f2.adaptive_group_screening",
+      "title": "开关轴的自适应分组筛选",
+      "role": "F2",
+      "precision": "P3",
+      "summary": "在枚举角点前先筛掉无影响的轴组",
+      "dummy_strata": [],
+      "placebo_axes": [],
+      "truth_source": null,
+      "admissible_evidence": [
+        "筛选读数与保留的轴集（P3）"
+      ],
+      "forbidden_uses": [
+        "不得把被筛掉的轴断言为「无影响」：筛选只是提议"
+      ],
+      "entry": {
+        "module": "atlas_runtime.specimens.screening",
+        "symbol": "screen"
+      },
+      "self_check": {
+        "method": "atlas_runtime/tests/test_specimen_interactions.py",
+        "test": "atlas_runtime/tests/test_specimen_interactions.py"
+      },
+      "modules": [
+        "atlas_runtime.specimens.screening"
+      ]
+    },
+    {
+      "id": "f2.higher_order_interactions",
+      "title": "高阶交互的精确归因",
+      "role": "F2",
+      "precision": "P0",
+      "summary": "在分组筛选后归因纯高阶交互项",
+      "dummy_strata": [],
+      "placebo_axes": [],
+      "truth_source": null,
+      "admissible_evidence": [
+        "交互项系数的精确陈述（P0）"
+      ],
+      "forbidden_uses": [
+        "不得把交互归因当成因果结论"
+      ],
+      "entry": {
+        "module": "atlas_runtime.specimens.interactions",
+        "symbol": "attribute_interaction"
+      },
+      "self_check": {
+        "method": "atlas_runtime/tests/test_specimen_interactions.py",
+        "test": "atlas_runtime/tests/test_specimen_interactions.py"
+      },
+      "modules": [
+        "atlas_runtime.specimens.interactions"
+      ]
+    },
+    {
+      "id": "f2.adoption_effect_design",
+      "title": "等算力改进者的采纳效应测量设计",
+      "role": "F2",
+      "precision": "P0",
+      "summary": "在精确标本上设计等算力比较，并识别朴素比较的混淆",
+      "dummy_strata": [],
+      "placebo_axes": [],
+      "truth_source": null,
+      "admissible_evidence": [
+        "等算力比较的效应陈述与混淆诊断"
+      ],
+      "forbidden_uses": [
+        "不得把朴素比较的差值当作改进效应"
+      ],
+      "entry": {
+        "module": "atlas_runtime.specimens.adoption_effects",
+        "symbol": "equal_budget_comparison"
+      },
+      "self_check": {
+        "method": "atlas_runtime/tests/test_adoption_effects.py",
+        "test": "atlas_runtime/tests/test_adoption_effects.py"
+      },
+      "modules": [
+        "atlas_runtime.specimens.adoption_effects"
+      ]
+    },
+    {
+      "id": "f2.intervention_controls",
+      "title": "干预控制：跨检查点比较能证明什么",
+      "role": "F2",
+      "precision": "P0",
+      "summary": "分解对象内效应、跨检查点朴素比较与可归因部分",
+      "dummy_strata": [],
+      "placebo_axes": [],
+      "truth_source": null,
+      "admissible_evidence": [
+        "对象内效应与跨检查点分解的精确陈述"
+      ],
+      "forbidden_uses": [
+        "不得把跨检查点的差异直接读成对象内效应"
+      ],
+      "entry": {
+        "module": "atlas_runtime.specimens.intervention_controls",
+        "symbol": "decompose_cross_checkpoint"
+      },
+      "self_check": {
+        "method": "atlas_runtime/tests/test_specimen_interactions.py",
+        "test": "atlas_runtime/tests/test_specimen_interactions.py"
+      },
+      "modules": [
+        "atlas_runtime.specimens.intervention_controls"
+      ]
+    },
+    {
+      "id": "f2.training_rule_comparison",
+      "title": "训练规则比较（旧能力损失）",
+      "role": "F2",
+      "precision": "P0",
+      "summary": "在精确标本上比较训练规则对旧能力的影响",
+      "dummy_strata": [],
+      "placebo_axes": [],
+      "truth_source": null,
+      "admissible_evidence": [
+        "旧能力损失的精确读数"
+      ],
+      "forbidden_uses": [
+        "不得用它声称规则优越：标本上的结论只对该标本成立"
+      ],
+      "entry": {
+        "module": "atlas_runtime.specimens.training_rule_comparison",
+        "symbol": "compare_rules"
+      },
+      "self_check": {
+        "method": "atlas_runtime/tests/test_recursive_specimens.py",
+        "test": "atlas_runtime/tests/test_recursive_specimens.py"
+      },
+      "modules": [
+        "atlas_runtime.specimens.training_rule_comparison"
+      ]
+    },
+    {
+      "id": "f2.rsi_acceptance_calibration",
+      "title": "RSI 接受规则的独立标签校准",
+      "role": "F2",
+      "precision": "P0",
+      "summary": "用独立伤害标签打断循环性，穷举网格精确算误收/漏收率",
+      "dummy_strata": [],
+      "placebo_axes": [],
+      "truth_source": null,
+      "admissible_evidence": [
+        "误收率与漏收率的精确值（无采样噪声）"
+      ],
+      "forbidden_uses": [
+        "不得把代理损害与真实伤害的相关性当作已验证",
+        "不得从代理网格外推到真实模型"
+      ],
+      "entry": {
+        "module": "atlas_runtime.specimens.rsi_calibration",
+        "symbol": "calibration_report"
+      },
+      "self_check": {
+        "method": "atlas_runtime/tests/test_recursive_specimens.py",
+        "test": "atlas_runtime/tests/test_recursive_specimens.py"
+      },
+      "modules": [
+        "atlas_runtime.specimens.rsi_calibration"
+      ]
+    },
+    {
+      "id": "f2.extremal_envelope",
+      "title": "McShane / Whitney 极值延拓",
+      "role": "F2",
+      "precision": "P1",
+      "summary": "坐标 sup 范数下的极值延拓与区间声明",
+      "dummy_strata": [],
+      "placebo_axes": [],
+      "truth_source": null,
+      "admissible_evidence": [
+        "P1 区间延拓（定理级，宽度即不确定度）"
+      ],
+      "forbidden_uses": [
+        "不得把延拓区间读成精确值"
+      ],
+      "entry": {
+        "module": "atlas_runtime.specimens.envelope",
+        "symbol": "EnvelopeModel"
+      },
+      "self_check": {
+        "method": "atlas_runtime/tests/test_specimen_interpretability.py",
+        "test": "atlas_runtime/tests/test_specimen_interpretability.py"
+      },
+      "modules": [
+        "atlas_runtime.specimens.envelope"
+      ]
+    },
+    {
+      "id": "f2.mechanism_interpretation",
+      "title": "已测标本的机制级解释",
+      "role": "F2",
+      "precision": "P3",
+      "summary": "把已测读数翻译成机制叙述",
+      "dummy_strata": [],
+      "placebo_axes": [],
+      "truth_source": null,
+      "admissible_evidence": [
+        "机制叙述（解释层，不是新证据）"
+      ],
+      "forbidden_uses": [
+        "不得引入源报告里没有的数字",
+        "不得把解释当作独立证据"
+      ],
+      "entry": {
+        "module": "atlas_runtime.specimens.interpret",
+        "symbol": "explain"
+      },
+      "self_check": {
+        "method": "atlas_runtime/tests/test_specimen_interpretability.py",
+        "test": "atlas_runtime/tests/test_specimen_interpretability.py"
+      },
+      "modules": [
+        "atlas_runtime.specimens.interpret"
+      ]
+    },
+    {
+      "id": "f2.source_model_provenance",
+      "title": "源模型身份与修订路径",
+      "role": "F2",
+      "precision": "P2",
+      "summary": "声明式标本的来源身份与修订链",
+      "dummy_strata": [],
+      "placebo_axes": [],
+      "truth_source": null,
+      "admissible_evidence": [
+        "来源身份的结构事实（P2）"
+      ],
+      "forbidden_uses": [
+        "不得让修订悄悄改写来源身份",
+        "不得缺少来源时继续执行"
+      ],
+      "entry": {
+        "module": "atlas_runtime.specimens.provenance",
+        "symbol": "validate"
+      },
+      "self_check": {
+        "method": "atlas_runtime/tests/test_specimen_provenance.py",
+        "test": "atlas_runtime/tests/test_specimen_provenance.py"
+      },
+      "modules": [
+        "atlas_runtime.specimens.provenance"
+      ]
+    },
+    {
+      "id": "f2.revision_executor",
+      "title": "修订执行器（继承真正落地）",
+      "role": "F2",
+      "precision": "P0",
+      "summary": "把声明的修订落到标本上并给出结果",
+      "dummy_strata": [],
+      "placebo_axes": [],
+      "truth_source": null,
+      "admissible_evidence": [
+        "修订后的精确读数"
+      ],
+      "forbidden_uses": [
+        "不得把修订计划当作已执行"
+      ],
+      "entry": {
+        "module": "atlas_runtime.specimens.revision",
+        "symbol": "execute_revision"
+      },
+      "self_check": {
+        "method": "atlas_runtime/tests/test_specimen_revision.py",
+        "test": "atlas_runtime/tests/test_specimen_revision.py"
+      },
+      "modules": [
+        "atlas_runtime.specimens.revision"
+      ]
+    },
+    {
+      "id": "f2.idempotency_certificates",
+      "title": "代数律的幂等性证书",
+      "role": "F2",
+      "precision": "P0",
+      "summary": "正规形、投影与训练的幂等性证书，含负对照",
+      "dummy_strata": [],
+      "placebo_axes": [],
+      "truth_source": null,
+      "admissible_evidence": [
+        "幂等性证书（P0）"
+      ],
+      "forbidden_uses": [
+        "不得在没有负对照时宣称证书已排除平凡解"
+      ],
+      "entry": {
+        "module": "atlas_runtime.specimens.idempotency",
+        "symbol": "check_normal_form_idempotency"
+      },
+      "self_check": {
+        "method": "atlas_runtime/tests/test_specimen_idempotency.py",
+        "test": "atlas_runtime/tests/test_specimen_idempotency.py"
+      },
+      "modules": [
+        "atlas_runtime.specimens.idempotency"
+      ]
+    },
+    {
+      "id": "f2.commitment_chain",
+      "title": "前向承诺链（冻结预测与查询顺序）",
+      "role": "F2",
+      "precision": "P0",
+      "summary": "把预测与查询顺序冻结成可核对的承诺链",
+      "dummy_strata": [],
+      "placebo_axes": [],
+      "truth_source": null,
+      "admissible_evidence": [
+        "承诺链的核对结果"
+      ],
+      "forbidden_uses": [
+        "不得在观测后改写承诺"
+      ],
+      "entry": {
+        "module": "atlas_runtime.specimens.commitment",
+        "symbol": "check"
+      },
+      "self_check": {
+        "method": "atlas_runtime/tests/test_specimen_idempotency.py",
+        "test": "atlas_runtime/tests/test_specimen_idempotency.py"
+      },
+      "modules": [
+        "atlas_runtime.specimens.commitment"
+      ]
+    },
+    {
+      "id": "f2.immutable_publication",
+      "title": "按内容摘要发布不可变字节",
+      "role": "F2",
+      "precision": "P2",
+      "summary": "以内容摘要为身份发布模型字节",
+      "dummy_strata": [],
+      "placebo_axes": [],
+      "truth_source": null,
+      "admissible_evidence": [
+        "摘要身份的结构事实（P2）"
+      ],
+      "forbidden_uses": [
+        "不得覆盖已发布字节",
+        "不得以路径代替摘要作为身份"
+      ],
+      "entry": {
+        "module": "atlas_runtime.specimens.files",
+        "symbol": "save_bytes"
+      },
+      "self_check": {
+        "method": "atlas_runtime/tests/test_specimen_provenance.py",
+        "test": "atlas_runtime/tests/test_specimen_provenance.py"
+      },
+      "modules": [
+        "atlas_runtime.specimens.files"
+      ]
+    },
+    {
+      "id": "f2.measured_replay",
+      "title": "已测标本的适配器重放核对",
+      "role": "F2",
+      "precision": "P3",
+      "summary": "通过适配器注册表重载标本并比对同一批读数",
+      "dummy_strata": [],
+      "placebo_axes": [],
+      "truth_source": null,
+      "admissible_evidence": [
+        "重放一致性读数（P3）"
+      ],
+      "forbidden_uses": [
+        "不得把重放一致当作证书"
+      ],
+      "entry": {
+        "module": "atlas_runtime.specimens.replay",
+        "symbol": "verify"
+      },
+      "self_check": {
+        "method": "atlas_runtime/tests/test_foundry_adapter.py",
+        "test": "atlas_runtime/tests/test_foundry_adapter.py"
+      },
+      "modules": [
+        "atlas_runtime.specimens.replay"
+      ]
+    },
+    {
+      "id": "f2.declared_input_examples",
+      "title": "从声明的输入名与维度构造样例",
+      "role": "F2",
+      "precision": "P2",
+      "summary": "按模型自身声明的输入构造样例",
+      "dummy_strata": [],
+      "placebo_axes": [],
+      "truth_source": null,
+      "admissible_evidence": [
+        "输入结构事实（P2）"
+      ],
+      "forbidden_uses": [
+        "不得构造模型未声明的输入"
+      ],
+      "entry": {
+        "module": "atlas_runtime.specimens.declared_inputs",
+        "symbol": "examples"
+      },
+      "self_check": {
+        "method": "atlas_runtime/tests/test_architecture_surfaces.py",
+        "test": "atlas_runtime/tests/test_architecture_surfaces.py"
+      },
+      "modules": [
+        "atlas_runtime.specimens.declared_inputs"
+      ]
+    },
+    {
+      "id": "f2.graph_input_derivation",
+      "title": "从序列化图推导输入类型与形状",
+      "role": "F2",
+      "precision": "P2",
+      "summary": "按图对每个输入的使用方式推导候选类型与形状",
+      "dummy_strata": [],
+      "placebo_axes": [],
+      "truth_source": null,
+      "admissible_evidence": [
+        "输入结构事实（P2）"
+      ],
+      "forbidden_uses": [
+        "不得把推导出的形状当作已被模型接受"
+      ],
+      "entry": {
+        "module": "atlas_runtime.specimens.graph_inputs",
+        "symbol": "graph_inputs"
+      },
+      "self_check": {
+        "method": "atlas_runtime/tests/test_architecture_surfaces.py",
+        "test": "atlas_runtime/tests/test_architecture_surfaces.py"
+      },
+      "modules": [
+        "atlas_runtime.specimens.graph_inputs"
+      ]
+    },
+    {
+      "id": "f2.input_discovery",
+      "title": "构造前向输入并在被拒后修正",
+      "role": "F2",
+      "precision": "P3",
+      "summary": "从类型与维度出发构造前向输入，失败后按错误修正",
+      "dummy_strata": [],
+      "placebo_axes": [],
+      "truth_source": null,
+      "admissible_evidence": [
+        "构造尝试与拒绝记录（P3）"
+      ],
+      "forbidden_uses": [
+        "不得把「构造成功」当作语义正确的证据"
+      ],
+      "entry": {
+        "module": "atlas_runtime.specimens.input_discovery",
+        "symbol": "find_inputs"
+      },
+      "self_check": {
+        "method": "atlas_runtime/tests/test_architecture_surfaces.py",
+        "test": "atlas_runtime/tests/test_architecture_surfaces.py"
+      },
+      "modules": [
+        "atlas_runtime.specimens.input_discovery"
+      ]
+    },
+    {
+      "id": "f2.input_trees",
+      "title": "区分可扰动坐标与参数结构",
+      "role": "F2",
+      "precision": "P2",
+      "summary": "把扰动坐标与模型期望的参数结构分开",
+      "dummy_strata": [],
+      "placebo_axes": [],
+      "truth_source": null,
+      "admissible_evidence": [
+        "输入树的结构事实（P2）"
+      ],
+      "forbidden_uses": [
+        "不得把参数结构坐标当作可扰动坐标"
+      ],
+      "entry": {
+        "module": "atlas_runtime.specimens.input_trees",
+        "symbol": "variation"
+      },
+      "self_check": {
+        "method": "atlas_runtime/tests/test_architecture_surfaces.py",
+        "test": "atlas_runtime/tests/test_architecture_surfaces.py"
+      },
+      "modules": [
+        "atlas_runtime.specimens.input_trees"
+      ]
+    },
+    {
+      "id": "f2.controlled_surfaces",
+      "title": "受控输入与数值读出的发现",
+      "role": "F2",
+      "precision": "P2",
+      "summary": "发现模型自有或可推断的受控输入与读出",
+      "dummy_strata": [],
+      "placebo_axes": [],
+      "truth_source": null,
+      "admissible_evidence": [
+        "可扰动面结构事实（P2）"
+      ],
+      "forbidden_uses": [
+        "不得把推断出的读出当作模型真实输出"
+      ],
+      "entry": {
+        "module": "atlas_runtime.specimens.surfaces",
+        "symbol": "discover"
+      },
+      "self_check": {
+        "method": "atlas_runtime/tests/test_architecture_surfaces.py",
+        "test": "atlas_runtime/tests/test_architecture_surfaces.py"
+      },
+      "modules": [
+        "atlas_runtime.specimens.surfaces"
+      ]
+    },
+    {
+      "id": "f2.readout_coordinates",
+      "title": "跨输出选坐标并保持身份稳定",
+      "role": "F2",
+      "precision": "P3",
+      "summary": "在前向输出中选坐标并维持身份",
+      "dummy_strata": [],
+      "placebo_axes": [],
+      "truth_source": null,
+      "admissible_evidence": [
+        "坐标选择读数（P3）"
+      ],
+      "forbidden_uses": [
+        "不得把坐标选择当作代表性证明"
+      ],
+      "entry": {
+        "module": "atlas_runtime.specimens.readouts",
+        "symbol": "spread"
+      },
+      "self_check": {
+        "method": "atlas_runtime/tests/test_specimen_quant_mount.py",
+        "test": "atlas_runtime/tests/test_specimen_quant_mount.py"
+      },
+      "modules": [
+        "atlas_runtime.specimens.readouts"
+      ]
+    },
+    {
+      "id": "f2.module_readout",
+      "title": "无可读最终输出时测量已访问模块",
+      "role": "F2",
+      "precision": "P3",
+      "summary": "直接测量模型内部已访问模块",
+      "dummy_strata": [],
+      "placebo_axes": [],
+      "truth_source": null,
+      "admissible_evidence": [
+        "模块级读数（P3）"
+      ],
+      "forbidden_uses": [
+        "不得把内部读数当作模型行为"
+      ],
+      "entry": {
+        "module": "atlas_runtime.specimens.module_readout",
+        "symbol": "ModuleReadout"
+      },
+      "self_check": {
+        "method": "atlas_runtime/tests/test_specimen_quant_mount.py",
+        "test": "atlas_runtime/tests/test_specimen_quant_mount.py"
+      },
+      "modules": [
+        "atlas_runtime.specimens.module_readout"
+      ]
+    },
+    {
+      "id": "f2.packed_readout",
+      "title": "打包线性读出与全词表参考的对照",
+      "role": "F2",
+      "precision": "P3",
+      "summary": "把读出打包成码并与全词表参考比对",
+      "dummy_strata": [],
+      "placebo_axes": [],
+      "truth_source": null,
+      "admissible_evidence": [
+        "打包读数与对照差（P3）"
+      ],
+      "forbidden_uses": [
+        "不得把打包后的读数当作无损等价"
+      ],
+      "entry": {
+        "module": "atlas_runtime.specimens.quantized_readout",
+        "symbol": "compare"
+      },
+      "self_check": {
+        "method": "atlas_runtime/tests/test_specimen_quant_mount.py",
+        "test": "atlas_runtime/tests/test_specimen_quant_mount.py"
+      },
+      "modules": [
+        "atlas_runtime.specimens.quantized_readout"
+      ]
+    },
+    {
+      "id": "f2.teacher_forced_token_readings",
+      "title": "教师强制下的位置配对概率",
+      "role": "F2",
+      "precision": "P4",
+      "summary": "按输入位置配对被选输出，取教师强制概率",
+      "dummy_strata": [],
+      "placebo_axes": [],
+      "truth_source": null,
+      "admissible_evidence": [
+        "概率读数（P4）"
+      ],
+      "forbidden_uses": [
+        "不得把它当作自由生成的分布"
+      ],
+      "entry": {
+        "module": "atlas_runtime.specimens.token_targets",
+        "symbol": "token_readings"
+      },
+      "self_check": {
+        "method": "atlas_runtime/tests/test_specimen_quant_mount.py",
+        "test": "atlas_runtime/tests/test_specimen_quant_mount.py"
+      },
+      "modules": [
+        "atlas_runtime.specimens.token_targets"
+      ]
+    },
+    {
+      "id": "f2.weight_surface_experiment",
+      "title": "存储系数上的有界实验",
+      "role": "F2",
+      "precision": "P3",
+      "summary": "在拿不到完整计算时，对已存系数做有界实验",
+      "dummy_strata": [],
+      "placebo_axes": [],
+      "truth_source": null,
+      "admissible_evidence": [
+        "权重面读数（P3）"
+      ],
+      "forbidden_uses": [
+        "不得据此声称模型行为"
+      ],
+      "entry": {
+        "module": "atlas_runtime.specimens.weight_experiment",
+        "symbol": "weight_surface"
+      },
+      "self_check": {
+        "method": "atlas_runtime/tests/test_specimen_quant_mount.py",
+        "test": "atlas_runtime/tests/test_specimen_quant_mount.py"
+      },
+      "modules": [
+        "atlas_runtime.specimens.weight_experiment"
+      ]
+    },
+    {
+      "id": "f2.counting_event_compiler",
+      "title": "计数事件编译器",
+      "role": "F2",
+      "precision": "P0",
+      "summary": "把手写有限状态规则之外的语义计数条件编译成可判定程序",
+      "dummy_strata": [],
+      "placebo_axes": [],
+      "truth_source": null,
+      "admissible_evidence": [
+        "编译结果的精确判定"
+      ],
+      "forbidden_uses": [
+        "不得用它声称可判定性覆盖未编译的条件"
+      ],
+      "entry": {
+        "module": "atlas_runtime.specimens.counting_events",
+        "symbol": "compile_counting"
+      },
+      "self_check": {
+        "method": "atlas_runtime/tests/test_counting_events.py",
+        "test": "atlas_runtime/tests/test_counting_events.py"
+      },
+      "modules": [
+        "atlas_runtime.specimens.counting_events"
+      ]
+    },
+    {
+      "id": "f2.nested_event_compiler",
+      "title": "嵌套结构事件与有界深度编译",
+      "role": "F2",
+      "precision": "P0",
+      "summary": "嵌套结构事件的精确有限状态边界与有界深度编译",
+      "dummy_strata": [],
+      "placebo_axes": [],
+      "truth_source": null,
+      "admissible_evidence": [
+        "编译与穷举核对的一致性"
+      ],
+      "forbidden_uses": [
+        "不得把有界深度结论外推到无界嵌套"
+      ],
+      "entry": {
+        "module": "atlas_runtime.specimens.nested_events",
+        "symbol": "compile_balanced_event"
+      },
+      "self_check": {
+        "method": "atlas_runtime/tests/test_counting_events.py",
+        "test": "atlas_runtime/tests/test_counting_events.py"
+      },
+      "modules": [
+        "atlas_runtime.specimens.nested_events"
+      ]
+    },
+    {
+      "id": "f2.dynamic_event_trace",
+      "title": "非生成计算的可追溯动态事件",
+      "role": "F2",
+      "precision": "P0",
+      "summary": "为非生成计算记录可追溯的事件轨迹",
+      "dummy_strata": [],
+      "placebo_axes": [],
+      "truth_source": null,
+      "admissible_evidence": [
+        "事件轨迹的精确性"
+      ],
+      "forbidden_uses": [
+        "不得把事件轨迹当作生成样本"
+      ],
+      "entry": {
+        "module": "atlas_runtime.specimens.dynamic_events",
+        "symbol": "instrumented_train_round"
+      },
+      "self_check": {
+        "method": "atlas_runtime/tests/test_dynamic_events.py",
+        "test": "atlas_runtime/tests/test_dynamic_events.py"
+      },
+      "modules": [
+        "atlas_runtime.specimens.dynamic_events"
+      ]
+    },
+    {
+      "id": "f2.cross_tokenizer_mapping",
+      "title": "跨分词器的位置与续写映射",
+      "role": "F2",
+      "precision": "P1",
+      "summary": "跨分词器映射并给出误差界",
+      "dummy_strata": [],
+      "placebo_axes": [],
+      "truth_source": null,
+      "admissible_evidence": [
+        "带误差界的位置对应（P1）"
+      ],
+      "forbidden_uses": [
+        "不得把误差界读成 0"
+      ],
+      "entry": {
+        "module": "atlas_runtime.specimens.tokenizer_mapping",
+        "symbol": "map_position"
+      },
+      "self_check": {
+        "method": "atlas_runtime/tests/test_continuation_porting.py",
+        "test": "atlas_runtime/tests/test_continuation_porting.py"
+      },
+      "modules": [
+        "atlas_runtime.specimens.tokenizer_mapping"
+      ]
+    },
+    {
+      "id": "f2.continuation_porting",
+      "title": "续写判据的跨分词器移植",
+      "role": "F2",
+      "precision": "P1",
+      "summary": "移植续写判据并分析精确性",
+      "dummy_strata": [],
+      "placebo_axes": [],
+      "truth_source": null,
+      "admissible_evidence": [
+        "移植后的精确性/等价性分析（P1）"
+      ],
+      "forbidden_uses": [
+        "不得把近似移植当作等价移植"
+      ],
+      "entry": {
+        "module": "atlas_runtime.specimens.continuation_porting",
+        "symbol": "port_literal"
+      },
+      "self_check": {
+        "method": "atlas_runtime/tests/test_continuation_porting.py",
+        "test": "atlas_runtime/tests/test_continuation_porting.py"
+      },
+      "modules": [
+        "atlas_runtime.specimens.continuation_porting"
+      ]
+    },
+    {
+      "id": "f2.edit_undo_cache_mismatch",
+      "title": "两调用单参数模型：在线编辑 / 撤销 / 缓存重放",
+      "role": "F2",
+      "precision": "P0",
+      "summary": "在同一模型上比较在线编辑、撤销与缓存重放并定位最短分歧",
+      "dummy_strata": [],
+      "placebo_axes": [],
+      "truth_source": null,
+      "admissible_evidence": [
+        "最短分歧轨迹"
+      ],
+      "forbidden_uses": [
+        "不得把缓存重放一致当作模型行为等价"
+      ],
+      "entry": {
+        "module": "atlas_runtime.specimens.edit_undo_cache",
+        "symbol": "shortest_mismatch"
+      },
+      "self_check": {
+        "method": "atlas_runtime/tests/test_edit_undo_cache.py",
+        "test": "atlas_runtime/tests/test_edit_undo_cache.py"
+      },
+      "modules": [
+        "atlas_runtime.specimens.edit_undo_cache"
+      ]
+    },
+    {
+      "id": "f2.numeric_refinement",
+      "title": "数值输入模型的精化与冻结点检验",
+      "role": "F2",
+      "precision": "P3",
+      "summary": "精化数值模型并在新鲜点上检验其冻结预测",
+      "dummy_strata": [],
+      "placebo_axes": [],
+      "truth_source": null,
+      "admissible_evidence": [
+        "精化读数与外推误差（P3）"
+      ],
+      "forbidden_uses": [
+        "不得把它当作认证区间"
+      ],
+      "entry": {
+        "module": "atlas_runtime.specimens.numeric",
+        "symbol": "refine"
+      },
+      "self_check": {
+        "method": "atlas_runtime/tests/test_specimen_interactions.py",
+        "test": "atlas_runtime/tests/test_specimen_interactions.py"
+      },
+      "modules": [
+        "atlas_runtime.specimens.numeric"
+      ]
+    },
+    {
+      "id": "f2.falsifiable_hypotheses",
+      "title": "可证伪的输入假设与预报对照",
+      "role": "F2",
+      "precision": "P4",
+      "summary": "生成可证伪假设并在未测点比较预报",
+      "dummy_strata": [],
+      "placebo_axes": [],
+      "truth_source": null,
+      "admissible_evidence": [
+        "假设判别读数（P4）"
+      ],
+      "forbidden_uses": [
+        "不得把未测点对照当作证书"
+      ],
+      "entry": {
+        "module": "atlas_runtime.specimens.hypotheses",
+        "symbol": "discriminate"
+      },
+      "self_check": {
+        "method": "atlas_runtime/tests/test_specimen_interactions.py",
+        "test": "atlas_runtime/tests/test_specimen_interactions.py"
+      },
+      "modules": [
+        "atlas_runtime.specimens.hypotheses"
+      ]
+    },
+    {
+      "id": "f2.interaction_history",
+      "title": "隔离过交互的实验记忆",
+      "role": "F2",
+      "precision": "P4",
+      "summary": "记住隔离过交互的实验并迁移位置、重测数值",
+      "dummy_strata": [],
+      "placebo_axes": [],
+      "truth_source": null,
+      "admissible_evidence": [
+        "历史经验读数（P4）"
+      ],
+      "forbidden_uses": [
+        "不得把历史位置当作本次的因果结论"
+      ],
+      "entry": {
+        "module": "atlas_runtime.specimens.history",
+        "symbol": "exchange"
+      },
+      "self_check": {
+        "method": "atlas_runtime/tests/test_recursive_specimens.py",
+        "test": "atlas_runtime/tests/test_recursive_specimens.py"
+      },
+      "modules": [
+        "atlas_runtime.specimens.history"
+      ]
+    },
+    {
+      "id": "f2.distribution_comparison",
+      "title": "重复测量之间的分布比较",
+      "role": "F2",
+      "precision": "P4",
+      "summary": "在重复测量之间做分布层比较并给出可复现性判定",
+      "dummy_strata": [],
+      "placebo_axes": [],
+      "truth_source": null,
+      "admissible_evidence": [
+        "分布层比较与判定（P4）"
+      ],
+      "forbidden_uses": [
+        "不得把统计判别当作证书",
+        "不得把「无样本」读成「无差异」"
+      ],
+      "entry": {
+        "module": "atlas_runtime.specimens.distribution_compare",
+        "symbol": "compare_distributions"
+      },
+      "self_check": {
+        "method": "atlas_runtime/tests/test_distribution_compare.py",
+        "test": "atlas_runtime/tests/test_distribution_compare.py"
+      },
+      "modules": [
+        "atlas_runtime.specimens.distribution_compare"
+      ]
+    },
+    {
+      "id": "f2.recursive_identification",
+      "title": "用拟合子模型提议分歧并在原面上检验",
+      "role": "F2",
+      "precision": "P0",
+      "summary": "递归地提议分歧、在原始面上检验并纠正",
+      "dummy_strata": [],
+      "placebo_axes": [],
+      "truth_source": null,
+      "admissible_evidence": [
+        "分歧检验的精确结论"
+      ],
+      "forbidden_uses": [
+        "不得把子模型的拟合当成分歧的证明"
+      ],
+      "entry": {
+        "module": "atlas_runtime.specimens.recursive",
+        "symbol": "recursive_study"
+      },
+      "self_check": {
+        "method": "atlas_runtime/tests/test_recursive_specimens.py",
+        "test": "atlas_runtime/tests/test_recursive_specimens.py"
+      },
+      "modules": [
+        "atlas_runtime.specimens.recursive"
+      ]
+    },
+    {
+      "id": "f2.recursive_surface",
+      "title": "把观测到的干预面适配到递归有限池研究",
+      "role": "F2",
+      "precision": "P0",
+      "summary": "把干预面适配成递归研究可用的有限池",
+      "dummy_strata": [],
+      "placebo_axes": [],
+      "truth_source": null,
+      "admissible_evidence": [
+        "适配后的面与精确读数"
+      ],
+      "forbidden_uses": [
+        "不得把适配后的面当作原始模型"
+      ],
+      "entry": {
+        "module": "atlas_runtime.specimens.recursive_surface",
+        "symbol": "run"
+      },
+      "self_check": {
+        "method": "atlas_runtime/tests/test_recursive_specimens.py",
+        "test": "atlas_runtime/tests/test_recursive_specimens.py"
+      },
+      "modules": [
+        "atlas_runtime.specimens.recursive_surface"
+      ]
+    },
+    {
+      "id": "f2.micro_transformer_hybrid",
+      "title": "端到端 Micro Transformer 混合标本",
+      "role": "F2",
+      "precision": "P0",
+      "summary": "连续权重 × 离散循环的混合标本：滚动、边缘认证、MoE 路由审计",
+      "dummy_strata": [],
+      "placebo_axes": [],
+      "truth_source": null,
+      "admissible_evidence": [
+        "混合证书与路由审计（P0）"
+      ],
+      "forbidden_uses": [
+        "不得把它当作真实架构的等价物"
+      ],
+      "entry": {
+        "module": "atlas_runtime.specimens.transformer_hybrid",
+        "symbol": "certify_hybrid_margin"
+      },
+      "self_check": {
+        "method": "atlas_runtime/tests/test_specimen_transformer_hybrid.py",
+        "test": "atlas_runtime/tests/test_specimen_transformer_hybrid.py"
+      },
+      "modules": [
+        "atlas_runtime.specimens.transformer_hybrid"
+      ]
+    },
+    {
+      "id": "f2.paper_shared_linalg",
+      "title": "论文算子共享的精确线性代数原语",
+      "role": "F2",
+      "precision": "P0",
+      "summary": "论文算子共用的有理线性代数：求解、秩、对称特征值",
+      "dummy_strata": [],
+      "placebo_axes": [],
+      "truth_source": null,
+      "admissible_evidence": [
+        "有理矩阵运算的精确结果"
+      ],
+      "forbidden_uses": [
+        "不得用其奇异结果冒充唯一解"
+      ],
+      "entry": {
+        "module": "atlas_runtime.specimens.papers._linalg",
+        "symbol": "solve_linear"
+      },
+      "self_check": {
+        "method": "atlas_runtime/specimens/papers/tests/test_paper_ridge_and_bv.py",
+        "test": "atlas_runtime/specimens/papers/tests/test_paper_ridge_and_bv.py"
+      },
+      "modules": [
+        "atlas_runtime.specimens.papers._linalg"
+      ]
+    },
+    {
+      "id": "f2.paper_claim_scoring",
+      "title": "论文声明三元组的评分契约",
+      "role": "F2",
+      "precision": "P0",
+      "summary": "正例 / 违反假设 / 安慰剂三元组的统一评分",
+      "dummy_strata": [],
+      "placebo_axes": [],
+      "truth_source": null,
+      "admissible_evidence": [
+        "声明是否被支持的结构化判定"
+      ],
+      "forbidden_uses": [
+        "不得用单一正例的通过宣称方法有效",
+        "安慰剂比较带容差时只是提议级检查，不得用来定罪"
+      ],
+      "entry": {
+        "module": "atlas_runtime.specimens.papers.spec",
+        "symbol": "score_claim_triplet"
+      },
+      "self_check": {
+        "method": "atlas_runtime/specimens/papers/tests/test_paper_ridge_and_bv.py",
+        "test": "atlas_runtime/specimens/papers/tests/test_paper_ridge_and_bv.py"
+      },
+      "modules": [
+        "atlas_runtime.specimens.papers.spec"
+      ]
+    },
+    {
+      "id": "f2.paper_registry",
+      "title": "论文复现组与声明的查询注册表",
+      "role": "F2",
+      "precision": "P0",
+      "summary": "查询二十三个论文组与声明规格",
+      "dummy_strata": [],
+      "placebo_axes": [],
+      "truth_source": null,
+      "admissible_evidence": [
+        "组与声明的索引"
+      ],
+      "forbidden_uses": [
+        "不得把它当作虚构模型对象的注册表（那是 atlas_runtime.specimens.registry）"
+      ],
+      "entry": {
+        "module": "atlas_runtime.specimens.papers.registry",
+        "symbol": "registry"
+      },
+      "self_check": {
+        "method": "atlas_runtime/specimens/papers/tests/test_paper_pipelines_and_worker.py",
+        "test": "atlas_runtime/specimens/papers/tests/test_paper_pipelines_and_worker.py"
+      },
+      "modules": [
+        "atlas_runtime.specimens.papers.registry"
+      ]
+    },
+    {
+      "id": "f2.paper_pipeline_dispatch",
+      "title": "论文组的集中调度与组合流水线",
+      "role": "F2",
+      "precision": "P0",
+      "summary": "统一调度论文方法、跑全组、组合跨任务流水线",
+      "dummy_strata": [],
+      "placebo_axes": [],
+      "truth_source": null,
+      "admissible_evidence": [
+        "调度结果与组合流水线的读数"
+      ],
+      "forbidden_uses": [
+        "不得跳过失败组而只报告通过的组"
+      ],
+      "entry": {
+        "module": "atlas_runtime.specimens.papers.pipelines",
+        "symbol": "run_all_papers"
+      },
+      "self_check": {
+        "method": "atlas_runtime/specimens/papers/tests/test_paper_pipelines_and_worker.py",
+        "test": "atlas_runtime/specimens/papers/tests/test_paper_pipelines_and_worker.py"
+      },
+      "modules": [
+        "atlas_runtime.specimens.papers.pipelines"
+      ]
+    },
+    {
+      "id": "f2.paper_ridge_engine",
+      "title": "Hoerl & Kennard 岭回归算子族",
+      "role": "F2",
+      "precision": "P0",
+      "summary": "在调用者给出的设计矩阵上算岭回归族与经验采样风险",
+      "dummy_strata": [],
+      "placebo_axes": [],
+      "truth_source": null,
+      "admissible_evidence": [
+        "岭解的闭式精确结果与采样风险"
+      ],
+      "forbidden_uses": [
+        "不得把经验采样风险当作总体风险界"
+      ],
+      "entry": {
+        "module": "atlas_runtime.specimens.papers.engine",
+        "symbol": "ridge_family"
+      },
+      "self_check": {
+        "method": "atlas_runtime/specimens/papers/tests/test_paper_ridge_and_bv.py",
+        "test": "atlas_runtime/specimens/papers/tests/test_paper_ridge_and_bv.py"
+      },
+      "modules": [
+        "atlas_runtime.specimens.papers.engine"
+      ]
+    },
+    {
+      "id": "f2.paper_early_ml",
+      "title": "早期机器学习与统计学习理论复现",
+      "role": "F2",
+      "precision": "P0",
+      "summary": "感知机不可学性、VC/PAC 一致收敛等声明的复现",
+      "dummy_strata": [],
+      "placebo_axes": [],
+      "truth_source": null,
+      "admissible_evidence": [
+        "解析界的精确值"
+      ],
+      "forbidden_uses": [
+        "不得把有限样本上的通过当作一般性结论"
+      ],
+      "entry": {
+        "module": "atlas_runtime.specimens.papers.early_ml",
+        "symbol": "vc_pac"
+      },
+      "self_check": {
+        "method": "atlas_runtime/specimens/papers/tests/test_paper_early_ml.py",
+        "test": "atlas_runtime/specimens/papers/tests/test_paper_early_ml.py"
+      },
+      "modules": [
+        "atlas_runtime.specimens.papers.early_ml"
+      ]
+    },
+    {
+      "id": "f2.paper_dl_theory",
+      "title": "深度学习理论位移论文复现",
+      "role": "F2",
+      "precision": "P3",
+      "summary": "双下降、NTK、彩票彩票等数值复现",
+      "dummy_strata": [],
+      "placebo_axes": [],
+      "truth_source": null,
+      "admissible_evidence": [
+        "数值层面的复现读数（P3）"
+      ],
+      "forbidden_uses": [
+        "不得把数值复现当作解析定理"
+      ],
+      "entry": {
+        "module": "atlas_runtime.specimens.papers.dl_theory",
+        "symbol": "double_descent"
+      },
+      "self_check": {
+        "method": "atlas_runtime/specimens/papers/tests/test_paper_dl_shift.py",
+        "test": "atlas_runtime/specimens/papers/tests/test_paper_dl_shift.py"
+      },
+      "modules": [
+        "atlas_runtime.specimens.papers.dl_theory"
+      ]
+    },
+    {
+      "id": "f2.paper_dl_dynamics_uq",
+      "title": "优化动力学与分布无关不确定性复现",
+      "role": "F2",
+      "precision": "P3",
+      "summary": "稳定性边缘、分割保形等数值复现",
+      "dummy_strata": [],
+      "placebo_axes": [],
+      "truth_source": null,
+      "admissible_evidence": [
+        "数值复现读数（P3）"
+      ],
+      "forbidden_uses": [
+        "不得把保形覆盖读数当作定理"
+      ],
+      "entry": {
+        "module": "atlas_runtime.specimens.papers.dl_dynamics_uq",
+        "symbol": "split_conformal"
+      },
+      "self_check": {
+        "method": "atlas_runtime/specimens/papers/tests/test_paper_dl_shift.py",
+        "test": "atlas_runtime/specimens/papers/tests/test_paper_dl_shift.py"
+      },
+      "modules": [
+        "atlas_runtime.specimens.papers.dl_dynamics_uq"
+      ]
+    },
+    {
+      "id": "f2.paper_bias_variance",
+      "title": "偏差/方差分解复现",
+      "role": "F2",
+      "precision": "P4",
+      "summary": "固定设计与重采样下的偏差/方差分解",
+      "dummy_strata": [],
+      "placebo_axes": [],
+      "truth_source": null,
+      "admissible_evidence": [
+        "分解读数（P4，重采样方差）"
+      ],
+      "forbidden_uses": [
+        "不得把重采样方差读成总体方差"
+      ],
+      "entry": {
+        "module": "atlas_runtime.specimens.papers.bias_variance",
+        "symbol": "resampling_evaluate"
+      },
+      "self_check": {
+        "method": "atlas_runtime/specimens/papers/tests/test_paper_ridge_and_bv.py",
+        "test": "atlas_runtime/specimens/papers/tests/test_paper_ridge_and_bv.py"
+      },
+      "modules": [
+        "atlas_runtime.specimens.papers.bias_variance"
+      ]
+    },
+    {
+      "id": "f2.paper_certifiability_collapse",
+      "title": "可认证性塌缩、神经塌缩与 DP-SGD 复现",
+      "role": "F2",
+      "precision": "P0",
+      "summary": "Lipschitz 边际、ETF 塌缩、DP-SGD 矩等声明的复现",
+      "dummy_strata": [],
+      "placebo_axes": [],
+      "truth_source": null,
+      "admissible_evidence": [
+        "解析边界与结构结论"
+      ],
+      "forbidden_uses": [
+        "不得用数值近似冒充精确边界"
+      ],
+      "entry": {
+        "module": "atlas_runtime.specimens.papers.certifiability_collapse",
+        "symbol": "lipschitz_margin"
+      },
+      "self_check": {
+        "method": "atlas_runtime/specimens/papers/tests/test_paper_certifiability_collapse.py",
+        "test": "atlas_runtime/specimens/papers/tests/test_paper_certifiability_collapse.py"
+      },
+      "modules": [
+        "atlas_runtime.specimens.papers.certifiability_collapse"
+      ]
+    },
+    {
+      "id": "f2.paper_llm_geometry",
+      "title": "表征叠加与 grokking 复现",
+      "role": "F2",
+      "precision": "P3",
+      "summary": "叠加表征、傅里叶集中与等变性等数值复现",
+      "dummy_strata": [],
+      "placebo_axes": [],
+      "truth_source": null,
+      "admissible_evidence": [
+        "数值复现读数（P3）"
+      ],
+      "forbidden_uses": [
+        "不得把数值复现当作机制证明"
+      ],
+      "entry": {
+        "module": "atlas_runtime.specimens.papers.llm_geometry",
+        "symbol": "superposition"
+      },
+      "self_check": {
+        "method": "atlas_runtime/specimens/papers/tests/test_paper_llm_mechanics.py",
+        "test": "atlas_runtime/specimens/papers/tests/test_paper_llm_mechanics.py"
+      },
+      "modules": [
+        "atlas_runtime.specimens.papers.llm_geometry"
+      ]
+    },
+    {
+      "id": "f2.paper_llm_mechanisms",
+      "title": "机制可解释性、模型编辑与量化复现",
+      "role": "F2",
+      "precision": "P3",
+      "summary": "归纳头、ROME 编辑、LLM.int8 等数值复现",
+      "dummy_strata": [],
+      "placebo_axes": [],
+      "truth_source": null,
+      "admissible_evidence": [
+        "数值复现读数（P3）"
+      ],
+      "forbidden_uses": [
+        "不得把因果修补的数值结果当作定理"
+      ],
+      "entry": {
+        "module": "atlas_runtime.specimens.papers.llm_mechanisms",
+        "symbol": "rome_edit"
+      },
+      "self_check": {
+        "method": "atlas_runtime/specimens/papers/tests/test_paper_llm_mechanics.py",
+        "test": "atlas_runtime/specimens/papers/tests/test_paper_llm_mechanics.py"
+      },
+      "modules": [
+        "atlas_runtime.specimens.papers.llm_mechanisms"
+      ]
+    },
+    {
+      "id": "f2.paper_llm_posttrain",
+      "title": "后训练、归一化、预条件与概念擦除复现",
+      "role": "F2",
+      "precision": "P0",
+      "summary": "SAE 恢复界、RMSNorm 不变性、Muon 正交化、DPO 对齐、LEACE 擦除",
+      "dummy_strata": [],
+      "placebo_axes": [],
+      "truth_source": null,
+      "admissible_evidence": [
+        "解析界与不变性结论"
+      ],
+      "forbidden_uses": [
+        "不得把数值恢复读数当作解析界"
+      ],
+      "entry": {
+        "module": "atlas_runtime.specimens.papers.llm_posttrain_norm_erasure",
+        "symbol": "welch_coherence_bound"
+      },
+      "self_check": {
+        "method": "atlas_runtime/specimens/papers/tests/test_paper_posttrain_norm_erasure.py",
+        "test": "atlas_runtime/specimens/papers/tests/test_paper_posttrain_norm_erasure.py"
+      },
+      "modules": [
+        "atlas_runtime.specimens.papers.llm_posttrain_norm_erasure"
+      ]
+    },
+    {
+      "id": "f2.paper_llm_scaling_lora",
+      "title": "缩放律、LoRA 与流式分块注意力复现",
+      "role": "F2",
+      "precision": "P0",
+      "summary": "Chinchilla 缩放、LoRA 秩界、FlashAttention 等复现",
+      "dummy_strata": [],
+      "placebo_axes": [],
+      "truth_source": null,
+      "admissible_evidence": [
+        "解析界与等价性结论"
+      ],
+      "forbidden_uses": [
+        "不得把缩放律拟合外推到未观测规模"
+      ],
+      "entry": {
+        "module": "atlas_runtime.specimens.papers.llm_scaling_lora_attn",
+        "symbol": "chinchilla_loss"
+      },
+      "self_check": {
+        "method": "atlas_runtime/specimens/papers/tests/test_paper_scaling_lora_attn.py",
+        "test": "atlas_runtime/specimens/papers/tests/test_paper_scaling_lora_attn.py"
+      },
+      "modules": [
+        "atlas_runtime.specimens.papers.llm_scaling_lora_attn"
+      ]
+    }
+  ]
+}

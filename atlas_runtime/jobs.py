@@ -340,7 +340,8 @@ def write_snapshot(out: str, bundles: Sequence[Bundle], *, snapshot_id: str = ""
         except Exception as e:
             rejected.append("%s: %s" % (b.key, e))
     if enforce_schema:
-        for b in snap.bundles.values():
+        # 逐个判、逐个删：不能一边遍历一边改字典（RuntimeError）。
+        for b in list(snap.bundles.values()):
             errs = schema_validate("bundle", b.to_dict())
             if errs:
                 rejected.append("%s: schema %s" % (b.key, "; ".join(errs[:3])))

@@ -2,17 +2,18 @@
 r"""py_standard_gate.py — AST source gate for the Python standard (design doc §3, PY-1..PY-10).
 
 Sits alongside the Rust structure gate and `integration/tests/test_python_structure.py`.
-Scans `atlas_runtime/**/*.py` and `python/**/*.py` (configurable via the baseline JSON
-`roots`) with a real `ast` walk; excludes `__pycache__`, `tests/`, `fixtures/`.
+Scans the baseline JSON `roots` (`atlas_runtime/**/*.py`, `python/**/*.py`,
+`scripts/**/*.py`) with a real `ast` walk; excludes `__pycache__`, `tests/`,
+`fixtures/`.
 PY-7 additionally scans `*.json` under `py7_json_roots` (default `atlas_runtime/schema`).
 
-Usage:
-    python3 scripts/py_standard_gate.py [--root .] [--baseline integration/python_standard_baseline.json]
-                                        [--report work/.../py_gate.json]
+Entry (PY-8 single process entry; library callers use `main(argv) -> int`):
+    ./target/debug/atlas tool py_standard_gate [--root .] [--baseline integration/python_standard_baseline.json] [--report work/.../py_gate.json]
 Exit codes:
     0 = every current violation is covered by the baseline and nothing grew;
-    1 = unbaselined (new) violations exist, or a (rule,path) bucket grew beyond its count;
-    2 = usage / IO / parse error.
+    1 = unbaselined (new) violations exist, or a (rule,path) bucket grew beyond its count,
+        or a source file could not be parsed (a syntax error is not "zero violations");
+    2 = usage / IO error (baseline unreadable).
 
 Baseline JSON is the single source of ALL vocabulary/thresholds (py5_literals, py2 verdict
 keys, py9 receipt field groups, heavy deps, …) — the gate itself hardcodes no model names,
@@ -109,12 +110,34 @@ PY-5 (no name-based object recognition)
   concatenation, and matching done on substrings computed at runtime.
 
 PY-6 (no missing-value folding)
-  AST patterns: `X or 0` / `X or 0.0` / `X or False->0` BoolOp folding (any Or whose one
-  operand is the numeric constant 0/0.0 and the other is not a constant);
-  `.get(k, <numeric literal>)`; calls ending in `nan_to_num` or `fillna`;
-  `...clamp_min(<numeric literal>)` — a literal floor baked in code instead of a caliber
-  parameter (`clamp_min(caliber_eps)` with a Name argument is legal by design).
-  MISSES: `dict.get(k)` + later `+ 0`, `np.where(np.isnan(..), 0, ..)`, try/except folding.
+  A violation is a ZERO SUBSTITUTE for an absent value: a BoolOp Or whose one operand is the
+  numeric constant 0/0.0 and the other is not a constant; `.get(k, 0/0.0)`; or a call whose
+  leaf name is in the baseline `py6_nan_fill_calls` (nan_to_num / fillna). Zero is the only
+  numeral that can pass for "no data" — a non-zero literal default is a declared constant,
+  so it is not this rule subject.
+  Legal by design — the zero is the operation own neutral element or a caller protocol
+  default, never an assertion about a measurement:
+    (1) caller channel: the mapping is a parameter **proved non-None in the same function**
+        (top-level `assert x is not None`, an `if x is None:` arm that always exits, or the
+        body of `if x is not None:` / the else arm of `if x is None:`), or a structural
+        projection (subscript / iteration) of such a parameter; a call (a computation) ends
+        the propagation. A bare parameter is NOT exempt: Python parameters can be None and
+        `x or 0` then folds the missing value into 0 (W162, 2026-12-05).
+    (2) aggregation identity: the zero accumulates into the same mapping
+        (`d[k] = d.get(k, 0) + v`), is a running total, or is an argument of
+        sum / fsum / max / min / any / all;
+    (3) structural slot: a key naming an index / slice / axis / layer / level / offset /
+        stride / position / pad, or a value flowing into a subscript index, a slice, or
+        range() / slice() bounds;
+    (4) named-missing upgrade: a raise carrying a missing / unsupported / needs_backend /
+        undetermined token within the next five statements;
+    (5) length semantics: `cache_length(...) or 0`, and keys naming a length.
+  The three neutral tables (PY6_NEUTRAL_CALLS / PY6_SLOT_KEYS / PY6_MISSING_TOKENS) are
+  operation vocabulary (builtins, axis names), not model names or file lists.
+  `clamp_min(<literal>)` is a caliber-parameter concern (a floor baked into code instead of a
+  declared epsilon), not a missing-value fold, so it belongs to the caliber rule.
+  MISSES: `dict.get(k)` + later `+ 0`, `np.where(np.isnan(..), 0, ..)`, try/except folding;
+  a guard that does not dominate the fold (earlier/later line, other name, non-exiting branch).
 
 PY-7 (one contract source)
   Any string constant matching the schema-id grammar `^atlas(\.[a-z_0-9]+)+/\d+$` in .py
@@ -130,7 +153,9 @@ PY-8 (single process entry)
   `if __name__ == "__main__"`, `import argparse` / `from argparse`, any dotted call prefix
   `argparse.` or `parser.add_parser(` / `.add_parser(` calls. The report also carries
   `py8_offending_module_count` (the true count of distinct modules, design doc claims 28
-  for atlas_runtime/).
+  for atlas_runtime/). This gate has one process entry: the registered route
+  `atlas tool py_standard_gate` (`atlas_runtime/data/py_discipline.json` `tools`), with
+  `main(argv) -> int` as the library entry of the same logic.
   MISSES: none meaningful; entry points can only be spelled these ways in practice.
 
 PY-9 (execution receipts) — optional presence check
@@ -175,6 +200,7 @@ from typing import Any, Iterable, Iterator, NamedTuple
 from py_standard_rules_a import *  # noqa: F401,F403
 from py_standard_rules_a import Violation, call_name, node_line, str_const
 from py_standard_rules_py4 import scan_py_4
+from py_standard_rules_py6 import *  # noqa: F401,F403
 
 
 VERDICT_KEYS_FALLBACK = declared('py_standard_gate.VERDICT_KEYS_FALLBACK')
@@ -403,54 +429,8 @@ def scan_py_5(tree: ast.AST, rel: str, vocab: list) -> list:
 
 
 # --------------------------------------------------------------------------
-# PY-6
+# PY-6（判据在同目录 py_standard_rules_py6.py）
 # --------------------------------------------------------------------------
-
-def _py6_get(node: ast.Call):
-    if len(node.args) == 2 and numeric_const(node.args[1]) is not None:
-        return ".get(k, %r) numeric default" % (node.args[1].value,)
-    return None
-
-
-def _py6_clamp_min(node: ast.Call):
-    lit = next((a for a in node.args if numeric_const(a) is not None), None)
-    kw = next((k for k in node.keywords if numeric_const(k.value) is not None), None)
-    if lit is not None or kw is not None:
-        return ("clamp_min with literal floor %r (must be a caliber parameter)"
-                % (lit.value if lit is not None else kw.value.value))
-    return None
-
-
-def _py6_nan_fill(node: ast.Call):
-    return "call %s()" % call_name(node.func)
-
-
-#: 叶子名 ⇒ 处理函数。**查表，不是 name-dispatch 链**——PY-4 对闸自己同样成立。
-#: 名字表来自 baseline JSON（`py6_nan_fill_calls`），函数只有一份实现。
-_PY6_RULES = {"get": _py6_get, "clamp_min": _py6_clamp_min}
-_PY6_RULES.update({name: _py6_nan_fill
-                   for name in declared('py_standard_gate.PY6_NAN_FILL')})
-
-
-def scan_py_6(tree: ast.AST, rel: str) -> list:
-    out = []
-    for node in ast.walk(tree):
-        if isinstance(node, ast.BoolOp) and isinstance(node.op, ast.Or):
-            for a, b in zip(node.values, node.values[1:]):
-                if (is_num_const(b) and not isinstance(a, ast.Constant)) or \
-                        (is_num_const(a) and not isinstance(b, ast.Constant)):
-                    out.append(Violation("PY-6", rel, node_line(node, 0),
-                                         "missing-value fold: `... or 0`"))
-        elif isinstance(node, ast.Call):
-            d = call_name(node.func)
-            leaf = d.split(".")[-1] if d else ""
-            handler = _PY6_RULES.get(leaf)
-            if handler is not None:
-                message = handler(node)
-                if message:
-                    out.append(Violation("PY-6", rel, node_line(node, 0), message))
-    return out
-
 
 # --------------------------------------------------------------------------
 # PY-7
@@ -620,12 +600,18 @@ def scan_py_10(tree: ast.AST, rel: str, src_text: str, cfg: dict) -> list:
 # --------------------------------------------------------------------------
 
 def scan_file(path: Path, rel: str, root: Path, cfg: dict) -> list:
+    """扫描一个文件；解析失败时返回空列表（调用方用 scan_file_ex 拿解析错误）。"""
+    return scan_file_ex(path, rel, root, cfg)[0]
+
+
+def scan_file_ex(path: Path, rel: str, root: Path, cfg: dict) -> tuple:
+    """返回 (违规列表, 解析错误或 None)。语法错误不是「零违例」。"""
     text = path.read_text(encoding="utf-8-sig", errors="replace")
     try:
         tree = ast.parse(text, filename=str(path))
     except SyntaxError as exc:
         print("parse error %s: %s" % (rel, exc), file=sys.stderr)
-        return []
+        return [], "%s: %s" % (type(exc).__name__, exc)
     lines = text.splitlines()
     verdict_keys = cfg_or(cfg, "py2_verdict_keys", VERDICT_KEYS_FALLBACK)
     max_name_len = int(cfg_or(cfg, "py4_max_name_len", 32))
@@ -665,16 +651,20 @@ def scan_file(path: Path, rel: str, root: Path, cfg: dict) -> list:
         if key not in seen:
             seen.add(key)
             deduped.append(v)
-    return deduped
+    return deduped, None
 
 
 def scan_all(root: Path, cfg: dict) -> dict:
     violations: list = []
     files_scanned = []
+    unparseable: list = []
     for path in iter_py_files(root, cfg):
         rel = path.relative_to(root).as_posix()
         files_scanned.append(rel)
-        violations += scan_file(path, rel, root, cfg)
+        hits, parse_error = scan_file_ex(path, rel, root, cfg)
+        violations += hits
+        if parse_error is not None:
+            unparseable.append({"path": rel, "error": parse_error})
     for path in iter_py7_json_files(root, cfg):
         rel = path.relative_to(root).as_posix()
         py7 = scan_py_7_json(path, rel, cfg_or(cfg, "py7_markers", ["# py-generated"]),
@@ -692,6 +682,7 @@ def scan_all(root: Path, cfg: dict) -> dict:
     return {
         "root": str(root),
         "files_scanned": files_scanned,
+        "unparseable": unparseable,
         "rules_attempted": [rule for rule in RULE_IDS if rule != "PY-9" or contracts],
         "advisories": [v._asdict() for v in advisory],
         "counts_by_rule": {r: by_rule.get(r, _discipline_default("missing_rule_count")) for r in RULE_IDS},
@@ -757,12 +748,16 @@ def main(argv=None) -> int:
         print("债务 %d 超过上限 %s；上限只能逐轮下调，不许把新增债务洗成存量"
               % (total, ceiling), file=sys.stderr)
         return 1
-    print("py_standard_gate: %d files, %d configured violations, %d advisories, unbaselined=%d, grown=%d, stale=%d, shrunk=%d"
+    print("py_standard_gate: %d files, %d configured violations, %d advisories, unbaselined=%d, grown=%d, stale=%d, shrunk=%d, unparseable=%d"
           % (len(report["files_scanned"]), total, len(report["advisories"]), len(status["unbaselined"]),
-             len(status["grown"]), len(status["stale"]), len(status["shrunk"])))
+             len(status["grown"]), len(status["stale"]), len(status["shrunk"]), len(report["unparseable"])))
     for bucket in ("unbaselined", "grown", "stale"):
         for item in status[bucket][:40]:
             print("  %s: %s" % (bucket, item), file=sys.stderr)
     # 账本里已不再成立的桶必须从文件里删掉：留着就是让"已修复"继续占着债务位，
     # 也就不可能走向清空。新增、增长、残留一律失败；下降只记录不豁免。
+    if report["unparseable"]:
+        print("标准未建立：%d 个文件无法解析（语法错误不算零违例）：%s"
+              % (len(report["unparseable"]), report["unparseable"][:5]), file=sys.stderr)
+        return 1
     return 1 if (status["unbaselined"] or status["grown"] or status["stale"]) else 0

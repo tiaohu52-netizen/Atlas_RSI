@@ -87,6 +87,7 @@ fn default_params_schema() -> String {
     crate::SCHEMA_LOWRANK_BOUND_PARAMS.into()
 }
 
+/// 由谱端口与调用方声明装配低秩界请求；谱须非空、非负、降序，违例即具名拒绝且不静默重排。
 pub fn request_from_spectrum(
     spectrum: &SpectrumPort,
     params: &LowrankParams,

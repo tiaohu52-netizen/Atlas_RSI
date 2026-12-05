@@ -70,10 +70,6 @@ fn plan_issues(catalog: &Catalog, operation_id: &str) -> Vec<String> {
         inquiry: Some(inquiry_with_step(operation_id)),
         ..InquiryRequest::default()
     };
-    let op = catalog
-        .operation("inquiry.plan")
-        .expect("inquiry.plan 必须已注册")
-        .clone();
     let mut inputs = BTreeMap::new();
     inputs.insert(
         "request".to_string(),

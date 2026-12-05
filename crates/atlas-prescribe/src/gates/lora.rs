@@ -65,10 +65,13 @@ pub(crate) fn candidate(
 
     // 零假设带 = 随机低秩子空间区间 + 实验矩阵 seed 噪声。
     let seed_band = calibration
-        .map(|c| bpc(c.seed_spread_p90_nll, probe.corpus.tokens_per_char))
-        .unwrap_or(0.0);
-    let mut null_q05 = st.null_interval_bpc[0] - seed_band / 2.0;
-    let mut null_q95 = st.null_interval_bpc[1] + seed_band / 2.0;
+        .map(|c| bpc(c.seed_spread_p90_nll, probe.corpus.tokens_per_char));
+    let (seed_band_value, seed_source) = match seed_band {
+        Some(value) => (value, "seed_spread_p90"),
+        None => (0.0, "seed_spread_unmeasured"),
+    };
+    let mut null_q05 = st.null_interval_bpc[0] - seed_band_value / 2.0;
+    let mut null_q95 = st.null_interval_bpc[1] + seed_band_value / 2.0;
     if null_q05 > null_q95 {
         std::mem::swap(&mut null_q05, &mut null_q95);
     }
@@ -78,15 +81,11 @@ pub(crate) fn candidate(
         q05: null_q05.max(0.0),
         q50: st.null_gain_bpc,
         q95: null_q95.max(0.0),
-        band_width: (null_q95 - null_q05).max(seed_band),
-        sources: if seed_band > 0.0 {
-            vec![
-                "random_low_rank_gradient_subspace".to_string(),
-                "seed_spread_p90".to_string(),
-            ]
-        } else {
-            vec!["random_low_rank_gradient_subspace".to_string()]
-        },
+        band_width: (null_q95 - null_q05).max(seed_band_value),
+        sources: vec![
+            "random_low_rank_gradient_subspace".to_string(),
+            seed_source.to_string(),
+        ],
     };
 
     let (pred, pred_interval, pred_basis) = match calibration {

@@ -81,8 +81,7 @@ pub struct OptLegit {
 }
 /// 依赖路径长度。
 ///
-/// 现状是**恒等回显**（`edges` 原样转 f64），不是依赖图上的路径计算：
-/// 属 T7 降级/补真计算范围，本轮原样保留，不迁公式、不发明算式。
+/// 现状是**恒等回显**（`edges` 原样转 f64），不是依赖图上的路径计算。
 pub fn dependence_length(edges: u32) -> f64 { edges as f64 }
 fn validate(request: &OptLegitRequest) -> Result<(), OptLegitError> {
     if request.n == 0 {
@@ -107,7 +106,7 @@ pub fn evaluate_optlegit(request: &OptLegitRequest) -> Result<OptLegit, OptLegit
             "note": "显式依赖图上的优化合法性；不执行优化",
         }),
         dependence_length: dependence_length(request.edges),
-        // 声明回显：重排合法性直接来自调用方的无别名声明，不是判定计算（T7 范围）。
+        // 声明回显：重排合法性直接来自调用方的无别名声明，不是判定计算。
         reorder_legal: request.alias_free,
     };
     Ok(reading)

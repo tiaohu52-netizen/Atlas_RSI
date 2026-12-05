@@ -1,7 +1,7 @@
 //! Small adapters for the existing formula library. A missing or failed
 //! primitive is an error, never an empty distribution or a zero readout.
 
-use atlas_formula::{library, Value};
+use atlas_formula::Value;
 
 pub(super) fn finite(x: f64, what: &str) -> Result<f64, String> {
     if x.is_finite() {
@@ -49,9 +49,7 @@ pub(super) fn attn_row(
         data: keys.to_vec(),
     };
     let scale = Value::Scalar(1.0 / (width as f64).sqrt());
-    let probabilities = library()
-        .eval("attn", &[q, k, scale])
-        .ok_or("atlas_formula: missing built-in attn")?
+    let probabilities = atlas_compute::eval_value("attn", &[q, k, scale])
         .map_err(|e| format!("atlas_formula::attn: {e}"))?;
     match probabilities {
         Value::Tensor(t)

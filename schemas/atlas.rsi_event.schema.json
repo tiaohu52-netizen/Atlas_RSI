@@ -2,56 +2,147 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "definitions": {
     "RsiEventKind": {
-      "enum": [
-        "debts_inventoried",
-        "factors_gathered",
-        "factors_scored",
-        "virtual_edit_proposed",
-        "virtual_edit_observed",
-        "specimen_proposed",
-        "coevolution_completed",
-        "formula_discovery_completed",
-        "jump_evaluated",
-        "lab_dispatch_requested",
-        "lab_artifacts_observed",
-        "round_feedback",
-        "loop_completed"
-      ],
-      "type": "string"
+      "description": "RSI 生命周期中可被观察的事件种类。",
+      "oneOf": [
+        {
+          "description": "债务盘点完成。",
+          "enum": [
+            "debts_inventoried"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "因子采集完成。",
+          "enum": [
+            "factors_gathered"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "因子打分完成。",
+          "enum": [
+            "factors_scored"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "虚构模型提出一次编辑。",
+          "enum": [
+            "virtual_edit_proposed"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "虚构模型编辑的实测结果已记录。",
+          "enum": [
+            "virtual_edit_observed"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "标本轮次已提交。",
+          "enum": [
+            "specimen_proposed"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "共进化步骤完成。",
+          "enum": [
+            "coevolution_completed"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "公式发现完成。",
+          "enum": [
+            "formula_discovery_completed"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "跳转评估完成。",
+          "enum": [
+            "jump_evaluated"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "实验室派发请求已发出。",
+          "enum": [
+            "lab_dispatch_requested"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "实验室产物已观察。",
+          "enum": [
+            "lab_artifacts_observed"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "轮次反馈已生成。",
+          "enum": [
+            "round_feedback"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "闭环完成。",
+          "enum": [
+            "loop_completed"
+          ],
+          "type": "string"
+        }
+      ]
     }
   },
+  "description": "一条只读、可重放的生命周期事件。",
   "properties": {
     "authority": {
+      "description": "事件权限；proposal 表示它只是提案，不构成执行。",
       "type": "string"
     },
     "kind": {
-      "$ref": "#/definitions/RsiEventKind"
+      "allOf": [
+        {
+          "$ref": "#/definitions/RsiEventKind"
+        }
+      ],
+      "description": "事件种类。"
     },
     "model_digest": {
+      "description": "本事件涉及的模型摘要；与模型无关的事件为空。",
       "type": [
         "string",
         "null"
       ]
     },
     "parent_digest": {
+      "description": "产生本事件的前一事件摘要；链条起点为空。",
       "type": [
         "string",
         "null"
       ]
     },
     "payload_digest": {
+      "description": "载荷规范化后的摘要，用于重放校验。",
       "type": "string"
     },
     "precision": {
+      "description": "事件可支持的证据精度标记；未声明时为空。",
       "type": [
         "string",
         "null"
       ]
     },
     "provenance": {
+      "description": "事件的生产者标识。",
       "type": "string"
     },
     "round": {
+      "description": "运行内的轮次序号；与轮次无关的事件为空。",
       "format": "uint32",
       "minimum": 0.0,
       "type": [
@@ -60,12 +151,15 @@
       ]
     },
     "run_digest": {
+      "description": "所属 RSI 运行的摘要，在同一运行内稳定。",
       "type": "string"
     },
     "schema": {
+      "description": "事件 schema；必须等于 SCHEMA_RSI_EVENT，否则触发器拒绝消费。",
       "type": "string"
     },
     "status": {
+      "description": "事件状态词；新建事件为 observed。",
       "type": "string"
     }
   },

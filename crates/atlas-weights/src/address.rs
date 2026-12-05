@@ -20,7 +20,7 @@
 use serde::{Deserialize, Serialize};
 
 use crate::discovery::discover_weight_structure;
-use crate::schema::{SCHEMA_WEIGHT_ADDRESS_BOOK, SCHEMA_WEIGHT_ADDRESS_REQUEST};
+use crate::schema::SCHEMA_WEIGHT_ADDRESS_BOOK;
 use crate::WeightIndex;
 
 /// 一条种植真值指针（与 `atlas.planted_truth/1` 的行同形子集）。

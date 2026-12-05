@@ -2,8 +2,8 @@
 
 Run from the repository root after building the dossier:
     python -m examples.study_panopticon --atlas target/debug/atlas.exe \
-        --dossier work/panopticon-20261125/dossier.json --graded work/graded-architectures-20261125 \
-        --out work/panopticon-20261125
+        --dossier "$ATLAS_WORK/panopticon-20261125/dossier.json" --graded "$ATLAS_WORK/graded-architectures-20261125" \
+        --out "$ATLAS_WORK/panopticon-20261125"
 
 Every row of the emitted capability matrix pairs one Atlas capability with the dossier truth that
 answers it. Three kinds of rows exist, and the matrix says which kind each is:

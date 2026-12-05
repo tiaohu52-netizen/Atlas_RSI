@@ -91,7 +91,8 @@ def error_line(exc: BaseException, where: str = "", hint: str = "") -> Dict[str,
     协议给的是「数据」，那就让数据里带着能定位的那一行（stderr 上还有完整栈）。
     """
     message = "%s: %s" % (type(exc).__name__, exc)
-    if sys.exc_info()[0] is not None:
+    # no_frame 的异常（命令面已点名字段类型）不需要再附帧：消息已自述。
+    if sys.exc_info()[0] is not None and not getattr(exc, "no_frame", False):
         frames = traceback.format_exc(limit=12).strip().splitlines()
         places = [f.strip() for f in frames if f.strip().startswith("File ")]
         if places:
@@ -396,7 +397,8 @@ def operation_index(*, discovery: bool = False) -> list:
                        or f"{OP_MODULE_PREFIX}{op}"),
         }
         for name in ("ports", "effect", "request", "required", "entry", "port_gap", "modes",
-                     "goals","context","context_optional","subject","source_calls","evidence_check"):
+                     "goals","context","context_optional","subject","source_calls","evidence_check",
+                     "description","when_not"):
             value = getattr(module, f"operation_{name}", None)
             if value is not None:
                 worker[name] = value
@@ -443,7 +445,7 @@ def mode_index(rows):
         for name,mode in variants.items():
             if not isinstance(name,str) or not name or "/" in name or not isinstance(mode,dict):
                 raise ValueError(f"invalid Worker mode of {parent['operation']}")
-            if set(mode)-{"request","ports","required","effect","port_gap","goals","context","context_optional","subject","source_calls","evidence_check"}:
+            if set(mode)-{"request","ports","required","effect","port_gap","goals","context","context_optional","subject","source_calls","evidence_check","description","when_not"}:
                 raise ValueError(f"invalid declaration fields for mode {name}")
             fixed=mode.get("request")
             ports=mode.get("ports") or {}

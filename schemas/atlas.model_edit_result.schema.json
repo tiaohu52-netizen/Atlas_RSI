@@ -2,46 +2,58 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "definitions": {
     "AppliedEdit": {
+      "description": "Receipt of the update actually written for one edit request.",
       "properties": {
         "after": {
+          "description": "Digest of the stored tensor bytes after the edit.",
           "type": "string"
         },
         "before": {
+          "description": "Digest of the stored tensor bytes before the edit.",
           "type": "string"
         },
         "delta_frobenius": {
+          "description": "Frobenius norm of the applied update, computed from the decoded before and after values.",
           "format": "double",
           "type": "number"
         },
         "drift_tolerance": {
+          "description": "Tolerance the measured drift was compared against.",
           "format": "double",
           "type": "number"
         },
         "dtype": {
+          "description": "Storage dtype of the written tensor.",
           "type": "string"
         },
         "input_measurement": {
+          "description": "Digest of the measured input rows used for drift checks; absent when none were supplied.",
           "type": [
             "string",
             "null"
           ]
         },
         "program": {
+          "description": "Content digest of the stored edit program that produced this update.",
           "type": "string"
         },
         "projected_within_tolerance": {
+          "description": "Whether the projected update satisfied the declared drift bound before it was written.",
           "type": "boolean"
         },
         "protected_rows": {
+          "description": "Per-constraint drift measurements over the protected input rows.",
           "items": {
             "$ref": "#/definitions/MeasuredDrift"
           },
           "type": "array"
         },
         "target": {
+          "description": "Tensor key the receipt refers to.",
           "type": "string"
         },
         "within_tolerance": {
+          "description": "Whether the drift measured on the stored bytes stays within the tolerance.",
           "type": "boolean"
         }
       },
@@ -60,8 +72,10 @@
       "type": "object"
     },
     "MeasuredDrift": {
+      "description": "Measured drift of one protected constraint under one edit.",
       "properties": {
         "constraint": {
+          "description": "Constraint identity the measurement belongs to, copied from the request.",
           "type": "string"
         },
         "value": {
@@ -80,12 +94,14 @@
       "type": "object"
     },
     "ModelRef": {
+      "description": "Content-addressed pointer to one stored model manifest.",
       "properties": {
         "digest": {
           "description": "Digest of the model manifest in the task's content-addressed store.",
           "type": "string"
         },
         "schema": {
+          "description": "Contract identifier; a reference resolves only when this carries the model reference schema.",
           "type": "string"
         }
       },
@@ -96,6 +112,7 @@
       "type": "object"
     },
     "ModelTensorRef": {
+      "description": "Address of one tensor inside a specific stored model version.",
       "properties": {
         "model": {
           "allOf": [
@@ -189,17 +206,34 @@
       "type": "string"
     }
   },
+  "description": "Receipt binding the child version to its parent and to the update that produced it.",
   "properties": {
     "edit": {
-      "$ref": "#/definitions/AppliedEdit"
+      "allOf": [
+        {
+          "$ref": "#/definitions/AppliedEdit"
+        }
+      ],
+      "description": "The applied update receipt, with the before and after digests of the target tensor."
     },
     "model": {
-      "$ref": "#/definitions/ModelRef"
+      "allOf": [
+        {
+          "$ref": "#/definitions/ModelRef"
+        }
+      ],
+      "description": "Child version produced by the edit."
     },
     "parent": {
-      "$ref": "#/definitions/ModelRef"
+      "allOf": [
+        {
+          "$ref": "#/definitions/ModelRef"
+        }
+      ],
+      "description": "Version the edit was applied to."
     },
     "schema": {
+      "description": "Contract identifier; the edit result schema.",
       "type": "string"
     },
     "target": {

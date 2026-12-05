@@ -30,6 +30,8 @@ atlas-explore = { path = "../atlas-explore", features = ["schema"] }
 atlas-process = { path = "../atlas-process", features = ["schema"] }
 atlas-semantic = { path = "../atlas-semantic", features = ["schema"] }
 atlas-session = { path = "../atlas-session" }
+# 手算 loop 通道产物（atlas.handcalc_* /1）：类型住在更低的 atlas-handcalc-contract。
+atlas-handcalc-contract = { path = "../atlas-handcalc-contract" }
 # 证据范围 / 更新有效性 / 可执行见证 / 方法敏感性产物（atlas.answerable_request 等）。
 atlas-envelope = { path = "../atlas-envelope" }
 atlas-weights = { path = "../atlas-weights" }
@@ -90,7 +92,7 @@ atlas-rff = { path = "../atlas-rff", features = ["schema"] }
 atlas-depthsep = { path = "../atlas-depthsep", features = ["schema"] }
 atlas-lipschitz = { path = "../atlas-lipschitz", features = ["schema"] }
 atlas-init = { path = "../atlas-init", features = ["schema"] }
-atlas-onlineSoftmax = { path = "../atlas-onlineSoftmax", features = ["schema"] }
+atlas-online-softmax = { path = "../atlas-online-softmax", features = ["schema"] }
 atlas-posenc = { path = "../atlas-posenc", features = ["schema"] }
 atlas-ssm = { path = "../atlas-ssm", features = ["schema"] }
 atlas-circuit = { path = "../atlas-circuit", features = ["schema"] }
@@ -167,6 +169,7 @@ atlas-recursion = { path = "../atlas-recursion", features = ["schema"] }
 atlas-proposition = { path = "../atlas-proposition", features = ["schema"] }
 atlas-predictive-uncertainty = { path = "../atlas-predictive-uncertainty", features = ["schema"] }
 atlas-training-dynamics = { path = "../atlas-training-dynamics", features = ["schema"] }
+atlas-train = { path = "../atlas-train", features = ["schema"] }
 atlas-attribution = { path = "../atlas-attribution", features = ["schema"] }
 atlas-representation-geometry = { path = "../atlas-representation-geometry", features = ["schema"] }
 atlas-alignment-state = { path = "../atlas-alignment-state", features = ["schema"] }
@@ -184,4 +187,6 @@ atlas-sufficiency = { path = "../atlas-sufficiency", features = ["schema"] }
 atlas-errorbudget = { path = "../atlas-errorbudget", features = ["schema"] }
 atlas-behavior-contract = { path = "../atlas-behavior-contract", features = ["schema"] }
 atlas-access-level = { path = "../atlas-access-level", features = ["schema"] }
+# 虚构模型（标本）侧产物（atlas.fictional_model_* / atlas.instrument_certificate）。
+atlas-specimens = { path = "../atlas-specimens", features = ["schema"] }
 serde_json = { workspace = true }

@@ -413,7 +413,15 @@ pub(crate) fn generate_family_kinds(
             continue;
         }
         let scale = 1.0 + f64::from(difficulty) + (index % 3) as f64 * 0.25;
-        let (data, truth) = planted(kind, d_model, scale, &mut rng);
+        // 靶子族（`DISCOVERY_KINDS`）的真值必须落在现有程序空间之外：种植真值若能被
+        // 现有程序空间解出，「靶子在程序空间之外」这条不变量就不成立（novelty 基线
+        // 非零）。普通任务族（`TASK_KINDS`）的真值本来就该被程序空间解出——那是基线，
+        // 不是靶子，所以不走这条路径。
+        let (data, truth) = if DISCOVERY_KINDS.contains(&kind) {
+            plant_target(kind, d_model, scale, &mut rng)
+        } else {
+            planted(kind, d_model, scale, &mut rng)
+        };
         tasks.push(RsiTask {
             id: format!("{kind}@{name}"),
             kind: kind.into(),
@@ -463,54 +471,131 @@ pub(crate) fn planted(kind: &str, d: usize, scale: f64, rng: &mut Rng) -> (Vec<f
             (data, total / d as f64)
         }
         _ => {
-            let mut data = vec![0.0; d * d];
-            let mut spectrum = Vec::with_capacity(d);
-            // 固定 0.3 的倾斜量：中心是 0.25 的整数倍，特征值 `a ± 0.3` 因此永远
-            // 不等于任何对角元（含尾对角元）。
-            let tilt = scale * 0.3;
-            for block in 0..(d - 1) / 2 {
-                let center = if block == 0 {
-                    scale
-                } else {
-                    scale * (1.0 + 2.0 * block as f64 + 0.25 * rng.below(3) as f64)
-                };
-                let row = block * 2;
-                data[row * d + row] = center;
-                data[row * d + row + 1] = tilt;
-                data[(row + 1) * d + row] = tilt;
-                data[(row + 1) * d + row + 1] = center;
-                spectrum.push(center - tilt);
-                spectrum.push(center + tilt);
+            let blocks = (d - 1) / 2;
+            let mut lattice = vec![0u64; blocks.saturating_sub(1)];
+            for slot in lattice.iter_mut() {
+                *slot = rng.below(3);
             }
-            let last = d - 1;
-            data[last * d + last] = scale;
-            spectrum.push(scale);
-            spectrum.sort_by(f64::total_cmp);
-            let truth = match kind {
-                TASK_TOP_EIGEN => spectrum[d - 1],
-                TASK_BOTTOM_EIGEN => spectrum[0],
-                TASK_SPECTRAL_GAP => spectrum[d - 1] - spectrum[0],
-                TASK_TRACE => spectrum.iter().sum(),
-                TASK_MEDIAN_EIGEN => spectrum[d / 2],
-                TASK_QUADRATIC_RESPONSE => {
-                    let mean = spectrum.iter().sum::<f64>() / d as f64;
-                    mean * mean
-                }
-                TASK_POLARIZATION => {
-                    let mean = spectrum.iter().sum::<f64>() / d as f64;
-                    (mean - spectrum[d / 2]).abs()
-                }
-                TASK_HARMONIC_GAP => {
-                    let high = spectrum[d - 1];
-                    let low = spectrum[0];
-                    (high * low) / (high.abs() + low.abs() + 1.0)
-                }
-                // 未知种类不得静默按中位数种真值：新种类必须在这里显式接入。
-                other => unreachable!("未知任务种类 `{other}`：没有对应的种植真值定义"),
-            };
-            (data, truth)
+            planted_spectral(kind, d, scale, &spectral_centers(scale, &lattice))
         }
     }
+}
+
+/// 谱中心：每个 2×2 对称块一个中心。块 0 的中心固定是 `scale`；其余块的中心落在
+/// 格点 `scale × (1 + 2b + 0.25 r)` 上，`r` 是格点下标，由 `lattice` 逐块给出
+/// （`lattice[i]` 是块 `i + 1` 的下标）。
+///
+/// 函数只吃 `lattice`：格点缺位时中心就少一个，调用方必须自己保证
+/// `lattice.len() == 块数 - 1`。这里不留任何「缺了就按 0 算」的默认值——那会把
+/// 种植格点悄悄换掉，让靶子真值在无人察觉的情况下换题。
+fn spectral_centers(scale: f64, lattice: &[u64]) -> Vec<f64> {
+    let mut centers = Vec::with_capacity(lattice.len() + 1);
+    centers.push(scale);
+    for (offset, r) in lattice.iter().enumerate() {
+        let block = offset + 1;
+        centers.push(scale * (1.0 + 2.0 * block as f64 + 0.25 * *r as f64));
+    }
+    centers
+}
+
+/// 按给定谱中心种植对称块矩阵并写出真值（定义见 `planted`）。
+fn planted_spectral(kind: &str, d: usize, scale: f64, centers: &[f64]) -> (Vec<f64>, f64) {
+    let mut data = vec![0.0; d * d];
+    let mut spectrum = Vec::with_capacity(d);
+    // 固定 0.3 的倾斜量：中心是 0.25 的整数倍，特征值 `a ± 0.3` 因此永远
+    // 不等于任何对角元（含尾对角元）。
+    let tilt = scale * 0.3;
+    for (block, center) in centers.iter().enumerate() {
+        let center = *center;
+        let row = block * 2;
+        data[row * d + row] = center;
+        data[row * d + row + 1] = tilt;
+        data[(row + 1) * d + row] = tilt;
+        data[(row + 1) * d + row + 1] = center;
+        spectrum.push(center - tilt);
+        spectrum.push(center + tilt);
+    }
+    let last = d - 1;
+    data[last * d + last] = scale;
+    spectrum.push(scale);
+    spectrum.sort_by(f64::total_cmp);
+    let truth = match kind {
+        TASK_TOP_EIGEN => spectrum[d - 1],
+        TASK_BOTTOM_EIGEN => spectrum[0],
+        TASK_SPECTRAL_GAP => spectrum[d - 1] - spectrum[0],
+        TASK_TRACE => spectrum.iter().sum(),
+        TASK_MEDIAN_EIGEN => spectrum[d / 2],
+        TASK_QUADRATIC_RESPONSE => {
+            let mean = spectrum.iter().sum::<f64>() / d as f64;
+            mean * mean
+        }
+        TASK_POLARIZATION => {
+            let mean = spectrum.iter().sum::<f64>() / d as f64;
+            (mean - spectrum[d / 2]).abs()
+        }
+        TASK_HARMONIC_GAP => {
+            let high = spectrum[d - 1];
+            let low = spectrum[0];
+            (high * low) / (high.abs() + low.abs() + 1.0)
+        }
+        // 未知种类不得静默按中位数种真值：新种类必须在这里显式接入。
+        other => unreachable!("未知任务种类 `{other}`：没有对应的种植真值定义"),
+    };
+    (data, truth)
+}
+
+/// 一条种植真值是否落在**现有程序空间之内**（能被任一现有程序解出）。
+///
+/// 判据与 `crate::rsi::discovery::run_discovery` 的 novelty 基线完全一致：同一套
+/// 程序空间（`atlas_programs`）与同一套容差（`close`）。
+fn program_space_solves(data: &[f64], d: usize, truth: f64) -> bool {
+    let tensor = RsiTensor {
+        name: "planted".into(),
+        rows: d,
+        cols: d,
+        data: data.to_vec(),
+    };
+    atlas_programs()
+        .iter()
+        .any(|program| program.eval(&tensor).is_some_and(|value| close(value, truth)))
+}
+
+/// 靶子族（`DISCOVERY_KINDS`）的种植：真值必须落在现有程序空间之外。
+///
+/// 靶子真值是「数」，程序空间能算出的也是「数」，所以种植格点必须避开程序空间的值域。
+/// 种植谱的中心落在格点 `scale × (1 + 2b + 0.25 r)` 上（`r` 只有 3 个取值），某些
+/// 格点组合会让靶子真值**恰好**等于某个程序空间可算的量——例如极化度
+/// `|mean − median|` 在 `r2 + r3 == 4 r1` 时正好等于 `median(列均值) = median(谱) / d`。
+/// 那是格点恒等式而不是随机巧合，所以这里按**格点穷举**换一组中心重种：真值被程序空间
+/// 解出就换格点，直到落在程序空间之外为止。
+///
+/// 只有靶子族走这条路径：普通任务族（`TASK_KINDS`）的真值**本来就该**被程序空间
+/// 解出——那是基线，不是靶子。
+fn plant_target(kind: &str, d: usize, scale: f64, rng: &mut Rng) -> (Vec<f64>, f64) {
+    let (data, truth) = planted(kind, d, scale, rng);
+    if !program_space_solves(&data, d, truth) {
+        return (data, truth);
+    }
+    // 真值被程序空间解出：按格点穷举换一组中心重种（确定性穷举，不靠运气）。
+    let blocks = (d - 1) / 2;
+    let width = blocks.saturating_sub(1);
+    let total = 3u64.pow(width as u32);
+    for code in 0..total {
+        let mut lattice = vec![0u64; width];
+        let mut rest = code;
+        for slot in lattice.iter_mut() {
+            *slot = rest % 3;
+            rest /= 3;
+        }
+        let centers = spectral_centers(scale, &lattice);
+        let (data, truth) = planted_spectral(kind, d, scale, &centers);
+        if !program_space_solves(&data, d, truth) {
+            return (data, truth);
+        }
+    }
+    // 全部格点都在程序空间之内（当前靶子下不会发生：极化度 27 个格点里只有 2 个撞值）：
+    // 保留原种植，让 novelty 基线断言把问题暴露出来，而不是静默放过。
+    (data, truth)
 }
 
 impl RsiTaskFamily {

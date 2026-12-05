@@ -1,6 +1,12 @@
 """Replay a measured state policy through matched incremental-cache execution paths."""
 
+operation_description = "在已测状态策略上重放增量缓存路径：method=finite_state 只认证转移表不跑模型，method=incremental 在加载的模型上跑成对缓存试验。"
+operation_when_not = "incremental 臂要求独占 worker（驻留会话激活时报错）、固定父链与可逆权重日志；只想认证转移表就用 method=finite_state，它不产生任何前向。"
+
 operation_port_gap = "finite_state certifies transition tables without model execution. incremental measures paired cache trials on a loaded model."
+operation_goals = [
+   "在增量缓存路径上重放已测状态策略", "有限状态转移表认证", "replay a measured state policy through incremental cache paths",
+   "certify finite state cache transition tables", "缓存路径状态策略重放"]
 
 def op_kv_edit_transfer(worker, req, emit_observation=None):
     if req.get("method")=="finite_state":

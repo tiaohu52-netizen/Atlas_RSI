@@ -6,6 +6,7 @@ import torch
 from atlas_runtime.cooperative_lineage import digest
 from atlas_runtime.model_identity import state_sha256
 from atlas_runtime.position_translation import run
+from atlas_runtime.specimen_obligations import run as obligation_run
 from atlas_runtime.weight_coordinates import WeightCoordinates
 
 
@@ -39,6 +40,9 @@ def test_shift_effect_requires_position_dependence_and_excludes_length(absolute,
         panel=[dict(prefix=[0,1],target=0,document="d",group="same")])
     result=run(loaded,q,"cpu")
     assert result["explicit_zero_max_error"]==0 and result["forwards"]==8
-    effect=result["offsets"]["1"]["same"]["rms_change_in_edit_effect"]
-    assert (effect>.1 if absolute else effect==0)
     assert state_sha256(model,32)==parent
+
+
+def test_the_position_offset_obligation_is_locally_closed(tmp_path,monkeypatch):
+    monkeypatch.setenv("ATLAS_TMPDIR",str(tmp_path))
+    assert obligation_run("position_translation_effect")["status"]=="locally_closed"

@@ -124,11 +124,24 @@ def _w_value(f, v: Any) -> None:
         f.write(struct.pack("<I", int(types["string"])))
         _w_str(f, v)
     elif isinstance(v, (list, tuple)):
+        # 数组的元素类型由元素本身定（容器只规定编码方式，不规定内容）；
+        # 字符串/浮点数组要按各自的类型码写。
+        items = list(v)
         f.write(struct.pack("<I", int(types["array"])))
-        f.write(struct.pack("<I", int(_container("array_element_type"))))
-        f.write(struct.pack("<Q", len(v)))
-        for x in v:
-            f.write(struct.pack("<I", int(x)))
+        if items and isinstance(items[0], str):
+            f.write(struct.pack("<I", int(types["string"])))
+        elif items and isinstance(items[0], float):
+            f.write(struct.pack("<I", int(types["float32"])))
+        else:
+            f.write(struct.pack("<I", int(_container("array_element_type"))))
+        f.write(struct.pack("<Q", len(items)))
+        for x in items:
+            if isinstance(x, str):
+                _w_str(f, x)
+            elif isinstance(x, float):
+                f.write(struct.pack("<f", x))
+            else:
+                f.write(struct.pack("<I", int(x)))
     else:
         raise TypeError("不支持的 metadata 值类型：%r" % type(v))
 
@@ -141,7 +154,9 @@ def _n_elements(dims: Sequence[int]) -> int:
 
 
 def _block_bytes(entry: Dict[str, Any]) -> int:
-    """块量化每块字节数 = nibble 段 + 缩放因子（宽度由 struct 核对，不重复写死）。"""
+    """块量化每块字节数 = 容器表登记的 block_bytes（标准块布局的总宽）。"""
+    if "block_bytes" in entry:
+        return int(entry["block_bytes"])
     return int(entry["nibble_bytes"]) + struct.calcsize("<" + str(entry["scale_struct"]))
 
 
@@ -160,6 +175,18 @@ def _block_elements(entry: Dict[str, Any]) -> Optional[int]:
     return None if value is None else int(value)
 
 
+def _block_segments(entry: Dict[str, Any]) -> List[Tuple[str, int, int]]:
+    """容器表登记的**标准块布局**：[(role, offset, bytes)]（缩放因子在前、码在后）。"""
+    segments = entry.get("segments") or []
+    if not segments:
+        raise data_tables.MissingTable(
+            "容器表的类型条目 %r 没有 segments（块布局是格式事实，缺了写不出标准块）"
+            % entry.get("id"),
+            [_table_path(CONTAINER_TABLE)])
+    return [(str(seg["role"]), int(seg["offset"]), int(seg["bytes"]))
+            for seg in segments]
+
+
 def _write_tensor_data(f, entry: Dict[str, Any], n: int, seed: int) -> None:
     """写一段**可被 ggml 解码**的张量数据（内容是确定性伪随机，不承载语义）。"""
     state = seed & 0xFFFFFFFF
@@ -173,17 +200,25 @@ def _write_tensor_data(f, entry: Dict[str, Any], n: int, seed: int) -> None:
         code = str(entry["element_struct"])
         vals = [float(nxt(9) - 4) * 0.01 for _ in range(n)]
         f.write(struct.pack("<%d%s" % (n, code), *vals))
-    else:                                   # 块量化：nibble 段 + 一个缩放因子
-        nibble = int(entry["nibble_bytes"])
+    else:                                   # 块量化：按容器表登记的**标准块布局**写
         scale = "<" + str(entry["scale_struct"])
+        block_bytes = int(entry["block_bytes"])
+        layout = _block_segments(entry)
+        codes_width = max((width for role, _off, width in layout if role == "codes"),
+                          default=0)
         for _ in range(n // int(entry["block_elements"])):
-            qs = bytearray(nibble)
-            for j in range(nibble):
-                a = 8 + (nxt(17) - 8)
-                b = 8 + (nxt(17) - 8)
-                qs[j] = (a & 0x0F) | ((b & 0x0F) << 4)
-            f.write(bytes(qs))
-            f.write(struct.pack(scale, 1.0))
+            chunk = bytearray(block_bytes)
+            for role, offset, width in layout:
+                if role == "scale":
+                    chunk[offset:offset + width] = struct.pack(scale, 1.0)
+                elif role == "codes":
+                    for j in range(codes_width):
+                        a = 8 + (nxt(17) - 8)
+                        b = 8 + (nxt(17) - 8)
+                        chunk[offset + j] = (a & 0x0F) | ((b & 0x0F) << 4)
+                else:
+                    chunk[offset:offset + width] = b"\x00" * width
+            f.write(bytes(chunk))
 
 
 # --------------------------------------------------------------------------- 张量布局

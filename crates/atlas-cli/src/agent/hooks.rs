@@ -209,7 +209,7 @@ pub(super) fn dispatch(
                     operation: operation.clone(),
                     inputs: inputs.clone(),
                 };
-                let res = inv.call(&invocation, None, &BTreeMap::new());
+                let res = inv.call(&invocation, None, &BTreeMap::new())?;
                 let ok_str = if res.status == ResultStatus::Ready {
                     "ok"
                 } else {

@@ -7,7 +7,7 @@
 //! `needs_backend`。与 **K35** `cost.fft`（FFT 渐近代价/谱方法误差）划界：本组件是
 //! FFT/WHT/NTT 的**精确**运算计数与舍入增长。
 //!
-//! 注册语义：`cost` 组件由 K5/K29/K35 等共同拥有，而 [`crate::index::catalog::Catalog`]
+//! 注册语义：`cost` 组件由 K5/K29/K35 等共同拥有，而 [`crate::discovery::catalog::Catalog`]
 //! 在重新注册一个 owner 时会整组替换其路由。K38 与 K40 都落在 `cost` 内，因此本 adapter
 //! 复用 K38 扩展后的声明（已含 `cost.ad_error`）并追加 `cost.fft_exact_count`，使注册后
 //! 既有 cost 路由与 K38 路由都不丢失；未识别的 operation 交回 K38 扩展 adapter 处理。

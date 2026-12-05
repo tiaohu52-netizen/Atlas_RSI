@@ -1,0 +1,307 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "definitions": {
+    "CatalogueFilters": {
+      "additionalProperties": false,
+      "description": "目录的筛选条件：未筛选时每项为 null，四个键恒在。",
+      "properties": {
+        "module": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Nullable_for_String"
+            }
+          ],
+          "description": "模块筛选。"
+        },
+        "precision": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Nullable_for_String"
+            }
+          ],
+          "description": "精度筛选。"
+        },
+        "role": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Nullable_for_String"
+            }
+          ],
+          "description": "角色筛选。"
+        },
+        "stratum": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Nullable_for_String"
+            }
+          ],
+          "description": "虚拟层筛选。"
+        }
+      },
+      "required": [
+        "module",
+        "precision",
+        "role",
+        "stratum"
+      ],
+      "type": "object"
+    },
+    "EntryPointer": {
+      "additionalProperties": false,
+      "description": "条目在实现里的位置。",
+      "properties": {
+        "module": {
+          "description": "承载该对象的模块（点分全名）。",
+          "type": "string"
+        },
+        "symbol": {
+          "description": "模块内的符号名。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "module",
+        "symbol"
+      ],
+      "type": "object"
+    },
+    "FictionalModelEntry": {
+      "additionalProperties": false,
+      "description": "一条虚构模型登记条目。\n\n载荷与目录两份产物的条目**同形**：13 个键恒在，键集合完全已知。",
+      "properties": {
+        "admissible_evidence": {
+          "description": "可作证据的范围。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "dummy_strata": {
+          "description": "覆盖的虚拟层 V1/V2/V3。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "entry": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/EntryPointer"
+            }
+          ],
+          "description": "条目在实现里的位置。"
+        },
+        "forbidden_uses": {
+          "description": "禁止用途。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "id": {
+          "description": "条目 id。",
+          "type": "string"
+        },
+        "modules": {
+          "description": "本条目声明的模块。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "placebo_axes": {
+          "description": "声明的安慰剂维度。",
+          "items": {
+            "$ref": "#/definitions/PlaceboAxis"
+          },
+          "type": "array"
+        },
+        "precision": {
+          "description": "精度 P0..P4。",
+          "type": "string"
+        },
+        "role": {
+          "description": "角色 F1/F2/F3。",
+          "type": "string"
+        },
+        "self_check": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/SelfCheck"
+            }
+          ],
+          "description": "自检方法与测试。"
+        },
+        "summary": {
+          "description": "一句话说明。",
+          "type": "string"
+        },
+        "title": {
+          "description": "人读标题。",
+          "type": "string"
+        },
+        "truth_source": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Nullable_for_TruthSource"
+            }
+          ],
+          "description": "真值来源；F1/F2 为 null，键恒在。"
+        }
+      },
+      "required": [
+        "admissible_evidence",
+        "dummy_strata",
+        "entry",
+        "forbidden_uses",
+        "id",
+        "modules",
+        "placebo_axes",
+        "precision",
+        "role",
+        "self_check",
+        "summary",
+        "title",
+        "truth_source"
+      ],
+      "type": "object"
+    },
+    "Nullable_for_String": {
+      "anyOf": [
+        {
+          "description": "没有值（键仍在）。",
+          "type": "null"
+        },
+        {
+          "description": "有值。",
+          "type": "string"
+        }
+      ],
+      "description": "「键恒在、值可为 null」的字段类型。\n\n为什么不用裸 `Option<T>`：`Option` 在 serde 里有隐式默认值，schemars 因此 不把它列进 `required`，JSON Schema 就会允许键**缺失**——那比真实产物更松。 这里用 `#[serde(untagged)]` 枚举表达「null 或 T」：枚举既不是 `Option`、也没有 serde 默认值，所以字段是 **required**，而值仍然是 `null` 或 `T`。"
+    },
+    "Nullable_for_TruthSource": {
+      "anyOf": [
+        {
+          "description": "没有值（键仍在）。",
+          "type": "null"
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/definitions/TruthSource"
+            }
+          ],
+          "description": "有值。"
+        }
+      ],
+      "description": "「键恒在、值可为 null」的字段类型。\n\n为什么不用裸 `Option<T>`：`Option` 在 serde 里有隐式默认值，schemars 因此 不把它列进 `required`，JSON Schema 就会允许键**缺失**——那比真实产物更松。 这里用 `#[serde(untagged)]` 枚举表达「null 或 T」：枚举既不是 `Option`、也没有 serde 默认值，所以字段是 **required**，而值仍然是 `null` 或 `T`。"
+    },
+    "PlaceboAxis": {
+      "additionalProperties": false,
+      "description": "一条安慰剂维度声明。\n\n维度 vocabulary 与生产端一致（`name` / `kind` / 可选 `tolerance`）： V1/V2 不得声明容差，V3 必须声明有限正容差。当前数据表里的维度都还没有 `tolerance` 键，但它是这个契约的一部分，缺了它 V3 轴无处安放。",
+      "properties": {
+        "kind": {
+          "description": "V1 结构零 / V2 零权重通路 / V3 分辨率有界。",
+          "type": "string"
+        },
+        "name": {
+          "description": "人读名称。",
+          "type": "string"
+        },
+        "tolerance": {
+          "description": "V3 允许的绝对效应容差；V1/V2 不使用。",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "name"
+      ],
+      "type": "object"
+    },
+    "SelfCheck": {
+      "additionalProperties": false,
+      "description": "条目的自检声明。",
+      "properties": {
+        "method": {
+          "description": "自检方法。",
+          "type": "string"
+        },
+        "test": {
+          "description": "跑自检的测试。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "method",
+        "test"
+      ],
+      "type": "object"
+    },
+    "TruthSource": {
+      "additionalProperties": false,
+      "description": "真值来源（F3 校准标准器必须有；F1/F2 为 null，键恒在）。",
+      "properties": {
+        "distribution": {
+          "description": "真值怎么随标本分发。",
+          "type": "string"
+        },
+        "locked_at": {
+          "description": "真值什么时候被锁死。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "distribution",
+        "locked_at"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "虚构模型注册表目录（`atlas.fictional_model_catalogue/1`）。\n\n目录是注册表的一个视图：同一批条目，加上这次筛选用了什么条件。",
+  "properties": {
+    "contract": {
+      "description": "口径文档路径。",
+      "type": "string"
+    },
+    "count": {
+      "description": "命中条目数。",
+      "format": "uint64",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "entries": {
+      "description": "命中的条目。",
+      "items": {
+        "$ref": "#/definitions/FictionalModelEntry"
+      },
+      "type": "array"
+    },
+    "filters": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/CatalogueFilters"
+        }
+      ],
+      "description": "本次筛选条件。"
+    },
+    "schema": {
+      "description": "契约 id。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "contract",
+    "count",
+    "entries",
+    "filters",
+    "schema"
+  ],
+  "title": "FictionalModelCatalogue",
+  "type": "object"
+}

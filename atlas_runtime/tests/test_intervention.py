@@ -218,7 +218,6 @@ def test_hooks_removed_in_finally_and_weights_unchanged():
 # 候选生成器随第二门 Python 表达式语言一起退役：`selfdirect.generate_candidates`
 # 按 `attention-like / mlp-like` 角色名单造表达式，`commands.probe_impact.build_candidates`
 # 按 `.attn.c_proj` 这类模块名造干预候选 —— 正是设计 §2.5 / PY-5 要取消的「靠名字识别对象」，
-# 也是 PY-4 要删掉的表达式语言。原两条测试移到
-# work/ir_python_standard_20261101/retired/tests/test_intervention_dsl_candidates.py 保留证据。
+# 也是 PY-4 要删掉的表达式语言。
 # 接替路线：IR 模型描述（external/producers/fx_graph_export.py）+ `structure` 组件的结构模式标注；
 # 「改名不影响识别」由 integration/tests/test_graph_export_producer.py 钉住。

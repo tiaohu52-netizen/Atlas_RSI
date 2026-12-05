@@ -5,13 +5,13 @@ use std::io::{self, Write};
 use std::path::Path;
 use std::sync::{
     atomic::{AtomicBool, AtomicUsize, Ordering},
-    Arc, Mutex, RwLock,
+    Arc, Mutex, OnceLock, RwLock,
 };
 use std::thread;
 use std::time::Duration;
 
 use serde::Serialize;
-use serde_json::json;
+use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 use tiny_http::{Header, Method, Request, Response, Server, StatusCode};
 
@@ -21,9 +21,18 @@ use super::{
     environment,
     live::LiveRuntime,
     local_host::{self, Host},
-    serve::tools::{self, Service},
+    serve::tools::{self, Service, ToolCall},
 };
 use crate::Fault;
+
+mod assets;
+mod gaps;
+mod handcalc;
+mod panels;
+mod project;
+
+#[cfg(test)]
+mod tests;
 
 #[derive(Default)]
 struct Control {
@@ -63,6 +72,7 @@ pub(super) fn serve(
     let authority = addr.to_string();
     let host = Host::register(&tasks.root, addr.port())?;
     let live = LiveRuntime::recorded(&tasks.root)?;
+    let panels = panels::Panels::new();
     let control = Control {
         desktop_owned,
         ..Default::default()
@@ -90,6 +100,7 @@ pub(super) fn serve(
                         &authority,
                         &host,
                         &live,
+                        &panels,
                         &control,
                         &mut service,
                     ) {
@@ -105,347 +116,8 @@ pub(super) fn serve(
     Ok(())
 }
 
-fn respond(
-    mut request: Request,
-    tasks: &Tasks,
-    workspace: &Path,
-    authority: &str,
-    host: &Host,
-    live: &LiveRuntime,
-    control: &Control,
-    service: &mut Service<'_>,
-) -> Result<(), Fault> {
-    if !request
-        .headers()
-        .iter()
-        .any(|header| header.field.equiv("Host") && header.value.as_str() == authority)
-    {
-        return send(
-            request,
-            421,
-            "text/plain; charset=utf-8",
-            "请使用 atlas agent environment 返回的本机地址".into(),
-        );
-    }
-    if request.method() == &Method::Post
-        && matches!(
-            request.url(),
-            "/api/live"
-                | "/api/tool"
-                | "/api/dynamics"
-                | "/api/dynamics/generation"
-                | "/api/narration"
-                | "/api/host/stop-if-idle"
-        )
-    {
-        let origin = request.headers().iter().find(|h| h.field.equiv("Origin"));
-        let local = match origin {
-            Some(header) => header.value.as_str() == format!("http://{authority}"),
-            None => request
-                .headers()
-                .iter()
-                .any(|h| h.field.equiv("X-Atlas-Instance") && h.value.as_str() == host.instance),
-        };
-        if !local {
-            return send(
-                request,
-                403,
-                "text/plain; charset=utf-8",
-                "仅接受当前 Atlas 工作台的请求".into(),
-            );
-        }
-        let json_type = request.headers().iter().any(|h| {
-            h.field.equiv("Content-Type")
-                && h.value
-                    .as_str()
-                    .split(';')
-                    .next()
-                    .is_some_and(|v| v.trim().eq_ignore_ascii_case("application/json"))
-        });
-        if !json_type {
-            return send(
-                request,
-                415,
-                "text/plain; charset=utf-8",
-                "请求需要 application/json".into(),
-            );
-        }
-        if request.url() == "/api/dynamics/generation" {
-            if origin.is_some() {
-                return send(
-                    request,
-                    403,
-                    "text/plain; charset=utf-8",
-                    "提交生成读数需要本机宿主凭据".into(),
-                );
-            }
-            let frames: Vec<atlas_core::dynamics::DynamicsFrame> =
-                match serde_json::from_reader(request.as_reader()) {
-                    Ok(frames) => frames,
-                    Err(err) => {
-                        return send(request, 400, "text/plain; charset=utf-8", err.to_string())
-                    }
-                };
-            if frames.len() > super::telemetry::BATCH
-                || frames.iter().any(|frame| {
-                    frame.source != "worker.generate"
-                        || frame.model.is_empty()
-                        || !frame.session.starts_with("generate-")
-                        || !matches!(frame.action.as_str(), "step" | "close")
-                        || frame.action == "step" && frame.token.is_none()
-                })
-            {
-                return send(
-                    request,
-                    400,
-                    "text/plain; charset=utf-8",
-                    "无效的生成读数".into(),
-                );
-            }
-            for mut frame in frames {
-                // Generation frames may not smuggle a narration card past the
-                // evidence gate; only /api/narration can set one.
-                frame.narration = None;
-                live.feed.push(frame);
-            }
-            return send_json(request, json(&json!({"received":true})));
-        }
-        if request.url() == "/api/narration" {
-            if origin.is_some() {
-                return send(
-                    request,
-                    403,
-                    "text/plain; charset=utf-8",
-                    "叙述提交只接受本机 Agent 凭据".into(),
-                );
-            }
-            let submission: atlas_core::dynamics::NarrationSubmission =
-                match serde_json::from_reader(request.as_reader()) {
-                    Ok(value) => value,
-                    Err(err) => {
-                        return send(request, 400, "text/plain; charset=utf-8", err.to_string())
-                    }
-                };
-            let mut card = submission.narration;
-            if let Err(errors) = card.validate() {
-                return send(
-                    request,
-                    400,
-                    "text/plain; charset=utf-8",
-                    errors.join("；"),
-                );
-            }
-            card.verified = false;
-            card.verification = None;
-            match submission.evidence.as_deref() {
-                Some(path) => {
-                    let bytes = match std::fs::read(path) {
-                        Ok(bytes) => bytes,
-                        Err(error) => {
-                            return send(
-                                request,
-                                400,
-                                "text/plain; charset=utf-8",
-                                format!("读证据 {path} 失败：{error}"),
-                            )
-                        }
-                    };
-                    let digest = format!("sha256:{}", hex::encode(Sha256::digest(&bytes)));
-                    if digest != card.evidence_digest.as_str() {
-                        return send(
-                            request,
-                            422,
-                            "text/plain; charset=utf-8",
-                            format!(
-                                "证据摘要不一致：卡片 {}，文件 {digest}",
-                                card.evidence_digest.as_str()
-                            ),
-                        );
-                    }
-                    card.verified = true;
-                    card.verification = Some(format!("sha256 matched {path}"));
-                }
-                None => {
-                    card.verification = Some("未提供证据文件；卡片保持未验证".into());
-                }
-            }
-            let verified = card.verified;
-            live.feed.push(atlas_core::dynamics::DynamicsFrame {
-                action: "narration".into(),
-                source: "agent.narration".into(),
-                session: card
-                    .conditions
-                    .get("session")
-                    .cloned()
-                    .unwrap_or_default(),
-                model: card.conditions.get("model").cloned().unwrap_or_default(),
-                narration: Some(card),
-                ..Default::default()
-            });
-            return send_json(request, json(&json!({"received": true, "verified": verified})));
-        }
-        if request.url() == "/api/dynamics" {
-            let cursor: Cursor = match serde_json::from_reader(request.as_reader()) {
-                Ok(cursor) => cursor,
-                Err(err) => {
-                    return send(request, 400, "text/plain; charset=utf-8", err.to_string())
-                }
-            };
-            if cursor.wait_ms == 0 {
-                return send_json(request, json(&live.feed.read(&cursor)));
-            }
-            // Long-poll observers must never consume the threads which run model actions.
-            const MAX_WAITERS: usize = 8;
-            let observer = Observer(Arc::clone(&control.observers));
-            if observer.0.fetch_add(1, Ordering::AcqRel) >= MAX_WAITERS {
-                return send(
-                    request,
-                    429,
-                    "text/plain; charset=utf-8",
-                    "已有多个监听器在等候新事件".into(),
-                );
-            }
-            let feed = Arc::clone(&live.feed);
-            thread::Builder::new()
-                .name("atlas-dynamics-reader".into())
-                .spawn(move || {
-                    let _observer = observer;
-                    let value = feed.read(&cursor);
-                    let _ = send_json(request, json(&value));
-                })
-                .map_err(runtime)?;
-            return Ok(());
-        }
-        if request.url() == "/api/host/stop-if-idle" {
-            if origin.is_some() {
-                return send(
-                    request,
-                    403,
-                    "text/plain; charset=utf-8",
-                    "此操作需要本机宿主凭据".into(),
-                );
-            }
-            let reason: serde_json::Value = match serde_json::from_reader(request.as_reader()) {
-                Ok(value) => value,
-                Err(err) => {
-                    return send(request, 400, "text/plain; charset=utf-8", err.to_string())
-                }
-            };
-            if reason["viewer_closed"] == true && !control.desktop_owned {
-                return send_json(request, json(&json!({"stopped":false})));
-            }
-            let stopped = if let (Some(lease), Ok(_exclusive)) = (
-                local_host::no_viewers(&tasks.root)?,
-                control.operations.try_write(),
-            ) {
-                let sessions = live.call(super::live::LiveCall::List)?;
-                let idle = sessions["sessions"].as_array().is_some_and(Vec::is_empty)
-                    && tasks.list()?.iter().all(|task| task.status() != "running");
-                if idle {
-                    *control.closing_lease.lock().map_err(runtime)? = Some(lease);
-                    control.stopping.store(true, Ordering::Release);
-                }
-                idle
-            } else {
-                false
-            };
-            return send_json(request, json(&json!({"stopped":stopped})));
-        }
-        let _operation = control.operations.read().map_err(runtime)?;
-        if control.stopping.load(Ordering::Acquire) {
-            return send(
-                request,
-                503,
-                "text/plain; charset=utf-8",
-                "宿主正在关闭".into(),
-            );
-        }
-        let result = if request.url() == "/api/live" {
-            serde_json::from_reader(request.as_reader())
-                .map_err(runtime)
-                .and_then(|call| live.call(call))
-        } else {
-            serde_json::from_reader(request.as_reader())
-                .map_err(runtime)
-                .and_then(|call| service.call_at(call, Some(live)))
-        };
-        return send_json(request, result.and_then(|value| json(&value)));
-    }
-    if request.method() != &Method::Get {
-        return send(
-            request,
-            405,
-            "text/plain; charset=utf-8",
-            "该地址不支持此请求方法".into(),
-        );
-    }
-    let (path, key) = request.url().split_once('?').unwrap_or((request.url(), ""));
-    match path {
-        "/" => send_json(
-            request,
-            json(
-                &json!({"application":"Atlas","interface":"local_api","desktop":"atlas workspace"}),
-            ),
-        ),
-        "/api/environment" => send_json(
-            request,
-            json(&environment::manifest(&tasks.root, workspace)),
-        ),
-        "/api/tools" => send_json(request, json(&tools::definitions())),
-        "/api/catalog" => {
-            let result = decode(key)
-                .and_then(|component| {
-                    let filter = (!component.is_empty()).then_some(component.as_str());
-                    service.catalog(None, filter, None)
-                })
-                .and_then(|value| json(&value));
-            send_json(request, result)
-        }
-        "/api/tasks" => {
-            let listing = tasks
-                .list()
-                .and_then(|items| json(&items.iter().map(Task::summary).collect::<Vec<_>>()));
-            send_json(request, listing)
-        }
-        "/api/task" => {
-            let item = decode(key)
-                .and_then(|id| tasks.show(&id))
-                .and_then(|task| json(&task.view()));
-            send_json(request, item)
-        }
-        _ if path.starts_with("/api/result/") => {
-            let number = path.trim_start_matches("/api/result/").parse::<u64>();
-            let file = (|| {
-                let number = number.map_err(runtime)?;
-                let task = tasks.show(&decode(key)?)?;
-                let attempt = task
-                    .steps
-                    .iter()
-                    .flat_map(|step| &step.attempts)
-                    .find(|attempt| attempt.number == number)
-                    .ok_or_else(|| Fault::Runtime(format!("找不到执行记录 #{number}")))?;
-                File::open(&attempt.artifact).map_err(runtime)
-            })();
-            match file {
-                Ok(file) => request
-                    .respond(
-                        Response::from_file(file)
-                            .with_header(header("Content-Type", "text/plain; charset=utf-8"))
-                            .with_header(header("X-Content-Type-Options", "nosniff"))
-                            .with_header(header("Cache-Control", "no-store")),
-                    )
-                    .map_err(runtime),
-                Err(error) => send(request, 404, "text/plain; charset=utf-8", error.to_string()),
-            }
-        }
-        _ => send(
-            request,
-            404,
-            "text/plain; charset=utf-8",
-            "找不到页面".into(),
-        ),
-    }
-}
+mod respond;
+use respond::respond;
 
 fn send_json(request: Request, result: Result<String, Fault>) -> Result<(), Fault> {
     match result {
@@ -493,4 +165,256 @@ fn decode(input: &str) -> Result<String, Fault> {
         }
     }
     String::from_utf8(bytes).map_err(runtime)
+}
+
+/// The value of one named query parameter. A query that carries a bare token
+/// keeps the form the panel declares for a single value (`/api/task?<id>`).
+fn query_param(key: &str, name: &str) -> Result<Option<String>, Fault> {
+    let mut bare = None;
+    for pair in key.split('&').filter(|pair| !pair.is_empty()) {
+        match pair.split_once('=') {
+            Some((field, value)) if field == name => return decode(value).map(Some),
+            Some(_) => {}
+            None => bare = Some(pair),
+        }
+    }
+    bare.map(decode).transpose()
+}
+
+/// The task a GET query names, in either the `id=<id>` or the bare `<id>` form.
+fn task_by_query(tasks: &Tasks, key: &str) -> Result<Task, Fault> {
+    tasks.show(&task_id(key)?)
+}
+
+/// The task id a GET query names, in either the id=<id> or the bare <id> form.
+fn task_id(key: &str) -> Result<String, Fault> {
+    query_param(key, "id")?
+        .map(|id| id.trim().to_string())
+        .filter(|id| !id.is_empty())
+        .ok_or_else(|| Fault::Usage("缺少任务 id：请求需要 id=<任务 id>。".into()))
+}
+
+fn task_view(tasks: &Tasks, key: &str) -> Result<String, Fault> {
+    task_by_query(tasks, key).and_then(|task| json(&task.view()))
+}
+
+/// The attempt number in /api/result/<n>.
+fn result_number(suffix: &str) -> Result<u64, Fault> {
+    let text = suffix.trim();
+    if text.is_empty() || !text.bytes().all(|byte| byte.is_ascii_digit()) {
+        return Err(Fault::Usage(
+            "缺少执行编号 n：GET /api/result/<n> 需要十进制整数 <n>。".into(),
+        ));
+    }
+    text.parse::<u64>().map_err(|_| {
+        Fault::Usage("执行编号 n 超出范围：GET /api/result/<n> 的 <n> 必须是十进制整数。".into())
+    })
+}
+
+/// The tool names `POST /api/tool` accepts, from the published definitions.
+fn tool_names() -> &'static [String] {
+    static NAMES: OnceLock<Vec<String>> = OnceLock::new();
+    NAMES.get_or_init(|| {
+        tools::definitions()
+            .into_iter()
+            .filter_map(|tool| tool["name"].as_str().map(str::to_string))
+            .collect()
+    })
+}
+
+/// The tool call a `POST /api/tool` body carries.
+///
+/// The envelope's own fields are checked here, so a rejection names the field
+/// that is missing or wrong instead of quoting the deserializer.
+fn tool_call(body: &str) -> Result<ToolCall, Fault> {
+    let value: Value = serde_json::from_str(body).map_err(|_| {
+        Fault::Usage(
+            "请求体不是合法 JSON：POST /api/tool 需要 {\"name\": <工具名>, \"arguments\": <JSON 对象>}。"
+                .into(),
+        )
+    })?;
+    let Value::Object(object) = value else {
+        return Err(Fault::Usage(
+            "请求体缺少字段 name：POST /api/tool 需要 {\"name\": <工具名>, \"arguments\": <JSON 对象>}。"
+                .into(),
+        ));
+    };
+    let name = match object.get("name") {
+        None | Some(Value::Null) => {
+            return Err(Fault::Usage(format!(
+                "请求体缺少字段 name：POST /api/tool 需要 name（工具名）。可用的工具名：{}。",
+                tool_names().join("、")
+            )))
+        }
+        Some(Value::String(name)) => name.as_str(),
+        Some(_) => return Err(Fault::Usage("字段 name 必须是字符串（工具名）。".into())),
+    };
+    if !tool_names().iter().any(|known| known == name) {
+        return Err(Fault::Usage(format!(
+            "字段 name 不是已知工具名：可用的工具名：{}。",
+            tool_names().join("、")
+        )));
+    }
+    match object.get("arguments") {
+        None | Some(Value::Object(_)) => {}
+        Some(_) => return Err(Fault::Usage("字段 arguments 必须是 JSON 对象。".into())),
+    }
+    serde_json::from_value(Value::Object(object)).map_err(|_| {
+        Fault::Usage(
+            "请求体不符合工具调用契约：POST /api/tool 需要 {\"name\": <工具名>, \"arguments\": <JSON 对象>}。"
+                .into(),
+        )
+    })
+}
+
+/// The component filter of a catalog query, in either declared form.
+fn catalog_filter(key: &str) -> Result<Option<String>, Fault> {
+    Ok(query_param(key, "component")?.filter(|value| !value.is_empty()))
+}
+
+/// The text a browser may see for an error: a named reason and a relative
+/// identifier, never a path on this machine.
+fn public_error(error: &Fault, roots: &[&Path]) -> String {
+    let mut text = error.to_string();
+    for root in roots {
+        let prefix = root.display().to_string();
+        if prefix.is_empty() {
+            continue;
+        }
+        text = text.replace(&format!("{prefix}/"), "");
+        text = text.replace(&format!("{prefix}\\"), "");
+        text = text.replace(&prefix, "");
+    }
+    text
+}
+
+/// `send_json` for GET routes: an error body never carries a local path.
+fn send_json_redacted(
+    request: Request,
+    result: Result<String, Fault>,
+    roots: &[&Path],
+) -> Result<(), Fault> {
+    match result {
+        Ok(body) => send_json(request, Ok(body)),
+        Err(error) => send(request, 400, "text/plain; charset=utf-8", public_error(&error, roots)),
+    }
+}
+
+/// The POST paths this host accepts. Nothing else may be posted.
+const POST_PATHS: [&str; 6] = [
+    "/api/live",
+    "/api/tool",
+    "/api/dynamics",
+    "/api/dynamics/generation",
+    "/api/narration",
+    "/api/host/stop-if-idle",
+];
+
+/// Whether the request's Host header is this host's own authority.
+fn host_matches(headers: &[Header], authority: &str) -> bool {
+    headers
+        .iter()
+        .any(|header| header.field.equiv("Host") && header.value.as_str() == authority)
+}
+
+/// Whether the request carries this host's local credential.
+fn local_credential(headers: &[Header], authority: &str, instance: &str) -> bool {
+    match headers.iter().find(|header| header.field.equiv("Origin")) {
+        Some(header) => header.value.as_str() == format!("http://{authority}"),
+        None => headers.iter().any(|header| {
+            header.field.equiv("X-Atlas-Instance") && header.value.as_str() == instance
+        }),
+    }
+}
+
+/// Whether the request declares a JSON body.
+fn declares_json(headers: &[Header]) -> bool {
+    headers.iter().any(|header| {
+        header.field.equiv("Content-Type")
+            && header
+                .value
+                .as_str()
+                .split(';')
+                .next()
+                .is_some_and(|value| value.trim().eq_ignore_ascii_case("application/json"))
+    })
+}
+
+/// The status this host answers with for a method it does not serve.
+fn method_gate(method: &Method) -> Option<u16> {
+    if method == &Method::Get || method == &Method::Post {
+        None
+    } else {
+        Some(405)
+    }
+}
+
+/// Whether the client asked for HTML.
+fn accepts_html(accept: Option<&str>) -> bool {
+    accept.is_some_and(|value| {
+        value.split(',').any(|part| {
+            part.split(';')
+                .next()
+                .is_some_and(|media| media.trim().eq_ignore_ascii_case("text/html"))
+        })
+    })
+}
+
+/// The Accept header of a request.
+fn accept_of(request: &Request) -> Option<String> {
+    request
+        .headers()
+        .iter()
+        .find(|header| header.field.equiv("Accept"))
+        .map(|header| header.value.as_str().to_string())
+}
+
+/// The root document for scripts. Its bytes are a stable contract.
+fn root_json() -> String {
+    json(&json!({"application":"Atlas","interface":"local_api","desktop":"atlas workspace"}))
+        .unwrap_or_default()
+}
+
+/// What a GET request maps to.
+#[derive(Debug, PartialEq)]
+enum GetRoute {
+    Root { html: bool },
+    Ui,
+    Asset(&'static str),
+    Panels,
+    Assets,
+    Gaps,
+    Handcalc,
+    Environment,
+    Tools,
+    Catalog,
+    Tasks,
+    Task,
+    Result(String),
+    NotFound,
+}
+
+/// Route one GET path.
+fn route_get(path: &str, accept: Option<&str>) -> GetRoute {
+    match path {
+        "/" => GetRoute::Root { html: accepts_html(accept) },
+        "/ui" => GetRoute::Ui,
+        "/api/panels" => GetRoute::Panels,
+        "/api/assets" => GetRoute::Assets,
+        "/api/gaps" => GetRoute::Gaps,
+        "/api/handcalc" => GetRoute::Handcalc,
+        "/api/environment" => GetRoute::Environment,
+        "/api/tools" => GetRoute::Tools,
+        "/api/catalog" => GetRoute::Catalog,
+        "/api/tasks" => GetRoute::Tasks,
+        "/api/task" => GetRoute::Task,
+        _ if path.starts_with("/api/result/") => {
+            GetRoute::Result(path.trim_start_matches("/api/result/").to_string())
+        }
+        _ if path.starts_with("/assets/") => match assets::asset_path(path) {
+            Some(asset) => GetRoute::Asset(asset.name),
+            None => GetRoute::NotFound,
+        },
+        _ => GetRoute::NotFound,
+    }
 }

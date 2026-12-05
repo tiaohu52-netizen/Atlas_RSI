@@ -15,10 +15,21 @@ the continuation validation — float measurement, exact aggregation, residual t
 
 import json
 import math
+import os
 import sys
 from collections import defaultdict
+from pathlib import Path
 
 import torch
+
+
+def _atlas_work() -> Path:
+    value = os.environ.get("ATLAS_WORK")
+    if not value:
+        raise RuntimeError("ATLAS_WORK must point at the workspace artifact directory")
+    return Path(value)
+
+WORK = _atlas_work()
 
 
 def step_distribution(model, ids):
@@ -97,7 +108,7 @@ def main():
         "semantics": "exact aggregation over truncated tree conditioned on covered mass; "
                      "residual tracked; float measurement exact-given-conditionals",
     }
-    with open("work/panopticon-20261125/mtp-surface-tinystories.json", "w", encoding="utf-8") as f:
+    with open(WORK / "panopticon-20261125" / "mtp-surface-tinystories.json", "w", encoding="utf-8") as f:
         json.dump(result, f, indent=2, ensure_ascii=False)
     print(json.dumps({k: v for k, v in result.items() if k != "top_dependence_witnesses"}, indent=2, ensure_ascii=False))
     print("witnesses:", json.dumps(top_wit, ensure_ascii=False))

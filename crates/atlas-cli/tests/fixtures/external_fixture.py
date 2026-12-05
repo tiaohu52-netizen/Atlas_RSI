@@ -13,8 +13,8 @@
 输入文件的行）与 `probe.constant`（取节点 params.value）。别的节点一律如实回
 `needs_backend`，不猜、不补 0。这与 Atlas 的纪律一致：算不了就写算不了。
 
-为什么放在 `work/` 下：它是测试夹具，不是 Atlas 的组件；`work/` 是已被
-`.gitignore` 忽略的临时区。测试会先检查它存在，缺了就明确失败，不会假装通过。
+为什么放在 `tests/fixtures/` 下：它是测试夹具，不是 Atlas 的组件；它随仓库提交，
+端到端测试用它当「另一个进程」。
 
 环境变量：
     ATLAS_FIXTURE_FORCE_LINES  覆盖行数（用于「内外不一致」的负例）

@@ -18,16 +18,35 @@ pub(super) fn explain(argv: &[String]) -> Result<(), Fault> {
     let plan = read_plan(path)?;
 
     // 谁消费了哪个端口：与闭包规则同一份数据，解释里也要能看见。
-    let mut consumers: BTreeMap<(String, String), Vec<String>> = BTreeMap::new();
+    // `NodeArg.output` 为空表示「被引用节点的唯一输出」；被引用节点不存在或有多个端口时，
+    // 这条引用落不到具体端口 —— 那是消费方未知，不是 0。
+    let mut sole_port: BTreeMap<&str, Option<&str>> = BTreeMap::new();
+    for node in &plan.nodes {
+        let only = match node.outputs.as_slice() {
+            [only] => Some(only.name.as_str()),
+            _ => None,
+        };
+        sole_port.insert(node.id.as_str(), only);
+    }
+    let mut consumers: BTreeMap<(&str, &str), Vec<&str>> = BTreeMap::new();
+    let mut unknown: BTreeSet<&str> = BTreeSet::new();
     for node in &plan.nodes {
         for arg in &node.args {
             let Some(source) = arg.node.as_deref() else {
                 continue;
             };
-            consumers
-                .entry((source.to_string(), arg.output.clone()))
-                .or_default()
-                .push(node.id.clone());
+            let port = if arg.output.trim().is_empty() {
+                match sole_port.get(source).copied().flatten() {
+                    Some(name) => name,
+                    None => {
+                        unknown.insert(source);
+                        continue;
+                    }
+                }
+            } else {
+                arg.output.as_str()
+            };
+            consumers.entry((source, port)).or_default().push(node.id.as_str());
         }
     }
     let registered = registered_primary(&plan);
@@ -38,10 +57,14 @@ pub(super) fn explain(argv: &[String]) -> Result<(), Fault> {
             .outputs
             .iter()
             .map(|port| {
-                let consumed = consumers
-                    .get(&(node.id.clone(), port.name.clone()))
-                    .cloned()
-                    .unwrap_or_default();
+                let consumed = if unknown.contains(node.id.as_str()) {
+                    Value::Null
+                } else {
+                    serde_json::json!(consumers
+                        .get(&(node.id.as_str(), port.name.as_str()))
+                        .cloned()
+                        .unwrap_or_default())
+                };
                 let is_registered = registered.contains(&format!("{}#{}", node.id, port.name))
                     || registered.contains(&node.id);
                 serde_json::json!({
@@ -125,10 +148,10 @@ pub(super) fn explain(argv: &[String]) -> Result<(), Fault> {
                 node["target"].as_str().unwrap_or("(离线派生)")
             );
             for port in node["ports"].as_array().into_iter().flatten() {
-                let consumed = port["consumed_by"]
-                    .as_array()
-                    .map(|items| items.len())
-                    .unwrap_or(0);
+                let consumed = match port["consumed_by"].as_array() {
+                    Some(items) => items.len().to_string(),
+                    None => "未知".to_string(),
+                };
                 println!(
                     "      {:<14} {:<9} 消费方 {} 登记 {}",
                     port["name"].as_str().unwrap_or(""),

@@ -91,13 +91,17 @@
     "fixtures"
    ],
    "baseline": "integration/discipline_silent_fallback_baseline.json",
-   "why": "缺失必须具名报错或记延迟状态，不得静默降级成默认值。P0-C 扩到全部非测试 crate；存量冻结于 baseline（每文件计数棘轮，只减不增），新增违例必须红；结构默认/显式协议默认逐条裁定后迁出基线。"
+   "why": "缺失必须具名报错或记延迟状态，不得静默降级成默认值。P0-C 扩到全部非测试 crate；存量冻结于 baseline（**逐文件额度**的棘轮，只减不增），新增违例必须红；结构默认/显式协议默认逐条裁定后迁出基线。台账键是逐文件的冻结额度（键指向哪个文件，额度就只覆盖那个文件）：模块树里的其它文件不共享额度，等量置换（A 文件修一处、B 文件加一处）因此必红，新文件也不白拿额度；台账键指向的文件改名/搬走时额度随模块树走，目录拆分不丢额度、额度总量不增。"
   },
   {
    "id": "formula_execution_has_single_source",
    "kind": "formula_single_source",
    "manifest": "integration/formula_single_source_manifest.json",
-   "why": "P0-B §5.1/§5.4：声明为公式执行的 operation，生产路径必须绑定公式求值器（binding_marker 引用 formula_id），且不得保留同义手写算式。manifest 逐迁移批次登记 crate/生产源/formula_ids/被删影子算式；绑定缺失、formula_id 不可解析或影子复现必须红。差分算式只允许存在于测试 oracle，不在生产源。"
+   "exclude": [
+    "tests",
+    "tests.rs"
+   ],
+   "why": "P0-B §5.1/§5.4：声明为公式执行的 operation，生产路径必须绑定公式求值器（binding_marker 引用 formula_id），且不得保留同义手写算式。manifest 逐迁移批次登记 crate/生产源模块/formula_ids/被删影子算式；绑定缺失、formula_id 不在绑定位置（求值调用实参 / formula_bindings 的值 / 被求值调用引用的常量；注释、note 字符串与映射键不算绑定）或影子复现必须红。生产源是**模块**（模块根 foo.rs ＋ 同名子目录 foo/** 的整棵源码树），目录拆分不改变判定；差分算式只允许存在于测试 oracle，不在生产源。"
   },
   {
    "id": "formula_execution_manifest_covers_migration",
@@ -115,7 +119,11 @@
     "formula_\\{name\\}_unregistered",
     "formula_\\{name\\}_not_scalar"
    ],
-   "why": "P0-B §5.2：已迁移的生产源只许经 atlas_compute 公共执行切片取值，私有 library().eval 四分支映射是重复实现，必须红（测试 oracle 不在迁移源内，不受此限）。"
+   "exclude": [
+    "tests",
+    "tests.rs"
+   ],
+   "why": "P0-B §5.2：已迁移的生产源（模块根文件＋同名子目录的整棵源码树）只许经 atlas_compute 公共执行切片取值，私有 library().eval 四分支映射是重复实现，必须红（测试 oracle 不在迁移源内，不受此限）。"
   },
   {
    "id": "capability_is_not_decided_by_config_class_name",
@@ -202,6 +210,24 @@
     "rip_combinatorial"
    ],
    "why": "拒绝行为可核对（2026-11-16，误拒率仪表声明半环）：具名 refusal code 分三类——missing_fact（输入缺声明事实，默认类）/ math_nonidentifiable（数学不可识别，显式登记）/ not_registered（可实现未实现=实现债，显式登记、棘轮只减不增）。源里发现的 *_not_registered 必须在账，账里的 code 修掉即摘牌不许留死条目。实现债率 = not_registered / 全部具名 code，由扫描结果直接可算。"
+  },
+  {
+   "id": "scientific_claims_have_lean_kernel_and_replayable_obligation",
+   "kind": "scientific_claim_binding",
+   "catalog": "atlas_runtime/formal/claims_catalog.json",
+   "provenance_keys": [
+    "map_sha256",
+    "ledger_sha256",
+    "claim_evidence_sha256",
+    "axis_definitions_sha256",
+    "universe_declaration_sha256"
+   ],
+   "site_exclude": [
+    "tests",
+    "fixtures",
+    "__pycache__"
+   ],
+   "why": "科学性主张的证据是登记在册的机器义务：每条主张绑定一个具名 Lean 声明（id 是 Python 侧身份、可含冒号，lean_declaration 是 Lean 侧名字，两者不逐字相等；映射由 atlas_runtime/formal/claim_identity.py 从登记来源派生：无外部来源时身份即声明名，公式行是 namespace 加公式名，改写条目是台账 lean_targets），要求规范名逐字一致且全宇宙单射、一条逐字等于 verify_commands 登记处命令的核验命令、以及一个真实存在于生产源里的断言位置（path::symbol）；status 由 statuses 解析并要求其 required_fields 齐全，counts 与 by_axis 逐项对账。手写散文、临时命令、指向不存在代码的引用、重复引用同一定理、漏记的计数一律按未绑定处理。"
   }
  ]
 }

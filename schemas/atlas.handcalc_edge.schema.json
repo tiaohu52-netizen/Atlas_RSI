@@ -1,0 +1,76 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "One missing edge: the next thing somebody has to produce.",
+  "properties": {
+    "accepted_schema": {
+      "description": "Schema the accepted evidence must declare.",
+      "type": "string"
+    },
+    "atlas_route": {
+      "description": "Real Atlas route, when the edge needs an authority Atlas can reach.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "blocked_by": {
+      "description": "Why the edge cannot be closed right now.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "instruction": {
+      "description": "Self-contained instruction for whoever closes the edge.",
+      "type": "string"
+    },
+    "key": {
+      "description": "Which requirement of the obligation this edge names.",
+      "type": "string"
+    },
+    "kind": {
+      "description": "One of the edge kinds.",
+      "type": "string"
+    },
+    "loop_id": {
+      "description": "Loop the edge belongs to.",
+      "type": "string"
+    },
+    "obligation_id": {
+      "description": "Obligation the edge belongs to.",
+      "type": "string"
+    },
+    "required": {
+      "description": "Whether the loop can close without this edge.",
+      "type": "boolean"
+    },
+    "schema": {
+      "description": "Schema id.",
+      "type": "string"
+    },
+    "subject_id": {
+      "description": "Subject of the obligation.",
+      "type": "string"
+    },
+    "unlock_condition": {
+      "description": "Minimal condition that unlocks the edge.",
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "accepted_schema",
+    "instruction",
+    "key",
+    "kind",
+    "loop_id",
+    "obligation_id",
+    "required",
+    "schema",
+    "subject_id"
+  ],
+  "title": "HandcalcEdge",
+  "type": "object"
+}

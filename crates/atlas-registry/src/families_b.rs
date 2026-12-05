@@ -165,10 +165,10 @@ pub(crate) static FAMILIES_B: &[Family] = &[
     },
     Family {
         name: "onlinesoftmax",
-        kinds: &atlas_onlineSoftmax::schema::SCHEMA_KINDS,
-        ids: &atlas_onlineSoftmax::schema::SCHEMA_IDS,
-        schema_of: atlas_onlineSoftmax::schema::schema_of,
-        kind_of_schema: atlas_onlineSoftmax::schema::kind_of_schema,
+        kinds: &atlas_online_softmax::schema::SCHEMA_KINDS,
+        ids: &atlas_online_softmax::schema::SCHEMA_IDS,
+        schema_of: atlas_online_softmax::schema::schema_of,
+        kind_of_schema: atlas_online_softmax::schema::kind_of_schema,
         aliases: &[],
     },
     Family {
@@ -495,6 +495,15 @@ pub(crate) static FAMILIES_B: &[Family] = &[
         kind_of_schema: atlas_training_dynamics::schema::kind_of_schema,
         aliases: &[],
     },
+    // Native training measurements.
+    Family {
+        name: "train",
+        kinds: &atlas_train::schema::SCHEMA_KINDS,
+        ids: &atlas_train::schema::SCHEMA_IDS,
+        schema_of: atlas_train::schema::schema_of,
+        kind_of_schema: atlas_train::schema::kind_of_schema,
+        aliases: &[],
+    },
     // X 系列研究裁决（X5）接入：知识定位与影响函数。
     Family {
         name: "attribution",
@@ -693,4 +702,23 @@ pub(crate) static FAMILIES_B: &[Family] = &[
         kind_of_schema: atlas_specdecode::schema::kind_of_schema,
         aliases: &[],
     },
+    // 虚构模型（标本）侧接入：注册表载荷 / 自检 / 目录 / F3 校准标准 / 仪器闸 / 仪器证书。
+    Family {
+        name: "specimens",
+        kinds: &atlas_specimens::schema::SCHEMA_KINDS,
+        ids: &atlas_specimens::schema::SCHEMA_IDS,
+        schema_of: atlas_specimens::schema::schema_of,
+        kind_of_schema: atlas_specimens::schema::kind_of_schema,
+        aliases: &[],
+    },
+    // Web 表面接入：面板声明 / 缺口行 / 缺口校验报告 / 面板快照 / 快照校验报告。
+    Family {
+        name: "web",
+        kinds: &atlas_assembly_contract::web_schema::SCHEMA_KINDS,
+        ids: &atlas_assembly_contract::web_schema::SCHEMA_IDS,
+        schema_of: atlas_assembly_contract::web_schema::schema_of,
+        kind_of_schema: atlas_assembly_contract::web_schema::kind_of_schema,
+        aliases: &[],
+    },
+
 ];

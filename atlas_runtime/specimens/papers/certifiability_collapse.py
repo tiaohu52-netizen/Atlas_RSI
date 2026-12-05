@@ -31,11 +31,20 @@ FORMAT_NEURAL_COLLAPSE = "atlas-paper-neural-collapse-v1"
 FORMAT_DPSGD = "atlas-paper-dp-sgd-v1"
 
 
+#: DEFINITION (not a fold): the spectral norm of the zero operator is zero.
+#: The zero matrix has no eigenvalue of larger magnitude, so an empty
+#: eigenvalue list means "the zero operator", not "nothing was measured".
+SPECTRAL_NORM_OF_ZERO_OPERATOR = 0.0
+
+
 # --- G5.4: Spectral Lipschitz Bounds & Affine Envelope Tightening (Bartlett 2017; Miyato 2018) ---
 
 def _spectral_norm(w: Sequence[Sequence[float]]) -> float:
     evals, _ = sym_eig_jacobi(gram(w))
-    return math.sqrt(max(0.0, max(evals, default=0.0)))
+    # DEFINITION (not a fold): see SPECTRAL_NORM_OF_ZERO_OPERATOR -- the zero
+    # operator's spectral norm is zero, so an empty eigenvalue list carries a
+    # defined value rather than an absent measurement.
+    return math.sqrt(max(0.0, max(evals, default=SPECTRAL_NORM_OF_ZERO_OPERATOR)))
 
 
 def _forward_mlp(layers: Sequence[Sequence[Sequence[float]]], x: Sequence[float], activation: str) -> List[float]:
@@ -164,6 +173,26 @@ def lipschitz_margin(request: Mapping[str, Any]) -> Dict[str, Any]:
 
     base_out = _forward_mlp(layers, x, activation)
     affine_radii = _affine_box_radius(layers, x, eps, activation)
+    if not affine_radii:
+        # The affine envelope produced no output radius, so it bounds nothing:
+        # its maximum is undefined, and no shift may be checked against a bound
+        # that does not exist.  The missing bound is named instead.
+        return {
+            "format": FORMAT_LIPSCHITZ,
+            "status": "undetermined",
+            "reason": "no_affine_box_radius_to_bound_the_shift",
+            "activation": activation,
+            "spectral_norms": spectral_norms,
+            "spectral_lipschitz_product": spectral_lip,
+            "spectral_output_bound": spectral_output_bound,
+            "affine_box_radii": [],
+            "affine_l2_bound": None,
+            "tightening_ratio_affine_over_spectral": None,
+            "empirical_max_l2_shift": None,
+            "empirical_max_linf_shift": None,
+            "nullspace_shift": None,
+            "provenance": {"source": "request"},
+        }
     affine_l2_bound = math.sqrt(sum(r * r for r in affine_radii))
 
     # Empirical adversarial corner perturbations in {-eps, +eps}^d_in (exhaustive for small d_in, sampled otherwise)
@@ -188,7 +217,10 @@ def lipschitz_margin(request: Mapping[str, Any]) -> Dict[str, Any]:
         n_out = _forward_mlp(layers, [a + b for a, b in zip(x, nd)], activation)
         null_shift = math.sqrt(sum((a - b) ** 2 for a, b in zip(n_out, base_out)))
 
-    sound = max_emp_linf <= max(affine_radii, default=0.0) + 1e-12 and max_emp_l2 <= spectral_output_bound + 1e-12
+    # The envelope is not empty (see the guard above), so its maximum is a
+    # measured bound rather than a fallback zero.
+    max_affine_radius = max(affine_radii)
+    sound = max_emp_linf <= max_affine_radius + 1e-12 and max_emp_l2 <= spectral_output_bound + 1e-12
     return {
         "format": FORMAT_LIPSCHITZ,
         "status": "ready" if sound else "rejected",
@@ -233,9 +265,16 @@ def run_g5_4_triplet() -> Dict[str, Any]:
         pos_error=max(0.0, pos_res["empirical_max_l2_shift"] - pos_res["affine_l2_bound"]),
         pos_tolerance=1e-9,
         neg_status=neg_res["status"],
-        placebo_kind="V1",
+        placebo_kind="V3",
         placebo_effect=v1_res["nullspace_shift"],
         placebo_tolerance=1e-12,
+        placebo_tolerance_source=(
+            "the perturbation is taken along the certified nullspace direction of the weight "
+            "product, so the output shift is the float64 floor (2.22e-16) of an O(1) forward pass; "
+            "the correct reading is 0.0, and a placebo whose nullspace direction were wrong (not "
+            "merely numerically near-null) would shift the output by O(eps) = 0.15 -- 1.5e11 times "
+            "this tolerance"
+        ),
         reuse_ok=(reuse_res["status"] == "ready" and reuse_res["empirical_max_l2_shift"] <= reuse_res["affine_l2_bound"] + 1e-9),
         precision_level="P1",
         details={"pos": pos_res, "neg": neg_res, "placebo_v1": v1_res, "reuse_tanh": reuse_res},
@@ -302,9 +341,14 @@ def neural_collapse(request: Mapping[str, Any]) -> Dict[str, Any]:
         norm = math.sqrt(dot(diff, diff)) or 1e-12
         centered_means.append([v / norm for v in diff])
     target_cos = -1.0 / max(k_classes - 1, 1)
+    nc2_pairs = [(i, j) for i in range(k_classes) for j in range(k_classes) if i < j]
+    if not nc2_pairs:
+        raise ValueError(
+            "NC2 ETF symmetry needs at least two classes: with a single class there is no class "
+            "pair to measure, and 'no deviation' is not a measurement"
+        )
     nc2_max_cos_err = max(
-        (abs(dot(centered_means[i], centered_means[j]) - target_cos) for i in range(k_classes) for j in range(k_classes) if i < j),
-        default=0.0,
+        abs(dot(centered_means[i], centered_means[j]) - target_cos) for i, j in nc2_pairs
     )
 
     # NC3 dual alignment between normalized classifier rows W_c and centered means mu_c - mu_G
@@ -390,9 +434,15 @@ def run_g5_5_triplet() -> Dict[str, Any]:
         pos_error=pos_res["nc2_etf_max_cosine_error"],
         pos_tolerance=0.15,
         neg_status=neg_res["status"],
-        placebo_kind="V1",
+        placebo_kind="V3",
         placebo_effect=v1_delta,
         placebo_tolerance=1e-12,
+        placebo_tolerance_source=(
+            "the three padded zero coordinates lie outside every class mean and every classifier "
+            "row, so the ETF geometry and the within/between ratio are unchanged up to float64 "
+            "rounding (floor 2.22e-16); the correct reading is 0.0, and padding that carried signal "
+            "would move the ETF error by O(0.1) -- 1e11 times this tolerance"
+        ),
         reuse_ok=(reuse_res["status"] == "ready" and reuse_res["nc4_ncc_agreement"] == 1.0),
         precision_level="P1",
         details={"pos": pos_res, "neg": neg_res, "placebo_v1_delta": v1_delta, "reuse_5class": reuse_res},
@@ -534,9 +584,14 @@ def run_g5_6_triplet() -> Dict[str, Any]:
         pos_error=max(0.0, pos_res["canary_sum_shift"] - pos_res["clip_norm"]),
         pos_tolerance=1e-9,
         neg_status=neg_unclipped["status"] if neg_zero_delta["status"] == "rejected" else "ready",
-        placebo_kind="V2",
+        placebo_kind="V3",
         placebo_effect=v2_res["canary_sum_shift"],
         placebo_tolerance=1e-12,
+        placebo_tolerance_source=(
+            "the placebo canary is scaled to zero, so it contributes nothing to the clipped sum and "
+            "the shift is the float64 floor (2.22e-16) of an O(1) sum; a canary that leaked would "
+            "shift the sum by O(1) -- 1e12 times this tolerance"
+        ),
         reuse_ok=(reuse_res["status"] == "ready" and reuse_res["tighter_than_naive"]),
         precision_level="P0",
         details={"pos": pos_res, "neg_unclipped": neg_unclipped, "neg_zero_delta": neg_zero_delta, "placebo_v2": v2_res, "reuse": reuse_res},

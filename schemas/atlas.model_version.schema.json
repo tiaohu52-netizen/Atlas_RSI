@@ -2,46 +2,58 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "definitions": {
     "AppliedEdit": {
+      "description": "Receipt of the update actually written for one edit request.",
       "properties": {
         "after": {
+          "description": "Digest of the stored tensor bytes after the edit.",
           "type": "string"
         },
         "before": {
+          "description": "Digest of the stored tensor bytes before the edit.",
           "type": "string"
         },
         "delta_frobenius": {
+          "description": "Frobenius norm of the applied update, computed from the decoded before and after values.",
           "format": "double",
           "type": "number"
         },
         "drift_tolerance": {
+          "description": "Tolerance the measured drift was compared against.",
           "format": "double",
           "type": "number"
         },
         "dtype": {
+          "description": "Storage dtype of the written tensor.",
           "type": "string"
         },
         "input_measurement": {
+          "description": "Digest of the measured input rows used for drift checks; absent when none were supplied.",
           "type": [
             "string",
             "null"
           ]
         },
         "program": {
+          "description": "Content digest of the stored edit program that produced this update.",
           "type": "string"
         },
         "projected_within_tolerance": {
+          "description": "Whether the projected update satisfied the declared drift bound before it was written.",
           "type": "boolean"
         },
         "protected_rows": {
+          "description": "Per-constraint drift measurements over the protected input rows.",
           "items": {
             "$ref": "#/definitions/MeasuredDrift"
           },
           "type": "array"
         },
         "target": {
+          "description": "Tensor key the receipt refers to.",
           "type": "string"
         },
         "within_tolerance": {
+          "description": "Whether the drift measured on the stored bytes stays within the tolerance.",
           "type": "boolean"
         }
       },
@@ -60,8 +72,10 @@
       "type": "object"
     },
     "MeasuredDrift": {
+      "description": "Measured drift of one protected constraint under one edit.",
       "properties": {
         "constraint": {
+          "description": "Constraint identity the measurement belongs to, copied from the request.",
           "type": "string"
         },
         "value": {
@@ -80,12 +94,14 @@
       "type": "object"
     },
     "ModelRef": {
+      "description": "Content-addressed pointer to one stored model manifest.",
       "properties": {
         "digest": {
           "description": "Digest of the model manifest in the task's content-addressed store.",
           "type": "string"
         },
         "schema": {
+          "description": "Contract identifier; a reference resolves only when this carries the model reference schema.",
           "type": "string"
         }
       },
@@ -159,12 +175,15 @@
       "type": "string"
     }
   },
+  "description": "Immutable manifest of one model version: backend, configuration, tensor table, and the edit that produced it.",
   "properties": {
     "backend": {
       "description": "Backend-defined architecture and execution semantics.",
       "type": "string"
     },
-    "configuration": true,
+    "configuration": {
+      "description": "Backend-defined architecture and execution configuration, stored verbatim."
+    },
     "edit": {
       "anyOf": [
         {
@@ -173,7 +192,8 @@
         {
           "type": "null"
         }
-      ]
+      ],
+      "description": "Receipt of the edit that produced this version; absent when the version was written directly."
     },
     "parent": {
       "anyOf": [
@@ -183,15 +203,18 @@
         {
           "type": "null"
         }
-      ]
+      ],
+      "description": "Reference to the version this manifest was derived from; absent at the root of a chain."
     },
     "schema": {
+      "description": "Contract identifier; every manifest this crate writes carries the model version schema.",
       "type": "string"
     },
     "tensors": {
       "additionalProperties": {
         "$ref": "#/definitions/TensorRef"
       },
+      "description": "Tensor table keyed by the backend's tensor name; each entry records shape, dtype and content digest.",
       "type": "object"
     }
   },

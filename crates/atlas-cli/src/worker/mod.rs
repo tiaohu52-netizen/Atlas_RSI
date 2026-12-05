@@ -351,6 +351,23 @@ pub(crate) fn running_atlas() -> io::Result<PathBuf> {
     std::env::current_exe()
 }
 
+/// The canonical absolute path of this binary -- what a child process must receive as
+/// ATLAS_BIN.
+///
+/// Why not /proc/<pid>/exe: that is a live-process handle. It resolves only while this
+/// process is alive and it disappears with it, so a child that kept it cannot call back
+/// afterwards. A callback path has to be a real path: absolute, canonical, and still
+/// there after this process exits.
+///
+/// running_atlas keeps the opposite semantics on purpose (a live runner may outlast a
+/// binary update); the two must not be mixed.
+pub(crate) fn atlas_callback_binary() -> io::Result<PathBuf> {
+    let exe = std::env::current_exe()?;
+    // canonicalize resolves symlinks and makes the path absolute. On Windows it also
+    // answers a verbatim path; that form still resolves and still executes.
+    Ok(std::fs::canonicalize(&exe).unwrap_or(exe))
+}
+
 /// Worker 内部的 Rust 求值回到当前 Atlas，不依赖工作目录里的 target/debug/atlas。
 pub(crate) fn configure_worker_environment(command: &mut Command) -> Result<(), Fault> {
     let cwd = std::env::current_dir().map_err(|e| Fault::Runtime(e.to_string()))?;
@@ -369,7 +386,10 @@ pub(crate) fn configure_worker_environment(command: &mut Command) -> Result<(), 
     }
     command.env("ATLAS_WORK", &work);
     command.env("ATLAS_WORKSPACE", &cwd);
-    if let Ok(exe) = running_atlas() {
+    // ATLAS_BIN is the callback path handed to child processes: it must still resolve
+    // and be executable after this process exits. /proc/<pid>/exe is a live-process
+    // handle and dies with the parent, so it cannot be the callback path.
+    if let Ok(exe) = atlas_callback_binary() {
         command.env("ATLAS_BIN", exe);
     }
     command.env("PYTHONDONTWRITEBYTECODE", "1");
@@ -489,7 +509,7 @@ pub(crate) fn pump_worker(child: std::process::Child, request: &str) -> Result<P
     pump_worker_to(child, request, io::stdout().lock(), None)
 }
 
-fn pump_worker_to(
+pub(crate) fn pump_worker_to(
     mut child: std::process::Child,
     request: &str,
     mut output: impl Write,

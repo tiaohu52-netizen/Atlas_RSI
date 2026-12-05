@@ -7,13 +7,17 @@ license.workspace = true
 description = "Atlas 组件目录、操作路由与确定性组合计算；不含模型执行权限"
 
 [features]
-default = ["math_methods", "process", "semantic", "core_components", "ledger_components", "prescribe_components", "session_components", "envelope_components", "structure_components", "normalize_components", "weights_components", "experiment_components", "task_components", "witness_components", "inquiry_components", "capability_components", "uncertainty_components", "provenance_components", "aux_components", "jseries_components", "spectral_components", "numeric_components", "lowrank_components", "normdyn_components", "learning_components", "optimizer_components", "attention_components", "cost_components", "equivalence_components", "moe_components", "localrad_components", "extrap_components", "uq_components", "eig_components", "randnla_components", "mixprec_components", "adcost_components", "iterconv_components", "matconc_components", "csrec_components", "sparsefill_components", "mmcomplex_components", "tensorrank_components", "lpcomplex_components", "matfun_components", "mg_components", "nystrom_components", "lll_components", "verified_components", "odestab_components", "pdestab_components", "quad_components", "qmc_components", "fmm_components", "fem_components", "covshrink_components", "mixing_components", "fft_components", "sde_components", "invreg_components", "approxratio_components", "streaming_components", "parallel_components", "cacheio_components", "oracle_components", "amortized_components", "online_components", "netflow_components", "rwalk_components", "appcount_components", "typesys_components", "progver_components", "modelcheck_components", "optlegit_components", "rewrite_components", "bisim_components", "symexec_components", "ssa_components", "allocator_components", "format_components", "repro_components", "race_components", "synth_components", "difftest_components", "analysis_components", "circuit_components", "ssm_components", "posenc_components", "onlinesoftmax_components", "init_components", "lipschitz_components", "depthsep_components", "rff_components", "sparseatt_components", "distill_components", "qtrain_components", "ntk_components", "actsparsity_components", "jacspec_components", "regret_components", "rlsample_components", "bayes_components", "stationary_components", "dp_components", "causal_components", "game_components", "query_components", "csbound_components", "tensorid_components", "gnn_components", "mi_components", "labelnoise_components", "causal_effect_components", "context_task_components", "predictive_uncertainty_components", "training_dynamics_components", "attribution_components", "alignment_state_components", "layerwise_prediction_components", "sparse_features_components", "input_attribution_components", "aderr_components", "krylov_components", "fftcount_components", "sketch_components", "order_components", "spectrum_components", "revision_components", "sufficiency_components", "errorbudget_components", "behavior_contract_components", "access_level_components", "proposition_components", "composition_components", "specdecode_components", "foundry_components"]
+default = ["math_methods", "process", "semantic", "core_components", "ledger_components", "prescribe_components", "session_components", "envelope_components", "structure_components", "normalize_components", "weights_components", "experiment_components", "task_components", "witness_components", "inquiry_components", "capability_components", "uncertainty_components", "provenance_components", "aux_components", "jseries_components", "spectral_components", "numeric_components", "lowrank_components", "normdyn_components", "learning_components", "optimizer_components", "attention_components", "cost_components", "equivalence_components", "moe_components", "localrad_components", "extrap_components", "uq_components", "eig_components", "randnla_components", "mixprec_components", "adcost_components", "iterconv_components", "matconc_components", "csrec_components", "sparsefill_components", "mmcomplex_components", "tensorrank_components", "lpcomplex_components", "matfun_components", "mg_components", "nystrom_components", "lll_components", "verified_components", "odestab_components", "pdestab_components", "quad_components", "qmc_components", "fmm_components", "fem_components", "covshrink_components", "mixing_components", "fft_components", "sde_components", "invreg_components", "approxratio_components", "streaming_components", "parallel_components", "cacheio_components", "oracle_components", "amortized_components", "online_components", "netflow_components", "rwalk_components", "appcount_components", "typesys_components", "progver_components", "modelcheck_components", "optlegit_components", "rewrite_components", "bisim_components", "symexec_components", "ssa_components", "allocator_components", "format_components", "repro_components", "race_components", "synth_components", "difftest_components", "analysis_components", "circuit_components", "ssm_components", "posenc_components", "onlinesoftmax_components", "init_components", "lipschitz_components", "depthsep_components", "rff_components", "sparseatt_components", "distill_components", "qtrain_components", "ntk_components", "actsparsity_components", "jacspec_components", "regret_components", "rlsample_components", "bayes_components", "stationary_components", "dp_components", "causal_components", "game_components", "query_components", "csbound_components", "tensorid_components", "gnn_components", "mi_components", "labelnoise_components", "causal_effect_components", "context_task_components", "predictive_uncertainty_components", "training_dynamics_components", "attribution_components", "alignment_state_components", "layerwise_prediction_components", "sparse_features_components", "input_attribution_components", "aderr_components", "krylov_components", "fftcount_components", "sketch_components", "order_components", "spectrum_components", "revision_components", "sufficiency_components", "errorbudget_components", "behavior_contract_components", "access_level_components", "proposition_components", "composition_components", "specdecode_components", "foundry_components", "train_components", "handcalc_components", "web_components"]
 core_components = ["dep:atlas-compute", "dep:atlas-space", "dep:atlas-explore", "dep:atlas-selfmeasure", "dep:atlas-recursion", "dep:atlas-flow", "dep:atlas-tokens", "dep:atlas-backend", "dep:atlas-check"]
 ledger_components = ["dep:atlas-ledger", "dep:atlas-role"]
 prescribe_components = ["dep:atlas-prescribe"]
 process = ["dep:atlas-process"]
 semantic = ["dep:atlas-semantic"]
 session_components = ["dep:atlas-session"]
+# 手算 loop 通道（atlas-handcalc）：可推进、可重开、可独立复算。
+handcalc_components = ["dep:atlas-handcalc"]
+# Web 组件（W7）：面板声明与诚实校验，无新增依赖。
+web_components = []
 # 证据范围、更新有效性、可执行见证与方法敏感性。
 envelope_components = ["dep:atlas-envelope"]
 # IR 模型描述 + 开放结构模式 → 对象与角色标注（设计 §2.5 / §4 pattern）。
@@ -156,7 +160,7 @@ lipschitz_components = ["dep:atlas-lipschitz", "attention_components"]
 init_components = ["dep:atlas-init", "normdyn_components"]
 # K 系列研究裁决（K72）接入：在线 softmax 的舍入误差累积界，纯算术、不读 payload。
 # 裁决是「边」：operation 落在既有 attention 组件内，不新增组件。
-onlinesoftmax_components = ["dep:atlas-onlineSoftmax", "attention_components"]
+onlinesoftmax_components = ["dep:atlas-online-softmax", "attention_components"]
 # K 系列研究裁决（K70）接入：位置编码的代数结构与等价类，纯算术、不读 payload。
 # 裁决是「schema」：operation 落在既有 attention 组件内，不新增组件。
 posenc_components = ["dep:atlas-posenc", "attention_components"]
@@ -326,6 +330,7 @@ context_task_components = ["dep:atlas-context-task"]
 predictive_uncertainty_components = ["dep:atlas-predictive-uncertainty"]
 # X 系列研究裁决接入（X4）：已测训练轨迹的只读动力学反映，纯算术、不训练、不加载模型。
 training_dynamics_components = ["dep:atlas-training-dynamics"]
+train_components = ["dep:atlas-train"]
 # X 系列研究裁决接入（X5）：知识定位与影响函数，纯算术、不训练、不加载模型。
 attribution_components = ["dep:atlas-attribution"]
 # X 系列研究裁决接入（X7）：安全 / 对齐内态测量，纯算术、不加载模型、只测不判。
@@ -373,6 +378,8 @@ atlas-registry = { path = "../atlas-registry" }
 atlas-store = { path = "../atlas-store" }
 atlas-process = { path = "../atlas-process", optional = true }
 atlas-session = { path = "../atlas-session", optional = true }
+# 手算 loop 通道组件（handcalc.open|next|step|revalidate|close|narrow|check|show）。
+atlas-handcalc = { path = "../atlas-handcalc", optional = true }
 atlas-semantic = { path = "../atlas-semantic", optional = true }
 atlas-compute = { path = "../atlas-compute", optional = true }
 atlas-space = { path = "../atlas-space", optional = true }
@@ -437,7 +444,7 @@ atlas-rff = { path = "../atlas-rff", optional = true }
 atlas-depthsep = { path = "../atlas-depthsep", optional = true }
 atlas-lipschitz = { path = "../atlas-lipschitz", optional = true }
 atlas-init = { path = "../atlas-init", optional = true }
-atlas-onlineSoftmax = { path = "../atlas-onlineSoftmax", optional = true }
+atlas-online-softmax = { path = "../atlas-online-softmax", optional = true }
 atlas-posenc = { path = "../atlas-posenc", optional = true }
 atlas-ssm = { path = "../atlas-ssm", optional = true }
 atlas-circuit = { path = "../atlas-circuit", optional = true }
@@ -498,6 +505,7 @@ atlas-causal-effect = { path = "../atlas-causal-effect", optional = true }
 atlas-context-task = { path = "../atlas-context-task", optional = true }
 atlas-predictive-uncertainty = { path = "../atlas-predictive-uncertainty", optional = true }
 atlas-training-dynamics = { path = "../atlas-training-dynamics", optional = true }
+atlas-train = { path = "../atlas-train", optional = true }
 atlas-attribution = { path = "../atlas-attribution", optional = true }
 atlas-representation-geometry = { path = "../atlas-representation-geometry", optional = true }
 atlas-alignment-state = { path = "../atlas-alignment-state", optional = true }

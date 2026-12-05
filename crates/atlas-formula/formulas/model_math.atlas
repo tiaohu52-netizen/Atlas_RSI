@@ -9,8 +9,12 @@
 
 // 离散分布的香农熵（自然对数）。p = 概率向量（无量纲，由类型保证）；
 // floor = 显式 clamp 下限（口径参数），防止 log(0)。
+//
+// 熵是求和量的相反数：写成 `0.0 - Σ` 而不是一元负号 `-Σ`。非零处两种写法逐位相同，
+// 但 IEEE 754 里 `0.0 - 0.0 = +0.0`，一元负号把零分布写成 `-0.0`。H = 0 的读数因此
+// 只有一个字节形态 `+0.0`（熵非负），按位比较与 JSON 序列化都不带符号位。
 formula entropy(p: scalar[vocab], floor: scalar) -> scalar =
-  -sum(p .* log(clamp(p, floor, 1.0)), vocab)
+  0.0 - sum(p .* log(clamp(p, floor, 1.0)), vocab)
 
 // 从 logits 出发的注意力熵：先 softmax 再按 log_softmax 取对数概率，
 // 数值诚实（log-sum-exp 写法），不引入未声明的 epsilon。
@@ -21,7 +25,8 @@ formula entropy(p: scalar[vocab], floor: scalar) -> scalar =
 // 声明层（`atlas.declaration` 的 observable.unit）与真实产物用的也是这组名字。
 // 以前这里只能写 `scalar`，两套单位各说各话、也没有规则比对，比较时就停在 `undetermined`。
 formula softmax_entropy(logits: scalar[vocab]) -> nat =
-  -sum(softmax(logits, vocab) .* log_softmax(logits, vocab), vocab)
+  0.0 - sum(softmax(logits, vocab) .* log_softmax(logits, vocab), vocab)
+// 零值按 0.0 - Σ 归一（与 entropy 同一条合同）：H = 0 的读数只有 +0.0。
 
 // 逐位置负对数似然（perplexity 的基元）：沿 vocab 轴做 log_softmax，
 // 再用 index 单位的 target 在 vocab 轴上 gather。返回逐位置向量（pos 轴保留）。
@@ -120,7 +125,8 @@ formula rms<u>(x: u[pos, feat]) -> u = sqrt(mean(x .* x))
 /// 输出分布的熵（按行 |x| 归一后的香农熵，再对行取均值）。
 /// 归一化、`sum` 归约与 clamp 下限都在式子里，不再是 Python 里的隐藏口径。
 formula output_entropy<u>(x: u[pos, feat], floor: scalar) -> nat =
-  mean(-sum(abs(x) / sum(abs(x), feat) .* log(clamp(abs(x) / sum(abs(x), feat), floor, 1.0)), feat), pos)
+  0.0 - mean(sum(abs(x) / sum(abs(x), feat) .* log(clamp(abs(x) / sum(abs(x), feat), floor, 1.0)), feat), pos)
+/// 整条读数按 0.0 - Σ 归一：H = 0 给 +0.0。
 
 /// 坐标能量有效份数（历史名 `effective_rank`，它从来不是矩阵的奇异值有效秩）：
 /// 每行 `|x|²` 归一后的 exp(H(p))（H 用 `sum`，不是 `mean`——熵是求和量），再对行取均值。
@@ -172,7 +178,8 @@ formula mean_over_axes<u>(c: u[row, col]) -> u = mean(mean(c, col), row)
 /// 逐位置熵的均值（从 logits）：`softmax_entropy` 的两步沿 `vocab` 展开，再按 `pos` 归约。
 /// 这就是原来要 map-over-axis 才写得出的那条量 —— 展开后只需要具名轴的 `sum` 与 `mean`。
 formula softmax_entropy_mean(x: scalar[pos, vocab]) -> nat =
-  mean(-sum(softmax(x, vocab) .* log_softmax(x, vocab), vocab), pos)
+  0.0 - mean(sum(softmax(x, vocab) .* log_softmax(x, vocab), vocab), pos)
+/// 整条读数按 0.0 - Σ 归一：H = 0 给 +0.0。
 
 /// 多头注意力的头均值分布：把 [query, key, head] 沿 `head` 归约回 [query, key]。
 /// 归约后仍是**分布载荷**（不是标量），所以单位随载荷泛化、形状在签名里写明。
@@ -187,8 +194,9 @@ formula head_mean<u>(a: u[query, key, head]) -> u[query, key] = mean(a, head)
 /// 缺的是轴名 alpha-renaming / 轴泛型（阶段 5）；在那之前，这条量的写法就是把它就地展开，
 /// 数学与 `attn` 逐字相同（同一个 `contract` / `softmax` 数据）。
 formula attn_entropy_mean(q: scalar[query, head_dim], k: scalar[key, head_dim], scale: scalar) -> nat =
-  mean(-sum(softmax(contract(q, k, head_dim) * scale, key)
-            .* log_softmax(contract(q, k, head_dim) * scale, key), key), query)
+  0.0 - mean(sum(softmax(contract(q, k, head_dim) * scale, key)
+                 .* log_softmax(contract(q, k, head_dim) * scale, key), key), query)
+/// 整条读数按 0.0 - Σ 归一：H = 0 给 +0.0。
 
 // —— 按值分组与距离加权：又一批「以为要新语言」的缺口实测是式子没写对 ——
 //
@@ -302,7 +310,9 @@ formula population_std(x: scalar[,]) -> scalar = sqrt(mean(var_axis0(x, 0)))
 /// 逐位置的分布熵（`[pos, vocab]` 的 logits ⇒ 每个位置一条），**自然对数**（nats）。
 /// 与 `softmax_entropy` 同一条式子，只是保留 pos 轴不折成标量。
 formula softmax_entropy_rows(logits: scalar[pos, vocab]) -> scalar[pos] =
-  -sum(softmax(logits, vocab) .* log_softmax(logits, vocab), vocab)
+  let s = sum(softmax(logits, vocab) .* log_softmax(logits, vocab), vocab) in
+  0.0 * s - s
+/// 逐元素零值按同一条合同归一（+0.0）：- / + 不做标量广播，同形的零由 0.0 * s 给出。
 
 /// 把一组以 nats 计的熵换算成以 `base` 为底（`base = 2` ⇒ bit）。
 /// 换算因子是**声明进来的口径**（PY-6），不是实现里的 `math.log(2)`。
@@ -347,3 +357,11 @@ formula effective_rank<u>(x: u[a, b], floor: scalar) -> count =
   let s = svdvals(x) in
   let p = s / sum(s) in
   exp(-sum(p .* log(clamp(p, floor, 1.0))))
+
+/// 归一奇异谱的香农熵（nat），`effective_rank` 的内层读数：同一份 `svdvals` →
+/// `p = s / sum(s)` → `-Σ p·log(clamp(p, floor, 1))`，外层只差 `exp`。因此两条登记行在同一
+/// `(x, floor)` 上给出 `effective_rank == exp(matrix_entropy)`（逐位），不再是「同一个量、两份算术」。
+formula matrix_entropy<u>(x: u[a, b], floor: scalar) -> nat =
+  let s = svdvals(x) in
+  let p = s / sum(s) in
+  0.0 - sum(p .* log(clamp(p, floor, 1.0)))

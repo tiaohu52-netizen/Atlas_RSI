@@ -2,7 +2,7 @@
 
 use serde_json::Value;
 
-use crate::bundle::BundleMeta;
+use crate::bundle::{BundleMeta, BundleSidecar};
 use crate::manifest::ModelManifest;
 use crate::normalized::{NormalizedDefinitions, NormalizeRequest};
 use crate::protocol::ProtocolMessage;
@@ -23,6 +23,14 @@ pub const SCHEMA_SNAPSHOT: &str = "atlas.snapshot/2";
 /// 场景规格的格式版本。场景格式这次没变，与 Python 侧 `atlas.scene/1` 一致。
 pub const SCHEMA_SCENE: &str = "atlas.scene/1";
 
+/// 落盘 sidecar 的格式版本。
+///
+/// 为什么要单独一个版本号：wire 上的 bundle（`atlas.bundle/2`）把值**内联**成
+/// base64，而落盘的 sidecar 只记 `value.digest`（值单独存成 blob，PROTOCOL §2）。
+/// 形状不同就必须各有一个契约 id —— 否则会出现「盖着 bundle/2 的名却写 sidecar 的形状」，
+/// 闸门按 bundle/2 校验必然判死，而产物本身是好的。
+pub const SCHEMA_BUNDLE_SIDECAR: &str = "atlas.bundle_sidecar/1";
+
 /// 协议自身的版本（PROTOCOL §5：PROTOCOL.md 的版本 = SCHEMA_PROTOCOL）。
 pub const SCHEMA_PROTOCOL: &str = "atlas.protocol/1";
 
@@ -35,8 +43,9 @@ pub use crate::manifest::SCHEMA_MODEL_MANIFEST;
 ///
 /// 这只是**全量注册表**的一个分片；`atlas-registry` 把它们与训练侧、
 /// 自测量、账本、模型空间的 kind 合并成唯一入口。
-pub const SCHEMA_KINDS: [&str; 10] = [
+pub const SCHEMA_KINDS: [&str; 11] = [
     "bundle",
+    "bundle_sidecar",
     "snapshot",
     "scene",
     "protocol",
@@ -49,8 +58,9 @@ pub const SCHEMA_KINDS: [&str; 10] = [
 ];
 
 /// kind ↔ schema id 对照表；与 [`SCHEMA_KINDS`] 同序。
-pub const SCHEMA_IDS: [(&str, &str); 10] = [
+pub const SCHEMA_IDS: [(&str, &str); 11] = [
     ("bundle", SCHEMA_BUNDLE),
+    ("bundle_sidecar", SCHEMA_BUNDLE_SIDECAR),
     ("snapshot", SCHEMA_SNAPSHOT),
     ("scene", SCHEMA_SCENE),
     ("protocol", SCHEMA_PROTOCOL),
@@ -105,6 +115,7 @@ pub enum SchemaError {
 pub fn try_schema_of(kind: &str) -> Result<Value, SchemaError> {
     let root = match kind {
         "bundle" => schemars::schema_for!(BundleMeta),
+        "bundle_sidecar" => schemars::schema_for!(BundleSidecar),
         "snapshot" => schemars::schema_for!(SnapshotManifest),
         "scene" => schemars::schema_for!(SceneSpec),
         "protocol" => schemars::schema_for!(ProtocolMessage),

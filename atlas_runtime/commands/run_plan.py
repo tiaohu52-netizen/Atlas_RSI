@@ -8,14 +8,14 @@
   2. manifest ⇒ **声明 v3**（内部通路 + 可观测量；``decl_v3.to_v3``）
   3. 声明 v3 ⇒ **观测计划**（``atlas selfmeasure plan``；纯函数、可复算）
   4. 计划 ⇒ **通用执行器**（``measure.run_plan``：按 computes 取量）
-  5. 每个量一个 bundle（带口径：估计器 / 行集 / n / 聚合 / scope）
+  5. 每条读数一个 bundle（带口径：估计器 / 行集 / n / 聚合 / scope）
 
 **探针代码不随模型变**：这一整条里没有一个家族专属的探针文件。
 新家族进来只要能被 declare() 出角色表，就能出数。
 
 **本模块不是第二进程入口**（设计 §3.2 PY-8：Python 只有一个进程入口 = worker，由 ``atlas`` 调起）：
 不解析 argv、没有 argparse。
-这是**执行类**命令的函数形态（typed 入参 + 可调用函数）：命令行表面属于唯一的 ``atlas`` 二进制，落地形态是 worker op（``atlas`` ⇒ ``python/atlas_worker.py``）；待迁 op 清单见 ``work/ir_python_standard_20261101/retired/MANIFEST.md``。
+这是**执行类**命令的函数形态（typed 入参 + 可调用函数）：命令行表面属于唯一的 ``atlas`` 二进制，落地形态是 worker op（``atlas`` ⇒ ``python/atlas_worker.py``）。
 调用形态：``main(RunPlanArgs(...)) -> int``（int 是退出码语义：0 成功 / 非 0 明确失败）。
 """
 from __future__ import annotations
@@ -46,6 +46,13 @@ from ..device import resolve_device
 SCRIPT = "atlas_runtime/commands/run_plan.py"
 
 
+def _reading_unit(name: str) -> Optional[str]:
+    """读数名 ⇒ 单位标签（与 python/worker_op_measure.py 的 reading_unit 同一组标签：
+    logits / activations 是数本身，target 是词表下标）。查不到 = 没有声明，不猜。"""
+    units = {"logits": "scalar", "activations": "scalar", "target": "index"}
+    return units.get(str(name))
+
+
 # --------------------------------------------------------------------- 载模型
 def load_model(spec: str, device=None):
     """载模型：**spec 归谁由注册表判定**，装载方式由认领它的适配器说（这里不认前缀）。
@@ -71,10 +78,14 @@ def load_model(spec: str, device=None):
 
 
 # --------------------------------------------------------------------- 出计划
-def make_plan(declaration: Dict[str, Any]) -> Dict[str, Any]:
-    """调 Rust 的 ``atlas selfmeasure plan`` 出观测计划（Rust 是这条链的单一作者）。"""
-    proc = subprocess.run([_paths.native_executable(), "selfmeasure", "plan"],
-                          input=json.dumps(declaration), capture_output=True, encoding="utf8", check=False)
+def make_plan(declaration_path: str) -> Dict[str, Any]:
+    """调 Rust 的 atlas selfmeasure plan 出观测计划（Rust 是这条链的单一作者）。
+
+    声明以**文件**交给 --declaration（selfmeasure plan 的入参是文件路径）。
+    """
+    proc = subprocess.run([_paths.native_executable(), "selfmeasure", "plan",
+                           "--declaration", declaration_path],
+                          capture_output=True, encoding="utf8", check=False)
     if proc.returncode != 0:
         raise RuntimeError("atlas selfmeasure plan 失败：%s" % proc.stderr[:400])
     return json.loads(proc.stdout)
@@ -135,7 +146,7 @@ def main(a: RunPlanArgs) -> int:
     print("[decl] %s" % json.dumps(decl_v3.summarize(declaration), ensure_ascii=False), flush=True)
 
     # ---- 2) 声明 → 观测计划（Rust）----
-    plan = make_plan(declaration)
+    plan = make_plan(os.path.join(a.out, "declaration_v3.json"))
     with open(os.path.join(a.out, "plan.json"), "w", encoding="utf-8") as fh:
         json.dump(plan, fh, ensure_ascii=False, indent=1)
     print("[plan] %d 项（可执行 %d）" % (plan["n_items"], plan["n_ready"]), flush=True)
@@ -171,56 +182,79 @@ def main(a: RunPlanArgs) -> int:
     prov = Provenance(artifact=a.out, script=SCRIPT,
                       model_hash=manifest.get("weight_hash", ""), snapshot_id="plan")
 
-    unit_by_qty = {o.get("quantity"): o.get("unit", "scalar")
-                    for o in declaration.get("observables") or []}
     estimator_by_qty = {o.get("quantity"): o.get("estimator", "")
                         for o in declaration.get("observables") or []}
-    # 逐量取 L2 定义的**内容摘要**（设计 §2.3）：登记表指名了库里公式的量才盖章。
-    # 摘要来自 `atlas formula list --json`（`measure.estimator_digest`），Python 不算哈希；
-    # 指不到定义的量就留成 name_only —— 补一个摘要等于把「没说清」写成「说清了」。
-    digest_by_qty: Dict[str, str] = {}
-    for obs in declaration.get("observables") or []:
-        computes = str(obs.get("computes") or "")
-        if computes and (measure.REGISTRY.describe(computes).get("formula") or ""):
-            digest_by_qty[str(obs.get("quantity"))] = measure.estimator_digest(computes)
     role_of = {p.get("id"): p.get("role", "?")
                for p in declaration.get("pathways") or []}
 
-    def _layer_index(pid: str) -> int:
-        """从通路 id 里读层号（读不到就排最后）。"""
-        parts = str(pid).split(".")
-        for i, part in enumerate(parts):
-            if part == "layers" and i + 1 < len(parts):
-                try:
-                    return int(parts[i + 1])
-                except ValueError:
-                    return 1 << 30
-        return 1 << 30
-
+    # 每条读数**原样出 bundle**：measure.run_plan 交的是
+    # {quantity: {pathway: {"readings": {名: 数组}}}}。把读数名或行混成一个均值
+    # 就是把 L2 折叠回 Python（PY-1），也正是这里以前 float(v) 想干的事。
     for qty, per_path in sorted(values.items()):
-        # 同一个量在不同角色上是不同的量 ⇒ 分角色开 bundle（不混在一起平均）
-        by_role: Dict[str, List[Any]] = {}
-        for pid, vals in per_path.items():
-            arr = np.asarray([float(v) for v in vals], dtype=np.float64)
-            if arr.size == 0 or bool(np.all(np.isnan(arr))):
-                continue
-            by_role.setdefault(role_of.get(pid, "?"), []).append((pid, float(np.nanmean(arr))))
-        for role, rows in sorted(by_role.items()):
-            rows.sort(key=lambda kv: (_layer_index(kv[0]), kv[0]))
-            labels = [pid for pid, _ in rows]
-            arr = np.asarray([v for _, v in rows], dtype=np.float64)
-            c = Caliber(estimator=estimator_by_qty.get(qty) or cal.estimator,
-                        rowset=cal.rowset, n=cal.n, aggregation=cal.aggregation,
-                        scope=cal.scope, extra=dict(cal.extra))
-            digest = digest_by_qty.get(qty)
-            if digest:
-                c = c.with_estimator_digest(digest)
-            snap.put(Bundle(key="measure.%s@%s" % (qty, role), value=arr,
-                            kind="vector", unit=unit_by_qty.get(qty, "scalar"),
-                            axes={"module": Axis("module", labels)},
-                            caliber=c, provenance=prov,
-                            meta={"meaning": "声明 v3 自报的量：%s（角色 %s，逐通路）" % (qty, role),
-                                  "primary_axis": "module", "n_rows": cal.n}))
+        for pid, readings_per_row in sorted(per_path.items()):
+            role = role_of.get(pid, "?")
+            n_rows = len(readings_per_row)
+            for row_index, result in enumerate(readings_per_row):
+                if not isinstance(result, dict):
+                    missing.append({"quantity": qty, "path": pid,
+                                    "reason": "读数结果不是 dict（实际是 %s）"
+                                              % type(result).__name__})
+                    continue
+                readings = result.get("readings")
+                if not isinstance(readings, dict) or not readings:
+                    missing.append({"quantity": qty, "path": pid,
+                                    "reason": "读数结果没有 readings（实际是 %s）"
+                                              % type(readings).__name__})
+                    continue
+                row_suffix = "" if n_rows == 1 else "@r%d" % row_index
+                for name, raw in sorted(readings.items()):
+                    arr = np.asarray(raw)
+                    if arr.size == 0:
+                        missing.append({"quantity": qty, "path": pid,
+                                        "reason": "读数 %s 是空数组" % name})
+                        continue
+                    unit = _reading_unit(name)
+                    if unit is None:
+                        missing.append({"quantity": qty, "path": pid,
+                                        "reason": "读数 %s 没有声明的单位标签" % name})
+                        continue
+                    axes: Dict[str, Axis] = {}
+                    if arr.ndim == 0:
+                        kind = "scalar"
+                    elif arr.ndim == 1:
+                        kind = "vector"
+                        axes["position"] = Axis("position",
+                                                list(range(int(arr.shape[0]))))
+                    elif arr.ndim == 2:
+                        kind = "matrix"
+                        axes["position"] = Axis("position",
+                                                list(range(int(arr.shape[0]))))
+                        axes["feature"] = Axis("feature",
+                                               list(range(int(arr.shape[-1]))))
+                    else:
+                        missing.append({"quantity": qty, "path": pid,
+                                        "reason": "读数 %s 的维度是 %d，没有可声明的轴"
+                                                  % (name, int(arr.ndim))})
+                        continue
+                    c = Caliber(estimator=estimator_by_qty.get(qty) or cal.estimator,
+                                rowset=cal.rowset,
+                                n=int(arr.shape[0]) if arr.ndim else 1,
+                                aggregation="none", scope=cal.scope,
+                                extra=dict(cal.extra, pathway=pid, reading=name,
+                                           row_index=row_index, level="l1",
+                                           source_dtype=str(arr.dtype)))
+                    snap.put(Bundle(
+                        key="measure.%s.%s@%s%s" % (qty, name, pid, row_suffix),
+                        value=arr, kind=kind, unit=unit, axes=axes, caliber=c,
+                        provenance=prov,
+                        meta={"meaning": "通路 %s 的 L1 读数 %s（角色 %s，第 %d 行）"
+                                         % (pid, name, role, row_index),
+                              "primary_axis": "position" if arr.ndim else "",
+                              "pathway": pid, "role": role, "reading": name,
+                              "row_index": row_index, "n_rows": n_rows,
+                              "ir_formula": str(result.get("ir_formula") or ""),
+                              "ir_inputs": str(result.get("ir_inputs") or ""),
+                              "needs_formula": str(result.get("needs_formula") or "")}))
     with open(os.path.join(a.out, "missing.json"), "w", encoding="utf-8") as fh:
         json.dump(missing, fh, ensure_ascii=False, indent=1)
     with open(os.path.join(a.out, "run_meta.json"), "w", encoding="utf-8") as fh:
@@ -234,7 +268,9 @@ def main(a: RunPlanArgs) -> int:
     snap.save()
     print("[done] %d 个 bundle，用时 %.1fs" % (len(snap.bundles), time.time() - t0), flush=True)
     for k in sorted(snap.bundles):
-        print("  %-44s %s" % (k, snap.bundles[k].value), flush=True)
+        b = snap.bundles[k]
+        print("  %-56s %-7s %s %s"
+              % (k, b.kind, list(np.asarray(b.value).shape), b.unit), flush=True)
     if missing:
         print("[missing] %d 项（取不到就说取不到）" % len(missing), flush=True)
         for m in missing[:8]:

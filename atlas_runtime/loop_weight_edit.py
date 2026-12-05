@@ -7,6 +7,7 @@ import math
 
 import torch
 
+from .adapters import registry
 from .contract.generated import schema_id
 from .cooperative_catalog import components, direction
 from .cooperative_lineage import digest
@@ -498,7 +499,7 @@ def resident(worker, req, raw):
     require_dedicated_worker(worker, raw)
     spec = text(raw["model"], "model")
     tok = AutoTokenizer.from_pretrained(
-        spec.removeprefix("hf:"), local_files_only=True, trust_remote_code=True
+        registry.declared_location("hf", spec), local_files_only=True, trust_remote_code=True
     )
     rows = contexts(raw, tok)
     with resident_model(worker, req, raw, rows[0]["ids"]) as live:

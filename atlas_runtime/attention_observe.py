@@ -20,6 +20,14 @@ _FRAME_FIELDS = {"input_ids", "args", "kwargs"}
 _UNSET = object()
 
 
+class AttentionContractViolation(ValueError):
+    """这次调用的操作数/参数不满足**可观察契约**（undetermined），不是能力缺失。
+
+    与 ``NotImplementedError``（``needs_backend``：缺后端）分开：本类只表示这次
+    输入不可观察，Atlas 不据此判断该算子或该模型做不到。
+    """
+
+
 def _options(request):
     frame = request.get("frame", {key: value for key, value in request.items() if key in _FRAME_FIELDS})
     if "frame" in request and (_FRAME_FIELDS.intersection(request)
@@ -74,16 +82,16 @@ def _parameters(args, kwargs):
 def _coordinates(q, k, v, gqa):
     if not all(_ordinary(t) and _dtype(t) in TENSOR_DTYPES and t.is_floating_point()
                and t.ndim >= 2 and t.numel() for t in (q, k, v)):
-        raise NotImplementedError("attention needs nonempty ordinary strided floating operands with matrix axes")
+        raise AttentionContractViolation("attention operands violate the observation contract: nonempty ordinary strided floating tensors with matrix axes are required")
     if torch.is_autocast_enabled(q.device.type):
-        raise NotImplementedError("autocast may convert operands after this API boundary")
+        raise AttentionContractViolation("autocast violates the observation contract: operands may be converted after this API boundary; observe outside autocast")
     if q.shape[-1] != k.shape[-1] or k.shape[-2] != v.shape[-2]:
-        raise NotImplementedError("operand feature or key/value position dimensions differ")
+        raise AttentionContractViolation("attention operands violate the observation contract: feature width and key/value positions must agree")
     head_map = None
     leading = [tuple(t.shape[:-2]) for t in (q, k, v)]
     if gqa:
         if not all(sh for sh in leading) or k.shape[-3] != v.shape[-3] or q.shape[-3] % k.shape[-3]:
-            raise NotImplementedError("GQA head counts do not describe contiguous equal-sized groups")
+            raise AttentionContractViolation("attention GQA violates the observation contract: head counts do not describe contiguous equal-sized groups")
         width = q.shape[-3] // k.shape[-3]
         head_map = [head // width for head in range(q.shape[-3])]
         leading = [(*shape[:-1], q.shape[-3]) for shape in leading]
@@ -169,11 +177,11 @@ class _AttentionCalls(TorchFunctionMode):
                      scale=1 / math.sqrt(q.shape[-1]) if scale is None else event["scale_argument"],
                      scale_source="inverse_sqrt_query_width" if scale is None else "explicit")
         if event["mask"]["kind"] == "unsupported":
-            raise NotImplementedError(event["mask"]["reason"])
+            raise NotImplementedError("needs_backend: %s" % event["mask"]["reason"])
         if event["scale"] is None or dropout != 0:
-            raise NotImplementedError("a finite scale and zero dropout are required for deterministic attention")
+            raise AttentionContractViolation("attention parameters violate the observation contract: a finite scale and zero dropout are required for deterministic attention")
         if mask is not None and tuple(torch.broadcast_shapes(mask.shape, scores)) != scores:
-            raise NotImplementedError("attention mask does not broadcast to the observed score coordinates")
+            raise AttentionContractViolation("attention mask violates the observation contract: it does not broadcast to the observed score coordinates")
 
         tensors = {role: parameters[role] for role in self.retain if role != "output"}
         size = sum(_tensor_size(tensor) for tensor in tensors.values())
@@ -186,7 +194,7 @@ class _AttentionCalls(TorchFunctionMode):
             return
         if event["mask"]["kind"] == "additive" and (mask.isnan() | mask.isposinf()).any().item():
             event["mask"] = {"kind": "unsupported", "reason": "additive attention has NaN or positive infinity"}
-            raise NotImplementedError(event["mask"]["reason"])
+            raise AttentionContractViolation("attention mask violates the observation contract: %s" % event["mask"]["reason"])
         event["tensors"] = {role: _snapshot(tensor, sequence_axes=_layout(tensor)) for role, tensor in tensors.items()}
         if mask is not None:
             mask_layout = {"score_axes": list(range(len(scores) - mask.ndim, len(scores)))}
@@ -195,7 +203,7 @@ class _AttentionCalls(TorchFunctionMode):
 
     def _output(self, event, output):
         if not _ordinary(output) or _dtype(output) not in TENSOR_DTYPES:
-            raise NotImplementedError("attention output has no lossless ordinary tensor representation")
+            raise AttentionContractViolation("attention output violates the observation contract: no lossless ordinary tensor representation")
         size = event["retained_bytes"] + _tensor_size(output)
         event["required_bytes"] = size
         if self.used + size > self.budget:

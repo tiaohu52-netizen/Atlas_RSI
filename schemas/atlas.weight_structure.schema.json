@@ -86,14 +86,20 @@
       "type": "string"
     },
     "context_length": {
-      "description": "上下文长度（元数据；缺 = 0）。",
+      "description": "上下文长度（元数据事实；元数据缺该键 ⇒ null）。",
       "format": "int64",
-      "type": "integer"
+      "type": [
+        "integer",
+        "null"
+      ]
     },
     "heads": {
-      "description": "注意力头数（元数据；缺 = 0）。",
+      "description": "注意力头数（元数据事实；元数据缺该键 ⇒ null）。",
       "format": "int64",
-      "type": "integer"
+      "type": [
+        "integer",
+        "null"
+      ]
     },
     "is_moe": {
       "description": "是否 MoE（有编号专家块或元数据自报专家数）。",
@@ -104,9 +110,12 @@
       "type": "string"
     },
     "kv_heads": {
-      "description": "KV 头数（元数据；缺 = 0）。",
+      "description": "KV 头数（元数据事实；元数据缺该键 ⇒ null）。",
       "format": "int64",
-      "type": "integer"
+      "type": [
+        "integer",
+        "null"
+      ]
     },
     "layer_kinds": {
       "additionalProperties": {
@@ -186,11 +195,8 @@
   },
   "required": [
     "architecture",
-    "context_length",
-    "heads",
     "is_moe",
     "kind",
-    "kv_heads",
     "layer_kinds",
     "layers",
     "meta",

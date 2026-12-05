@@ -1,0 +1,298 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "definitions": {
+    "EvidenceRef": {
+      "additionalProperties": false,
+      "description": "Source identity for one supplied measurement.",
+      "properties": {
+        "digest": {
+          "description": "Optional content digest supplied by the producer.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source": {
+          "description": "Caller-visible source name or URI.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source"
+      ],
+      "type": "object"
+    },
+    "MetricReading": {
+      "additionalProperties": false,
+      "description": "One derived scalar metric with its state and formula binding.",
+      "properties": {
+        "formula": {
+          "description": "Formula or kernel name.",
+          "type": "string"
+        },
+        "reason": {
+          "description": "Reason when not ready.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "status": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/TrainState"
+            }
+          ],
+          "description": "Computation state."
+        },
+        "unit": {
+          "description": "Unit label.",
+          "type": "string"
+        },
+        "value": {
+          "description": "Computed value when ready.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "formula",
+        "status",
+        "unit"
+      ],
+      "type": "object"
+    },
+    "TrainReceipt": {
+      "additionalProperties": false,
+      "description": "Digest and method identity sufficient to replay one computation.",
+      "properties": {
+        "algorithms": {
+          "description": "Non-formula algorithm names used by the computation.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "digest_scope": {
+          "description": "Scope used for `result_digest`.",
+          "type": "string"
+        },
+        "formulas": {
+          "description": "Formula names used by the computation.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "implementation": {
+          "description": "Implementation identity.",
+          "type": "string"
+        },
+        "input_sources": {
+          "description": "Source identities supplied by the caller.",
+          "items": {
+            "$ref": "#/definitions/EvidenceRef"
+          },
+          "type": "array"
+        },
+        "operation": {
+          "description": "Public operation name.",
+          "type": "string"
+        },
+        "parameters": {
+          "description": "Explicit estimator and sampling parameters."
+        },
+        "request_digest": {
+          "description": "Digest of the canonical request value.",
+          "type": "string"
+        },
+        "request_schema": {
+          "description": "Request schema id.",
+          "type": "string"
+        },
+        "result_digest": {
+          "description": "Digest of the canonical result with `receipt` removed.",
+          "type": "string"
+        },
+        "result_schema": {
+          "description": "Result schema id.",
+          "type": "string"
+        },
+        "schema": {
+          "description": "Receipt schema id.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "algorithms",
+        "digest_scope",
+        "formulas",
+        "implementation",
+        "input_sources",
+        "operation",
+        "parameters",
+        "request_digest",
+        "request_schema",
+        "result_digest",
+        "result_schema",
+        "schema"
+      ],
+      "type": "object"
+    },
+    "TrainState": {
+      "description": "State of a computed quantity.",
+      "oneOf": [
+        {
+          "description": "The quantity was computed from supplied measurements.",
+          "enum": [
+            "ready"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "A required measurement was not supplied.",
+          "enum": [
+            "missing"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "The supplied measurements do not determine the quantity.",
+          "enum": [
+            "undetermined"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "A named external backend must supply a measurement.",
+          "enum": [
+            "needs_backend"
+          ],
+          "type": "string"
+        }
+      ]
+    }
+  },
+  "description": "Derived benchmark readings with independent states.",
+  "properties": {
+    "active_fraction": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/MetricReading"
+        }
+      ],
+      "description": "Active target rows divided by processed positions."
+    },
+    "backward_share": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/MetricReading"
+        }
+      ],
+      "description": "Backward seconds divided by wall seconds."
+    },
+    "grad_norm": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/MetricReading"
+        }
+      ],
+      "description": "Measured gradient norm."
+    },
+    "kl_share": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/MetricReading"
+        }
+      ],
+      "description": "KL seconds divided by wall seconds."
+    },
+    "loss": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/MetricReading"
+        }
+      ],
+      "description": "Measured loss sum."
+    },
+    "positions": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/MetricReading"
+        }
+      ],
+      "description": "Processed token positions."
+    },
+    "reason": {
+      "description": "Aggregate reason.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "receipt": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/TrainReceipt"
+        }
+      ],
+      "description": "Replay receipt."
+    },
+    "schema": {
+      "description": "Result schema id.",
+      "type": "string"
+    },
+    "seconds_per_window": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/MetricReading"
+        }
+      ],
+      "description": "Backward seconds per window."
+    },
+    "status": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/TrainState"
+        }
+      ],
+      "description": "Aggregate state."
+    },
+    "throughput_positions_per_second": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/MetricReading"
+        }
+      ],
+      "description": "Backward positions per second."
+    },
+    "update_share": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/MetricReading"
+        }
+      ],
+      "description": "Update seconds divided by wall seconds."
+    }
+  },
+  "required": [
+    "active_fraction",
+    "backward_share",
+    "grad_norm",
+    "kl_share",
+    "loss",
+    "positions",
+    "receipt",
+    "schema",
+    "seconds_per_window",
+    "status",
+    "throughput_positions_per_second",
+    "update_share"
+  ],
+  "title": "BenchmarkResult",
+  "type": "object"
+}

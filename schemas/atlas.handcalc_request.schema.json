@@ -1,0 +1,263 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "HandcalcCondition": {
+      "description": "The measurement conditions one piece of evidence was taken under.",
+      "properties": {
+        "condition": {
+          "description": "Condition the measurement was taken under.",
+          "type": "string"
+        },
+        "estimator": {
+          "description": "Estimator: how the number was obtained from raw data.",
+          "type": "string"
+        },
+        "reference": {
+          "description": "Reference of the compared object (required for comparison edges).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "scope": {
+          "description": "Scope: which range / layer / subset was measured.",
+          "type": "string"
+        },
+        "unit": {
+          "description": "Unit of the value.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "condition",
+        "estimator",
+        "scope",
+        "unit"
+      ],
+      "type": "object"
+    },
+    "HandcalcEvidence": {
+      "description": "One piece of hand-computed evidence.",
+      "properties": {
+        "atlas_computed": {
+          "description": "Always `false`: hand-computed evidence is not Atlas-computed.",
+          "type": "boolean"
+        },
+        "condition": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/HandcalcCondition"
+            }
+          ],
+          "description": "Conditions the evidence was taken under."
+        },
+        "edge_kind": {
+          "description": "Edge kind the evidence answers.",
+          "type": "string"
+        },
+        "key": {
+          "description": "Which requirement of the obligation the evidence answers.",
+          "type": "string"
+        },
+        "loop_id": {
+          "description": "Loop the evidence belongs to.",
+          "type": "string"
+        },
+        "notes": {
+          "description": "Free-form note.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "obligation_id": {
+          "description": "Obligation the evidence closes.",
+          "type": "string"
+        },
+        "producer": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/HandcalcProducer"
+            }
+          ],
+          "description": "Who produced it."
+        },
+        "schema": {
+          "description": "Schema id.",
+          "type": "string"
+        },
+        "status": {
+          "description": "One of the atlas_session entry statuses.",
+          "type": "string"
+        },
+        "subject": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/HandcalcSubject"
+            }
+          ],
+          "description": "Subject the evidence is about."
+        },
+        "unresolved": {
+          "default": [],
+          "description": "Explicit unresolved items (non-empty when `status != ok`).",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "value": {
+          "description": "The value, present only when `status == ok`."
+        }
+      },
+      "required": [
+        "atlas_computed",
+        "condition",
+        "edge_kind",
+        "key",
+        "loop_id",
+        "obligation_id",
+        "producer",
+        "schema",
+        "status",
+        "subject"
+      ],
+      "type": "object"
+    },
+    "HandcalcProducer": {
+      "description": "Who produced one piece of hand-computed evidence.",
+      "properties": {
+        "at": {
+          "description": "When it was produced.",
+          "type": "string"
+        },
+        "kind": {
+          "description": "Always `external` for hand-computed evidence.",
+          "type": "string"
+        },
+        "method": {
+          "description": "How the number was produced.",
+          "type": "string"
+        },
+        "name": {
+          "description": "Name of the producer (a person, a tool, a lab).",
+          "type": "string"
+        }
+      },
+      "required": [
+        "at",
+        "kind",
+        "method",
+        "name"
+      ],
+      "type": "object"
+    },
+    "HandcalcSubject": {
+      "description": "The subject one piece of evidence is about.",
+      "properties": {
+        "candidate_digest": {
+          "description": "Digest of the subject, when known.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "subject_id": {
+          "description": "Subject id.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "subject_id"
+      ],
+      "type": "object"
+    },
+    "ModelBinding": {
+      "description": "A model identity bound into a view or session.",
+      "properties": {
+        "adapter": {
+          "description": "Adapter name, when relevant.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "fingerprint": {
+          "description": "Content fingerprint, when the producer has one.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "model": {
+          "description": "Model spec or id.",
+          "type": "string"
+        },
+        "revision": {
+          "description": "Optional immutable revision.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "model"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "Request for every other hand-calc operation.",
+  "properties": {
+    "binding": {
+      "description": "Binding whose model changed (for `handcalc.revalidate`).",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "evidence": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/HandcalcEvidence"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Evidence to submit (for `handcalc.step`)."
+    },
+    "loop_id": {
+      "description": "Loop the operation acts on.",
+      "type": "string"
+    },
+    "reason": {
+      "description": "Why the loop was narrowed (for `handcalc.narrow`).",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "Schema id.",
+      "type": "string"
+    },
+    "to": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/ModelBinding"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Replacement model identity (for `handcalc.revalidate`)."
+    }
+  },
+  "required": [
+    "loop_id",
+    "schema"
+  ],
+  "title": "HandcalcRequest",
+  "type": "object"
+}

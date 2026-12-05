@@ -1,7 +1,13 @@
 from fractions import Fraction
 
+operation_description = "在精确有理域上判定两个符号系统是否等价：单项式提升等价，或分段多项式的盒/有界等价。"
+operation_when_not = "它只判定符号系统的等价，不碰真实权重：提升越出单项式闭包时只回 undetermined；action 拼错直接报错。"
+
 operation_effect = "read"
 operation_required = ["action", "left", "right"]
+operation_goals = [
+   "判定单项式提升或分段多项式系统的等价性", "可判定性孤岛等价判定", "decide monomial lifted and piecewise polynomial equivalence",
+   "PWL box and bounded equivalence decision", "可判定性等价判定"]
 
 
 def _fraction(value):

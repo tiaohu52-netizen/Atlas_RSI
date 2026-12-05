@@ -56,28 +56,34 @@
       "additionalProperties": {
         "$ref": "#/definitions/DenseTensor"
       },
+      "description": "基座张量集合；任务向量由基座与任务张量逐元素相减得到。",
       "type": "object"
     },
     "dare_drop_probability": {
+      "description": "DARE 的丢弃概率，取值 `[0,1]`；1 表示整张量丢弃。",
       "format": "double",
       "type": "number"
     },
     "seed": {
+      "description": "DARE 随机掩码的种子；同一 seed 复跑得到同一掩码。",
       "format": "uint64",
       "minimum": 0.0,
       "type": "integer"
     },
     "tasks": {
+      "description": "每个任务一组命名张量，顺序决定合并顺序。",
       "items": {
         "$ref": "#/definitions/NamedTensorMap"
       },
       "type": "array"
     },
     "ties_density": {
+      "description": "TIES 的裁剪密度，取值 `[0,1]`，按每张量保留绝对值最大的这一比例。",
       "format": "double",
       "type": "number"
     },
     "weights": {
+      "description": "各任务的合并权重；须有限且非负，加权平均按总和归一。",
       "items": {
         "format": "double",
         "type": "number"

@@ -14,8 +14,10 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import subprocess
 import sys
+import tempfile
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -68,6 +70,8 @@ class StructurePatternE2ETest(unittest.TestCase):
             self.skipTest("需要 torch")
         if not os.path.exists(ATLAS_BIN):
             self.skipTest("需要 %s；先 `cargo build --bin atlas`" % ATLAS_BIN)
+        self.tmp = tempfile.mkdtemp(prefix="atlas-structure-e2e-")
+        self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
 
     def _invoke(self, graph, patterns, shipped=None):
         request = {
@@ -81,10 +85,8 @@ class StructurePatternE2ETest(unittest.TestCase):
                 }),
             },
         }
-        tmp = os.path.join(ROOT, "work", "ir_python_standard_20261101", "structure_e2e")
-        os.makedirs(tmp, exist_ok=True)
-        req_path = os.path.join(tmp, "request.json")
-        out_path = os.path.join(tmp, "annotation.json")
+        req_path = os.path.join(self.tmp, "request.json")
+        out_path = os.path.join(self.tmp, "annotation.json")
         with open(req_path, "w", encoding="utf-8") as handle:
             json.dump(request, handle, ensure_ascii=False)
         proc = subprocess.run([ATLAS_BIN, "component", "invoke", req_path,
