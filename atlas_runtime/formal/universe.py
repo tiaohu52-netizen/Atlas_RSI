@@ -37,7 +37,7 @@ from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 
 from .claim_identity import binding_problems
 from .formula_registration import (BATCH_UNIT, FORMULA_ROW, formula_batches,
-                                   formula_publication, formula_scope)
+                                   formula_publication, formula_scope, row_names)
 
 #: 台账站点：path:line。
 SITE = re.compile(r"^(?P<path>.+):(?P<line>[1-9][0-9]*)$")
@@ -176,7 +176,8 @@ def _formula_items(root: Path, source: Mapping[str, Any], document: Mapping[str,
                 "id": "formula:" + name,
                 "source": str(source.get("id") or ""),
                 "obligation_class": "kernel",
-                "declaration_prefixes": [namespace + name] if namespace else [],
+                "declaration_prefixes": [namespace + candidate
+                                         for candidate in row_names(name)] if namespace else [],
                 "location": "%s:%d" % (site, line),
             })
     return items, []
@@ -598,7 +599,10 @@ def audit(root: Path, document: Mapping[str, Any], index: Optional[Mapping[str, 
     problems.extend(_ledger_problems(root, document))
     problems.extend(_closed_problems(derived))
     problems.extend(_coverage_problems(document, facts, kernel_final))
-    problems.extend(binding_problems(document, derived))
+    sources = universe_sources(document)
+    formula = formula_scope(root, sources, _formula_registered(document, sources), index)
+    declared_index = _declared_names(index) if index is not None else None
+    problems.extend(binding_problems(document, derived, declared_index))
     undetermined: List[Problem] = []
     scope: Dict[str, Any] = {
         "pending_declared": None,
@@ -613,7 +617,7 @@ def audit(root: Path, document: Mapping[str, Any], index: Optional[Mapping[str, 
             "声明空间对账未判定：ATLAS_FORMAL_ROOT 未设置（%d 条 pending 与 %d 个命名空间前缀无从比对"
             % (facts["pending"], prefixes)))
     else:
-        names = _declared_names(index)
+        names = declared_index
         problems.extend(_namespace_problems(document, derived, index))
         pending_rows = _pending_declared(derived, index)
         scope["pending_declared"] = {
@@ -628,7 +632,10 @@ def audit(root: Path, document: Mapping[str, Any], index: Optional[Mapping[str, 
             if prefix and prefix.endswith("."):
                 declared_space.extend(name for name in names
                                       if name.startswith(prefix))
-        declared_unclaimed = sorted(set(declared_space) - claimed)
+        stems = [str(stem) for stem in formula.get("registered_stems") or []]
+        claimed_rows = [name for name in declared_space
+                        if any(name.startswith(stem) for stem in stems)]
+        declared_unclaimed = sorted(set(declared_space) - claimed - set(claimed_rows))
         scope["declared_unclaimed"] = {
             "count": len(declared_unclaimed),
             "names": declared_unclaimed,
@@ -642,8 +649,6 @@ def audit(root: Path, document: Mapping[str, Any], index: Optional[Mapping[str, 
             "pairs": [list(pair) for pair in pairs],
         }
         problems.extend(_prefix_collision_problems(sorted(collision_names)))
-    sources = universe_sources(document)
-    formula = formula_scope(root, sources, _formula_registered(document, sources), index)
     problems.extend(formula["problems"])
     scope["formula_registration"] = formula_publication(formula)
     return {

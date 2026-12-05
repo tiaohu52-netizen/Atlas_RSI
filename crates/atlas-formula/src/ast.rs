@@ -175,6 +175,11 @@ impl UnitExpr {
         self.factors.get(name).cloned().unwrap_or_default()
     }
 
+    /// 全部因子（键是内部表示：单位 `!name`、类型变量 `?name`），按键序只读。
+    pub fn factors(&self) -> &BTreeMap<String, BigRational> {
+        &self.factors
+    }
+
     /// 去掉某个变量（其余指数不变）。
     pub fn without(&self, name: &str) -> Self {
         let mut factors = self.factors.clone();
@@ -651,8 +656,9 @@ pub enum Sel {
 /// 表达式。
 #[derive(Debug, Clone, PartialEq)]
 pub enum Expr {
-    /// 数值字面量（无量纲）。
-    Number(f64),
+    /// 数值字面量（无量纲）：f64 读数 + 源文本原样。
+    /// 精确有理语义按源文本（`0.1` 就是 1/10），不按 f64 舍入后的二进制分数。
+    Number(f64, String),
     /// 变量引用。
     Var(String),
     /// 取负。

@@ -69,7 +69,7 @@
     "formula": {
       "producer": "crate:atlas-formula",
       "consumer": "cli:output",
-      "agent_access": "公式签名在本清单内，计算图通过 compute.evaluate 求值。独立源码的编译、打包与注册表校验有专用 CLI。"
+      "agent_access": "公式签名在本清单内，计算图通过 compute.evaluate 求值。独立源码的编译、打包与注册表校验有专用 CLI；formula eval 是标量精确有理求值入口（证书生成的生产端）。"
     },
     "observe": {
       "producer": "crate:atlas-observe",

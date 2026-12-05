@@ -16,7 +16,7 @@ use crate::{Compiled, Library, Value};
 /// other variables bound by `env`. `None` means not provably affine.
 pub fn linear_form(expr: &Expr, var: &str, env: &BTreeMap<String, f64>) -> Option<(f64, f64)> {
     match expr {
-        Expr::Number(value) => Some((0.0, *value)),
+        Expr::Number(value, _) => Some((0.0, *value)),
         Expr::Var(name) => {
             if name == var {
                 Some((1.0, 0.0))
@@ -81,7 +81,7 @@ pub fn linear_form(expr: &Expr, var: &str, env: &BTreeMap<String, f64>) -> Optio
 
 fn constant_value(expr: &Expr, env: &BTreeMap<String, f64>) -> Option<f64> {
     match expr {
-        Expr::Number(value) => Some(*value),
+        Expr::Number(value, _) => Some(*value),
         Expr::Var(name) => env.get(name).copied(),
         Expr::Neg(inner) => Some(-constant_value(inner, env)?),
         Expr::Binary(op, left, right) => {

@@ -13,6 +13,20 @@ from typing import Any, Dict, List, Mapping, Optional, Sequence
 #: 公式登记行：一行 formula NAME 是一条主张的单一来源。
 FORMULA_ROW = re.compile(r"^formula\s+([A-Za-z_][A-Za-z_0-9]*)", re.M)
 
+#: 证书支柱的登记优先级：类型支柱在则登记类型证书，否则退回求值支柱。
+#: 名字按 atlas formula cert 的发射合同逐字拼出。
+TYPE_PILLARS = ("typeCert", "typeCertT")
+DEVAL_PILLARS = ("devalCert0", "devalCertT0")
+
+
+def row_names(row: str) -> List[str]:
+    """一条 formula 行可能对应的登记名候选（按优先级排序）。
+
+    证书生成器对每一行只会发射其中一支：类型证书优先，张量行用 inferT 变体，
+    缺类型证书的行退回第一求值点。登记名必须逐字等于其中一个。
+    """
+    return [row + "." + pillar for pillar in TYPE_PILLARS + DEVAL_PILLARS]
+
 #: 公式登记的原子单位：一个 .atlas 源文件是一批。
 BATCH_UNIT = "atlas_source_file"
 
@@ -82,7 +96,7 @@ def formula_scope(root: Path, sources: Sequence[Mapping[str, Any]],
     registered 是 catalog 登记为已判定的 Lean 声明全名；index 是形式包声明索引；
     accepted 是本次 Lean 内核 #check 接受的全名集合。判据：
 
-    1. 登记名必须逐字等于某一条 formula 行的命名空间全名；
+    1. 登记名必须逐字等于某一条 formula 行的证书候选之一（命名空间+行名+支柱）；
     2. 一个批次只要有登记，该批全部 formula 行都必须已被内核接受；
     3. 已编译但未登记的行以计数+名单发布，不折叠成 0，也不算错误。
     """
@@ -95,29 +109,47 @@ def formula_scope(root: Path, sources: Sequence[Mapping[str, Any]],
     batches: List[Dict[str, Any]] = []
     for site, batch in sorted(scanned["batches"].items()):
         prefix = str(batch["namespace"])
-        rows = [prefix + row for row in batch["rows"]]
+        rows = [prefix + candidate
+                for row in batch["rows"]
+                for candidate in row_names(row)]
         for name in rows:
             rows_site.setdefault(name, []).append(site)
         declared = None if declared_names is None else [n for n in rows if n in declared_names]
         compiled = None if accepted_names is None else [n for n in rows if n in accepted_names]
         in_batch = [name for name in names if name in rows]
         reference = compiled if compiled is not None else declared
-        missing = [] if reference is None else [n for n in rows if n not in reference]
+        # 一条行只发射一支证书：完整性按行判——该行任一候选被接受/声明即算覆盖。
+        if reference is None:
+            missing = []
+        else:
+            reference_set = set(reference)
+            missing = []
+            for row in batch["rows"]:
+                full_names = [prefix + candidate for candidate in row_names(row)]
+                if not any(name in reference_set for name in full_names):
+                    missing.append(prefix + row)
         if in_batch and reference is not None and missing:
             reason = "未被 Lean 内核接受" if compiled is not None else "在形式包声明索引里不存在"
             problems.append(_problem(
                 site,
                 "批次 %s 登记了 %d 条，但该批 %d/%d 条定理%s：%s"
-                % (site, len(in_batch), len(missing), len(rows), reason,
+                % (site, len(in_batch), len(missing), len(batch["rows"]), reason,
                    ", ".join(missing[:6]) + ("..." if len(missing) > 6 else ""))))
         batches.append({
             "path": site,
-            "rows": len(rows),
+            "rows": len(batch["rows"]),
             "declared": None if declared is None else len(declared),
             "compiled": None if compiled is None else len(compiled),
             "registered": len(in_batch),
             "missing": sorted(missing),
         })
+    registered_stems: List[str] = []
+    for site, batch in sorted(scanned["batches"].items()):
+        prefix = str(batch["namespace"])
+        for row in batch["rows"]:
+            full_names = [prefix + candidate for candidate in row_names(row)]
+            if any(name in names for name in full_names):
+                registered_stems.append(prefix + row + ".")
     duplicated = sorted(name for name, sites in rows_site.items() if len(sites) > 1)
     if duplicated:
         problems.append(_problem(
@@ -140,6 +172,7 @@ def formula_scope(root: Path, sources: Sequence[Mapping[str, Any]],
         "checked": True,
         "batches": batches,
         "registered": {"count": len(names), "names": names},
+        "registered_stems": registered_stems,
         "problems": problems,
     }
     if declared_names is not None:

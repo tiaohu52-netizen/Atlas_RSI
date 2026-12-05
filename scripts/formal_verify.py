@@ -8,7 +8,7 @@ formal 包里真正执行的义务步骤一一对应：
     gate            scripts/formal_gate.sh（整闸八段）
     extraction      scripts/formal_obligations.py --only extraction
     differential    scripts/formal_obligations.py --only mobius
-    certificate     scripts/formal_obligations.py --only runtime
+    certificate     scripts/formal_obligations.py --only lean-names,runtime
                     scripts/contract_obligations.py
                     scripts/fiction_obligations.py
                     scripts/rsi_claim_obligations.py
@@ -65,7 +65,7 @@ STEPS = {
     "differential": ((OBLIGATIONS, ("--only", "mobius")),),
     "formula": ((FORMULA_OBLIGATIONS, ()),),
     "certificate": (
-        (OBLIGATIONS, ("--only", "runtime")),
+        (OBLIGATIONS, ("--only", "lean-names,runtime")),
         (CONTRACT, ()),
         (FICTION, ()),
         (RSI, ()),

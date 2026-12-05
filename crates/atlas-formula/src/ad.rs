@@ -38,7 +38,7 @@ impl Dual {
 /// 沿 AST 前向求值并累积导数。
 pub fn jvp(expr: &Expr, env: &BTreeMap<&str, Dual>, lib: &Library) -> Result<Dual, NotAnalyzable> {
     match expr {
-        Expr::Number(value) => Ok(Dual::constant(*value)),
+        Expr::Number(value, _) => Ok(Dual::constant(*value)),
         Expr::Var(name) => env
             .get(name.as_str())
             .copied()
@@ -212,7 +212,7 @@ fn jvp_call(
             }
             let base = one(0)?;
             match &args[1] {
-                Expr::Number(k) => Ok(Dual {
+                Expr::Number(k, _) => Ok(Dual {
                     value: base.value.powf(*k),
                     deriv: k * base.value.powf(*k - 1.0) * base.deriv,
                 }),

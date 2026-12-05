@@ -267,7 +267,7 @@ pub(super) fn call(
                     ),
                 ));
             }
-            let Some(exponent_value) = ast_args.get(1).and_then(literal_number) else {
+            let Some(factor) = ast_args.get(1).and_then(literal_exact) else {
                 return Err(FormulaError::new(
                     "unit",
                     usize::MAX,
@@ -277,16 +277,6 @@ pub(super) fn call(
                     ),
                 ));
             };
-            if !exponent_value.is_finite() {
-                return Err(FormulaError::new(
-                    "value",
-                    usize::MAX,
-                    format!("`pow` 的指数 {exponent_value} 不是有限数"),
-                ));
-            }
-            let factor = BigRational::from_float(exponent_value).ok_or_else(|| {
-                FormulaError::new("value", usize::MAX, "指数无法写成精确有理数".to_string())
-            })?;
             Ok(Inferred {
                 dim: normalize(&base.dim, subst).pow(&factor),
                 rank: base.rank,

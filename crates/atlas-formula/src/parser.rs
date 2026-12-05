@@ -217,7 +217,7 @@ impl Parser {
                 match self.bump().tok {
                     Tok::Str(text) => AttrValue::Text(text),
                     Tok::Ident(word) => AttrValue::Text(word),
-                    Tok::Number(number) => AttrValue::Text(number.to_string()),
+                    Tok::Number(_, raw) => AttrValue::Text(raw),
                     other => {
                         return Err(FormulaError::new(
                             "syntax",
@@ -427,7 +427,7 @@ impl Parser {
     fn primary(&mut self) -> Result<Expr, FormulaError> {
         let pos = self.pos();
         match self.bump().tok {
-            Tok::Number(value) => Ok(Expr::Number(value)),
+            Tok::Number(value, raw) => Ok(Expr::Number(value, raw)),
             Tok::LParen => {
                 let inner = self.expr()?;
                 self.expect(&Tok::RParen, "`)`")?;
@@ -531,7 +531,7 @@ fn base_dimension(base: &Base) -> UnitExpr {
 fn token_label(token: &Tok) -> String {
     match token {
         Tok::Ident(name) => name.clone(),
-        Tok::Number(value) => value.to_string(),
+        Tok::Number(_, raw) => raw.clone(),
         Tok::LParen => "(".to_string(),
         Tok::RParen => ")".to_string(),
         Tok::LBracket => "[".to_string(),

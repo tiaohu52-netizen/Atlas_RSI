@@ -206,7 +206,9 @@ fn attrs_json(attrs: &[Attr]) -> Vec<serde_json::Value> {
 fn expr_json(expr: &Expr) -> serde_json::Value {
     match expr {
         // 词法层已拒绝非有限 f64（`lexer::number`），所以这里不需要「NaN 怎么写」的分支。
-        Expr::Number(value) => serde_json::json!({ "kind": "number", "value": value }),
+        Expr::Number(value, raw) => {
+            serde_json::json!({ "kind": "number", "value": value, "raw": raw })
+        }
         Expr::Var(name) => serde_json::json!({ "kind": "var", "name": name }),
         Expr::Neg(arg) => serde_json::json!({ "kind": "neg", "arg": expr_json(arg) }),
         Expr::Binary(op, left, right) => serde_json::json!({
@@ -263,7 +265,7 @@ fn binop_name(op: BinOp) -> &'static str {
 
 fn node_count(expr: &Expr) -> usize {
     match expr {
-        Expr::Number(_) | Expr::Var(_) => 1,
+        Expr::Number(..) | Expr::Var(_) => 1,
         Expr::Neg(arg) => 1 + node_count(arg),
         Expr::Binary(_, left, right) => 1 + node_count(left) + node_count(right),
         Expr::Call(_, args) => 1 + args.iter().map(node_count).sum::<usize>(),

@@ -7,11 +7,12 @@ use serde_json::{json, Value};
 use crate::rsi::env::RsiError;
 use crate::rsi::sim::symmetric_eigenvalues;
 use crate::rsi::substrate::{
-    examples_from_family, run_substrate, Accounting, PlaceboPlant, SubstrateRequest, FAMILY_BLOCK,
-    FAMILY_DENSE, GRAMMAR_LIBRARY, GRAMMAR_SCALED, MEDIAN_MEAN, MEDIAN_UPPER,
+    examples_from_family, in_grammar_parameter_carrier, run_substrate, Accounting, PlaceboPlant,
+    SubstrateRequest, FAMILY_BLOCK, FAMILY_DENSE, GRAMMAR_LIBRARY, GRAMMAR_SCALED, MEDIAN_MEAN,
+    MEDIAN_UPPER,
 };
 use crate::rsi::tasks::{
-    close, TASK_BOTTOM_EIGEN, TASK_MEAN_ABS, TASK_MEDIAN_EIGEN, TASK_TOP_EIGEN,
+    close, TASK_BOTTOM_EIGEN, TASK_KINDS, TASK_MEAN_ABS, TASK_MEDIAN_EIGEN, TASK_TOP_EIGEN,
 };
 
 use super::{
@@ -242,19 +243,30 @@ fn dense_carrier_degradation(emission: &Emission) -> Result<Option<Value>, RsiEr
         ("dense_width_5", FAMILY_DENSE, Some(5)),
         ("dense_width_15", FAMILY_DENSE, Some(15)),
     ];
-    let mut rmse = Vec::new();
-    for (subject, family, width) in configs {
-        let request = showcase_request(family, width);
-        let report = run_substrate(&request)?;
-        let arm = report
-            .arms
+    let top_eigen = TASK_KINDS
+        .iter()
+        .position(|kind| *kind == TASK_TOP_EIGEN)
+        .ok_or_else(|| RsiError::Invalid("TASK_KINDS 缺少 top_eigen".into()))?;
+    let mut readings = Vec::new();
+    std::thread::scope(|scope| {
+        let handles: Vec<_> = configs
             .iter()
-            .find(|arm| arm.family == "in_grammar:top_eigen")
-            .ok_or_else(|| RsiError::Invalid("载体曲线缺少 in_grammar:top_eigen 臂".into()))?;
+            .map(|(_, family, width)| {
+                let request = showcase_request(family, *width);
+                scope.spawn(move || in_grammar_parameter_carrier(top_eigen, &request))
+            })
+            .collect();
+        for handle in handles {
+            readings.push(handle.join());
+        }
+    });
+    let mut rmse = Vec::new();
+    for ((subject, _, width), result) in configs.into_iter().zip(readings) {
+        let reading = result.unwrap_or_else(|payload| std::panic::resume_unwind(payload))?;
         rmse.push((
             subject.to_string(),
-            arm.parameters.sealed_rmse,
-            arm.parameters.bits,
+            reading.sealed_rmse,
+            reading.bits,
             width,
         ));
     }

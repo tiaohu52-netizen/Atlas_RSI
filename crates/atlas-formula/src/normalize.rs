@@ -480,7 +480,7 @@ impl<'a> State<'a> {
 
     fn expr(&mut self, expr: &Expr) -> Result<String, FormulaError> {
         match expr {
-            Expr::Number(value) => Ok(format!("num({value:?})")),
+            Expr::Number(value, _) => Ok(format!("num({value:?})")),
             Expr::Var(name) => self.variable(name),
             Expr::Neg(inner) => {
                 let text = self.expr(inner)?;

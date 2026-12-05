@@ -15,7 +15,7 @@ pub(super) fn infer(
     subst: &mut Subst,
 ) -> Result<Inferred, FormulaError> {
     match expr {
-        Expr::Number(_) => Ok(Inferred {
+        Expr::Number(..) => Ok(Inferred {
             dim: UnitExpr::one(),
             rank: Rank::Scalar,
             unit: None,
@@ -129,7 +129,7 @@ pub(super) fn infer(
 /// 但变量之间的单位不一致必须拒绝。
 pub(super) fn is_literal(expr: &Expr) -> bool {
     match expr {
-        Expr::Number(_) => true,
+        Expr::Number(..) => true,
         Expr::Neg(inner) => is_literal(inner),
         Expr::Binary(BinOp::Add | BinOp::Sub | BinOp::Mul | BinOp::Div, left, right) => {
             is_literal(left) && is_literal(right)
@@ -139,23 +139,35 @@ pub(super) fn is_literal(expr: &Expr) -> bool {
 }
 
 /// 纯数字字面量树求值：`pow(x, 2)` 的指数要拿到具体的数才能折进单位指数。
-pub(super) fn literal_number(expr: &Expr) -> Option<f64> {
+///
+/// 精确有理语义：字面量按源文本进值（`pow(x, 0.1)` 的指数是 1/10，不是 f64
+/// 舍入后的二进制分数）——类型层与精确求值层吃同一份语义。
+pub fn literal_exact(expr: &Expr) -> Option<num_rational::BigRational> {
+    use num_traits::Zero;
     match expr {
-        Expr::Number(value) => Some(*value),
-        Expr::Neg(inner) => literal_number(inner).map(|value| -value),
+        Expr::Number(_, raw) => crate::exact::parse_number(raw).ok(),
+        Expr::Neg(inner) => literal_exact(inner).map(|value| -value),
         Expr::Binary(op, left, right) => {
-            let left = literal_number(left)?;
-            let right = literal_number(right)?;
+            let left = literal_exact(left)?;
+            let right = literal_exact(right)?;
             match op {
                 BinOp::Add => Some(left + right),
                 BinOp::Sub => Some(left - right),
                 BinOp::Mul => Some(left * right),
-                BinOp::Div if right != 0.0 => Some(left / right),
+                BinOp::Div if !right.is_zero() => Some(left / right),
                 _ => None,
             }
         }
         _ => None,
     }
+}
+
+/// 纯数字字面量树求值：`pow(x, 2)` 的指数要拿到具体的数才能折进单位指数。
+pub(super) fn literal_number(expr: &Expr) -> Option<f64> {
+    literal_exact(expr).and_then(|value| {
+        use num_traits::ToPrimitive;
+        value.to_f64()
+    })
 }
 
 /// 两条轴声明是否相容：长度一致，且每个槽位要么同名、要么至少一侧匿名。

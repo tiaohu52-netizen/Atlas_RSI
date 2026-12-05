@@ -42,9 +42,11 @@ use atlas_core::Unit;
 
 pub mod ad;
 pub mod ast;
+pub mod cert;
 pub mod check;
 pub mod dimension;
 pub mod eval;
+pub mod exact;
 pub mod interval;
 pub mod lexer;
 pub mod normalize;
@@ -595,7 +597,7 @@ fn attr_bool(attrs: &[Attr], key: &str) -> bool {
 
 fn dependency_order(formulas: &BTreeMap<String, Compiled>) -> Result<Vec<String>, FormulaError> {
     fn calls(expr: &Expr, names: &mut Vec<String>) {        match expr {
-            Expr::Number(_) | Expr::Var(_) => {}
+            Expr::Number(..) | Expr::Var(_) => {}
             Expr::Neg(inner) => calls(inner, names),
             Expr::Binary(_, left, right) => {
                 calls(left, names);
@@ -667,6 +669,11 @@ fn dependency_order(formulas: &BTreeMap<String, Compiled>) -> Result<Vec<String>
 /// All .atlas sources in the crate's formula directory, embedded in deterministic path order.
 pub fn shipped_sources() -> &'static [&'static str] {
     include!(concat!(env!("OUT_DIR"), "/shipped_formulas.rs"))
+}
+
+/// 逐文件的随二进制分发源：`formulas/…` 相对路径与内容；证书生成按批次组织用这份。
+pub fn shipped_files() -> &'static [(&'static str, &'static str)] {
+    include!(concat!(env!("OUT_DIR"), "/shipped_files.rs"))
 }
 
 /// 编译进二进制的工程公式库。

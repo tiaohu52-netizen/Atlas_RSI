@@ -6,7 +6,8 @@ use crate::rsi::tasks::TASK_KINDS;
 
 use super::basis::{Basis, Ridge};
 use super::contract::{
-    BasisReading, SteeringReading, SubstrateArm, SubstrateReport, SubstrateRequest,
+    BasisReading, ParameterReading, SteeringReading, SubstrateArm, SubstrateReport,
+    SubstrateRequest,
     FAMILY_BLOCK, FAMILY_DENSE, GRAMMAR_LIBRARY, GRAMMAR_SCALED, MEDIAN_RULES,
     SCHEMA_SUBSTRATE_REPORT,
 };
@@ -79,86 +80,164 @@ pub fn run_substrate(request: &SubstrateRequest) -> Result<SubstrateReport, RsiE
     {
         return Err(RsiError::Invalid("比特记账口径的每一项都必须 >= 1".into()));
     }
-    let mut arms = Vec::new();
-    for (index, kind) in TASK_KINDS.iter().enumerate() {
-        let next_kind = TASK_KINDS[(index + 1) % TASK_KINDS.len()];
-        // 每个 arm 一个目标函数：常数由声明的网格按 arm 取，同一 arm 内恒定。
-        let arm_scale = if request.scales.is_empty() {
-            None
-        } else {
-            Some(request.scales[index % request.scales.len()])
-        };
-        let steer_scale = if request.scales.is_empty() {
-            None
-        } else {
-            Some(request.scales[(index + 1) % request.scales.len()])
-        };
-        let mut train = examples_from_family(
-            request.seed ^ 0x51B5_7A7E_0000_0001,
-            request.difficulty,
-            request.train_n,
-            &BTreeSet::new(),
-            &[kind],
-            &request.family,
-            request.width,
-            request.spectral_spread,
-            &request.median_rule,
-            &request.placebo_plants,
-        )?;
-        let mut sealed = examples_from_family(
-            request.seed ^ 0x51B5_7A7E_0000_0002,
-            request.difficulty,
-            request.sealed_n,
-            &train.iter().map(|e| e.tensor.name.clone()).collect(),
-            &[kind],
-            &request.family,
-            request.width,
-            request.spectral_spread,
-            &request.median_rule,
-            &request.placebo_plants,
-        )?;
-        // 同族第二目标：切到下一个任务种类（公式编辑比特、参数微调、随机基重拟合）。
-        let mut steer_train = examples_from_family(
-            request.seed ^ 0x51B5_7A7E_0000_0009,
-            request.difficulty,
-            request.train_n,
-            &BTreeSet::new(),
-            &[next_kind],
-            &request.family,
-            request.width,
-            request.spectral_spread,
-            &request.median_rule,
-            &request.placebo_plants,
-        )?;
-        let mut steer_sealed = examples_from_family(
-            request.seed ^ 0x51B5_7A7E_0000_000A,
-            request.difficulty,
-            request.sealed_n,
-            &steer_train.iter().map(|e| e.tensor.name.clone()).collect(),
-            &[next_kind],
-            &request.family,
-            request.width,
-            request.spectral_spread,
-            &request.median_rule,
-            &request.placebo_plants,
-        )?;
-        // 常数因子在这里落到数据上：同一 arm 内恒定，第二目标用网格里的另一个常数。
-        if let Some(scale) = arm_scale {
-            apply_grid_scale(&mut train, scale);
-            apply_grid_scale(&mut sealed, scale);
+    let mut results = Vec::new();
+    std::thread::scope(|scope| {
+        let handles: Vec<_> = TASK_KINDS
+            .iter()
+            .enumerate()
+            .map(|(index, _)| scope.spawn(move || in_grammar_arm(index, request)))
+            .chain(std::iter::once(scope.spawn(move || quadratic_arm(request))))
+            .collect();
+        for handle in handles {
+            results.push(handle.join());
         }
-        if let Some(scale) = steer_scale {
-            apply_grid_scale(&mut steer_train, scale);
-            apply_grid_scale(&mut steer_sealed, scale);
+    });
+    let mut arms = Vec::with_capacity(results.len());
+    for result in results {
+        match result {
+            Ok(Ok(arm)) => arms.push(arm),
+            Ok(Err(error)) => return Err(error),
+            Err(payload) => std::panic::resume_unwind(payload),
         }
-        arms.push(build_arm(
-            format!("in_grammar:{kind}"),
-            train,
-            sealed,
-            request,
-            Some((steer_train, steer_sealed, format!("in_grammar:{next_kind}"))),
-        )?);
     }
+    let mut report = SubstrateReport {
+        schema: SCHEMA_SUBSTRATE_REPORT.into(),
+        request: request.clone(),
+        arms,
+        boundary: "虚构模型上的载体对照：in_grammar 真值在程序空间内（请求 scales 非空时整族乘常数），\
+                   out_of_grammar 用随机二次型；比特与算量口径全部取自请求 accounting，不是真实模型压缩率"
+            .into(),
+        digest: String::new(),
+    };
+    report.digest = sha256_text(&canonical(&report));
+    Ok(report)
+}
+
+fn grid_scale(scales: &[f64], index: usize) -> Option<f64> {
+    if scales.is_empty() {
+        None
+    } else {
+        Some(scales[index % scales.len()])
+    }
+}
+
+fn in_grammar_data(
+    index: usize,
+    request: &SubstrateRequest,
+) -> Result<(Vec<Example>, Vec<Example>), RsiError> {
+    let kind = TASK_KINDS[index];
+    let mut train = examples_from_family(
+        request.seed ^ 0x51B5_7A7E_0000_0001,
+        request.difficulty,
+        request.train_n,
+        &BTreeSet::new(),
+        &[kind],
+        &request.family,
+        request.width,
+        request.spectral_spread,
+        &request.median_rule,
+        &request.placebo_plants,
+    )?;
+    let mut sealed = examples_from_family(
+        request.seed ^ 0x51B5_7A7E_0000_0002,
+        request.difficulty,
+        request.sealed_n,
+        &train.iter().map(|e| e.tensor.name.clone()).collect(),
+        &[kind],
+        &request.family,
+        request.width,
+        request.spectral_spread,
+        &request.median_rule,
+        &request.placebo_plants,
+    )?;
+    // 每个 arm 一个目标函数：常数由声明的网格按 arm 取，同一 arm 内恒定。
+    if let Some(scale) = grid_scale(&request.scales, index) {
+        apply_grid_scale(&mut train, scale);
+        apply_grid_scale(&mut sealed, scale);
+    }
+    Ok((train, sealed))
+}
+
+fn parameter_carrier(
+    train: &[Example],
+    sealed: &[Example],
+    request: &SubstrateRequest,
+) -> Result<(Mlp, ParameterReading), RsiError> {
+    let train_rows: Vec<Vec<f64>> = train.iter().map(|e| e.tensor.data.clone()).collect();
+    let train_targets: Vec<f64> = train.iter().map(|e| e.truth).collect();
+    let sealed_rows: Vec<Vec<f64>> = sealed.iter().map(|e| e.tensor.data.clone()).collect();
+    let sealed_targets: Vec<f64> = sealed.iter().map(|e| e.truth).collect();
+    let input = train_rows
+        .first()
+        .map(Vec::len)
+        .ok_or_else(|| RsiError::Invalid("build_arm 训练集为空".into()))?;
+    let mut mlp = Mlp::init(input, request.hidden, request.seed ^ 0x51B5_7A7E_0000_1000);
+    let reading = parameter_reading(
+        &mut mlp,
+        &train_rows,
+        &train_targets,
+        &sealed_rows,
+        &sealed_targets,
+        request,
+    )?;
+    Ok((mlp, reading))
+}
+
+/// 语法内一臂的参数载体读数：与 in_grammar_arm 同一份数据、同一个读数函数。
+pub(crate) fn in_grammar_parameter_carrier(
+    index: usize,
+    request: &SubstrateRequest,
+) -> Result<ParameterReading, RsiError> {
+    let (train, sealed) = in_grammar_data(index, request)?;
+    parameter_carrier(&train, &sealed, request).map(|(_, reading)| reading)
+}
+
+pub(crate) fn in_grammar_arm(
+    index: usize,
+    request: &SubstrateRequest,
+) -> Result<SubstrateArm, RsiError> {
+    let kind = TASK_KINDS[index];
+    let next_kind = TASK_KINDS[(index + 1) % TASK_KINDS.len()];
+    let (train, sealed) = in_grammar_data(index, request)?;
+    // 同族第二目标：切到下一个任务种类（公式编辑比特、参数微调、随机基重拟合）。
+    let mut steer_train = examples_from_family(
+        request.seed ^ 0x51B5_7A7E_0000_0009,
+        request.difficulty,
+        request.train_n,
+        &BTreeSet::new(),
+        &[next_kind],
+        &request.family,
+        request.width,
+        request.spectral_spread,
+        &request.median_rule,
+        &request.placebo_plants,
+    )?;
+    let mut steer_sealed = examples_from_family(
+        request.seed ^ 0x51B5_7A7E_0000_000A,
+        request.difficulty,
+        request.sealed_n,
+        &steer_train.iter().map(|e| e.tensor.name.clone()).collect(),
+        &[next_kind],
+        &request.family,
+        request.width,
+        request.spectral_spread,
+        &request.median_rule,
+        &request.placebo_plants,
+    )?;
+    if let Some(scale) = grid_scale(&request.scales, index + 1) {
+        apply_grid_scale(&mut steer_train, scale);
+        apply_grid_scale(&mut steer_sealed, scale);
+    }
+    build_arm(
+        format!("in_grammar:{kind}"),
+        train,
+        sealed,
+        request,
+        Some((steer_train, steer_sealed, format!("in_grammar:{next_kind}"))),
+    )
+}
+
+fn quadratic_arm(request: &SubstrateRequest) -> Result<SubstrateArm, RsiError> {
     let quad_train = quadratic_examples(
         request.seed ^ 0x51B5_7A7E_0000_0003,
         request.difficulty,
@@ -203,7 +282,7 @@ pub fn run_substrate(request: &SubstrateRequest) -> Result<SubstrateReport, RsiE
         &request.median_rule,
         &request.placebo_plants,
     )?;
-    arms.push(build_arm(
+    build_arm(
         "out_of_grammar:quadratic_form".into(),
         quad_train,
         quad_sealed,
@@ -213,18 +292,7 @@ pub fn run_substrate(request: &SubstrateRequest) -> Result<SubstrateReport, RsiE
             quad_steering_sealed,
             "out_of_grammar:quadratic_form:second".into(),
         )),
-    )?);
-    let mut report = SubstrateReport {
-        schema: SCHEMA_SUBSTRATE_REPORT.into(),
-        request: request.clone(),
-        arms,
-        boundary: "虚构模型上的载体对照：in_grammar 真值在程序空间内（请求 scales 非空时整族乘常数），\
-                   out_of_grammar 用随机二次型；比特与算量口径全部取自请求 accounting，不是真实模型压缩率"
-            .into(),
-        digest: String::new(),
-    };
-    report.digest = sha256_text(&canonical(&report));
-    Ok(report)
+    )
 }
 
 fn build_arm(
@@ -244,15 +312,7 @@ fn build_arm(
         .first()
         .map(Vec::len)
         .ok_or_else(|| RsiError::Invalid("build_arm 训练集为空".into()))?;
-    let mut mlp = Mlp::init(input, request.hidden, request.seed ^ 0x51B5_7A7E_0000_1000);
-    let parameters = parameter_reading(
-        &mut mlp,
-        &train_rows,
-        &train_targets,
-        &sealed_rows,
-        &sealed_targets,
-        request,
-    )?;
+    let (mut mlp, parameters) = parameter_carrier(&train, &sealed, request)?;
     let basis = Basis::init(input, request.basis, request.seed ^ 0x51B5_7A7E_0000_2000);
     let ridge = Ridge::fit(basis, &train_rows, &train_targets, request.ridge_lambda)?;
     let (basis_train_rmse, _) = ridge.rmse_and_exact(&train_rows, &train_targets);

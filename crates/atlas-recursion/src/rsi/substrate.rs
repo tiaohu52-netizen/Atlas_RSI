@@ -31,6 +31,7 @@ pub use placebo::*;
 pub use report::*;
 
 pub(crate) use examples::examples_from_family;
+pub(crate) use report::in_grammar_parameter_carrier;
 // Example was a pub(crate) type of the substrate module; the split keeps
 // that crate-visible path so the published surface is unchanged.
 #[allow(unused_imports)]

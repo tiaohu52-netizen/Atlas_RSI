@@ -13,6 +13,7 @@
 
 from __future__ import annotations
 
+import concurrent.futures
 import hashlib
 import json
 import os
@@ -158,11 +159,19 @@ def _mcp_tool(env, work: Path, name: str, arguments=None, timeout=900):
 
 def _collect(work: Path, **extra):
     env = _env(work, **extra)
-    capability_default = _run(env, "capability", "doctor", "--json")
-    capability_probe = _run(env, "capability", "doctor", "--json", "--probe")
-    catalog_default = _run(env, "component", "catalog", "--json")
-    catalog_probe = _run(env, "component", "catalog", "--json", "--probe")
-    coverage = _run(env, "agent", "coverage", "--json")
+    faces = (
+        ("capability", "doctor", "--json"),
+        ("capability", "doctor", "--json", "--probe"),
+        ("component", "catalog", "--json"),
+        ("component", "catalog", "--json", "--probe"),
+        ("agent", "coverage", "--json"),
+    )
+    with concurrent.futures.ThreadPoolExecutor(max_workers=len(faces) + 1) as pool:
+        runs = [pool.submit(_run, env, *face) for face in faces]
+        doctor = pool.submit(_mcp_tool, env, work, "atlas_doctor")
+        capability_default, capability_probe, catalog_default, catalog_probe, coverage = [
+            run.result() for run in runs]
+        mcp = doctor.result()
     return {
         "env": env,
         "work": work,
@@ -175,7 +184,7 @@ def _collect(work: Path, **extra):
             "probe": _json(catalog_probe, "component catalog --probe"),
         },
         "coverage": _json(coverage, "agent coverage"),
-        "mcp": _mcp_tool(env, work, "atlas_doctor"),
+        "mcp": mcp,
         "raw": {
             "capability_default": capability_default.stdout,
             "capability_probe": capability_probe.stdout,

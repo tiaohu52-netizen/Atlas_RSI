@@ -704,6 +704,7 @@ mod kernels;
 mod unification;
 
 use inference::*;
+pub use inference::literal_exact;
 /// 实例化签名：把所有单位变量改名为本次调用独有的新变量（秩与命名轴照声明）。
 use unification::{bare_var, instantiate, nominal_of, unify_argument};
 pub use unification::{normalize, unify};

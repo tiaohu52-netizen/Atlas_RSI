@@ -1,12 +1,14 @@
 //! `atlas formula`：工程公式编译器的入口。
 //!
-//! 公式是数据（`.atlas` 源），不是 Rust 分支；这里只做「列出已编译公式」、
-//! 「编译一份公式源并报告结果」以及「核对生产者的折叠量归属表」三件事。
-//! 求值发生在 `atlas compute run` 里。
+//! 公式是数据（`.atlas` 源），不是 Rust 分支；这里做「列出已编译公式」、
+//! 「编译一份公式源并报告结果」、「核对生产者的折叠量归属表」，以及
+//! 标量精确有理求值（`eval`）。f64 数值域的执行面在 `atlas compute run` 里。
 
 use crate::args::print_help;
 use crate::{Args, Fault};
 mod ast_dump;
+mod certgen;
+mod eval;
 mod survey;
 
 /// Python 生产者侧的 L2 折叠量归属表。
@@ -34,7 +36,15 @@ const USAGE: &str = "用法：
   atlas formula verify-registry [归属表.json] [--json]
         核对折叠量归属表：公式是否已分发、端口名是否与公式形参一致
         不给路径则核对编译期嵌入的那一份（atlas_runtime/data/summary_formulas.json）
-        退出码：0 通过 / 1 编译或核对失败 / 2 用法错";
+        退出码：0 通过 / 1 编译或核对失败 / 2 用法错
+  atlas formula cert --out <证书目录> [--json]
+        生成公式证书（Lean 模块）：类型 / 多点精确求值 / 包络宽度 / 导数四支柱；
+        不可镜像的公式如实记缺口；证书编译由内核独立复核
+  atlas formula eval <公式名> <参数=有理数>… [--file <公式.atlas>] [--json] [--out <结果.json>]
+        标量精确有理求值：字面量按源文本进值（0.1 就是 1/10），四则与比较精确闭合；
+        超越运算只在结果精确可表时有值，否则点名不可精确表达（不近似、不取样）
+        值写法：3 / -2.5 / .25 / 1e-3 / 3/4；f64 数值域的执行面在 atlas compute run
+        退出码：0 有精确值 / 1 不可精确表达或运行失败 / 2 用法错";
 
 /// `atlas formula` 的入口。
 pub(crate) fn run(argv: &[String]) -> Result<(), Fault> {
@@ -50,6 +60,8 @@ pub(crate) fn run(argv: &[String]) -> Result<(), Fault> {
         "survey" => survey::run(&argv[1..]),
         "check" => check(&argv[1..]),
         "pack" => pack(&argv[1..]),
+        "eval" => eval::run(&argv[1..]),
+        "cert" => certgen::run(&argv[1..]),
         "verify-registry" => verify_registry(&argv[1..]),
         other => Err(Fault::Usage(format!(
             "未知 formula 子命令 `{other}`\n{USAGE}"

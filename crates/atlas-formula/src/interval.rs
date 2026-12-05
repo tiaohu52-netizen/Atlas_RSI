@@ -89,7 +89,7 @@ mod tests;
 /// 表达式是否引用了变量 `var`。
 pub fn contains_var(expr: &Expr, var: &str) -> bool {
     match expr {
-        Expr::Number(_) => false,
+        Expr::Number(..) => false,
         Expr::Var(name) => name == var,
         Expr::Neg(inner) => contains_var(inner, var),
         Expr::Binary(_, left, right) => contains_var(left, var) || contains_var(right, var),
@@ -118,7 +118,7 @@ pub fn eval<I: IntervalAlgebra>(
     lib: &Library,
 ) -> Result<I, NotAnalyzable> {
     match expr {
-        Expr::Number(value) => Ok(I::point(*value)),
+        Expr::Number(value, _) => Ok(I::point(*value)),
         Expr::Var(name) => env
             .get(name.as_str())
             .copied()
@@ -235,7 +235,7 @@ fn eval_call<I: IntervalAlgebra>(
             let base = one(0)?;
             // 指数必须是字面量（秩标量幂规则要求已知常数指数）。
             match &args[1] {
-                Expr::Number(k) => Ok(base.pow_const(*k)),
+                Expr::Number(k, _) => Ok(base.pow_const(*k)),
                 _ => Err(NotAnalyzable::Unsupported(
                     "`pow` 的指数必须是字面常数才有秩标量区间规则".to_string(),
                 )),

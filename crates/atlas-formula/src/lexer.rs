@@ -9,8 +9,8 @@ use crate::FormulaError;
 pub enum Tok {
     /// 标识符（关键字也是标识符，由 parser 判别）。
     Ident(String),
-    /// 数值字面量。
-    Number(f64),
+    /// 数值字面量：f64 读数 + 源文本原样（精确有理语义按源文本，不按 f64 舍入）。
+    Number(f64, String),
     /// `(`
     LParen,
     /// `)`
@@ -95,8 +95,10 @@ pub fn lex(source: &str) -> Result<Vec<Spanned>, FormulaError> {
         if byte.is_ascii_digit()
             || (byte == b'.' && bytes.get(i + 1).is_some_and(u8::is_ascii_digit))
         {
+            let end_before = i;
             let value = number(source, &mut i)?;
-            out.push(Spanned { tok: Tok::Number(value), pos: start });
+            let raw = source[end_before..i].to_string();
+            out.push(Spanned { tok: Tok::Number(value, raw), pos: start });
             continue;
         }
         match byte {

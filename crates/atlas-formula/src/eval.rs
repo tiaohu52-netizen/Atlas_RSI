@@ -205,7 +205,7 @@ fn eval_expr(
     lib: &Library,
 ) -> Result<Value, FormulaError> {
     match expr {
-        Expr::Number(value) => Ok(Value::Scalar(*value)),
+        Expr::Number(value, _) => Ok(Value::Scalar(*value)),
         Expr::Var(name) => env.get(name.as_str()).cloned().ok_or_else(|| {
             FormulaError::new(
                 "unknown_name",

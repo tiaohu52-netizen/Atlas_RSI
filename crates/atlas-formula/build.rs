@@ -28,6 +28,7 @@ fn main() -> io::Result<()> {
     let out = PathBuf::from(env::var_os("OUT_DIR").expect("Cargo sets OUT_DIR"));
     let mut generated = fs::File::create(out.join("shipped_formulas.rs"))?;
     writeln!(generated, "&[")?;
+    let mut files = String::from("&[");
     for path in sources {
         let relative = path
             .to_str()
@@ -42,6 +43,12 @@ fn main() -> io::Result<()> {
             generated,
             "    include_str!(concat!(env!(\"CARGO_MANIFEST_DIR\"), \"/\", {relative:?})),"
         )?;
+        files.push_str(&format!(
+            "\n    ({relative:?}, include_str!(concat!(env!(\"CARGO_MANIFEST_DIR\"), \"/\", {relative:?}))),"
+        ));
     }
-    writeln!(generated, "]")
+    writeln!(generated, "]")?;
+    files.push_str("\n]");
+    let mut files_out = fs::File::create(out.join("shipped_files.rs"))?;
+    writeln!(files_out, "{files}")
 }

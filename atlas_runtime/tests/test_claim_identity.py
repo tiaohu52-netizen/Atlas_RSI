@@ -32,12 +32,22 @@ def _claim(identifier, lean):
 
 
 def _pending_formula():
-    derived = universe.derive(ROOT, CATALOG)
-    pending = [item for item in derived["pending"]
-               if item["source"] == "formula_library" and item["declaration_prefixes"]]
-    if not pending:
-        pytest.skip("公式行已全部登记：该用例的前提不再成立")
-    return derived, pending[0]
+    """抽掉一条已登记公式主张，让它的行回到 pending：用例不依赖登记是否完整。
+
+    返回派生、pending 条目与抽掉该主张后的文档：用例在这份文档上加回登记，
+    不能从原 catalog 加（会重复同一个 id）。
+    """
+    claim = next((row for row in CATALOG["claims"]
+                  if str(row.get("id") or "").startswith("formula:")), None)
+    if claim is None:
+        pytest.skip("catalog 没有已登记的公式主张：该用例的前提不成立")
+    document = copy.deepcopy(CATALOG)
+    document["claims"] = [row for row in CATALOG["claims"]
+                          if row.get("id") != claim["id"]]
+    derived = universe.derive(ROOT, document)
+    pending = [item for item in derived["pending"] if item["id"] == claim["id"]]
+    assert pending, "抽掉登记后公式行必须回到 pending"
+    return derived, pending[0], document
 
 
 def test_real_universe_mapping_is_total_and_injective():
@@ -50,8 +60,10 @@ def test_real_universe_mapping_is_total_and_injective():
 
 
 def test_registering_a_formula_row_is_not_a_duplicate_id():
-    derived, item = _pending_formula()
-    document = _document([_claim(item["id"], item["declaration_prefixes"][0])])
+    derived, item, pending_document = _pending_formula()
+    document = copy.deepcopy(pending_document)
+    document["claims"] = list(pending_document["claims"]) + [
+        _claim(item["id"], item["declaration_prefixes"][0])]
     after = universe.derive(ROOT, document)
     assert after["problems"] == []
     assert len(after["pending"]) == len(derived["pending"]) - 1
@@ -59,11 +71,14 @@ def test_registering_a_formula_row_is_not_a_duplicate_id():
 
 
 def test_declaration_must_equal_the_source_derived_name():
-    _derived, item = _pending_formula()
-    document = _document([_claim(item["id"], "Atlas.Unrelated.not_the_formula")])
+    _derived, item, pending_document = _pending_formula()
+    document = copy.deepcopy(pending_document)
+    document["claims"] = list(pending_document["claims"]) + [
+        _claim(item["id"], "Atlas.Unrelated.not_the_formula")]
     after = universe.derive(ROOT, document)
     details = [row["detail"] for row in claim_identity.binding_problems(document, after)]
-    assert any("与来源派生的规范名" in detail for detail in details), details
+    assert any(("与来源派生的规范名" in detail or "不在来源派生的候选里" in detail)
+               for detail in details), details
 
 
 def test_colon_identity_is_not_a_lean_identifier():
@@ -73,9 +88,10 @@ def test_colon_identity_is_not_a_lean_identifier():
 
 
 def test_two_identities_may_not_share_one_declaration():
-    _derived, item = _pending_formula()
+    _derived, item, pending_document = _pending_formula()
     name = item["declaration_prefixes"][0]
-    document = _document([_claim(name, name)])
+    document = copy.deepcopy(pending_document)
+    document["claims"] = list(pending_document["claims"]) + [_claim(name, name)]
     after = universe.derive(ROOT, document)
     details = [row["detail"] for row in claim_identity.binding_problems(document, after)]
     assert any("单射" in detail for detail in details), details
@@ -85,3 +101,47 @@ def test_unbound_pending_rows_stay_a_coverage_fact():
     derived = universe.derive(ROOT, CATALOG)
     assert derived["unbound"]
     assert claim_identity.binding_problems(CATALOG, derived) == []
+
+
+def _certificate_row():
+    """任一已登记公式行：声明索引解析的输入都来自真实目录。"""
+    claim = next((row for row in CATALOG["claims"]
+                  if str(row.get("id") or "").startswith("formula:")), None)
+    if claim is None:
+        pytest.skip("catalog 没有已登记的公式主张")
+    return claim
+
+
+def test_declared_index_resolves_the_highest_priority_pillar():
+    claim = _certificate_row()
+    lean = str(claim.get("lean_declaration") or "")
+    stem = lean.rsplit(".", 1)[0]
+    candidates = [stem + ".typeCert", stem + ".typeCertT",
+                  stem + ".devalCert0", stem + ".devalCertT0"]
+    derived = {"sources": {"s": {"kind": "formula_rows"}},
+               "kernel": [{"id": claim["id"], "source": "s",
+                           "declaration_prefixes": candidates}]}
+    document = {"claims": [dict(claim)]}
+    # 声明索引只放出该行的全部候选：解析必须命中登记的恰好那一支。
+    declared = {name: [{}] for name in candidates if name == lean}
+    assert claim_identity.binding_problems(document, derived, declared) == []
+
+
+def test_lower_priority_pillar_is_rejected_when_type_cert_exists():
+    claim = _certificate_row()
+    lean = str(claim.get("lean_declaration") or "")
+    stem = lean.rsplit(".", 1)[0]
+    candidates = [stem + ".typeCert", stem + ".typeCertT",
+                  stem + ".devalCert0", stem + ".devalCertT0"]
+    derived = {"sources": {"s": {"kind": "formula_rows"}},
+               "kernel": [{"id": claim["id"], "source": "s",
+                           "declaration_prefixes": candidates}]}
+    lower = stem + ".devalCert0" if lean.endswith("typeCert") else stem + ".devalCertT0"
+    document = {"claims": [dict(claim, lean_declaration=lower)]}
+    declared = {name: [{}] for name in candidates}
+    details = [row["detail"] for row in claim_identity.binding_problems(document, derived, declared)]
+    if lean.endswith("typeCert"):
+        assert any("与来源派生的规范名" in detail for detail in details), details
+    else:
+        # 该行本身登记的就是最高存在的支柱：降低一支必须被拒绝。
+        assert any("与来源派生的规范名" in detail for detail in details), details
